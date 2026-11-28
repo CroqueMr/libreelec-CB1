@@ -37,7 +37,9 @@ def native_owner_program(root):
     start = source.index("bool CWinSystemGbm::QueueConnectorProperty(")
     end = source.index("void CWinSystemGbm::ApplyMaxBpc()", start)
     bodies += "\n" + source[start:end]
-    constants = source[source.index("constexpr const char* BROADCAST_RGB"):source.index("// These map")]+source[source.index("constexpr auto ColorimetryMap"):source.index("} // namespace")].replace("constexpr auto ColorimetryMap", "const auto ColorimetryMap")
+    constant_block = source[source.index("constexpr const char* BROADCAST_RGB"):source.index("// These map")]
+    constants = "\n".join(re.findall(r"^constexpr[^;]*;", constant_block, re.M))
+    constants += "\n" + source[source.index("constexpr auto ColorimetryMap"):source.index("} // namespace")].replace("constexpr auto ColorimetryMap", "const auto ColorimetryMap")
     enums = header[header.index("enum class ColorRange"):header.index("class CWinSystemGbm :")]
     members = header[header.index("  static void ApplyColorRangeSetting"):header.index("  // Claim no 3D")]
     depth = re.search(r"^  uint64_t GetEffectiveMaxBpc.*;", header, re.M)[0]
