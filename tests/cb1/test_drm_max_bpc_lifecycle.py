@@ -16,6 +16,7 @@ class MaxBpcLifecycleTests(unittest.TestCase):
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 constexpr auto MAX_BPC = "max bpc";
@@ -46,13 +47,16 @@ struct DRM {
   explicit DRM(Connector* c) : connector(c) {}
   virtual ~DRM() = default;
   Connector* GetConnector() const { return connector; }
+  int GetFileDescriptor() const { return -1; }
   Connector* connector;
 };
 struct CDRMAtomic : DRM { using DRM::DRM; };
+void SaveExternalMaxBpc(int, Connector*, std::optional<uint64_t>, const std::string&) {}
 struct Win {
   std::shared_ptr<DRM> m_DRM;
   std::optional<uint64_t> m_defaultMaxBpc;
   std::unique_ptr<int> m_libinput=std::make_unique<int>(1);
+  std::string m_externalDepthSink;
   bool DestroyWindowSystem() @DESTROY@
 };
 int main() {
