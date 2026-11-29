@@ -1,7 +1,7 @@
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/libreelec-cb1-header-thin.png">
-    <img src="docs/cb1/images/libreelec-cb1-header-light.png" alt="LibreELEC × CB1 — Dolby Vision Master Reference. HDR10+, Blu-ray 3D, Disc Menus &amp; More." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/libreelec-cb1-header-anthracite.png">
+    <img src="docs/cb1/images/libreelec-cb1-header-light-v2.png" alt="LibreELEC × CB1 — Dolby Vision Master Reference. HDR10+, Blu-ray 3D, Disc Menus &amp; More." width="100%">
   </picture><br>
   <strong>Dolby Vision without compromise. Full FEL. Native LLDV. Master Reference precision that surpassed the best dedicated Dolby Vision players in independent testing.</strong>
 </p>
@@ -20,8 +20,8 @@
 - **Vulkan for external applications and add-ons.** Kodi retains its normal playback renderer. Desktop OpenGL is available as a separate build target.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-version-white-dot.svg">
-  <img src="docs/cb1/images/cb1-version-light.svg" alt="CB1-R1.2.0 · CB1 1.2" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-version-anthracite.svg">
+  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.2.0 · CB1 1.2" width="100%">
 </picture>
 
 <p align="center">
