@@ -14,6 +14,31 @@ cat_file() {
   fi
 }
 
+cat_amd_streams() {
+  local card dir file found
+  for card in "${1}"/card*; do
+    case "$(readlink "${card}/device/driver" 2>/dev/null)" in
+      */amdgpu) ;;
+      *) continue ;;
+    esac
+    dir="${2}/${card##*card}"
+    if [ -f "${dir}/state" ]; then
+      (cat "${dir}/state" 2>&1 || echo "read failed") | cat_data "${dir}/state"
+    else
+      echo "unavailable" | cat_data "${dir}/state"
+    fi
+    found=no
+    for file in "${dir}"/crtc-*/amdgpu_current_stream; do
+      [ -f "${file}" ] || continue
+      found=yes
+      (cat "${file}" 2>&1 || echo "read failed") | cat_data "${file}"
+    done
+    if [ "${found}" = no ]; then
+      echo "unavailable" | cat_data "${dir}/amdgpu_current_stream"
+    fi
+  done
+}
+
 ls_dir() {
   if [ -d "${1}" ]; then
     ls -lA "${1}" | cat_data "${1}"
@@ -93,6 +118,7 @@ fi
   cat_file "/var/log/Xorg.0.log" # x86 legacy
 
   kmsprint | cat_data "kmsprint"
+  cat_amd_streams /sys/class/drm /sys/kernel/debug/dri
 
   for f in /sys/class/drm/card*/edid; do
     if [ -e "${f}" ]; then

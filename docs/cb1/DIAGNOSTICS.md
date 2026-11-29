@@ -49,6 +49,16 @@ queried from the accepted per-head driver state where available, not measured
 on the HDMI cable. No total-GPU or NVDEC percentage
 is substituted for an unavailable per-client rendering counter.
 
+For AMD output-format investigations, run `pastekodi -c` during steady playback,
+not after stopping. Its `amdgpu_current_stream` entries report the selected DC
+stream's pixel encoding, component depth (`bpc=0` means unknown), colorspace,
+range and signal type from a single locked snapshot. The accompanying DRM state
+identifies the active CRTC and connector. An inactive CRTC returns a read error;
+missing debugfs or an unavailable snapshot is not evidence for RGB or YCbCr.
+These values describe the driver's selected stream, not a measurement of HDMI
+wire packing, actual InfoFrame transmission or TV processing. Compare HDR10+
+and HDR10 at the same resolution and refresh rate, with the same overlay.
+
 The kernel collector reports open/read errors, overruns, relevant-message counts
 and whether the retained cursor was drained. `requested_from_boot_us` is the
 requested window start. `coverage_scope=retained-cursor` and
