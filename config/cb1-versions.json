@@ -21,7 +21,8 @@
   },
   "FFmpeg": {
     "version": "9.0.2",
-    "modified": true
+    "modified": true,
+    "source_revision": "dbe897dabe2f0f34b60cb8cd94d353f6ae0b6aed"
   },
   "libplacebo": {
     "version": "7.387.0",
@@ -43,7 +44,7 @@
   },
   "CB1": {
     "version": "1.2",
-    "revision": "10b8a83944be871e8973dbcaf7f8b93a69e3d4bb",
+    "revision": "fa71baca06b6f052473828a87bafe18358e37814",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
