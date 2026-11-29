@@ -11,25 +11,16 @@ PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 
 The default output files are `LibreELEC-x86_64-13.0-CB1-R1.2.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.2.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.2.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
-## Optional externalhelper release asset
+## External applications
 
-Build the optional `externalhelper` add-on from the same source revision as
-the Generic x86_64 image. It includes the private wlroots library that
-restores the HDMI `max bpc` setting after an external Wayland session.
+Images containing the HDMI depth handoff use the official LibreELEC
+`tools.externalhelper` add-on. No separate CB1 add-on ZIP is required or staged.
+The Generic GBM integration restores the verified connector ceiling when Kodi
+returns from an external Wayland session. Existing installations of the previous
+CB1 add-on need not be removed or downgraded; the recovery is a no-op when the
+ceiling has already been restored.
 
-```sh
-PROJECT=Generic ARCH=x86_64 ADDON_OVERWRITE=yes ./scripts/create_addon externalhelper
-```
-
-For the current 12.80.8 add-on ABI, use
-`target/addons/12.80.8/Generic/x86_64/tools.externalhelper/tools.externalhelper-12.80.8.14.zip`.
-Check the ZIP integrity, the version in `tools.externalhelper/addon.xml` and the
-presence of `tools.externalhelper/lib.private/libwlroots-0.20.so`.
-
-Stage the ZIP as a separate release asset next to the Generic image and
-update TAR. Regenerate `SHA256SUMS` for the staged assets and verify it before
-publishing. Users can install the matching ZIP with **Install from zip file**
-in Kodi.
+The R1.1.1 RC1 and R1.2.0 release assets are unchanged.
 
 ## Historical R1.0.0 Stable image
 

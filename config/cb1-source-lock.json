@@ -551,7 +551,7 @@
     "packages/multimedia/cb1-engine/patches/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "7233ea8d4a4e8c9a569a719844371b6ab50601611de620cffdb22eea059d7923",
     "tests/cb1/test_gui_prepared_frame.py": "b792b46b3e6bdb54098dc4c8b2d9217f1f6a00e2a74f31bdf6281643fabf61be",
     ".github/CONTRIBUTING.md": "94c35236c737ec7a4ca16b061d523887c66608bf679d4d94aa93ecee1a61db89",
-    "docs/cb1/BUILD.md": "8eab929bea8573bdddff0fcf95bc5f9d1e263d8e15d3e25eb0e48fb4a13d381c",
+    "docs/cb1/BUILD.md": "fc10b499541cb364be5b8361b5c0d86fca95a7183d6e6055b8b257b9f76fce7f",
     "docs/cb1/DRIVER-COVERAGE.md": "50e676321bb4a9d96a7c272c3263f85eda32eecda1f83bbeb5316d490f2f9e56",
     "docs/cb1/FEL-UPSCALING.md": "595a197cde8ef4ab5abd672e82b8570c276852ec1a03a4abfea676a1374fd40c",
     "docs/cb1/HARDWARE.md": "fe0c923770e2c6fa6cde93767c03959561a7aff46dc88b82f2667a476a7fe712",
