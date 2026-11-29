@@ -61,7 +61,7 @@
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9001-dv-v1-legacy.patch": "09c2da66eddfc83b1ca16aaa12f8d1e8c3c3278c30b3bf2b17372674ce5db070",
     "packages/graphics/nvidia-open-kernel-modules/package.mk": "ddca32440dba462c4a839f1950a7f5703365a7a55ca4c4bc22e3af7c3d0ac764",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml": "546063f319b0d6fbad4f84051fe6d324f719fcedeae734e98509450a79438e8c",
-    "packages/mediacenter/kodi/package.mk": "1a03be98234c42c20c10098a6960306d7d79452ed4fc6fa994df49f850053ff5",
+    "packages/mediacenter/kodi/package.mk": "df8f9f9433daba24cb862f73c0c438dbcd7db8e8180c72ba89f20605b336c65e",
     "projects/Generic/patches/linux/linux-9921-amd-dv-diagnostic-and-vrr-guards.patch": "f46665ad8db5131cc6e155b295fe3de8d33c4eadb2f7df8f62dac238967eefab",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9000-drm-max-bpc.patch": "9bc3e372490ad92e975d66f608f69b7ff3c5c97654dc407e02cc9bc0bb67a567",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9003-dv-v1-legacy.patch": "59c8aa2fb2b7621f7db2a7b8e92c8eb2c98e0cb9511d40337ff76f56932071bd",
@@ -76,7 +76,7 @@
     "tests/cb1/test_gui_composite_clip.py": "d6b87dcc778f9db5d1c5876e8cbe2399de52a66a4644855a8d258b6b3e6d5aa5",
     "tests/cb1/test_nvidia_buffer_restore.py": "b4ae76ef132e4fb3d1a3c3c2fc32a799c16877a206925e612f03cc38bf1423f8",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-stop-sdr-gui.patch": "6d607a9751438763d0b260c01f210091c92e3778481153f82d9720489914bbfe",
-    "tests/cb1/test_sdr_output_restore.py": "f866e671770c04aa348ed1e9e8fa4be748ed4e692ce29fc18113e84273fe63cb",
+    "tests/cb1/test_sdr_output_restore.py": "9105c317e93e03ab7cff71cce2102baca2cda8ab2e50744700dd677bc5678c15",
     "tests/cb1/test_nvidia_transitions.py": "f5c493cc93b0dc5413f6327769eb8005a6a84fe9bfafcbece12720e5cf5d2a52",
     "projects/Generic/patches/linux/0101-drm-edid-add-half-sbs-1080p-stereo-modes.patch": "e15386346771ced1a127e1c0979ba38388d43cd40c363ed38d310835df821516",
     "projects/Generic/options": "fee8e469163e03b9b7c69277462633e4ee0a728c9e965c4ed94f7c2b12e624e7",
@@ -85,7 +85,7 @@
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
     "packages/sysutils/busybox/scripts/kernel-overlays-setup": "6ee00627c50f5ad639708d1437b41062eea7a9debfd5515521cdf689ad763d3d",
     "packages/mediacenter/kodi/patches/9902-headers-only.patch": "01f9dbd516b5aaf59ee7420be913d0928a1eca436504da847d2f5bc4aba5848b",
-    "config/cb1-versions.json": "2527f1ed2955ceb3e1a5fea83687b13b9e0def220ba863b985438b8348fa5adc",
+    "config/cb1-versions.json": "86eb92d003ef495680670e01c134b461aa36ca2a06f40efb27d3b4632474d417",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1-white.png": "72ed1d13473ec391e897b602bcc7d9473e70d5ca8aa3c7c81f99ea87d7dbb4e5",
     "projects/Generic/patches/linux/linux-9900-02-drivers__gpu__drm__i915__display__intel_display_params.c.patch": "687342587646cfff52b26f217cbcc80c8cad40725324e192de67a578d6fdcd0b",
     "projects/Generic/patches/linux/linux-9901-native-hdmi-level-shifter.patch": "09525288b5514cb4595bfffb6c513fc2e1a9f20d47b1a75cbeb3c1db7cc64731",
@@ -277,7 +277,7 @@
     "tests/cb1/gbm_colour_owner.cpp": "45f85538ccd637934b2b88b1e0c9c277f60a9d11ddbba01d2c0eb153cd9597af",
     "tests/cb1/gbm_colour_transition.cpp": "66a2a80ba401489600acf678ee313d38cf7c9b2dc692018b5af350d2fbf6deee",
     "tests/cb1/test_gbm_colour_owner.py": "d525415d700a3d9b9672e4da0c2b64fc329db7221e4129d2992ad394b13814ab",
-    "tests/cb1/test_gbm_colour_transition.py": "317f24baed433bc44b9c145625313ea853a2b9f8ac3cf1d7297c4dfda47a055e",
+    "tests/cb1/test_gbm_colour_transition.py": "dc7937bd95a329db6d7355decc52a08adc6eaaabc18b842c55b12e2219627452",
     "tests/cb1/test_hdr10plus_atomic.py": "783241ac78270e1896c4bf46ac3353d5d76658a7e9ac074a03ef6c91f9e7d9e8",
     "tests/cb1/test_native_render_receipt.py": "d301d50d102dcaeab3e2d0139dd25cc745ff6c4e47b35ee50825d01b38aed208",
     "tests/cb1/test_ordinary_gui_transfer.py": "1e502440841fe984327ee172b5b1eaa29f26fedf176a3ec5911f4341530b2711",
@@ -566,7 +566,8 @@
     "tests/cb1/test_external_drm_handoff.py": "8e0eb797eb1e8eb509a40372a9840d40a17ec537eed32b1bf2b541a031bbbebc",
     "packages/mediacenter/kodi/scripts/kodi-drm-handoff": "31fe3472a6b08a50746050b97506c182669ccb2ae1217724fd70391a3d769579",
     "packages/mediacenter/kodi/drm-handoff/kodi.service.d/10-drm-depth-handoff.conf": "73009c53284f5f0cc37719b2aef0b0b8eb32bf08dfa0e1fbd2f68d6a0c2b5ae7",
-    "packages/mediacenter/kodi/drm-handoff/kodi-run-external.service.d/10-drm-depth-handoff.conf": "a39445c8790181952209f7364824214b86eb5fc5f10b996d2184352b4c2142f1"
+    "packages/mediacenter/kodi/drm-handoff/kodi-run-external.service.d/10-drm-depth-handoff.conf": "a39445c8790181952209f7364824214b86eb5fc5f10b996d2184352b4c2142f1",
+    "tests/cb1/test_drm_vrr_startup.py": "9f84f41777fc4b02e4a69ee118c395571c07bb4461438a5f5c5a9c0e1b90a53c"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

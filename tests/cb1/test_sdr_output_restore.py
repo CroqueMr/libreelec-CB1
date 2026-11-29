@@ -573,7 +573,10 @@ struct CDRMAtomic {
  bool AddProperty(Object* object,const char* name,uint64_t value) @ADD_BODY@
  bool HasQuirk(int)const{return false;}const drmModeModeInfo* GetDVTransportMode(){return m_mode;}
  void ReportDVFailure(const char*,int){}void ReportDVCommit(const char*){}void ReportSignalState(){}
- bool PrepareHDR10Plus(int&,bool& bound){bound=false;return true;}
+ bool inheritedHdr10Plus=false;
+ unsigned initialVrrAttempts=0;
+ bool PrepareHDR10Plus(int&,bool& bound){bound=inheritedHdr10Plus;return true;}
+ bool TryCommitInitialVrr(int){++initialVrrAttempts;return false;}
  bool RemoveRejectedHDR10Plus(int&){return false;}
  void AcceptHDR10Plus(bool){assert(false);}
  void SetSDRRestorePending(bool pending) PENDING
@@ -585,6 +588,26 @@ METHODS
 int main(int argc,char** argv){
  assert(argc==2);int scenario=std::stoi(argv[1]);
  CDRMAtomic drm;
+ if(scenario==20){
+  // The optional VRR reset must be attempted even when a prior owner left HDR10+ metadata.
+  drm.mode.clock=594000;
+  drm.inheritedHdr10Plus=true;
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(drm.initialVrrAttempts==1 && realCommits==1);
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(drm.initialVrrAttempts==1 && realCommits==2);
+  return 0;
+ }
+ if(scenario==21){
+  drm.mode.clock=594000;
+  rejectTest=true;
+  assert(!drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(drm.initialVrrAttempts==1 && realCommits==0 && !drm.m_commitFellBack);
+  rejectTest=false;
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(drm.initialVrrAttempts==2 && realCommits==1);
+  return 0;
+ }
  if(scenario>=12){
   constexpr int modeFlags=DRM_MODE_ATOMIC_ALLOW_MODESET;
   bool formatRejected=false;
@@ -706,7 +729,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(20):
+            for scenario in range(22):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
