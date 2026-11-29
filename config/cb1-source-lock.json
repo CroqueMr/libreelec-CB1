@@ -61,7 +61,7 @@
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9001-dv-v1-legacy.patch": "09c2da66eddfc83b1ca16aaa12f8d1e8c3c3278c30b3bf2b17372674ce5db070",
     "packages/graphics/nvidia-open-kernel-modules/package.mk": "ddca32440dba462c4a839f1950a7f5703365a7a55ca4c4bc22e3af7c3d0ac764",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml": "546063f319b0d6fbad4f84051fe6d324f719fcedeae734e98509450a79438e8c",
-    "packages/mediacenter/kodi/package.mk": "04adac9dab2d4dc308642abd5588542f45ce0d5ad14433557c449b5008ed6c6d",
+    "packages/mediacenter/kodi/package.mk": "766874f0dd3cc5d98ded70fba7e81f07c622f98814315b42bb74d5a0cb49e648",
     "projects/Generic/patches/linux/linux-9921-amd-dv-diagnostic-and-vrr-guards.patch": "f46665ad8db5131cc6e155b295fe3de8d33c4eadb2f7df8f62dac238967eefab",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9000-drm-max-bpc.patch": "9bc3e372490ad92e975d66f608f69b7ff3c5c97654dc407e02cc9bc0bb67a567",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9003-dv-v1-legacy.patch": "59c8aa2fb2b7621f7db2a7b8e92c8eb2c98e0cb9511d40337ff76f56932071bd",
@@ -85,7 +85,7 @@
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
     "packages/sysutils/busybox/scripts/kernel-overlays-setup": "6ee00627c50f5ad639708d1437b41062eea7a9debfd5515521cdf689ad763d3d",
     "packages/mediacenter/kodi/patches/9902-headers-only.patch": "01f9dbd516b5aaf59ee7420be913d0928a1eca436504da847d2f5bc4aba5848b",
-    "config/cb1-versions.json": "2652c7cb68bc63a779d6d33cee6f55176a5149bdda455cef76ee03e5c0928f22",
+    "config/cb1-versions.json": "c7547de9b35fd2789cb1cf95f8d5c63770a8f427dba11aaba3316699a4905903",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1-white.png": "72ed1d13473ec391e897b602bcc7d9473e70d5ca8aa3c7c81f99ea87d7dbb4e5",
     "projects/Generic/patches/linux/linux-9900-02-drivers__gpu__drm__i915__display__intel_display_params.c.patch": "687342587646cfff52b26f217cbcc80c8cad40725324e192de67a578d6fdcd0b",
     "projects/Generic/patches/linux/linux-9901-native-hdmi-level-shifter.patch": "09525288b5514cb4595bfffb6c513fc2e1a9f20d47b1a75cbeb3c1db7cc64731",
@@ -578,7 +578,8 @@
     "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0002-find-desktop-gl-through-glvnd-opengl-pc.patch": "72ffb5966b0b302ce7d37b822457e86e533aefed413d3cfd40e8c98fcb93232c",
     "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "0704e167e91e1ce1e94cc7ad620dbc2a801c0ab6714c6978efc67c890c1f74e0",
     "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0004-treat-mesa-srgb-default-framebuffer-as-linear.patch": "bcfa854a84c54b41f5472509b6e24bbd5f352327775a1aa6dd292583734daebb",
-    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "5d037a9d8e9f1355f13931b596a20c9cd021f38001123e5aa238897389b6aee9"
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "5d037a9d8e9f1355f13931b596a20c9cd021f38001123e5aa238897389b6aee9",
+    "tests/cb1/test_paused_screensaver.py": "987890f7e214c42ce39783b43eadb4faf4cce3c1e6f50056addbb0bba985a1cc"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
