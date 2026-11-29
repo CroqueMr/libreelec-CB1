@@ -178,6 +178,22 @@ int main(){
  OutputCapabilities sdrCaps;
  sdrCaps.sourceKnown=sdrCaps.isSDR=sdrCaps.processingKnown=sdrCaps.nativeDV=sdrCaps.hdr10=true;
  sdrCaps.sdrExpansion={ModeAdmission{true,OutputReason::None},ModeAdmission{true,OutputReason::None}};
+ auto menuReason=[](OutputCapabilities caps,OutputPreferences preferences,bool sdrMenu,int value){
+  struct {int value;} option{value};auto reason=OutputReason::None;
+  SDR_MENU
+  return reason;
+ };
+ OutputCapabilities menuCaps=sdrCaps;
+ menuCaps.sourceKnown=menuCaps.isSDR=false;
+ assert(menuReason(menuCaps,sdrDefault,true,0)==OutputReason::None);
+ assert(menuReason(menuCaps,sdrDefault,true,1)==OutputReason::ProcessingPending);
+ assert(menuReason(menuCaps,sdrDefault,true,2)==OutputReason::ProcessingPending);
+ menuCaps.sourceKnown=true;
+ assert(menuReason(menuCaps,sdrDefault,true,1)==OutputReason::SourceIneligible);
+ assert(menuReason(menuCaps,sdrDefault,true,2)==OutputReason::SourceIneligible);
+ assert(menuReason(sdrCaps,sdrDefault,true,1)==OutputReason::None);
+ assert(menuReason(sdrCaps,sdrDefault,true,2)==OutputReason::None);
+
  assert(SelectOutput(sdrDefault,sdrCaps).route==OutputRoute::Vanilla);
  StreamTelemetry::current.transaction.capabilities=sdrCaps;
  assert(choose(StreamHdrType::HDR_TYPE_NONE,1));
@@ -202,7 +218,7 @@ int main(){
  activeOutputSelectors.reset();
  assert(FrameOutputSettings().sdrSource==SDRSourceMode::Native);
 }
-'''.replace('HEADER', header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('WRITES', writes)
+'''.replace('HEADER', header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

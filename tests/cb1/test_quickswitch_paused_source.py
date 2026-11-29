@@ -68,12 +68,14 @@ int main(){
  for(auto type:{H::HDR_TYPE_HDR10,H::HDR_TYPE_HDR10PLUS,H::HDR_TYPE_DOLBYVISION,H::HDR_TYPE_HLG}){
   player->info={true,type,"mono"};assert(CDVPlaybackModes::ShowMenu());
  }
- // HLG is independently eligible; an SDR source cannot inherit the previous DV/HDR transaction's menu.
+ // An SDR stream always opens its own menu. An old DV transaction must not
+ // determine the source type or be revived by opening the menu.
  auto& old=DVBRIDGE::StreamTelemetry::value.transaction.capabilities;
  old.sourceKnown=old.isDV=true;
- for(auto type:{H::HDR_TYPE_NONE}){
-  player->info={true,type,""};assert(!CDVPlaybackModes::ShowMenu());
- }
+ player->info={true,H::HDR_TYPE_NONE,""};assert(CDVPlaybackModes::ShowMenu());
+ assert(old.isDV && !old.isSDR);
+ old={};assert(CDVPlaybackModes::ShowMenu());assert(!old.sourceKnown);
+ old.sourceKnown=true;assert(CDVPlaybackModes::ShowMenu()); // Known ineligible SDR
  old.isDV=false;old.isSDR=true;
  player->info={true,H::HDR_TYPE_NONE,"mono"};assert(CDVPlaybackModes::ShowMenu());
  player->info={false,H::HDR_TYPE_NONE,""};assert(!CDVPlaybackModes::ShowMenu());
