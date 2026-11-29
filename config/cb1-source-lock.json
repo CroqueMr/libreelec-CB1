@@ -195,7 +195,7 @@
     "projects/Generic/patches/linux/linux-9942-intel-hdr10plus-internal-recovery.patch": "a40163457f594654fb1e6746648b86b09c19c1f0a6e3bfacf5a13d1a27ec5959",
     "tests/cb1/test_master_scaling.py": "a86e9ac29f52767ac703c67bd576cd85c8f50218bd5a16eddf448a270298926e",
     "tests/cb1/test_hdr10_final_gui.py": "4085941dfd8a54bd085445b64fb2c6b3007cb26ba4b7b111f9449959b8e94dfd",
-    "tests/cb1/test_gui_cache.py": "6a0ebf00163a86240bb400b1eebe2e36b485256d29267fa90e51032cddebc5e8",
+    "tests/cb1/test_gui_cache.py": "e74c269e896051d791ce3b61256151f73bb4a4777fef88b8c0f364b499bc4b37",
     "tests/cb1/test_ai_producer_admission.py": "e28573c1c181adafe98ab57d6a39faee9818b2f2ebe6b0f2517ff08aeeca3762",
     "tests/cb1/test_intel_spd_sdi.py": "c57a8e4fe1b9bfe36d8cd683012a7b089d7d247aedd2ee315c473a2da511ba5f",
     "projects/Generic/patches/kodi/kodi-9990-cb1-video.patch": "29e77684f141de7fc18e84747f5316861f93c2548b4694caeb94e281b1e27e00",
