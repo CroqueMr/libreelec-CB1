@@ -409,7 +409,7 @@
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_AutoDownscalePre_x2.glsl": "8c58291740146bd766a4d73f132775a797fe80f7d07919b5d767e27a5dc85656",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzzzz-sdr-shader-upscalers.patch": "548c461b2fb0bc645ad2504dbcbb2ab7ab57799aaa3f7ffd3ebb2738d91399bd",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzzz-fsr1-upscaler.patch": "1b5b4220eef1e39d66e00ff3e3793b5aa9c28faeef406f46f2c11c3b3bcac5a1",
-    "tests/cb1/test_upscaler_preferences.py": "8f3a3270f70f35eebbaab6b321445134764999f3e2d8668bdb213147410bd826",
+    "tests/cb1/test_upscaler_preferences.py": "e90639d4a6263e210ed4535f07da36c4704d3da556b6175d008f4a624abab0fa",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzz-video-upscaler-preferences.patch": "e98a48997c3530bed648e7bd65800c18aca2bbe4381f434ed3f4db687a1d5266",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzz-hlg-sdr-playback.patch": "758846d9a12e06f156af9b2a8256ad95c044213f1125b02e65d8b4ca11179ed4",
     "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzz-cb1-sdr-bt2020.patch": "e470a02344dc290ee87fb6f52dd54db086cd7950e64b19b93b9cd68413e25f5b",
