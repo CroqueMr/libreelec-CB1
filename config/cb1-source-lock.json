@@ -85,7 +85,7 @@
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
     "packages/sysutils/busybox/scripts/kernel-overlays-setup": "6ee00627c50f5ad639708d1437b41062eea7a9debfd5515521cdf689ad763d3d",
     "packages/mediacenter/kodi/patches/9902-headers-only.patch": "01f9dbd516b5aaf59ee7420be913d0928a1eca436504da847d2f5bc4aba5848b",
-    "config/cb1-versions.json": "41bbdbc8b9415e92ba4a111b71cbc1a5b7676e68136326bf99c6d9324f42cf04",
+    "config/cb1-versions.json": "eaa2b3760c192fe401e6697e64f08e6ab792502917fc79a2711292b63afc970f",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1-white.png": "72ed1d13473ec391e897b602bcc7d9473e70d5ca8aa3c7c81f99ea87d7dbb4e5",
     "projects/Generic/patches/linux/linux-9900-02-drivers__gpu__drm__i915__display__intel_display_params.c.patch": "687342587646cfff52b26f217cbcc80c8cad40725324e192de67a578d6fdcd0b",
     "projects/Generic/patches/linux/linux-9901-native-hdmi-level-shifter.patch": "09525288b5514cb4595bfffb6c513fc2e1a9f20d47b1a75cbeb3c1db7cc64731",
@@ -508,7 +508,7 @@
     "tests/cb1/test_vulkan_addons.py": "269250dad60291d670fb2a3778eb89a65c3df0e77068666e0267bb3373c8c0d8",
     "tests/cb1/test_nvidia_hdr_surface.py": "013198969815435818089ab28d8b0a2bd19698976641996d4f50ad9e94b9fe51",
     "packages/multimedia/ffmpeg/package.mk": "44b3c3aa93f84e99c9a2fd1535845ed3a97480609a997c4d4ab2bd419974d281",
-    "packages/multimedia/cb1-engine/package.mk": "1340324d32b52108a7b45543382760b3e4de7b3b5087e97ac9c9f8d972b1e8bb",
+    "packages/multimedia/cb1-engine/package.mk": "881b612fdcd22df83ddfcefffe96235c3e780e92d5890519757394b950a1686e",
     "packages/multimedia/cb1-udfread-source/package.mk": "ec6796161396523fbcee60e9b370d80950fbf1ddb284ada1e53efa93ec648566",
     "tests/cb1/test_decoder_replay.py": "5945e13c1edba4e42e5368ef11471681a821cfe652ad2cdc7049979e9d2f3a34",
     "tests/cb1/test_fel_eof.py": "69f58a96231c350ccc5b18ec9348acad28dced44aa3019b7af7fb46dcd66717d",
@@ -574,11 +574,11 @@
     "packages/mediacenter/kodi/drm-handoff/kodi-run-external.service.d/10-drm-depth-handoff.conf": "a39445c8790181952209f7364824214b86eb5fc5f10b996d2184352b4c2142f1",
     "tests/cb1/test_drm_vrr_startup.py": "9f84f41777fc4b02e4a69ee118c395571c07bb4461438a5f5c5a9c0e1b90a53c",
     "tests/cb1/test_tv_led_mode_rejection.py": "68d811b6d21256f13740f33f041740c99b6dfbd5c8a5d4c4524da68b0b6107e4",
-    "packages/multimedia/cb1-engine/patches/4bff504e0c796098b8f7efda9531ff61b3aafcc6/0001-build-the-dv-bridge-against-desktop-opengl.patch": "464a26f9b491323d373c24988410fb902e6f98caadea6170138b1b99a6f8d7d2",
-    "packages/multimedia/cb1-engine/patches/4bff504e0c796098b8f7efda9531ff61b3aafcc6/0002-find-desktop-gl-through-glvnd-opengl-pc.patch": "72ffb5966b0b302ce7d37b822457e86e533aefed413d3cfd40e8c98fcb93232c",
-    "packages/multimedia/cb1-engine/patches/4bff504e0c796098b8f7efda9531ff61b3aafcc6/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "0704e167e91e1ce1e94cc7ad620dbc2a801c0ab6714c6978efc67c890c1f74e0",
-    "packages/multimedia/cb1-engine/patches/4bff504e0c796098b8f7efda9531ff61b3aafcc6/0004-treat-mesa-srgb-default-framebuffer-as-linear.patch": "bcfa854a84c54b41f5472509b6e24bbd5f352327775a1aa6dd292583734daebb",
-    "packages/multimedia/cb1-engine/patches/4bff504e0c796098b8f7efda9531ff61b3aafcc6/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "5d037a9d8e9f1355f13931b596a20c9cd021f38001123e5aa238897389b6aee9"
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0001-build-the-dv-bridge-against-desktop-opengl.patch": "464a26f9b491323d373c24988410fb902e6f98caadea6170138b1b99a6f8d7d2",
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0002-find-desktop-gl-through-glvnd-opengl-pc.patch": "72ffb5966b0b302ce7d37b822457e86e533aefed413d3cfd40e8c98fcb93232c",
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "0704e167e91e1ce1e94cc7ad620dbc2a801c0ab6714c6978efc67c890c1f74e0",
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0004-treat-mesa-srgb-default-framebuffer-as-linear.patch": "bcfa854a84c54b41f5472509b6e24bbd5f352327775a1aa6dd292583734daebb",
+    "packages/multimedia/cb1-engine/patches/a5f6e8e216aeaf1dacc2280b15a0354e89c09e0e/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "5d037a9d8e9f1355f13931b596a20c9cd021f38001123e5aa238897389b6aee9"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
