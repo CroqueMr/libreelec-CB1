@@ -585,7 +585,11 @@
     "packages/multimedia/cb1-engine/patches/d2d987b1ef4dfde353cf6db7e05f9dc843b3578c/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "aa1814785700d4fb3c7174c5516e03bf14bd9cdb7123a988e65f199e859ab334",
     "packages/multimedia/cb1-engine/patches/d2d987b1ef4dfde353cf6db7e05f9dc843b3578c/0004-treat-mesa-srgb-default-framebuffer-as-linear.patch": "9a9a08bae43e8e406bd88832b63a7a270569d0bf72d0bf49d9e87264b28d89d4",
     "packages/multimedia/cb1-engine/patches/d2d987b1ef4dfde353cf6db7e05f9dc843b3578c/0005-run-the-hdr10-ai-circuits-on-desktop-opengl.patch": "38df77f7b94cfb2cd7611a13eee727c70eff9f92c9d967da49bd9ff0f74bcf6c",
-    "tests/cb1/test_sdr_ycbcr_transport.py": "9a260c8d31617dbd71c7c59b0a0ee0212b3d8afae849080a007fd605a82020e5"
+    "tests/cb1/test_sdr_ycbcr_transport.py": "9a260c8d31617dbd71c7c59b0a0ee0212b3d8afae849080a007fd605a82020e5",
+    "projects/Generic/patches/linux/linux-9985-amd-current-stream-diagnostics.patch": "710e6a24dd5eaa7822b00fa3175848e9d85a91b285ea4b2ae61f969b17f4d9b1",
+    "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
+    "docs/cb1/DIAGNOSTICS.md": "21c24c06aaabb0e727107c95d24c4654981ce4861ee93f9990fb7c6c49997d20",
+    "tests/cb1/test_amd_stream_diagnostics.py": "1ecd3738f5a143ac71fb0b33a397dd413f6fdec556816e3fff5e0442060284f4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
