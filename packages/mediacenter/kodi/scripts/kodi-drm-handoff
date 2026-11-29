@@ -1,0 +1,41 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Handoff a verified DRM ceiling between Kodi and the official external session.
+
+state="${KODI_DRM_HANDOFF_FILE:-/run/libreelec/kodi-depth-handoff}"
+umask 077
+
+case "$1" in
+  arm)
+    # systemd sets INVOCATION_ID separately for each transient unit invocation.
+    rm -f "${state}" "${state}.return"
+    if [ "${KODI_EXTERNAL_SESSION}" = "wayland" ] && [ -n "${INVOCATION_ID}" ]; then
+      printf 'armed %s\n' "${INVOCATION_ID}" > "${state}.tmp" &&
+        mv -f "${state}.tmp" "${state}"
+    fi
+    ;;
+  claim)
+    rm -f "${state}.return"
+    if [ -f "${state}" ]; then
+      read -r phase invocation < "${state}"
+      active=$(systemctl show -p InvocationID --value kodi-run-external.service 2>/dev/null)
+      if [ "${phase}" = "ready" ] && [ -n "${invocation}" ] &&
+         [ "${invocation}" = "${active}" ] &&
+         systemctl is-active --quiet kodi-run-external.service; then
+        mv -f "${state}" "${state}.return"
+      else
+        rm -f "${state}"
+      fi
+    fi
+    ;;
+  disarm)
+    if [ -f "${state}" ]; then
+      read -r phase invocation < "${state}"
+      # The official launcher synchronously starts Kodi before it exits.
+      # Any unclaimed record is abandoned, including a killed launcher.
+      if [ "${invocation}" = "${INVOCATION_ID}" ]; then
+        rm -f "${state}"
+      fi
+    fi
+    ;;
+esac

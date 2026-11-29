@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="3e2c54f14955b78c7ee83e4d22a2553bc3fbedbf"
-CB1_KODI_SOURCE_SHA256="be62e67a4dec6895558336815e521f3acd806d20820f8247d050f564f386f2c7"
+CB1_KODI_SOURCE_COMMIT="4970225e13f4ea6c279e707246fff2eedd343fef"
+CB1_KODI_SOURCE_SHA256="4acdfd2005be6a6d0e27f845234bec357cb7fd40ffe3b97b42b2264c5415384c"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   # This fork already contains the package and Generic GBM patch series.
@@ -402,6 +402,14 @@ post_makeinstall_target() {
   cp ${PKG_DIR}/scripts/kodi-config ${INSTALL}/usr/lib/kodi
   cp ${PKG_DIR}/scripts/kodi-safe-mode ${INSTALL}/usr/lib/kodi
   cp ${PKG_DIR}/scripts/kodi.sh ${INSTALL}/usr/lib/kodi
+
+  if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
+    install -Dm755 "${PKG_DIR}/scripts/kodi-drm-handoff" "${INSTALL}/usr/lib/kodi/kodi-drm-handoff"
+    for unit in kodi.service kodi-run-external.service; do
+      install -Dm644 "${PKG_DIR}/drm-handoff/${unit}.d/10-drm-depth-handoff.conf" \
+        "${INSTALL}/usr/lib/systemd/system/${unit}.d/10-drm-depth-handoff.conf"
+    done
+  fi
 
   # Configure safe mode triggers - default 5 restarts within 900 seconds/15 minutes
   sed -e "s|@KODI_MAX_RESTARTS@|${KODI_MAX_RESTARTS:-5}|g" \
