@@ -307,7 +307,9 @@ struct Window {
  bool strict=false,frameMetadata=false,m_colorRangeTransition=false;
  Request request;Request* m_req=&request;Mode mode;Mode* m_mode=&mode;Queue m_atomicRequestQueue;
  int testError=22,framebuffer=11,tuple=1,fallbacks=0;
- bool reject(const char*,int){return false;}
+ static constexpr unsigned DRM_MODE_ATOMIC_ALLOW_MODESET=1;
+ unsigned flags=0;
+ bool reject(const char*,int,bool=false){return false;}
  bool Submit(bool rejected, bool* lldvTestRejected=nullptr){if(rejected){FRAGMENT ++fallbacks;framebuffer=22;return true;}
   framebuffer=22;tuple=2;return true;}
 };

@@ -205,7 +205,7 @@ struct DRM {virtual ~DRM()=default;Mode mode;const Mode*GetSelectedMode(){return
 struct gbm_bo;
 struct CDRMAtomic : DRM {
  void AllowModeset(){}
- unsigned failures=0;unsigned DVActivationFailures(){return failures;}void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}void SetCB1TimingPeriod(uint64_t){}bool CanRetryDVActivation(bool){return true;}int DVActivationError(){return failures?22:0;}
+ unsigned failures=0;unsigned DVActivationFailures(){return failures;}void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}void SetCB1TimingPeriod(uint64_t){}bool retryAllowed=true,modeTestRejected=false;bool CanRetryDVActivation(bool){return retryAllowed;}int DVActivationError(){return failures?22:0;}bool DVActivationModeTestRejected(){return modeTestRejected;}
  Plane plane;Plane*GetGuiPlane(){return &plane;}Plane*GetVideoPlane(){return nullptr;}bool FindVideoPlane(unsigned,uint64_t){return true;}bool FindGuiPlane(unsigned,uint64_t){return true;}bool HasQuirk(int){return false;}void SetActive(bool){}bool TestFramebuffer(gbm_bo*){return true;}
  void SetDVActivationPending(bool){} Connector connector;Connector*GetConnector(){return &connector;}bool IsSelectedModeCommitted(){return true;}
  bool recordRecovery=false,rejectNext=false;int guard=-1,metadata=-1;
@@ -510,6 +510,16 @@ int main(){
    check(w.m_DRM->recovery.size()>=2 && w.m_DRM->recovery[0]==std::pair{0,0} &&
          w.m_DRM->recovery[1]==std::pair{0,0},"both recovery commits pair SDR metadata with guard zero");
 
+ }
+ for(auto route:{DVBRIDGE::OutputRoute::NativeDV,DVBRIDGE::OutputRoute::HDR10,
+                 DVBRIDGE::OutputRoute::SDR,DVBRIDGE::OutputRoute::PlayerLed}) {
+  CWinSystemGbmGLESContext w;pendingMaster(w);
+  w.m_dvRecoveryPending=true;w.m_dvRejectedRoute=route;
+  w.m_DRM->modeTestRejected=true;w.m_DRM->retryAllowed=false;
+  const auto expected=route==DVBRIDGE::OutputRoute::NativeDV?
+      DVBRIDGE::OutputReason::TVLedModeRejected:DVBRIDGE::OutputReason::ActivationFailed;
+  check(w.RecoverDVActivation()&&w.m_dvActivationReason==expected,
+        "only a rejected TV-led modeset has the HDMI-specific playback reason");
  }
  {CWinSystemGbmGLESContext w;w.m_dvSuperseded=true;check(w.EndDVBridge()&&!w.m_dvSuperseded,"successful already-ordinary cleanup clears cancellation state");}
  {
