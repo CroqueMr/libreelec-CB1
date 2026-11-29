@@ -292,16 +292,20 @@ int main(){
     def test_range_changing_rejection_keeps_the_previous_pixels(self):
         source = (self.root / "xbmc/windowing/gbm/drm/DRMAtomic.cpp").read_text()
         start = source.index("    if (strict || m_req->sdrRestore || frameMetadata")
-        end = source.index("    CLog::LogF(LOGERROR,", start)
+        end = source.index('    CLog::LogF(LOGERROR,\n               "test commit failed:', start)
         fragment = source[start:end]
         compile_run(self, r'''
 #include <cassert>
 #include <cerrno>
+#include <cstring>
+constexpr int LOGERROR=0;
+struct CLog{template<class... T>static void LogF(T&&...){}};
+struct Queue{unsigned count=2;unsigned size()const{return count;}};
 constexpr unsigned DRM_MODE_FLAG_3D_MASK=16;
 struct Request{bool sdrRestore=false;};struct Mode{unsigned flags=0;};
 struct Window {
  bool strict=false,frameMetadata=false,m_colorRangeTransition=false;
- Request request;Request* m_req=&request;Mode mode;Mode* m_mode=&mode;
+ Request request;Request* m_req=&request;Mode mode;Mode* m_mode=&mode;Queue m_atomicRequestQueue;
  int testError=22,framebuffer=11,tuple=1,fallbacks=0;
  bool reject(const char*,int){return false;}
  bool Submit(bool rejected, bool* lldvTestRejected=nullptr){if(rejected){FRAGMENT ++fallbacks;framebuffer=22;return true;}
@@ -310,7 +314,9 @@ struct Window {
 int main(){Window changed;changed.m_colorRangeTransition=true;
  assert(!changed.Submit(true) && changed.framebuffer==11 && changed.tuple==1 && !changed.fallbacks);
  assert(changed.Submit(false) && changed.framebuffer==22 && changed.tuple==2);
- Window ordinary;assert(ordinary.Submit(true) && ordinary.fallbacks==1);}
+ Window ordinary;assert(ordinary.Submit(true) && ordinary.fallbacks==1);
+ Window startup;startup.m_atomicRequestQueue.count=1;
+ assert(!startup.Submit(true) && startup.framebuffer==11 && startup.fallbacks==0);}
 '''.replace("FRAGMENT", fragment))
 
     def test_video_and_gui_shaders_refresh_live_in_gl_and_gles(self):

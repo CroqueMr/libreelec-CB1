@@ -277,7 +277,7 @@
     "tests/cb1/gbm_colour_owner.cpp": "45f85538ccd637934b2b88b1e0c9c277f60a9d11ddbba01d2c0eb153cd9597af",
     "tests/cb1/gbm_colour_transition.cpp": "66a2a80ba401489600acf678ee313d38cf7c9b2dc692018b5af350d2fbf6deee",
     "tests/cb1/test_gbm_colour_owner.py": "d525415d700a3d9b9672e4da0c2b64fc329db7221e4129d2992ad394b13814ab",
-    "tests/cb1/test_gbm_colour_transition.py": "317f24baed433bc44b9c145625313ea853a2b9f8ac3cf1d7297c4dfda47a055e",
+    "tests/cb1/test_gbm_colour_transition.py": "dc7937bd95a329db6d7355decc52a08adc6eaaabc18b842c55b12e2219627452",
     "tests/cb1/test_hdr10plus_atomic.py": "783241ac78270e1896c4bf46ac3353d5d76658a7e9ac074a03ef6c91f9e7d9e8",
     "tests/cb1/test_native_render_receipt.py": "d301d50d102dcaeab3e2d0139dd25cc745ff6c4e47b35ee50825d01b38aed208",
     "tests/cb1/test_ordinary_gui_transfer.py": "1e502440841fe984327ee172b5b1eaa29f26fedf176a3ec5911f4341530b2711",
