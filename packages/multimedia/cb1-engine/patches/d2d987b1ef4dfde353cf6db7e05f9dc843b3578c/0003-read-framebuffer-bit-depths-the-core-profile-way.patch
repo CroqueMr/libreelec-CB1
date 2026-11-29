@@ -1,6 +1,6 @@
-From 95ecd705e5edecfc40356fc705314c9c67d9d7a6 Mon Sep 17 00:00:00 2001
+From 8dc1f43f1f10654c37f46974d998893895990536 Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 23:30:10 +0100
+Date: Sun, 29 Nov 2026 23:46:35 +0100
 Subject: [PATCH] read framebuffer bit depths the core profile way
 
 ---
@@ -11,12 +11,12 @@ Subject: [PATCH] read framebuffer bit depths the core profile way
  4 files changed, 32 insertions(+), 5 deletions(-)
 
 diff --git a/config/owned-sources.json b/config/owned-sources.json
-index 61e1e2e..4f5b2e0 100644
+index 78e9fc8..ede74f9 100644
 --- a/config/owned-sources.json
 +++ b/config/owned-sources.json
 @@ -1,7 +1,7 @@
  {
-   "src/dvbridge_fel.c": "ecc8fa93e232a69345847544fd6283213740c7c21c1d0444dd1cb85f68fcf089",
+   "src/dvbridge_fel.c": "f3a4688d83992ff9dd746c75497762b72dc6e26289e9b0b99f139d891ab632a6",
    "src/dvbridge_gl_pack.h": "2ccd974503fbcbb33678ee2eff076a7a086bcd1796efa97010a1eebb901143f5",
 -  "src/dvbridge_gl_pack.c": "5bbed682b3b2f15de2fb0abeb8010d40e8b995cea7921f3c5e2706f37b21f52d",
 +  "src/dvbridge_gl_pack.c": "dcb6175b3cbe927ce09b3efec05d24100cebf0715c4e72186b8725625c392a60",

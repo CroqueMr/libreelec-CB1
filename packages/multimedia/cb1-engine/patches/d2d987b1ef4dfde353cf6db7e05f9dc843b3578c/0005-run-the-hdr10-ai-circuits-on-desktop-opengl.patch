@@ -1,6 +1,6 @@
-From 6249c0985044ac848526926e33818d60c0ac37d5 Mon Sep 17 00:00:00 2001
+From 1c90b1f550fc1bc0a2513e2c560dee47dd231e16 Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 23:30:10 +0100
+Date: Sun, 29 Nov 2026 23:46:35 +0100
 Subject: [PATCH] run the hdr10 ai circuits on desktop opengl
 
 ---
@@ -16,7 +16,7 @@ Subject: [PATCH] run the hdr10 ai circuits on desktop opengl
  9 files changed, 65 insertions(+), 8 deletions(-)
 
 diff --git a/config/owned-sources.json b/config/owned-sources.json
-index 4f7fc4c..5621af7 100644
+index 2871b9a..c9ac3f3 100644
 --- a/config/owned-sources.json
 +++ b/config/owned-sources.json
 @@ -7,19 +7,19 @@

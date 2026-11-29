@@ -1,6 +1,6 @@
-From 69bd8e512e8953feb5926a5e0318abf54e950c1a Mon Sep 17 00:00:00 2001
+From 1233897df4716a2cab183a36cc4bd636b2956d35 Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 23:30:10 +0100
+Date: Sun, 29 Nov 2026 23:46:35 +0100
 Subject: [PATCH] find desktop gl through glvnd opengl pc
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH] find desktop gl through glvnd opengl pc
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/config/owned-sources.json b/config/owned-sources.json
-index 9ea8a0e..61e1e2e 100644
+index 03081c6..78e9fc8 100644
 --- a/config/owned-sources.json
 +++ b/config/owned-sources.json
 @@ -25,7 +25,7 @@

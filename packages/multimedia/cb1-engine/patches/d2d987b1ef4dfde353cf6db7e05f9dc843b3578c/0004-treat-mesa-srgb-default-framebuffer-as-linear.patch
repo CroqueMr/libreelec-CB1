@@ -1,6 +1,6 @@
-From 7565fa43792172c54c1ffa31db3fdbe42c992759 Mon Sep 17 00:00:00 2001
+From 4a82e943c28baa22e1ef44ac4d88e6713ea95370 Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
-Date: Sun, 29 Nov 2026 23:30:10 +0100
+Date: Sun, 29 Nov 2026 23:46:35 +0100
 Subject: [PATCH] treat mesa srgb default framebuffer as linear
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH] treat mesa srgb default framebuffer as linear
  2 files changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/config/owned-sources.json b/config/owned-sources.json
-index 4f5b2e0..4f7fc4c 100644
+index ede74f9..2871b9a 100644
 --- a/config/owned-sources.json
 +++ b/config/owned-sources.json
 @@ -83,6 +83,6 @@
