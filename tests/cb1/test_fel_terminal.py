@@ -57,6 +57,22 @@ int main() {
             )
             subprocess.run([binary], check=True)
 
+    def test_packed_mel_seek_requires_local_rpu_proof(self):
+        engine = os.environ.get("CB1_TEST_ENGINE")
+        prefix = os.environ.get("FFMPEG_TEST_PREFIX")
+        if not engine or not prefix:
+            self.skipTest("Selected engine and matched FFmpeg required")
+        with tempfile.TemporaryDirectory() as temporary:
+            binary = Path(temporary) / "fel-mel-seek"
+            subprocess.run(
+                ["cc", "-std=c11", "-fsanitize=address,undefined", "-fno-pie", "-no-pie",
+                 "-I" + engine + "/src", "-I" + prefix + "/include",
+                 engine + "/tests/fel_mel_seek.c", "-L" + prefix + "/lib",
+                 "-lavformat", "-lavcodec", "-lavutil", "-o", str(binary)],
+                check=True,
+            )
+            subprocess.run([binary], check=True)
+
     def test_native_unpaired_mel_and_fel_terminal_invariants(self):
         prefix = os.environ.get("FFMPEG_TEST_PREFIX")
         if not prefix:
