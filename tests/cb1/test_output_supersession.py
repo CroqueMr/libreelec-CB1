@@ -318,6 +318,7 @@ bool StopDVBridgePlayback();bool HoldCB1Stop(){return false;}uint64_t m_masterFr
  Selection SelectedDVOutput(const VideoPicture*)const;
  Selection SelectedDVOutput(const VideoPicture*,const DVBRIDGE::OutputPreferences&,Capabilities&)const;
  bool PollRejectedDVSurface();
+ bool m_convertedSDRYuv422=false;
  bool RejectDVOutputSurface();
  bool EndDVBridge();
  void SetColorimetry(const VideoPicture*){}

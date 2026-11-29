@@ -113,11 +113,14 @@ struct Window {
  CDVBridgeState m_dvState;bool m_dvStopPending=false,m_sdrConversion=false;
  struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;}m_dvSelection;
  bool SDRBT2020DeepColorSupported()const{return false;}
+ bool m_convertedSDRYuv422=false;
+ std::optional<uint64_t> ConvertedSDRBT2020Yuv422()const{assert(false);return {};}
  std::optional<uint64_t> SDRBT2020MaxBpc()const{assert(false && "legacy transport must not request a wide-SDR floor");return {};}
  struct {
    bool captured=false;
    unsigned staged=0;
    bool Captured(){return captured;}
+   std::optional<uint64_t> Before(const char*)const{assert(false);return {};}
    bool Stage(CDRMAtomic&,bool,std::optional<uint64_t>,std::optional<uint64_t> colorFormat,
               std::optional<uint64_t> wideSDRMaxBpc){
      ++staged;
@@ -134,6 +137,7 @@ struct Window {
    std::static_pointer_cast<CDRMAtomic>(m_DRM)->stagedHDR=0;
  }
  void SetColorimetry(const VideoPicture* picture){assert(!picture);}
+ void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>){assert(false);}
  double m_preparedRenderPts{};
  unsigned m_preparedSource{7},m_cb1PageSource{},m_cb1DisplayedSource{};
  void TrackCB1VideoPage(bool pending) @TRACK@
