@@ -29,7 +29,7 @@ constexpr int DVBRIDGE_DV_IDLE=0,DVBRIDGE_DV_FAILED=3,AVCOL_TRC_GAMMA22=4,AVCOL_
 constexpr int DVBRIDGE_MODE_PLAYER_LED=8;
 namespace DVBRIDGE {
  enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};
- enum class OutputReason{None,ProcessingPending,RestoreFailed,ActivationFailed};
+ enum class OutputReason{None,ProcessingPending,RestoreFailed,ActivationFailed,TVLedModeRejected};
  struct StreamTelemetry{
   struct Value{struct{OutputReason reason=OutputReason::None;}transaction;};
   static Value Read(){return {};}
@@ -51,7 +51,7 @@ struct CDRMAtomic:DRM{
  bool AddProperty(void*,const char* name,uint64_t value){request[name]=value;return true;}
  void AllowModeset(){}
  unsigned DVActivationFailures(){return failures;}int DVActivationError(){return EINVAL;}
- void FailDVActivation(int){++failures;}bool CanRetryDVActivation(bool){return true;}
+ void FailDVActivation(int){++failures;}bool CanRetryDVActivation(bool){return true;}bool DVActivationModeTestRejected(){return false;}
  bool FlipPageTransactional(void*,bool){++commits;attempts.push_back(request);request.clear();return accept;}
 };
 struct CDVBridgeState{enum class Backend{KERNEL,NVIDIA};bool captured=true;
@@ -565,7 +565,7 @@ struct CDRMAtomic {
  std::optional<uint64_t> m_sdrRestoreColorspace;
  int m_cb1TimingInput=-1;uint64_t m_cb1SubmittedNs=0;
  struct Failures {
-  void Failed(int){} template<class... T>bool Record(T...){return false;}
+  void Failed(int,bool=false){} template<class... T>bool Record(T...){return false;}
   bool Recovered(uint64_t){return false;}unsigned Count(){return 0;}unsigned Recoveries(){return 0;}
  }m_dvRetry,m_dvFailures;
  std::deque<std::unique_ptr<Request>> m_atomicRequestQueue;Request* m_req=nullptr;
