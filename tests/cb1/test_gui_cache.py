@@ -286,9 +286,11 @@ constexpr int PL_COLOR_PRIM_BT_2020=3;
 constexpr int LOGWARNING=1;
 struct CLog{template<class... T>static void Log(T...){}};
 constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
-struct Connector{std::optional<uint64_t> GetPropertyValue(const char*) const {return {};}};
+constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT=1;
+struct Connector{std::optional<uint64_t> GetPropertyValue(const char*) const {return {};}
+ std::optional<uint64_t> GetPropertyEnumValue(const char*,const char*)const{return {};}};
 struct DRM{virtual~DRM()=default;Connector connector;Connector*GetConnector(){return &connector;}
- void RequestModeset(){}};
+ bool HasQuirk(int)const{return false;}void RequestModeset(){}};
 struct CDRMAtomic:DRM{void DiscardPendingColorRequest(){}};
 struct CDVBridgeGLES{
  struct Submission{int sourceSideData=0;};
@@ -301,6 +303,7 @@ struct CDVBridgeGLES{
 struct Window{
  bool m_dvFrame=true,m_cb1FramePending=false;int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
+ bool m_convertedSDRYuv422=false;
  struct{struct{struct{int gamut=0;}sdr;}policy;}m_dvSelection;
  bool SDRBT2020DeepColorSupported() const{return false;}
  std::optional<uint64_t> SDRBT2020MaxBpc() const{return {};}

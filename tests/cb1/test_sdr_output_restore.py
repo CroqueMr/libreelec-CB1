@@ -129,6 +129,7 @@ struct Window{
  bool RequeueOutputProperties() @REQUEUE@
  bool PrepareOrdinaryDVOutput(const Picture* picture) @ORDINARY_PREPARE@
  bool FlipDVBridgePage(CDVBridgeState&,bool,bool,bool,void*){assert(false);return false;}
+ bool m_convertedSDRYuv422=false;
  bool RejectDVOutputSurface() @REJECT@
  bool PollRejectedDVSurface() @POLL@
  bool RecoverDVActivation() @RECOVER@
@@ -203,7 +204,9 @@ int main(int argc,char**argv){
   if(scenario=="fence")w.m_dvContext->fence=false;
   if(scenario=="rebind")w.bind=false;
   if(scenario=="poll")w.m_dvContext->status=DVBRIDGE_DV_FAILED;
+  w.m_convertedSDRYuv422=true;
   assert(!w.RejectDVOutputSurface() && w.m_dvRollbackFailed);
+  assert(!w.m_convertedSDRYuv422);
   w.m_dvContext->fence=true;w.bind=true;w.m_dvContext->status=DVBRIDGE_DV_IDLE;
   w.restore=true;drm->accept=true;
   assert(!w.Prepare() && w.m_dvRollbackFailed && w.m_dvRejectedSurface);

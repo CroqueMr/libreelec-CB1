@@ -52,6 +52,8 @@ struct CWinSystemGbmGLESContext {
   return drm->connector.SupportsProperty(SDR_BT2020_DEEP_COLOR);
  }
  std::optional<uint64_t> SDRBT2020MaxBpc()const{return 10;}
+ bool m_convertedSDRYuv422=false,wideYuv422=false;
+ std::optional<uint64_t> ConvertedSDRBT2020Yuv422()const{return wideYuv422?std::optional<uint64_t>{3}:std::nullopt;}
  uint64_t GetEffectiveMaxBpc(std::optional<uint64_t> restored)const{return restored.value_or(8);}
  bool m_dvStopPending=false;
  bool m_cb1RestoringPreferences=false,m_hdrConversion=false,m_sdrConversion=false,m_dvOrdinaryFrame=false,m_dvEndPending=false;
@@ -198,6 +200,38 @@ int main(){
   assert(native->pending.contains("Broadcast RGB")==hasRange);
   if(hasRange) assert(native->pending.at("Broadcast RGB")==1);
  }
+ // The wide SDR fallback owns the guard, depth and format of the same request.
+ CWinSystemGbmGLESContext wide422;
+ auto wire=std::dynamic_pointer_cast<CDRMAtomic>(wide422.m_DRM);
+ wire->connector=drm.connector;wire->connector.cache["color format"]=0;
+ wire->connector.cache["max bpc"]=8;wire->connector.cache[SDR_BT2020_DEEP_COLOR]=0;
+ wide422.wideYuv422=true;wide422.m_hdrConversion=wide422.m_sdrConversion=true;
+ wide422.m_dvSelection.policy.sdr.gamut=DVBRIDGE_GAMUT_BT2020;
+ assert(wide422.CaptureCB1ConnectorPreferences());
+ assert(wide422.StageCB1ConnectorPreferences(false) && wide422.m_convertedSDRYuv422);
+ assert(wire->pending.at("color format")==3 && wire->pending.at("max bpc")==10 &&
+        wire->pending.at(SDR_BT2020_DEEP_COLOR)==1 && wide422.TransportLimitedColor()==false);
+ wire->Commit(false);assert(wire->connector.cache.at("color format")==0);
+ assert(wide422.StageCB1ConnectorPreferences(false));wire->Commit(true);
+ assert(wire->connector.cache.at("color format")==3);
+ wide422.wideYuv422=false;
+ assert(wide422.StageCB1ConnectorPreferences(false) && !wide422.m_convertedSDRYuv422);
+ assert(wire->pending.at("color format")==1);wire->Commit(false);
+ wide422.wideYuv422=true;assert(wide422.StageCB1ConnectorPreferences(false));wire->Commit(true);
+ wire->addSuccess=false;
+ assert(!wide422.StageCB1ConnectorPreferences(true) && !wide422.m_convertedSDRYuv422);
+ wire->addSuccess=true;
+ assert(wide422.StageCB1ConnectorPreferences(true) && !wide422.m_convertedSDRYuv422);
+ assert(wire->pending.at("color format")==0 && wire->pending.at("max bpc")==8 &&
+        wire->pending.at(SDR_BT2020_DEEP_COLOR)==0);
+ wire->Commit(false);assert(wide422.m_cb1ConnectorState.Captured());
+ assert(wide422.StageCB1ConnectorPreferences(true));wire->Commit(true);wide422.CompleteCB1ConnectorRestore();
+ assert(wire->connector.cache.at("color format")==0 && !wide422.m_convertedSDRYuv422);
+ // A DV circuit must own its transport even if an earlier converted frame was staged.
+ assert(wide422.m_dvState.CaptureColorPreferences(*wire,8));
+ wide422.m_hdrConversion=wide422.m_sdrConversion=false;
+ wide422.m_convertedSDRYuv422=true;
+ assert(wide422.StageTransportPreferences() && !wide422.m_convertedSDRYuv422);
  w.m_dvState.Restored();w.m_hdrConversion=false;assert(w.ConnectorPreferencesAllowed());
  for(int flag=0;flag<7;++flag){
   w.pendingRestore=flag==0;w.m_dvOutputSurface=flag==1;w.pendingSurface=flag==2;

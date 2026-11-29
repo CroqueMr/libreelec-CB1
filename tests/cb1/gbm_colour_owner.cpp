@@ -93,6 +93,8 @@ template<class K,class V> std::map<K,V> make_map(std::initializer_list<std::pair
 // NATIVE_CONSTANTS
 struct CWinSystemGbm {
  bool allowed=true;int colorSpaceApplications=0;
+ bool m_convertedSDRYuv422=false;
+ std::optional<uint64_t> ConvertedSDRBT2020Yuv422()const{return {};}
  std::shared_ptr<CDRMUtils> m_DRM=std::make_shared<CDRMAtomic>();Blob m_hdrBlob;
  bool ConnectorPreferencesAllowed() const {return allowed;}
  bool deepVisual=true;int outputDepth=10;
@@ -108,7 +110,9 @@ struct CWinSystemGbm {
  bool BeginGuiComposite(bool) {return IsHdrComposite() && fboAvailable;}
  bool IsHdrComposite() const {return guiTransfer!=0;}
 
- void DeferConnectorPreferences();bool UseLimitedColor();void ApplyColorspace();void SetColorimetry(const VideoPicture*, bool sdrToBT709=false);
+ void DeferConnectorPreferences();bool UseLimitedColor();void ApplyColorspace(std::optional<bool> = {});
+ void SetColorimetry(const VideoPicture*, bool sdrToBT709=false);
+ void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>);
  std::optional<uint64_t> m_queuedColorspace;
  KODI::UTILS::Colorimetry m_colorimetry=KODI::UTILS::Colorimetry::DEFAULT;
  std::optional<bool> activeRange;
@@ -130,6 +134,11 @@ int main() {
  drm->connector.cache["Colorspace"]=0;
  drm->connector.enums["Colorspace"]={{"Default",0},{"BT2020_RGB",1},{"BT2020_YCC",2},{"BT709_YCC",3}};
  VideoPicture picture;
+ w.allowed=false;w.SetColorimetryForOutput(&picture,false,true);
+ assert(drm->pending.at("Colorspace")==2 && "converted Y422 must signal YCC");
+ w.SetColorimetry(&picture);
+ assert(drm->pending.at("Colorspace")==1 && "converted Y422 must not leak into ordinary signaling");
+ w.allowed=true;
  w.m_colorFormat=3;w.ApplyConnectorProperties();w.SetColorimetry(&picture);assert(drm->pending.at("Colorspace")==2);
  // The Kodi SDR shader converts wide-gamut pixels to 709. Exercise both wire encodings.
  w.SetColorimetry(&picture, true);
