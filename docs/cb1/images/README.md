@@ -3,18 +3,22 @@
 ## Player Information and Quick Switch
 
 Player Information was captured on the AMD Ryzen 5 7430U with 4K Dolby Vision
-Profile 7 FEL at 23.976 fps. Quick Switch uses an Intel capture from *1917*.
-The availability labels were removed from the Quick Switch image for documentation.
+Profile 7 FEL at 23.976 fps. The R1.3.0 Quick Switch illustration preserves
+the existing *1917* background and shows the actual Upscalers panel captured
+on the Ryzen 5 7430U. The panel and footer are composited without changing
+their labels or relative proportions. It illustrates the interface, not
+playback of that exact source or image fidelity.
 
 | Image | Panel |
 | --- | --- |
 | [Player Information](player-information-amd-1917-bright.png) | Master Reference active with Full FEL and TV-led output. The image was brightened slightly, the seek bar was removed, and the Drop / Skip counter was retouched to show 0 / 0 for illustration. [Original capture](player-information-amd-1917.png) |
-| [Quick Switch](quick-switch-intel-1917.png) | The Master Reference row is active and highlighted. |
+| [Quick Switch](quick-switch-r130-1917.png) | R1.3.0 Upscalers tab with NScale Fast selected, composited over the established background. |
 
 ## Earlier captures
 
 | Image | Source |
 | --- | --- |
+| [Previous Quick Switch](quick-switch-intel-1917-balanced.png) | Historical Intel capture; availability labels were removed for documentation. |
 | [Playback settings](playback-settings-4modes-r2.png) | Intel N100 running 4Modes-r2. |
 | [Compact Quick Switch](quick-switch-compact-pr165.png) | Compact layout from [PR #165](https://github.com/CroqueMr/libreelec-x86-DV/pull/165). |
 | [Blu-ray BD-J menu](bluray-bdj-menu.jpg) | Back to the Future menu from the Blu-ray ISO test campaign. |
