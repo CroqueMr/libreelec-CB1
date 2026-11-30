@@ -41,3 +41,10 @@ class IndependentUpscalerContract(unittest.TestCase):
         self.assertIn("!ExternalLabel(EXTERNAL_LAST).empty()", defaults)
         self.assertIn("{AT_LEAST_1080P, BELOW_1080P}", defaults)
         self.assertIn("SetDefault(EXTERNAL_LAST)", defaults)
+
+    def test_external_compute_does_not_change_engine_context(self):
+        src = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
+        context = body(src, "bool ExternalContext()")
+        self.assertIn("pl_opengl_create_with_gles_compute", context)
+        self.assertIn("pl_opengl_create(m_state->log, &params)", src)
+        self.assertIn("BorrowTexture(gpu, image.planes[0].texture)", src)
