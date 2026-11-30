@@ -160,6 +160,8 @@ int main() {
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
         start = renderer.index("ESCALINGMETHOD OutputScalingMethod(")
         end = renderer.index("} // namespace", start)
+        header = (VIDEO_RENDERERS / "UpscalerSettings.h").read_text()
+        route = "constexpr bool SupportsCB1Route(int method, bool masterReference) " + body(header, "constexpr bool SupportsCB1Route(")
         execute(f'#include "{(VIDEO_RENDERERS / "ExternalUpscaler.h").as_posix()}"\n' + """
 #include <cassert>
 
@@ -186,6 +188,7 @@ bool UsesShaderHooks(int method)
 {
   return method == VS_SCALINGMETHOD_FSRCNNX || method == VS_SCALINGMETHOD_ANIME4K || UsesExternalHooks(method);
 }
+""" + route + """
 }
 """ + renderer[start:end] + """
 int main()
