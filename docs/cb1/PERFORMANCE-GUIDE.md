@@ -8,7 +8,7 @@ On the Ryzen 5 7430U with **Beta5 Debug**, the circuit then named **Standard** r
 
 ## Video upscalers
 
-Kodi keeps its existing scaler by default. The video scaler has independent settings for 1080p and above and below 1080p. Both offer the same filters across SDR, HDR and Dolby Vision. The selected video upscaler runs when the picture needs enlargement. Player Information shows it when active.
+The video upscaler has independent settings for 1080p and above and below 1080p. Both offer the same filters across SDR, HDR, HLG and Dolby Vision, independently of the selected playback circuit. With the verified NScale bundle installed, a new profile defaults to **CB1 NScale Fast** for both resolution ranges; without it, **Kodi default** remains the default. Existing explicit settings are preserved. Scaling is applied only when enlargement is needed, and Player Information reports the filter actually used.
 
 | Filter | What it does | Median GPU time, film / animation |
 | --- | --- | --- |
@@ -20,6 +20,16 @@ Kodi keeps its existing scaler by default. The video scaler has independent sett
 | Anime4K Fast | Uses a lightweight CNN upscaler aimed at animated edges and detail. | 28.91 / 30.38 ms |
 
 The **Ryzen 5 7430U SDR scaling comparison** uses matching 1080p-to-4K crops from *Tears of Steel* and *Sintel*. These are GPU render timings for the scaling comparison. Decode, subtitles and display are outside the timings. The PDF includes P95 and the exact crop coordinates. Blender Foundation film stills are credited in the report under CC BY 3.0. [PDF with same-position crops and timings](../reports/upscaler-comparison-amd.pdf)
+
+### CB1 NScale and NScale Fast
+
+NScale is the separately licensed neural upscaler included in the official R1.3.0 distribution image. NScale prioritizes faithful reconstruction; NScale Fast reduces GPU cost and is the recommended starting point on integrated graphics. The generic external-upscaler interface is open source; the private runtime and model assets are not included in this repository.
+
+The [interactive comparison](https://croquemr.github.io/CB1-NScale-Comparison/) provides synchronized crops and performance measurements from the same film and animation frames. Its measurements are separate from the historical AMD shader table above.
+
+In the R1.3.0 qualification, NScale Fast held 24 fps with 720p and 1080p inputs on both Intel N100 and Ryzen 5 7430U, and 60 fps on the tested Ryzen. Full NScale is more demanding and does not run in real time on the N100 in the measured 1080p cases. Even Fast may exceed the N100's GPU budget at 60 fps. Actual load depends on source geometry, output resolution, frame rate, circuit and GPU. Switching shaders during a film may briefly cause skips while the new filter is prepared. These are measured examples, not throughput guarantees.
+
+[Published R1.3.0 qualification](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.3.0) · [Live selection and defaults](PLAYBACK.md#geometry-scaling-and-display-modes).
 
 The **FEL upscaler** is a separate stage. It resamples the enhancement layer before reconstruction. Master Reference retains its dedicated FEL reconstruction filters when the final picture is enlarged with a video upscaler. [FEL visual comparison](FEL-UPSCALING.md)
 

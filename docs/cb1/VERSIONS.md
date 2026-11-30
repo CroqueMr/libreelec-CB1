@@ -1,13 +1,13 @@
 # Versions and source repositories
 
-The **CB1-R1.3.0** integration uses the following component versions. Its build sources are pinned in the native LibreELEC package recipes; the retained `CB1/` snapshot is not the linked CB1 1.2 engine.
+The **CB1-R1.3.0** image was built from [23844704](https://github.com/CroqueMr/libreelec-CB1/tree/23844704acf0a9dcf0971fc2b96640700f68c1ba). It uses the following component versions. Its build sources are pinned in the native LibreELEC package recipes; the retained `CB1/` snapshot is not the linked CB1 1.2 engine.
 
 | Component | Version / source |
 | --- | --- |
 | Integration | [CB1-R1.3.0](RELEASE-R1.3.0.md) |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/10b56193137caf65391fe8355b8c211d76c014e1) |
-| CB1 engine | [1.2](https://github.com/CroqueMr/CB1/tree/747630984675bce64bfefd3835e5c1c28ef8f38a) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/ee7b5db41411b3b40f13a85b67b740c227fdc3d1) |
+| CB1 engine | [1.2](https://github.com/CroqueMr/CB1/tree/e28a8fa885dd0f60719b935644480149edc34439) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/dbe897dabe2f0f34b60cb8cd94d353f6ae0b6aed) |
 | libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/58cb63dd1c5d8ef4998aa524cb435077883e8c03) |
@@ -18,8 +18,9 @@ The **CB1-R1.3.0** integration uses the following component versions. Its build 
 | NVIDIA, Turing and newer | R620 620.73.04 |
 | NVIDIA, Pascal | R580 580.196.07; automatically selected in the same image |
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
+| CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/747630984675bce64bfefd3835e5c1c28ef8f38a/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/CIRCUITS.md).
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 

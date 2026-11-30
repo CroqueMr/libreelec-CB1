@@ -98,18 +98,23 @@ the original Master metadata. [Conditions and defaults](https://github.com/Croqu
 Press **O**:
 
 1. Player information.
-2. Quick rendering selection, when applicable.
+2. Quick Switch, when applicable.
 3. Video only.
 
 Play/pause and seek remain available. Quick rendering selection is always
 enabled. Disable **Enhanced Player information** to use Kodi's original panel
 without removing the quick selector.
 
-The quick selector uses Kodi controls in a compact bottom-right panel. Its height
-follows the available modes; longer lists use native scrolling. Other selectors
-keep the active skin's layout.
+Quick Switch uses Kodi controls in a compact bottom-right panel. Press
+**Left** to choose an upscaler and **Right** to choose a rendering circuit.
+A live upscaler choice applies to the current video only; it does not change
+the saved defaults. Unavailable choices show their reason. The panel height
+follows the available options; longer lists use native scrolling. Other
+selectors keep the active skin's layout.
 
-![RC3 Quick Switch rendering selection](images/quick-switch-rc3.png)
+![R1.3.0 Quick Switch with NScale Fast selected](images/quick-switch-r130-1917.png)
+
+*Interface montage: the panel is from an actual R1.3.0 capture.*
 
 **Enhanced Player information** and **Show playback mode at start** are at Advanced
 level. The startup notification is off by default and does not repeat on manual
@@ -135,23 +140,27 @@ Kodi owns the output resolution, refresh-rate whitelist, aspect ratio, zoom and
 video rectangle. **Upscaler – 1080p and above** and **Upscaler – below 1080p**
 select a spatial filter by source resolution, including for HDR and Dolby Vision.
 The first setting applies from 1920 pixels wide or 1080 pixels high, so it also
-covers cropped 1080p films. Both start at **Kodi default**, which
-uses the existing video scaling preference, including per-title settings. A new
-Kodi profile uses bilinear. The separate **Auto** choice uses Kodi's automatic
-filter selection. Player Information shows the effective filter when the video
-is enlarged.
+covers cropped 1080p films. On a new profile with the verified NScale runtime
+included in the official image, both settings default to **CB1 NScale Fast**.
+Existing explicitly saved choices are preserved. Public-source builds without
+the bundle default to **Kodi default**, which follows Kodi's normal video
+scaling preference, including per-title settings. The separate **Auto**
+choice uses Kodi's automatic filter selection.
 
-The two menus offer the same filters, including FSR 1 EASU, EASU + RCAS,
-FSRCNNX x2 and Anime4K Fast. Shader presets run for supported texture, colour
-and geometry combinations. Outside Master Reference, an unavailable combination
-uses the configured Kodi scaler. The panel reports the applied filter. RCAS is
-a separate sharpening pass after EASU.
+Both settings offer the same filters, and NScale and NScale Fast appear just
+after Kodi default when the bundle is available. The final spatial filter is
+independent of the selected playback circuit: native SDR, HDR10, HDR10+, HLG,
+and CB1 conversions including Dolby Vision Master Reference and LLDV. Native
+BT.601 and 8-bit HLG sources are supported by the shader path. Geometry,
+decoder texture format and GPU capabilities still determine whether a filter
+can run; when unavailable or unsuccessful, Kodi uses its supported scaler
+instead. Player Information reports the filter actually used, and displays
+no upscaler when enlargement is unnecessary.
 
-Dolby Vision Master Reference runs EASU + RCAS, FSRCNNX, and Anime4K Fast in
-its final spatial pass, before overlays and tunnel packing. FSRCNNX processes
-the reconstructed luma and preserves the two opponent channels. The output
-texture keeps Master Reference precision. An upscaler that fails to render
-does not report itself as applied.
+In CB1 rendering circuits, spatial scaling runs in the final picture stage
+without changing the negotiated output or the reconstruction contract.
+Master Reference retains its reconstruction precision. RCAS is a separate
+sharpening pass after EASU. [Image quality and performance](PERFORMANCE-GUIDE.md#video-upscalers).
 
 Reconstruction and processing precede final spatial scaling and tunnel packing.
 FEL upscaling is a separate enhancement-layer operation.

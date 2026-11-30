@@ -2,7 +2,7 @@
 
 ## CB1-R1.3.0 x86-64 image
 
-Use the [source revision corresponding to the release](../../README.md) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.2, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
+Use the [source revision corresponding to the release](https://github.com/CroqueMr/libreelec-CB1/tree/23844704acf0a9dcf0971fc2b96640700f68c1ba) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.2, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
 ```sh
 python3 scripts/cb1-stage.py --check
@@ -13,7 +13,14 @@ The default output files are `LibreELEC-x86_64-13.0-CB1-R1.3.0.img.gz` and `Libr
 
 ## Optional independent upscalers
 
-The public source build includes the external upscaler interface, not the separately licensed NScale runtime. Distribution images may include a verified runtime bundle staged outside Git. A public-source build without it retains the native Kodi upscalers.
+The public source build includes the generic external-upscaler interface, not
+the separately licensed CB1 NScale runtime, shaders or model assets. The
+official R1.3.0 distribution images include the verified NScale bundle staged
+outside Git. With the bundle installed, NScale Fast is the default for new
+profiles. Source-only builds without it retain Kodi Default and the other
+open-source upscalers. The bundle is not a dependency of the public build.
+
+[User settings and performance](PERFORMANCE-GUIDE.md#cb1-nscale-and-nscale-fast).
 
 ## External applications
 

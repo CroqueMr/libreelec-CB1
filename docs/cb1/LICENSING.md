@@ -15,6 +15,7 @@ build. Existing upstream files retain their own notices.
 | Intel/AMD display-driver and HDMI 3D changes | Existing MIT/GPL-2.0-compatible file notices; Linux remains GPL-2.0-only |
 | LightGBM library | MIT |
 | L1/L3 model assets | GPL-2.0-or-later, owner's additional grant dated 2026-10-22 |
+| CB1 NScale runtime and model assets | Separately licensed bundle in the official distribution image; not part of the public source tree |
 | NVIDIA open kernel modules | MIT OR GPL-2.0-only |
 | NVIDIA userspace/firmware | NVIDIA redistribution terms, not GPL |
 | Original project tooling/documentation and other dependencies | MIT where declared; otherwise their retained upstream/file terms |
@@ -24,10 +25,13 @@ complete image. FFmpeg retains `--enable-gpl --enable-version3` and the selected
 Kodi build retains its GPLv3 conditions. An API or shared-library boundary does
 not remove those requirements. [Engine license details](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/LICENSING.md).
 
-Source archives provide release sources, patches, the model and build material.
-Keep source and vendor inputs available alongside the binaries, with notices and
-license texts. The model lock records the owner's additional grant and
-`redistribution_cleared: true`; weights and normalization are unchanged.
+Source archives provide release sources, patches, the L1/L3 metadata model
+and build material. Keep source and vendor inputs available alongside the
+binaries, with notices and license texts. The L1/L3 model lock records the
+owner's additional grant and `redistribution_cleared: true`; weights and
+normalization are unchanged. The CB1 NScale runtime is distinct from the L1/L3
+metadata model and is distributed separately under its own terms. The public
+source tree includes only the generic optional upscaler interface.
 No proprietary Dolby SDK is used. This license inventory is not patent clearance.
 
 Published Beta5's historical inventory is retained in the
