@@ -29,7 +29,7 @@ The [interactive comparison](https://croquemr.github.io/CB1-NScale-Comparison/) 
 
 In the R1.3.0 qualification, NScale Fast held 24 fps with 720p and 1080p inputs on both Intel N100 and Ryzen 5 7430U, and 60 fps on the tested Ryzen. Full NScale is more demanding and does not run in real time on the N100 in the measured 1080p cases. Even Fast may exceed the N100's GPU budget at 60 fps. Actual load depends on source geometry, output resolution, frame rate, circuit and GPU. Switching shaders during a film may briefly cause skips while the new filter is prepared. These are measured examples, not throughput guarantees.
 
-[Published R1.3.0 qualification](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.3.0) · [Live selection and defaults](PLAYBACK.md#geometry-scaling-and-display-modes).
+[CB1 NScale repository](https://github.com/CroqueMr/CB1-NScale) · [Published R1.3.0 qualification](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.3.0) · [Live selection and defaults](PLAYBACK.md#geometry-scaling-and-display-modes).
 
 The **FEL upscaler** is a separate stage. It resamples the enhancement layer before reconstruction. Master Reference retains its dedicated FEL reconstruction filters when the final picture is enlarged with a video upscaler. [FEL visual comparison](FEL-UPSCALING.md)
 
