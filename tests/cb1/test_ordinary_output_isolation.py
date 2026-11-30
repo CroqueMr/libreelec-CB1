@@ -38,7 +38,8 @@ struct VideoPicture {
 };
 namespace DVBRIDGE {
  enum class OutputMode {Disabled=2,Standard=0,HDR10=1,MasterReference=4,SDR=6}; enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR,PlayerLed};
- enum class OutputReason {None,RestoreFailed,SourceIneligible,TVProfileRequired,ProcessingPending};
+ enum class OutputReason {None,RestoreFailed,SourceIneligible,TVProfileRequired,ProcessingPending,InsufficientAIMemory};
+ struct PlaybackNotification{static void ReportAIMemoryFallback(){}};
  enum class HDR10SourceMode {Native,ReferenceDV};
  enum class SDRSourceMode {Native,HDR10,DolbyVision};
  struct Policy {int mode=0;struct {int gamut=0;}sdr;};

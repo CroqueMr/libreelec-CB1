@@ -107,7 +107,7 @@ int main(){VideoPicture picture;Worker worker;
 enum {CB1_AI_READY,CB1_AI_PENDING,CB1_AI_INCOMPATIBLE};constexpr int LOGWARNING=1;
 constexpr const char* CB1_L1L3_BUNDLE_DIR="unused";
 namespace DVBRIDGE {
-enum class OutputRoute{Vanilla,NativeDV};enum class OutputReason{None,ActivationFailed,ProcessingPending,NoDVTransport};
+enum class OutputRoute{Vanilla,NativeDV};enum class OutputReason{None,ActivationFailed,ProcessingPending,NoDVTransport,InsufficientAIMemory};
 enum class HDR10SourceMode{Native,ReferenceDV,HDR10PlusDV,SDR};
 struct SourceBinding{int stream=1,revision=2,picture=3;bool operator==(const SourceBinding&)const=default;};
 struct Preferences{HDR10SourceMode hdr10Source=HDR10SourceMode::ReferenceDV;int revision=4;};
@@ -226,7 +226,8 @@ namespace DVBRIDGE {
 enum class OutputMode{Disabled,Standard,MasterReference};enum class HDR10SourceMode{Native,ReferenceDV,SDR};
 enum class SDRSourceMode{Native,HDR10,DolbyVision};
 enum class OutputRoute{Vanilla,DV,HDR10};
-enum class OutputReason{None,SourceIneligible,ProcessingPending,ActivationFailed,NoHDR10Transport};
+enum class OutputReason{None,SourceIneligible,ProcessingPending,ActivationFailed,NoHDR10Transport,InsufficientAIMemory};
+struct PlaybackNotification{static void ReportAIMemoryFallback(){}};
 }
 struct Window{
  struct{DVBRIDGE::OutputMode output=DVBRIDGE::OutputMode::Standard;bool allowMasterFallback=false;

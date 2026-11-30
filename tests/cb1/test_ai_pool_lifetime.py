@@ -23,7 +23,7 @@ struct ICallbackHWAccel{
 };
 struct AVCodecContext{void* opaque;};
 struct CDVDVideoCodec{enum VCReturn{VC_NONE,VC_REOPEN,VC_FATAL};};
-auto Check(AVCodecContext* avctx,unsigned m_hdr10AIBuffers,int state=VAAPI_OPEN){
+auto Check(AVCodecContext* avctx,unsigned m_hdr10AIBuffers,int state=VAAPI_OPEN,bool m_hdr10AIMemoryLimited=false){
  GATE
  return state==VAAPI_ERROR ? CDVDVideoCodec::VC_FATAL : CDVDVideoCodec::VC_NONE;
 }
@@ -35,6 +35,7 @@ int main(){
  outputActive=true;callback.requested=64;assert(Check(&context,36)==CDVDVideoCodec::VC_REOPEN && callback.reopens==2);
  assert(Check(&context,36,VAAPI_LOST)==CDVDVideoCodec::VC_NONE && callback.reopens==2);
  assert(flushes==2);
+ assert(Check(&context,6,VAAPI_OPEN,true)==CDVDVideoCodec::VC_NONE && callback.reopens==2 && flushes==2);
  for(int failure : {1,2}){ // Negative ACK and timeout share Reset's error contract.
   (void)failure;outputActive=true;resetState=VAAPI_ERROR;
   assert(Check(&context,36)==CDVDVideoCodec::VC_FATAL && callback.reopens==2);
