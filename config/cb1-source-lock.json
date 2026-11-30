@@ -370,7 +370,7 @@
     "tests/cb1/test_pascal_hdr10_scanout.py": "51c1e4a24733815b9f26bf9b9ebb5f53d50f355d1bb8b9cc3b06bba1b63d6d12",
     "tests/cb1/test_output_window_teardown.py": "ad4e6dc14ef8104ff156639c905488769591e4db5b855b06707ac712e763934d",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9008-optional-vsif-reference.patch": "5b1f0fea996844004f837559ce7acd714a23bbf5017a1cf12f1950c23bfceeb7",
-    "config/cb1-patch-index.json": "0e76caf787aba7409694b8e8408e19dafeca46d2bb295b4a856b3d02f7a3dc27",
+    "config/cb1-patch-index.json": "3717361508d428c3e3f7fa91afb21cbbf5a6d8db54e29cfdcdae3a0af8c5628e",
     "projects/Generic/patches/linux/linux-9948-intel-hdmi-ready-recovery.patch": "c10f4aa258ca6d2be95a175006389362ccfad3566cff1e892f0b162faf486780",
     "projects/Generic/patches/linux/linux-9970-rx550-native-dv.patch": "1cbb750f5bf019430e7762785824169b0fafcf65f458267d2cec2412c8a0b204",
     "tests/cb1/test_bluray_overlay_order.py": "538775e911baa402d135669964fb31e021a121bf66ee06d95e1068777a9bf27c",
@@ -590,7 +590,12 @@
     "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
     "docs/cb1/DIAGNOSTICS.md": "21c24c06aaabb0e727107c95d24c4654981ce4861ee93f9990fb7c6c49997d20",
     "tests/cb1/test_amd_stream_diagnostics.py": "1ecd3738f5a143ac71fb0b33a397dd413f6fdec556816e3fff5e0442060284f4",
-    "tests/cb1/test_cb1_reset_settings.py": "93fb0b6e6d07bb466a7d4b5af04b168feb57d8ae6d7f1d3c13077ff99b02abaf"
+    "tests/cb1/test_cb1_reset_settings.py": "93fb0b6e6d07bb466a7d4b5af04b168feb57d8ae6d7f1d3c13077ff99b02abaf",
+    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9012-native-output-bpc-readback.patch": "a0c2d829b9911e7af2a159cf69661c741110e8d8e8d50e4eedaddfb9b183f566",
+    "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9011-native-output-bpc-readback.patch": "7b7b11825415313c5630a02762dc260e4278cecfe34895f019eee9759f282382",
+    "tests/cb1/nvidia_r620_output_bpc.py": "cc643b0d7b819f404e80773f0cd21149597948cb157503a0fd471207e12c4b50",
+    "tests/cb1/nvidia_r580_output_bpc.py": "973326bccabc6c9fa293307a4a53889ad6dbcbbb125c9f7c5c6daff684927f17",
+    "tests/cb1/test_nvidia_output_bpc.py": "a033db41e1ee1658b37d13160947c7ef71bd35f4af6177991fe4b225419460e9"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
