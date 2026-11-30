@@ -13,6 +13,56 @@ MEDIA = ROOT / 'projects/Generic/filesystem/usr/share/kodi/media'
 
 
 class QuickSwitchResources(unittest.TestCase):
+    def test_tabs_are_optional_and_highlight_exactly_the_current_page(self):
+        panel = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml').find(
+            "./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
+        gate = 'String.IsEqual(Window.Property(CB1.SwitchTabs),true)'
+        page = 'String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)'
+        tabs = panel.find("control[@type='group'][visible='" + gate + "']")
+        self.assertIsNotNone(tabs, 'The two-page switch needs a conditional tab header')
+        labels = tabs.findall("control[@type='label']")
+        for name, active in (('$LOCALIZE[41518]', page), ('$LOCALIZE[41519]', '!' + page)):
+            with self.subTest(name=name):
+                choices = [label for label in labels if label.findtext('label') == name]
+                self.assertEqual({label.findtext('visible'): label.findtext('textcolor')
+                                  for label in choices},
+                                 {active: 'FF65E18D',
+                                  page if active.startswith('!') else '!' + page: 'FFC2CCCF'})
+                self.assertEqual(len(choices), 2)
+                self.assertEqual([choices[0].findtext(tag) for tag in ('left', 'top', 'width', 'height')],
+                                 [choices[1].findtext(tag) for tag in ('left', 'top', 'width', 'height')])
+                for label in choices:
+                    self.assertEqual(label.findtext('wrapmultiline'), 'false')
+                    self.assertEqual(label.findtext('scroll'), 'false')
+        self.assertEqual({label.findtext('label') for label in labels if label.find('visible') is None},
+                         {'\u2039', '\u203a'})
+        self.assertFalse(tabs.findall(".//control[@type='button']"), 'Navigation belongs to the list')
+
+    def test_tab_header_stays_inside_title_line_and_panel_padding(self):
+        panel = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml').find(
+            "./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
+        tabs = panel.find("control[@type='group'][visible='String.IsEqual(Window.Property(CB1.SwitchTabs),true)']")
+        self.assertIsNotNone(tabs)
+        def size(node, tag):
+            return int(node.findtext(tag, '0'))
+        title = panel.find("control[@id='1']")
+        self.assertGreaterEqual(size(tabs, 'left'), size(title, 'left') + size(title, 'width'))
+        self.assertEqual(size(tabs, 'top'), size(title, 'top'))
+        self.assertEqual(size(tabs, 'height'), size(title, 'height'))
+        self.assertEqual(size(tabs, 'left') + size(tabs, 'width'), size(panel, 'width') - 24)
+        for child in tabs.findall('control'):
+            self.assertGreaterEqual(size(child, 'left'), 0)
+            self.assertLessEqual(size(child, 'left') + size(child, 'width'), size(tabs, 'width'))
+            self.assertGreaterEqual(size(child, 'top'), 0)
+            self.assertLessEqual(size(child, 'top') + size(child, 'height'), size(tabs, 'height'))
+        upscalers = tabs.find("control[label='$LOCALIZE[41518]']")
+        circuits = tabs.find("control[label='$LOCALIZE[41519]']")
+        self.assertLessEqual(size(upscalers, 'left') + size(upscalers, 'width'), size(circuits, 'left'))
+        for ident in ('3', '6'):
+            rows = panel.find("control[@id='" + ident + "']")
+            self.assertEqual([size(rows, tag) for tag in ('left', 'top', 'width', 'height')],
+                             [24, 104, 560, 342])
+
     def test_footer_is_a_separate_single_line_below_the_panel(self):
         definitions = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         layout = definitions.find("./include[@name='CB1PlaybackModeLayout']")

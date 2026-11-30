@@ -19,6 +19,8 @@ class PausedQuickSwitch(unittest.TestCase):
         getter = signature + body(source, signature) if signature in source else ''
         code = r'''
 #include <cassert>
+#include <cstdint>
+namespace KODI::VIDEO::UPSCALER { uint64_t PlaybackToken(){return 1;} }
 #include <memory>
 #include <string>
 enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_DOLBYVISION,
