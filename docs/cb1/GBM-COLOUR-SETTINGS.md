@@ -19,7 +19,7 @@ The normal display settings offer:
   Auto restores the captured driver default. A clean Kodi shutdown restores its inherited ceiling before the next restart; stale limits left by older builds or an unclean stop may still require a device reboot. This sets a ceiling; it does not
   assert that every frame or physical link operates at that depth.
 
-CB1-R1.2.0 uses Linux 7.4-rc4. The generic `color format` interface requires
+CB1-R1.3.0 uses Linux 7.4-rc4. The generic `color format` interface requires
 driver support, so this setting is hidden when absent; adding the menu does
 not add that interface to older Intel, AMD or NVIDIA drivers. Range and bit
 depth controls are likewise subject to connector capabilities. DP/USB-C and

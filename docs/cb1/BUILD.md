@@ -1,15 +1,19 @@
 # CB1 builds
 
-## CB1-R1.2.0 x86-64 image
+## CB1-R1.3.0 x86-64 image
 
-Use the [pinned build source](https://github.com/CroqueMr/libreelec-CB1/tree/225e0f7951dd41c4616e95f4e744463c4bf58534) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.2, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
+Use the [source revision corresponding to the release](../../README.md) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.2, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
 ```sh
 python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R1.2.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.2.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.2.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R1.3.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.3.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.3.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+
+## Optional independent upscalers
+
+The public source build includes the external upscaler interface, not the separately licensed NScale runtime. Distribution images may include a verified runtime bundle staged outside Git. A public-source build without it retains the native Kodi upscalers.
 
 ## External applications
 
