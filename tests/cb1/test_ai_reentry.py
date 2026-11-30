@@ -161,7 +161,7 @@ namespace DVBRIDGE{
 enum class HDR10SourceMode{Native,ReferenceDV,EnhancedDV,HDR10PlusDV,SDR};
 enum class OutputRoute{Vanilla,NativeDV};
 struct Preferences{unsigned revision=7;HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;};
-enum class OutputReason{None,ProcessingPending,SourceIneligible};
+enum class OutputReason{None,ProcessingPending,SourceIneligible,InsufficientAIMemory};
 struct Caps{bool sourceKnown=true,isHLG=false,isHDR10=true,hdr10PlusSource=true,nativeDV=true,eligible=false,stereoSource=false;};
 inline Preferences prefs;inline auto FrameOutputSettings(bool=false,bool=false){return prefs;}
 struct Selection{OutputRoute route;OutputReason reason=OutputReason::SourceIneligible;};
@@ -300,7 +300,8 @@ int main(){
 #include <mutex>
 namespace DVBRIDGE {
 enum class OutputMode{Disabled,Standard,MasterReference};
-enum class OutputRoute{Vanilla,DV};enum class OutputReason{None,SourceIneligible,ProcessingPending};
+enum class OutputRoute{Vanilla,DV};enum class OutputReason{None,SourceIneligible,ProcessingPending,InsufficientAIMemory};
+struct PlaybackNotification{inline static unsigned reports=0;static void ReportAIMemoryFallback(){++reports;}};
 enum class HDR10SourceMode{Native,ReferenceDV};
 }
 struct Window {
@@ -333,6 +334,10 @@ int main(){
  assert(pending.Prepare());
  Window disabled;disabled.capabilities.isDV=true;disabled.preferences.output=DVBRIDGE::OutputMode::Disabled;
  assert(disabled.Prepare());
+ Window limited;limited.preferences.hdr10Source=DVBRIDGE::HDR10SourceMode::ReferenceDV;
+ limited.m_dvSelection.reason=DVBRIDGE::OutputReason::InsufficientAIMemory;
+ assert(limited.Prepare() && limited.m_dvFatalReason==DVBRIDGE::OutputReason::None);
+ assert(DVBRIDGE::PlaybackNotification::reports==1);
  Window paired;paired.capabilities.isDV=true;paired.picture.doviSourceInfo.el=true;
  assert(paired.Prepare());
 }
@@ -718,7 +723,7 @@ namespace DVBRIDGE {
 enum class HDR10SourceMode{Native,ReferenceDV,HDR10PlusDV,SDR};enum class OutputRoute {Vanilla,DV,NativeDV=DV};
 struct Preferences {int revision=1;HDR10SourceMode hdr10Source=HDR10SourceMode::ReferenceDV;};
 inline Preferences prefs;inline auto FrameOutputSettings(bool=false,bool=false){return prefs;}
-enum class OutputReason{None,ProcessingPending};
+enum class OutputReason{None,ProcessingPending,InsufficientAIMemory};
 struct Caps{bool sourceKnown=true,isHLG=false,isHDR10=true,hdr10PlusSource=false,nativeDV=true,stereoSource=false;};
 struct Selection{OutputRoute route;OutputReason reason=OutputReason::None;};
 inline Selection SelectOutput(Preferences p,Caps){return {p.hdr10Source==HDR10SourceMode::Native?OutputRoute::Vanilla:OutputRoute::DV};}
