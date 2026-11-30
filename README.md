@@ -52,17 +52,6 @@ For a fresh installation use the `.img.gz` image. For an existing installation u
 
 *Press **Left** for upscalers or **Right** for rendering circuits. [Playback controls](docs/cb1/PLAYBACK.md#playback-panels).*
 
-## CB1 NScale
-
-CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD detail while preserving the original grain, textures and natural edges, rather than artificially sharpening the picture. It adapts the scaling pipeline to the enlargement ratio.
-
-- **CB1 NScale** — prioritizes reconstruction fidelity.
-- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.3.0 image.
-
-Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
-
-[Interactive image comparison and GPU/CPU measurements](https://croquemr.github.io/CB1-NScale-Comparison/) · [Performance and settings](docs/cb1/PERFORMANCE-GUIDE.md#cb1-nscale-and-nscale-fast)
-
 ## Dolby Vision
 
 Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8.4**, and **Profile 10**. Circuit availability also depends on the exact source and output. [Playback settings](docs/cb1/PLAYBACK.md) · [Circuit versions](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/CIRCUITS.md)
@@ -111,6 +100,17 @@ Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8
 | [Dolby Vision : Rendering](docs/cb1/PLAYBACK.md#sdr-default-playback) | Dolby Vision, TV-led | Expands eligible SDR content using a fixed 600-nit target and generated L1 metadata and neutral L3. |
 
 Video upscaling is selected by source resolution, not dynamic range. Native SDR is the default; the two new circuits require compatible output and sufficient GPU headroom.
+
+## CB1 NScale
+
+CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD detail while preserving the original grain, textures and natural edges, rather than artificially sharpening the picture. It adapts the scaling pipeline to the enlargement ratio.
+
+- **CB1 NScale** — prioritizes reconstruction fidelity.
+- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.3.0 image.
+
+Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
+
+[Interactive image comparison and GPU/CPU measurements](https://croquemr.github.io/CB1-NScale-Comparison/) · [Performance and settings](docs/cb1/PERFORMANCE-GUIDE.md#cb1-nscale-and-nscale-fast)
 
 ## Native HDMI compatibility
 
