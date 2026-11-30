@@ -603,8 +603,8 @@
     "tests/cb1/test_upscaler_adapter.py": "745a92b087d10d5140e7b8569c921c39e613a9fa87a624b4dc66b12e0795fcb9",
     "tests/cb1/test_upscaler_independent_contract.py": "055fc89d621caa79933d39d9411f4d658f99c7afa8f4f0150bd494a0f62be86e",
     "tests/cb1/test_native_spatial_signal.py": "aa45a49202722cf84517ba9ec17fc039a326683c829232233910ead01caa73b4",
-    "docs/cb1/images/quick-switch-r130-1917.png": "b3f24200164788e61d7e4c77255816c9d5a326db9507b72a5b834b9da7e863b3",
-    "docs/cb1/images/README.md": "583ddb6fb9a8d64cdb3bae37dcbb059b304730e775926e4690ccc3f9da957382"
+    "docs/cb1/images/quick-switch-r130-1917.png": "5fd121406fc6eba09a583dc7540dc897aa0a742dbbdcbb70360a1d5407ff489d",
+    "docs/cb1/images/README.md": "dbf1df56e0337a15f358cc64a9df31feec695c392a1100e54609af180ef70ad4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

@@ -5,8 +5,9 @@
 Player Information was captured on the AMD Ryzen 5 7430U with 4K Dolby Vision
 Profile 7 FEL at 23.976 fps. The R1.3.0 Quick Switch illustration preserves
 the existing *1917* background and shows the actual Upscalers panel captured
-on the Ryzen 5 7430U. The panel and footer are composited without changing
-their labels or relative proportions. It illustrates the interface, not
+on the Ryzen 5 7430U. The panel is composited without changing its labels or
+relative proportions; the per-video footer is omitted for documentation. It
+illustrates the interface, not
 playback of that exact source or image fidelity.
 
 | Image | Panel |
