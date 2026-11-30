@@ -31,7 +31,7 @@ class ReleaseTests(unittest.TestCase):
         script += 'DEVICE=Generic; DISTRONAME=LibreELEC; TARGET_ARCH=x86_64; OS_VERSION=13.0\n' + defaults
         script += '\nprintf "%s\\n" "$CUSTOM_VERSION" "$BUILDER_VERSION" "$BUILDER_NAME" "$CB1_HDR10_AI" "$CUSTOM_IMAGE_NAME"'
         result = subprocess.check_output(["bash", "-c", script], text=True).splitlines()
-        version = "CB1-R1.2.0"
+        version = "CB1-R1.3.0"
         self.assertEqual(result, [version, version, "Community & CroqueMr", "yes", "LibreELEC-x86_64-13.0-" + version])
         versions = json.loads((ROOT / "config/cb1-versions.json").read_text())
         self.assertEqual(versions["Release"]["version"], result[1])
