@@ -112,9 +112,9 @@ the saved defaults. Unavailable choices show their reason. The panel height
 follows the available options; longer lists use native scrolling. Other
 selectors keep the active skin's layout.
 
-![R1.3.0 Quick Switch with NScale Fast selected](images/quick-switch-r130-1917.png)
+![R1.3.0 Quick Switch with Dolby Vision Master Reference selected](images/quick-switch-r130-1917.png)
 
-*Interface montage: the panel is from an actual R1.3.0 capture.*
+*Interface montage: the R1.3.0 tab chrome and circuit labels are shown without the availability indicators or information footer.*
 
 **Enhanced Player information** and **Show playback mode at start** are at Advanced
 level. The startup notification is off by default and does not repeat on manual

@@ -4,16 +4,16 @@
 
 Player Information was captured on the AMD Ryzen 5 7430U with 4K Dolby Vision
 Profile 7 FEL at 23.976 fps. The R1.3.0 Quick Switch illustration preserves
-the existing *1917* background and shows the actual Upscalers panel captured
-on the Ryzen 5 7430U. The panel is composited without changing its labels or
-relative proportions; the per-video footer is omitted for documentation. It
-illustrates the interface, not
-playback of that exact source or image fidelity.
+the existing *1917* background. It combines the captured R1.3.0 Circuits tab
+with the exact circuit labels and Master Reference selected. Availability
+indicators and the information footer are omitted for documentation. This
+is an interface montage, not a live playback capture or a statement of
+hardware capabilities or image fidelity.
 
 | Image | Panel |
 | --- | --- |
 | [Player Information](player-information-amd-1917-bright.png) | Master Reference active with Full FEL and TV-led output. The image was brightened slightly, the seek bar was removed, and the Drop / Skip counter was retouched to show 0 / 0 for illustration. [Original capture](player-information-amd-1917.png) |
-| [Quick Switch](quick-switch-r130-1917.png) | R1.3.0 Upscalers tab with NScale Fast selected, composited over the established background. |
+| [Quick Switch](quick-switch-r130-1917.png) | R1.3.0 Circuits tab with Master Reference selected, composited over the established background. |
 
 ## Earlier captures
 

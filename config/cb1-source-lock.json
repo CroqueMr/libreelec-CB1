@@ -30,7 +30,7 @@
     "tests/cb1/test_pascal_packages.py": "efdfcc7b0060a4c1b7c097ba770dbcb7788dab38575fe327c100e40ba1d0bff9",
     "tests/cb1/test_nvidia_pascal_build.py": "494edf9bfcaf1fd76c827ee152b9713c5f2de610d4e9b6172e89354c78a4e075",
     "tests/cb1/test_rendering_labels.py": "919e3b2e95dc0627645eef713a81ec0d097e10fb6ef6b517c9e4cb3139ef2133",
-    "docs/cb1/PLAYBACK.md": "d944ba71fe7881b757f4c47398c2f144d5baaa98899eb2468fb966048d4323a6",
+    "docs/cb1/PLAYBACK.md": "495bdcadc2830b6fbb857f70b199bc3e1e77210b808acf2323323c3fab883dfc",
     "packages/multimedia/bdj-runtime/package.mk": "1c0e1163651be3f08d75c1524bea594f6ab8bd8b11849cfa141e8018a18d8638",
     "packages/multimedia/bdj-runtime/profile.d/90-bdj.conf": "a1328b1ad9daf6f7710b53cc10686e7b6329cdb497d3fabb6f7b7585a1924a56",
     "packages/multimedia/libbluray/package.mk": "164896b79dc058ae5243df594389d87bbf0bb4af8bd4591c6435eddd55fc3e6f",
@@ -318,7 +318,7 @@
     "tests/cb1/test_fel_facts.py": "39717d8a179e5f2f71798f5a9382a6476aba23dfaf0047e7513387aaebc5461c",
     "packages/mediacenter/kodi/cb1/src/dvbridge_render.c": "c08a48036ce3ea5c082f54036a7def395cf44af859053a9998ea64bfe30bb4dc",
     "packages/mediacenter/kodi/cb1/src/cb1_circuit.h": "0257bdfe0ae6c0963b3dd91b0548e518e24e1ec46dba446222dff87cca113045",
-    "README.md": "14ecd048bde32260de187c9f237185f85964a70a7d747164d5b27eb91ed918b2",
+    "README.md": "3b7882bd7dd6fee1ed6b959d91d3ff65ad60654cdf022163f1bf9df53f91ebcb",
     "docs/cb1/README.md": "da40a02a3b105a022d276c5801606ae5199d38f2cc6f0925f34816548c0d385c",
     "docs/cb1/RELEASE-RC4-PREVIEW-UPDATE3.md": "29c6368b9f8d424e3a56f0fddbfccc714b79762e1ba8a540d712e7f55781ebdb",
     "tests/cb1/test_sdr_capture_color.py": "71bff46f3c9de349bdd3762dcef48d3f024f89e82e025537851490ea658242bc",
@@ -603,8 +603,8 @@
     "tests/cb1/test_upscaler_adapter.py": "745a92b087d10d5140e7b8569c921c39e613a9fa87a624b4dc66b12e0795fcb9",
     "tests/cb1/test_upscaler_independent_contract.py": "055fc89d621caa79933d39d9411f4d658f99c7afa8f4f0150bd494a0f62be86e",
     "tests/cb1/test_native_spatial_signal.py": "aa45a49202722cf84517ba9ec17fc039a326683c829232233910ead01caa73b4",
-    "docs/cb1/images/quick-switch-r130-1917.png": "5fd121406fc6eba09a583dc7540dc897aa0a742dbbdcbb70360a1d5407ff489d",
-    "docs/cb1/images/README.md": "dbf1df56e0337a15f358cc64a9df31feec695c392a1100e54609af180ef70ad4"
+    "docs/cb1/images/quick-switch-r130-1917.png": "7544e697fd24e1c6c11df1fe8b856812180c72f1049e543695c1e690a11aff00",
+    "docs/cb1/images/README.md": "f19661296d4cd823ebc5463e730ae9912bc8974cc3a63a6b3dc033e86709f8e8"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
