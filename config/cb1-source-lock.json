@@ -589,7 +589,8 @@
     "projects/Generic/patches/linux/linux-9985-amd-current-stream-diagnostics.patch": "710e6a24dd5eaa7822b00fa3175848e9d85a91b285ea4b2ae61f969b17f4d9b1",
     "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
     "docs/cb1/DIAGNOSTICS.md": "21c24c06aaabb0e727107c95d24c4654981ce4861ee93f9990fb7c6c49997d20",
-    "tests/cb1/test_amd_stream_diagnostics.py": "1ecd3738f5a143ac71fb0b33a397dd413f6fdec556816e3fff5e0442060284f4"
+    "tests/cb1/test_amd_stream_diagnostics.py": "1ecd3738f5a143ac71fb0b33a397dd413f6fdec556816e3fff5e0442060284f4",
+    "tests/cb1/test_cb1_reset_settings.py": "93fb0b6e6d07bb466a7d4b5af04b168feb57d8ae6d7f1d3c13077ff99b02abaf"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
