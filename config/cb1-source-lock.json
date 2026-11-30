@@ -318,7 +318,7 @@
     "tests/cb1/test_fel_facts.py": "39717d8a179e5f2f71798f5a9382a6476aba23dfaf0047e7513387aaebc5461c",
     "packages/mediacenter/kodi/cb1/src/dvbridge_render.c": "c08a48036ce3ea5c082f54036a7def395cf44af859053a9998ea64bfe30bb4dc",
     "packages/mediacenter/kodi/cb1/src/cb1_circuit.h": "0257bdfe0ae6c0963b3dd91b0548e518e24e1ec46dba446222dff87cca113045",
-    "README.md": "6089272688a52169065d9155a91d4cdba62417c3e69e6f173398c79b5aab307f",
+    "README.md": "232cff03b934a9d32fe7f04a89fc25517716640684955bc18494d0dfac689969",
     "docs/cb1/README.md": "da40a02a3b105a022d276c5801606ae5199d38f2cc6f0925f34816548c0d385c",
     "docs/cb1/RELEASE-RC4-PREVIEW-UPDATE3.md": "29c6368b9f8d424e3a56f0fddbfccc714b79762e1ba8a540d712e7f55781ebdb",
     "tests/cb1/test_sdr_capture_color.py": "71bff46f3c9de349bdd3762dcef48d3f024f89e82e025537851490ea658242bc",
@@ -603,8 +603,8 @@
     "tests/cb1/test_upscaler_adapter.py": "745a92b087d10d5140e7b8569c921c39e613a9fa87a624b4dc66b12e0795fcb9",
     "tests/cb1/test_upscaler_independent_contract.py": "055fc89d621caa79933d39d9411f4d658f99c7afa8f4f0150bd494a0f62be86e",
     "tests/cb1/test_native_spatial_signal.py": "aa45a49202722cf84517ba9ec17fc039a326683c829232233910ead01caa73b4",
-    "docs/cb1/images/quick-switch-r130-1917.png": "b3f24200164788e61d7e4c77255816c9d5a326db9507b72a5b834b9da7e863b3",
-    "docs/cb1/images/README.md": "583ddb6fb9a8d64cdb3bae37dcbb059b304730e775926e4690ccc3f9da957382"
+    "docs/cb1/images/quick-switch-r130-1917.png": "5fd121406fc6eba09a583dc7540dc897aa0a742dbbdcbb70360a1d5407ff489d",
+    "docs/cb1/images/README.md": "dbf1df56e0337a15f358cc64a9df31feec695c392a1100e54609af180ef70ad4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
