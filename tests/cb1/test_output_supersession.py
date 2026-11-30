@@ -66,6 +66,7 @@ struct VideoPicture {
 };
 __ACTUAL_BODY_0_END____ACTUAL_BODY_1_END__
 namespace DVBRIDGE {
+ struct PlaybackNotification{static void ReportAIMemoryFallback(){}};
  bool IsSDRExpansionSource(const VideoPicture&){return false;}
  OutputPreferences current;
  OutputPreferences FrameOutputSettings(bool=false,bool=false){return current;}

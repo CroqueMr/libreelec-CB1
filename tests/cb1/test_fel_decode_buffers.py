@@ -199,6 +199,7 @@ Config configure(CDVDVideoCodecFFmpeg& decoder) {
  auto* avctx=&context;
  Config m_vaapiConfig;
  unsigned m_hdr10AIBuffers=6;
+ [[maybe_unused]] bool m_hdr10AIMemoryLimited=false;
  ALLOCATION
  return m_vaapiConfig;
 }

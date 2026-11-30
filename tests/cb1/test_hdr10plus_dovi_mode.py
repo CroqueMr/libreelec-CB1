@@ -801,6 +801,7 @@ OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,co
 OutputSelection select(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
 struct Picture {
+ bool hdr10AIMemoryLimited=false;
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  StreamHdrType hdrTypeAlt=StreamHdrType::HDR_TYPE_NONE;
  DVBRIDGE::SourceInfo doviSourceInfo{};DVBRIDGE::SourceBinding doviSourceBinding{5,6,7};
@@ -853,7 +854,7 @@ struct Decoder:ICallbackHWAccel{
 struct CDVDVideoCodec {enum VCReturn{VC_NONE,VC_REOPEN};};
 std::mutex m_DecoderSection;int m_DisplayState=0;
 void Reset(){}
-CDVDVideoCodec::VCReturn Check(AVCodecContext* avctx,unsigned m_hdr10AIBuffers){
+CDVDVideoCodec::VCReturn Check(AVCodecContext* avctx,unsigned m_hdr10AIBuffers,bool m_hdr10AIMemoryLimited=false){
  enum{VAAPI_OPEN};int state=VAAPI_OPEN;
  CHECK
  return CDVDVideoCodec::VC_NONE;
