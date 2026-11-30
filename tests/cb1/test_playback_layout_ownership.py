@@ -15,9 +15,13 @@ class PlaybackLayoutOwnership(unittest.TestCase):
         from test_native_video_source import body
         source = (tree/'xbmc/dialogs/GUIDialogSelect.cpp').read_text()
         init = body(source, 'void CGUIDialogSelect::OnInitWindow()')
+        page = body(source, 'void CGUIDialogSelect::SwitchPlaybackPage(')
+        self.assertIn('ResizePlaybackPanel();', init)
+        self.assertIn('ResizePlaybackPanel();', page)
+        size = body(source, 'void CGUIDialogSelect::ResizePlaybackPanel()')
         marker = 'if (GetProperty("CB1.PlaybackModes").asBoolean())'
-        self.assertIn(marker, init, 'compact playback geometry is missing')
-        geometry = marker + body(init, marker)
+        self.assertIn(marker, size, 'compact playback geometry is missing')
+        geometry = marker + body(size, marker)
         program = r'''
 #include <algorithm>
 #include <cassert>
@@ -45,6 +49,7 @@ struct List : std::vector<const Item*> {
 constexpr int CONTROL_SIMPLE_LIST=3,CONTROL_DETAILED_LIST=6;
 struct Dialog {
  bool playback;List rows;List* m_vecList=&rows;Control group,image,list,footer;
+ bool m_cb1ShowingUpscalers=false;
  Property GetProperty(const char*)const{return {playback};}
  Control* GetControl(int id){return id==9100?&group:id==9101?&image:id==9103?&footer:&list;}
  struct Resolution{int iHeight=1080;};Resolution GetCoordsRes()const{return {};}
@@ -55,12 +60,14 @@ int main(){
   if(count==0 && hasFooter)continue;
   Dialog native{false,{count,hasFooter}};native.apply();
   assert(native.group.h==9 && native.list.h==9 && native.footer.y==2);
-  Dialog d{true,{count,hasFooter}};d.apply();
-  const int displayed=std::clamp(count,1,22);
+  for(bool upscalers:{false,true}){
+  Dialog d{true,{count,hasFooter}};d.m_cb1ShowingUpscalers=upscalers;d.apply();
+  const int displayed=std::clamp(count,1,upscalers?9:22);
   assert(d.list.h==38*displayed && d.group.x==1270);
   assert(d.group.y>=40 && d.group.y+d.group.h==(hasFooter?1014:1040));
   assert(d.image.h==d.group.h);
   assert(d.group.h==104+d.list.h+24 && d.footer.y==2);
+  }
  }
 }
 '''.replace('GEOMETRY', geometry)

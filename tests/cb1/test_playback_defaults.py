@@ -63,8 +63,15 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
-struct CVariant {bool value=false;CVariant()=default;CVariant(bool b):value(b){}
- CVariant(const std::string&){}bool asBoolean()const{return value;}};
+struct CVariant {bool value=false;int number=0;CVariant()=default;CVariant(bool b):value(b){}
+ CVariant(int n):value(n!=0),number(n){}
+ CVariant(const std::string&){}bool asBoolean()const{return value;}int asInteger()const{return number;}};
+namespace KODI::VIDEO::UPSCALER {
+ static uint64_t token=1;
+ static int selectedMethod=-1;
+ uint64_t PlaybackToken(){return token;}
+ bool SetPlaybackMethod(uint64_t t,int method){if(t!=token)return false;selectedMethod=method;return true;}
+}
 struct IntegerSettingOption {std::string label,label2;int value;std::vector<std::pair<std::string,CVariant>> properties;
  IntegerSettingOption(std::string l,int v):label(l),value(v){}};
 struct CSetting {std::string id;const auto& GetId()const{return id;}};
@@ -72,18 +79,25 @@ struct CSettingInt:CSetting {CSettingInt(std::string value){id=value;}};
 struct Strings {std::string Get(int id)const{return std::to_string(id);}};
 struct Resources {const Strings& GetLocalizeStrings(){static Strings s;return s;}} resources;
 struct CFileItem {CFileItem(std::string){}void SetLabel2(std::string){}void SetProperty(std::string,CVariant){}
- void SetProperty(std::string,const char*){}CVariant GetProperty(std::string){return {};}};
+ void SetProperty(std::string,const char*){}bool HasProperty(const std::string& key){return key=="CB1.UpscalerMethod";}
+ CVariant GetProperty(std::string key){return key=="CB1.UpscalerMethod" ? CVariant(19) : CVariant{};}};
 struct CGUIDialogSelect {
- int selected=0,current=-1;bool confirmed=true;std::vector<CFileItem> items;
+ int selected=0,current=-1;bool confirmed=true,upscalers=false,stale=false;std::vector<CFileItem> items;
  void Reset(){items.clear();}template<class T>void SetHeading(T){}void SetUseDetails(bool){}
  void Add(const CFileItem& item){items.push_back(item);}void SetSelected(int i){current=i;}
- void SetProperty(const char*,CVariant){}void Open(){}bool IsConfirmed(){return confirmed;}int GetSelectedItem(){return selected;}
+ void SetProperty(const char*,CVariant){}void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;}
+ bool IsPlaybackUpscalerPage(){return upscalers;}
+ std::shared_ptr<CFileItem> GetSelectedFileItem(){return upscalers?std::make_shared<CFileItem>("FSR"):nullptr;}
+ bool IsConfirmed(){return confirmed;}int GetSelectedItem(){return selected;}
 } dialog;
 constexpr int WINDOW_DIALOG_SELECT=1,LOGINFO=1;
 struct Manager {template<class T>T* GetWindow(int){return &dialog;}} manager;
 struct GUI {Manager& GetWindowManager(){return manager;}} gui;
 constexpr int TMSG_MEDIA_SEEK_TIME=1;
+struct VideoStreamInfo{};
+constexpr int CURRENT_STREAM=-1;
 struct CApplicationPlayer {bool CanSeek(){return false;}bool IsInMenu(){return false;}
+ bool IsPlayingVideo()const{return true;}void GetVideoStreamInfo(int,VideoStreamInfo&)const{}
  float GetPlaySpeed(){return 1.0f;}int GetTime(){return 0;}} player;
 struct AppComponents {template<class T>T* GetComponent(){return &player;}} appComponents;
 struct AppMessenger {void PostMsg(int,int){assert(false);}} appMessenger;
@@ -93,6 +107,9 @@ struct DataCacheCore {
  static inline VideoInfo recording{};
  VideoInfo GetVideoProcessingInfo(){return recording;}
 };
+void FillPlaybackUpscalers(CGUIDialogSelect&,const CApplicationPlayer&,const DataCacheCore::VideoInfo&){}
+static bool unavailable=false;
+int UpscalerUnavailable(int,const VideoStreamInfo&,const DataCacheCore::VideoInfo&,const CApplicationPlayer&){return unavailable?1:0;}
 struct CServiceBroker {static auto& GetAppComponents(){return appComponents;}
  static DataCacheCore& GetDataCacheCore(){static DataCacheCore core;return core;}
  static auto GetAppMessenger(){return &appMessenger;}
@@ -151,6 +168,17 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   assert(current.output==initial.output&&current.method==initial.method&&current.hdr10Source==initial.hdr10Source);
   SelectOutputSettings();current=FrameOutputSettings();assert(current.output==OutputMode::MasterReference&&current.method==2);
   assert(current.hdr10Source==HDR10SourceMode::EnhancedDV&&current.hdr10PlusSource==HDR10SourceMode::Native&&current.hlgSource==HLGSourceMode::Native);
+ }
+ if(scenario=="upscaler"){
+  using namespace KODI::VIDEO::UPSCALER;
+  dialog.upscalers=true;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(selectedMethod==19 && FrameOutputSettings().SameValues(initial));
+  selectedMethod=-1;dialog.stale=true;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(selectedMethod==-1);dialog.stale=false;unavailable=true;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(selectedMethod==-1 && stored->ints==saved && stored->writes==0);
  }
  if(scenario=="fallback-menu"){
   stored->ints["dvbridge.outputmode"]=int(OutputMode::PlayerLed);
@@ -316,7 +344,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
             for flags in ([],['-DCB1_TEST_NO_AI']):
                 built=subprocess.run(['c++','-std=c++20',*flags,'-I'+str(ROOT/'CB1/src'),'-I'+str(TREE/'xbmc'),str(code),'-o',str(binary)],capture_output=True,text=True)
                 self.assertEqual(built.returncode,0,built.stderr)
-                for scenario in ('fallback-menu', 'default-edits','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
+                for scenario in ('upscaler','fallback-menu', 'default-edits','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
                     with self.subTest(flags=flags,scenario=scenario):
                         ran=subprocess.run([str(binary),scenario],capture_output=True,text=True)
                         self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
