@@ -387,6 +387,25 @@ int main(){
  assert(select(p,c).reason==OutputReason::NoDVTransport);
  c.nativeDV=true;c.stereoSource=true;
  assert(select(p,c).route==OutputRoute::Vanilla);
+ // Low memory disables only AI circuits and does not change the requested settings.
+ c.stereoSource=false;c.hdr10AIMemoryLimited=true;
+ p.hdr10PlusSource=HDR10SourceMode::HDR10PlusDV;
+ selected=select(p,c);
+ assert(selected.route==OutputRoute::Vanilla && selected.reason==OutputReason::InsufficientAIMemory);
+ assert(p.hdr10PlusSource==HDR10SourceMode::HDR10PlusDV);
+ source_plus(c,false);p.hdr10Source=HDR10SourceMode::ReferenceDV;
+ assert(select(p,c).reason==OutputReason::InsufficientAIMemory);
+ p.hdr10Source=HDR10SourceMode::Native;
+ assert(select(p,c).reason==OutputReason::None);
+ p.hdr10Source=HDR10SourceMode::SDR;p.sdrPreset=0;
+ assert(select(p,c).route==OutputRoute::SDR);
+ p.hdr10Source=HDR10SourceMode::ReferenceDV;c.hdr10AIMemoryLimited=false;
+ assert(select(p,c).route==OutputRoute::NativeDV);
+ c.isHDR10=false;c.isHLG=true;c.hdr10AIMemoryLimited=true;
+ p.hlgSource=HLGSourceMode::ReferenceDV;
+ assert(select(p,c).reason==OutputReason::InsufficientAIMemory);
+ p.hlgSource=HLGSourceMode::Native;
+ assert(select(p,c).reason==OutputReason::None);
 }
 '''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('BUDGET',budget).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector)
         self.compile_run(program)
