@@ -141,14 +141,15 @@ int main() {
   slots[0] = {"Example A", 1};
   stored = EXTERNAL_FIRST; options.clear(); FillOptions({}, options, stored);
   assert(stored == EXTERNAL_FIRST && options.size() == native.size()+1);
-  assert((options.back() == std::pair<std::string,int>{"Example A", EXTERNAL_FIRST}));
-  assert(std::equal(native.begin(), native.end(), options.begin()));
+  assert((options[1] == std::pair<std::string,int>{"Example A", EXTERNAL_FIRST}));
+  assert(native[0] == options[0]);
+  assert(std::equal(native.begin()+1, native.end(), options.begin()+2));
   assert(ExternalSupportsSignal(EXTERNAL_FIRST,0) && !ExternalSupportsSignal(EXTERNAL_FIRST,1));
   assert(Name(EXTERNAL_LAST).empty());
   slots[1] = {"Example B", 3};
   stored = EXTERNAL_LAST; options.clear(); FillOptions({}, options, stored);
   assert(stored == EXTERNAL_LAST && options.size() == native.size()+2);
-  assert((options.back() == std::pair<std::string,int>{"Example B", EXTERNAL_LAST}));
+  assert((options[2] == std::pair<std::string,int>{"Example B", EXTERNAL_LAST}));
   assert(ExternalSupportsSignal(EXTERNAL_LAST,0) && ExternalSupportsSignal(EXTERNAL_LAST,1));
   preferences.Set(AT_LEAST_1080P, EXTERNAL_FIRST);
   preferences.Set("videoplayer.upscalerbelow1080p", EXTERNAL_LAST);
@@ -156,12 +157,11 @@ int main() {
 }
 """)
 
-    def test_master_reference_keeps_requested_shader_filter(self):
+    def test_all_routes_keep_requested_shader_filter(self):
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
         start = renderer.index("ESCALINGMETHOD OutputScalingMethod(")
         end = renderer.index("} // namespace", start)
         header = (VIDEO_RENDERERS / "UpscalerSettings.h").read_text()
-        route = "constexpr bool SupportsCB1Route(int method, bool masterReference) " + body(header, "constexpr bool SupportsCB1Route(")
         execute(f'#include "{(VIDEO_RENDERERS / "ExternalUpscaler.h").as_posix()}"\n' + """
 #include <cassert>
 
@@ -188,7 +188,6 @@ bool UsesShaderHooks(int method)
 {
   return method == VS_SCALINGMETHOD_FSRCNNX || method == VS_SCALINGMETHOD_ANIME4K || UsesExternalHooks(method);
 }
-""" + route + """
 }
 """ + renderer[start:end] + """
 int main()
@@ -203,24 +202,21 @@ int main()
   for (const auto preset : presets)
   {
     selected = preset;
-    assert(OutputScalingMethod(layer, scaled, DVBRIDGE_MODE_MASTER_REFERENCE) == preset);
-    assert(OutputScalingMethod(layer, unscaled, DVBRIDGE_MODE_MASTER_REFERENCE) ==
+    assert(OutputScalingMethod(layer, scaled) == preset);
+    assert(OutputScalingMethod(layer, unscaled) ==
            VS_SCALINGMETHOD_LINEAR);
-    assert(OutputScalingMethod(layer, scaled, DVBRIDGE_MODE_SDR) == VS_SCALINGMETHOD_LINEAR);
   }
   dvbridge_geometry below{1280,720,{0,0,1280,720}, {0,0,3840,2160}};
-  assert(OutputScalingMethod(layer, below, DVBRIDGE_MODE_MASTER_REFERENCE) == VS_SCALINGMETHOD_FSR1_RCAS);
+  assert(OutputScalingMethod(layer, below) == VS_SCALINGMETHOD_FSR1_RCAS);
   for (const int external : {EXTERNAL_FIRST, EXTERNAL_LAST})
   {
     selected=selectedBelow=external;
-    assert(OutputScalingMethod(layer, scaled, DVBRIDGE_MODE_MASTER_REFERENCE) == VS_SCALINGMETHOD_LINEAR);
-    assert(OutputScalingMethod(layer, below, DVBRIDGE_MODE_MASTER_REFERENCE) == VS_SCALINGMETHOD_LINEAR);
-    assert(OutputScalingMethod(layer, scaled, DVBRIDGE_MODE_SDR) == VS_SCALINGMETHOD_LINEAR);
-    assert(OutputScalingMethod(layer, below, DVBRIDGE_MODE_SDR) == VS_SCALINGMETHOD_LINEAR);
-    assert(OutputScalingMethod(layer, unscaled, DVBRIDGE_MODE_MASTER_REFERENCE) == VS_SCALINGMETHOD_LINEAR);
+    assert(OutputScalingMethod(layer, scaled) == external);
+    assert(OutputScalingMethod(layer, below) == external);
+    assert(OutputScalingMethod(layer, unscaled) == VS_SCALINGMETHOD_LINEAR);
   }
   selected = VS_SCALINGMETHOD_AUTO;
-  assert(OutputScalingMethod(layer, scaled, DVBRIDGE_MODE_MASTER_REFERENCE) ==
+  assert(OutputScalingMethod(layer, scaled) ==
          VS_SCALINGMETHOD_LANCZOS3);
 }
 """)
