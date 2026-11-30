@@ -11,29 +11,10 @@ class ShaderUpscalerSDR10(unittest.TestCase):
             with self.subTest(api=api):
                 source = (TREE / ('xbmc/cores/VideoPlayer/VideoRenderers/LinuxRenderer' + api + '.cpp')).read_text()
                 function = source[source.index('::RenderShaderUpscaler('):]
-                policy = function[function.index('  const bool pq'):function.index('  if (m_currentField')]
-                execute('''
-#include <cassert>
-enum { AVCOL_TRC_SMPTE2084, AVCOL_TRC_ARIB_STD_B67, AVCOL_TRC_BT709,
-       AVCOL_TRC_UNSPECIFIED, AVCOL_SPC_BT709, AVCOL_SPC_UNSPECIFIED,
-       AVCOL_PRI_BT709, AVCOL_PRI_UNSPECIFIED, AVCOL_PRI_BT2020,
-       AVCOL_SPC_BT2020_NCL };
-struct Buffer { int m_srcColTransfer, m_srcColSpace, m_srcPrimaries, m_srcBits; };
-bool supports(bool hdr, Buffer buf) {
-''' + policy + '''
-  return supportedColor;
-}
-int main() {
-  const Buffer sdr{AVCOL_TRC_BT709, AVCOL_SPC_BT709, AVCOL_PRI_BT709, 8};
-  assert(supports(false, sdr));
-  auto high = sdr; high.m_srcBits = 10;
-  assert(supports(false, high));
-  high.m_srcBits = 12; assert(!supports(false, high));
-  const Buffer pq{AVCOL_TRC_SMPTE2084, AVCOL_SPC_BT2020_NCL, AVCOL_PRI_BT2020, 10};
-  assert(supports(true, pq));
-  assert(!supports(false, pq));
-}
-''')
+                policy = function[:function.index('  CRect src')]
+                self.assertIn('GetNativeSpatialSource(hdr, buf.m_srcBits, buf.m_srcColSpace,', policy)
+                self.assertIn('!sourceColor', policy)
+                # The actual shared helper is executed in test_native_spatial_signal.
 
     def test_sample_layout(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h').read_text()
@@ -53,6 +34,7 @@ int main() {
   assert(nv12.planes == 2 && nv12.sampleDepth == 8 && nv12.bitShift == 0);
   auto old = ShaderSource(true, 10, false, true, false, false);
   assert(old.planes == 2 && old.sampleDepth == 16 && old.bitShift == 6);
-  assert(!ShaderSource(true, 10, false, false, true, false).planes);
+  auto planarHDR = ShaderSource(true, 10, false, false, true, false);
+  assert(planarHDR.planes == 3 && planarHDR.sampleDepth == 16 && planarHDR.bitShift == 0);
 }
 ''')

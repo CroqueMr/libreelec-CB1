@@ -438,7 +438,7 @@
         </control>
         <control type="image">
           <left>22</left><top>1</top><width>136</width><height>30</height>
-          <texture border="8" colordiffuse="FF284438">special://xbmc/media/cb1-chip.png</texture>
+          <texture border="8" colordiffuse="FF435157">special://xbmc/media/cb1-chip.png</texture>
           <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
         <control type="label">
@@ -455,7 +455,7 @@
         </control>
         <control type="image">
           <left>170</left><top>1</top><width>136</width><height>30</height>
-          <texture border="8" colordiffuse="FF284438">special://xbmc/media/cb1-chip.png</texture>
+          <texture border="8" colordiffuse="FF435157">special://xbmc/media/cb1-chip.png</texture>
           <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
         <control type="label">
