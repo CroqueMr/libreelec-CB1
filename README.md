@@ -48,7 +48,7 @@ For a fresh installation use the `.img.gz` image. For an existing installation u
 
 ### Quick Switch
 
-[![Quick Switch with the Upscalers tab open and CB1 NScale Fast selected](docs/cb1/images/quick-switch-r130-1917.png)](docs/cb1/images/quick-switch-r130-1917.png)
+[![Quick Switch with the Circuits tab open and Dolby Vision Master Reference selected](docs/cb1/images/quick-switch-r130-1917.png)](docs/cb1/images/quick-switch-r130-1917.png)
 
 *Press **Left** for upscalers or **Right** for rendering circuits. [Playback controls](docs/cb1/PLAYBACK.md#playback-panels).*
 
