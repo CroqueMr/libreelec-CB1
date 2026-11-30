@@ -1,0 +1,112 @@
+From 25a0132369430269006fd21b529a5b7fc86008b8 Mon Sep 17 00:00:00 2001
+From: Local test <local@example.invalid>
+Date: Mon, 30 Nov 2026 02:30:12 +0100
+Subject: [PATCH] nvidia-open-kernel-modules: read accepted native depth
+
+DPMS is a write-only NVKMS display attribute. Query the active display
+and its accepted color depth under one native lock instead of rejecting
+every read.
+---
+ .../kapi/include/nvkms-kapi-cb1.h             |  5 +++
+ src/nvidia-modeset/kapi/src/nvkms-kapi.c      | 34 ++++++-------------
+ src/nvidia-modeset/src/nvkms.c                | 16 +++++++++
+ 3 files changed, 32 insertions(+), 23 deletions(-)
+
+diff --git a/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h b/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
+index 2f5fecc..bac2bfc 100644
+--- a/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
++++ b/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
+@@ -17,6 +17,11 @@ struct NvKmsNativeLldvQueryParams {
+     NvU32 active;
+     NvU32 formats;
+ };
++#define NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC 0x10003U
++struct NvKmsCb1OutputBpcQueryParams {
++    struct NvKmsCb1FaultParams display;
++    NvU32 bpc;
++};
+ enum {NV_CB1_SET_MODE, NV_CB1_FLIP, NV_CB1_QUERY};
+ struct NvKmsCb1KapiParams {
+     union {
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index 95c1b8b..96f2a3f 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -2552,36 +2552,24 @@ static void InitNvKmsModeValidationParams(
+ static NvU32 GetCurrentOutputBpc(struct NvKmsKapiDevice *device,
+                                  NvKmsKapiDisplay display, NvU32 head)
+ {
+-    struct NvKmsGetDpyAttributeParams params = { };
++    struct NvKmsCb1OutputBpcQueryParams params = {0};
+ 
+-    if (device == NULL) {
+-        return 0;
+-    }
+-    params.request.deviceHandle = device->hKmsDevice;
+-    params.request.dispHandle = device->hKmsDisp;
+-    params.request.dpyId = nvNvU32ToDpyId(display);
+-    params.request.attribute = NV_KMS_DPY_ATTRIBUTE_HEAD;
+-    if (!nvkms_ioctl_from_kapi(device->pKmsOpen,
+-            NVKMS_IOCTL_GET_DPY_ATTRIBUTE, &params, sizeof(params)) ||
+-        params.reply.value != head) {
+-        return 0;
+-    }
+-    params.request.attribute = NV_KMS_DPY_ATTRIBUTE_DPMS;
+-    if (!nvkms_ioctl_from_kapi(device->pKmsOpen,
+-            NVKMS_IOCTL_GET_DPY_ATTRIBUTE, &params, sizeof(params)) ||
+-        params.reply.value != NV_KMS_DPY_ATTRIBUTE_DPMS_ON) {
++    if (!device) {
+         return 0;
+     }
+-    params.request.attribute = NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC;
++    params.display.device = device->hKmsDevice;
++    params.display.disp = device->hKmsDisp;
++    params.display.dpy = nvNvU32ToDpyId(display);
++    params.display.head = head;
+     if (!nvkms_ioctl_from_kapi(device->pKmsOpen,
+-            NVKMS_IOCTL_GET_DPY_ATTRIBUTE, &params, sizeof(params))) {
++            NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC, &params, sizeof(params))) {
+         return 0;
+     }
+-    if (params.reply.value == 6 || params.reply.value == 8 ||
+-        params.reply.value == 10 ||
+-        (params.reply.value == 12 &&
++    if (params.bpc == 6 || params.bpc == 8 ||
++        params.bpc == 10 ||
++        (params.bpc == 12 &&
+          NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_MAX >= 12)) {
+-        return (NvU32)params.reply.value;
++        return params.bpc;
+     }
+     return 0;
+ }
+diff --git a/src/nvidia-modeset/src/nvkms.c b/src/nvidia-modeset/src/nvkms.c
+index 5fa5253..49938df 100644
+--- a/src/nvidia-modeset/src/nvkms.c
++++ b/src/nvidia-modeset/src/nvkms.c
+@@ -5052,6 +5052,22 @@ NvBool nvKmsIoctl(
+         dpy->pDispEvo->headState[nvGetPrimaryHwHead(dpy->pDispEvo, p->head)].cb1HdrLedger.status = 2;
+         return TRUE;
+     }
++    /* DPMS is write-only; read the accepted depth of this active native head. */
++    if (cmdOpaque == NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC) {
++        struct NvKmsCb1OutputBpcQueryParams *p = (void *)(NvUPtr)paramsAddress;
++        const NVDpyEvoRec *dpy;
++        if (pOpen->clientType != NVKMS_CLIENT_KERNEL_SPACE ||
++            paramSize != sizeof(*p) || !p) return FALSE;
++        dpy = GetPerOpenDpy(pOpen, p->display.device, p->display.dpy);
++        p->bpc = 0;
++        if (dpy && dpy->apiHead == p->display.head &&
++            nvApiHeadIsActive(dpy->pDispEvo, p->display.head) &&
++            nvDpyIdIsInDpyIdList(dpy->id,
++                dpy->pDispEvo->apiHeadState[p->display.head].activeDpys)) {
++            p->bpc = dpy->currentAttributes.color.bpc;
++        }
++        return TRUE;
++    }
+     if (cmdOpaque == NVKMS_IOCTL_KAPI_NATIVE_LLDV_ACTIVE) {
+         struct NvKmsNativeLldvQueryParams *p = (void *)(NvUPtr)paramsAddress;
+         const NVDpyEvoRec *dpy;
+-- 
+2.55.0.windows.5
+

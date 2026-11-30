@@ -2461,5 +2461,21 @@
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport."
     }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9012-native-output-bpc-readback.patch": {
+    "owner": "Read accepted output color depth atomically from the owned active NVKMS head instead of querying the write-only DPMS attribute.",
+    "files": {
+      "src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
+      "src/nvidia-modeset/src/nvkms.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9011-native-output-bpc-readback.patch": {
+    "owner": "Read accepted output color depth atomically from the owned active NVKMS head instead of querying the write-only DPMS attribute.",
+    "files": {
+      "src/nvidia-modeset/kapi/include/nvkms-kapi-vsif.h": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
+      "src/nvidia-modeset/src/nvkms.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth."
+    }
   }
 }
