@@ -9,6 +9,8 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://libreelec.tv"
 PKG_URL="https://github.com/LibreELEC/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain Python3 connman dbussy"
+. "${ROOT}/packages/sysutils/cb1-secure-update/activation"
+PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
   PKG_VERSION="a83b5920527e26d5e6e479fc7e35f84ea70dda39"
   PKG_SHA256="18d985564a59eb8bea24cd4dacc4ca2063286fd7a99b5c899f0a0a27779f0484"

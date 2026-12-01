@@ -10,6 +10,8 @@ PKG_SITE="http://www.busybox.net"
 PKG_URL="https://busybox.net/downloads/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
 PKG_DEPENDS_TARGET="toolchain libtirpc"
 PKG_DEPENDS_INIT="toolchain libtirpc"
+. "${ROOT}/packages/sysutils/cb1-secure-update/activation"
+PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
   PKG_NEED_UNPACK+=" ${ROOT}/config/cb1-update-root.pub ${ROOT}/config/cb1-update-build.json"
 fi

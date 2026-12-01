@@ -79,7 +79,7 @@
     "tests/cb1/test_sdr_output_restore.py": "5a5b1f4ee49ff4487c4e1b23538be56fb68d018b33ac0d097d5ad2d8b7d445e5",
     "tests/cb1/test_nvidia_transitions.py": "f5c493cc93b0dc5413f6327769eb8005a6a84fe9bfafcbece12720e5cf5d2a52",
     "projects/Generic/patches/linux/0101-drm-edid-add-half-sbs-1080p-stereo-modes.patch": "e15386346771ced1a127e1c0979ba38388d43cd40c363ed38d310835df821516",
-    "projects/Generic/options": "da2a4ab18a5c14da588beee6e8163ab2f44f97d559634a5a6c423bdf6a6173e7",
+    "projects/Generic/options": "9431ebc22598cf777829dd6864f1f90334e9738494bc02e22886d615bca53cf3",
     "projects/Generic/patches/linux/linux-9902-hdmi-compatibility.patch": "b6c36cd58b7aa6eefa4a1543c7247088e822239fc4a241a32d2bffd49a8b47d3",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/DialogPlaybackModes.xml": "c73d113301cb650b60dd7b853ed2fb9433c7edc31f0b4ae1b6ef8218bb6111de",
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
@@ -246,7 +246,7 @@
     "tests/cb1/test_intel_xe3_backports.py": "20765e1dfeb6c9688c42cfbdfdacd06a244c5892085147e6aac3d8383c4eacb9",
     "docs/cb1/XE3-TEST.md": "dc817b38f96fc4b51c52b1710fea31c61a8b87751b9a3ee160a6cb02ff7b49c9",
     "tests/cb1/test_release.py": "ffdb0404b104592a451047de95c6b1011276bc10c4ab4431ad528e082c374a7c",
-    "packages/sysutils/busybox/package.mk": "23f3c8380cbff38aac519dc49312a549b35ef4211d23423851d52b1f069af788",
+    "packages/sysutils/busybox/package.mk": "0abbdab0fa53c3cc25b1a470692056043f22db95ac313e101a7a8281d0a7e99b",
     "packages/sysutils/busybox/scripts/installer-boot-log": "f9d2b0bf8e3e437f08dd06e847e158060001e07f283815d84850096c50471bac",
     "packages/sysutils/busybox/system.d/installer-boot-log.service": "ed8bd3696a72c12eacf9dc300f22f7a35db277844c63b264cf97f7a76ba8b358",
     "tests/cb1/test_installer_boot_log.py": "8901b8919b83062a00eb4588ee3132e2f909a4c07e58171ee60965c0e8b59211",
@@ -605,8 +605,8 @@
     "tests/cb1/test_native_spatial_signal.py": "aa45a49202722cf84517ba9ec17fc039a326683c829232233910ead01caa73b4",
     "docs/cb1/images/quick-switch-r130-1917.png": "7544e697fd24e1c6c11df1fe8b856812180c72f1049e543695c1e690a11aff00",
     "docs/cb1/images/README.md": "f19661296d4cd823ebc5463e730ae9912bc8974cc3a63a6b3dc033e86709f8e8",
-    "packages/mediacenter/LibreELEC-settings/package.mk": "c4ff71884013f79a3e3905379cc2028738c29b851843b7e14722eda060641eb1",
-    "packages/virtual/initramfs/package.mk": "e332131e82ed46eb85e65e45f3bc32a0140fd2a33076859d06ebfcfd3764890b",
+    "packages/mediacenter/LibreELEC-settings/package.mk": "79c6aa4df9052d13b05e98500aa11925e5fe9b1096d28f46259a2e69d7cfe897",
+    "packages/virtual/initramfs/package.mk": "d1f9d4a145b8d446a1072140f58f22d9e180a93ac5dbb5205d626e65b0d456d8",
     "docs/cb1/SOFTWARE-UPDATE.md": "c447fc0d710388cb7a1bb3d874fd76e053d8745216791ef298e440a9ede2951a",
     "packages/security/minisign/package.mk": "d07e092bd93cb89b3a2c44fee3eca8453b23721d37f69a67bba0b38a623c31bc",
     "packages/sysutils/cb1-secure-update/package.mk": "e615b2f7e9fcf3bb1efa7f3fbde33bfc1d85b735112952cf506c46b9aef02d47",
@@ -621,7 +621,8 @@
     "tests/cb1/test_secure_update.py": "730fb1f53ed430cd18bf5b0172e5b6ffc34779eb5844ede6e58a8ec22a4f63d1",
     "tests/cb1/test_secure_update_archive.py": "d9320179868705341984cd2c961dfd0da11f972e941e6095bdc34270cc090464",
     "tests/cb1/test_secure_update_boot_contract.py": "24b13f69d94b20a43d6e616679a85e06be9b77b0f9d99f07d5c9f6d906da137c",
-    "tools/cb1-update-release.py": "c065c6c576aef971b35edbca6464ec354876926b8d0ae7ca07733017d107967b"
+    "tools/cb1-update-release.py": "c065c6c576aef971b35edbca6464ec354876926b8d0ae7ca07733017d107967b",
+    "packages/sysutils/cb1-secure-update/activation": "b402b78b91c25594832945dc8ae9ada3de122144a8814e93f5f6f22a1aeee770"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

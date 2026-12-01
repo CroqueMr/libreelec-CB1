@@ -17,6 +17,8 @@ if [ "${INITRAMFS_PARTED_SUPPORT}" = yes ]; then
   PKG_DEPENDS_INIT+=" parted:init"
 fi
 
+. "${ROOT}/packages/sysutils/cb1-secure-update/activation"
+PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
   PKG_DEPENDS_INIT+=" cb1-secure-update:init"
 fi
