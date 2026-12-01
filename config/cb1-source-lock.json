@@ -638,7 +638,7 @@
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.ml_in/strings.po": "c9240017f96fee5fe388c22d4db6b24a55eef95b2d023b030861b0f688bd6c3d",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.mn_mn/strings.po": "dfd9e52817bd1d61cf79a709782aa4701ac70c9407abda12cd72c9fa8f968241",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.ms_my/strings.po": "abe36336988c2a6363d70f3d3ec7c532bb6ab105942bd1e326b559f6749a7a2e",
-    "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.my_mm/strings.po": "353b1b899671737539fc28afcfe1f0073f6b7204b07315532c73d3fa6aa42c29",
+    "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.my_mm/strings.po": "a95abff50cd6633a4f2187b4d1188fed32147c29e309a353d4f97e228c291f72",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.nb_no/strings.po": "5f39ef8e1a067903fcdda29f8172db82b1b208179977871e3963a14e12a16189",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.nl_nl/strings.po": "1d25259c174101405f10c335533805433fae5ff882d5e24d473904110d0445c7",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.pl_pl/strings.po": "e6c1f7ed0f9022094f329ce81cf0c746694a250a092eb747f33e3c034c32240e",
@@ -701,7 +701,7 @@
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.sr_rs@latin/strings.po": "8a44d1f9110f83fd9e50d3f0aff6eef783c21d06bca7320be303e87266dc414f",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.uk_ua/strings.po": "3be6d0c877697d816c228e00b2745f1d749f01fd4f7da07a4084d63840a9de84",
     "tests/cb1/localization_helpers.py": "a54cb07fff33a16089f34c50f314417df80c0200a33b61ec2d65aa41a94337f3",
-    "tests/cb1/test_localization_resources.py": "775398893e88daaa7282d280c6f2776a9be7841190348ad784d8d1f1b929848b"
+    "tests/cb1/test_localization_resources.py": "3d88666954490793054d3ba208c8da2dcb9beb07b979c1a3738dbb3a6e700166"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

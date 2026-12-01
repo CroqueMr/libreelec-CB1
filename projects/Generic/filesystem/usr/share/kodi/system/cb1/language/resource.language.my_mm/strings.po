@@ -7,6 +7,16 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#. Restore the format field used by Kodi startup notifications.
+msgctxt "#178"
+msgid "{0:s} has been successfully started."
+msgstr "{0:s} အောင်မြင်စွာ စတင်ပြီးပါပြီ။"
+
+#. Restore the format field used by Kodi startup notifications.
+msgctxt "#177"
+msgid "{0:s} successfully started"
+msgstr "{0:s} အောင်မြင်စွာ စတင်ပါပြီ"
+
 msgctxt "#20478"
 msgid "Dolby Vision profile"
 msgstr "Dolby Vision ပရိုဖိုင်"
