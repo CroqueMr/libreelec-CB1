@@ -957,7 +957,7 @@ msgstr "HLG: Izvorni"
 
 msgctxt "#41320"
 msgid "Display details"
-msgstr "Pojedinosti zaslona"
+msgstr "Podaci zaslona"
 
 msgctxt "#41321"
 msgid "LLDV available"
@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision s obradom u reproduktoru"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "Dolby Vision TV-led: HDMI način odbijen (potreban je 8-bitni RGB)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Obradi Dolby Vision + HDR10+ kao"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Odaberite izvorni SDR ili proširite SDR na HDR10 (1000 nits) ili Dolby Vision (600 nits)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Vrati zadane CB1 postavke"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Vraća zadane CB1 postavke uz zadržavanje TV profila. Ostale postavke Kodija ostaju nepromijenjene."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Vratiti sve CB1 postavke na zadane vrijednosti? TV profil će se zadržati."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Zaustavite reprodukciju prije vraćanja CB1 postavki."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Vraćanje CB1 postavki nije uspjelo."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Skaliranje"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Sklopovi"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Vrijedi samo za ovaj videozapis."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Bez povećavanja pri trenutnoj razlučivosti."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Potreban je izvorni SDR8 ili 10-bitni HDR10."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Potreban je Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Potrebno je povećanje veće od 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Trenutni modul za iscrtavanje to ne podržava."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Dimenzije videozapisa nisu dostupne."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Format izvora nije podržan."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Nedovoljno memorije za Dolby Vision analizu."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Nedovoljno memorije za Dolby Vision analizu. Koristi se izvorni videoizlaz."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 cilj · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · prilagođeno: {}"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI model"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 generirao AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Kako je zadano u datoteci"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Bézierova krivulja"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilinearno GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Brzina prijenosa"
@@ -1126,6 +1218,14 @@ msgstr "Plava xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Međuspremnici V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kino"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Odsijecanje"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Potvrđeni izvor"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Razmotrite referentni način"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Kreativne korekcije"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Referenca krivulje"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 min./maks./pros."
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 min./maks./pros."
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Dekoder"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Zadano"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Uklanjanje preplitanja"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Mapiranje za zaslon"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Izlaz na zaslon"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Odbačene / preskočene"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Pogreška / ponovni pokušaj / vraćeno"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Cilj proširenja"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Format"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Međuspremnik slike"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Međuspremnik / min. veze"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Puni FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Igra"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamut / vrh / gama"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Zelena xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI format"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./pros. proc."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./pros. · min. proc."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ metapodaci"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / prozori: {}"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · nedostupno"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · prozor 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Ulaz"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Izlaz Kodija"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 način / inačica izvođenja"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "Pomak L3 maks./pros."
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "Pomak L3 min./maks./pros."
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 PQ uporište / snaga"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Metapodaci mapiranja"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Cilj mapiranja"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Mastering maks."
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Mastering min."
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Izmjereni L1 / neutralni L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Memorija"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metapodaci"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Srednje"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min./maks./pros.: procjena"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Promjena načina"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Izvorno iscrtavanje u Kodiju"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Ne"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Bez FEL-a"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Bez zvuka"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Nema zvučnog zapisa"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Ništa"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Neaktivno"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profil / razina"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Crvena xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Referentni GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Metapodaci izvora"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Referenca izvora"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Tok"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Prijenos"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Vrsta {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Koristi CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Korisni / HDMI bitovi"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Izradio korisnik"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Inačica / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Da"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "izvorno"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mješovito"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "referentni način"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "Uporišta: {} · prijelom {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "Prilagođeno: {} · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "Zasloni: {} · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "Ciljevi: {} · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · inačica {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · prilagođeno: {}"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Obrada nedostupna"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutralno"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Primijenjeno lokalno"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Nema kompatibilnih korekcija"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Proširenje prema metapodacima"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metapodaci prilagođeni TV-u"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Izvorni metapodaci"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Nije primijenjeno"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Proslijeđeno na TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Zamjenski način HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+ krivulja iz L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+ krivulja iz L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ krivulja scene"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Samo statistika"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 dodan lokalno"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Maks. iz izvornog RPU-a"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Zamjenski način radi kompatibilnosti"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tunel"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tunel"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "pretpostavljeno"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Puni"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Ograničeni"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Siva skala"

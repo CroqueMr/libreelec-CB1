@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision cu procesare în player"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "Dolby Vision TV-led: mod HDMI respins (necesită RGB pe 8 biți)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Tratează Dolby Vision + HDR10+ ca"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Alegeți SDR nativ sau extindeți SDR în HDR10 (1000 nits) sau Dolby Vision (600 nits)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Restabiliți setările implicite CB1"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Restabilește setările implicite CB1, păstrând profilul TV. Celelalte setări Kodi rămân neschimbate."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Restabiliți toate setările implicite CB1? Profilul TV va fi păstrat."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Opriți redarea înainte de a reseta setările CB1."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Setările CB1 nu au putut fi resetate."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Scalare"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Circuite"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Se aplică doar acestui videoclip."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Fără mărire la rezoluția curentă."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Necesită SDR8 nativ sau HDR10 pe 10 biți."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Necesită Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Necesită o mărire de peste 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Motorul de randare curent nu acceptă această opțiune."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Dimensiuni video indisponibile."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Format sursă neacceptat."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Memorie insuficientă pentru analiza Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Memorie insuficientă pentru analiza Dolby Vision. Se utilizează ieșirea video nativă."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 țintă · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · personalizate: {}"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "Model AI"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 generate de AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Conform definiției din fișier"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Curbă Bézier"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Biliniară GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Rată de biți"
@@ -1126,6 +1218,14 @@ msgstr "Albastru xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Buffere V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Cinema"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Limitare"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Sursă confirmată"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Luați în calcul Referință"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Ajustări creative"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Referință curbă"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 min/max/medie"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 min/max/medie"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Decodor"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Implicit"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Deîntrețesere"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Mapare pentru ecran"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Ieșire ecran"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Pierdute / omise"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Eroare / reîncercare / restabilit"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Țintă de extindere"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Format"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Tampon de cadre"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Tampon / min. legătură"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL complet"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Joc"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamă culori / vârf / gamma"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Verde xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "Format HDMI"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max · min/medie est."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/medie · min est."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "Metadate HDR10+"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / ferestre: {}"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · indisponibil"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · fereastra 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Intrare"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Ieșire Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 mod / versiune rulare"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "Deplasare L3 max/medie"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "Deplasare L3 min/max/medie"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 ancoră PQ / putere"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 max"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Metadate de mapare"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Țintă de mapare"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Masterizare max."
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Masterizare min."
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "L1 măsurat / L3 neutru"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Memorie"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metadate"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Mediu"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min/max/medie: estimat"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Schimbare mod"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Randare nativă Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Nu"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Fără FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Fără sunet"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Fără pistă audio"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Niciunul"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Inactiv"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profil / nivel"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Roșu xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "GPU de referință"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Metadate sursă"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Referință sursă"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Flux"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Transport"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Tip {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Utilizat de CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Biți utili / HDMI"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Generat de utilizator"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Versiune / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Da"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "original"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mixt"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "mod de referință"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "Ancore: {} · cot {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "Personalizate: {} · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "Ecrane: {} · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "Ținte: {} · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versiune {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · personalizate: {}"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Procesare indisponibilă"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutru"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Aplicat local"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Fără ajustări compatibile"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Extindere ghidată de metadate"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadate adaptate pentru TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Metadate originale"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Neaplicat"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Transmis către TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Mod de rezervă HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "Curbă HDR10+ din L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "Curbă HDR10+ din L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "Curbă de scenă HDR10+"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Doar statistici"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 adăugat local"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Max. din RPU-ul sursă"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Mod de rezervă pentru compatibilitate"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / tunel IPT-PQc2"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / tunel YCbCr"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "presupus"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Complet"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Limitat"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Tonuri de gri"

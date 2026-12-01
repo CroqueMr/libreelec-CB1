@@ -957,7 +957,7 @@ msgstr "HLG : Эх формат"
 
 msgctxt "#41320"
 msgid "Display details"
-msgstr "Дэлгэцийн дэлгэрэнгүй"
+msgstr "Дэлгэцийн мэдээлэл"
 
 msgctxt "#41321"
 msgid "LLDV available"
@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision тоглуулагчийн боловсруулалт"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI горимыг зөвшөөрсөнгүй (RGB 8-bit шаардлагатай)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Dolby Vision + HDR10+-ийг дараах байдлаар үзэх"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Эх SDR сонгох эсвэл SDR-ийг HDR10 (1000 нит) буюу Dolby Vision (600 нит) руу өргөтгөнө."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "CB1 тохиргоог өгөгдмөл утгад сэргээх"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "ТВ-ийн профайлаа хэвээр хадгалж, CB1 тохиргоог өгөгдмөл утгад сэргээнэ. Kodi-ийн бусад тохиргоо өөрчлөгдөхгүй."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "CB1-ийн бүх тохиргоог өгөгдмөл утгад сэргээх үү? ТВ-ийн профайл хадгалагдана."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "CB1 тохиргоог сэргээхээс өмнө тоглуулалтыг зогсооно уу."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "CB1 тохиргоог сэргээж чадсангүй."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Томруулалт"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Хэлхээнүүд"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Зөвхөн энэ видеонд үйлчилнэ."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Одоогийн нягтралд нягтрал нэмэхгүй."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Эх формат SDR8 эсвэл HDR10 10-bit шаардлагатай."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Dolby Vision Master Reference шаардлагатай."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "1.3×-аас их өсгөлт шаардлагатай."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Одоогийн дүрслэгч дэмжихгүй."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Видеоны хэмжээ тодорхойгүй."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Эх формат дэмжигдэхгүй."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Dolby Vision шинжилгээнд санах ой хүрэлцэхгүй."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Dolby Vision шинжилгээнд санах ой хүрэлцэхгүй. Видеог эх форматаар гаргаж байна."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 зорилт · {} нит"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} нит · {} тусгай"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI загвар"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI үүсгэсэн L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Файлд анх бэлтгэснээр"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Безьегийн муруй"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Хоёр шугаман GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Битийн хурд"
@@ -1126,6 +1218,14 @@ msgstr "Цэнхэр xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Буфер V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Кино"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Утга тайрах"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Баталгаажсан эх"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Лавлагааг бодолцох"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Бүтээлч тохируулга"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Муруйн лавлагаа"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 бага/их/дунд"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 бага/их/дунд"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Тайлагч"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Өгөгдмөл"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Сүлжилт арилгах"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Дэлгэцийн зураглал"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Дэлгэцийн гаралт"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Хаясан / алгассан"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Алдаа / давтах / сэргээсэн"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Өргөтгөлийн зорилт"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Формат"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Кадрын буфер"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Кадрын буфер / холбооны доод утга"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Бүрэн FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Тоглоом"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Өнгөний хүрээ / оргил / гамма"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Ногоон xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI формат"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ их · бага/дунд тооцоолсон"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ их/дунд · бага тооцоолсон"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ мета өгөгдөл"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} цонх"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · боломжгүй"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · цонх 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Оролт"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi гаралт"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 ажиллагааны горим / хувилбар"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 зөрүү их/дунд"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 зөрүү бага/их/дунд"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 PQ тулгуур / зэрэг"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 их"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Зураглалын мета өгөгдөл"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Зураглалын зорилт"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Мастерингийн их"
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Мастерингийн бага"
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Хэмжсэн L1 / саармаг L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Санах ой"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Мета өгөгдөл"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Дунд"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "бага/их/дунд: тооцоолсон"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Горимын өөрчлөлт"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Kodi-ийн эх дүрслэл"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Үгүй"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "FEL байхгүй"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Дуугүй"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Дууны зам байхгүй"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Байхгүй"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Идэвхгүй"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Профайл / түвшин"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Улаан xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Лавлагааны GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Эхийн мета өгөгдөл"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Эх үүсвэрийн лавлагаа"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Спорт"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Урсгал"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Дамжуулалт"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Төрөл {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "CB1 ашигласан"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Үр ашигтай / HDMI бит"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Хэрэглэгч үүсгэсэн"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Хувилбар / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Видео"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Тийм"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "Анх бэлтгэсэн"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "Холимог"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "Лавлагааны горим"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} тулгуур · нугаралт {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} тусгай · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} дэлгэц · {}–{} нит · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} зорилт · {}–{} нит"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · хувилбар {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} нит · {} тусгай"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Боловсруулалт боломжгүй"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Саармаг"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Тоглуулагчид хэрэгжүүлсэн"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Тохирох тохируулга байхгүй"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Мета өгөгдлөөр чиглүүлсэн өргөтгөл"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "ТВ-д тохируулсан мета өгөгдөл"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Анхны мета өгөгдөл"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Хэрэгжүүлээгүй"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "ТВ рүү дамжуулсан"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 нөөц горим"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "L8-аас үүсгэсэн HDR10+ муруй"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "L2-оос үүсгэсэн HDR10+ муруй"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ үзэгдлийн муруй"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Зөвхөн статистик"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4-ийг тоглуулагчид нэмсэн"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU дахь эхийн дээд утга"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Нийцлийн нөөц горим"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 туннель"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr туннель"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "таамагласан"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Бүрэн"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Хязгаарлагдмал"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Саарал өнгө"

@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision Player-led"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Treat Dolby Vision + HDR10+ as"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Reset CB1 settings to defaults"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Stop playback before resetting CB1 settings."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "CB1 settings could not be reset."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Upscalers"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Applies to this video only."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "No upscaling at the current resolution."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Requires native SDR8 or HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Requires Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Requires more than 1.3× enlargement."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Not supported by the current renderer."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Video size unavailable."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Source format not supported."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Insufficient memory for Dolby Vision analysis."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Insufficient memory for Dolby Vision analysis. Using native video output."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 target · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} custom"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI model"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI-generated L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "As authored in the file"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Bezier curve"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilinear GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Bitrate"
@@ -1126,6 +1218,14 @@ msgstr "Blue xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Buffers V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Cinema"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Clip"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,9 +1239,17 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Committed source"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Consider Reference"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Creative trims"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Curve reference"
 
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Decoder"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Default"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Deinterlacing"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Display mapping"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Display output"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Drop / skip"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Error / retry / restored"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Expansion target"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Format"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Framebuffer"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Framebuffer / link min"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Full FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Game"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamut / peak / gamma"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Green xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI format"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max · min/avg est."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/avg · min est."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ metadata"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} windows"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · unavailable"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · window 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Input"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi output"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 run mode / version"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 offset max/avg"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 offset min/max/avg"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 anchor PQ / power"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 max"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Mapping metadata"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Mapping target"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Mastering max"
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Mastering min"
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Measured L1 / neutral L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Memory"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metadata"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Mid"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min/max/avg: estimated"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Mode change"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Native Kodi rendering"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "No"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "No FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "No audio"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "No audio track"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "None"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Not active"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profile / level"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Red xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Reference GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Source metadata"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Source reference"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Stream"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Transport"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Type {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Used by CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Useful / HDMI bits"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "User-generated"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Version / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Yes"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "authored"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mixed"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "reference mode"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} anchors · knee {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} custom · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} displays · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} targets · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · version {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} custom"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Treatment unavailable"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutral"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Applied locally"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "No compatible trims"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Metadata-guided expansion"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadata adjusted for TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Original metadata"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Not applied"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Forwarded to TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 fallback"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+ curve from L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+ curve from L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ scene curve"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Statistics only"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 added locally"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU source max"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Compatibility fallback"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tunnel"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tunnel"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "assumed"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Full"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Limited"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Grayscale"

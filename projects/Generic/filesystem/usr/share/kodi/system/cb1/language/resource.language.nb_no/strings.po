@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision med avspillerbehandling"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "Dolby Vision TV-led: HDMI-modus avvist (8-bit RGB kreves)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Behandle Dolby Vision + HDR10+ som"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Velg opprinnelig SDR, eller utvid SDR til HDR10 (1000 nits) eller Dolby Vision (600 nits)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Tilbakestill CB1 til standard"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Gjenoppretter standardinnstillingene for CB1 og beholder TV-profilen din. Andre Kodi-innstillinger forblir uendret."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Tilbakestille alle CB1-innstillinger til standard? TV-profilen beholdes."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Stopp avspillingen før CB1-innstillingene tilbakestilles."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Kunne ikke tilbakestille CB1-innstillingene."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Oppskalering"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Kretser"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Gjelder bare denne videoen."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Ingen oppskalering ved gjeldende oppløsning."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Krever opprinnelig SDR8 eller 10-bit HDR10."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Krever Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Krever mer enn 1.3× forstørrelse."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Støttes ikke av gjeldende gjengivelsesmotor."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Videostørrelse utilgjengelig."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Kildeformatet støttes ikke."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Ikke nok minne til Dolby Vision-analyse."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Ikke nok minne til Dolby Vision-analyse. Bruker opprinnelig videoutgang."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 mål · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} egendef."
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI-modell"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI-generert L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Som angitt i filen"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Bézier-kurve"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilineær GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Bitrate"
@@ -1126,6 +1218,14 @@ msgstr "Blå xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Buffere V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kino"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Klipping"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Bekreftet kilde"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Vurder Referanse"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Kreative korreksjoner"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Kurvereferanse"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 min./maks./snitt"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 min./maks./snitt"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Dekoder"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Standard"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Avfletting"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Skjermtilpasning"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Skjermutgang"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Forkastet / hoppet over"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Feil / nytt forsøk / gjenopprettet"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Utvidelsesmål"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Format"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Bildebuffer"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Bildebuffer / min. lenke"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Full FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Spill"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Fargerom / maks. / gamma"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Grønn xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI-format"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./snitt est."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./snitt · min. est."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+-metadata"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} vinduer"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · utilgjengelig"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · vindu 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Inngang"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi-utgang"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 kjøremodus / versjon"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3-forskyvning maks./snitt"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3-forskyvning min./maks./snitt"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 PQ-anker / effekt"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Tilpasningsmetadata"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Tilpasningsmål"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Mastering maks."
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Mastering min."
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Målt L1 / nøytral L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Minne"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metadata"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Middels"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min./maks./snitt: estimert"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Modusbytte"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Opprinnelig Kodi-gjengivelse"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Nei"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Uten FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Ingen lyd"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Ingen lydspor"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Ingen"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Inaktiv"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profil / nivå"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Rød xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Referanse-GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Kildemetadata"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Kildereferanse"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Strøm"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Overføring"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Type {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Brukt av CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Nyttige bit / HDMI-bit"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Brukergenerert"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Versjon / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Ja"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "opprinnelig"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "blandet"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "referansemodus"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} ankerpunkter · knekk {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} egendef. · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} skjermer · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} mål · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versjon {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} egendef."
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Behandling utilgjengelig"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Nøytral"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Brukt lokalt"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Ingen kompatible korreksjoner"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Utvidelse styrt av metadata"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadata tilpasset TV-en"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Opprinnelige metadata"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Ikke brukt"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Videresendt til TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10-reservemodus"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+-kurve fra L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+-kurve fra L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+-scenekurve"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Kun statistikk"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 lagt til lokalt"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Maks. fra kildens RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Reservemodus for kompatibilitet"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2-tunnel"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr-tunnel"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "antatt"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Fullt"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Begrenset"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Gråtoner"

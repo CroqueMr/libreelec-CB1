@@ -957,7 +957,7 @@ msgstr "HLG : မူရင်း"
 
 msgctxt "#41320"
 msgid "Display details"
-msgstr "ပြသစက် အသေးစိတ်"
+msgstr "မျက်နှာပြင်အချက်အလက်"
 
 msgctxt "#41321"
 msgid "LLDV available"
@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision ဖွင့်စက်ဦးဆောင်"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI မုဒ်ကို ငြင်းပယ်ခဲ့သည် (RGB 8-bit လိုအပ်သည်)။"
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Dolby Vision + HDR10+ ကို ဤဖော်မတ်အဖြစ် သုံးရန်"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "မူရင်း SDR ကို ရွေးပါ သို့မဟုတ် SDR ကို HDR10 (1000 နစ်) သို့မဟုတ် Dolby Vision (600 နစ်) သို့ ချဲ့ပြောင်းပါ။"
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "CB1 ဆက်တင်များကို မူလအတိုင်း ပြန်သတ်မှတ်ရန်"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "TV ပရိုဖိုင်ကို ထိန်းသိမ်းထားပြီး CB1 ဆက်တင်များကို မူလအတိုင်း ပြန်သတ်မှတ်ပါ။ အခြား Kodi ဆက်တင်များ မပြောင်းလဲပါ။"
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "CB1 ဆက်တင်အားလုံးကို မူလအတိုင်း ပြန်သတ်မှတ်မလား။ TV ပရိုဖိုင်ကို ထိန်းသိမ်းထားမည်။"
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "CB1 ဆက်တင်များ ပြန်သတ်မှတ်မီ ဖွင့်နေသော ဗီဒီယိုကို ရပ်ပါ။"
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "CB1 ဆက်တင်များ ပြန်သတ်မှတ်၍ မရပါ။"
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "ချဲ့ခြင်း"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "ဆားကစ်များ"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "ဤဗီဒီယိုအတွက်သာ အကျုံးဝင်သည်။"
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "လက်ရှိ ရုပ်ထွက်အရွယ်အစားတွင် ရုပ်ထွက်မြှင့်ခြင်း မရှိပါ။"
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "မူရင်း SDR8 သို့မဟုတ် HDR10 10-bit လိုအပ်သည်။"
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Dolby Vision Master Reference လိုအပ်သည်။"
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "1.3× ထက်ပို၍ ချဲ့ရန် လိုအပ်သည်။"
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "လက်ရှိ ပုံဖော်စနစ်က မပံ့ပိုးပါ။"
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "ဗီဒီယို အတိုင်းအတာ မရနိုင်ပါ။"
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "မူရင်းဖော်မတ်ကို မပံ့ပိုးပါ။"
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Dolby Vision ခွဲခြမ်းစိတ်ဖြာရန် မမ်မိုရီ မလုံလောက်ပါ။"
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Dolby Vision ခွဲခြမ်းစိတ်ဖြာရန် မမ်မိုရီ မလုံလောက်ပါ။ မူရင်းဗီဒီယို အထွက်ကို သုံးနေသည်။"
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "ပစ်မှတ် 1 ခု · {} နစ်"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} နစ် · စိတ်ကြိုက် {} ခု"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI မော်ဒယ်"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI ဖန်တီးသော L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "ဖိုင်တွင် မူလသတ်မှတ်ထားသည့်အတိုင်း"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "ဘေဇီယာ မျဉ်းကွေး"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "GPU ဘိုင်လီနီယာ"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "ဘစ်နှုန်း"
@@ -1126,6 +1218,14 @@ msgstr "အပြာ xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "ကြားခံ V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "ရုပ်ရှင်"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "တန်ဖိုးဖြတ်တောက်ခြင်း"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "အတည်ပြု ရင်းမြစ်"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "ကိုးကားမုဒ်ကို စဉ်းစားပါ"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "ဖန်တီးမှုဆိုင်ရာ ချိန်ညှိမှု"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "မျဉ်းကွေး ကိုးကားချက်"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "ကုဒ်ဖြေစက်"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "မူလသတ်မှတ်ချက်"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "ယှက်ကြောင်းဖြေခြင်း"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "ပြသစက် မြေပုံချခြင်း"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "ပြသစက် အထွက်"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "ပျက်ကွက် / ကျော်ခဲ့"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "အမှား / ထပ်ကြိုးစား / ပြန်ရပြီ"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "ချဲ့ထွင်မှု ပစ်မှတ်"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "ဖော်မတ်"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "ဖရိမ် ကြားခံမှတ်ဉာဏ်"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "ဖရိမ် ကြားခံ / ချိတ်ဆက်မှု အနည်းဆုံး"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL အပြည့်"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "ဂိမ်း"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "အရောင်အကျယ် / အမြင့်ဆုံး / ဂမ်မာ"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "အစိမ်း xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI ဖော်မတ်"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ အများဆုံး · အနည်းဆုံး/ပျမ်းမျှ ခန့်မှန်း"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ အများဆုံး/ပျမ်းမျှ · အနည်းဆုံး ခန့်မှန်း"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ မက်တာဒေတာ"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / ဝင်းဒိုး {} ခု"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · မရနိုင်ပါ"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · ဝင်းဒိုး 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "အဝင်"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi အထွက်"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 လည်ပတ်မုဒ် / ဗားရှင်း"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 အော့ဖ်ဆက် အများဆုံး/ပျမ်းမျှ"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 အော့ဖ်ဆက် အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 PQ အခြေမှတ် / ထပ်ညွှန်း"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 အများဆုံး"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "မြေပုံချ မက်တာဒေတာ"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "မြေပုံချမှု ပစ်မှတ်"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "မာစတာ အများဆုံး"
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "မာစတာ အနည်းဆုံး"
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "တိုင်းတာထားသော L1 / ကြားနေ L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "မှတ်ဉာဏ်"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "မက်တာဒေတာ"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "အလယ်"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ: ခန့်မှန်း"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "မုဒ်ပြောင်းလဲမှု"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Kodi မူရင်း ပုံဖော်မှု"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "မဟုတ်"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "FEL မရှိ"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "အသံမရှိ"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "အသံလမ်းကြောင်း မရှိ"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "မရှိ"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "မသုံးနေပါ"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "ပရိုဖိုင် / အဆင့်"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "အနီ xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "ကိုးကား GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "ရင်းမြစ် မက်တာဒေတာ"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "မူရင်း ကိုးကားချက်"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "အားကစား"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "စီးကြောင်း"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "ပို့ဆောင်မှု"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "အမျိုးအစား {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "CB1 အသုံးပြုထား"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "အကျိုးရှိ / HDMI ဘစ်"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "သုံးစွဲသူ ဖန်တီးမှု"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "ဗားရှင်း / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "ဗီဒီယို"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "ဟုတ်"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "မူလဖန်တီးထားသော"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "ရောစပ်ထားသော"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "ကိုးကားမုဒ်"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "အခြေမှတ် {} ခု · ကွေးမှတ် {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "စိတ်ကြိုက် {} ခု · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "ပြသစက် {} ခု · {}–{} နစ် · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "ပစ်မှတ် {} ခု · {}–{} နစ်"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · ဗားရှင်း {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} နစ် · စိတ်ကြိုက် {} ခု"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "ပုံရိပ်ပြုပြင်မှု မရနိုင်ပါ"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "ကြားနေ"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "ဖွင့်စက်တွင်း အသုံးချထား"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "ကိုက်ညီသော ချိန်ညှိမှုမရှိ"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "မက်တာဒေတာအလိုက် ချဲ့ထွင်မှု"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "တီဗီအတွက် ချိန်ညှိထားသော မက်တာဒေတာ"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "မူရင်း မက်တာဒေတာ"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "အသုံးမချထား"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "တီဗီသို့ လွှဲပို့ထား"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 အရန်မုဒ်"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "L8 မှ HDR10+ မျဉ်းကွေး"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "L2 မှ HDR10+ မျဉ်းကွေး"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ ဇာတ်ဝင်ခန်း မျဉ်းကွေး"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "စာရင်းအင်းသာ"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 ကို ဖွင့်စက်တွင်း ထည့်ထား"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU ရှိ ရင်းမြစ် အများဆုံးတန်ဖိုး"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "လိုက်ဖက်မှုအတွက် အရန်မုဒ်"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 တန်နယ်"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr တန်နယ်"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "ယူဆထား"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "အပြည့်"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "ကန့်သတ်"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "မီးခိုးရောင်"

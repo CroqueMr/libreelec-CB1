@@ -1,0 +1,1024 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: az_az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision profili"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Rəng diapazonu"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Tam (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Məhdud (16-235)"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Rəng formatı"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Adaptiv"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Maksimum bit dərinliyi"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bit"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bit"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision mühərriki"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Standart Dolby Vision oxutması"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : İstinad"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ formatına çevirmə"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Standart"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Genişləndirilmiş pleyer məlumatı"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Pleyer məlumatı"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptiv HDR xəritələməsi"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 çevirmə üsulu"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Renderləmə"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference ilə çevirmə"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV panelinin növü"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Qurulmayıb"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV rəng əhatəsi"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Dolby Vision çıxışı yoxdur"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "HDR10 çıxışı yoxdur"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU emalı əlçatan deyil"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Rejim mənbə üçün əlçatan deyil"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "TV profilini quraşdır"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Çıxışı aktivləşdirmək alınmadı"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Ekranı bərpa etmək alınmadı"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Çıxışın əlçatanlığı"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Əlçatan deyil"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Minimum {} bit"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - TV profilini quraşdır"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Başlanğıcda oxutma rejimini göstər"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Oxutma rejimi"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "TV-nin dinamik ton xəritələməsini söndür"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Standart HDR10 oxutması"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Standart"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Renderləmə"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptiv HDR xəritələməsi"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Sürətli keçid"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Gözləmədə"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Seçilib"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Çıxış"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision Adaptiv HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "LLDV əvəzinə Master Reference tövsiyə olunur."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Kadrların asinxron hazırlanması"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL miqyas böyütmə"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Xətti ikiölçülü (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "HDR hədəf pikini təyin et"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "HDR hədəf rəng əhatəsini təyin et"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptiv HDR xəritələməsi"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference çıxışı"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Çevirmə"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDMI ilə HDR10+ yoxdur"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "L2 düzəlişlərini söndür"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Rastr subtitrlər (PGS/DVB)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Rastr subtitrlərin mövqeyi"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "İlkin yerləşmə"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Videonun aşağısı"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Videonun yuxarısı"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Ekranın aşağısı"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Ekranın yuxarısı"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Əl ilə sürüşdürmə"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Rastr subtitrlərin ölçüsü"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Renderləmə"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "CM4.0 metaverilənlərini əlavə et"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Həmişə"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Avtomatik"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Avtomatik 2"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Mənbə"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "İstinad (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Standart HDR10+ oxutması"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Yerli"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Proyektor (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Fərdi"
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Optimallaşdırılmış GUI renderləməsi"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Çevirmə"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Standart HLG oxutması"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV-dən SDR-ə hədəf"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "İstinad (100 nits / qamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "İşıqlı otaq (200 nits / qamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Fərdi / Proyektor"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR hədəf piki (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR hədəf qamması"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR hədəf qara səviyyəsi (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "SDR hədəf parametrlərini yoxla"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Renderləmə dəstəyi yoxlanılır"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV çıxış formatı"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Avtomatik"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bit"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bit"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bit"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bit"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bit"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bit"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Etibarlı ekran məlumatı yoxdur"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI rejimi dəstəklənmir"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Uyğun format yoxdur"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "HDMI-də aktiv"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 bit · Məcburi · eksperimental"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Aktiv · məcburi · eksperimental"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "10 bit HDMI tələb olunur"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 jurnalının təfərrüatı"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Genişləndirilmiş"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR çıxış rəng əhatəsi"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision aktiv sahəsi"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Ekranın EDID-i əlçatan deyil"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "Ekranın EDID-i natamamdır"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "Ekranın EDID-i etibarsızdır"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV Dolby Vision dəstəyini bildirmir"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Əlçatandır"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Yalnız LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Yalnız TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Pik / qara"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID əsas rəngləri"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi standartı"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Miqyas böyüdücü"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Yerli"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Yerli"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Ekran təfərrüatları"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV əlçatandır"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV əlçatan deyil"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV rejimləri"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Pik parlaqlıq"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Qara səviyyəsi"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Qırmızı x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Yaşıl x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Mavi x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID ölçüsü"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Məcburi · eksperimental"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV tərəfindən bildirilməyib"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ üçün 10 bit çıxış tələb olunur"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV HDR10+ dəstəkləmir"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ paketi göndərilməyib"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ metaverilənləri dəstəklənmir"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Uyğun HDMI formatını seç"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Kadr tezliyi dəstəklənmir ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps LLDV üçün çox yüksəkdir. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Bu ekran LLDV tələb edir. LLDV Reference seç."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Standart SDR oxutması"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Yerli"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI modeli"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Tərəflər nisbəti"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Səs"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Orta MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "AI-dən əvvəl min./maks./orta"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bezye əyrisi"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Bit sürəti"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Mavi xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buferlər V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodek / dekoder"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Rəng"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Təsdiqlənmiş mənbə"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Yaradıcı düzəlişlər"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min./maks./orta"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min./maks./orta"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV metaverilənlərinin yaradılması"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Verilənlər"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Dekodlanmış səth"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekoder"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Sətirlərarası açmanın ləğvi"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Ekran çıxışı"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Atılan / ötürülən"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Xəta / təkrar cəhd / bərpa"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / miqyas böyütmə"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Ehtiyat rejim"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Fayl metaverilənləri"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Format"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Yaşıl xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI formatı"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Giriş"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 hədəf ekranlar"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 məzmun növü"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 düzəliş hədəfləri"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM rejimi / versiya"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 icra rejimi / versiya"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ istinad nöqtəsi / güc"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks. / min."
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 düzəliş hədəfləri"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 mənbə əsas rəngləri"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Qatlar"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Səviyyələr"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Xəritələmə metaverilənləri"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Masterinq maks."
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Masterinq maks. / min."
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Masterinq min."
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Yaddaş"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metaverilənlər"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Rejim dəyişikliyi"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Çıxış L1 min./maks./orta"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Çıxış kanalları"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Piksel formatı"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Pleyerin keş yaddaşı"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Emal"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profil / səviyyə"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Qırmızı xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Render mühərriki"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Render xəbərdarlığı"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Renderləmə"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Doyma xəritələməsi"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Ekrana çıxış konteyneri"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Göndərilən kodek"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "TV-yə göndərilib"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Siqnal"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Mənbə HDR metaverilənləri"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Mənbə HDR10+ metaverilənləri"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Mənbə metaverilənləri"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Axın"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Hədəf ekran"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Ötürmə"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 tərəfindən istifadə olunur"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Versiya / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"

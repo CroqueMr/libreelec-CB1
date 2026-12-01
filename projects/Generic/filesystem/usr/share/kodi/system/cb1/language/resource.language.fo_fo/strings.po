@@ -1,0 +1,1012 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: fo_fo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision-profilur"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Litøki"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Fult (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Avmarkað (16-235)"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Litasnið"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Tillagað"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Mesta bitdýpd"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bit"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bit"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision-motorur"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Vanlig Dolby Vision-spæling"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Tilvísing"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Umgerð til HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Sjálvsett"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Víðkaðar spælaraupplýsingar"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Spælaraupplýsingar"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Tillagað HDR-kortlegging"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Háttur at umgera til HDR10"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Myndgerð"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : Umgerð við LLDV Reference"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Slag av TV-paneli"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Ikki sett"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Litavídd hjá TV"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Einki Dolby Vision-úttak"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Einki HDR10-úttak"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU-viðgerð ikki tøk"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Støða ikki tøk fyri keldu"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Set TV-profil"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Tað miseydnaðist at virkja úttak"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Tað miseydnaðist at endurreisa skíggjan"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Tøkt úttak"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Ikki tøkt"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Í minsta lagi {} bit"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Set TV-profil"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Vís spælistøðu við byrjan"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Spælistøða"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Sløkk dynamiska tónakortlegging á TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Vanlig HDR10-spæling"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Sjálvsett"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Myndgerð"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Tillagað HDR-kortlegging"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Skjótt skifti"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Bíðar"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Valt"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Úttak"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision Tillagað HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Master Reference verður viðmælt fram um LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Ósamstundis fyrireiking av rammum"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL-uppskalering"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilineer (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Set HDR-málhámark"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Set HDR-mállitavídd"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Tillagað HDR-kortlegging"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference-úttak"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Umgerð"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Einki HDR10+ um HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Sløkk L2-tillagingar"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Bitmap-undirtekstir (PGS/DVB)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Staðseting av bitmap-undirtekstum"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Upprunalig staðseting"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Niðast á video"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Ovast á video"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Niðast á skíggjanum"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Ovast á skíggjanum"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Handalig forskjóting"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Stødd á bitmap-undirtekstum"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Myndgerð"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Legg CM4.0-metadátur aftrat"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Altíð"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Sjálvvirkandi"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Sjálvvirkandi 2"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Kelda"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Tilvísing (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Vanlig HDR10+-spæling"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Upprunaligt"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projektor (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Sersett"
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Bjartað GUI-myndgerð"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Umgerð"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Vanlig HLG-spæling"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Mál frá HDR/DV til SDR"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Tilvísing (100 nits / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Ljóst rúm (200 nits / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Sersett / Projektor"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR-málhámark (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR-málgamma"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR-málsvart (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Kanna SDR-málstillingar"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Kannar stuðul til myndgerð"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV-úttakssnið"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Sjálvvirkandi"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bit"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bit"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bit"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bit"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bit"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bit"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Ongar gildu skíggjadátur"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI-støða ikki stuðlað"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Einki samsvarandi snið"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Virkið á HDMI"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 bit · Tvingað · roynd"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Virkið · tvingað · roynd"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Krevur 10 bit HDMI"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Nágreining í CB1-skrá"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Vanligt"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Víðkað"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR-úttakslitavídd"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Virkið øki hjá Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID hjá skíggja ikki tøkt"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID hjá skíggja ófullfíggjað"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID hjá skíggja ógildugt"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV boðar ikki frá Dolby Vision"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Tøkt"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Bara LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Bara TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Hámark / svart"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID-grundlitir"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Sjálvsett í Kodi"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Uppskalerari"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Upprunaligt"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Upprunaligt"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Skíggjaupplýsingar"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV tøkt"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV ikki tøkt"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV-støður"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Mesta ljósstyrki"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Svartstig"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Reytt x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Grønt x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Blátt x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID-stødd"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Tvingað · roynd"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Ikki fráboðað av TV"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ krevur 10 bit úttak"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV stuðlar ikki HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+-pakki ikki sendur"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+-metadátur ikki stuðlaðar"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Vel samsvarandi HDMI-snið"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Rammuferð ikki stuðlað ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps ov høgt til LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Hesin skíggi krevur LLDV. Vel LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Vanlig SDR-spæling"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Upprunaligt"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI-myndil"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Lutfall á mynd"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Ljóð"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Miðal MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Áðrenn AI min./maks./miðal"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bézier-kurva"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Bitferð"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Blátt xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buffarar V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodek / avkodari"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Litur"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Skapandi tillagingar"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min./maks./miðal"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min./maks./miðal"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Gerð av DV-metadátum"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Dátur"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Avkodað flata"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Avkodari"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Avflætting"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Úttak til skíggja"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Slept / lopið um"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Villa / royn aftur / endurreist"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / uppskalering"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Eykastøða"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Metadátur í fílu"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Snið"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Grønt xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI-snið"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Inntak"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 málskíggjar"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 innihaldsslag"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Mál fyri L2-tillagingar"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM-støða / útgáva"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 koyristøða / útgáva"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 hægst / lægst"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Mál fyri L8-tillagingar"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 grundlitir hjá keldu"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Løg"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Stig"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Metadátur til litkortlegging"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Mastering hægst"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Mastering hægst / lægst"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Mastering lægst"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Minni"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metadátur"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Skifti av støðu"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Úttak L1 min./maks./miðal"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Úttaksrásir"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Pikslasnið"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Goymsluminni hjá spælara"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Viðgerð"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profilur / stig"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Reytt xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Myndgerðarmotorur"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Ávaring um myndgerð"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Myndgerð"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Kortlegging av litmettun"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Sendur kodek"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Sent til TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Signal"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "HDR-metadátur frá keldu"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "HDR10+-metadátur frá keldu"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Metadátur frá keldu"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Streymur"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Málskíggi"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Hiti"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Flutningur"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Nýtt av CB1"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Útgáva / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"

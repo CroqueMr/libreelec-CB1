@@ -1,0 +1,936 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: am_et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "የDolby Vision መገለጫ"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "የቀለም ክልል"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "ሙሉ (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "የተገደበ (16-235)"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "የቀለም ቅርጸት"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "ተለዋዋጭ"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "ከፍተኛ የቢት ጥልቀት"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 ቢት"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 ቢት"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 ቢት"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - የDolby Vision ሞተር"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "ነባሪ የDolby Vision ማጫወት"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : ማጣቀሻ"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "ወደ HDR10 / HDR10+ መቀየር"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : ነባሪ"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "የተሻሻለ የማጫወቻ መረጃ"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "የማጫወቻ መረጃ"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - የHDR10 መቀየሪያ ዘዴ"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : ምስል አቀራረብ"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : በLLDV Reference መቀየር"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - የTV ፓነል ዓይነት"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "አልተዋቀረም"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - የTV ቀለም ክልል"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "የDolby Vision ውጤት የለም"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "የHDR10 ውጤት የለም"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "የGPU ማቀናበር አይገኝም"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "ለምንጩ ሁነታው አይገኝም"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "የTV መገለጫውን አዋቅር"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "ውጤቱን ማንቃት አልተሳካም"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "ማሳያውን መመለስ አልተሳካም"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "የውጤት ተደራሽነት"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "አይገኝም"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "ቢያንስ {} ቢት"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - የTV መገለጫ ማዋቀር"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "በመጀመሪያ የማጫወት ሁነታን አሳይ"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "የማጫወት ሁነታ"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "የTV ተለዋዋጭ ቃና ማመሳሰልን አሰናክል"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "ነባሪ የHDR10 ማጫወት"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : ነባሪ"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : ምስል አቀራረብ"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "ፈጣን መቀየሪያ"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "በመጠባበቅ ላይ"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "የተመረጠ"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "ውጤት"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision ተለዋዋጭ HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "ከLLDV ይልቅ Master Reference ይመከራል።"
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "ያልተመሳሰለ የፍሬም ዝግጅት"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "የFEL ምስል ማሳደግ"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "ቢላይኒያር (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - የMaster Reference ውጤት"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : መቀየር"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "በHDMI HDR10+ የለም"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "የL2 ማስተካከያዎችን አሰናክል"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "የቢትማፕ ንዑስ ርዕሶች (PGS/DVB)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "የመጀመሪያው አቀማመጥ"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "የቪዲዮ ታችኛው ክፍል"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "የቪዲዮ ላይኛው ክፍል"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "የማሳያ ታችኛው ክፍል"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "የማሳያ ላይኛው ክፍል"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "በእጅ ማንቀሳቀስ"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : ምስል አቀራረብ"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "የCM4.0 ዲበ ውሂብ ጨምር"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "ሁልጊዜ"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "ራስ-ሰር"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "ራስ-ሰር 2"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "ምንጭ"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "ማጣቀሻ (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "ነባሪ የHDR10+ ማጫወት"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : በተፈጥሮው"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "ፕሮጀክተር (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "ብጁ"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : መቀየር"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "ነባሪ የHLG ማጫወት"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - ከHDR/DV ወደ SDR ዒላማ"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "ማጣቀሻ (100 nits / ጋማ 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "ብሩህ ክፍል (200 nits / ጋማ 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "ብጁ / ፕሮጀክተር"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - የSDR ዒላማ ጋማ"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - የSDR ዒላማ ጥቁር (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "የSDR ዒላማ ቅንብሮችን አረጋግጥ"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "የLLDV ውጤት ቅርጸት"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "ራስ-ሰር"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 ቢት"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 ቢት"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 ቢት"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 ቢት"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 ቢት"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 ቢት"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "ትክክለኛ የማሳያ ውሂብ የለም"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "የHDMI ሁነታ አይደገፍም"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "ተኳሃኝ ቅርጸት የለም"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "በHDMI ላይ ንቁ"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 ቢት · በግድ · ሙከራዊ"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "ንቁ · በግድ · ሙከራዊ"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "10 ቢት HDMI ያስፈልጋል"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "የCB1 ማስታወሻ ዝርዝር"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "መደበኛ"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "የተሻሻለ"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "የSDR ውጤት ቀለም ክልል"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "የDolby Vision ንቁ ቦታ"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "የማሳያ EDID አይገኝም"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "የማሳያ EDID አልተሟላም"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "የማሳያ EDID ልክ አይደለም"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV Dolby Vision አያሳውቅም"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "ይገኛል"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV ብቻ"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led ብቻ"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "ጫፍ / ጥቁር"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "የKodi ነባሪ"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : በተፈጥሮው"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : በተፈጥሮው"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "የማሳያ ዝርዝሮች"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV ይገኛል"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV አይገኝም"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "የTV ሁነታዎች"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "ከፍተኛ ብሩህነት"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "የጥቁር ደረጃ"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "ቀይ x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "አረንጓዴ x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "ሰማያዊ x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "የEDID መጠን"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "በግድ · ሙከራዊ"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "በTV አልተገለጸም"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ 10 ቢት ውጤት ይፈልጋል"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV HDR10+ አይደግፍም"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "የHDR10+ ፓኬት አልተላከም"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "የHDR10+ ዲበ ውሂብ አይደገፍም"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "ተኳሃኝ የHDMI ቅርጸት ምረጥ"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "የፍሬም ፍጥነቱ አይደገፍም ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps ለLLDV ከፍተኛ ነው። HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "ይህ ማሳያ LLDV ይፈልጋል። LLDV Reference ምረጥ።"
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "ነባሪ የSDR ማጫወት"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : በተፈጥሮው"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "የAI ሞዴል"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "የምስል ምጥጥን"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "ድምፅ"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "አማካይ MaxRGB"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "የቤዚየር ኩርባ"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "የቢት ፍጥነት"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "ሰማያዊ xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "መካከለኛ ማከማቻዎች V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "ኮዴክ / ዲኮደር"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "ቀለም"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "ፈጠራዊ ማስተካከያዎች"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "የDV ዲበ ውሂብ ፈጠራ"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "ውሂብ"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "ከኮድ የተፈታ ገጽ"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "ዲኮደር"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "የማሳያ ውጤት"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "የተጣሉ / የተዘለሉ"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "ስህተት / ድጋሚ ሙከራ / መልሶ ማቋቋም"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / የምስል ማሳደግ"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "ተተኪ ሁነታ"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "የፋይል ዲበ ውሂብ"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "ቅርጸት"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "አረንጓዴ xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "የHDMI ቅርጸት"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "ግብዓት"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 ዒላማ ማሳያዎች"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 የይዘት ዓይነት"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "የL2 ማስተካከያ ዒላማዎች"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM ሁነታ / ስሪት"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 የአሠራር ሁነታ / ስሪት"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 ከፍተኛ / ዝቅተኛ"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "የL8 ማስተካከያ ዒላማዎች"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 የምንጭ መሠረታዊ ቀለሞች"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "ንብርብሮች"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "ደረጃዎች"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "ማህደረ ትውስታ"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "ዲበ ውሂብ"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "የሁነታ ለውጥ"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "የውጤት ቻናሎች"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "የፒክስል ቅርጸት"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "የማጫወቻ መሸጎጫ"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "ማቀናበር"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "መገለጫ / ደረጃ"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "ቀይ xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "የምስል አቀራረብ ሞተር"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "የምስል አቀራረብ ማስጠንቀቂያ"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "ምስል አቀራረብ"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "የተላከ ኮዴክ"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "ወደ TV ተልኳል"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "ምልክት"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "የምንጭ HDR ዲበ ውሂብ"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "የምንጭ HDR10+ ዲበ ውሂብ"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "የምንጭ ዲበ ውሂብ"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "የውሂብ ፍሰት"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "ዒላማ ማሳያ"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "የሙቀት መጠን"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "ማስተላለፍ"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 የሚጠቀምበት"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "ስሪት / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "ቪዲዮ"

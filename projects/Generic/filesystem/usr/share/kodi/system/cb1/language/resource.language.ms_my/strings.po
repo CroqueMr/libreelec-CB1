@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision diproses pemain"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: mod HDMI ditolak (RGB 8-bit diperlukan)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Anggap Dolby Vision + HDR10+ sebagai"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Pilih SDR asli atau kembangkan SDR kepada HDR10 (1000 nit) atau Dolby Vision (600 nit)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Tetapkan semula tetapan CB1 kepada lalai"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Pulihkan tetapan lalai CB1 tanpa mengubah profil TV anda. Tetapan Kodi yang lain tidak berubah."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Tetapkan semula semua tetapan CB1 kepada lalai? Profil TV anda akan dikekalkan."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Hentikan main balik sebelum menetapkan semula tetapan CB1."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Tetapan CB1 tidak dapat ditetapkan semula."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Penskalaan"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Litar"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Terpakai untuk video ini sahaja."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Resolusi semasa tidak ditingkatkan."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Memerlukan SDR8 asli atau HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Memerlukan Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Memerlukan pembesaran melebihi 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Tidak disokong oleh pemapar semasa."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Dimensi video tidak tersedia."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Format sumber tidak disokong."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Memori tidak mencukupi untuk analisis Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Memori tidak mencukupi untuk analisis Dolby Vision. Menggunakan output video asli."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 sasaran · {} nit"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nit · {} tersuai"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "Model AI"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 janaan AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Seperti asal dalam fail"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Lengkung Bezier"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Dwilini GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Kadar bit"
@@ -1126,6 +1218,14 @@ msgstr "Biru xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Penimbal V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Sinema"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Pemotongan nilai"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Sumber yang ditetapkan"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Pertimbangkan Rujukan"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Pelarasan kreatif"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Rujukan lengkung"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 min/maks/purata"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 min/maks/purata"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Penyahkod"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Lalai"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Nyahjalinan"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Pemetaan paparan"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Output paparan"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Gugur / langkau"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Ralat / cuba lagi / pulih"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Sasaran pengembangan"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Format"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Penimbal bingkai"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Penimbal bingkai / min sambungan"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL penuh"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Permainan"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamut / puncak / gama"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Hijau xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "Format HDMI"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks · min/purata anggaran"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks/purata · min anggaran"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "Metadata HDR10+"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} tetingkap"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · tidak tersedia"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · tetingkap 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Input"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Output Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 mod operasi / versi"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 ofset maks/purata"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 ofset min/maks/purata"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 sauh PQ / kuasa"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Metadata pemetaan"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Sasaran pemetaan"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Mastering maks"
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Mastering min"
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "L1 diukur / L3 neutral"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Ingatan"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metadata"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Tengah"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "min/maks/purata: anggaran"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Perubahan mod"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Pemaparan asli Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Tidak"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Tiada FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Tiada audio"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Tiada runut audio"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Tiada"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Tidak aktif"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profil / aras"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Merah xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "GPU Rujukan"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Metadata sumber"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Rujukan sumber"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sukan"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Strim"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Penghantaran"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Jenis {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Digunakan CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Bit berkesan / HDMI"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Janaan pengguna"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Versi / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Ya"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "Ciptaan asal"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "Campuran"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "Mod rujukan"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} sauh · lenturan {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} tersuai · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} paparan · {}–{} nit · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} sasaran · {}–{} nit"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versi {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nit · {} tersuai"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Pemprosesan tidak tersedia"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutral"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Digunakan pada pemain"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Tiada pelarasan serasi"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Peluasan berpandukan metadata"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadata dilaras untuk TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Metadata asal"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Tidak digunakan"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Diteruskan ke TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Mod sandaran HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "Lengkung HDR10+ daripada L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "Lengkung HDR10+ daripada L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "Lengkung adegan HDR10+"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Statistik sahaja"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 ditambah pada pemain"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Maks. sumber dalam RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Mod sandaran keserasian"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / Terowong IPT-PQc2"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / Terowong YCbCr"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "diandaikan"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Penuh"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Terhad"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Skala kelabu"

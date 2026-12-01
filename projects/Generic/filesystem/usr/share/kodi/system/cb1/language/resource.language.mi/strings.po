@@ -1,0 +1,972 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: mi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Kōtaha Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Awhe tae"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Katoa (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Whāiti (16-235)"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Hōputu tae"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Urutau"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Hōhonu moka mōrahi"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 moka"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 moka"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 moka"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Pūkaha Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Purei taunoa Dolby Vision"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Tohutoro"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Tahuri ki HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Taunoa"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Mōhiohio pūpāpāho whānui"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Mōhiohio pūpāpāho"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Mahere HDR urutau"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Tikanga tahuri HDR10"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Tāhuahua"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : Tahuri mā LLDV Reference"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Momo papa TV"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Kāore i tautuhia"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Awhe tae TV"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Kāore he putanga Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Kāore he putanga HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Kāore he tukatuka GPU"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Kāore te aratau e wātea mō te pūtake"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Tautuhia te kōtaha TV"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "I rahua te whakahohe putanga"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "I rahua te whakaora mata"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Wāteatanga putanga"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Kāore i te wātea"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "{} moka mōkito"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Tautuhi kōtaha TV"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Whakaatu aratau purei i te tīmatanga"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Aratau purei"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Monokia te mahere oro tae hihiri a TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Purei taunoa HDR10"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Taunoa"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Tāhuahua"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Mahere HDR urutau"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Huri tere"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "E tārewa ana"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Kua tīpakohia"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Putanga"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR urutau"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "E taunakitia ana a Master Reference, kaua ko LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Whakarite tāpare tukutahi-kore"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Whakarahi FEL"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Rārangi-rua (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Tautuhi tihi HDR ūnga"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Tautuhi awhe tae HDR ūnga"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Mahere HDR urutau"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Putanga Master Reference"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Tahuritanga"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Kāore he HDR10+ mā HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Monokia ngā whakatikatika L2"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Taitararoto mahere moka (PGS/DVB)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Tūnga taitararoto mahere moka"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Tūnga taketake"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Raro o te ataata"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Runga o te ataata"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Raro o te mata"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Runga o te mata"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Nuku ā-ringa"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Rahi taitararoto mahere moka"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Tāhuahua"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Tāpiri raraungameta CM4.0"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "I ngā wā katoa"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Aunoa"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Aunoa 2"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Pūtake"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Tohutoro (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Purei taunoa HDR10+"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Taketake"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Pūwhiti (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Ritenga"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Tahuritanga"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Purei taunoa HLG"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Ūnga HDR/DV ki SDR"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Tohutoro (100 nits / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Rūma mārama (200 nits / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Ritenga / Pūwhiti"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Tihi SDR ūnga (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Gamma SDR ūnga"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Pango SDR ūnga (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Tirohia ngā tautuhinga SDR ūnga"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Hōputu putanga LLDV"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Aunoa"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 moka"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 moka"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 moka"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 moka"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 moka"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 moka"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Kāore he raraunga mata whaimana"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Kāore te aratau HDMI e tautokona"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Kāore he hōputu hototahi"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Hohe ki HDMI"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 moka · Whakahau · whakamātau"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Hohe · whakahau · whakamātau"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Me whai HDMI 10 moka"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Taipitopito rangitaki CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Pūnoa"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Whānui"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Awhe tae putanga SDR"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Horahanga hohe Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Kāore te EDID mata i te wātea"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID mata kāore i oti"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID mata muhu"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "Kāore te TV e tohu i a Dolby Vision"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "E wātea ana"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV anake"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led anake"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Tihi / pango"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Taunoa Kodi"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Pūwhakarahi"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Taketake"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Taketake"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Taipitopito mata"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "Kei te wātea a LLDV"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "Kāore a LLDV i te wātea"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Aratau TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Tīahoaho tihi"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Taumata pango"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Whero x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Kākāriki x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Kikorangi x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Rahi EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Whakahau · whakamātau"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Kāore i tohua e TV"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "Me whai putanga 10 moka mō HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "Kāore te TV e tautoko i HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Kāore te pākete HDR10+ i tukuna"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Kāore ngā raraungameta HDR10+ e tautokona"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Kōwhiria he hōputu HDMI hototahi"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Kāore te auau tāpare e tautokona ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps he tiketike rawa mō LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Me whai LLDV tēnei mata. Kōwhiria a LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Purei taunoa SDR"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Taketake"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Tauira AI"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Ōwehenga āhua"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Ororongo"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "MaxRGB toharite"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "I mua i AI mōkito/mōrahi/toh."
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Ānau Bézier"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Auau moka"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Kikorangi xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Pūreirei V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kotēkē / pūwetewaehere"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Tae"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Whakatikatika auaha"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 mōkito/mōrahi/toh."
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 mōkito/mōrahi/toh."
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Waihanga raraungameta DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Raraunga"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Pūwetewaehere"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Putanga mata"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Whakarere / hipa"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Hapa / ngana anō / whakaora"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / whakarahi"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Aratau kē"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Raraungameta kōnae"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Hōputu"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Kākāriki xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Hōputu HDMI"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Tāuru"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 mata ūnga"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 momo ihirangi"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Ūnga whakatikatika L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 aratau DM / putanga"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 aratau whakahaere / putanga"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 mōrahi / mōkito"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Ūnga whakatikatika L8"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Paparanga"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Taumata"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Pūmahara"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Raraungameta"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Huri aratau"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Putanga L1 mōkito/mōrahi/toh."
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Hongere putanga"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Hōputu pika"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Keteroki pūpāpāho"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Tukatuka"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Kōtaha / taumata"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Whero xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Pūkaha tāhuahua"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Whakatūpato tāhuahua"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Tāhuahua"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Mahere kukū tae"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Kotēkē kua tukuna"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "I tukuna ki te TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Tohu"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Raraungameta HDR pūtake"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Raraungameta HDR10+ pūtake"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Raraungameta pūtake"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Awa raraunga"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Mata ūnga"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Paemahana"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Tuku"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Ka whakamahia e CB1"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Putanga / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Ataata"

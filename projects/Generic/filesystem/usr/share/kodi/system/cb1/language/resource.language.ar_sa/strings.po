@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision بمعالجة المشغل"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: رُفض وضع HDMI (يلزم RGB 8-bit)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "معاملة Dolby Vision + HDR10+ على أنه"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "اختر SDR الأصلي أو وسّع SDR إلى HDR10 (1000 نيت) أو Dolby Vision (600 نيت)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "إعادة إعدادات CB1 إلى الافتراضي"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "استعد إعدادات CB1 الافتراضية مع الاحتفاظ بملف تعريف التلفزيون. لن تتغير إعدادات Kodi الأخرى."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "هل تريد إعادة جميع إعدادات CB1 إلى الافتراضي؟ سيُحتفظ بملف تعريف التلفزيون."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "أوقف التشغيل قبل إعادة ضبط إعدادات CB1."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "تعذرت إعادة ضبط إعدادات CB1."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "رفع الدقة"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "الدوائر"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "ينطبق على هذا الفيديو فقط."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "لا رفع للدقة عند الدقة الحالية."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "يتطلب SDR8 أصليًا أو HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "يتطلب Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "يتطلب تكبيرًا بأكثر من 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "لا يدعمه المصيّر الحالي."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "أبعاد الفيديو غير متاحة."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "تنسيق المصدر غير مدعوم."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "ذاكرة غير كافية لتحليل Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "ذاكرة غير كافية لتحليل Dolby Vision. يُستخدم إخراج الفيديو الأصلي."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 هدف · {} نيت"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} نيت · {} مخصص"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "نموذج AI"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 مولّد بـAI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "كما أُعدّ في الملف"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "منحنى بيزييه"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "خطي ثنائي عبر GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "معدل البت"
@@ -1126,6 +1218,14 @@ msgstr "الأزرق xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "مخازن V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "سينما"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "قص القيم"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,17 +1239,25 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "المصدر المعتمد"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "فكّر في الوضع المرجعي"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "تعديلات إبداعية"
 
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "مرجع المنحنى"
+
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 أدنى/أقصى/متوسط"
+msgstr "DV L1 min/max/avg"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 أدنى/أقصى/متوسط"
+msgstr "DV L3 min/max/avg"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "مفكك الترميز"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "افتراضي"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "إزالة التشابك"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "تعيين الشاشة"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "إخراج الشاشة"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "إسقاط / تخطٍّ"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "خطأ / إعادة محاولة / استعادة"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "هدف التوسيع"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "التنسيق"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "مخزن الإطار"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "مخزن الإطار / أدنى الوصلة"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL كامل"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "ألعاب"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "نطاق اللون / الذروة / غاما"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "الأخضر xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "تنسيق HDMI"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max · min/avg تقديري"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/avg · min تقديري"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "بيانات HDR10+ الوصفية"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} نوافذ"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · غير متاح"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · نافذة 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "الإدخال"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "إخراج Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 وضع التشغيل / الإصدار"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 إزاحة أقصى/متوسط"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 إزاحة أدنى/أقصى/متوسط"
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 مرساة PQ / الأس"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 أقصى"
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "بيانات وصفية للتعيين"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "هدف التعيين"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "أقصى سطوع للإتقان"
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "أدنى سطوع للإتقان"
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "L1 مقاس / L3 محايد"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "الذاكرة"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "البيانات الوصفية"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "وسط"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "أدنى/أقصى/متوسط: تقديري"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "تغيير الوضع"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "تصيير Kodi الأصلي"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "لا"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "بلا FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "لا صوت"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "لا مسار صوتي"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "لا شيء"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "غير نشط"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1297,7 +1549,7 @@ msgstr "تنسيق البكسل"
 
 msgctxt "#41696"
 msgid "Player cache"
-msgstr "ذاكرة التخزين المؤقت للمشغل"
+msgstr "ذاكرة المشغّل"
 
 msgctxt "#41697"
 msgid "Processing"
@@ -1310,6 +1562,10 @@ msgstr "الملف التعريفي / المستوى"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "الأحمر xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "GPU مرجعي"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "بيانات المصدر الوصفية"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "مرجع المصدر"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "رياضة"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "الدفق"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "النقل"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "نوع {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "يستخدمه CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "بتات فعلية / HDMI"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "من إنشاء المستخدم"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "الإصدار / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "الفيديو"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "نعم"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "من إعداد المؤلف"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "مختلط"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "وضع مرجعي"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} نقاط ارتكاز · انعطاف {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} مخصص · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} شاشات · {}–{} نيت · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} أهداف · {}–{} نيت"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · الإصدار {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} نيت · {} مخصص"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "المعالجة غير متاحة"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "محايد"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "طُبّق في المشغّل"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "لا تعديلات متوافقة"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "توسيع موجّه بالبيانات الوصفية"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "بيانات وصفية مكيّفة للتلفاز"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "البيانات الوصفية الأصلية"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "لم يُطبّق"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "مُمرّر إلى التلفاز"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "وضع HDR10 البديل"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "منحنى HDR10+ من L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "منحنى HDR10+ من L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "منحنى مشهد HDR10+"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "إحصاءات فقط"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "أُضيف CM4 في المشغّل"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "أقصى قيمة للمصدر في RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "وضع بديل للتوافق"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / نفق IPT-PQc2"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / نفق YCbCr"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "مفترض"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "كامل"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "محدود"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "تدرج رمادي"

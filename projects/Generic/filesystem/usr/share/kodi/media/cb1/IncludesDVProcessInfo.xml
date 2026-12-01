@@ -515,7 +515,7 @@
       </control>
       <control type="label">
         <left>9</left><width>18</width><height>32</height>
-        <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFF2F5F6</textcolor><align>center</align><aligny>center</aligny>
+        <font>CB1.SwitchSymbol</font><textcolor>FFF2F5F6</textcolor><align>center</align><aligny>center</aligny>
         <label>&#9432;</label>
       </control>
       <control type="label" id="9102">
@@ -532,13 +532,13 @@
       <texture>special://xbmc/media/cb1-tick.png</texture><visible>ListItem.IsSelected</visible>
     </control>
     <control type="label">
-      <left>32</left><top>0</top><width>400</width><height>38</height>
+      <left>32</left><top>0</top><width>384</width><height>38</height>
       <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><aligny>center</aligny>
       <label>[COLOR $INFO[ListItem.Property(CB1.TextColor)]]$INFO[ListItem.Label][/COLOR]</label>
       <textcolor>FFF2F5F6</textcolor><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
     </control>
     <control type="label">
-      <left>436</left><top>0</top><width>108</width><height>38</height>
+      <left>420</left><top>0</top><width>124</width><height>38</height>
       <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><align>right</align><aligny>center</aligny>
       <label>[COLOR $INFO[ListItem.Property(CB1.TextColor)]]$INFO[ListItem.Property(CB1.SwitchStatus)][/COLOR]</label>
       <textcolor>FFC2CCCF</textcolor><wrapmultiline>false</wrapmultiline><scroll>false</scroll>

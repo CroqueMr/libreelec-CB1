@@ -1,0 +1,1024 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: tg_tj\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Профили Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Диапазони ранг"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Пурра (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Маҳдуд (16-235)"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Формати ранг"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Мутобиқшаванда"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Умқи ниҳоии бит"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 бит"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 бит"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 бит"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Муҳаррики Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Пахши пешфарзи Dolby Vision"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Истинод"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Табдил ба HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Пешфарз"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Маълумоти васеи плеер"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Маълумоти плеер"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Харитасозии мутобиқи HDR"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Усули табдил ба HDR10"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Тасвирсозӣ"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : Табдил бо LLDV Reference"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Навъи панели TV"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Танзим нашудааст"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Гаммаи рангҳои TV"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Барориши Dolby Vision нест"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Барориши HDR10 нест"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Коркарди GPU дастнорас аст"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Реҷа барои манбаъ дастнорас аст"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Профили TV-ро танзим кунед"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Фаъолсозии барориш ноком шуд"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Барқарорсозии экран ноком шуд"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Дастрасии барориш"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Дастнорас"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Камаш {} бит"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Танзими профили TV"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Намоиши реҷаи пахш дар оғоз"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Реҷаи пахш"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Хомӯш кардани харитасозии динамикии оҳангҳои TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Пахши пешфарзи HDR10"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Пешфарз"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Тасвирсозӣ"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Харитасозии мутобиқи HDR"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Ивази зуд"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Дар интизорӣ"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Интихобшуда"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Барориш"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR-и мутобиқшаванда"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Ба ҷойи LLDV истифодаи Master Reference тавсия мешавад."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Омодасозии асинхронии кадрҳо"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Калонкунии FEL"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Бихаттӣ (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Танзими қуллаи ҳадафи HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Танзими гаммаи ҳадафи HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Харитасозии мутобиқи HDR"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Барориши Master Reference"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Табдил"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDR10+ тавассути HDMI нест"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Танзимоти L2-ро хомӯш кунед"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Зернависҳои растрӣ (PGS/DVB)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Мавқеи зернависҳои растрӣ"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Ҷойгиршавии аслӣ"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Поёни видео"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Болои видео"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Поёни экран"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Болои экран"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Ҷойивазкунии дастӣ"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Андозаи зернависҳои растрӣ"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Тасвирсозӣ"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Илова кардани метадодаҳои CM4.0"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Ҳамеша"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Худкор"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Худкор 2"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Манбаъ"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Истинод (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Пахши пешфарзи HDR10+"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Аслӣ"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Проектор (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Фармоишӣ"
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Тасвирсозии беҳинаи GUI"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Табдил"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Пахши пешфарзи HLG"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Ҳадафи HDR/DV ба SDR"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Истинод (100 nits / гамма 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Хонаи равшан (200 nits / гамма 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Фармоишӣ / Проектор"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Қуллаи ҳадафи SDR (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Гаммаи ҳадафи SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Сиёҳии ҳадафи SDR (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Танзимоти ҳадафи SDR-ро санҷед"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Санҷиши дастгирии тасвирсозӣ"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Формати барориши LLDV"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Худкор"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 бит"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 бит"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 бит"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 бит"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 бит"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 бит"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Додаҳои дурусти экран нестанд"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Реҷаи HDMI дастгирӣ намешавад"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Формати мувофиқ нест"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Дар HDMI фаъол"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 бит · Маҷбурӣ · озмоишӣ"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Фаъол · маҷбурӣ · озмоишӣ"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "HDMI-и 10-битӣ лозим аст"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Тафсилоти сабти CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Муқаррарӣ"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Васеъ"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Гаммаи рангҳои барориши SDR"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Майдони фаъоли Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID-и экран дастнорас"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID-и экран нопурра"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID-и экран нодуруст"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV дастгирии Dolby Vision-ро эълон намекунад"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Дастрас"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Танҳо LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Танҳо TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Қулла / сиёҳ"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "Рангҳои асосии EDID"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Пешфарзи Kodi"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Калонкунанда"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Аслӣ"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Аслӣ"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Тафсилоти экран"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV дастрас аст"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV дастнорас аст"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Реҷаҳои TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Равшании қуллавӣ"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Сатҳи сиёҳ"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Сурх x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Сабз x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Кабуд x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Андозаи EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Маҷбурӣ · озмоишӣ"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Аз ҷониби TV эълон нашудааст"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ барориши 10-битӣ мехоҳад"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV HDR10+-ро дастгирӣ намекунад"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Бастаи HDR10+ фиристода нашудааст"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Метадодаҳои HDR10+ дастгирӣ намешаванд"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Формати мувофиқи HDMI-ро интихоб кунед"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Басомади кадрҳо дастгирӣ намешавад ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps барои LLDV аз ҳад баланд аст. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Ин экран LLDV-ро талаб мекунад. LLDV Reference-ро интихоб кунед."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Пахши пешфарзи SDR"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Аслӣ"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Модели AI"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Таносуби тарафҳо"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Садо"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "MaxRGB миёна"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Пеш аз AI ақал/акс./миёна"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Каҷи Безйе"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Суръати бит"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Кабуд xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Буферҳо V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Кодек / рамзкушо"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Ранг"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Манбаи тасдиқшуда"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Танзимоти эҷодӣ"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 ақал/акс./миёна"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 ақал/акс./миёна"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Тавлиди метадодаҳои DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Додаҳо"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Сатҳи рамзкушоишуда"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Рамзкушо"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Бартараф кардани байнисатрӣ"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Барориши экран"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Партофта / гузаронда"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Хато / такрор / барқарор"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / калонкунӣ"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Реҷаи эҳтиётӣ"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Метадодаҳои файл"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Формат"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Сабз xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Формати HDMI"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Вуруд"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 экранҳои ҳадаф"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 навъи муҳтаво"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Ҳадафҳои танзими L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 реҷаи DM / версия"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 реҷаи иҷро / версия"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "Такягоҳи L4 PQ / тавон"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 ҳадди акс. / ақал"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Ҳадафҳои танзими L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 рангҳои асосии манбаъ"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Қабатҳо"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Сатҳҳо"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Метадодаҳои харитасозӣ"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Мастеринг ҳадди аксар"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Мастеринг ҳадди акс. / ақал"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Мастеринг ҳадди ақал"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Ҳофиза"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Метадодаҳо"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Ивази реҷа"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Барориш L1 ақал/акс./миёна"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Каналҳои барориш"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Формати пиксел"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Ҳофизаи ниҳонии плеер"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Коркард"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Профил / сатҳ"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Сурх xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Муҳаррики тасвирсозӣ"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Огоҳии тасвирсозӣ"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Тасвирсозӣ"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Харитасозии серрангӣ"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Контейнери барориши экран"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Кодеки фиристодашуда"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Ба TV фиристода шуд"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Сигнал"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Метадодаҳои HDR-и манбаъ"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Метадодаҳои HDR10+-и манбаъ"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Метадодаҳои манбаъ"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Ҷараён"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Экрани ҳадаф"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Ҳарорат"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Интиқол"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Истифодашаванда дар CB1"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Версия / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Видео"
