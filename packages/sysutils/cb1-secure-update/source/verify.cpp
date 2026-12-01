@@ -262,6 +262,7 @@ std::string reason(const Json& entry, const Json& policy, const Json& build, U64
   const auto name = id(entry, "id");
   if (integer(entry, "protocol") != Protocol) return "Unsupported update protocol";
   if (integer(entry, "security_epoch") < floor) return "Below security floor";
+  if (integer(entry, "security_epoch") > floor) return "Recovery policy must authorize the new security epoch";
   for (const auto& revoked : policy.at("revoked"))
     if (revoked.get<std::string>() == name) return "Revoked release";
   const auto seq = integer(entry, "sequence"), installed = integer(build, "sequence");

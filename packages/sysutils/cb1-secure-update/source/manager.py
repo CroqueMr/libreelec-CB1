@@ -291,11 +291,19 @@ class Manager:
             result["last_healthy"] = read_json(self.base/"last-healthy.json")
         return result
 
+    def backup_size(self):
+        # Account for the tar header and block padding for every profile entry.
+        return sum(1024 + (p.stat().st_size if p.is_file() else 0)
+                   for p in self.userdata.rglob("*")
+                   if not p.is_symlink() and "Thumbnails" not in p.parts) + 10240
+
+    def require_space(self, size):
+        require(shutil.disk_usage(self.base).free >= size + RESERVE,
+                "Insufficient space for update and profile backup/restore")
+
     def free_space(self, manifest):
-        backup_size = sum(p.stat().st_size for p in self.userdata.rglob("*")
-                          if p.is_file() and not p.is_symlink() and "Thumbnails" not in p.parts)
-        required = sum(manifest[key]["bytes"] for key in ("archive", "kernel", "system")) + backup_size + RESERVE
-        require(shutil.disk_usage(self.base).free >= required, "Insufficient space for update and profile backup")
+        self.require_space(sum(manifest[key]["bytes"] for key in ("archive", "kernel", "system"))
+                           + self.backup_size())
 
     def download(self, selected, action):
         with self.locked(), tempfile.TemporaryDirectory(dir=self.base) as tmp:
@@ -379,6 +387,17 @@ class Manager:
         return (metadata["id"] == manifest["id"] and metadata["data_epoch"] == manifest["data_epoch"]
                 and describe(folder/"userdata.tar") == {k: metadata[k] for k in ("bytes", "sha256")})
 
+    def restore_archive(self, identity):
+        return self.base/"backups"/verified_id(identity["id"])/"userdata.tar"
+
+    def restore_space(self, identity):
+        # Own backups are uncompressed tar archives. Include filesystem blocks
+        # for small files as well as payload size before starting installation.
+        with tarfile.open(self.restore_archive(identity), "r:") as tar:
+            fs = os.statvfs(self.base)
+            block = fs.f_frsize or fs.f_bsize
+            return sum(block + ((member.size + block - 1)//block)*block for member in tar)
+
     def confirm(self, selected, action):
         with self.locked():
             self.entry(selected, action)
@@ -389,6 +408,7 @@ class Manager:
             manifest = self.verify("boot", ready)
             restore = action == "rollback" and manifest["data_epoch"] != self.current()["data_epoch"]
             require(not restore or self.matching_backup(manifest), "Rollback requires a matching profile backup")
+            self.require_space(self.backup_size() + (self.restore_space(manifest) if restore else 0))
             write_json(self.base/"intent.json", {"id": selected, "action": action, "restore": restore})
             try:
                 self.service("--no-block", "start", "cb1-update-install.service")
@@ -414,9 +434,12 @@ class Manager:
                     "Rollback profile compatibility changed")
             self.service("stop", "kodi.service")
             try:
+                self.require_space(self.backup_size() + (self.restore_space(manifest) if restore else 0))
                 self.backup(current)
                 if restore:
-                    write_json(ready/"restore.json", {"id": manifest["id"], "data_epoch": manifest["data_epoch"]})
+                    self.prepare_restore(manifest, ready/"restore-data")
+                    write_json(ready/"restore.json", {"id": manifest["id"], "data_epoch": manifest["data_epoch"],
+                                                      "previous": f"userdata-before-restore-{time.time_ns()}"})
                 self.verify("boot", ready)
                 os.replace(ready, self.base/"pending")
                 sync_dir(self.base)
@@ -428,13 +451,17 @@ class Manager:
                 if (pending/"request.json").is_file():
                     os.replace(pending/"request.json", pending/"rejected.json")
                     sync_dir(pending)
+                elif ready.is_dir():
+                    # The verified download is reusable; partial preparation is not.
+                    shutil.rmtree(ready/"restore-data", ignore_errors=True)
+                    (ready/"restore.json").unlink(missing_ok=True)
                 self.service("--no-block", "start", "kodi.service")
                 raise
 
-    def restore(self, identity):
+    def prepare_restore(self, identity, destination):
         require(self.matching_backup(identity), "Profile restore archive verification failed")
-        source = self.base/"backups"/verified_id(identity["id"])/"userdata.tar"
-        with tempfile.TemporaryDirectory(dir=self.base) as temp:
+        source = self.restore_archive(identity)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
             folder = Path(temp)
             with tarfile.open(source, "r:") as tar:
                 for member in tar:
@@ -444,25 +471,35 @@ class Manager:
                             "Unsafe profile backup member")
                 tar.extractall(folder, filter="data")
             require((folder/"userdata").is_dir(), "Profile backup is missing userdata")
-            previous = self.base/f"userdata-before-restore-{time.time_ns()}"
-            # After an interrupted rename, the prior directory is still retained
-            # under the update store. Rebuild the verified replacement before
-            # attempting the second rename again; never delete the prior data.
-            if self.userdata.exists():
-                os.replace(self.userdata, previous)
+            publish_directory(folder/"userdata", destination)
+            os.sync()
+
+    def restore(self, identity, prepared):
+        name = identity["previous"]
+        require(safe_id(name) and name.startswith("userdata-before-restore-"), "Invalid restore receipt")
+        previous = self.base/name
+        # The replacement has already been extracted and synced before flashing.
+        # Only same-filesystem renames are needed after boot.
+        if not prepared.exists():
+            require(previous.is_dir() and self.userdata.is_dir(), "Prepared profile is missing; recovery required")
+            return
+        if previous.exists():
+            require(not self.userdata.exists(), "Conflicting profile restore state")
+        else:
+            require(self.userdata.is_dir(), "Original userdata is missing; recovery required")
+            os.replace(self.userdata, previous)
+            sync_dir(self.userdata.parent)
+            sync_dir(self.base)
+        try:
+            os.replace(prepared, self.userdata)
+            sync_dir(self.userdata.parent)
+            sync_dir(prepared.parent)
+        except BaseException:
+            if not self.userdata.exists() and previous.exists():
+                os.replace(previous, self.userdata)
                 sync_dir(self.userdata.parent)
                 sync_dir(self.base)
-            else:
-                require(any(self.base.glob("userdata-before-restore-*")),
-                        "Original userdata is missing; manual recovery required")
-            try:
-                os.replace(folder/"userdata", self.userdata)
-                sync_dir(self.userdata.parent)
-            except BaseException:
-                if not self.userdata.exists() and previous.exists():
-                    os.replace(previous, self.userdata)
-                    sync_dir(self.userdata.parent)
-                raise
+            raise
 
     def postboot(self):
         with self.locked(blocking=True):
@@ -480,7 +517,7 @@ class Manager:
                 identity = read_json(pending/"restore.json")
                 require(identity["id"] == self.current()["id"] and identity["data_epoch"] == self.current()["data_epoch"],
                         "Rollback profile identity mismatch")
-                self.restore(identity)
+                self.restore(identity, pending/"restore-data")
                 write_json(pending/"restored.json", identity)
 
     def healthy(self):

@@ -251,7 +251,14 @@ check_is_compatible() {
 
 update_file() {
   local result=0
-  if [ -f "$UPDATE_DIR/$2" ] && [ -f "$3" ]; then
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    [ -f "${UPDATE_DIR}/$2" ] || return 1
+    case "$3" in
+      *.md5) [ ! -e "$3" -o -f "$3" ] || return 1 ;;
+      *) [ -f "$3" ] || return 1 ;;
+    esac
+  fi
+  if [ -f "$UPDATE_DIR/$2" ] && { [ -f "$3" ] || [ "${CB1_SECURE_INSTALL}" = "yes" ]; }; then
     mount -o remount,rw /flash || { [ "${CB1_SECURE_INSTALL}" != "yes" ] || return 1; }
 
     rm -f "$3" || { [ "${CB1_SECURE_INSTALL}" != "yes" ] || return 1; }
@@ -632,6 +639,9 @@ cb1_prepare_secure_update() {
   if [ "${UPDATE_DISABLED}" = "yes" -o "${LIVE}" = "yes" ]; then
     return 1
   fi
+  if [ -f "${pending}/installing.json" -a -f "${pending}/status" ]; then
+    cb1_update_write_failed
+  fi
   if [ ! -f "${pending}/request.json" ]; then
     if [ -d /storage/.update ]; then
       echo "CB1: Only authenticated software update transactions are accepted."
@@ -666,9 +676,14 @@ cb1_prepare_secure_update() {
 }
 
 cb1_update_write_failed() {
-  echo "CB1: Update write failed. Use the trusted recovery image if the system cannot restart."
+  echo "CB1: Update writes did not complete. Use the trusted recovery image."
   printf '%s\n' "write-failed" > "${CB1_UPDATE_BASE}/pending/status"
   sync
+  # Never continue this boot with a potentially mixed KERNEL and SYSTEM.
+  while :; do
+    debug_shell
+    sleep 1
+  done
 }
 
 check_update() {
@@ -927,19 +942,23 @@ check_update() {
 
   # all ok, update
   if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    # Persist the transition before the first write. A power loss after this
+    # point requires recovery rather than an automatic retry or normal boot.
+    printf '%s\n' "writing" > "${CB1_UPDATE_BASE}/pending/status" || return 0
+    sync || return 0
     if ! update_file "Kernel    " "${UPDATE_KERNEL}" "/flash/${IMAGE_KERNEL}" ||
        ! update_file "Kernel md5" "${UPDATE_KERNEL}.md5" "/flash/${IMAGE_KERNEL}.md5"; then
       cb1_update_write_failed
-      return 0
     fi
-    umount /sysroot || { cb1_update_write_failed; return 0; }
+    umount /sysroot || cb1_update_write_failed
     if ! update_file "System    " "${UPDATE_SYSTEM}" "/flash/${IMAGE_SYSTEM}" ||
        ! update_file "System md5" "${UPDATE_SYSTEM}.md5" "/flash/${IMAGE_SYSTEM}.md5" ||
        ! update_bootloader; then
       cb1_update_write_failed
-      return 0
     fi
     mv "${CB1_UPDATE_BASE}/pending/installing.json" "${CB1_UPDATE_BASE}/pending/installed.json" || cb1_update_write_failed
+    sync || cb1_update_write_failed
+    rm -f "${CB1_UPDATE_BASE}/pending/status"
     sync
   else
     if [ -b "/$IMAGE_KERNEL" ]; then
@@ -957,6 +976,12 @@ check_update() {
   fi
   do_cleanup
   do_reboot
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    echo "CB1: Update installed. Restart the device if it does not reboot."
+    while :; do
+      sleep 1
+    done
+  fi
 }
 
 prepare_sysroot() {

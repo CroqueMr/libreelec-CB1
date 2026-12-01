@@ -6,6 +6,8 @@ import datetime
 import hashlib
 import json
 from pathlib import Path
+import re
+import stat
 import sys
 import time
 import subprocess
@@ -28,6 +30,36 @@ def write(path, value):
         output.write("\n")
 
 
+def kernel_trust(kernel, folder, extractor, expected):
+    """Inspect the actual embedded newc initramfs in the Generic kernel."""
+    elf, ramfs = folder/"vmlinux", folder/"init-data"
+    with elf.open("wb") as target:
+        subprocess.run(["bash", extractor, str(kernel)], stdout=target, check=True)
+    subprocess.run(["objcopy", "-j", ".init.data", "-O", "binary", str(elf), str(ramfs)], check=True)
+    data = ramfs.read_bytes()
+
+    def file(name):
+        # The uncompressed initramfs resides within .init.data; unrelated
+        # kernel data before and after the CPIO archive is not an entry.
+        matches = []
+        filename = name.encode() + b"\0"
+        for header in re.finditer(rb"070701[0-9a-fA-F]{104}" + re.escape(filename), data):
+            start = header.start()
+            fields = [int(data[i:i+8], 16) for i in range(start+6, start+110, 8)]
+            offset = (header.end()+3) & ~3
+            if (start % 4 == 0 and stat.S_ISREG(fields[1]) and fields[11] == len(filename)
+                    and 0 < fields[6] <= 1024*1024 and offset+fields[6] <= len(data)):
+                matches.append(data[offset:offset+fields[6]])
+        if len(matches) != 1:
+            raise ValueError(f"Missing or ambiguous initramfs file: {name}")
+        return matches[0]
+
+    if file("etc/cb1-update/root.pub") != expected:
+        raise ValueError("KERNEL recovery public key differs from SYSTEM")
+    if b'if [ "yes" = "yes" ]; then\n    cb1_prepare_secure_update || return 0' not in file("init"):
+        raise ValueError("KERNEL does not enable the secure update dispatcher")
+
+
 def manifest(args):
     archive = Path(args.archive)
     build = load(args.build)
@@ -47,8 +79,10 @@ def manifest(args):
             return subprocess.check_output(["unsquashfs", "-cat", str(folder/"SYSTEM"), name])
         if json.loads(system_file("usr/share/cb1-update/build.json")) != build:
             raise ValueError("Packaged build identity differs from the signed description")
-        if system_file("etc/cb1-update/root.pub") != Path(args.root_public).read_bytes():
+        root_key = Path(args.root_public).read_bytes()
+        if system_file("etc/cb1-update/root.pub") != root_key:
             raise ValueError("Packaged recovery public key differs from the expected trust anchor")
+        kernel_trust(folder/"KERNEL", folder, args.extract_vmlinux, root_key)
         for path in ("usr/bin/cb1-update-verify", "usr/bin/minisign", "usr/bin/cb1-update-manager"):
             if not system_file(path):
                 raise ValueError("Secure update implementation is absent from SYSTEM")
@@ -109,7 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     m = sub.add_parser("manifest")
-    for key in ("archive", "build", "commit", "key-id", "root-public", "output"):
+    for key in ("archive", "build", "commit", "key-id", "root-public", "extract-vmlinux", "output"):
         m.add_argument("--"+key, required=True)
     m.add_argument("--asset-id", required=True, type=int)
     e = sub.add_parser("entry")

@@ -21,6 +21,7 @@ fi
 PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
   PKG_DEPENDS_INIT+=" cb1-secure-update:init"
+  PKG_NEED_UNPACK+=" ${ROOT}/config/cb1-update-root.pub ${ROOT}/config/cb1-update-build.json"
 fi
 
 for i in ${PKG_DEPENDS_INIT}; do

@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 MINISIGN = os.environ.get("CB1_MINISIGN_TEST")
@@ -164,21 +165,27 @@ class SecureUpdate(unittest.TestCase):
         manager,_=self.manager()
         current=manager.current();manager.backup(current)
         (manager.userdata/"guisettings.xml").write_text("new settings")
-        manager.restore(current)
+        prepared=manager.base/"restore-data"
+        manager.prepare_restore(current,prepared)
+        manager.restore({**current,"previous":"userdata-before-restore-test"},prepared)
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
         preserved=list(manager.base.glob("userdata-before-restore-*"))
         self.assertEqual((preserved[0]/"guisettings.xml").read_text(),"new settings")
         backup=manager.base/"backups"/current["id"]/"userdata.tar"
         backup.write_bytes(b"corrupt")
-        with self.assertRaises(ValueError):manager.restore(current)
+        with self.assertRaises(ValueError):manager.prepare_restore(current,prepared)
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
 
     def test_restore_can_resume_after_interrupted_directory_rename(self):
         manager,_=self.manager();current=manager.current();manager.backup(current)
         (manager.userdata/"guisettings.xml").write_text("new settings")
+        prepared=manager.base/"restore-data"
+        manager.prepare_restore(current,prepared)
         old=manager.base/"userdata-before-restore-simulated"
         manager.userdata.rename(old)
-        manager.restore(current)
+        receipt={**current,"previous":old.name}
+        manager.restore(receipt,prepared)
+        manager.restore(receipt,prepared)
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
         self.assertEqual((old/"guisettings.xml").read_text(),"new settings")
 
@@ -240,10 +247,63 @@ class SecureUpdate(unittest.TestCase):
         (manager.userdata/"guisettings.xml").write_text("current profile")
         manager.confirm(self.manifest["id"],"rollback");manager.install()
         pending=manager.base/"pending";self.assertTrue((pending/"restore.json").exists())
+        self.assertTrue((pending/"restore-data"/"guisettings.xml").is_file())
+        self.assertEqual((pending/"restore-data"/"guisettings.xml").read_text(),"earlier profile")
         (pending/"request.json").rename(pending/"installed.json")
-        self.build.write_text(json.dumps(earlier));manager.postboot()
+        self.build.write_text(json.dumps(earlier))
+        with patch("manager.tarfile.open",side_effect=AssertionError("Postboot must not extract a profile")):
+            manager.postboot()
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"earlier profile")
         self.assertEqual((next(manager.base.glob("userdata-before-restore-*"))/"guisettings.xml").read_text(),"current profile")
+
+    def test_rollback_reserves_restored_profile_before_installation(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        (manager.userdata/"large-settings").write_bytes(b"x"*65536)
+        manager.backup(earlier)
+        (manager.userdata/"large-settings").unlink()
+        from manager import RESERVE
+        usage=shutil.disk_usage(manager.base)
+        with patch("manager.shutil.disk_usage",return_value=usage._replace(free=RESERVE+32768)):
+            with self.assertRaisesRegex(ValueError,"space"):
+                manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+        self.assertFalse((manager.base/"pending").exists())
+
+    def test_rollback_preparation_failure_resumes_kodi_without_arming(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        manager.backup(earlier)
+        manager.confirm(self.manifest["id"],"rollback")
+        with patch.object(manager,"prepare_restore",side_effect=OSError("No space left on device")):
+            with self.assertRaises(OSError):
+                manager.install()
+        self.assertEqual(calls[-2:],[("stop","kodi.service"),("--no-block","start","kodi.service")])
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertFalse((manager.base/"intent.json").exists())
+        self.assertTrue((manager.base/"ready"/"request.json").exists())
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+
+    def test_higher_security_epoch_requires_root_floor_before_install(self):
+        self.manifest["security_epoch"]=2
+        self.write_all()
+        entry=self.run_verify("catalogue")["entries"][0]
+        self.assertEqual(entry["action"],"")
+        self.run_verify("boot",ok=False)
+        self.policy.update(epoch=2,security_floor=2)
+        self.catalogue["key_epoch"]=2
+        self.write_all()
+        self.run_verify("boot")
+        installed=json.loads(self.build.read_text())
+        installed.update(id=self.manifest["id"],sequence=11,security_epoch=2)
+        self.build.write_text(json.dumps(installed))
+        self.assertEqual(self.run_verify("catalogue")["entries"][0]["reason"],"Already installed")
+        self.manifest.update(id="CB1-R1.4.2",version="CB1-R1.4.2",sequence=12)
+        self.catalogue["sequence"]=2
+        self.write_all()
+        self.run_verify("boot")
 
     def test_github_release_status_must_match_signed_catalogue(self):
         entry=self.catalogue["entries"][0]
