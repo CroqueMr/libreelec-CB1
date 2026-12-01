@@ -245,6 +245,23 @@ class PassthroughDialnorm(unittest.TestCase):
                     else:
                         self.assertEqual(actual, original)
 
+    def test_eac3_unknown_additional_bsi_is_not_rewritten(self):
+        # A non-JOC extension may still carry metadata owned by the encoder.
+        # It is not safe to treat the absence of the JOC bit as proof of absence
+        # of protected/additional metadata.
+        for block_code in range(4):
+            for extra in (b"\x00", b"\x02\x5a", b"\x80\x12\x34"):
+                with self.subTest(block_code=block_code, extra=extra):
+                    frame = bytearray(eac3_header())
+                    putbits(frame, 34, 2, block_code)
+                    addbsi = 53 if block_code == 3 else 54
+                    putbits(frame, addbsi, 1, 1)
+                    putbits(frame, addbsi + 1, 6, len(extra) - 1)
+                    putbits(frame, addbsi + 7, len(extra) * 8, int.from_bytes(extra, 'big'))
+                    original = self.parse(seal_eac3(frame) * 8)
+                    self.assertTrue(original)
+                    self.assertEqual(self.parse(seal_eac3(frame) * 8, 'd'), original)
+
     def test_truehd_atmos_only_with_repaired_major_crc(self):
         standard = truehd_major(False)
         atmos = truehd_major(True)
