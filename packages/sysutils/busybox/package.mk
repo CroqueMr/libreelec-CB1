@@ -10,6 +10,9 @@ PKG_SITE="http://www.busybox.net"
 PKG_URL="https://busybox.net/downloads/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
 PKG_DEPENDS_TARGET="toolchain libtirpc"
 PKG_DEPENDS_INIT="toolchain libtirpc"
+if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
+  PKG_NEED_UNPACK+=" ${ROOT}/config/cb1-update-root.pub ${ROOT}/config/cb1-update-build.json"
+fi
 PKG_LONGDESC="BusyBox combines tiny versions of many common UNIX utilities into a single small executable."
 PKG_BUILD_FLAGS="-parallel +lto +size"
 
@@ -197,6 +200,7 @@ makeinstall_init() {
   sed -e "s/@DISTRONAME@/${DISTRONAME}/g" \
       -e "s/@KERNEL_NAME@/${KERNEL_NAME}/g" \
       -e "s/@SYSTEM_SIZE@/${SYSTEM_SIZE}/g" \
+      -e "s/@CB1_SECURE_UPDATE@/${CB1_SECURE_UPDATE:-no}/g" \
       -i ${INSTALL}/init
   chmod 755 ${INSTALL}/init
 }

@@ -9,6 +9,12 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://libreelec.tv"
 PKG_URL="https://github.com/LibreELEC/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain Python3 connman dbussy"
+if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
+  PKG_VERSION="a83b5920527e26d5e6e479fc7e35f84ea70dda39"
+  PKG_SHA256="18d985564a59eb8bea24cd4dacc4ca2063286fd7a99b5c899f0a0a27779f0484"
+  PKG_URL="https://github.com/CroqueMr/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
+  PKG_DEPENDS_TARGET+=" cb1-secure-update"
+fi
 PKG_LONGDESC="LibreELEC-settings: is a settings dialog for LibreELEC"
 
 PKG_MAKE_OPTS_TARGET="ADDON_VERSION=${OS_VERSION} \

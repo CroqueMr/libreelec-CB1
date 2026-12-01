@@ -1,0 +1,12 @@
+[Unit]
+Description=CB1 update boot health
+After=kodi.service cb1-update-postboot.service
+ConditionPathExists=/storage/.cb1-update/pending/installed.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cb1-update-manager healthy
+TimeoutStartSec=0
+
+[Install]
+WantedBy=kodi.target
