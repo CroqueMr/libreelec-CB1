@@ -480,7 +480,7 @@
       <control type="label">
         <left>24</left><top>61</top><width>196</width><height>26</height>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><aligny>center</aligny>
-        <label>$LOCALIZE[14125]  $INFO[Window.Property(CB1.SwitchInput)]</label>
+        <label>$LOCALIZE[41654]  $INFO[Window.Property(CB1.SwitchInput)]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="label">
