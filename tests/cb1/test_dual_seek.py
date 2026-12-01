@@ -146,6 +146,56 @@ int main(){
             run=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
 
+    def test_relative_fel_seek_flush_keeps_requested_position(self):
+        source = (TREE/'xbmc/cores/VideoPlayer/VideoPlayer.cpp').read_text()
+        success = source.index('if (m_pDemuxer && m_pDemuxer->SeekTime(time, backward, &start))')
+        before_flush = source.index('m_State.lastSeek = m_clock.GetAbsoluteClock();', success)
+        last_seek = source.index(';', before_flush) + 1
+        flush = source.index('FlushBuffers(', last_seek)
+        branch = source[last_seek:source.index(';', flush) + 1]
+        program = r"""
+#include <cassert>
+#include <initializer_list>
+struct Demux {
+ bool preroll;
+ bool HasSeekPreroll() const { return preroll; }
+};
+struct Message {
+ bool trickplay, sync;
+ bool GetTrickPlay() const { return trickplay; }
+ bool GetSync() const { return sync; }
+};
+void verify(bool accurate, bool preroll, bool trickplay, bool sync) {
+ const double start=60557000;
+ Demux demux{preroll};
+ auto* m_pDemuxer=&demux;
+ (void)m_pDemuxer;
+ const Message msg{trickplay,sync};
+ bool flushed=false;
+ auto FlushBuffers=[&](double pts,bool keepTarget,bool synchronize) {
+   flushed=true;
+   assert(pts==start && synchronize==sync);
+   assert(keepTarget==(accurate || (preroll && !trickplay)));
+ };
+ BRANCH
+ assert(flushed);
+}
+int main() {
+ for (bool accurate:{false,true}) for (bool preroll:{false,true})
+ for (bool trickplay:{false,true}) for (bool sync:{false,true})
+   verify(accurate,preroll,trickplay,sync);
+}
+""".replace('BRANCH', branch)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            code, binary = root/'seek.cpp', root/'seek'
+            code.write_text(program)
+            build = subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
+                                    str(code), '-o', str(binary)], capture_output=True, text=True)
+            self.assertEqual(build.returncode, 0, build.stderr)
+            run = subprocess.run([str(binary)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_joined_probe_does_not_require_display_admission(self):
         source=(TREE/'xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp').read_text()
         start=source.index('          if (hints.dovi.dv_profile != 7')
