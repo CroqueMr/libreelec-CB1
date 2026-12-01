@@ -286,6 +286,31 @@ class SecureUpdate(unittest.TestCase):
         self.assertTrue((manager.base/"ready"/"request.json").exists())
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
 
+    def test_rollback_refuses_profile_on_separate_filesystem(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        manager.backup(earlier)
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as other:
+            manager.userdata=Path(other)/"userdata"
+            manager.userdata.mkdir()
+            if manager.userdata.stat().st_dev == manager.base.stat().st_dev:
+                self.skipTest("Test requires a second filesystem")
+            with self.assertRaisesRegex(ValueError,"filesystem"):
+                manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+
+    def test_rollback_refuses_mounted_profile_on_same_filesystem(self):
+        manager,_=self.manager()
+        original=Path.read_text
+        def fake_mountinfo(path,*args,**kwargs):
+            if path == Path("/proc/self/mountinfo"):
+                return f"1 0 0:1 / {manager.userdata.resolve()} rw - tmpfs tmpfs rw\n"
+            return original(path,*args,**kwargs)
+        with patch.object(Path,"read_text",fake_mountinfo):
+            with self.assertRaisesRegex(ValueError,"mounted profile"):
+                manager.restore_layout()
+
     def test_higher_security_epoch_requires_root_floor_before_install(self):
         self.manifest["security_epoch"]=2
         self.write_all()

@@ -54,18 +54,23 @@ class ReleaseContract(unittest.TestCase):
         self.key.write_bytes(b"test public key\n")
         shutil.copyfile(self.key, system/"etc/cb1-update/root.pub")
         for name in ("cb1-update-verify","minisign","cb1-update-manager"):
-            (system/"usr/bin"/name).write_bytes(b"test executable")
+            shutil.copyfile("/bin/true",system/"usr/bin"/name)
+            (system/"usr/bin"/name).chmod(0o755)
         self.system = self.root/"SYSTEM"
         subprocess.run(["mksquashfs",str(system),str(self.system),"-noappend","-processors","1","-quiet"],
                        check=True,capture_output=True)
 
-    def fixture(self, public_key, guard=True):
+    def fixture(self, public_key, guard=True, programs=True):
         root = self.root
         init = (ROOT/"packages/sysutils/busybox/scripts/init").read_bytes()
         init = init.replace(b"@CB1_SECURE_UPDATE@", b"yes" if guard else b"no")
         ramfs = root/"ramfs"
-        ramfs.write_bytes(newc([("init",stat.S_IFREG|0o755,init),
-                                 ("etc/cb1-update/root.pub",stat.S_IFREG|0o644,public_key)]))
+        entries=[("init",stat.S_IFREG|0o755,init),
+                 ("etc/cb1-update/root.pub",stat.S_IFREG|0o644,public_key)]
+        if programs:
+            for name in ("cb1-update-verify","minisign"):
+                entries.append(("usr/bin/"+name,stat.S_IFREG|0o755,Path("/bin/true").read_bytes()))
+        ramfs.write_bytes(newc(entries))
         elf = root/"kernel.elf"
         subprocess.run(["objcopy","--add-section",f".init.data={ramfs}",
                         "--set-section-flags",".init.data=alloc,load,data,contents","/bin/true",str(elf)],
@@ -93,6 +98,12 @@ class ReleaseContract(unittest.TestCase):
 
     def test_unarmed_packaged_initramfs(self):
         args=self.fixture(self.key.read_bytes(),guard=False)
+        with self.assertRaises(ValueError):
+            release.manifest(args)
+        self.assertFalse(Path(args.output).exists())
+
+    def test_incomplete_packaged_initramfs(self):
+        args=self.fixture(self.key.read_bytes(),programs=False)
         with self.assertRaises(ValueError):
             release.manifest(args)
         self.assertFalse(Path(args.output).exists())

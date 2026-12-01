@@ -390,6 +390,19 @@ class Manager:
     def restore_archive(self, identity):
         return self.base/"backups"/verified_id(identity["id"])/"userdata.tar"
 
+    def restore_layout(self):
+        require(self.userdata.is_dir() and not self.userdata.is_symlink(),
+                "Rollback requires a normal local profile directory")
+        require(self.userdata.stat().st_dev == self.userdata.parent.stat().st_dev == self.base.stat().st_dev,
+                "Rollback requires the profile and update store on the same filesystem")
+        # A bind mount can share st_dev with its parent but cannot be renamed.
+        path = str(self.userdata.resolve())
+        for line in Path("/proc/self/mountinfo").read_text().splitlines():
+            mount = line.split()[4]
+            for encoded, decoded in ((r"\040", " "), (r"\011", "\t"), (r"\012", "\n"), (r"\134", "\\")):
+                mount = mount.replace(encoded, decoded)
+            require(mount != path, "Rollback cannot replace a mounted profile directory")
+
     def restore_space(self, identity):
         # Own backups are uncompressed tar archives. Include filesystem blocks
         # for small files as well as payload size before starting installation.
@@ -408,6 +421,8 @@ class Manager:
             manifest = self.verify("boot", ready)
             restore = action == "rollback" and manifest["data_epoch"] != self.current()["data_epoch"]
             require(not restore or self.matching_backup(manifest), "Rollback requires a matching profile backup")
+            if restore:
+                self.restore_layout()
             self.require_space(self.backup_size() + (self.restore_space(manifest) if restore else 0))
             write_json(self.base/"intent.json", {"id": selected, "action": action, "restore": restore})
             try:
@@ -434,6 +449,8 @@ class Manager:
                     "Rollback profile compatibility changed")
             self.service("stop", "kodi.service")
             try:
+                if restore:
+                    self.restore_layout()
                 self.require_space(self.backup_size() + (self.restore_space(manifest) if restore else 0))
                 self.backup(current)
                 if restore:

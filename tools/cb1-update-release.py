@@ -30,34 +30,61 @@ def write(path, value):
         output.write("\n")
 
 
-def kernel_trust(kernel, folder, extractor, expected):
+def initramfs_files(data, names):
+    """Read selected members of the complete uncompressed newc archive."""
+    header = re.compile(rb"070701[0-9a-fA-F]{104}")
+    found = {}
+    offset = 0
+    while match := header.search(data, offset):
+        start = match.start()
+        offset = start + 1
+        if start % 4:
+            continue
+        files = {}
+        cursor = start
+        while header.match(data, cursor):
+            fields = [int(data[i:i+8], 16) for i in range(cursor+6, cursor+110, 8)]
+            size, length = fields[6], fields[11]
+            name_end = cursor + 110 + length
+            payload = (name_end+3) & ~3
+            end = (payload+size+3) & ~3
+            if not 1 <= length <= 4096 or end > len(data) or data[name_end-1] != 0:
+                break
+            name = data[cursor+110:name_end-1]
+            if name == b"TRAILER!!!" and size == 0:
+                if found.keys() & files.keys():
+                    raise ValueError("Ambiguous embedded initramfs members")
+                found.update(files)
+                offset = end
+                break
+            if name in names:
+                if name in files:
+                    raise ValueError("Duplicate embedded initramfs member")
+                files[name] = (fields[1], data[payload:payload+size])
+            cursor = end
+    if found.keys() != names:
+        raise ValueError("KERNEL is missing required secure initramfs files")
+    return found
+
+
+def kernel_trust(kernel, folder, extractor, expected, programs):
     """Inspect the actual embedded newc initramfs in the Generic kernel."""
     elf, ramfs = folder/"vmlinux", folder/"init-data"
     with elf.open("wb") as target:
         subprocess.run(["bash", extractor, str(kernel)], stdout=target, check=True)
     subprocess.run(["objcopy", "-j", ".init.data", "-O", "binary", str(elf), str(ramfs)], check=True)
-    data = ramfs.read_bytes()
-
-    def file(name):
-        # The uncompressed initramfs resides within .init.data; unrelated
-        # kernel data before and after the CPIO archive is not an entry.
-        matches = []
-        filename = name.encode() + b"\0"
-        for header in re.finditer(rb"070701[0-9a-fA-F]{104}" + re.escape(filename), data):
-            start = header.start()
-            fields = [int(data[i:i+8], 16) for i in range(start+6, start+110, 8)]
-            offset = (header.end()+3) & ~3
-            if (start % 4 == 0 and stat.S_ISREG(fields[1]) and fields[11] == len(filename)
-                    and 0 < fields[6] <= 1024*1024 and offset+fields[6] <= len(data)):
-                matches.append(data[offset:offset+fields[6]])
-        if len(matches) != 1:
-            raise ValueError(f"Missing or ambiguous initramfs file: {name}")
-        return matches[0]
-
-    if file("etc/cb1-update/root.pub") != expected:
+    key, init = b"etc/cb1-update/root.pub", b"init"
+    files = initramfs_files(ramfs.read_bytes(), {key, init, *programs})
+    for name, (mode, content) in files.items():
+        if not stat.S_ISREG(mode) or not content or (name != key and not mode & 0o111):
+            raise ValueError(f"Invalid embedded initramfs file: {name.decode()}")
+    if files[key][1] != expected:
         raise ValueError("KERNEL recovery public key differs from SYSTEM")
-    if b'if [ "yes" = "yes" ]; then\n    cb1_prepare_secure_update || return 0' not in file("init"):
+    if b'if [ "yes" = "yes" ]; then\n    cb1_prepare_secure_update || return 0' not in files[init][1]:
         raise ValueError("KERNEL does not enable the secure update dispatcher")
+    for name, content in programs.items():
+        if files[name][1] != content or not content.startswith(b"\x7fELF"):
+            raise ValueError("KERNEL verifier differs from SYSTEM")
 
 
 def manifest(args):
@@ -82,10 +109,10 @@ def manifest(args):
         root_key = Path(args.root_public).read_bytes()
         if system_file("etc/cb1-update/root.pub") != root_key:
             raise ValueError("Packaged recovery public key differs from the expected trust anchor")
-        kernel_trust(folder/"KERNEL", folder, args.extract_vmlinux, root_key)
-        for path in ("usr/bin/cb1-update-verify", "usr/bin/minisign", "usr/bin/cb1-update-manager"):
-            if not system_file(path):
-                raise ValueError("Secure update implementation is absent from SYSTEM")
+        programs = {path.encode(): system_file(path) for path in ("usr/bin/cb1-update-verify", "usr/bin/minisign")}
+        if not system_file("usr/bin/cb1-update-manager"):
+            raise ValueError("Secure update implementation is absent from SYSTEM")
+        kernel_trust(folder/"KERNEL", folder, args.extract_vmlinux, root_key, programs)
     write(args.output, result)
 
 

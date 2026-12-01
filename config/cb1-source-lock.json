@@ -607,23 +607,23 @@
     "docs/cb1/images/README.md": "f19661296d4cd823ebc5463e730ae9912bc8974cc3a63a6b3dc033e86709f8e8",
     "packages/mediacenter/LibreELEC-settings/package.mk": "bc1280007876de0dd002ad69e31ac73244b6421c88d967dba2adf205c95adff5",
     "packages/virtual/initramfs/package.mk": "aee5fc83ded42c67208ebaff691207c47c0cf3e20794ef980d4312df1d450b29",
-    "docs/cb1/SOFTWARE-UPDATE.md": "8fb5c2167675fca13d0929ce683f6bd0657ec9e880237c890a046a915ab33855",
+    "docs/cb1/SOFTWARE-UPDATE.md": "6e3e1326441d49d55b2df71e960ba28355f4f0ffd63d2cd54d23de2282eae7f3",
     "packages/security/minisign/package.mk": "d07e092bd93cb89b3a2c44fee3eca8453b23721d37f69a67bba0b38a623c31bc",
     "packages/sysutils/cb1-secure-update/package.mk": "bf7de247c8850eed4241083517d6d1860b46855a004dc3c7b12081a243cc345c",
     "packages/sysutils/cb1-secure-update/source/archive_contract.py": "f1678855ffcb143dda795a489d6f69d85c673323d6c428321680388e4d6ee6b4",
-    "packages/sysutils/cb1-secure-update/source/manager.py": "519d54bfc34970d1a81e1bb37b639666a09b1a9531de31a3956554d37c24b647",
+    "packages/sysutils/cb1-secure-update/source/manager.py": "4b7c9291ff78448d9926311d85a27acb234f8d7dde28533f1e781e17161f3f11",
     "packages/sysutils/cb1-secure-update/source/validate_build.py": "6324334bec5fc44932646697114714f76dc0ce4113a2cdb2fc1015acab7649a9",
     "packages/sysutils/cb1-secure-update/source/verify.cpp": "7c7023ebb1ac674a0766260360c7d3288e6065a5cea7f02d2e699aaf00afc44d",
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-health.service": "39cdc06ff05204e2cacf23b619a69f0fed927868df06724b7906c39f3b7c7d60",
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-install.service": "153972a16002c1e93794abdc5431a7e094c43b06ab16c12e26f4b3fd53ef44ac",
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-postboot.service": "b735e41c1f4a36ad6f22007c1218a63e317d188ec7e76a9b7024976351dee6eb",
     "packages/sysutils/cb1-secure-update/system.d/kodi.service.d/40-cb1-update.conf": "b638fa1c0c1cafbb04bda36313ace317baea8db5706c3f078e7a6d8939223f27",
-    "tests/cb1/test_secure_update.py": "c9b9fbb699a3bd8d5e46a740ee8dac23d0beb7ca0f390c465c2f5633dfe0e93a",
+    "tests/cb1/test_secure_update.py": "c6548d5e18790debde4d4f9fefc0c6ee4ad5f83413326cc4e3033d27a8970b70",
     "tests/cb1/test_secure_update_archive.py": "d9320179868705341984cd2c961dfd0da11f972e941e6095bdc34270cc090464",
     "tests/cb1/test_secure_update_boot_contract.py": "a5c1718d5aba45bb73343d9452083e9a2b5d76f207c04e5f7a7385c925d74ec1",
-    "tools/cb1-update-release.py": "0e997d34ce7b2aaca9927351407b7220d36b5fccf1374e8071e8216a6e089611",
+    "tools/cb1-update-release.py": "013d92ef85e19c81daa46e2b30b1b0cc45f237cc022a7ae1da1d80ff6794702c",
     "packages/sysutils/cb1-secure-update/activation": "b402b78b91c25594832945dc8ae9ada3de122144a8814e93f5f6f22a1aeee770",
-    "tests/cb1/test_secure_update_release.py": "c84bf31da8adf959b1230c6d8f29074b4c852457e5c2e670cb0bfec6f95b67c6"
+    "tests/cb1/test_secure_update_release.py": "93695887884bba2e8c136b44f4095e8903e26a13bc09d98c5981595f5a6bdf64"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
