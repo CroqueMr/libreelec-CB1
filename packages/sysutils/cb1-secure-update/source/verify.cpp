@@ -5,7 +5,6 @@
 #include <sodium.h>
 #include <array>
 #include <cerrno>
-#include <ctime>
 #include <filesystem>
 #include <iostream>
 #include <set>
@@ -31,7 +30,6 @@ using Json = nlohmann::json;
 using U64 = uint64_t;
 constexpr U64 Repo = 1388186965;
 constexpr U64 Protocol = 1;
-constexpr U64 Day = 86400;
 constexpr U64 MaxArchive = 8ULL * 1024 * 1024 * 1024;
 constexpr size_t MaxMetadata = 1024 * 1024;
 constexpr const char* Target = "Generic.x86_64";
@@ -221,13 +219,6 @@ void identity(const Json& value)
           "Unsupported update schema or repository");
 }
 
-void fresh(const Json& value, U64 now, U64 maxDays)
-{
-  const auto issued = integer(value, "issued"), expires = integer(value, "expires");
-  require(issued <= now && expires > now && expires - issued <= maxDays * Day,
-          "Update metadata has expired or clock is not reliable");
-}
-
 void atomicState(const fs::path& dir, const Json& value)
 {
   std::string temporary = (dir / "state.XXXXXX").string();
@@ -317,7 +308,8 @@ struct Trust
   U64 floor;
 };
 
-Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildPath)
+Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildPath,
+           bool policyOnly)
 {
   directory(bundle);
   directory(trust);
@@ -326,31 +318,28 @@ Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildP
   identity(build); identityFields(build);
   require(string(build,"target") == Target && integer(build,"protocol") == Protocol,
           "Installed build does not support secure updates");
-  const auto time = std::time(nullptr);
-  require(time > 0 && static_cast<U64>(time) + 300 >= integer(build,"built_at"), "System clock is not reliable");
-  U64 now=static_cast<U64>(time);
   const bool persisted = stateExists(trust/"state.json");
   Json state = persisted ? parse(readText(trust/"state.json")) :
       Json{{"epoch",U64(0)},{"policy_sha256",""},{"sequence",U64(0)},{"catalogue_sha256",""},
-           {"security_floor",integer(build,"security_epoch")},{"last_time",U64(0)}};
-  fields(state,{"epoch","policy_sha256","sequence","catalogue_sha256","security_floor","last_time"});
+           {"security_floor",integer(build,"security_epoch")}};
+  // Preserve the counters from pre-release prototypes and discard their clock watermark.
+  state.erase("last_time");
+  fields(state,{"epoch","policy_sha256","sequence","catalogue_sha256","security_floor"});
   if (persisted)
   {
     const U64 sequence=integer(state,"sequence");
     require(integer(state,"epoch")>0 && integer(state,"security_floor")>0 &&
-            integer(state,"last_time")>0 && hashString(string(state,"policy_sha256")) &&
+            hashString(string(state,"policy_sha256")) &&
             (sequence ? hashString(string(state,"catalogue_sha256")) : string(state,"catalogue_sha256").empty()),
             "Authenticated update state is invalid");
   }
-  const auto previousTime=integer(state,"last_time");
-  require(now + 300 >= previousTime, "System clock moved backwards");
-  now=std::max(now,previousTime);
   const auto policyBytes=readText(bundle/"policy.json");
   require(signature(policyBytes,readText(bundle/"policy.json.minisig",4096),rootKey()),
           "Root policy signature verification failed");
   auto policy=parse(policyBytes);
-  fields(policy,{"schema","repo","epoch","issued","expires","security_floor","keys","revoked"});
-  identity(policy);fresh(policy,now,366);
+  fields(policy,{"schema","repo","epoch","issued","security_floor","keys","revoked"});
+  identity(policy);
+  require(integer(policy,"issued")>0, "Invalid recovery policy date");
   U64 epoch=integer(policy,"epoch"), oldEpoch=integer(state,"epoch");
   const auto policyHash=digest(policyBytes);
   require(epoch>0 && epoch>=oldEpoch && (epoch!=oldEpoch || policyHash==string(state,"policy_sha256")),
@@ -373,15 +362,16 @@ Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildP
             "Invalid revoked release identifier");
   // Commit a newly authenticated revocation even when the catalogue is unavailable.
   if (epoch!=oldEpoch) { state["sequence"]=U64(0); state["catalogue_sha256"]=""; }
-  state["epoch"]=epoch;state["policy_sha256"]=policyHash;state["security_floor"]=floor;state["last_time"]=now;
+  state["epoch"]=epoch;state["policy_sha256"]=policyHash;state["security_floor"]=floor;
   atomicState(trust,state);
+  if (policyOnly) return {policy,{},build,state,floor};
   const auto catalogueBytes=readText(bundle/"catalogue.json");
   const auto signer=verifiedSigner(policy,catalogueBytes,readText(bundle/"catalogue.json.minisig",4096));
   auto catalogue=parse(catalogueBytes);
-  fields(catalogue,{"schema","repo","key_epoch","sequence","issued","expires","key_id","entries"});
-  identity(catalogue);fresh(catalogue,now,31);
+  fields(catalogue,{"schema","repo","key_epoch","sequence","issued","key_id","entries"});
+  identity(catalogue);
   require(integer(catalogue,"key_epoch")==epoch && id(catalogue,"key_id")==signer &&
-          integer(catalogue,"expires")<=integer(policy,"expires"), "Catalogue does not match trusted policy");
+          integer(catalogue,"issued")>=integer(policy,"issued"), "Catalogue does not match trusted policy");
   const U64 seq=integer(catalogue,"sequence"), previous=integer(state,"sequence");
   const auto catalogHash=digest(catalogueBytes);
   require(seq>0 && seq>=previous && (seq!=previous || catalogHash==string(state,"catalogue_sha256")),
@@ -395,7 +385,7 @@ Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildP
                   "manifest_sig_asset_id","github_release_id","archive_bytes","manifest_sha256","notes"});
     identityFields(entry);
     require(ids.insert(id(entry,"id")).second && sequences.insert(integer(entry,"sequence")).second &&
-            safeId(string(entry,"version")) && entry.at("preview").is_boolean() && integer(entry,"date")<=now &&
+            safeId(string(entry,"version")) && entry.at("preview").is_boolean() && integer(entry,"date")>0 &&
             integer(entry,"manifest_asset_id")>0 && integer(entry,"manifest_sig_asset_id")>0 && integer(entry,"github_release_id")>0 && integer(entry,"archive_bytes")>0 && integer(entry,"archive_bytes")<=MaxArchive &&
             hashString(string(entry,"manifest_sha256")) && string(entry,"notes").size()<=16384,
             "Invalid or repeated catalogue release");
@@ -439,13 +429,17 @@ int main(int argc, char** argv)
     require(sodium_init()>=0,"Cannot initialize update hashing");
     require(argc>=5,"Invalid verifier arguments");
     const std::string command=argv[1];const fs::path bundle=argv[2];
-    require(((command=="catalogue" || command=="boot") && argc==5) ||
+    require(((command=="catalogue" || command=="boot" || command=="policy") && argc==5) ||
             (command=="target" && argc==6) ||
             ((command=="release" || command=="archive") && argc==7), "Unknown verifier command");
     const fs::path trustDir=argv[3];directory(trustDir);
     Fd lock(open((trustDir/"lock").c_str(), O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600));
     require(flock(lock, LOCK_EX) == 0, "Cannot lock authenticated update state");
-    const Trust trust=load(bundle,trustDir,argv[4]);
+    const Trust trust=load(bundle,trustDir,argv[4],command=="policy");
+    if (command=="policy")
+    {
+      std::cout<<"{}\n";return 0;
+    }
     if (command=="catalogue")
     {
       Json result=trust.catalogue;

@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -34,6 +35,30 @@ def newc(entries):
         data.extend(content)
         data.extend(b"\0"*((-len(data))%4))
     return bytes(data)
+
+
+class CatalogueCommand(unittest.TestCase):
+    def test_permanent_catalogue_accepts_empty_withdrawal(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            policy = folder/"policy.json"
+            output = folder/"catalogue.json"
+            root = {"schema":1,"repo":1388186965,"epoch":2,"issued":100,
+                    "security_floor":1,"keys":[{"id":"release","public_key":"fixture"}],"revoked":[]}
+            policy.write_text(json.dumps(root))
+            command = [sys.executable, str(ROOT/"tools/cb1-update-release.py"), "catalogue",
+                       "--policy", str(policy), "--key-id", "release", "--sequence", "3"]
+            subprocess.run([*command, "--output", str(output)], check=True, capture_output=True)
+            result = json.loads(output.read_text())
+            self.assertEqual((result["key_epoch"], result["sequence"], result["entries"]), (2, 3, []))
+            self.assertNotIn("expires", result)
+
+            root["expires"] = 200
+            policy.write_text(json.dumps(root))
+            old = folder/"old.json"
+            rejected = subprocess.run([*command, "--output", str(old)], capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertFalse(old.exists())
 
 
 @unittest.skipUnless(KERNEL and all(shutil.which(x) for x in TOOLS), "Requires kernel source and packaging tools")

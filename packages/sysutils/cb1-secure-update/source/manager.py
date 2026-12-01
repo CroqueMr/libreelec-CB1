@@ -142,15 +142,21 @@ class GitHub:
             self._repo = name
         return self._repo
 
-    def catalogue(self, directory):
+    def catalogue(self, directory, verify_policy):
         repo = self.repo()
         ref = self.get_json(f"{API}/repos/{repo}/git/ref/heads/{REF}")
         commit = ref["object"]["sha"]
         require(len(commit) == 40 and all(c in "0123456789abcdef" for c in commit),
                 "Invalid catalogue revision")
-        for name in METADATA:
+        def fetch(name):
             self.fetch(f"https://raw.githubusercontent.com/{repo}/{commit}/{name}", directory/name,
                        4096 if name.endswith(".minisig") else LIMIT)
+
+        for name in METADATA[:2]:
+            fetch(name)
+        verify_policy(directory)
+        for name in METADATA[2:]:
+            fetch(name)
 
     def published(self):
         releases = {}
@@ -237,7 +243,7 @@ class Manager:
         with self.locked(), tempfile.TemporaryDirectory(dir=self.base) as tmp:
             folder = Path(tmp)/"catalogue"
             folder.mkdir()
-            self.network.catalogue(folder)
+            self.network.catalogue(folder, lambda bundle: self.verify("policy", bundle))
             data = self.verify("catalogue", folder)
             # The signed catalogue is authoritative; public GitHub release state
             # may only remove entries, never authorize an unsigned one.
@@ -264,6 +270,12 @@ class Manager:
         # Only releases confirmed published during the most recent authenticated refresh.
         data["entries"] = [entry for entry in data["entries"] if entry["id"] in visible]
         return data
+
+    def browse(self):
+        try:
+            return self.refresh()
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            return self.catalogue()
 
     def entry(self, selected, action):
         verified_id(selected)
@@ -605,7 +617,7 @@ def main():
     signal.signal(signal.SIGTERM, cancelled)
     try:
         manager = Manager()
-        method = getattr(manager, args.command)
+        method = manager.browse if args.command == "catalogue" else getattr(manager, args.command)
         result = method(args.id, args.action) if hasattr(args, "id") else method()
         if result is not None:
             output(result)

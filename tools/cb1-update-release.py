@@ -152,18 +152,17 @@ def entry(args):
 def catalogue(args):
     policy = load(args.policy)
     now = int(time.time())
-    if not 1 <= args.days <= 31 or args.sequence <= 0:
-        raise ValueError("Catalogue TTL is 1–31 days and sequence must increase")
+    if args.sequence <= 0:
+        raise ValueError("Catalogue sequence must be positive and increase at every change")
+    if set(policy) != {"schema", "repo", "epoch", "issued", "security_floor", "keys", "revoked"}:
+        raise ValueError("Expected permanent recovery policy fields")
     if args.key_id not in {key["id"] for key in policy["keys"]}:
         raise ValueError("Selected release key is not in the recovery policy")
     entries = [load(path) for path in args.entries]
     if len({item["id"] for item in entries}) != len(entries) or len({item["sequence"] for item in entries}) != len(entries):
         raise ValueError("Duplicate release identity or sequence")
-    expiry = min(now + args.days * 86400, policy["expires"])
-    if expiry <= now:
-        raise ValueError("Recovery policy expired")
     write(args.output, {"schema": 1, "repo": REPO, "key_epoch": policy["epoch"], "sequence": args.sequence,
-                        "issued": now, "expires": expiry, "key_id": args.key_id, "entries": entries})
+                        "issued": now, "key_id": args.key_id, "entries": entries})
 
 
 def main():
@@ -183,8 +182,7 @@ def main():
     for key in ("policy", "key-id", "output"):
         c.add_argument("--"+key, required=True)
     c.add_argument("--sequence", required=True, type=int)
-    c.add_argument("--days", type=int, default=30)
-    c.add_argument("entries", nargs="+")
+    c.add_argument("entries", nargs="*")
     args = parser.parse_args()
     {"manifest": manifest, "entry": entry, "catalogue": catalogue}[args.command](args)
 

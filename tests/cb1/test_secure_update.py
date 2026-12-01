@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,14 +61,14 @@ class SecureUpdate(unittest.TestCase):
         self.trust=self.folder/"trust"; self.trust.mkdir()
         self.build=self.folder/"build.json"; self.now=int(time.time())
         self.build.write_text(json.dumps({"schema":1,"repo":REPO,"target":"Generic.x86_64","id":"CB1-R1.4.0","sequence":10,"security_epoch":1,"protocol":1,"data_epoch":1,"built_at":self.now-60}))
-        self.policy={"schema":1,"repo":REPO,"epoch":1,"issued":self.now-3600,"expires":self.now+86400*90,"security_floor":1,"keys":[{"id":"release","public_key":self.public}],"revoked":[]}
+        self.policy={"schema":1,"repo":REPO,"epoch":1,"issued":self.now-3600,"security_floor":1,"keys":[{"id":"release","public_key":self.public}],"revoked":[]}
         self.archive=self.bundle/"archive.tar"; self.archive.write_bytes(b"test archive bytes" * 10)
         self.native=self.bundle/"native"; self.native.mkdir()
         (self.native/"KERNEL").write_bytes(b"kernel test bytes")
         (self.native/"SYSTEM").write_bytes(b"system test bytes")
         files=lambda p:{"bytes":p.stat().st_size,"sha256":digest(p.read_bytes())}
         self.manifest={"schema":1,"repo":REPO,"target":"Generic.x86_64","id":"CB1-R1.4.1","version":"CB1-R1.4.1","sequence":11,"security_epoch":1,"protocol":1,"data_epoch":1,"commit":"a"*40,"key_id":"release","archive":{"asset_id":41,"name":"LibreELEC-CB1-R1.4.1.tar",**files(self.archive)},"kernel":files(self.native/"KERNEL"),"system":files(self.native/"SYSTEM")}
-        self.catalogue={"schema":1,"repo":REPO,"key_epoch":1,"sequence":1,"issued":self.now-60,"expires":self.now+86400,"key_id":"release","entries":[]}
+        self.catalogue={"schema":1,"repo":REPO,"key_epoch":1,"sequence":1,"issued":self.now-60,"key_id":"release","entries":[]}
         self.write_all()
 
     def write_all(self):
@@ -92,9 +93,12 @@ class SecureUpdate(unittest.TestCase):
         self.manifest["archive"].update(describe(self.archive));self.write_all()
         fixture=self.bundle
         class Network:
-            def catalogue(self, dest):
-                for name in ("policy.json","policy.json.minisig","catalogue.json","catalogue.json.minisig"):
-                    shutil.copyfile(fixture/name,dest/name)
+            def catalogue(self, dest, verify_policy):
+                for name in ("policy.json", "policy.json.minisig"):
+                    shutil.copyfile(fixture/name, dest/name)
+                verify_policy(dest)
+                for name in ("catalogue.json", "catalogue.json.minisig"):
+                    shutil.copyfile(fixture/name, dest/name)
             def published(self): return {44:True}
             def release(self, entry, releases=None):
                 if offline: raise OSError("network unavailable")
@@ -109,6 +113,32 @@ class SecureUpdate(unittest.TestCase):
         calls=[]
         manager=Manager(self.folder/"runtime",self.build,userdata,str(self.binary),Network(),lambda *args:calls.append(args))
         return manager,calls
+
+    def test_browse_refreshes_the_versions_and_uses_verified_cache_on_disconnection(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.catalogue["sequence"] = 2
+        self.sign("catalogue.json", self.catalogue)
+        self.assertEqual(manager.browse()["sequence"], 2)
+
+        def disconnected(dest, verify_policy):
+            raise urllib.error.URLError("disconnected")
+
+        manager.network.catalogue = disconnected
+        self.assertEqual(manager.browse()["sequence"], 2)
+
+    def test_revocation_after_download_prevents_confirmation(self):
+        manager, calls = self.manager()
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        self.policy.update(epoch=2, revoked=[self.manifest["id"]])
+        self.catalogue["key_epoch"] = 2
+        self.write_all()
+        self.assertEqual(manager.refresh()["entries"][0]["action"], "")
+        with self.assertRaises(ValueError):
+            manager.confirm(self.manifest["id"], "update")
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertEqual(calls, [])
 
     def test_manager_requires_confirmation_and_preserves_userdata(self):
         manager,calls=self.manager()
@@ -378,17 +408,68 @@ class SecureUpdate(unittest.TestCase):
         (self.native/"extra").write_bytes(b"unexpected")
         self.run_verify("boot",ok=False)
 
-    def test_expired_catalogue_and_wrong_target(self):
-        self.catalogue["expires"]=self.now-1;self.write_all()
-        self.run_verify("catalogue",ok=False)
-        self.catalogue["expires"]=self.now+86400;self.manifest["target"]="other";self.write_all()
-        self.run_verify("release",self.manifest["id"],"update",ok=False)
+    def test_permanent_metadata_after_years_and_without_an_accurate_clock(self):
+        old = self.now - 4 * 365 * 86400
+        self.policy["issued"] = old
+        self.catalogue["issued"] = old
+        self.now = old
+        self.write_all()
+        # A system with an inaccurate future RTC must not poison trust state.
+        state = self.trust / "state.json"
+        state.write_text(json.dumps({"epoch":1, "policy_sha256":digest((self.bundle/"policy.json").read_bytes()),
+                                     "sequence":0, "catalogue_sha256":"", "security_floor":1,
+                                     "last_time":old + 100 * 365 * 86400}))
+        self.run_verify("boot")
+        self.run_verify("boot")
+        self.assertNotIn("last_time", json.loads(state.read_text()))
+
+    def test_legacy_expiry_is_not_silently_removed_and_wrong_target_is_refused(self):
+        self.catalogue["expires"] = self.now-1
+        self.write_all()
+        self.run_verify("catalogue", ok=False)
+        del self.catalogue["expires"]
+        self.manifest["target"] = "other"
+        self.write_all()
+        self.run_verify("release", self.manifest["id"], "update", ok=False)
+
+    def test_catalogue_stress_remains_monotonic_and_empty_catalogue_withdraws_all(self):
+        for sequence in range(1, 41):
+            self.catalogue["sequence"] = sequence
+            self.sign("catalogue.json", self.catalogue)
+            self.run_verify("catalogue")
+            if sequence > 1:
+                self.sign("catalogue.json", {**self.catalogue, "sequence":sequence-1})
+                self.run_verify("catalogue", ok=False)
+        self.sign("catalogue.json", {**self.catalogue, "sequence":41, "entries":[]})
+        self.assertEqual(self.run_verify("catalogue")["entries"], [])
+        self.run_verify("boot", ok=False)
+
+    def test_policy_is_applied_when_catalogue_download_is_interrupted(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.policy["epoch"] = 2
+        self.policy["revoked"] = [self.manifest["id"]]
+        self.sign("policy.json", self.policy, "root")
+
+        def broken_catalogue(dest, verify_policy):
+            for name in ("policy.json", "policy.json.minisig"):
+                shutil.copyfile(self.bundle/name, dest/name)
+            verify_policy(dest)
+            raise OSError("catalogue download interrupted")
+
+        manager.network.catalogue = broken_catalogue
+        with self.assertRaisesRegex(OSError, "interrupted"):
+            manager.refresh()
+        state = json.loads((manager.base/"trust/state.json").read_text())
+        self.assertEqual(state["epoch"], 2)
+        with self.assertRaises(ValueError):
+            manager.catalogue()
 
     def test_monotonic_catalogue_and_same_sequence_different_bytes(self):
         self.run_verify("catalogue")
         self.catalogue["sequence"]=2;self.write_all();self.run_verify("catalogue")
         self.catalogue["sequence"]=1;self.write_all();self.run_verify("catalogue",ok=False)
-        self.catalogue["sequence"]=2;self.catalogue["expires"]+=60;self.write_all()
+        self.catalogue["sequence"]=2;self.catalogue["issued"]-=60;self.write_all()
         self.run_verify("catalogue",ok=False)
 
     def test_revocation_and_explicit_rollback(self):
