@@ -499,6 +499,33 @@ class Manager:
             publish_directory(pending, self.base/"cache"/verified_id(current["id"]))
             write_json(self.base/"last-healthy.json", current)
 
+    def clean(self):
+        """Explicit cleanup only; retain current and most recent prior archive and all backups."""
+        with self.locked():
+            current = self.current()["id"]
+            cache = self.base/"cache"
+            entries = []
+            for path in cache.iterdir():
+                if path.is_symlink() or not path.is_dir() or not safe_id(path.name):
+                    continue
+                if not (path/"healthy.json").is_file() or not (path/"archive.tar").is_file():
+                    continue
+                try:
+                    identity = read_json(path/"healthy.json")
+                    if identity["id"] == path.name and type(identity["sequence"]) is int:
+                        entries.append((identity["sequence"], path))
+                except (OSError, ValueError, KeyError):
+                    continue
+            previous = next((path for _, path in sorted(entries, reverse=True) if path.name != current), None)
+            freed = 0
+            for _, path in entries:
+                if path.name == current or path == previous:
+                    continue
+                freed += (path/"archive.tar").stat().st_size
+                shutil.rmtree(path)
+            sync_dir(cache)
+            return {"freed_bytes": freed}
+
     def discard(self):
         with self.locked():
             pending = self.base/"pending"
@@ -512,7 +539,7 @@ class Manager:
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "refresh", "catalogue", "install", "postboot", "healthy", "discard"):
+    for name in ("status", "refresh", "catalogue", "install", "postboot", "healthy", "discard", "clean"):
         commands.add_parser(name)
     for name in ("download", "confirm"):
         command = commands.add_parser(name)

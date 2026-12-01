@@ -208,6 +208,18 @@ class SecureUpdate(unittest.TestCase):
         self.assertEqual((flash/"KERNEL").read_bytes(),b"old system")
         self.assertEqual((flash/"SYSTEM").read_bytes(),b"old system")
 
+    def test_cache_cleanup_keeps_current_previous_and_profile_backups(self):
+        manager,_=self.manager();manager.backup(manager.current())
+        for number in (7,8,9,10):
+            name="CB1-R1.4.0" if number==10 else f"CB1-R1.3.{number}"
+            path=manager.base/"cache"/name;path.mkdir()
+            (path/"archive.tar").write_bytes(b"old archive")
+            (path/"healthy.json").write_text(json.dumps({"id":name,"sequence":number}))
+        result=manager.clean()
+        self.assertEqual(result["freed_bytes"],len(b"old archive")*2)
+        self.assertEqual({p.name for p in (manager.base/"cache").iterdir()},{"CB1-R1.4.0","CB1-R1.3.9"})
+        self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").exists())
+
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")
         self.assertEqual(result["entries"][0]["action"],"update")
