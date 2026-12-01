@@ -4,13 +4,14 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 from test_native_video_source import TREE
+from localization_helpers import english_panel
 
 PANEL = Path(__file__).resolve().parents[2] / 'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml'
 
 
 class AudioLabelsTests(unittest.TestCase):
     def setUp(self):
-        self.panel = ET.parse(PANEL)
+        self.panel = english_panel(PANEL, TREE)
         # Source audio sits in the Input column, Kodi's audio output in the Output column.
         self.audio = [self.panel.find('./include[@name="'+name+'"]/definition')
                       for name in ('DVInputFields', 'DVOutputFields')]

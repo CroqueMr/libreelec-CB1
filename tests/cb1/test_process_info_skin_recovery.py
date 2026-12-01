@@ -43,6 +43,7 @@ constexpr int FONT_STYLE_NORMAL=0,FONT_STYLE_BOLD=1,FONT_STYLE_UPPERCASE=8;
 namespace XFILE {struct CFile {static bool estuary;static bool Exists(const std::string& file) {
  return estuary && file=="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";}};
  bool CFile::estuary=true;}
+struct LangInfo {struct Locale {std::string GetLanguageCode() const {return "en";}}; Locale GetLocale() const {return {};}} g_langInfo;
 struct FontManager {
  int loads=0;std::string face;
  void LoadTTF(const char*, const std::string& file, unsigned, unsigned, int, int,
@@ -71,11 +72,11 @@ int main() {
  g_fontManager.face="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";
  dialog.OnMessage(open);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
- assert(g_fontManager.loads==5);
+ assert(g_fontManager.loads==8);
  // Without Estuary's Noto Sans the panel keeps Kodi's bundled DejaVu Sans.
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
- assert(g_fontManager.loads==10);
+ assert(g_fontManager.loads==16);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);
  assert(dialog.loaded=="DialogPlayerProcessInfo.xml");

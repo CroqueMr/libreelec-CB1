@@ -255,7 +255,9 @@ int main(){
         self.assertIn('dvbridge_render_master_reference_ipt',bridge)
         self.assertIn('master-reference-unavailable',bridge)
         panel=(tree/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
-        self.assertIn('Reference GPU',panel)
+        from localization_helpers import catalog
+        self.assertIn('Text(41700)', panel)
+        self.assertEqual(catalog(tree)[41700], 'Reference GPU')
 
 
 if __name__=='__main__':unittest.main()
