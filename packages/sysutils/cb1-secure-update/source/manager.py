@@ -22,7 +22,6 @@ sys.path.insert(0, "/usr/lib/cb1-update")
 from archive_contract import CHUNK, components, describe
 
 REPO_ID = 1388186965
-REPO = "CroqueMr/libreelec-CB1"
 API = "https://api.github.com"
 REF = "cb1-update-catalogue"
 HOSTS = {"api.github.com", "raw.githubusercontent.com", "github.com",
@@ -100,6 +99,7 @@ def allowed_url(url):
 class GitHub:
     def __init__(self):
         self.opener = urllib.request.build_opener(Redirects())
+        self._repo = None
 
     def fetch(self, url, target, limit, exact=None, progress=None, binary=False):
         allowed_url(url)
@@ -132,22 +132,30 @@ class GitHub:
             self.fetch(url, path, limit)
             return read_json(path)
 
+    def repo(self):
+        if self._repo is None:
+            metadata = self.get_json(f"{API}/repositories/{REPO_ID}")
+            name = metadata.get("full_name", "")
+            require(metadata.get("id") == REPO_ID and name.count("/") == 1
+                    and all(safe_id(part) for part in name.split("/")),
+                    "Official update repository identity mismatch")
+            self._repo = name
+        return self._repo
+
     def catalogue(self, directory):
-        metadata = self.get_json(f"{API}/repositories/{REPO_ID}")
-        require(metadata.get("id") == REPO_ID and metadata.get("full_name", "").lower() == REPO.lower(),
-                "Official update repository identity mismatch")
-        ref = self.get_json(f"{API}/repos/{REPO}/git/ref/heads/{REF}")
+        repo = self.repo()
+        ref = self.get_json(f"{API}/repos/{repo}/git/ref/heads/{REF}")
         commit = ref["object"]["sha"]
         require(len(commit) == 40 and all(c in "0123456789abcdef" for c in commit),
                 "Invalid catalogue revision")
         for name in METADATA:
-            self.fetch(f"https://raw.githubusercontent.com/{REPO}/{commit}/{name}", directory/name,
+            self.fetch(f"https://raw.githubusercontent.com/{repo}/{commit}/{name}", directory/name,
                        4096 if name.endswith(".minisig") else LIMIT)
 
     def published(self):
         releases = {}
         for page in range(1, 5):
-            batch = self.get_json(f"{API}/repos/{REPO}/releases?per_page=100&page={page}", 8 * LIMIT)
+            batch = self.get_json(f"{API}/repos/{self.repo()}/releases?per_page=100&page={page}", 8 * LIMIT)
             require(isinstance(batch, list), "Invalid public release list")
             releases.update((release["id"], release) for release in batch)
             if len(batch) < 100:
@@ -156,7 +164,7 @@ class GitHub:
 
     def release(self, entry, releases=None):
         if releases is None:
-            release = self.get_json(f"{API}/repos/{REPO}/releases/{int(entry['github_release_id'])}")
+            release = self.get_json(f"{API}/repos/{self.repo()}/releases/{int(entry['github_release_id'])}")
         else:
             release = releases.get(entry["github_release_id"], {})
         require(release.get("id") == entry["github_release_id"] and not release.get("draft")
@@ -169,7 +177,7 @@ class GitHub:
 
     def asset(self, asset_id, target, limit, exact=None, progress=None):
         require(type(asset_id) is int and asset_id > 0, "Invalid release asset")
-        self.fetch(f"{API}/repos/{REPO}/releases/assets/{asset_id}", target, limit, exact, progress, binary=True)
+        self.fetch(f"{API}/repos/{self.repo()}/releases/assets/{asset_id}", target, limit, exact, progress, binary=True)
 
 
 def publish_directory(source, destination):

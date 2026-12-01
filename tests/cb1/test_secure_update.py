@@ -181,6 +181,13 @@ class SecureUpdate(unittest.TestCase):
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
         self.assertEqual((old/"guisettings.xml").read_text(),"new settings")
 
+    def test_corrupt_persisted_trust_is_not_reinitialized(self):
+        self.run_verify("catalogue")
+        state=self.trust/"state.json"
+        value=json.loads(state.read_text());value["epoch"]=0;state.write_text(json.dumps(value))
+        self.run_verify("catalogue",ok=False)
+        self.assertEqual(json.loads(state.read_text())["epoch"],0)
+
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")
         self.assertEqual(result["entries"][0]["action"],"update")

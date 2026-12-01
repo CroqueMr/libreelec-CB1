@@ -333,6 +333,14 @@ Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildP
       Json{{"epoch",U64(0)},{"policy_sha256",""},{"sequence",U64(0)},{"catalogue_sha256",""},
            {"security_floor",integer(build,"security_epoch")},{"last_time",U64(0)}};
   fields(state,{"epoch","policy_sha256","sequence","catalogue_sha256","security_floor","last_time"});
+  if (persisted)
+  {
+    const U64 sequence=integer(state,"sequence");
+    require(integer(state,"epoch")>0 && integer(state,"security_floor")>0 &&
+            integer(state,"last_time")>0 && hashString(string(state,"policy_sha256")) &&
+            (sequence ? hashString(string(state,"catalogue_sha256")) : string(state,"catalogue_sha256").empty()),
+            "Authenticated update state is invalid");
+  }
   const auto previousTime=integer(state,"last_time");
   require(now + 300 >= previousTime, "System clock moved backwards");
   now=std::max(now,previousTime);
