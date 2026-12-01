@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 PKG_NAME="cb1-engine"
-PKG_VERSION="d07b33850e83d3820c69a1792633bddb7a4e516e"
-PKG_SHA256="add63eb0ec01d827f62b746a81b0890c6c2602a5db82cdee1fc23f29dbc5a0ee"
+PKG_VERSION="bf156ee6d2c82dc11e3ca69e3b940ac830f80e18"
+PKG_SHA256="8bbb580f1cb10ecb71773d182404170c6db454b39b064fdea9fc80e84a465111"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="https://github.com/CroqueMr/CB1"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
