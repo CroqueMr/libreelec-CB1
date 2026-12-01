@@ -437,13 +437,23 @@ class Manager:
                 tar.extractall(folder, filter="data")
             require((folder/"userdata").is_dir(), "Profile backup is missing userdata")
             previous = self.base/f"userdata-before-restore-{time.time_ns()}"
-            os.replace(self.userdata, previous)
+            # After an interrupted rename, the prior directory is still retained
+            # under the update store. Rebuild the verified replacement before
+            # attempting the second rename again; never delete the prior data.
+            if self.userdata.exists():
+                os.replace(self.userdata, previous)
+                sync_dir(self.userdata.parent)
+                sync_dir(self.base)
+            else:
+                require(any(self.base.glob("userdata-before-restore-*")),
+                        "Original userdata is missing; manual recovery required")
             try:
                 os.replace(folder/"userdata", self.userdata)
                 sync_dir(self.userdata.parent)
             except BaseException:
-                if not self.userdata.exists():
+                if not self.userdata.exists() and previous.exists():
                     os.replace(previous, self.userdata)
+                    sync_dir(self.userdata.parent)
                 raise
 
     def postboot(self):

@@ -172,6 +172,15 @@ class SecureUpdate(unittest.TestCase):
         with self.assertRaises(ValueError):manager.restore(current)
         self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
 
+    def test_restore_can_resume_after_interrupted_directory_rename(self):
+        manager,_=self.manager();current=manager.current();manager.backup(current)
+        (manager.userdata/"guisettings.xml").write_text("new settings")
+        old=manager.base/"userdata-before-restore-simulated"
+        manager.userdata.rename(old)
+        manager.restore(current)
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+        self.assertEqual((old/"guisettings.xml").read_text(),"new settings")
+
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")
         self.assertEqual(result["entries"][0]["action"],"update")
