@@ -3,13 +3,14 @@ import unittest
 import subprocess
 import tempfile
 from test_native_video_source import TREE
+from localization_helpers import english_panel
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
 PANEL=ROOT/'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml'
 PATCH=ROOT/'projects/Generic/patches/kodi/kodi-9999-zzzzzzzzz-player-information-layout.patch'
 class PlayerColumns(unittest.TestCase):
  def test_fields_are_static_single_line_without_new_interactions(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   row=panel.find('./include[@name="DVInfoRow"]')
   value=next(x for x in row.iter('control') if x.findtext('label')=='$PARAM[value]')
   self.assertEqual(value.get('type'),'label')
@@ -56,7 +57,7 @@ int main(){
    run=subprocess.run([str(root/'check')],capture_output=True,text=True)
    self.assertEqual(run.returncode,0,run.stderr)
  def test_layout_preserves_pr92_geometry_and_has_no_scroller(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   columns=panel.findall('./include[@name="DVProcessLayout"]/definition/control/control[@type="grouplist"]')
   self.assertEqual([x.findtext('left') for x in columns],['40','654','1268'])
   for column in columns:
@@ -74,7 +75,7 @@ int main(){
   self.assertIn('0, 20, FONT_STYLE_NORMAL',source)
   self.assertNotIn('list->SetHeight',source)
  def test_processing_contains_only_applied_levels_in_numeric_order(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   row=panel.find('./include[@name="DVUsageChips"]')
   self.assertNotIn('DV.UnappliedBlocks',ET.tostring(row,encoding='unicode'))
   levels=[int(x.get('value')[1:]) for x in row.findall('.//param[@name="level"]')]
@@ -82,7 +83,7 @@ int main(){
  def test_raw_hdr10plus_remains_available_without_panel_summary(self):
   patch=PATCH.read_text()
   self.assertNotIn('+    if (!(active && data.profile && !data.output.hdr10AI))',patch)
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   dv=panel.find('./include[@name="DVInputDolbyVisionFields"]')
   self.assertIsNone(dv.find('.//param[@name="value"][@value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusCarried)]"]'))
   self.assertIn('SetProperty("DV.HDR10PlusCarried"',patch)
@@ -96,7 +97,7 @@ int main(){
    self.assertIn(f'DV.OutputL{level}Targets',panel)
    self.assertIn(f'SetProperty("DV.OutputL{level}Targets"',patch)
  def test_source_metadata_values_are_in_the_processing_column(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   columns=panel.findall('./include[@name="DVProcessLayout"]/definition/control/control[@type="grouplist"]')
   inputs, processing=([i.text for i in col.findall('include')] for col in columns[:2])
   for name in ('DVSourceMetadataFields','DVStaticHDRFields','DVHDR10PlusFields'):
@@ -116,7 +117,7 @@ int main(){
   self.assertIn('CTimeUtils::GetFrameTime()',init)
 
  def test_output_handles_native_and_sdr_without_inventing_unknown_signal(self):
-  values=ET.parse(PANEL).find('./variable[@name="DVOutputFormat"]').findall('value')
+  values=english_panel(PANEL, TREE).find('./variable[@name="DVOutputFormat"]').findall('value')
   for signal in ('sdr','hlg','hdr10','hdr10plus','dolbyvision'):
    self.assertTrue(any('videooutputhdrtype),'+signal+')' in v.get('condition','') for v in values))
   sdr=[(v.text,v.get('condition')) for v in values if 'videooutputhdrtype),sdr)' in v.get('condition','')]
@@ -127,13 +128,13 @@ int main(){
   ]+[('SDR',output_is_sdr)])
   self.assertEqual(values[-1].text,'Kodi output')
  def test_requested_panel_fields_are_removed(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   labels={p.get('value') for p in panel.findall('.//include[@content="DVInfoRow"]/param[@name="label"]')}
   for label in ('Also carried','Presentation','Language','Subtitles'):
    self.assertNotIn(label,labels)
   self.assertIsNone(panel.find('./variable[@name="DVSubtitleLanguage"]'))
  def test_active_green_requires_accepted_cb1_output(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   for name in ('DVPanelMode','DVRenderMeterColor'):
    values=panel.find('./variable[@name="'+name+'"]').findall('value')
    active=values[0]
@@ -147,7 +148,7 @@ int main(){
   self.assertEqual(mode[1].text,'$INFO[Window(playerprocessinfo).Property(DV.Mode)]')
   self.assertEqual(mode[-1].text,'Kodi : Default')
  def test_panel_has_no_translucent_surface_or_inherited_fade(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   dialog=ET.parse(PANEL.with_name('DialogPlayerProcessInfo.xml'))
   self.assertFalse(dialog.findall('.//animation'))
   rounded={('DVProcessLayout','texture'):('cb1-glass.png','60'),
@@ -174,7 +175,7 @@ int main(){
    self.assertFalse(include.findall('.//animation'))
   self.assertEqual(sorted(seen),sorted(rounded))
  def test_source_metadata_details_remain_applied_and_neutral(self):
-  panel=ET.parse(PANEL)
+  panel=english_panel(PANEL, TREE)
   layout=panel.find('./include[@name="DVProcessLayout"]')
   processing=layout.find('.//control[@id="$PARAM[col2]"]')
   sections=[include for include in panel.findall('.//include[@content="DVSection"]')

@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 from test_native_video_source import TREE
+from localization_helpers import english_cpp_lookup
+import re
 
 DIALOG = TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp'
 
@@ -14,7 +16,8 @@ def helpers():
     # The dialog's file-local helpers, between the anonymous namespace braces.
     text = DIALOG.read_text()
     start = text.index('namespace\n{\n')
-    return text[start:text.index('} // namespace', start)+len('} // namespace')]
+    return re.sub(r'const std::string& Text\(unsigned id\)\s*\{[^}]*\}', '',
+                  text[start:text.index('} // namespace', start)+len('} // namespace')])
 
 
 def statement(prop):
@@ -29,6 +32,8 @@ def run(test, program, flags=()):
         root = Path(temporary)
         for name, text in program.items():
             (root/name).parent.mkdir(parents=True, exist_ok=True)
+            if name == "test.cpp" and re.search(r"\bText\(", text):
+                text = english_cpp_lookup(TREE) + text
             (root/name).write_text(text)
         build = subprocess.run(['c++', '-std=c++20', '-I'+str(root), '-I'+str(TREE/'xbmc'),
                                 str(root/'test.cpp'), *flags, '-o', str(root/'test')],
@@ -53,8 +58,8 @@ class FormattingTests(unittest.TestCase):
 #include <cmath>
 #include <format>
 #include <map>
-struct StringUtils {template<class... T> static std::string Format(std::format_string<T...> pattern, T&&... args)
- {return std::format(pattern, std::forward<T>(args)...);}};
+struct StringUtils {template<class... T> static std::string Format(std::string_view pattern, T&&... args)
+ {return std::vformat(pattern, std::make_format_args(args...));}};
 NITS
 bool mockFits=true;
 bool InfoValueFits(const std::string&){return mockFits;}
@@ -112,8 +117,8 @@ int main() {
 #include <iterator>
 #include <string>
 #include <vector>
-struct StringUtils {template<class... T> static std::string Format(std::format_string<T...> pattern, T&&... args)
- {return std::format(pattern, std::forward<T>(args)...);}};
+struct StringUtils {template<class... T> static std::string Format(std::string_view pattern, T&&... args)
+ {return std::vformat(pattern, std::make_format_args(args...));}};
 static float mockWidth=-1;
 struct CGUIFont {};
 struct FontManager {CGUIFont font;CGUIFont* GetFont(const std::string&,bool){return &font;}} g_fontManager;

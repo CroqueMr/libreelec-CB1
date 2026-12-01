@@ -1,0 +1,1792 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: lt_lt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision profilis"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Spalvų diapazonas"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Visas (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Ribotas (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Vaizdo išvesties spalvų diapazonas. „Automatinis“ palieka pasirinkimą grafikos tvarkyklei. „Visas“ ir „Ribotas“ nurodo tvarkyklei naudoti atitinkamą išvesties diapazoną ir apie jį pranešti ekranui, jei tvarkyklė tai palaiko. Jei tvarkyklė nepalaiko, pasirinkus „Ribotas“, Kodi pats konvertuoja į ribotą diapazoną. Pasirinkite ekranui tinkamą diapazoną: ribotą įprastam HDMI televizoriui, visą PC monitoriui arba ekranui su viso diapazono režimu."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Spalvų formatas"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Spalvų formatas, kuriuo vaizdas siunčiamas į ekraną. „Automatinis“ palieka pasirinkimą grafikos tvarkyklei: HDMI atveju tai RGB, nebent prieinamas pralaidumas reikalauja YCbCr 4:2:0. Kitų formatų prašoma iš tvarkyklės ir jie gali veikti ne su visais ekranais ar vaizdo režimais: jei tvarkyklė nesiūlo pasirinkto formato, grįžtama prie nuostatos „Automatinis“, o jei ekranas ar režimas formato nepriima, tam režimui Kodi vėl naudoja „Automatinis“. YCbCr formatai visada yra riboto diapazono, todėl spalvų diapazono nuostata ignoruojama, o konvertuoja tvarkyklė. „Adaptyvus“ naudoja „Automatinis“, tačiau perjungia į YCbCr 4:2:2 arba į 4:2:0, jei tvarkyklė nepalaiko 4:2:2, kai vaizdo komponento gylis viršija 8 bitus, o vaizdo režimas per greitas tokio gylio RGB, pavyzdžiui, 4K 50 arba 60 Hz per HDMI 2.0. Jei jungtis atpažįstama kaip HDMI 2.1, neperjungiama, nes ji perduoda tokį signalą RGB formatu. Reikalingas Linux branduolys su jungties savybe „color format“."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Adaptyvus"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Didžiausias bitų gylis"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Didžiausias bitų skaičius vienam spalvos komponentui, kurį grafikos tvarkyklė gali naudoti ekranui. „Automatinis“ palieka numatytąją tvarkyklės vertę, kuri kai kuriose tvarkyklėse yra 8 bitai. Pasirinkite bent 10 bitų, kad 10 bitų vaizdas nebūtų sumažintas iki 8 bitų. Tvarkyklė pati sumažina gylį, kai ekranas arba vaizdo režimas jo nepalaiko; pasirinkus „Adaptyvų“ spalvų formatą, 8 bitų riba išjungia perėjimą į YCbCr."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bitų"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bitų"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bitų"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision variklis"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Numatytasis Dolby Vision atkūrimas"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Etaloninis"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ konvertavimas"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Numatytasis"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Pasirinkite numatytąją Dolby Vision šaltinių, įskaitant HLG pagrįstą Dolby Vision, atkūrimo grandinę. Naujiems failams taikoma ši nuostata. Atkūrimo meniu pasirinkimai taikomi tik dabartiniam failui. Numatytasis Kodi režimas naudoja savąjį Kodi atkūrimą."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Išplėstinė grotuvo informacija"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Paspaudus O rodoma išplėstinė grotuvo informacija. Išjunkite, jei norite naudoti pradinį Kodi informacijos skydelį."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Grotuvo informacija"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptyvus HDR atvaizdavimas"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 konvertavimo būdas"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 atvaizdavimas naudoja šaltinio metaduomenis. LLDV Reference : HDR10 išvestis atvaizduojama pagal nustatytą ekrano didžiausią skaistį, juodos spalvos lygį ir spalvų gamą. HDR10+ siunčia vaizdo statistiką ir perteikiamas korekcijas į suderinamą ekraną."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Atvaizdavimas"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference konvertavimas"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - Didžiausias TV skaistis (nits)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Įveskite žinomą didžiausią TV skaistį nuo 1 iki 10000 nits. Tai apdorojimo atskaitos vertė, o ne išmatuota TV šviesa. LLDV Reference : HDR10 išvestis turi savas ekrano kalibravimo nuostatas."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV skydelio tipas"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "TV skydelio tipas neprivalomas. Didžiausias skaistis ir spalvų gama apibrėžia rankinį profilį."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Nenustatyta"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV spalvų gama"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Daugumai HDR televizorių naudokite P3-D65; prireikus pasirinkite žinomą alternatyvą. Čia pasirenkama spalvų gama, o ne atskiras baltos spalvos taškas ar išmatuotas kalibravimas."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Nėra Dolby Vision išvesties"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Nėra HDR10 išvesties"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU apdorojimas negalimas"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Režimas šiam šaltiniui negalimas"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Sukonfigūruokite TV profilį"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Nepavyko aktyvinti išvesties"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Nepavyko atkurti ekrano"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Jungties minimumas"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Išvesties prieinamumas"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Atominės išvesties rezultatas"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Nepasiekiama"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Mažiausiai {} bitų"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Konfigūruoti TV profilį"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Nustatykite didžiausią skaistį ir spalvų gamą ekspertiniam režimui arba adaptyviam HDR atvaizdavimui."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Rodyti režimą paleidžiant"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Pradedant vaizdo įrašą vieną kartą rodyti patvirtintą atkūrimo režimą."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Atkūrimo režimas"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Išjungti dinaminį TV tonų atvaizdavimą"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Numatytasis HDR10 atkūrimas"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Numatytasis"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Atvaizdavimas"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptyvus HDR atvaizdavimas"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Pasirinkite numatytąją HDR10 šaltinių atkūrimo grandinę. Naujiems failams taikoma ši nuostata. Atkūrimo meniu pasirinkimai taikomi tik dabartiniam failui. Adaptyviajam režimui reikia TV profilio. Numatytasis Kodi režimas naudoja savąjį Kodi atkūrimą."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Spartus perjungimas"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Laukiama"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Pasirinkta"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Išvestis"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision adaptyvus HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Vietoj LLDV rekomenduojamas Master Reference."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Asinchroninis kadrų paruošimas"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Kol rodomas dabartinis kadras, paruošiamas ne daugiau kaip vienas kitas CB1 kadras. Savasis ir atsarginis atkūrimas nesikeičia. Taikoma kitam vaizdo įrašui."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL raiškos didinimas"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL raiškos didinimas: VAAPI, GPU bitiesinis arba etaloninis GPU. Master Reference visada naudoja etaloninį GPU metodą. Jei VAAPI nepasiekiama, naudojamas bitiesinis GPU metodas."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bitiesinis (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Nustatyti HDR tikslinį skaistį"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Nustatyti HDR tikslinę spalvų gamą"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptyvus HDR atvaizdavimas"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Nepakanka atvaizdavimo našumo atsargos. Perjungiama į etaloninį Dolby Vision."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference išvestis"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Pageidaujamas TV-Led perdavimas. 5 profilis lieka tiesioginis IPT."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Leisti Master Reference persijungti į etaloninį režimą"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Persijungti, kai atvaizdavimo našumo atsarga ilgą laiką nepakankama. Išjungus Master Reference išlieka griežtas."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Konvertavimas"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Nėra HDR10+ per HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Išjungti L2 korekcijas"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Tik etaloniniam režimui ir Master Reference. L8 korekcijos lieka aktyvios."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Rastriniai subtitrai (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Rastrinių subtitrų pradinė spalvų sritis"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Automatinis režimas išlaiko savąjį interpretavimą. Prireikus pasirinkite SDR arba PQ. Norėdami pritaikyti, iš naujo pasirinkite subtitrų takelį arba atverkite atkūrimą. Diskų meniu neįtraukiami."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Automatinis (savasis interpretavimas)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Rastrinių subtitrų padėtis"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Perkelkite visą rastrinių subtitrų bloką pagal savąją vaizdo ar ekrano geometriją. Tekstiniai subtitrai ir diskų meniu grafika nesikeičia."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Pradinė padėtis"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Vaizdo apačia"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Vaizdo viršus"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Ekrano apačia"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Ekrano viršus"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Rankinis poslinkis"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Rastrinių subtitrų vertikalus poslinkis"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Teigiamos vertės perkelia rastrinius subtitrus aukštyn. Visas blokas lieka ekrano ribose. Nulis išlaiko pasirinktą padėtį. Pasirinkus rankinį poslinkį, veiksmai subtitleshiftup ir subtitleshiftdown keičia šią vertę atkūrimo metu."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Rastrinių subtitrų dydis"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% išlaiko pradinį dydį. Kelių eilučių rastrai masteliuojami kaip vienas blokas; per dideli blokai apribojami, kad tilptų ekrane."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR sukurtų rastrų šviesumas"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR sukurtų rastrų sodrumas"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ sukurtų rastrų šviesumas"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ sukurtų rastrų sodrumas"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Koreguojami tik rastriniai subtitrai jų kūrimo srityje prieš kompoziciją. 100% išlaiko pradines spalvas. Pakeitimai taikomi ir pristabdžius. Tekstiniai subtitrai, diskų meniu ir filmo pikseliai nesikeičia."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Atvaizdavimas"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Pikseliai nekeičiami. Be HDR10+ kreivės ar sodrumo."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Pridėti CM4.0 metaduomenis"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Prideda CM4 metaduomenis nekeisdama vaizdo pikselių ir nepašalindama L2 korekcijų. TV atvaizdavimas gali pasikeisti. Tik etaloninis režimas ir Master Reference."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Tik jei šaltinyje nėra L2 korekcijų"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Visada"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Automatinis"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Automatinis 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 automatinio režimo sąlyga"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Šaltinis: pridėti, kai TV didžiausias skaistis apima masteringo piką. Kiti pasirinkimai naudoja fiksuotą masteringo ribą. Šaltiniai be L2 visada atitinka sąlygą."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Šaltinis"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 automatinio 2 atsarga (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Pridėti, kol L1 pikas neviršija TV didžiausio skaisčio ir šios atsargos sumos. Reikia TV didžiausio skaisčio. Šaltiniai be L2 visada atitinka sąlygą."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Etaloninis (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Numatytasis HDR10+ atkūrimas"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Pasirinkite numatytąją HDR10+ šaltinių atkūrimo grandinę. Naujiems failams taikoma ši nuostata. Atkūrimo meniu pasirinkimai taikomi tik dabartiniam failui. Numatytasis Kodi režimas naudoja savąjį Kodi atkūrimą."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Savasis"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 atvaizdavimo didžiausias skaistis"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Rankiniu būdu įveskite išmatuotą didžiausią skaistį: nuo 50 iki 10000 nits, žingsnis 0.1 nit. Nulis reiškia, kad nenustatyta. Lygindami šį Player-led atvaizdavimą, išjunkite papildomą ekrano tonų atvaizdavimą."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Ekrano juodos spalvos lygis HDR10 atvaizdavimui"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Numatoma mažiausia ekrano juodos spalvos vertė. Pasirinktinė vertė pakeičia įvertį nekeičiant didžiausio skaisčio ar spalvų gamos."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projektorius (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Pasirinktinis"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Pasirinktinis HDR10 atvaizdavimo juodos spalvos lygis (nits)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "Nuo 0 iki 0.5 nit, žingsnis 0.0001 nit. Ši vertė įsimenama nepriklausomai nuo pasirinktos juodos spalvos lygio išankstinės nuostatos."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - Tikslinė HDR10 atvaizdavimo spalvų gama"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Nominalus atvaizdavimo spalvų tūris. HDMI išvestis lieka BT.2020 PQ. BT.2020 pasirinkimas nereiškia, kad ekranas apima visą spalvų gamą."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Optimizuotas GUI atvaizdavimas"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Sumažina GUI kompozicijos darbo krūvį atkuriant Dolby Vision palaikomuose GPU. Filmo pikseliai ir metaduomenys nesikeičia; galimi labai maži GUI skirtumai. Išjungus išlaikomas esamas atvaizdavimo kelias."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Naudoti koduotą kadrą kaip aktyviąją Dolby Vision sritį"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Nepaisoma Level 5 paraščių tik failams, kurie jau apkarpyti be atitinkamų metaduomenų. Kodi mastelio keitimas ir padėtis tebetaikomi. Išjungus išlaikoma autoriaus nustatyta aktyvioji sritis; automatinė kraštinių santykio korekcija neatliekama."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Konvertavimas"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Numatytasis HLG atkūrimas"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Pasirinkite numatytąją pradinio HLG vaizdo atkūrimo grandinę. Atkūrimo meniu pasirinkimai taikomi tik dabartiniam failui. Numatytasis Kodi režimas naudoja savąjį HLG atkūrimą. SDR atvaizdavimas naudoja nustatytą HDR/DV konvertavimo į SDR tikslą."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV į SDR konvertavimo tikslas"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 tikslas tik HDR10, HDR10+ ir Dolby Vision konvertavimui į SDR. Savasis SDR atkūrimas nesikeičia. Pasirinktinės vertės nustato didžiausią skaistį, gamą ir mažiausią juodos spalvos vertę."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Etaloninis (100 nits / gama 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Šviesus kambarys (200 nits / gama 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Pasirinktinis / Projektorius"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Tikslinis SDR didžiausias skaistis (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Tikslinė SDR gama"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Tikslinis SDR juodos spalvos lygis (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Patikrinkite tikslines SDR nuostatas"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Tikrinamas atvaizdavimo palaikymas"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV išvesties formatas"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Pasirinkite pageidaujamą Dolby Vision : LLDV Reference formatą. Prieinamumas priklauso nuo ekrano, tvarkyklės ir esamų HDMI laiko parametrų."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Automatinis"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bitų"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bitų"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bitų"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bitų"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bitų"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bitų"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Nėra tinkamų ekrano duomenų"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Ekranas nedeklaruoja LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Tvarkyklė nepatvirtino"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI režimas nepalaikomas"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Nėra suderinamo formato"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Aktyvu per HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Galima rinktis kaip pageidaujamą formatą"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI perdavimui naudojami 12 bitų laukai"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 bitų · priverstinis · eksperimentinis"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Aktyvu · priverstinis · eksperimentinis"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Nėra suderinamos LLDV išvesties esant šiems laiko parametrams"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Reikia 10 bitų HDMI"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Nėra Dolby Vision vaizdo metaduomenų arba jie netinkami."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 žurnalo išsamumas"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Įprastas"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Išplėstinis"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Įprastas režimas išlaiko CB1 įspėjimus, klaidas ir svarbiausius atkūrimo bei ekrano įvykius. Išplėstinis įtraukia išsamią CB1 diagnostiką. Kodi derinimo žurnalas valdomas atskirai."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Išjungti dialogų normalizavimą Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Išlaiko pradinį dekoduotą lygį neutralizuojant dialogų normalizavimą palaikomuose AC-3 ir E-AC-3 tiesioginio perdavimo srautuose. Dolby Digital Plus Atmos perduodamas nepakeistas."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Išjungti dialogų normalizavimą Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Neutralizuoja dialogų normalizavimą Atmos pateikčiai palaikomuose Dolby TrueHD tiesioginio perdavimo srautuose."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Išjungti dialogų normalizavimą DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Neutralizuoja dialogų normalizavimą palaikomuose DTS ir DTS-HD tiesioginio perdavimo srautuose."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR išvesties spalvų gama"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Pasirinkite spalvų gamą SDR vaizdo atkūrimui. Automatinis režimas išlaiko palaikomą savąjį SDR ir konvertuojant į SDR naudoja BT.709."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Ekranas nedeklaruoja pasirinkto BT.2020 formato."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 negalimas esamai HDMI išvesčiai."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision aktyvioji sritis"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Ekrano EDID nepasiekiamas"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "Ekrano EDID neišsamus"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "Ekrano EDID netinkamas"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV nedeklaruoja Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Nepalaikomas arba dviprasmis Dolby Vision EDID blokas"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV nedeklaruoja mažos delsos Dolby Vision"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Netinkamas LLDV skaistis EDID"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Netinkamos LLDV pirminės spalvos EDID"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Pasiekiama"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Tik LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Tik TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Pikas / juoda"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID pirminės spalvos"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Tvarkyklės perdavimas"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Tvarkyklė atmetė formatą"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI laiko parametrai"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Netinkama EDID tikslinė spalvų gama"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Numatytasis Kodi"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Raiškos didinimas – 1080p ir daugiau"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Raiškos didinimas – mažiau nei 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Pasirinkite filtrą pagal šaltinio vaizdo raišką. Numatytasis Kodi režimas išlaiko esamas vaizdo mastelio keitimo nuostatas."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Raiškos didinimo filtras"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Savasis"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Savasis"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Ekrano informacija"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV pasiekiamas"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV nepasiekiamas"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV režimai"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Didžiausias skaistis"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Juodos spalvos lygis"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Raudona x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Žalia x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Mėlyna x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID dydis"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Priverstinis · eksperimentinis"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV nedeklaruoja"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ reikia 10 bitų išvesties"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Tvarkyklė nepalaiko HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV nepalaiko HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ paketas neišsiųstas"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ metaduomenys nepalaikomi"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Priverstinis, eksperimentinis"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Pasirinkite suderinamą HDMI formatą"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Supakuota · eksperimentinis"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID pirminės spalvos pritaikytos BT.2020 gamai."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI režimas atmestas (reikia 8 bitų RGB)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Laikyti Dolby Vision + HDR10+ kaip"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Pasirinkite numatytąjį HEVC Dolby Vision 7 ir 8.1 profilių vaizdo įrašų su patikrintais HDR10+ metaduomenimis įvesties formatą. Nuostata taikoma atveriant vaizdo įrašą."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Nepalaikomas kadrų dažnis ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps per didelis LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Šiam ekranui reikia LLDV. Pasirinkite LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Numatytasis SDR atkūrimas"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Savasis"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Pasirinkite savąjį SDR arba išplėskite SDR į HDR10 (1000 nits) arba Dolby Vision (600 nits)."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Atkurti numatytąsias CB1 nuostatas"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Atkuria numatytąsias CB1 nuostatas, išsaugant TV profilį. Kitos Kodi nuostatos nekeičiamos."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Atkurti visas numatytąsias CB1 nuostatas? TV profilis bus išsaugotas."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Prieš atkurdami CB1 nuostatas sustabdykite atkūrimą."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Nepavyko atkurti CB1 nuostatų."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Raiškos didinimo filtrai"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Apdorojimo grandinės"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Taikoma tik šiam vaizdo įrašui."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Esant dabartinei raiškai didinimas netaikomas."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Reikia savitojo SDR8 arba 10 bitų HDR10."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Reikia Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Reikia didesnio nei 1.3× didinimo."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Dabartinis atvaizdavimo variklis nepalaiko."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Vaizdo matmenys nežinomi."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Šaltinio formatas nepalaikomas."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Nepakanka atminties Dolby Vision analizei."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Nepakanka atminties Dolby Vision analizei. Naudojama savitoji vaizdo išvestis."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 tikslas · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} pasirinktinių"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "DI modelis"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI sugeneruoti L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Kaip nustatyta faile"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Kraštinių santykis"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Garsas"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Vidutinis MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Prieš DI min./maks./vid."
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bézier kreivė"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Dvitiesinis (GPU)"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Sparta bitais"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Mėlyna xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buferiai V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kinas"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Ribojimas"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodekas / dekoderis"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Spalva"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Patvirtintas šaltinis"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Apsvarstykite etaloninį režimą"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Kūrybinės korekcijos"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Kreivės atskaita"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min./maks./vid."
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min./maks./vid."
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV metaduomenų kūrimas"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Duomenys"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Dekoduotas paviršius"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekoderis"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "Numatytasis"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Pynimo šalinimas"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Atvaizdavimas ekrane"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Išvestis į ekraną"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Atmesti / praleisti"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Klaida / kartojimas / atkurta"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Plėtimo tikslas"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / raiškos didinimas"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Atsarginis režimas"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Failo metaduomenys"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Formatas"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Kadrų buferis"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Kadrų buferis / jungties min."
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Visas FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Žaidimas"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Spalvų gama / pikas / gama"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Žalia xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI formatas"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ maks. · min./vid. AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./vid. įvert."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./vid. · min. įvert."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ metaduomenys"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} langų"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · nepasiekiama"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · langas 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Įvestis"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi išvestis"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ maks./vid."
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min./maks./vid."
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits maks./vid."
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min./maks./vid."
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 tiksliniai ekranai"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 turinio tipas"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 korekcijų tikslai"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM režimas / versija"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 vykdymo režimas / versija"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 poslinkis maks./vid."
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 poslinkis min./maks./vid."
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 atraminis PQ / laipsnis"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks. / min."
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 korekcijų tikslai"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 šaltinio pirminės spalvos"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Sluoksniai"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Lygiai"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Atvaizdavimo metaduomenys"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Atvaizdavimo tikslas"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Masteringo maks."
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Masteringo maks. / min."
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Masteringo min."
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Išmatuotas L1 / neutralus L3"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Atmintis"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metaduomenys"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Vidutinis"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min./maks./vid.: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min./maks./vid.: įvert."
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Režimo keitimas"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Savitasis Kodi atvaizdavimas"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Ne"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Be FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Nėra garso"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Nėra garso takelio"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Nėra"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Neaktyvu"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Išvestis L1 min./maks./vid."
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Išvesties kanalai"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Pikselių formatas"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Grotuvo podėlis"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Apdorojimas"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profilis / lygis"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Raudona xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Etaloninis GPU"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Atvaizdavimo variklis"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Atvaizdavimo įspėjimas"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Atvaizdavimas"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Sodrumo atvaizdavimas"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Vaizdo išvesties konteineris"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Perduotas kodekas"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Siunčiama į TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Signalas"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Šaltinio HDR metaduomenys"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Šaltinio HDR10+ metaduomenys"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Šaltinio metaduomenys"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Šaltinio atskaita"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sportas"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Srautas"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Tikslinis ekranas"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Temperatūra"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Perdavimas"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Tipas {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Naudoja CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Naudingieji / HDMI bitai"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Sukurta naudotojo"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Versija / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Vaizdas"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Taip"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "originalo"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mišrūs"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "etaloninis režimas"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} atramos taškų · lūžis {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} pasirinktinių · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} ekranų · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} tikslų · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versija {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} pasirinktinių"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Apdorojimas nepasiekiamas"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutralus"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Pritaikyta vietoje"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Nėra suderinamų korekcijų"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Plėtimas pagal metaduomenis"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "TV pritaikyti metaduomenys"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Pradiniai metaduomenys"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Nepritaikyta"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Persiųsta į TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Atsarginis HDR10 režimas"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+ kreivė iš L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+ kreivė iš L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ scenos kreivė"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Tik statistika"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 pridėta vietoje"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU šaltinio maks."
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Atsarginis suderinamumo režimas"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tunelis"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tunelis"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "Numanoma"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Visas"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Ribotas"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Pilkieji atspalviai"

@@ -137,7 +137,7 @@ msgstr " - テレビのピーク輝度 (nit)"
 
 msgctxt "#40830"
 msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
-msgstr "既知のテレビのピーク輝度を1〜10000 nitの範囲で入力します。処理の基準値であり、テレビの光を測定するものではありません。LLDV Reference : HDR10出力には独自のディスプレイ校正設定があります。"
+msgstr "既知のテレビのピーク輝度を1–10000 nitの範囲で入力します。処理の基準値であり、テレビの光を測定するものではありません。LLDV Reference : HDR10出力には独自のディスプレイ校正設定があります。"
 
 msgctxt "#40831"
 msgid " - TV panel type"
@@ -561,7 +561,7 @@ msgstr " - HDR10レンダリングのピーク輝度"
 
 msgctxt "#41031"
 msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
-msgstr "実測したピーク輝度を50〜10000 nitの範囲で0.1 nit刻みで手動入力します。ゼロは未設定を意味します。プレーヤー主導のこのマッピングを比較する際は、ディスプレイ側の追加のトーンマッピングを無効にしてください。"
+msgstr "実測したピーク輝度を50–10000 nitの範囲で0.1 nit刻みで手動入力します。ゼロは未設定を意味します。プレーヤー主導のこのマッピングを比較する際は、ディスプレイ側の追加のトーンマッピングを無効にしてください。"
 
 msgctxt "#41032"
 msgid " - HDR10 rendering display black level"
@@ -593,7 +593,7 @@ msgstr " - HDR10レンダリングのカスタム黒レベル (nit)"
 
 msgctxt "#41039"
 msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
-msgstr "0〜0.5 nitの範囲で0.0001 nit刻み。この値は選択した黒レベルのプリセットとは別に記憶されます。"
+msgstr "0–0.5 nitの範囲で0.0001 nit刻み。この値は選択した黒レベルのプリセットとは別に記憶されます。"
 
 msgctxt "#41040"
 msgid " - HDR10 rendering target color gamut"

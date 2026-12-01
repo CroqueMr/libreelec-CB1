@@ -941,7 +941,7 @@ msgstr "FSRCNNX x2"
 
 msgctxt "#41308"
 msgid "Anime4K Fast"
-msgstr "Anime4K Nhanh"
+msgstr "Anime4K Fast"
 
 msgctxt "#41309"
 msgid "FSR 1 (EASU + RCAS)"

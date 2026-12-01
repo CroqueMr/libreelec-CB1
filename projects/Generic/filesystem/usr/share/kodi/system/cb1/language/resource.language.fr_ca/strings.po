@@ -713,11 +713,11 @@ msgstr "Aucune donnée d'écran valide"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Non déclaré par l'écran pour LLDV"
+msgstr "Format LLDV non déclaré par le téléviseur"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Non validé par le pilote"
+msgstr "Non qualifié par le pilote"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -845,15 +845,15 @@ msgstr "EDID de l'écran invalide"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "Le téléviseur ne déclare pas Dolby Vision"
+msgstr "Le téléviseur ne déclare pas de Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Bloc EDID Dolby Vision non pris en charge ou ambigu"
+msgstr "Bloc DV de l’EDID ambigu ou non pris en charge"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "Le téléviseur ne déclare pas Dolby Vision à faible latence"
+msgstr "Le téléviseur ne déclare pas de LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"

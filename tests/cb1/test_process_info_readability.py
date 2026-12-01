@@ -10,12 +10,13 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from test_native_video_source import TREE
+from localization_helpers import english_panel, english_value
 
 
 class ProcessInfoReadability(unittest.TestCase):
     def test_current_block_positions_order_and_row_bindings_are_retained(self):
-        panel=ET.parse(Path(__file__).resolve().parents[2]/
-            'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
+        panel=english_panel(Path(__file__).resolve().parents[2]/
+            'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml', TREE)
         expected=json.loads(Path(__file__).with_name('process_info_structure.json').read_text())
         for name,structure in expected.items():
             include=panel.find('./include[@name="'+name+'"]')
@@ -26,11 +27,11 @@ class ProcessInfoReadability(unittest.TestCase):
                 'coordinates':[{'tag':node.tag,'value':node.text}
                     for node in include.iter() if node.tag in
                     {'left','right','top','bottom','width','height'}]}
-            self.assertEqual(actual,structure,name)
+            self.assertEqual(actual,english_value(structure, TREE),name)
 
     def test_current_panel_uses_original_rounded_assets_with_solid_metadata(self):
-        panel=ET.parse(Path(__file__).resolve().parents[2]/
-            'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
+        panel=english_panel(Path(__file__).resolve().parents[2]/
+            'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml', TREE)
         shapes=[('DVProcessLayout','texture','cb1-glass.png','60'),
                 ('DVMeters','texture','cb1-card.png','16'),
                 ('DVBlockChip','texture','cb1-chip.png','6'),
@@ -88,7 +89,7 @@ class ProcessInfoReadability(unittest.TestCase):
 
     def test_temperature_uses_kodis_regional_label(self):
         path=Path(__file__).resolve().parents[2]/'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml'
-        panel=ET.parse(path)
+        panel=english_panel(path, TREE)
         row=next(row for row in panel.iter('include') if any(
             p.get('name')=='label' and p.get('value')=='Temperature' for p in row.findall('param')))
         value=next(p.get('value') for p in row.findall('param') if p.get('name')=='value')
@@ -96,7 +97,7 @@ class ProcessInfoReadability(unittest.TestCase):
 
     def test_static_captions_do_not_scroll_and_keep_a_real_value_gap(self):
         path=Path(__file__).resolve().parents[2]/'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml'
-        panel=ET.parse(path)
+        panel=english_panel(path, TREE)
         row=panel.find('./include[@name="DVInfoRow"]')
         dimensions={p.get('name'):p.get('default') for p in row.findall('param')}
         # The caption sits in a zero-height group; the value textbox shares its line and grows.

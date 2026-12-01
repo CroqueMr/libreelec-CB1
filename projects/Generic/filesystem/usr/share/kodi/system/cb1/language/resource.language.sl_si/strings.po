@@ -1,0 +1,1792 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: sl_si\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Profil Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Barvni razpon"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Polni (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Omejeni (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Barvni razpon videoizhoda. »Samodejno« prepusti izbiro grafičnemu gonilniku. »Polni« in »Omejeni« zahtevata, da gonilnik uporabi ustrezen izhodni razpon in ga sporoči zaslonu, če to podpira. Brez podpore gonilnika Kodi ob izbiri »Omejeni« sam pretvori v omejeni razpon. Izberite razpon, ki ga zaslon pričakuje: omejeni za običajen HDMI televizor, polni za PC monitor ali zaslon z načinom polnega razpona."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Barvna oblika"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Barvna oblika, v kateri se slika pošlje na zaslon. »Samodejno« prepusti izbiro grafičnemu gonilniku: pri HDMI je to RGB, razen če razpoložljiva pasovna širina zahteva YCbCr 4:2:0. Druge oblike se zahtevajo od gonilnika in morda ne delujejo z vsemi zasloni ali video načini: če gonilnik izbrane oblike ne ponuja, se nastavitev vrne na »Samodejno«; če jo zaslon ali način zavrne, se Kodi za ta način vrne na »Samodejno«. Oblike YCbCr imajo vedno omejen razpon, zato se nastavitev barvnega razpona prezre, pretvorbo pa izvede gonilnik. »Prilagodljiva« uporablja »Samodejno«, vendar preklopi na YCbCr 4:2:2 ali na 4:2:0, če gonilnik ne podpira 4:2:2, za video z več kot 8 biti na komponento, kadar je video način prehiter za RGB pri tej bitni globini, na primer 4K pri 50 ali 60 Hz prek HDMI 2.0. Če je povezava prepoznana kot HDMI 2.1, ne preklopi, saj ta tak signal prenaša v obliki RGB. Potrebno je jedro Linux z lastnostjo priključka »color format«."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Prilagodljiva"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Največja bitna globina"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Največje število bitov na barvno komponento, ki jih lahko grafični gonilnik uporabi za zaslon. »Samodejno« ohrani privzeto vrednost gonilnika, pri nekaterih gonilnikih 8 bitov. Izberite vsaj 10 bitov, da prikažete 10-bitni video brez zmanjšanja na 8 bitov. Gonilnik sam zmanjša globino, če je zaslon ali videonačin ne zmore; pri »Prilagodljivi« barvni obliki omejitev 8 bitov izklopi preklop na YCbCr."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bitov"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bitov"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bitov"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - pogon Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Privzeto predvajanje Dolby Vision"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Referenčno"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Pretvorba HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Privzeto"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Izberite privzeto pot predvajanja virov Dolby Vision, vključno z Dolby Vision na osnovi HLG. Nove datoteke uporabljajo to nastavitev. Izbire v meniju predvajanja veljajo le za trenutno datoteko. Privzeti način Kodi uporablja izvorno predvajanje Kodi."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Razširjeni podatki predvajalnika"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Ob pritisku O prikaže razširjene podatke predvajalnika. Izklopite za uporabo izvirne informacijske plošče Kodi."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Podatki predvajalnika"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Prilagodljiva preslikava HDR"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Način pretvorbe HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "Izrisovanje HDR10 uporablja metapodatke vira. LLDV Reference : HDR10 izhod preslika sliko na nastavljeno največjo svetilnost, raven črne in barvni obseg zaslona. HDR10+ pošlje statistiko slike in predstavljive popravke združljivemu zaslonu."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Izrisovanje"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : Pretvorba LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - Največja svetilnost TV (nits)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Vnesite znano največjo svetilnost TV od 1 do 10000 nits. To je referenca za obdelavo, ne izmerjena svetloba TV. LLDV Reference : HDR10 izhod ima lastne nastavitve umerjanja zaslona."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Vrsta plošče TV"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Izbirna vrsta plošče TV. Največja svetilnost in barvni obseg določata ročni profil."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Ni nastavljeno"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Barvni obseg TV"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Za večino HDR televizorjev uporabite P3-D65; po potrebi izberite znano alternativo. S tem izberete barvni obseg, ne ločene bele točke ali izmerjene umeritve."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Brez izhoda Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Brez izhoda HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Obdelava z GPU ni na voljo"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Način ni na voljo za vir"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Nastavite profil TV"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Aktiviranje izhoda ni uspelo"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Obnovitev zaslona ni uspela"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Najmanjša vrednost povezave"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Razpoložljivost izhoda"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Rezultat atomarnega izhoda"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Ni na voljo"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Najmanj {} bitov"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Nastavi profil TV"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Nastavite največjo svetilnost in barvni obseg za strokovni način ali prilagodljivo preslikavo HDR."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Prikaži način ob začetku"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Ob začetku videa enkrat prikaži sprejeti način predvajanja."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Način predvajanja"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Onemogoči dinamično tonsko preslikavo TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Privzeto predvajanje HDR10"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Privzeto"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Izrisovanje"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Prilagodljiva preslikava HDR"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Izberite privzeto pot predvajanja virov HDR10. Nove datoteke uporabljajo to nastavitev. Izbire v meniju predvajanja veljajo le za trenutno datoteko. Prilagodljivi način zahteva profil TV. Privzeti način Kodi uporablja izvorno predvajanje Kodi."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Hitri preklop"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Na čakanju"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Izbrano"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Izhod"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision prilagodljivi HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Namesto LLDV je priporočen Master Reference."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Asinhrona priprava sličic"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Med prikazom trenutne sličice pripravi največ eno naslednjo sličico CB1. Izvorno in nadomestno predvajanje ostaneta nespremenjena. Velja za naslednji video."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Povečava FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "Povečava FEL: VAAPI, bilinearno GPU ali referenčno GPU. Master Reference vedno uporablja referenčno GPU. Če VAAPI ni na voljo, se uporablja bilinearno GPU."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilinearno (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Nastavi ciljno svetilnost HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Nastavi ciljni barvni obseg HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Prilagodljiva preslikava HDR"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Nezadostna zmogljivostna rezerva za izrisovanje. Preklop na referenčni Dolby Vision."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Izhod Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Prednostni prenos TV-Led. Profil 5 ostane neposredni IPT."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Dovoli preklop Master Reference na referenčni način"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Preklopi, ko je zmogljivostna rezerva za izrisovanje dalj časa nezadostna. Izklop ohrani strogi Master Reference."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Pretvorba"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Brez HDR10+ prek HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Onemogoči popravke L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Samo referenčni način in Master Reference. Popravki L8 ostanejo dejavni."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Bitni podnapisi (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Izvorno barvno območje bitnih podnapisov"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Samodejno ohrani izvorno interpretacijo. Po potrebi izberite SDR ali PQ. Za uveljavitev znova izberite stezo podnapisov ali znova odprite predvajanje. Meniji plošč so izključeni."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Samodejno (izvorna interpretacija)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Položaj bitnih podnapisov"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Premaknite celoten blok bitnih podnapisov glede na izvorno geometrijo videa ali zaslona. Besedilni podnapisi in grafika menijev plošč ostanejo nespremenjeni."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Izvirni položaj"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Dno videa"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Vrh videa"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Dno zaslona"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Vrh zaslona"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Ročni zamik"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Navpični zamik bitnih podnapisov"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Pozitivne vrednosti premaknejo bitne podnapise navzgor. Celoten blok ostane znotraj zaslona. Nič ohrani izbrani položaj. Pri ročnem zamiku dejanji subtitleshiftup in subtitleshiftdown med predvajanjem spreminjata to vrednost."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Velikost bitnih podnapisov"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% ohrani izvirno velikost. Večvrstične bitne slike se povečajo kot en blok; preveliki bloki so omejeni na velikost zaslona."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "Svetlost bitnih slik, ustvarjenih v SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "Nasičenost bitnih slik, ustvarjenih v SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "Svetlost bitnih slik, ustvarjenih v PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "Nasičenost bitnih slik, ustvarjenih v PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Prilagodi le bitne podnapise v njihovem izvornem področju pred sestavljanjem slike. 100% ohrani izvirne barve. Spremembe veljajo tudi med premorom. Besedilni podnapisi, meniji plošč in slikovne pike filma ostanejo nespremenjeni."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Izrisovanje"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Slikovne pike nespremenjene. Brez krivulje ali nasičenosti HDR10+."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Dodaj metapodatke CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Doda metapodatke CM4 brez spreminjanja slikovnih pik videa ali odstranitve popravkov L2. Izrisovanje TV se lahko spremeni. Samo referenčni način in Master Reference."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Samo če vir nima popravkov L2"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Vedno"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Samodejno"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Samodejno 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - Pogoj samodejnega CM4.0"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Vir: dodaj, ko največja svetilnost TV pokriva vrh masteringa. Druge izbire uporabljajo fiksno mejo masteringa. Viri brez L2 vedno ustrezajo pogoju."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Vir"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "Rezerva CM4.0 Samodejno 2 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Dodajaj, dokler je vrh L1 znotraj največje svetlosti TV in te rezerve. Potrebna je največja svetlost TV. Viri brez L2 vedno ustrezajo pogoju."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Referenčno (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Privzeto predvajanje HDR10+"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Izberite privzeto pot predvajanja virov HDR10+. Nove datoteke uporabljajo to nastavitev. Izbire v meniju predvajanja veljajo le za trenutno datoteko. Privzeti način Kodi uporablja izvorno predvajanje Kodi."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Izvorno"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - Največja svetlost izrisovanja HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Ročno vnesite izmerjeno največjo svetilnost: od 50 do 10000 nits, v korakih po 0.1 nit. Nič pomeni, da ni nastavljeno. Pri primerjanju te preslikave Player-led izklopite dodatno tonsko preslikavo na zaslonu."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Raven črne zaslona za izrisovanje HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Ocenjena spodnja meja črne zaslona. Vrednost po meri nadomesti oceno brez spremembe največje svetlosti ali barvnega obsega."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projektor (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Po meri"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Raven črne po meri za izrisovanje HDR10 (nits)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "Od 0 do 0.5 nit, v korakih po 0.0001 nit. Ta vrednost se shrani neodvisno od izbrane prednastavitve ravni črne."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - Ciljni barvni obseg izrisovanja HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Nazivni barvni volumen izrisovanja. Izhod HDMI ostane BT.2020 PQ. Izbira BT.2020 ne pomeni, da zaslon pokriva celoten barvni obseg."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Optimizirano izrisovanje GUI"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Zmanjša obseg sestavljanja GUI med predvajanjem Dolby Vision na podprtih GPU. Slikovne pike filma in metapodatki ostanejo nespremenjeni; možne so zelo majhne razlike GUI. Izklop ohrani obstoječo pot izrisovanja."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Uporabi kodirano sličico kot aktivno območje Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Prezri robove ravni 5 le pri že obrezanih datotekah brez ustreznih metapodatkov. Povečava in položaj Kodi še vedno veljata. Izklop ohrani aktivno območje, določeno ob izdelavi; samodejni popravek razmerja stranic se ne izvede."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Pretvorba"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Privzeto predvajanje HLG"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Izberite privzeto pot predvajanja izvirnega videa HLG. Izbire v meniju predvajanja veljajo le za trenutno datoteko. Privzeti način Kodi uporablja izvorno predvajanje HLG. Izrisovanje SDR uporablja nastavljeni cilj pretvorbe HDR/DV v SDR."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Cilj pretvorbe HDR/DV v SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "Cilj BT.709 le za pretvorbo HDR10, HDR10+ in Dolby Vision v SDR. Izvorno predvajanje SDR ostane nespremenjeno. Vrednosti po meri določajo največjo svetilnost, gamo in spodnjo mejo črne."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Referenčno (100 nits / gama 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Svetel prostor (200 nits / gama 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Po meri / Projektor"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Ciljna največja svetlost SDR (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Ciljna gama SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Ciljna raven črne SDR (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Preverite ciljne nastavitve SDR"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Preverjanje podpore izrisovanja"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Oblika izhoda LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Izberite prednostno obliko za Dolby Vision : LLDV Reference. Razpoložljivost je odvisna od zaslona, gonilnika in trenutnih časovnih parametrov HDMI."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Samodejno"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bitov"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bitov"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bitov"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bitov"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bitov"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bitov"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Ni veljavnih podatkov zaslona"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Zaslon ne oglašuje za LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Gonilnik ni potrdil"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Način HDMI ni podprt"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Ni združljive oblike"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Dejavno prek HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Na voljo kot prednostna oblika"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "Prenos HDMI uporablja 12-bitna polja"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 bitov · vsiljeno · poskusno"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Dejavno · vsiljeno · poskusno"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Ni združljivega izhoda LLDV pri tem časovnem načinu"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Potreben je 10-bitni HDMI"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Slikovni metapodatki Dolby Vision manjkajo ali niso uporabni."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Podrobnost dnevnika CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Običajno"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Razširjeno"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Običajno ohrani opozorila, napake in ključne dogodke predvajanja in zaslona CB1. Razširjeno vključuje podrobno diagnostiko CB1. Dnevnik razhroščevanja Kodi se upravlja ločeno."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Onemogoči normalizacijo dialoga za Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Ohrani izvorno dekodirano raven z nevtralizacijo normalizacije dialoga v podprtih tokovih AC-3 in E-AC-3 z neposrednim prenosom. Dolby Digital Plus Atmos se prenese nespremenjen."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Onemogoči normalizacijo dialoga za Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Nevtralizira normalizacijo dialoga za predstavitev Atmos v podprtih tokovih Dolby TrueHD z neposrednim prenosom."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Onemogoči normalizacijo dialoga za DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Nevtralizira normalizacijo dialoga v podprtih tokovih DTS in DTS-HD z neposrednim prenosom."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Barvni obseg izhoda SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Izberite barvni obseg za predvajanje videa SDR. Samodejno ohrani podprti izvorni SDR in za pretvorbo v SDR uporablja BT.709."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Zaslon ne oglašuje izbrane oblike BT.2020."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 ni na voljo za trenutni izhod HDMI."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Aktivno območje Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID zaslona ni na voljo"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID zaslona ni popoln"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID zaslona ni veljaven"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV ne oglašuje Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Nepodprt ali dvoumen blok EDID Dolby Vision"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV ne oglašuje Dolby Vision z nizko zakasnitvijo"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Neveljavna svetilnost LLDV v EDID"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Neveljavne primarne barve LLDV v EDID"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Na voljo"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Samo LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Samo TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Vrh / črna"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "Primarne barve EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Prenos gonilnika"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Gonilnik je zavrnil obliko"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "Časovni parametri HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Neveljaven ciljni barvni obseg EDID"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Privzeto Kodi"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Povečava – 1080p in več"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Povečava – pod 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Izberite filter glede na ločljivost izvornega videa. Privzeti način Kodi ohrani obstoječe nastavitve prilagajanja velikosti videa."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Filter povečave"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Izvorno"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Izvorno"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Podrobnosti zaslona"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV na voljo"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV ni na voljo"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Načini TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Največja svetilnost"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Raven črne"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Rdeča x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Zelena x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Modra x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Velikost EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Vsiljeno · poskusno"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV ne oglašuje"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ zahteva 10-bitni izhod"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Gonilnik ne podpira HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV ne podpira HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Paket HDR10+ ni poslan"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Metapodatki HDR10+ niso podprti"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Vsiljeno, poskusno"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Izberite združljivo obliko HDMI"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Pakirano · poskusno"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "Primarne barve EDID prilagojene obsegu BT.2020."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: način HDMI zavrnjen (potreben je 8-bitni RGB)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Obravnavaj Dolby Vision + HDR10+ kot"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Izberite privzeto vhodno obliko za videe HEVC Dolby Vision profila 7 in 8.1 s preverjenimi metapodatki HDR10+. Nastavitev velja ob odpiranju videa."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Nepodprta hitrost sličic ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps previsoko za LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Ta zaslon zahteva LLDV. Izberite LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Privzeto predvajanje SDR"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Izvorno"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Izberite izvorni SDR ali razširite SDR v HDR10 (1000 nits) ali Dolby Vision (600 nits)."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Ponastavi nastavitve CB1 na privzete"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Obnovi privzete nastavitve CB1 in ohrani profil TV. Druge nastavitve Kodi ostanejo nespremenjene."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Ponastavim vse nastavitve CB1 na privzete? Profil TV bo ohranjen."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Pred ponastavitvijo nastavitev CB1 ustavite predvajanje."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Nastavitev CB1 ni bilo mogoče ponastaviti."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Filtri povečave"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Vezja"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Velja le za ta video."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Pri trenutni ločljivosti ni povečave."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Potreben je izvorni SDR8 ali 10-bitni HDR10."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Potreben je Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Potrebna je povečava nad 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Trenutni izrisovalnik tega ne podpira."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Mere videa niso na voljo."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Oblika vira ni podprta."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Premalo pomnilnika za analizo Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Premalo pomnilnika za analizo Dolby Vision. Uporablja se izvorni videoizhod."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 cilj · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} po meri"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Model UI"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 ustvari AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Kot določeno v datoteki"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Razmerje stranic"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Zvok"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Povprečni MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Pred UI min./maks./povp."
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bézierova krivulja"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilinearno (GPU)"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Bitna hitrost"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Modra xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Medpomnilniki V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kino"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Obrezovanje"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodek / dekodirnik"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Barva"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Potrjeni vir"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Razmislite o referenčnem načinu"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Ustvarjalni popravki"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Referenca krivulje"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min./maks./povp."
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min./maks./povp."
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Ustvarjanje metapodatkov DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Podatki"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Dekodirana površina"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekodirnik"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "Privzeto"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Razpletanje"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Preslikava za zaslon"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Izhod na zaslon"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Zavržene / preskočene"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Napaka / ponovni poskus / obnovljeno"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Cilj razširitve"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / povečava"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Nadomestni način"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Metapodatki datoteke"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Oblika"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Medpomnilnik sličic"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Medpomnilnik sličic / min. povezave"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Polni FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Igra"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Barvni obseg / vrh / gama"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Zelena xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Oblika HDMI"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ maks. · min./povp. AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./povp. ocena"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./povp. · min. ocena"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "Metapodatki HDR10+"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} oken"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · ni na voljo"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · okno 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Vhod"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Izhod Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ maks./povp."
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min./maks./povp."
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits maks./povp."
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min./maks./povp."
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 ciljni zasloni"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 vrsta vsebine"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Cilji popravkov L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 način DM / različica"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 način izvajanja / različica"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 odmik maks./povp."
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 odmik min./maks./povp."
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 sidrni PQ / eksponent"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks. / min."
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Cilji popravkov L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 primarne barve vira"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Plasti"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Ravni"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Metapodatki preslikave"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Cilj preslikave"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Mastering maks."
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Mastering maks. / min."
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Mastering min."
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Izmerjen L1 / nevtralni L3"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Pomnilnik"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metapodatki"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Srednje"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min./maks./povp.: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min./maks./povp.: ocena"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Sprememba načina"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Izvorno izrisovanje Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Ne"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Brez FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Brez zvoka"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Brez zvočne sledi"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Brez"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Neaktivno"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Izhod L1 min./maks./povp."
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Izhodni kanali"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Oblika slikovnih pik"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Predpomnilnik predvajalnika"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Obdelava"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profil / raven"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Rdeča xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Referenčno GPU"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Izrisovalni pogon"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Opozorilo izrisovanja"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Izrisovanje"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Preslikava nasičenosti"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Vsebnik slikovnega izhoda"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Poslani kodek"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Poslano na TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Signal"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Metapodatki HDR vira"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Metapodatki HDR10+ vira"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Metapodatki vira"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Referenca vira"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Šport"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Tok"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Ciljni zaslon"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Prenos"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Vrsta {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Uporablja CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Uporabni / HDMI biti"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Ustvaril uporabnik"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Različica / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Da"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "izvorno določeno"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mešano"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "referenčni način"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} sidrišč · prelom {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} po meri · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} zaslonov · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} ciljev · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · različica {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} po meri"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Obdelava ni na voljo"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Nevtralno"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Uporabljeno lokalno"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Brez združljivih popravkov"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Razširitev po metapodatkih"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metapodatki prilagojeni TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Izvirni metapodatki"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Ni uporabljeno"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Posredovano na TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Nadomestni HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "Krivulja HDR10+ iz L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "Krivulja HDR10+ iz L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "Krivulja prizora HDR10+"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Samo statistika"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 dodan lokalno"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Maks. vira RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Nadomestni način združljivosti"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tunel"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tunel"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "Predpostavljeno"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Polni"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Omejeni"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Sivine"
