@@ -221,7 +221,7 @@ int main()
                     if c.findtext('label') == '$INFO[Window.Property(CB1.LldvDetailNote)]')
         self.assertIn('!String.IsEmpty(Window.Property(CB1.LldvDetailNote))', note.findtext('visible'))
         self.assertGreaterEqual(int(note.findtext('width')), 720)
-        columns = [c for c in group.findall('control') if c.attrib.get('type') == 'textbox']
+        columns = [c for c in group.findall('control') if c.attrib.get('type') == 'textbox' and c is not note]
         self.assertEqual(len(columns), 2)
         self.assertGreaterEqual(int(columns[0].findtext('width')), 340)
         for column in columns:

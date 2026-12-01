@@ -32,12 +32,19 @@ int main(int argc, char** argv)
     assert(restore(sink, 8, 8, 16) == cap);
     assert(!restore(sink, 8, 8, 16)); // consumed even if the caller fails
   }
-  // Already restored or intentionally limited; do not overwrite.
-  for (uint64_t current : {10u, 12u, 16u}) {
+  // The same verified external invocation may leave a 10-bit ceiling.
+  arm(); assert(SaveExternalDepth(f, sink, 12)); claim();
+  assert(restore(sink, 10, 8, 16) == 12);
+  // Already restored, higher, or outside the current property range.
+  for (uint64_t current : {12u, 16u}) {
     arm(); assert(SaveExternalDepth(f, sink, 12)); claim();
     assert(!restore(sink, current, 8, 16));
     assert(!restore(sink, 8, 8, 16));
   }
+  arm(); assert(SaveExternalDepth(f, sink, 12)); claim();
+  assert(!restore(sink, 0, 8, 16));
+  arm(); assert(SaveExternalDepth(f, sink, 12)); claim();
+  assert(!restore(sink, 8, 10, 16));
   arm(); assert(!SaveExternalDepth(f, sink, 8));
   arm(); assert(!SaveExternalDepth(f, "", 12));
   arm(); assert(SaveExternalDepth(f, sink, 16)); claim();

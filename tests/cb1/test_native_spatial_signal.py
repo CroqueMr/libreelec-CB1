@@ -31,6 +31,8 @@ extern "C" {
 #include <libplacebo/renderer.h>
 #include <libavutil/pixfmt.h>
 }
+#include "NativeSpatialSource.h"
+using namespace KODI::VIDEO::UPSCALER;
 HELPER
 int main() {
  for (int bits : {8, 10})
@@ -62,6 +64,7 @@ int main() {
             exe = Path(tmp) / "probe"
             src.write_text(code)
             subprocess.run(["c++", "-std=c++20", "-I"+str(p/"include"),
+                            "-I"+str(TREE/"xbmc/cores/VideoPlayer/VideoRenderers"),
                             str(src), "-L"+str(p/"lib"), "-L"+str(p/"lib64"),
                             "-Wl,-rpath,"+str(p/"lib"),
                             "-Wl,-rpath,"+str(p/"lib64"), "-lplacebo", "-o", str(exe)], check=True)
