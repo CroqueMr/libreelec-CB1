@@ -1,0 +1,1792 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: sq_al\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Profili i Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Diapazoni i ngjyrave"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "I plotë (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "I kufizuar (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Diapazoni i ngjyrave të daljes së videos. «Automatik» ia lë zgjedhjen drejtuesit grafik. «I plotë» dhe «I kufizuar» i kërkojnë drejtuesit të përdorë atë diapazon në dalje dhe t’ia sinjalizojë ekranit, nëse drejtuesi e mbështet. Pa mbështetjen e drejtuesit, Kodi konverton vetë në diapazonin e kufizuar kur zgjidhet «I kufizuar». Zgjidh diapazonin që pret ekrani: të kufizuar për një televizor HDMI të zakonshëm, të plotë për një monitor PC ose ekran me mënyrë diapazoni të plotë."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Formati i ngjyrave"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Formati i ngjyrave me të cilin imazhi dërgohet në ekran. «Automatik» ia lë zgjedhjen drejtuesit grafik: për HDMI përdoret RGB, përveçse kur gjerësia e disponueshme e brezit kërkon YCbCr 4:2:0. Formatet e tjera i kërkohen drejtuesit dhe mund të mos funksionojnë me çdo ekran ose modalitet videoje: nëse drejtuesi nuk ofron formatin e zgjedhur, cilësimi kthehet te «Automatik»; nëse ekrani ose modaliteti e refuzon, Kodi kthehet te «Automatik» për atë modalitet. Formatet YCbCr kanë gjithmonë diapazon të kufizuar, prandaj cilësimi i diapazonit të ngjyrave shpërfillet dhe konvertimin e kryen drejtuesi. «Përshtatës» përdor «Automatik», por kalon në YCbCr 4:2:2 ose në 4:2:0 nëse drejtuesi nuk mbështet 4:2:2, për video me më shumë se 8 bitë për komponent kur modaliteti i videos është tepër i shpejtë për RGB në atë thellësi bitësh, për shembull 4K me 50 ose 60 Hz nëpërmjet HDMI 2.0. Nuk kalon nëse lidhja identifikohet si HDMI 2.1, e cila e transmeton atë sinjal në RGB. Kërkon një bërthamë Linux me vetinë e konektorit «color format»."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Përshtatës"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Thellësia maksimale e biteve"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Numri maksimal i biteve për përbërës ngjyre që drejtuesi grafik mund të përdorë për ekranin. «Automatik» ruan vlerën e parazgjedhur të drejtuesit, që te disa drejtues mbetet 8 bit. Zgjidh të paktën 10 bit për të shfaqur video 10-bitëshe pa e ulur në 8 bit. Drejtuesi e ul vetë thellësinë kur ekrani ose mënyra e videos nuk e përballon; me formatin e ngjyrave «Përshtatës», kufiri prej 8 bit çaktivizon kalimin në YCbCr."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bitë"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bitë"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bitë"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - motori Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Luajtja e parazgjedhur Dolby Vision"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Referencë"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Konvertimi HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Parazgjedhur"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Zgjidh rrugën e parazgjedhur të luajtjes për burimet Dolby Vision, përfshirë Dolby Vision të bazuar në HLG. Skedarët e rinj përdorin këtë cilësim. Zgjedhjet në menynë e luajtjes vlejnë vetëm për skedarin aktual. Mënyra e parazgjedhur e Kodi përdor luajtjen origjinale të Kodi."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Informacion i zgjeruar i luajtësit"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Shfaq informacion të zgjeruar të luajtësit kur shtypet O. Çaktivizoje për të përdorur panelin origjinal të informacionit të Kodi."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Informacioni i luajtësit"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Hartëzim përshtatës HDR"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Metoda e konvertimit HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "Renderimi HDR10 përdor metatëdhënat e burimit. LLDV Reference : dalja HDR10 hartëzon figurën sipas luminancës kulmore, nivelit të së zezës dhe gamës së konfiguruar të ekranit. HDR10+ dërgon statistikat e figurës dhe rregullimet që mund të përfaqësohen te një ekran i përputhshëm."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Renderim"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : Konvertim LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - Luminanca kulmore e TV (nits)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Fut luminancën kulmore të njohur të TV, nga 1 deri në 10000 nits. Kjo është referencë për përpunimin, jo drita e matur e TV. LLDV Reference : dalja HDR10 ka cilësimet e veta të kalibrimit të ekranit."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Lloji i panelit të TV"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Lloji i panelit të TV është opsional. Luminanca kulmore dhe gama e ngjyrave përcaktojnë profilin manual."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "E pacaktuar"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Gama e ngjyrave të TV"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Përdor P3-D65 për shumicën e televizorëve HDR; zgjidh një alternativë të njohur kur është e përshtatshme. Kjo zgjedh gamën, jo një pikë të bardhë të veçantë apo kalibrim të matur."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Pa dalje Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Pa dalje HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Përpunimi GPU nuk ofrohet"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Mënyra nuk ofrohet për burimin"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Konfiguro profilin e TV"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Aktivizimi i daljes dështoi"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Rikthimi i ekranit dështoi"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Minimumi i lidhjes"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Disponueshmëria e daljes"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Rezultati i daljes atomike"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Nuk ofrohet"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Të paktën {} bit"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Konfiguro profilin e TV"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Cakto luminancën kulmore dhe gamën për mënyrën e ekspertit ose hartëzimin përshtatës HDR."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Shfaq mënyrën në nisje"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Shfaq një herë mënyrën e pranuar të luajtjes kur nis një video."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Mënyra e luajtjes"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Çaktivizo hartëzimin dinamik të toneve të TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Luajtja e parazgjedhur HDR10"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Parazgjedhur"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Renderim"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Hartëzim përshtatës HDR"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Zgjidh rrugën e parazgjedhur të luajtjes për burimet HDR10. Skedarët e rinj përdorin këtë cilësim. Zgjedhjet në menynë e luajtjes vlejnë vetëm për skedarin aktual. Mënyra përshtatëse kërkon një profil TV. Mënyra e parazgjedhur e Kodi përdor luajtjen origjinale të Kodi."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Ndërrim i shpejtë"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Në pritje"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Përzgjedhur"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Dalja"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR përshtatës"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Rekomandohet Master Reference në vend të LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Përgatitja asinkrone e kuadrove"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Përgatit jo më shumë se një kuadër pasues CB1 ndërsa shfaqet kuadri aktual. Luajtja origjinale dhe rezervë mbeten të pandryshuara. Zbatohet për videon pasuese."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Rritja e rezolucionit FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "Rritja e rezolucionit FEL: VAAPI, bilinear me GPU ose referencë me GPU. Master Reference përdor gjithmonë referencën me GPU. Nëse VAAPI nuk ofrohet, përdoret metoda bilineare me GPU."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilinear (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Cakto luminancën kulmore HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Cakto gamën e synuar HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Hartëzim përshtatës HDR"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Rezervë e pamjaftueshme renderimi. Po kalohet në Dolby Vision Referencë."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Dalja Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Transporti i parapëlqyer TV-Led. Profili 5 mbetet IPT i drejtpërdrejtë."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Lejo kalimin nga Master Reference në Referencë"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Kalo kur rezerva e renderimit mbetet e pamjaftueshme për një kohë të gjatë. Çaktivizimi e mban Master Reference të rreptë."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Konvertim"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Pa HDR10+ përmes HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Çaktivizo rregullimet L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Vetëm Referencë dhe Master Reference. Rregullimet L8 mbeten aktive."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Titrat bitmap (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Domeni origjinal i ngjyrave të titrave bitmap"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Automatik ruan interpretimin origjinal. Zgjidh SDR ose PQ sipas nevojës. Rizgjidh gjurmën e titrave ose rihap luajtjen për ta zbatuar. Menytë e disqeve përjashtohen."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Automatik (interpretim origjinal)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Pozicioni i titrave bitmap"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Zhvendos të gjithë bllokun e titrave bitmap në raport me gjeometrinë origjinale të videos ose ekranit. Titrat tekstualë dhe grafika e menyve të disqeve nuk ndryshojnë."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Pozicioni origjinal"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Fundi i videos"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Kreu i videos"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Fundi i ekranit"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Kreu i ekranit"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Zhvendosje manuale"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Zhvendosja vertikale e titrave bitmap"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Vlerat pozitive i zhvendosin titrat bitmap lart. I gjithë blloku mbetet brenda ekranit. Zeroja ruan pozicionin e zgjedhur. Me zhvendosjen manuale, veprimet subtitleshiftup dhe subtitleshiftdown ndryshojnë këtë vlerë gjatë luajtjes."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Madhësia e titrave bitmap"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% ruan madhësinë origjinale. Bitmap-et me disa rreshta shkallëzohen si një bllok; blloqet tepër të mëdha kufizohen që të nxënë në ekran."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "Ndriçimi i bitmap-eve të krijuara në SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "Ngopja e bitmap-eve të krijuara në SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "Ndriçimi i bitmap-eve të krijuara në PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "Ngopja e bitmap-eve të krijuara në PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Rregullo vetëm titrat bitmap në domenin ku janë krijuar, para kompozimit. 100% ruan ngjyrat origjinale. Ndryshimet zbatohen edhe gjatë pauzës. Titrat tekstualë, menytë e disqeve dhe pikselët e filmit nuk ndryshojnë."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Renderim"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Pikselët të pandryshuar. Pa kurbë apo ngopje HDR10+."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Shto metatëdhënat CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Shton metatëdhënat CM4 pa ndryshuar pikselët e videos ose hequr rregullimet L2. Renderimi në TV mund të ndryshojë. Vetëm Referencë dhe Master Reference."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Vetëm nëse burimi nuk ka rregullime L2"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Gjithmonë"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Automatik"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Automatik 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - Kushti për CM4.0 automatik"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Burimi: shto kur luminanca kulmore e TV mbulon kulmin e masterizimit. Zgjedhjet e tjera përdorin një kufi fiks të masterizimit. Burimet pa L2 e plotësojnë gjithmonë kushtin."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Burimi"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "Rezerva CM4.0 Automatik 2 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Shto për sa kohë kulmi L1 nuk tejkalon ndriçimin kulmor të TV plus këtë rezervë. Kërkohet ndriçimi kulmor i TV. Burimet pa L2 e plotësojnë gjithmonë kushtin."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Referencë (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Luajtja e parazgjedhur HDR10+"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Zgjidh rrugën e parazgjedhur të luajtjes për burimet HDR10+. Skedarët e rinj përdorin këtë cilësim. Zgjedhjet në menynë e luajtjes vlejnë vetëm për skedarin aktual. Mënyra e parazgjedhur e Kodi përdor luajtjen origjinale të Kodi."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Origjinal"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - Ndriçimi kulmor i renderimit HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Fut manualisht kulmin e matur: nga 50 deri në 10000 nits, me hapa prej 0.1 nit. Zeroja do të thotë se nuk është konfiguruar. Çaktivizo hartëzimin shtesë të toneve në ekran kur krahason këtë hartëzim Player-led."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Niveli i së zezës së ekranit për renderimin HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Kufiri i poshtëm i vlerësuar i së zezës së ekranit. Vlera e personalizuar zëvendëson vlerësimin pa ndryshuar ndriçimin kulmor ose gamën."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projektor (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "I personalizuar"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Niveli i personalizuar i së zezës për renderimin HDR10 (nits)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "Nga 0 deri në 0.5 nit, me hapa prej 0.0001 nit. Kjo vlerë ruhet pavarësisht paracilësimit të zgjedhur të nivelit të së zezës."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - Gama e synuar e ngjyrave për renderimin HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Vëllimi nominal i ngjyrave të renderimit. Dalja HDMI mbetet BT.2020 PQ. Zgjedhja e BT.2020 nuk nënkupton se ekrani mbulon të gjithë gamën."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Renderim i optimizuar i GUI"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Ul punën e kompozimit të GUI gjatë luajtjes Dolby Vision në GPU të mbështetura. Pikselët e filmit dhe metatëdhënat nuk ndryshojnë; mund të ketë dallime shumë të vogla në GUI. Çaktivizimi ruan rrugën ekzistuese të renderimit."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Përdor kuadrin e koduar si zonë aktive Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Shpërfill kufijtë e nivelit 5 vetëm për skedarët e prerë më parë pa metatëdhëna përkatëse. Zmadhimi dhe pozicionimi i Kodi vazhdojnë të zbatohen. Çaktivizimi ruan zonën aktive të përcaktuar nga autori; nuk kryhet korrigjim automatik i raportit të pamjes."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Konvertim"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Luajtja e parazgjedhur HLG"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Zgjidh rrugën e parazgjedhur të luajtjes për videon origjinale HLG. Zgjedhjet në menynë e luajtjes vlejnë vetëm për skedarin aktual. Mënyra e parazgjedhur e Kodi përdor luajtjen origjinale HLG. Renderimi SDR përdor synimin e konfiguruar të HDR/DV në SDR."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Synimi i HDR/DV në SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "Synimi BT.709 vetëm për konvertimin e HDR10, HDR10+ dhe Dolby Vision në SDR. Luajtja origjinale SDR mbetet e pandryshuar. Vlerat e personalizuara caktojnë luminancën kulmore, gamën dhe kufirin e poshtëm të së zezës."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Referencë (100 nits / gama 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Dhomë e ndriçuar (200 nits / gama 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "I personalizuar / Projektor"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Ndriçimi kulmor i synuar SDR (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Gama e synuar SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Niveli i synuar i së zezës SDR (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Kontrollo cilësimet e synuara SDR"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Po kontrollohet mbështetja për renderim"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Formati i daljes LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Zgjidh formatin e parapëlqyer për Dolby Vision : LLDV Reference. Disponueshmëria varet nga ekrani, drejtuesi dhe kohëzimi aktual HDMI."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Automatik"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bitë"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bitë"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bitë"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bitë"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bitë"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bitë"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Nuk ka të dhëna të vlefshme të ekranit"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Nuk deklarohet nga ekrani për LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Nuk është verifikuar nga drejtuesi"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Mënyra HDMI nuk mbështetet"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Nuk ka format të përputhshëm"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Aktive në HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Ofrohet si format i parapëlqyer"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "Transporti HDMI përdor fusha 12-bitëshe"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10 bit · i detyruar · eksperimental"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Aktive · e detyruar · eksperimentale"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Nuk ka dalje LLDV të përputhshme me këtë kohëzim"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Kërkon HDMI 10-bitësh"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Metatëdhënat e figurës Dolby Vision mungojnë ose janë të papërdorshme."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Hollësia e regjistrit CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "I zgjeruar"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Normal ruan paralajmërimet, gabimet dhe ngjarjet kryesore të luajtjes dhe ekranit të CB1. I zgjeruar përfshin diagnostikim të hollësishëm CB1. Regjistrimi për korrigjimin e gabimeve të Kodi kontrollohet veçmas."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Çaktivizo normalizimin e dialogut për Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Ruan nivelin origjinal të dekoduar duke neutralizuar normalizimin e dialogut në rrjedhat e mbështetura AC-3 dhe E-AC-3 me kalim të drejtpërdrejtë. Dolby Digital Plus Atmos kalon i pandryshuar."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Çaktivizo normalizimin e dialogut për Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Neutralizon normalizimin e dialogut për paraqitjen Atmos në rrjedhat e mbështetura Dolby TrueHD me kalim të drejtpërdrejtë."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Çaktivizo normalizimin e dialogut për DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Neutralizon normalizimin e dialogut në rrjedhat e mbështetura DTS dhe DTS-HD me kalim të drejtpërdrejtë."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Gama e ngjyrave të daljes SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Zgjidh gamën e ngjyrave për luajtjen e videos SDR. Automatik ruan SDR origjinal të mbështetur dhe përdor BT.709 për konvertim në SDR."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Ekrani nuk deklaron formatin BT.2020 të përzgjedhur."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 nuk ofrohet për daljen aktuale HDMI."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Zona aktive Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID i ekranit nuk është i disponueshëm"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID i ekranit i paplotë"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID i ekranit i pavlefshëm"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV nuk deklaron Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Bllok EDID Dolby Vision i pambështetur ose i paqartë"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV nuk deklaron Dolby Vision me vonesë të ulët"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Luminancë LLDV e pavlefshme në EDID"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Ngjyra parësore LLDV të pavlefshme në EDID"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Ofrohet"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Vetëm LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Vetëm TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Kulm / e zezë"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "Ngjyrat parësore EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Transporti i drejtuesit"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Drejtuesi refuzoi formatin"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "Kohëzimi HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Gamë e synuar EDID e pavlefshme"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Parazgjedhja e Kodi"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Rritja e rezolucionit – 1080p e lart"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Rritja e rezolucionit – nën 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Zgjidh filtrin sipas rezolucionit të videos burimore. Parazgjedhja e Kodi ruan cilësimet ekzistuese të shkallëzimit të videos."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Filtri i rritjes së rezolucionit"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Origjinal"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Origjinal"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Hollësitë e ekranit"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV i disponueshëm"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV i padisponueshëm"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Mënyrat e TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Luminanca kulmore"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Niveli i së zezës"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "E kuqe x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "E gjelbër x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "E kaltër x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Madhësia e EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "I detyruar · eksperimental"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Nuk deklarohet nga TV"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ kërkon dalje 10-bitëshe"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Drejtuesi nuk mbështet HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV nuk mbështet HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Paketa HDR10+ nuk u dërgua"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Metatëdhënat HDR10+ nuk mbështeten"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · I detyruar, eksperimental"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Zgjidh një format HDMI të përputhshëm"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "I paketuar · eksperimental"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "Ngjyrat parësore EDID janë përshtatur me gamën BT.2020."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: modaliteti HDMI u refuzua (kërkohet RGB 8-bit)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Trajto Dolby Vision + HDR10+ si"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Zgjidh formatin e parazgjedhur të hyrjes për videot HEVC Dolby Vision me profil 7 dhe 8.1 me metatëdhëna HDR10+ të verifikuara. Cilësimi zbatohet kur hapet videoja."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Shpejtësi e pambështetur e kuadrove ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps tepër e lartë për LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Ky ekran kërkon LLDV. Zgjidh LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Luajtja e parazgjedhur SDR"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Origjinal"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Zgjidh SDR origjinal ose zgjero SDR në HDR10 (1000 nits) apo Dolby Vision (600 nits)."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Rikthe cilësimet e parazgjedhura të CB1"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Rikthen cilësimet e parazgjedhura të CB1 duke ruajtur profilin e TV. Cilësimet e tjera të Kodi mbeten të pandryshuara."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Të rikthehen të gjitha cilësimet e parazgjedhura të CB1? Profili i TV do të ruhet."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Ndalo luajtjen përpara rivendosjes së cilësimeve të CB1."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Cilësimet e CB1 nuk mund të rivendoseshin."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Rritje rezolucioni"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Qarqet"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Vetëm për këtë video."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Nuk rritet rezolucioni në nivelin aktual."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Kërkohet SDR8 origjinal ose HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Kërkohet Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Kërkohet zmadhim mbi 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Nuk mbështetet nga renderuesi aktual."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Përmasat e videos nuk dihen."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Formati i burimit nuk mbështetet."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Kujtesë e pamjaftueshme për analizën Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Kujtesë e pamjaftueshme për analizën Dolby Vision. Përdoret dalja origjinale e videos."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 objektiv · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} të personalizuar"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Modeli i IA"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 të gjeneruara me AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Siç është përcaktuar në skedar"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Raporti i pamjes"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Audio"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "MaxRGB mesatar"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Para IA min./maks./mes."
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Kurba Bézier"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilinear (GPU)"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Shpejtësia e biteve"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Blu xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buferët V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kinema"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Prerje"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodeku / dekoduesi"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Ngjyra"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Burimi i konfirmuar"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Merr parasysh mënyrën e referencës"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Rregullimet krijuese"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Referenca e kurbës"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min./maks./mes."
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min./maks./mes."
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Gjenerimi i metatëdhënave DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Të dhënat"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Sipërfaqja e dekoduar"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekoduesi"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "Parazgjedhur"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Heqja e ndërthurjes"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Hartëzimi për ekranin"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Dalja në ekran"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Të hedhur / të kapërcyer"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Gabim / riprovim / rikthyer"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Objektivi i zgjerimit"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / rritja e rezolucionit"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Mënyra rezervë"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Metatëdhënat e skedarit"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Formati"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Buferi i kuadrit"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Buferi i kuadrit / min. i lidhjes"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL i plotë"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Lojë"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gama e ngjyrave / kulmi / gama"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "E gjelbër xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Formati HDMI"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ maks. · min./mes. AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./mes. vlerës."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./mes. · min. vlerës."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "Metatëdhënat HDR10+"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} dritare"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · i padisponueshëm"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · dritarja 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Hyrja"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Dalja e Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ maks./mes."
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min./maks./mes."
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits maks./mes."
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min./maks./mes."
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 ekranet e synuara"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 lloji i përmbajtjes"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Synimet e rregullimeve L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 mënyra DM / versioni"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 mënyra e punës / versioni"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 zhvendosje maks./mes."
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 zhvendosje min./maks./mes."
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ i referimit / eksponenti"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks. / min."
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Synimet e rregullimeve L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 ngjyrat parësore të burimit"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Shtresat"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Nivelet"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Metatëdhënat e hartëzimit"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Objektivi i hartëzimit"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Masterizimi maks."
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Masterizimi maks. / min."
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Masterizimi min."
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "L1 i matur / L3 neutral"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Kujtesa"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metatëdhënat"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Mesatar"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min./maks./mes.: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min./maks./mes.: vlerës."
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Ndryshim mënyre"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Renderimi origjinal i Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Jo"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Pa FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Pa audio"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Pa pistë audio"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Asnjë"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Joaktiv"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Dalja L1 min./maks./mes."
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Kanalet e daljes"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Formati i pikselëve"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Memoria e ndërmjetme e luajtësit"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Përpunimi"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profili / niveli"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "E kuqe xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Referencë GPU"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Motori i renderimit"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Paralajmërim renderimi"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Renderimi"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Hartëzimi i ngopjes"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Kontejneri i daljes së figurës"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Kodeku i dërguar"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Dërguar në TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Sinjali"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Metatëdhënat HDR të burimit"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Metatëdhënat HDR10+ të burimit"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Metatëdhënat e burimit"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Referenca e burimit"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Rrjedha"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Ekrani i synuar"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Transporti"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Lloji {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Përdorur nga CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Bitët e dobishëm / HDMI"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Gjeneruar nga përdoruesi"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Versioni / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Po"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "origjinal"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "i përzier"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "mënyra e referencës"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} pika ankorimi · pikë kthese {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} të personalizuar · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} ekrane · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} objektiva · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versioni {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} të personalizuar"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Përpunimi i padisponueshëm"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutral"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Zbatuar lokalisht"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Pa korrigjime të përputhshme"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Zgjerim sipas metatëdhënave"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metatëdhëna të përshtatura për TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Metatëdhënat origjinale"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Nuk është zbatuar"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Përcjellë në TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 rezervë"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "Kurba HDR10+ nga L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "Kurba HDR10+ nga L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "Kurba HDR10+ e skenës"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Vetëm statistika"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 shtuar lokalisht"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "Maks. i burimit RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Mënyrë rezervë për përputhshmëri"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tuneli"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tuneli"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "I supozuar"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "I plotë"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "I kufizuar"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Shkallë gri"

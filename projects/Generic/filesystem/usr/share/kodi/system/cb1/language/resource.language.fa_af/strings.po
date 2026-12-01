@@ -1,0 +1,1792 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: fa_af\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "پروفایل Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "دامنهٔ رنگ"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "کامل (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "محدود (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "دامنهٔ رنگ خروجی ویدیو. «خودکار» انتخاب را به درایور گرافیک واگذار می‌کند. «کامل» و «محدود» از درایور می‌خواهند همان دامنه را به خروجی بفرستد و در صورت پشتیبانی درایور، آن را به نمایشگر اطلاع دهد. اگر درایور پشتیبانی نکند، هنگام انتخاب محدود، خود Kodi تبدیل به دامنهٔ محدود را انجام می‌دهد. دامنهٔ مناسب نمایشگر خود را انتخاب کنید: محدود برای تلویزیون معمولی HDMI و کامل برای نمایشگر PC یا نمایشگری با حالت دامنهٔ کامل."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "قالب رنگ"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "قالب رنگ برای ارسال تصویر به نمایشگر. «خودکار» انتخاب را به درایور گرافیک واگذار می‌کند؛ برای HDMI این قالب RGB است مگر آنکه پهنای باند موجود به YCbCr 4:2:0 نیاز داشته باشد. سایر گزینه‌ها از درایور درخواست می‌شوند و ممکن است با همهٔ نمایشگرها یا حالت‌های ویدیو کار نکنند: اگر درایور گزینه‌ای را ارائه نکند، تنظیم به خودکار برمی‌گردد و اگر نمایشگر یا حالت آن را رد کند، Kodi برای همان حالت به خودکار بازمی‌گردد. قالب‌های YCbCr همیشه دامنهٔ محدود دارند؛ بنابراین تنظیم دامنهٔ رنگ نادیده گرفته می‌شود و درایور تبدیل را انجام می‌دهد. «تطبیقی» از حالت خودکار استفاده می‌کند، اما برای ویدیوی بیش از 8 بیت در هر جزء، هنگامی که حالت ویدیو برای RGB با آن عمق بیش از حد سریع باشد، به YCbCr 4:2:2 یا در نبود 4:2:2 در درایور، به 4:2:0 تغییر می‌کند؛ مانند 4K با 50 یا 60 Hz روی HDMI 2.0. در پیوندی که HDMI 2.1 تشخیص داده شود، تغییر نمی‌کند، زیرا آن را به صورت RGB منتقل می‌کند. نیازمند هستهٔ Linux با ویژگی اتصال «color format» است."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "تطبیقی"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "حداکثر عمق بیت"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "حداکثر تعداد بیت هر جزء رنگ که درایور گرافیک می‌تواند برای نمایشگر به کار ببرد. «خودکار» مقدار پیش‌فرض درایور را حفظ می‌کند که برخی درایورها روی 8 بیت نگه می‌دارند. برای نمایش ویدیوی 10 بیتی بدون کاهش آن به 8 بیت، حداقل 10 بیت انتخاب کنید. اگر نمایشگر یا حالت ویدیو نتواند عمق را تحمل کند، درایور خود آن را کاهش می‌دهد؛ با قالب رنگ «تطبیقی»، محدودیت 8 بیت تغییر به YCbCr را غیرفعال می‌کند."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 بیت"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 بیت"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 بیت"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - موتور Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "پخش پیش‌فرض Dolby Vision"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : مرجع"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "تبدیل HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : پیش‌فرض"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "مسیر پیش‌فرض پخش منابع Dolby Vision، از جمله Dolby Vision مبتنی بر HLG را انتخاب کنید. فایل‌های جدید از این پیش‌فرض استفاده می‌کنند. انتخاب‌های منوی پخش فقط برای فایل فعلی اعمال می‌شوند. حالت پیش‌فرض Kodi از پخش بومی Kodi استفاده می‌کند."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "معلومات پیشرفتهٔ پخش‌کننده"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "هنگام فشردن O معلومات پیشرفتهٔ پخش‌کننده را نمایش دهید. برای استفاده از پنل معلومات اصلی Kodi این گزینه را غیرفعال کنید."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "معلومات پخش‌کننده"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : نگاشت تطبیقی HDR"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - روش تبدیل HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "رندر HDR10 از فرادادهٔ منبع استفاده می‌کند. LLDV Reference : خروجی HDR10 را بر اساس حداکثر روشنایی، سطح سیاهی و گسترهٔ رنگ تنظیم‌شدهٔ نمایشگر نگاشت می‌کند. HDR10+ آمار تصویر و تنظیمات قابل بازنمایی را به نمایشگر سازگار می‌فرستد."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : رندر"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : تبدیل به LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - حداکثر روشنایی تلویزیون (نیت)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "حداکثر شناخته‌شدهٔ روشنایی تلویزیون را از 1 تا 10000 نیت وارد کنید. این مقدار مرجع پردازش است، نه نور اندازه‌گیری‌شدهٔ تلویزیون. LLDV Reference : خروجی HDR10 تنظیمات کالیبراسیون نمایشگر جداگانه دارد."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - نوع پنل تلویزیون"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "نوع پنل تلویزیون اختیاری است. حداکثر روشنایی و گسترهٔ رنگ، پروفایل دستی را تعیین می‌کنند."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "تنظیم نشده است"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - گسترهٔ رنگ تلویزیون"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "برای بیشتر تلویزیون‌های HDR از P3-D65 استفاده کنید؛ در صورت لزوم گزینهٔ بدیل شناخته‌شده را انتخاب کنید. این تنظیم گسترهٔ رنگ را انتخاب می‌کند، نه نقطهٔ سفید جداگانه یا کالیبراسیون اندازه‌گیری‌شده."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "بدون خروجی Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "بدون خروجی HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "پردازش GPU موجود نیست"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "حالت برای منبع موجود نیست"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "پروفایل تلویزیون را تنظیم کنید"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "فعال‌سازی خروجی ناموفق بود"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "بازیابی نمایشگر ناموفق بود"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "حداقل اتصال"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "موجودیت خروجی"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "نتیجهٔ خروجی اتمی"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "ناموجود"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "حداقل {} بیت"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - تنظیم پروفایل تلویزیون"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "حداکثر روشنایی و گسترهٔ رنگ را برای حالت تخصصی یا نگاشت تطبیقی HDR تنظیم کنید."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "نمایش حالت پخش در آغاز"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "هنگام شروع ویدیو، حالت پذیرفته‌شدهٔ پخش را یک‌بار نمایش دهید."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "حالت پخش"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "غیرفعال‌کردن نگاشت تُن پویای تلویزیون"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "پخش پیش‌فرض HDR10"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : پیش‌فرض"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : رندر"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : نگاشت تطبیقی HDR"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "مسیر پیش‌فرض پخش منابع HDR10 را انتخاب کنید. فایل‌های جدید از این پیش‌فرض استفاده می‌کنند. انتخاب‌های منوی پخش فقط برای فایل فعلی اعمال می‌شوند. حالت تطبیقی به پروفایل تلویزیون نیاز دارد. حالت پیش‌فرض Kodi از پخش بومی Kodi استفاده می‌کند."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "تغییر سریع"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "در انتظار"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "انتخاب‌شده"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "خروجی"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision با HDR تطبیقی"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Master Reference به جای LLDV توصیه می‌شود."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "آماده‌سازی ناهمگام فریم"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "هنگام نمایش فریم فعلی، حداکثر یک فریم بعدی CB1 را آماده کنید. پخش بومی و بدیل بدون تغییر می‌مانند. از ویدیوی بعدی اعمال می‌شود."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "افزایش وضاحت FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "افزایش وضاحت FEL: VAAPI، درون‌یابی دوخطی GPU یا مرجع GPU. Master Reference همواره از مرجع GPU استفاده می‌کند. در صورت نبود VAAPI، درون‌یابی دوخطی GPU به کار می‌رود."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "دوخطی (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "تنظیم حداکثر هدف HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "تنظیم گسترهٔ هدف HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : نگاشت تطبیقی HDR"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "ظرفیت مازاد رندر کافی نیست. تغییر به Dolby Vision مرجع."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - خروجی Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "روش انتقال ترجیحی TV-Led. پروفایل 5 همچنان مستقیماً IPT است."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "اجازهٔ تغییر Master Reference به مرجع"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "هنگامی که ظرفیت مازاد رندر به‌طور مداوم ناکافی است، تغییر حالت انجام شود. غیرفعال بودن، Master Reference را بدون مصالحه حفظ می‌کند."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : تبدیل"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "بدون HDR10+ از طریق HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "غیرفعال‌کردن تنظیمات L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "فقط حالت مرجع و Master Reference. تنظیمات L8 فعال می‌مانند."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "زیرنویس تصویری (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "فضای رنگ ایجاد زیرنویس تصویری"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "خودکار تفسیر بومی را حفظ می‌کند. در صورت ضرورت SDR یا PQ را انتخاب کنید. برای تطبیق، مسیر زیرنویس را دوباره انتخاب کنید یا پخش را از نو باز کنید. منوهای دیسک شامل نمی‌شوند."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "خودکار (تفسیر بومی)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "موقعیت زیرنویس تصویری"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "کل بلوک زیرنویس تصویری را نسبت به هندسهٔ ویدیوی بومی یا صفحه جابه‌جا کنید. زیرنویس متنی و گرافیک منوی دیسک بدون تغییر می‌مانند."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "موقعیت اصلی"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "پایین ویدیو"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "بالای ویدیو"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "پایین صفحه"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "بالای صفحه"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "جابه‌جایی دستی"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "جابه‌جایی عمودی زیرنویس تصویری"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "مقادیر مثبت زیرنویس تصویری را به بالا می‌برند. کل بلوک در محدودهٔ صفحه می‌ماند. صفر موقعیت انتخابی را حفظ می‌کند. با جابه‌جایی دستی، عملکردهای subtitleshiftup و subtitleshiftdown این مقدار را هنگام پخش تغییر می‌دهند."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "اندازهٔ زیرنویس تصویری"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% اندازهٔ اصلی را حفظ می‌کند. تصاویر چندخطی به صورت یک بلوک مقیاس‌بندی می‌شوند؛ بلوک‌های بیش از حد بزرگ برای جاگرفتن در صفحه محدود می‌شوند."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "روشنایی زیرنویس تصویری ساخته‌شده در SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "اشباع زیرنویس تصویری ساخته‌شده در SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "روشنایی زیرنویس تصویری ساخته‌شده در PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "اشباع زیرنویس تصویری ساخته‌شده در PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "فقط زیرنویس‌های تصویری را در فضای ساختشان، پیش از ترکیب تصویر تنظیم کنید. 100% رنگ‌های اصلی را حفظ می‌کند. تغییرات در حالت مکث نیز اعمال می‌شوند. زیرنویس متنی، منوی دیسک و پیکسل‌های فیلم بدون تغییر می‌مانند."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : رندر"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "پیکسل‌ها بدون تغییر. بدون منحنی یا اشباع HDR10+."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "افزودن فرادادهٔ CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "فرادادهٔ CM4 را بدون تغییر پیکسل‌های ویدیو یا حذف تنظیمات L2 می‌افزاید. رندر تلویزیون ممکن است تغییر کند. فقط حالت‌های مرجع و Master."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "فقط اگر منبع تنظیمات L2 ندارد"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "همیشه"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "خودکار"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "خودکار 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - شرط خودکار CM4.0"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "منبع: زمانی اضافه شود که حداکثر روشنایی تلویزیون حداکثر مسترینگ را پوشش دهد. گزینه‌های دیگر از حد ثابت مسترینگ استفاده می‌کنند. منابع بدون L2 همواره واجد شرایط هستند."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "منبع"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 نیت"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 نیت"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 نیت"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 نیت"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "حاشیهٔ خودکار 2 برای CM4.0 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "تا زمانی اضافه شود که حداکثر L1 از مجموع حداکثر روشنایی تلویزیون و این حاشیه فراتر نرود. نیازمند حداکثر روشنایی تلویزیون است. منابع بدون L2 همواره واجد شرایط هستند."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "مرجع (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "پخش پیش‌فرض HDR10+"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "مسیر پیش‌فرض پخش منابع HDR10+ را انتخاب کنید. فایل‌های جدید از این پیش‌فرض استفاده می‌کنند. انتخاب‌های منوی پخش فقط برای فایل فعلی اعمال می‌شوند. حالت پیش‌فرض Kodi از پخش بومی Kodi استفاده می‌کند."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : بومی"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - حداکثر روشنایی رندر HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "حداکثر اندازه‌گیری‌شده را دستی وارد کنید: 50 تا 10000 نیت، با گام‌های 0.1 نیت. صفر یعنی تنظیم نشده است. هنگام مقایسهٔ این نگاشت توسط پخش‌کننده، نگاشت تُن اضافی نمایشگر را غیرفعال کنید."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - سطح سیاهی نمایشگر برای رندر HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "برآورد حداقل سطح سیاهی نمایشگر. حالت سفارشی بدون تغییر حداکثر روشنایی یا گسترهٔ رنگ جایگزین برآورد می‌شود."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 نیت)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 نیت)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "پروجکتور (0.05 نیت)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "سفارشی"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - سطح سیاهی سفارشی رندر HDR10 (نیت)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 تا 0.5 نیت، با گام‌های 0.0001 نیت. این مقدار مستقل از تنظیم از پیش تعیین‌شده انتخابی سطح سیاهی ذخیره می‌شود."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - گسترهٔ رنگ هدف رندر HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "حجم اسمی رندر. خروجی HDMI همچنان BT.2020 PQ است. انتخاب BT.2020 به معنی پوشش تمام گسترهٔ رنگ توسط نمایشگر نیست."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "رندر بهینهٔ GUI"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "هنگام پخش Dolby Vision روی GPUهای پشتیبانی‌شده، بار ترکیب GUI را کاهش دهید. پیکسل‌های فیلم و فراداده بدون تغییر می‌مانند؛ تفاوت‌های بسیار جزئی در GUI ممکن است رخ دهند. غیرفعال بودن مسیر فعلی رندر را حفظ می‌کند."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "استفاده از فریم کدگذاری‌شده به‌عنوان ناحیهٔ فعال Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "حاشیه‌های سطح 5 را فقط برای فایل‌هایی نادیده بگیرید که پیش‌تر بدون فرادادهٔ متناظر برش خورده‌اند. بزرگ‌نمایی و جانمایی Kodi همچنان اعمال می‌شوند. غیرفعال بودن ناحیهٔ فعال تعیین‌شده توسط سازنده را حفظ می‌کند؛ اصلاح خودکار نسبت تصویر انجام نمی‌شود."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : تبدیل"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "پخش پیش‌فرض HLG"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "مسیر پیش‌فرض پخش ویدیوی اصلی HLG را انتخاب کنید. انتخاب‌های منوی پخش فقط برای فایل فعلی اعمال می‌شوند. حالت پیش‌فرض Kodi از پخش بومی HLG استفاده می‌کند. رندر SDR از هدف تنظیم‌شدهٔ تبدیل HDR/DV به SDR استفاده می‌کند."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - هدف تبدیل HDR/DV به SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "هدف BT.709 فقط برای تبدیل HDR10، HDR10+ و Dolby Vision به SDR. پخش بومی SDR بدون تغییر است. مقادیر سفارشی حداکثر روشنایی، گاما و حداقل سطح سیاهی را تعیین می‌کنند."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "مرجع (100 نیت / گاما 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "اتاق روشن (200 نیت / گاما 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "سفارشی / پروجکتور"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - حداکثر هدف SDR (نیت)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - گامای هدف SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - سیاهی هدف SDR (نیت)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "تنظیمات هدف SDR را بررسی کنید"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "بررسی پشتیبانی رندر"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "قالب خروجی LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "قالب ترجیحی Dolby Vision : LLDV Reference را انتخاب کنید. موجودیت به نمایشگر، درایور و زمان‌بندی فعلی HDMI بستگی دارد."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "خودکار"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "معلومات معتبر نمایشگر موجود نیست"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "نمایشگر این قالب را برای LLDV اعلام نکرده است"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "توسط درایور تأیید نشده است"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "حالت HDMI پشتیبانی نمی‌شود"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "قالب سازگار موجود نیست"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "فعال روی HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "به‌عنوان قالب ترجیحی موجود است"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "انتقال HDMI از فیلدهای 12 بیتی استفاده می‌کند"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · اجباری · آزمایشی"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "فعال · اجباری · آزمایشی"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "خروجی LLDV سازگار در این زمان‌بندی موجود نیست"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "نیازمند HDMI با 10 بیت"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "فرادادهٔ تصویر Dolby Vision وجود ندارد یا قابل استفاده نیست."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "جزئیات ثبت رویداد CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "عادی"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "پیشرفته"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "حالت عادی هشدارها، خطاها و رویدادهای مهم پخش و نمایش CB1 را حفظ می‌کند. حالت پیشرفته معلومات تشخیصی مفصل CB1 را در بر می‌گیرد. ثبت گزارش اشکال‌زدایی Kodi جداگانه کنترل می‌شود."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "غیرفعال‌کردن نرمال‌سازی گفت‌وگو برای Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "با خنثی‌کردن نرمال‌سازی گفت‌وگو در جریان‌های عبور مستقیم AC-3 و E-AC-3 پشتیبانی‌شده، سطح اصلی رمزگشایی‌شده را حفظ کنید. Dolby Digital Plus Atmos بدون تغییر عبور داده می‌شود."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "غیرفعال‌کردن نرمال‌سازی گفت‌وگو برای Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "نرمال‌سازی گفت‌وگو را برای ارائهٔ Atmos در جریان‌های عبور مستقیم Dolby TrueHD پشتیبانی‌شده خنثی کنید."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "غیرفعال‌کردن نرمال‌سازی گفت‌وگو برای DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "نرمال‌سازی گفت‌وگو را در جریان‌های عبور مستقیم DTS و DTS-HD پشتیبانی‌شده خنثی کنید."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "گسترهٔ رنگ خروجی SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "گسترهٔ رنگ برای پخش ویدیوی SDR را انتخاب کنید. خودکار SDR بومی پشتیبانی‌شده را حفظ می‌کند و برای تبدیل SDR از BT.709 استفاده می‌کند."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "نمایشگر قالب انتخابی BT.2020 را اعلام نکرده است."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 برای خروجی فعلی HDMI موجود نیست."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "ناحیهٔ فعال Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID نمایشگر موجود نیست"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID نمایشگر ناقص است"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID نمایشگر نامعتبر است"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "تلویزیون Dolby Vision را اعلام نکرده است"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "بلوک Dolby Vision EDID: مبهم/پشتیبانی‌نشده"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "تلویزیون LLDV را اعلام نکرده"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "درخشندگی LLDV در EDID نامعتبر است"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "رنگ‌های اصلی LLDV در EDID نامعتبرند"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "موجود"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "فقط LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "فقط TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "حداکثر / سیاهی"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "رنگ‌های اصلی EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "انتقال درایور"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "درایور قالب را رد کرد"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "زمان‌بندی HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "گسترهٔ رنگ هدف EDID نامعتبر است"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : پیش‌فرض"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "افزایش‌دهندهٔ وضاحت – 1080p و بالاتر"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "افزایش‌دهندهٔ وضاحت – کمتر از 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "فیلتر را بر اساس وضاحت ویدیوی منبع انتخاب کنید. پیش‌فرض Kodi تنظیمات فعلی مقیاس‌بندی ویدیو را حفظ می‌کند."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "افزایش‌دهندهٔ وضاحت"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : بومی"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : بومی"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "جزئیات نمایشگر"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV موجود است"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV موجود نیست"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "EDID مربوط به Dolby Vision"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "حالت‌های تلویزیون"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "حداکثر روشنایی"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "سطح سیاهی"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "قرمز x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "سبز x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "آبی x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "اندازهٔ EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "اجباری · آزمایشی"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "تلویزیون اعلام نکرده است"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ به خروجی 10 بیتی نیاز دارد"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "درایور HDR10+ ندارد"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "تلویزیون HDR10+ ندارد"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "بستهٔ HDR10+ ارسال نشد"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "فرادادهٔ HDR10+ پشتیبانی نمی‌شود"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · اجباری، آزمایشی"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "قالب HDMI سازگار را انتخاب کنید"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "بسته‌بندی‌شده · آزمایشی"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "رنگ‌های اصلی EDID با گسترهٔ BT.2020 تطبیق داده شدند."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision با پردازش پخش‌کننده"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: حالت HDMI رد شد (RGB 8-bit لازم است)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Dolby Vision + HDR10+ به‌عنوان"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "قالب ورودی پیش‌فرض ویدیوهای HEVC با Dolby Vision پروفایل 7 و 8.1 و فرادادهٔ تأییدشدهٔ HDR10+ را انتخاب کنید. این تنظیم هنگام بازکردن ویدیو اعمال می‌شود."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "نرخ فریم پشتیبانی نمی‌شود ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps برای LLDV بیش از حد زیاد است. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "این نمایشگر به LLDV ضرورت دارد. LLDV Reference را انتخاب کنید."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "پخش پیش‌فرض SDR"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : بومی"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "SDR بومی را انتخاب کنید یا SDR را به HDR10 (1000 نیت) یا Dolby Vision (600 نیت) گسترش دهید."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "بازنشانی تنظیمات CB1 به پیش‌فرض"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "تنظیمات CB1 را با حفظ پروفایل تلویزیون به حالت پیش‌فرض برگردانید. سایر تنظیمات Kodi تغییر نمی‌کنند."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "همهٔ تنظیمات CB1 به حالت پیش‌فرض برگردانده شود؟ پروفایل تلویزیون حفظ خواهد شد."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "پیش از بازنشانی تنظیمات CB1 پخش را متوقف کنید."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "بازنشانی تنظیمات CB1 ممکن نشد."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "بزرگ‌نمایی"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "مدارها"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "فقط برای همین ویدیو تطبیق می‌شود."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "وضاحت فعلی افزایش نمی‌یابد."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "به SDR8 بومی یا HDR10 10-bit ضرورت دارد."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "به Dolby Vision Master Reference ضرورت دارد."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "به بزرگ‌نمایی بیش از 1.3× ضرورت دارد."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "رندرکنندهٔ فعلی از آن پشتیبانی نمی‌کند."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "ابعاد ویدیو موجود نیست."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "قالب منبع پشتیبانی نمی‌شود."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "حافظه برای تحلیل Dolby Vision کافی نیست."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "حافظه برای تحلیل Dolby Vision کافی نیست. خروجی بومی ویدیو استفاده می‌شود."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 هدف · {} نیت"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} نیت · {} سفارشی"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "مدل AI"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "L1/L3 تولیدشده با AI"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "همان‌گونه که در فایل تهیه شده"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "نسبت تصویر"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "صدا"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "اوسط MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "قبلِ AI min/max/avg"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "منحنی بزیه"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "دخطی با GPU"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "نرخ بیت"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "آبی xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "بافرهای V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "سینما"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "برش مقادیر"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "کُدِک / رمزگشا"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "رنگ"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "منبع تثبیت‌شده"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "حالت مرجع را در نظر بگیرید"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "تنظیمات خلاقانه"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "مرجع منحنی"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min/max/avg"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min/max/avg"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "تولید فرادادهٔ DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "معلومات"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "سطح رمزگشایی‌شده"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "رمزگشا"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "رفع درهم‌بافتگی"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "نگاشت نمایشگر"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "خروجی نمایشگر"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "افت / پرش"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "خطا / تلاش مجدد / بازیابی"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "هدف گسترش"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / افزایش وضاحت"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "حالت بدیل"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "فرادادهٔ فایل"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "قالب"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "بافر فریم"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "بافر فریم / حداقل اتصال"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "FEL کامل"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "بازی"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "گسترهٔ رنگ / اوج / گاما"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "سبز xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "قالب HDMI"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max·≈(min/avg)"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/avg·≈min"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "فرادادهٔ HDR10+"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} پنجره"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · موجود نیست"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · پنجره 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "ورودی"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "خروجی Kodi"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 نمایشگرهای هدف"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 نوع محتوا"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "اهداف تنظیم L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 حالت DM / نسخه"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 حالت اجرا / نسخه"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 آفست بیشینه/اوسط"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 آفست کم/بیش/اوسط"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 نقطهٔ مرجع PQ / توان"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 بیشینه"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 بیشترین / کمترین"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "اهداف تنظیم L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 رنگ‌های اصلی منبع"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "لایه‌ها"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "سطوح"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "فرادادهٔ نگاشت"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "هدف نگاشت"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "بیشترین مسترینگ"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "مسترینگ max/min"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "کمترین مسترینگ"
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "L1 اندازه‌گیری‌شده / L3 خنثی"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "حافظه"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "فراداده"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "میانه"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "کمینه/بیشینه/اوسط: تخمینی"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "تغییر حالت"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "رندر بومی Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "نه"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "بدون FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "بدون صدا"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "بدون مسیر صوتی"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "هیچ‌کدام"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "غیرفعال"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "خروجی L1 کم/بیش/اوسط"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "کانال‌های خروجی"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "قالب پیکسل"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "حافظهٔ موقت پخش‌کننده"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "پردازش"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "پروفایل / سطح"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "سرخ xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "GPU مرجع"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "موتور رندر"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "هشدار رندر"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "رندر"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "نگاشت اشباع"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "ظرف ارسال تصویر"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "کُدِک ارسالی"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "ارسال‌شده به تلویزیون"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "سیگنال"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "فرادادهٔ HDR منبع"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "فرادادهٔ HDR10+ منبع"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "فرادادهٔ منبع"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "مرجع منبع"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "ورزش"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "جریان"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "نمایشگر هدف"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "درجهٔ حرارت"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "انتقال"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "نوع {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "مورد استفادهٔ CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "بیت‌های مؤثر / HDMI"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "ساختهٔ کاربر"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "نسخه / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "ویدیو"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "بلی"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "تهیه‌شده در منبع"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "مختلط"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "حالت مرجع"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} نقطهٔ مرجع · نقطهٔ زانو {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} سفارشی · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} نمایشگر · {}–{} نیت · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} هدف · {}–{} نیت"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · نسخهٔ {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} نیت · {} سفارشی"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "پردازش در دسترس نیست"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "خنثی"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "در پخش‌کننده تطبیق شد"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "تنظیمات سازگار وجود ندارد"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "گسترش بر اساس فراداده"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "فرادادهٔ عیارشده برای تلویزیون"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "فرادادهٔ اصلی"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "تطبیق نشد"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "به تلویزیون فرستاده شد"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "حالت بدیل HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "منحنی HDR10+ از L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "منحنی HDR10+ از L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "منحنی صحنهٔ HDR10+"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "فقط احصائیه"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 در پخش‌کننده افزوده شد"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "حداکثر منبع در RPU"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "حالت بدیل برای سازگاری"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / تونل IPT-PQc2"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / تونل YCbCr"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "فرض‌شده"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "کامل"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "محدود"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "طیف خاکستری"
