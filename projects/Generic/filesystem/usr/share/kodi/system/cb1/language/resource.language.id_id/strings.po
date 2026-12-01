@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: id_id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Profil Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Rentang warna"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Penuh (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Terbatas (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Rentang warna keluaran video. \"Otomatis\" menyerahkan pilihan kepada driver grafis. \"Penuh\" dan \"Terbatas\" meminta driver mengeluarkan rentang tersebut dan memberi sinyal kepada layar, jika didukung oleh driver. Tanpa dukungan driver, Kodi sendiri mengonversi ke rentang terbatas saat Terbatas dipilih. Pilih rentang yang diharapkan layar: terbatas untuk TV HDMI biasa, penuh untuk monitor PC atau layar dengan mode rentang penuh."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Format warna"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Format warna untuk mengirim gambar ke layar. \"Otomatis\" membiarkan driver grafis memilih, yaitu RGB untuk HDMI kecuali jika lebar pita yang tersedia memerlukan YCbCr 4:2:0. Pilihan lain diminta dari driver dan mungkin tidak berfungsi pada setiap layar atau mode video: jika driver tidak menyediakannya, pengaturan kembali ke Otomatis; jika layar atau mode menolaknya, Kodi kembali ke Otomatis untuk mode tersebut. Format YCbCr selalu menggunakan rentang terbatas, sehingga pengaturan rentang warna diabaikan dan driver melakukan konversi. \"Adaptif\" menggunakan Otomatis, tetapi beralih ke YCbCr 4:2:2, atau 4:2:0 jika driver tidak mendukung 4:2:2, untuk video dengan lebih dari 8 bit per komponen jika mode video terlalu cepat untuk RGB pada kedalaman tersebut, misalnya 4K pada 50 atau 60 Hz melalui HDMI 2.0. Tidak beralih pada sambungan yang terdeteksi sebagai HDMI 2.1, yang mampu mengirimkannya sebagai RGB. Memerlukan kernel Linux dengan properti konektor \"color format\"."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Adaptif"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Kedalaman bit maksimum"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Jumlah bit maksimum per komponen warna yang dapat digunakan driver grafis untuk layar. \"Otomatis\" mempertahankan bawaan driver, yang pada beberapa driver tetap 8 bit. Pilih sedikitnya 10 bit untuk menampilkan video 10 bit tanpa menguranginya menjadi 8 bit. Driver menurunkan kedalaman secara otomatis ketika layar atau mode video tidak mampu menampungnya, dan dengan format warna \"Adaptif\", batas 8 bit menonaktifkan peralihan ke YCbCr."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bit"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bit"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Mesin Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Pemutaran Dolby Vision bawaan"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Referensi"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Konversi HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Bawaan"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Pilih jalur pemutaran bawaan untuk sumber Dolby Vision, termasuk Dolby Vision berbasis HLG. Berkas baru menggunakan bawaan ini. Pilihan menu pemutaran hanya berlaku untuk berkas saat ini. Bawaan Kodi menggunakan pemutaran asli Kodi."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Informasi pemutar lanjutan"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Gunakan informasi pemutar lanjutan saat menekan O. Nonaktifkan untuk menggunakan panel informasi asli Kodi."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Informasi pemutar"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Pemetaan HDR Adaptif"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Metode konversi HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "Perenderan HDR10 menggunakan metadata sumber. LLDV Reference : Keluaran HDR10 memetakan ke puncak, tingkat hitam, dan gamut layar yang dikonfigurasi. HDR10+ mengirim statistik gambar dan penyesuaian yang dapat direpresentasikan ke layar yang kompatibel."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Perenderan"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "Konversi HDR10 : LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - Luminans puncak TV (nit)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Masukkan puncak TV yang diketahui, 1 hingga 10000 nit. Ini merupakan acuan pemrosesan, bukan cahaya TV yang diukur. LLDV Reference : Keluaran HDR10 memiliki pengaturan kalibrasi layar tersendiri."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Jenis panel TV"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Jenis panel TV opsional. Luminans puncak dan gamut warna menentukan profil manual."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Belum diatur"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Gamut warna TV"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Gunakan P3-D65 untuk sebagian besar TV HDR; pilih alternatif yang diketahui jika sesuai. Ini memilih gamut, bukan titik putih terpisah atau kalibrasi terukur."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Tidak ada keluaran Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Tidak ada keluaran HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Pemrosesan GPU tidak tersedia"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Mode tidak tersedia untuk sumber"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Konfigurasikan profil TV"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Aktivasi keluaran gagal"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Pemulihan layar gagal"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Minimum sambungan"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Ketersediaan keluaran"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Hasil keluaran atomik"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Tidak tersedia"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Minimum {} bit"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Konfigurasikan profil TV"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Atur puncak dan gamut untuk mode Pakar atau Pemetaan HDR Adaptif."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Tampilkan mode saat mulai memutar"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Tampilkan mode pemutaran yang diterima sekali saat video dimulai."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Mode pemutaran"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Nonaktifkan pemetaan nada dinamis TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Pemutaran HDR10 bawaan"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Bawaan"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Perenderan"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Pemetaan HDR Adaptif"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Pilih jalur pemutaran bawaan untuk sumber HDR10. Berkas baru menggunakan bawaan ini. Pilihan menu pemutaran hanya berlaku untuk berkas saat ini. Mode Adaptif memerlukan profil TV. Bawaan Kodi menggunakan pemutaran asli Kodi."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Ganti cepat"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Menunggu"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Dipilih"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Keluaran"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR Adaptif"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Master Reference disarankan daripada LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Persiapan bingkai asinkron"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Siapkan paling banyak satu bingkai CB1 berikutnya selagi bingkai saat ini ditampilkan. Pemutaran asli dan cadangan tidak berubah. Berlaku untuk video berikutnya."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Peningkatan resolusi FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "Peningkatan resolusi FEL: VAAPI, bilinear GPU, atau Referensi GPU. Master Reference selalu menggunakan Referensi GPU. Jika VAAPI tidak tersedia, bilinear GPU digunakan."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilinear (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Atur puncak target HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Atur gamut target HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Pemetaan HDR Adaptif"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Cadangan kinerja perenderan tidak cukup. Beralih ke Dolby Vision Referensi."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Keluaran Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Transmisi TV-Led yang diutamakan. Profil 5 tetap menggunakan IPT langsung."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Izinkan Master Reference beralih ke Referensi"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Beralih saat cadangan kinerja perenderan terus-menerus tidak mencukupi. Nonaktif mempertahankan Master Reference secara ketat."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Konversi"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Tidak ada HDR10+ melalui HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Nonaktifkan penyesuaian L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Hanya Referensi dan Master Reference. Penyesuaian L8 tetap aktif."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Subtitel bitmap (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Ruang warna pembuatan subtitel bitmap"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Otomatis mempertahankan interpretasi asli. Pilih SDR atau PQ bila diperlukan. Pilih ulang trek subtitel atau buka ulang pemutaran untuk menerapkan. Menu cakram dikecualikan."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Otomatis (interpretasi asli)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Posisi subtitel bitmap"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Geser seluruh blok subtitel bitmap relatif terhadap geometri video asli atau layar. Subtitel teks dan grafik menu cakram tidak berubah."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Posisi asli"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Bawah video"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Atas video"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Bawah layar"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Atas layar"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Pergeseran manual"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Pergeseran vertikal subtitel bitmap"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Nilai positif menggeser subtitel bitmap ke atas. Seluruh blok tetap berada di dalam layar. Nol mempertahankan posisi yang dipilih. Dengan Pergeseran manual, tindakan subtitleshiftup dan subtitleshiftdown mengubah nilai ini selama pemutaran."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Ukuran subtitel bitmap"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% mempertahankan ukuran asli. Bitmap beberapa baris diskalakan sebagai satu blok; blok terlalu besar dibatasi agar muat di layar."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "Kecerahan bitmap yang dibuat dalam SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "Saturasi bitmap yang dibuat dalam SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "Kecerahan bitmap yang dibuat dalam PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "Saturasi bitmap yang dibuat dalam PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Sesuaikan hanya subtitel bitmap dalam domain pembuatannya sebelum komposisi. 100% mempertahankan warna asli. Perubahan juga berlaku saat dijeda. Subtitel teks, menu cakram, dan piksel film tidak berubah."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Perenderan"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Piksel tidak berubah. Tanpa kurva atau saturasi HDR10+."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Tambahkan metadata CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Menambahkan metadata CM4 tanpa mengubah piksel video atau menghapus penyesuaian L2. Perenderan TV dapat berubah. Hanya mode Referensi dan Master."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Hanya jika sumber tanpa penyesuaian L2"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Selalu"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Otomatis"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Otomatis 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - Pemicu Otomatis CM4.0"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Sumber: tambahkan saat puncak TV mencakup puncak mastering. Pilihan lain menggunakan batas mastering tetap. Sumber tanpa L2 selalu memenuhi syarat."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Sumber"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nit"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nit"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nit"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nit"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "Margin Otomatis 2 CM4.0 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Tambahkan selama puncak L1 tidak melebihi puncak TV ditambah margin ini. Memerlukan kecerahan puncak TV. Sumber tanpa L2 selalu memenuhi syarat."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Referensi (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Pemutaran HDR10+ bawaan"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Pilih jalur pemutaran bawaan untuk sumber HDR10+. Berkas baru menggunakan bawaan ini. Pilihan menu pemutaran hanya berlaku untuk berkas saat ini. Bawaan Kodi menggunakan pemutaran asli Kodi."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Asli"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - Kecerahan puncak perenderan HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Masukkan puncak terukur secara manual: 50 hingga 10000 nit, dengan langkah 0.1 nit. Nol berarti belum dikonfigurasi. Nonaktifkan pemetaan nada tambahan pada layar saat membandingkan pemetaan yang dilakukan pemutar ini."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Tingkat hitam layar perenderan HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Perkiraan batas bawah tingkat hitam layar. Kustom menggantikan perkiraan tanpa mengubah kecerahan puncak atau gamut."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nit)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nit)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Proyektor (0.05 nit)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Kustom"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Tingkat hitam kustom perenderan HDR10 (nit)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 hingga 0.5 nit, dengan langkah 0.0001 nit. Nilai ini disimpan secara terpisah dari prasetel tingkat hitam yang dipilih."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - Gamut warna target perenderan HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Volume perenderan nominal. Keluaran HDMI tetap BT.2020 PQ. Memilih BT.2020 tidak berarti layar mencakup seluruh gamut."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Perenderan GUI yang dioptimalkan"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Kurangi beban komposisi GUI selama pemutaran Dolby Vision pada GPU yang didukung. Piksel film dan metadata tidak berubah; perbedaan GUI yang sangat kecil mungkin terjadi. Nonaktif mempertahankan jalur perenderan yang ada."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Gunakan bingkai terkode sebagai area aktif Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Abaikan margin Level 5 hanya untuk berkas yang sudah dipotong tanpa metadata yang sesuai. Zoom dan posisi Kodi tetap berlaku. Nonaktif mempertahankan area aktif sebagaimana dibuat; tidak ada koreksi rasio aspek otomatis."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Konversi"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Pemutaran HLG bawaan"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Pilih jalur pemutaran bawaan untuk video HLG asli. Pilihan menu pemutaran hanya berlaku untuk berkas saat ini. Bawaan Kodi menggunakan pemutaran HLG asli. Perenderan SDR menggunakan target HDR/DV ke SDR yang dikonfigurasi."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Target HDR/DV ke SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "Target BT.709 hanya untuk konversi HDR10, HDR10+, dan Dolby Vision ke SDR. Pemutaran SDR asli tidak berubah. Nilai kustom menetapkan luminans puncak, gamma, dan batas bawah tingkat hitam."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Referensi (100 nit / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Ruang terang (200 nit / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Kustom / Proyektor"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Puncak target SDR (nit)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Gamma target SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Tingkat hitam target SDR (nit)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Periksa pengaturan target SDR"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Memeriksa dukungan perenderan"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Format keluaran LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Pilih preferensi format untuk Dolby Vision : LLDV Reference. Ketersediaan bergantung pada layar, driver, dan pewaktuan HDMI saat ini."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Otomatis"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Tidak ada data layar yang valid"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Tidak dinyatakan oleh layar untuk LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Tidak divalidasi oleh driver"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Mode HDMI tidak didukung"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Tidak ada format yang kompatibel"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Aktif pada HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Tersedia sebagai preferensi format"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "Transmisi HDMI menggunakan bidang 12-bit"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · Dipaksa · eksperimental"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Aktif · dipaksa · eksperimental"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Tidak ada keluaran LLDV yang kompatibel pada pewaktuan ini"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Memerlukan HDMI 10-bit"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Metadata gambar Dolby Vision hilang atau tidak dapat digunakan."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Detail log CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Lanjutan"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Normal mempertahankan peringatan, galat, dan peristiwa penting pemutaran serta layar CB1. Lanjutan mencakup diagnostik CB1 yang terperinci. Pencatatan debug Kodi dikendalikan secara terpisah."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Nonaktifkan normalisasi dialog untuk Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Pertahankan tingkat hasil dekode asli dengan menetralkan normalisasi dialog pada aliran passthrough AC-3 dan E-AC-3 yang didukung. Dolby Digital Plus Atmos diteruskan tanpa perubahan."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Nonaktifkan normalisasi dialog untuk Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Netralkan normalisasi dialog untuk presentasi Atmos dalam aliran passthrough Dolby TrueHD yang didukung."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Nonaktifkan normalisasi dialog untuk DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Netralkan normalisasi dialog dalam aliran passthrough DTS dan DTS-HD yang didukung."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Gamut keluaran SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Pilih gamut warna untuk pemutaran video SDR. Otomatis mempertahankan SDR asli yang didukung dan menggunakan BT.709 untuk konversi SDR."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Layar tidak menyatakan dukungan untuk format BT.2020 yang dipilih."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 tidak tersedia untuk keluaran HDMI saat ini."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Area aktif Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "EDID layar tidak tersedia"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID layar tidak lengkap"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID layar tidak valid"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV tidak menyatakan dukungan Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Blok EDID Dolby Vision tidak didukung atau ambigu"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV tidak menyatakan dukungan Low-Latency Dolby Vision"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Luminans LLDV tidak valid dalam EDID"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Warna primer LLDV tidak valid dalam EDID"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Tersedia"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Hanya LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Hanya TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Puncak / hitam"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "Warna primer EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Transmisi driver"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Driver menolak format"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "Pewaktuan HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Gamut target EDID tidak valid"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : Bawaan"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Peningkat resolusi – 1080p ke atas"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Peningkat resolusi – Di bawah 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Pilih filter berdasarkan resolusi video sumber. Bawaan Kodi mempertahankan pengaturan penskalaan video yang ada."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Peningkat resolusi"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Cepat"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Asli"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Asli"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Detail layar"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV tersedia"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV tidak tersedia"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "EDID Dolby Vision"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Mode TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Luminans puncak"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Tingkat hitam"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Merah x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Hijau x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Biru x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Ukuran EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Dipaksa · eksperimental"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Tidak dinyatakan oleh TV"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ memerlukan keluaran 10-bit"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Driver tidak mendukung HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV tidak mendukung HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Paket HDR10+ tidak dikirim"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Metadata HDR10+ tidak didukung"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Dipaksa, eksperimental"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Pilih format HDMI yang kompatibel"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Dikemas · eksperimental"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "Warna primer EDID disesuaikan ke gamut BT.2020."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision diproses pemutar"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Perlakukan Dolby Vision + HDR10+ sebagai"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Pilih format masukan bawaan untuk video HEVC Dolby Vision Profil 7 dan 8.1 dengan metadata HDR10+ terverifikasi. Pengaturan berlaku saat membuka video."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Laju bingkai tidak didukung ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps terlalu tinggi untuk LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Layar ini memerlukan LLDV. Pilih LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Pemutaran SDR bawaan"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Asli"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Pilih SDR asli atau perluas SDR ke HDR10 (1000 nit) atau Dolby Vision (600 nit)."
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Model AI"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Rasio aspek"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Audio"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Rata-rata MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Pra-AI min/maks/rerata"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Kurva Bezier"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Laju bit"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Biru xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buffer V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Kodek / dekoder"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Warna"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Sumber yang ditetapkan"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Penyesuaian kreatif"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min/maks/rerata"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min/maks/rerata"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Pembuatan metadata DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Data"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Permukaan terdekode"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekoder"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Penghapusan interlace"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Keluaran layar"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Bingkai terbuang / dilewati"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Galat / coba lagi / pulih"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / peningkatan resolusi"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Mode cadangan"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Metadata berkas"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Format"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Hijau xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Format HDMI"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Masukan"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 layar target"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 jenis konten"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Target penyesuaian L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 mode DM / versi"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 mode operasi / versi"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 jangkar PQ / pangkat"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks / min"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Target penyesuaian L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 warna primer sumber"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Lapisan"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Tingkat"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Metadata pemetaan"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Mastering maks"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Mastering maks / min"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Mastering min"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Memori"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metadata"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Perubahan mode"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Keluaran L1 min/maks/rerata"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Kanal keluaran"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Format piksel"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Cache pemutar"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Pemrosesan"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profil / level"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Merah xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Mesin perenderan"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Peringatan perenderan"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Perenderan"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Pemetaan saturasi"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Kontainer pemindaian keluar"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Kodek yang dikirim"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Dikirim ke TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Sinyal"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Metadata HDR sumber"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Metadata HDR10+ sumber"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Metadata sumber"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Aliran"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Layar target"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Suhu"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Transmisi"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Digunakan CB1"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Versi / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"

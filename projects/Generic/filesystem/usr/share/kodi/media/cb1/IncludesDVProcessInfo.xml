@@ -9,32 +9,32 @@
     <value condition="String.IsEqual(Window(playerprocessinfo).Property(DV.DecodedHLG),true)">HLG</value>
     <value>SDR</value>
   </variable>
-  <variable name="DVAppliedL1PQLabel"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1PQ))">L1 PQ max/avg</value><value>L1 PQ min/max/avg</value></variable>
-  <variable name="DVAppliedL1NitsLabel"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1PQ))">L1 nits max/avg</value><value>L1 nits min/max/avg</value></variable>
+  <variable name="DVAppliedL1PQLabel"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1PQ))">$LOCALIZE[41656]</value><value>$LOCALIZE[41657]</value></variable>
+  <variable name="DVAppliedL1NitsLabel"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1PQ))">$LOCALIZE[41658]</value><value>$LOCALIZE[41659]</value></variable>
   <variable name="DVAppliedL1PQ"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1PQ))">$INFO[Window(playerprocessinfo).Property(DV.UsedL1PQ)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.L1PQ)]</value></variable>
   <variable name="DVAppliedL1Nits"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL1Nits))">$INFO[Window(playerprocessinfo).Property(DV.UsedL1Nits)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.L1Nits)]</value></variable>
-  <variable name="DVAppliedL3Label"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL3))">L3 offset max/avg</value><value>L3 offset min/max/avg</value></variable>
+  <variable name="DVAppliedL3Label"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL3))">$LOCALIZE[41665]</value><value>$LOCALIZE[41666]</value></variable>
   <variable name="DVAppliedL3"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL3))">$INFO[Window(playerprocessinfo).Property(DV.UsedL3)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.L3)]</value></variable>
   <variable name="DVUsedHDR10PlusMaxRGB"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDR10PlusMaxRGB))">$INFO[Window(playerprocessinfo).Property(DV.UsedHDR10PlusMaxRGB)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusMaxSCL)]</value></variable>
   <variable name="DVUsedHDR10PlusAverage"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDR10PlusAverage))">$INFO[Window(playerprocessinfo).Property(DV.UsedHDR10PlusAverage)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusAverage)]</value></variable>
-  <variable name="DVAppliedL6Label"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))">L6 max</value><value>L6 max / min</value></variable>
+  <variable name="DVAppliedL6Label"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))">$LOCALIZE[41668]</value><value>$LOCALIZE[41669]</value></variable>
   <variable name="DVAppliedL6"><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))">$INFO[Window(playerprocessinfo).Property(DV.UsedL6Max)]</value><value>$INFO[Window(playerprocessinfo).Property(DV.Mastering)]</value></variable>
-  <variable name="DVMappingLabel"><value condition="String.IsEqual(Player.Process(videooutputhdrtype),sdr)">Gamut / peak / gamma</value><value>Display mapping</value></variable>
+  <variable name="DVMappingLabel"><value condition="String.IsEqual(Player.Process(videooutputhdrtype),sdr)">$LOCALIZE[41644]</value><value>$LOCALIZE[41630]</value></variable>
   <variable name="DVPendingSummary">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AdmissionReason))">$INFO[Window(playerprocessinfo).Property(DV.RequestedPolicy)]$INFO[Window(playerprocessinfo).Property(DV.AdmissionReason), · ]</value>
     <value>$INFO[Window(playerprocessinfo).Property(DV.RequestedPolicy)]$INFO[Window(playerprocessinfo).Property(DV.OutputStage), · ]</value>
   </variable>
-  <variable name="DVPrecisionLabel"><value condition="String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),LLDV)">Useful / HDMI bits</value><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.MinimumLinkBits))">Framebuffer / link min</value><value>Framebuffer</value></variable>
+  <variable name="DVPrecisionLabel"><value condition="String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),LLDV)">$LOCALIZE[41720]</value><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.MinimumLinkBits))">$LOCALIZE[41641]</value><value>$LOCALIZE[41640]</value></variable>
   <!-- Column headings: what the file carries, what CB1 does with it and what leaves the box. -->
   <variable name="DVInputAudio">
-    <value condition="!Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">No audio track</value>
+    <value condition="!Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">$LOCALIZE[41690]</value>
     <value condition="!String.IsEmpty(Player.Process(audiosourcetitle))">$INFO[Player.Process(audiosourcetitle)]</value>
-    <value>Audio</value>
+    <value>$LOCALIZE[41606]</value>
   </variable>
   <variable name="DVPanelMode">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]</value>
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">$INFO[Window(playerprocessinfo).Property(DV.Mode)]</value>
-    <value>Kodi : Default</value>
+    <value>$LOCALIZE[40866]</value>
   </variable>
   <variable name="DVRenderMeterColor">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">FF65E18D</value>
@@ -42,12 +42,12 @@
   </variable>
   <variable name="DVModeDetail">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))">$INFO[Window(playerprocessinfo).Property(DV.Engine)]$INFO[Window(playerprocessinfo).Property(DV.Circuit), · ]</value>
-    <value>Native Kodi rendering</value>
+    <value>$LOCALIZE[41686]</value>
   </variable>
   <!-- The output type the display accepted, as Kodi's native telemetry reports it. -->
   <variable name="DVOutputFormat">
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),dolbyvision) + String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),LLDV)">$LOCALIZE[41344]</value>
-    <value condition="String.IsEqual(Player.Process(videooutputhdrtype),dolbyvision) + String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),TV-Led)">Dolby Vision · TV-Led</value>
+    <value condition="String.IsEqual(Player.Process(videooutputhdrtype),dolbyvision) + String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),TV-Led)">$LOCALIZE[41632]</value>
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),dolbyvision)">Dolby Vision</value>
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),hdr10plus)">HDR10+</value>
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),hdr10)">HDR10</value>
@@ -55,10 +55,10 @@
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),sdr) + String.IsEqual(Window(playerprocessinfo).Property(DV.SDROutputGamut),BT.709)">SDR BT.709</value>
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),sdr) + String.IsEqual(Window(playerprocessinfo).Property(DV.SDROutputGamut),BT.2020)">SDR BT.2020</value>
     <value condition="String.IsEqual(Player.Process(videooutputhdrtype),sdr)">SDR</value>
-    <value>Kodi output</value>
+    <value>$LOCALIZE[41655]</value>
   </variable>
   <variable name="DVOutputAudio">
-    <value condition="!Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">No audio</value>
+    <value condition="!Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">$LOCALIZE[41689]</value>
     <value>$INFO[Player.Process(audiooutputtransport)]$INFO[Player.Process(audiooutputcodec), · ]$INFO[Player.Process(audiooutputchannels), · ]</value>
   </variable>
   <variable name="DVPixelFormat">
@@ -104,10 +104,10 @@
           <font>CB1.InfoHero</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[title]</label>
         </control>
         <control type="label"><top>46</top><height>30</height>
-          <font>CB1.InfoLead</font><textcolor>FFEEF2F3</textcolor><label>$PARAM[primary]</label><scroll>false</scroll>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FFEEF2F3</textcolor><label>$PARAM[primary]</label><scroll>false</scroll>
         </control>
         <control type="label"><top>76</top><height>30</height>
-          <font>CB1.InfoLead</font><textcolor>FF8C989E</textcolor><label>$PARAM[secondary]</label><scroll>false</scroll>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondary]</label><scroll>false</scroll>
         </control>
         <control type="image"><top>111</top><height>1</height>
           <texture colordiffuse="FF2C3134">special://xbmc/media/cb1-white.png</texture>
@@ -121,7 +121,7 @@
     <definition>
       <control type="group"><width>292</width><height>58</height><visible>$PARAM[visible]</visible>
         <control type="label"><width>268</width><height>20</height><aligny>center</aligny>
-          <font>CB1.InfoCaption</font><textcolor>FF7D8A90</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FF7D8A90</textcolor><label>$PARAM[label]</label>
         </control>
         <control type="label"><top>22</top><width>268</width><height>36</height><aligny>center</aligny>
           <font>CB1.InfoMetric</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
@@ -134,7 +134,7 @@
     <definition>
       <control type="group"><width>292</width><height>58</height><visible>$PARAM[visible]</visible>
         <control type="label"><width>268</width><height>20</height><aligny>center</aligny>
-          <font>CB1.InfoCaption</font><textcolor>FF7D8A90</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FF7D8A90</textcolor><label>$PARAM[label]</label>
         </control>
         <control type="label"><top>22</top><width>100</width><height>36</height><aligny>center</aligny>
           <font>CB1.InfoMetric</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
@@ -153,12 +153,12 @@
         <texture border="16" colordiffuse="FF1C2327">special://xbmc/media/cb1-card.png</texture>
       </control>
       <control type="grouplist"><left>96</left><top>954</top><right>72</right><height>58</height><orientation>horizontal</orientation><itemgap>0</itemgap>
-        <include content="DVMeterBar"><param name="label" value="Render engine"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.GPURender)]"/><param name="id" value="$PARAM[gauge]"/><param name="color" value="$VAR[DVRenderMeterColor]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
+        <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41701]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.GPURender)]"/><param name="id" value="$PARAM[gauge]"/><param name="color" value="$VAR[DVRenderMeterColor]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
         <include content="DVMeterBar"><param name="label" value="CPU"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CPU)]"/><param name="info" value="System.CPUUsage"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.CPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CPU),N/A)"/></include>
-        <include content="DVMeterBar"><param name="label" value="Memory"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Memory)]"/><param name="id" value="$PARAM[memory]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Memory)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Memory),N/A)"/></include>
-        <include content="DVMeterBar"><param name="label" value="Player cache"/><param name="value" value="$INFO[Player.CacheLevel] %"/><param name="info" value="Player.CacheLevel"/></include>
-        <include content="DVMeterText"><param name="label" value="Drop / skip"/><param name="value" value="$VAR[DVDroppedSkipped]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.DroppedSkipped)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DroppedSkipped),N/A)"/></include>
-        <include content="DVMeterText"><param name="label" value="Temperature"/><param name="value" value="$INFO[System.CPUTemperature]"/><param name="visible" value="!String.IsEmpty(System.CPUTemperature) + !String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])"/></include>
+        <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41680]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Memory)]"/><param name="id" value="$PARAM[memory]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Memory)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Memory),N/A)"/></include>
+        <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41696]"/><param name="value" value="$INFO[Player.CacheLevel] %"/><param name="info" value="Player.CacheLevel"/></include>
+        <include content="DVMeterText"><param name="label" value="$LOCALIZE[41633]"/><param name="value" value="$VAR[DVDroppedSkipped]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.DroppedSkipped)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DroppedSkipped),N/A)"/></include>
+        <include content="DVMeterText"><param name="label" value="$LOCALIZE[41716]"/><param name="value" value="$INFO[System.CPUTemperature]"/><param name="visible" value="!String.IsEmpty(System.CPUTemperature) + !String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])"/></include>
       </control>
     </definition></include>
   <!-- Fixed single-line values retain the PR row pitch without scrolling or wrapping. -->
@@ -167,11 +167,11 @@
     <definition>
       <control type="group"><height>0</height><visible>$PARAM[visible]</visible>
         <control type="label"><top>-1.5</top><width>$PARAM[labelwidth]</width><height>29.5</height><aligny>center</aligny>
-          <font>CB1.InfoBody</font><textcolor>$PARAM[labelcolor]</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>$PARAM[labelcolor]</textcolor><label>$PARAM[label]</label>
         </control>
       </control>
       <control type="label"><left>$PARAM[valueleft]</left><top>-1.5</top><right>0</right><height>29.5</height><visible>$PARAM[visible]</visible>
-        <font>CB1.InfoBody</font><textcolor>FFEEF2F3</textcolor><align>right</align><aligny>center</aligny><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+        <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>FFEEF2F3</textcolor><align>right</align><aligny>center</aligny><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
     </definition>
   </include>
@@ -180,7 +180,7 @@
     <definition>
       <control type="group"><height>50</height><visible>$PARAM[visible]</visible>
         <control type="label"><top>20</top><height>24</height><aligny>center</aligny>
-          <font>CB1.InfoCaption</font><textcolor>FFA3AFB4</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFA3AFB4</textcolor><label>$PARAM[label]</label>
         </control>
       </control>
     </definition>
@@ -196,7 +196,7 @@
           <texture border="6" colordiffuse="$PARAM[fill]">special://xbmc/media/cb1-chip.png</texture>
         </control>
         <control type="label"><width>$PARAM[width]</width><height>30</height><align>center</align><aligny>center</aligny>
-          <font>CB1.InfoBody</font><textcolor>$PARAM[color]</textcolor><label>$PARAM[level]</label>
+          <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>$PARAM[color]</textcolor><label>$PARAM[level]</label>
         </control>
       </control>
     </definition>
@@ -239,55 +239,55 @@
     </definition></include>
   <!-- Input: what the file carries. -->
   <include name="DVInputFields"><definition>
-      <include content="DVSection"><param name="label" value="Video"/></include>
-      <include content="DVInfoRow"><param name="label" value="Stream"/><param name="value" value="$INFO[Player.Process(videowidth)]x$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), / , fps]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Codec / decoder"/><param name="value" value="$VAR[DVCodecDecoder]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Pixel format"/><param name="value" value="$VAR[DVPixelFormat]"/><param name="visible" value="[!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourcePixelFormat)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourcePixelFormat),N/A)] | [!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceBits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourceBits),N/A)]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Colour"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SourceColour)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceColour))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Aspect ratio"/><param name="value" value="$INFO[Player.Process(videodar)]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Bitrate"/><param name="value" value="$INFO[Player.Process(videolivebitrate)]"/></include>
-      <include content="DVSection"><param name="label" value="Audio"/><param name="visible" value="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Format"/><param name="value" value="$VAR[DVAudioFormat]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41723]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41714]"/><param name="value" value="$INFO[Player.Process(videowidth)]x$INFO[Player.Process(videoheight)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), / , fps]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41616]"/><param name="value" value="$VAR[DVCodecDecoder]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41695]"/><param name="value" value="$VAR[DVPixelFormat]"/><param name="visible" value="[!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourcePixelFormat)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourcePixelFormat),N/A)] | [!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceBits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourceBits),N/A)]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41617]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SourceColour)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceColour))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41605]"/><param name="value" value="$INFO[Player.Process(videodar)]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41611]"/><param name="value" value="$INFO[Player.Process(videolivebitrate)]"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41606]"/><param name="visible" value="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41639]"/><param name="value" value="$VAR[DVAudioFormat]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"/></include>
       <include content="DVInfoRow"><param name="label" value="$INFO[Player.Process(audiobedobjectslabel)]"/><param name="value" value="$INFO[Player.Process(audiobedobjects)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiobedobjects))"/></include>
       <include content="DVInfoRow"><param name="label" value="Dialnorm"/><param name="value" value="$INFO[Player.Process(audiodialnorm)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiodialnorm))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Bitrate"/><param name="value" value="$INFO[Player.Process(audiosourcebitrate)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcebitrate))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41611]"/><param name="value" value="$INFO[Player.Process(audiosourcebitrate)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcebitrate))"/></include>
     </definition></include>
   <include name="DVInputDolbyVisionFields"><definition>
       <include content="DVSection"><param name="label" value="Dolby Vision"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Profile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Profile),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Profile / level"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.ProfileDetail)] / $INFO[Window(playerprocessinfo).Property(DV.Level)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Profile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Profile),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Version / CM"/><param name="value" value="$VAR[DVVersion]"/><param name="visible" value="[!String.IsEmpty(Window(playerprocessinfo).Property(DV.Version)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Version),N/A)] | [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CM)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CM),N/A)]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Layers"/><param name="value" value="$VAR[DVLayers]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.RPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.RPU),N/A)"/></include>
-      <include content="DVSection"><param name="label" value="File metadata"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ParsedBlocks))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41698]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.ProfileDetail)] / $INFO[Window(playerprocessinfo).Property(DV.Level)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Profile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Profile),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41722]"/><param name="value" value="$VAR[DVVersion]"/><param name="visible" value="[!String.IsEmpty(Window(playerprocessinfo).Property(DV.Version)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Version),N/A)] | [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CM)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CM),N/A)]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41672]"/><param name="value" value="$VAR[DVLayers]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.RPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.RPU),N/A)"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41638]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ParsedBlocks))"/></include>
       <include content="DVBlockChips"><param name="list" value="DV.ParsedBlocks"/></include>
     </definition></include>
   <!-- Processing: what CB1 does with it. -->
   <include name="DVRenderingFields"><definition>
-      <include content="DVSection"><param name="label" value="Rendering"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | !String.IsEmpty(Player.Process(pixformat)) | String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10Target)) |[String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)]]]"/></include>
-      <include content="DVInfoRow"><param name="label" value="CB1"/><param name="value" value="Not active"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Decoded surface"/><param name="value" value="$INFO[Player.Process(pixformat)]"/><param name="visible" value="!String.IsEmpty(Player.Process(pixformat))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41703]"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | !String.IsEmpty(Player.Process(pixformat)) | String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10Target)) |[String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)]]]"/></include>
+      <include content="DVInfoRow"><param name="label" value="CB1"/><param name="value" value="$LOCALIZE[41692]"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41626]"/><param name="value" value="$INFO[Player.Process(pixformat)]"/><param name="visible" value="!String.IsEmpty(Player.Process(pixformat))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41305]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.VideoUpscaler)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.VideoUpscaler))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Deinterlacing"/><param name="value" value="$INFO[Player.Process(deintmethod)]"/><param name="visible" value="String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Creative trims"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Mapping metadata"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41629]"/><param name="value" value="$INFO[Player.Process(deintmethod)]"/><param name="visible" value="String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41620]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41674]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"/></include>
       <!-- The upscaler is set only while the FEL is reconstructed, so it shares the FEL row. -->
-      <include content="DVInfoRow"><param name="label" value="FEL / upscaling"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41636]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"/></include>
       <include content="DVInfoRow"><param name="label" value="$VAR[DVMappingLabel]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.TVProfile)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Red xy"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvRed)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvRed))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Green xy"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvGreen)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvGreen))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Blue xy"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvBlue)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvBlue))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Black level"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.DisplayBlack)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41699]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvRed)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvRed))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41645]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvGreen)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvGreen))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41612]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LldvBlue)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LldvBlue))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41326]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.DisplayBlack)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A)"/></include>
       <include content="DVInfoRow"><param name="label" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10TargetLabel)]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10Target)]$INFO[Window(playerprocessinfo).Property(DV.HDR10TargetOrigin), · ]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10Target))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Render warning"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.ReferenceWarning)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41702]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.ReferenceWarning)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A)"/></include>
     </definition></include>
   <!-- Only while an output change is pending or has fallen back; shown under Output. -->
   <include name="DVModeChangeFields"><definition>
-      <include content="DVSection"><param name="label" value="Mode change"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputStage)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.AdmissionReason)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.AtomicResult))]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Fallback"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Fallback)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41685]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputStage)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.AdmissionReason)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.AtomicResult))]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41637]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Fallback)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback))"/></include>
       <include content="DVInfoRow"><param name="label" value=""/><param name="labelwidth" value="0"/><param name="valueleft" value="0"/><param name="value" value="$VAR[DVPendingSummary]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputStage))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Error / retry / restored"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AtomicResult)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AtomicResult)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AtomicResult),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41634]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AtomicResult)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AtomicResult)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AtomicResult),N/A)"/></include>
     </definition></include>
   <include name="DVStaticHDRFields"><definition>
-      <include content="DVInfoRow"><param name="label" value="Mastering max / min"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SourceMastering)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceMastering)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourceMastering),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41677]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SourceMastering)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceMastering)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourceMastering),N/A)"/></include>
       <include content="DVInfoRow"><param name="label" value="MaxCLL / MaxFALL"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SourceLight)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SourceLight)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.SourceLight),N/A)"/></include>
     </definition></include>
   <expression name="DVHasAppliedSourceMetadata">[[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L1 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L1)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L1PQ)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L1PQ),N/A)]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L1 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L1)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L1Nits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L1Nits),N/A)]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L3 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L3)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L3))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L4 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L4)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L4))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L5 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L5)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L5)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L5),N/A)]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L6 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L6)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mastering)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Mastering),N/A)]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L6 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L6)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CLL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CLL),N/A)]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L9 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L9)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L9))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L10 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L10)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L10))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L11 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L11)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L11))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L254 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L254)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L254))]] | [[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L255 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L255)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L255))]] | !String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))</expression>
@@ -296,72 +296,72 @@
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$VAR[DVAppliedL1PQLabel]"/><param name="value" value="$VAR[DVAppliedL1PQ]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L1 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L1)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L1PQ)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L1PQ),N/A)]"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$VAR[DVAppliedL1NitsLabel]"/><param name="value" value="$VAR[DVAppliedL1Nits]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L1 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L1)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L1Nits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L1Nits),N/A)]"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$VAR[DVAppliedL3Label]"/><param name="value" value="$VAR[DVAppliedL3]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L3 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L3)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L3))]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L4 anchor PQ / power"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L4)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L4 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L4)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L4))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41667]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L4)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L4 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L4)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L4))]"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L5 L/R/T/B"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L5)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L5 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L5)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L5)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.L5),N/A)]"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$VAR[DVAppliedL6Label]"/><param name="value" value="$VAR[DVAppliedL6]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L6 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L6)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mastering)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Mastering),N/A)]"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L6 CLL / FALL"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CLL)]"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max)) + [String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L6 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L6)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CLL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CLL),N/A)]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L6 max / min"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Mastering)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41669]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Mastering)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L6 MaxCLL / MaxFALL"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CLL)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedL6Max))"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L9 source primaries"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L9)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L9 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L9)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L9))]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L10 target displays"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L10)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L10 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L10)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L10))]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L11 content type"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L11)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L11 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L11)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L11))]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L254 DM mode / version"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L254)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L254 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L254)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L254))]"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="L255 run mode / version"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L255)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L255 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L255)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L255))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41671]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L9)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L9 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L9)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L9))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41660]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L10)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L10 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L10)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L10))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41661]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L11)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L11 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L11)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L11))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41663]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L254)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L254 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L254)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L254))]"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41664]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.L255)]"/><param name="visible" value="[String.Contains(Window(playerprocessinfo).Property(DV.AppliedBlocks),&quot;L255 &quot;) | String.EndsWith(Window(playerprocessinfo).Property(DV.AppliedBlocks),L255)] + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.L255))]"/></include>
     </definition></include>
   <include name="DVHDR10PlusFields"><definition>
       <include content="DVSection"><param name="label" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusSection)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusTarget))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Target display"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusTarget)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusTarget))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41715]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusTarget)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusTarget))"/></include>
       <include content="DVInfoRow"><param name="label" value="MaxSCL R/G/B"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusMaxSCL)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusMaxSCL))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Average MaxRGB"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusAverage)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusAverage))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Bezier curve"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusCurve)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusCurve))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Saturation mapping"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusSaturation)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusSaturation))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41607]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusAverage)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusAverage))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41609]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusCurve)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusCurve))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41704]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusSaturation)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10PlusSaturation))"/></include>
     </definition></include>
   <include name="DVUsedHDRFields"><definition>
-      <include content="DVSection"><param name="label" value="Source HDR metadata"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDRStatic),true)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="Mastering min"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.UsedHDRMin)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDRMin))"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="Mastering max"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.UsedHDRMax)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDRMax))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41709]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDRStatic),true)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41678]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.UsedHDRMin)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDRMin))"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41676]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.UsedHDRMax)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDRMax))"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="MaxCLL"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.UsedHDRCLL)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.UsedHDRCLL))"/></include>
     </definition></include>
   <include name="DVUsedHDR10PlusFields"><definition>
-      <include content="DVSection"><param name="label" value="Source HDR10+ metadata"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusMax),true) | String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusAvg),true)"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41710]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusMax),true) | String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusAvg),true)"/></include>
       <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="MaxRGB R/G/B"/><param name="value" value="$VAR[DVUsedHDR10PlusMaxRGB]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusMax),true)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="Average MaxRGB"/><param name="value" value="$VAR[DVUsedHDR10PlusAverage]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusAvg),true)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41607]"/><param name="value" value="$VAR[DVUsedHDR10PlusAverage]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.UsedHDR10PlusAvg),true)"/></include>
     </definition></include>
   <include name="DVReconstructionFields"><definition>
-      <include content="DVSection"><param name="label" value="DV metadata generation"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Reconstruction))"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="Metadata"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Reconstruction)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Reconstruction)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Reconstruction),N/A)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="AI model"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIModel)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIModel)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIModel),N/A)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="Before AI min/max/avg"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.BeforeAI)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.BeforeAI)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.BeforeAI),N/A)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="DV L1 min/max/avg"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIL1)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIL1),N/A)"/></include>
-      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="DV L3 min/max/avg"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIL3)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIL3)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIL3),N/A)"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41624]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Reconstruction))"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41681]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Reconstruction)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Reconstruction)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Reconstruction),N/A)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41602]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIModel)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIModel)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIModel),N/A)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41608]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.BeforeAI)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.BeforeAI)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.BeforeAI),N/A)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41622]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIL1)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIL1),N/A)"/></include>
+      <include content="DVInfoRow"><param name="labelcolor" value="FFEEF2F3"/><param name="label" value="$LOCALIZE[41623]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.AIL3)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AIL3)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.AIL3),N/A)"/></include>
     </definition></include>
   <include name="DVUsageFields"><definition>
-      <include content="DVSection"><param name="label" value="Used by CB1"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AppliedBlocks))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41719]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AppliedBlocks))"/></include>
       <include>DVUsageChips</include>
     </definition></include>
   <!-- Output: what leaves the box. -->
   <include name="DVOutputFields"><definition>
-      <include content="DVSection"><param name="label" value="Video"/></include>
-      <include content="DVInfoRow"><param name="label" value="Display output"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Display)]"/></include>
-      <include content="DVInfoRow"><param name="label" value="Signal"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SignalIntent)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SignalIntent))"/></include>
-      <include content="DVInfoRow"><param name="label" value="HDMI format"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HdmiFormat)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HdmiFormat))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Scanout container"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Transport)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41723]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41631]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Display)]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41708]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SignalDisplay)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SignalIntent))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41646]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HdmiFormat)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HdmiFormat))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41705]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Transport)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
       <include content="DVInfoRow"><param name="label" value="$VAR[DVPrecisionLabel]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Precision)]$INFO[Window(playerprocessinfo).Property(DV.MinimumLinkBits), / ]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Precision)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Precision),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Committed source"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Committed)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Committed))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41618]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Committed)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Committed))"/></include>
       <include>DVModeChangeFields</include>
-      <include content="DVSection"><param name="label" value="Sent to TV"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41707]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
       <include content="DVBlockChips"><param name="list" value="DV.TransmittedBlocks"/></include>
-      <include content="DVInfoRow"><param name="label" value="Levels"/><param name="value" value="As authored in the file"/><param name="visible" value="String.Contains(Window(playerprocessinfo).Property(DV.TransmittedBlocks),authored)"/></include>
-      <include content="DVInfoRow"><param name="label" value="Out L1 min/max/avg"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="L2 trim targets"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL2Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL2Targets))"/></include>
-      <include content="DVInfoRow"><param name="label" value="L8 trim targets"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL8Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL8Targets))"/></include>
-      <include content="DVSection"><param name="label" value="Audio"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Transport"/><param name="value" value="$INFO[Player.Process(audiooutputtransport)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Sent codec"/><param name="value" value="$INFO[Player.Process(audiooutputcodec)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputcodec))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Data"/><param name="value" value="$INFO[Player.Process(audiooutputdata)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputdata))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Output channels"/><param name="value" value="$INFO[Player.Process(audiooutputchannels)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputchannels))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Decoder"/><param name="value" value="$INFO[Player.Process(audiodecoder)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport)) + !String.IsEmpty(Player.Process(audiodecoder))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Buffers V / A"/><param name="value" value="$INFO[Player.Process(videoqueuelevel)]/$INFO[Player.Process(videoqueuedatalevel)] % · $INFO[Player.Process(audioqueuelevel)]/$INFO[Player.Process(audioqueuedatalevel)] %"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41673]"/><param name="value" value="$LOCALIZE[41604]"/><param name="visible" value="String.Contains(Window(playerprocessinfo).Property(DV.TransmittedBlocks),authored)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41693]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41662]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL2Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL2Targets))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41670]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL8Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL8Targets))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41606]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41717]"/><param name="value" value="$INFO[Player.Process(audiooutputtransport)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41706]"/><param name="value" value="$INFO[Player.Process(audiooutputcodec)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputcodec))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41625]"/><param name="value" value="$INFO[Player.Process(audiooutputdata)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputdata))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41694]"/><param name="value" value="$INFO[Player.Process(audiooutputchannels)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputchannels))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41627]"/><param name="value" value="$INFO[Player.Process(audiodecoder)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport)) + !String.IsEmpty(Player.Process(audiodecoder))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41613]"/><param name="value" value="$INFO[Player.Process(videoqueuelevel)]/$INFO[Player.Process(videoqueuedatalevel)] % · $INFO[Player.Process(audioqueuelevel)]/$INFO[Player.Process(audioqueuedatalevel)] %"/></include>
     </definition></include>
   <!-- The native grouplists start at 108; their leading spacer reserves the headings and their
        end spacer the meter strip, so the measured column height covers the whole panel. The
@@ -378,9 +378,9 @@
         <control type="image" id="$PARAM[surface]"><left>-20</left><top>-20</top><width>1896</width><height>$PARAM[background]</height>
           <texture border="60">special://xbmc/media/cb1-glass.png</texture>
         </control>
-        <include content="DVColumnHeading"><param name="left" value="40"/><param name="title" value="Input"/><param name="primary" value="$VAR[DVSourceFormat]"/><param name="secondary" value="$VAR[DVInputAudio]"/></include>
-        <include content="DVColumnHeading"><param name="left" value="654"/><param name="title" value="Processing"/><param name="primary" value="$VAR[DVPanelMode]"/><param name="secondary" value="$VAR[DVModeDetail]"/></include>
-        <include content="DVColumnHeading"><param name="left" value="1268"/><param name="title" value="Output"/><param name="primary" value="$VAR[DVOutputFormat]"/><param name="secondary" value="$VAR[DVOutputAudio]"/></include>
+        <include content="DVColumnHeading"><param name="left" value="40"/><param name="title" value="$LOCALIZE[41654]"/><param name="primary" value="$VAR[DVSourceFormat]"/><param name="secondary" value="$VAR[DVInputAudio]"/></include>
+        <include content="DVColumnHeading"><param name="left" value="654"/><param name="title" value="$LOCALIZE[41697]"/><param name="primary" value="$VAR[DVPanelMode]"/><param name="secondary" value="$VAR[DVModeDetail]"/></include>
+        <include content="DVColumnHeading"><param name="left" value="1268"/><param name="title" value="$LOCALIZE[40879]"/><param name="primary" value="$VAR[DVOutputFormat]"/><param name="secondary" value="$VAR[DVOutputAudio]"/></include>
         <control type="grouplist" id="$PARAM[col1]"><left>40</left><top>108</top><width>548</width><height>1500</height><itemgap>0</itemgap><usecontrolcoords>true</usecontrolcoords>
           <include>DVColumnSpacer</include>
           <include>DVInputFields</include>
@@ -390,7 +390,7 @@
         <control type="grouplist" id="$PARAM[col2]"><left>654</left><top>108</top><width>548</width><height>1500</height><itemgap>0</itemgap><usecontrolcoords>true</usecontrolcoords>
           <include>DVColumnSpacer</include>
           <include>DVRenderingFields</include>
-          <include content="DVSection"><param name="label" value="Source metadata"/><param name="visible" value="[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | [[![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))] + $EXP[DVHasStaticSourceMetadata]]"/></include>
+          <include content="DVSection"><param name="label" value="$LOCALIZE[41711]"/><param name="visible" value="[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | [[![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))] + $EXP[DVHasStaticSourceMetadata]]"/></include>
           <include condition="$PARAM[dv]">DVSourceMetadataFields</include>
           <include condition="![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))">DVStaticHDRFields</include>
           <include condition="![$PARAM[dv]]">DVHDR10PlusFields</include>
@@ -425,7 +425,7 @@
       </control>
       <control type="label" id="1">
         <left>24</left><top>19</top><width>224</width><height>32</height>
-        <font>CB1.SwitchTitle</font><textcolor>FFF2F5F6</textcolor><aligny>center</aligny>
+        <font>CB1.SwitchTitle</font><fitfont>CB1.SwitchTitleCompact</fitfont><textcolor>FFF2F5F6</textcolor><aligny>center</aligny>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="group">
@@ -433,7 +433,7 @@
         <visible>String.IsEqual(Window.Property(CB1.SwitchTabs),true)</visible>
         <control type="label">
           <left>0</left><top>0</top><width>18</width><height>32</height>
-          <font>CB1.SwitchBody</font><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
           <label>&#8249;</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="image">
@@ -443,13 +443,13 @@
         </control>
         <control type="label">
           <left>22</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
           <label>$LOCALIZE[41518]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
           <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
         <control type="label">
           <left>22</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
           <label>$LOCALIZE[41518]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
           <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
@@ -460,32 +460,32 @@
         </control>
         <control type="label">
           <left>170</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
           <label>$LOCALIZE[41519]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
           <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
         <control type="label">
           <left>170</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
           <label>$LOCALIZE[41519]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
           <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
         </control>
         <control type="label">
           <left>310</left><top>0</top><width>18</width><height>32</height>
-          <font>CB1.SwitchBody</font><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
+          <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
           <label>&#8250;</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
       </control>
       <control type="label" id="2"><visible>false</visible></control>
       <control type="label">
         <left>24</left><top>61</top><width>196</width><height>26</height>
-        <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><aligny>center</aligny>
+        <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><aligny>center</aligny>
         <label>$LOCALIZE[14125]  $INFO[Window.Property(CB1.SwitchInput)]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="label">
         <left>224</left><top>61</top><width>344</width><height>26</height>
-        <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><align>right</align><aligny>center</aligny>
+        <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>right</align><aligny>center</aligny>
         <label>$LOCALIZE[40879]  $INFO[Window.Property(CB1.SwitchOutput)]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
@@ -515,12 +515,12 @@
       </control>
       <control type="label">
         <left>9</left><width>18</width><height>32</height>
-        <font>CB1.SwitchHelp</font><textcolor>FFF2F5F6</textcolor><align>center</align><aligny>center</aligny>
+        <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFF2F5F6</textcolor><align>center</align><aligny>center</aligny>
         <label>&#9432;</label>
       </control>
       <control type="label" id="9102">
         <left>32</left><width>512</width><height>32</height>
-        <font>CB1.SwitchHelp</font><textcolor>FFF2F5F6</textcolor><aligny>center</aligny>
+        <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFF2F5F6</textcolor><aligny>center</aligny>
         <label>$INFO[Container(6).ListItem.Label2]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
@@ -533,13 +533,13 @@
     </control>
     <control type="label">
       <left>32</left><top>0</top><width>400</width><height>38</height>
-      <font>CB1.SwitchBody</font><aligny>center</aligny>
+      <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><aligny>center</aligny>
       <label>[COLOR $INFO[ListItem.Property(CB1.TextColor)]]$INFO[ListItem.Label][/COLOR]</label>
       <textcolor>FFF2F5F6</textcolor><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
     </control>
     <control type="label">
       <left>436</left><top>0</top><width>108</width><height>38</height>
-      <font>CB1.SwitchHelp</font><align>right</align><aligny>center</aligny>
+      <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><align>right</align><aligny>center</aligny>
       <label>[COLOR $INFO[ListItem.Property(CB1.TextColor)]]$INFO[ListItem.Property(CB1.SwitchStatus)][/COLOR]</label>
       <textcolor>FFC2CCCF</textcolor><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
     </control>

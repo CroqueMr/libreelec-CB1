@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: vi_vn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Hồ sơ Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Dải màu"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Đầy đủ (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Giới hạn (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Dải màu của đầu ra video. \"Tự động\" giao quyền lựa chọn cho trình điều khiển đồ họa. \"Đầy đủ\" và \"Giới hạn\" yêu cầu trình điều khiển xuất dải tương ứng và báo cho màn hình, nếu trình điều khiển hỗ trợ. Nếu trình điều khiển không hỗ trợ, Kodi tự chuyển sang dải giới hạn khi chọn Giới hạn. Chọn dải mà màn hình yêu cầu: giới hạn cho TV HDMI thông thường, đầy đủ cho màn hình PC hoặc màn hình có chế độ dải đầy đủ."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Định dạng màu"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Định dạng màu dùng để gửi hình ảnh đến màn hình. \"Tự động\" cho phép trình điều khiển đồ họa lựa chọn, với HDMI là RGB trừ khi băng thông khả dụng yêu cầu YCbCr 4:2:0. Các lựa chọn khác được yêu cầu từ trình điều khiển và có thể không hoạt động với mọi màn hình hoặc chế độ video: nếu trình điều khiển không cung cấp lựa chọn đó, thiết lập trở về Tự động; nếu màn hình hoặc chế độ từ chối, Kodi trở về Tự động cho chế độ đó. Các định dạng YCbCr luôn dùng dải giới hạn, nên thiết lập dải màu bị bỏ qua và trình điều khiển thực hiện chuyển đổi. \"Thích ứng\" sử dụng Tự động nhưng chuyển sang YCbCr 4:2:2, hoặc 4:2:0 nếu trình điều khiển không có 4:2:2, đối với video có trên 8 bit mỗi thành phần khi tốc độ chế độ video quá cao cho RGB ở độ sâu đó, chẳng hạn 4K ở 50 hoặc 60 Hz qua HDMI 2.0. Không chuyển đổi trên liên kết được nhận diện là HDMI 2.1, vốn có thể truyền dưới dạng RGB. Yêu cầu nhân Linux có thuộc tính đầu nối \"color format\"."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Thích ứng"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Độ sâu bit tối đa"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Số bit tối đa trên mỗi thành phần màu mà trình điều khiển đồ họa có thể dùng cho màn hình. \"Tự động\" giữ mặc định của trình điều khiển, một số trình điều khiển giữ ở 8 bit. Chọn ít nhất 10 bit để hiển thị video 10 bit mà không giảm xuống 8 bit. Trình điều khiển tự giảm độ sâu khi màn hình hoặc chế độ video không hỗ trợ; với định dạng màu \"Thích ứng\", giới hạn 8 bit sẽ tắt chuyển đổi sang YCbCr."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bit"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bit"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Bộ xử lý Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Phát Dolby Vision mặc định"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Tham chiếu"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "Chuyển đổi HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Mặc định"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Chọn đường xử lý phát mặc định cho nguồn Dolby Vision, kể cả Dolby Vision dựa trên HLG. Tệp mới dùng mặc định này. Lựa chọn trong menu phát chỉ áp dụng cho tệp hiện tại. Mặc định Kodi dùng cơ chế phát nguyên bản của Kodi."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Thông tin trình phát nâng cao"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Dùng thông tin trình phát nâng cao khi nhấn O. Tắt để dùng bảng thông tin gốc của Kodi."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Thông tin trình phát"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Ánh xạ HDR thích ứng"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - Phương thức chuyển đổi HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "Kết xuất HDR10 sử dụng siêu dữ liệu nguồn. LLDV Reference : Đầu ra HDR10 ánh xạ theo độ sáng đỉnh, mức đen và gam màu màn hình đã cấu hình. HDR10+ gửi số liệu thống kê hình ảnh và các tinh chỉnh có thể biểu diễn đến màn hình tương thích."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Kết xuất"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "Chuyển đổi HDR10 : LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - Độ chói đỉnh TV (nit)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Nhập độ chói đỉnh đã biết của TV, từ 1 đến 10000 nit. Đây là giá trị tham chiếu xử lý, không phải ánh sáng TV đo được. LLDV Reference : Đầu ra HDR10 có thiết lập hiệu chuẩn màn hình riêng."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - Loại tấm nền TV"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Loại tấm nền TV là tùy chọn. Độ chói đỉnh và gam màu xác định hồ sơ thủ công."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Chưa đặt"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - Gam màu TV"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Dùng P3-D65 cho hầu hết TV HDR; chọn phương án đã biết khác khi phù hợp. Thiết lập này chọn gam màu, không phải điểm trắng riêng hay hiệu chuẩn đo được."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Không có đầu ra Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Không có đầu ra HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "Không thể xử lý bằng GPU"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Chế độ không khả dụng cho nguồn"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Cấu hình hồ sơ TV"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Kích hoạt đầu ra thất bại"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Khôi phục màn hình thất bại"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Tối thiểu của liên kết"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Tính khả dụng đầu ra"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Kết quả đầu ra nguyên tử"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Không khả dụng"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Tối thiểu {} bit"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Cấu hình hồ sơ TV"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Đặt độ chói đỉnh và gam màu cho chế độ chuyên gia hoặc Ánh xạ HDR thích ứng."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Hiện chế độ phát khi bắt đầu"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Hiện chế độ phát đã được chấp nhận một lần khi video bắt đầu."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Chế độ phát"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Tắt ánh xạ tông động của TV"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "Phát HDR10 mặc định"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Mặc định"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Kết xuất"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Ánh xạ HDR thích ứng"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Chọn đường xử lý phát mặc định cho nguồn HDR10. Tệp mới dùng mặc định này. Lựa chọn trong menu phát chỉ áp dụng cho tệp hiện tại. Chế độ thích ứng cần hồ sơ TV. Mặc định Kodi dùng cơ chế phát nguyên bản của Kodi."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Chuyển nhanh"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Đang chờ"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Đã chọn"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Đầu ra"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR thích ứng"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Nên dùng Master Reference thay vì LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Chuẩn bị khung hình bất đồng bộ"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Chuẩn bị tối đa một khung CB1 tiếp theo trong khi hiển thị khung hiện tại. Phát nguyên bản và dự phòng không thay đổi. Áp dụng cho video tiếp theo."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "Nâng độ phân giải FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "Nâng độ phân giải FEL: VAAPI, nội suy song tuyến tính bằng GPU hoặc GPU tham chiếu. Master Reference luôn dùng GPU tham chiếu. Nếu VAAPI không khả dụng, dùng nội suy song tuyến tính bằng GPU."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Song tuyến tính (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Đặt độ chói đỉnh đích HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Đặt gam màu đích HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Ánh xạ HDR thích ứng"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Không đủ dư địa kết xuất. Đang chuyển sang Dolby Vision Tham chiếu."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Đầu ra Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Phương thức truyền TV-Led ưu tiên. Hồ sơ 5 vẫn dùng IPT trực tiếp."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Cho phép Master Reference chuyển sang Tham chiếu"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Chuyển khi dư địa kết xuất liên tục không đủ. Tắt để giữ Master Reference nghiêm ngặt."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Chuyển đổi"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Không có HDR10+ qua HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Tắt tinh chỉnh L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Chỉ Tham chiếu và Master Reference. Tinh chỉnh L8 vẫn hoạt động."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Phụ đề bitmap (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Miền màu tạo phụ đề bitmap"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Tự động giữ cách diễn giải nguyên bản. Chọn SDR hoặc PQ khi cần. Chọn lại luồng phụ đề hoặc mở lại video để áp dụng. Không áp dụng cho menu đĩa."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Tự động (diễn giải nguyên bản)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Vị trí phụ đề bitmap"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Di chuyển toàn bộ khối phụ đề bitmap theo hình học video nguyên bản hoặc màn hình. Phụ đề văn bản và đồ họa menu đĩa không thay đổi."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Vị trí ban đầu"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Dưới video"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Trên video"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Dưới màn hình"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Trên màn hình"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Dịch chuyển thủ công"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Dịch dọc phụ đề bitmap"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Giá trị dương di chuyển phụ đề bitmap lên trên. Toàn bộ khối vẫn nằm trong màn hình. Giá trị 0 giữ vị trí đã chọn. Với Dịch chuyển thủ công, các thao tác subtitleshiftup và subtitleshiftdown thay đổi giá trị này khi phát."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Kích thước phụ đề bitmap"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% giữ kích thước ban đầu. Bitmap nhiều dòng được thay đổi tỷ lệ thành một khối; khối quá lớn được giới hạn để vừa màn hình."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "Độ sáng bitmap tạo trong SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "Độ bão hòa bitmap tạo trong SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "Độ sáng bitmap tạo trong PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "Độ bão hòa bitmap tạo trong PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Chỉ điều chỉnh phụ đề bitmap trong miền tạo của chúng trước khi tổng hợp. 100% giữ màu sắc ban đầu. Các thay đổi cũng áp dụng khi tạm dừng. Phụ đề văn bản, menu đĩa và điểm ảnh phim không thay đổi."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Kết xuất"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Điểm ảnh không đổi. Không có đường cong hoặc độ bão hòa HDR10+."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Thêm siêu dữ liệu CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Thêm siêu dữ liệu CM4 mà không thay đổi điểm ảnh video hoặc xóa tinh chỉnh L2. Cách TV kết xuất có thể thay đổi. Chỉ chế độ Tham chiếu và Master."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Chỉ khi nguồn không có tinh chỉnh L2"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Luôn luôn"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Tự động"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Tự động 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - Điều kiện Tự động CM4.0"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Nguồn: thêm khi độ chói đỉnh TV bao phủ đỉnh hậu kỳ. Các lựa chọn khác dùng giới hạn hậu kỳ cố định. Nguồn không có L2 luôn đủ điều kiện."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Nguồn"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nit"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nit"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nit"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nit"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "Dư địa Tự động 2 CM4.0 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Thêm khi đỉnh L1 không vượt quá độ chói đỉnh TV cộng biên độ này. Cần độ sáng đỉnh TV. Nguồn không có L2 luôn đủ điều kiện."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Tham chiếu (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "Phát HDR10+ mặc định"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Chọn đường xử lý phát mặc định cho nguồn HDR10+. Tệp mới dùng mặc định này. Lựa chọn trong menu phát chỉ áp dụng cho tệp hiện tại. Mặc định Kodi dùng cơ chế phát nguyên bản của Kodi."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Nguyên bản"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - Độ sáng đỉnh kết xuất HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Nhập thủ công đỉnh đo được: 50 đến 10000 nit, bước 0.1 nit. Giá trị 0 nghĩa là chưa cấu hình. Tắt ánh xạ tông bổ sung trên màn hình khi so sánh ánh xạ do trình phát thực hiện này."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Mức đen màn hình kết xuất HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Mức đen tối thiểu ước tính của màn hình. Tùy chỉnh ghi đè ước tính mà không đổi độ sáng đỉnh hoặc gam màu."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nit)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nit)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Máy chiếu (0.05 nit)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Mức đen tùy chỉnh kết xuất HDR10 (nit)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 đến 0.5 nit, bước 0.0001 nit. Giá trị này được lưu độc lập với thiết lập sẵn mức đen đã chọn."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - Gam màu đích kết xuất HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Thể tích màu kết xuất danh định. Đầu ra HDMI vẫn là BT.2020 PQ. Chọn BT.2020 không có nghĩa màn hình bao phủ toàn bộ gam màu."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Kết xuất GUI tối ưu"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Giảm khối lượng tổng hợp GUI khi phát Dolby Vision trên GPU được hỗ trợ. Điểm ảnh phim và siêu dữ liệu không thay đổi; có thể có khác biệt rất nhỏ trong GUI. Tắt để giữ đường kết xuất hiện có."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Dùng khung mã hóa làm vùng hoạt động Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Chỉ bỏ qua lề Cấp 5 cho tệp đã cắt mà không có siêu dữ liệu tương ứng. Thu phóng và định vị Kodi vẫn áp dụng. Tắt để giữ vùng hoạt động do tác giả thiết lập; không tự động sửa tỷ lệ khung hình."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Chuyển đổi"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "Phát HLG mặc định"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Chọn đường xử lý phát mặc định cho video HLG gốc. Lựa chọn menu phát chỉ áp dụng cho tệp hiện tại. Mặc định Kodi dùng phát HLG nguyên bản. Kết xuất SDR dùng đích chuyển HDR/DV sang SDR đã cấu hình."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - Đích HDR/DV sang SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "Đích BT.709 chỉ dành cho chuyển HDR10, HDR10+ và Dolby Vision sang SDR. Phát SDR nguyên bản không thay đổi. Giá trị tùy chỉnh đặt độ chói đỉnh, gamma và mức đen tối thiểu."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Tham chiếu (100 nit / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Phòng sáng (200 nit / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Tùy chỉnh / Máy chiếu"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - Độ chói đỉnh đích SDR (nit)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - Gamma đích SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - Mức đen đích SDR (nit)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Kiểm tra thiết lập đích SDR"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Đang kiểm tra hỗ trợ kết xuất"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "Định dạng đầu ra LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Chọn định dạng ưu tiên cho Dolby Vision : LLDV Reference. Tính khả dụng phụ thuộc vào màn hình, trình điều khiển và định thời HDMI hiện tại."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Tự động"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Không có dữ liệu màn hình hợp lệ"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Màn hình không công bố cho LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Trình điều khiển chưa xác nhận"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "Chế độ HDMI không được hỗ trợ"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Không có định dạng tương thích"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Đang hoạt động trên HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Có thể chọn làm định dạng ưu tiên"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "Truyền HDMI dùng trường 12 bit"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · Ép buộc · thử nghiệm"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Hoạt động · ép buộc · thử nghiệm"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Không có đầu ra LLDV tương thích với định thời này"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Cần HDMI 10 bit"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Siêu dữ liệu hình ảnh Dolby Vision bị thiếu hoặc không dùng được."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "Chi tiết nhật ký CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Bình thường"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Nâng cao"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Bình thường giữ cảnh báo, lỗi và sự kiện phát, hiển thị chính của CB1. Nâng cao bao gồm chẩn đoán CB1 chi tiết. Nhật ký gỡ lỗi Kodi được điều khiển riêng."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Tắt chuẩn hóa lời thoại cho Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Giữ mức âm đã giải mã ban đầu bằng cách vô hiệu hóa chuẩn hóa lời thoại trong luồng AC-3 và E-AC-3 truyền trực tiếp được hỗ trợ. Dolby Digital Plus Atmos được truyền nguyên trạng."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Tắt chuẩn hóa lời thoại cho Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Vô hiệu hóa chuẩn hóa lời thoại cho phần trình diễn Atmos trong các luồng Dolby TrueHD truyền trực tiếp được hỗ trợ."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Tắt chuẩn hóa lời thoại cho DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Vô hiệu hóa chuẩn hóa lời thoại trong các luồng DTS và DTS-HD truyền trực tiếp được hỗ trợ."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "Gam màu đầu ra SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Chọn gam màu khi phát video SDR. Tự động giữ SDR nguyên bản được hỗ trợ và dùng BT.709 cho chuyển đổi SDR."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Màn hình không công bố định dạng BT.2020 đã chọn."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 không khả dụng cho đầu ra HDMI hiện tại."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Vùng hoạt động Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Không có EDID màn hình"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID màn hình không đầy đủ"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID màn hình không hợp lệ"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV không công bố Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Khối EDID Dolby Vision không được hỗ trợ hoặc không rõ ràng"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV không công bố Low-Latency Dolby Vision"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Độ chói LLDV trong EDID không hợp lệ"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Màu cơ bản LLDV trong EDID không hợp lệ"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Khả dụng"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Chỉ LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Chỉ TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Đỉnh / đen"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "Màu cơ bản EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Truyền của trình điều khiển"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Trình điều khiển từ chối định dạng"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "Định thời HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Gam màu đích EDID không hợp lệ"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : Mặc định"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Bộ nâng độ phân giải – 1080p trở lên"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Bộ nâng độ phân giải – Dưới 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Chọn bộ lọc dựa trên độ phân giải video nguồn. Mặc định Kodi giữ thiết lập thay đổi tỷ lệ video hiện có."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Bộ nâng độ phân giải"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Nhanh"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Nguyên bản"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Nguyên bản"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Chi tiết màn hình"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV khả dụng"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV không khả dụng"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "EDID Dolby Vision"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "Chế độ TV"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Độ chói đỉnh"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Mức đen"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Đỏ x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Lục x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Lam x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "Kích thước EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Ép buộc · thử nghiệm"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV không công bố"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ cần đầu ra 10 bit"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Trình điều khiển thiếu HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV thiếu HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "Gói HDR10+ chưa được gửi"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "Siêu dữ liệu HDR10+ không được hỗ trợ"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Ép buộc, thử nghiệm"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Chọn định dạng HDMI tương thích"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Đóng gói · thử nghiệm"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "Màu cơ bản EDID đã được điều chỉnh theo gam BT.2020."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision do trình phát xử lý"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Xử lý Dolby Vision + HDR10+ dưới dạng"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Chọn định dạng đầu vào mặc định cho video HEVC Dolby Vision Hồ sơ 7 và 8.1 có siêu dữ liệu HDR10+ đã xác minh. Thiết lập áp dụng khi mở video."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Tốc độ khung hình không được hỗ trợ ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps quá cao cho LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Màn hình này yêu cầu LLDV. Chọn LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "Phát SDR mặc định"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Nguyên bản"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Chọn SDR nguyên bản hoặc mở rộng SDR sang HDR10 (1000 nit) hoặc Dolby Vision (600 nit)."
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "Mô hình AI"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Tỷ lệ khung hình"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Âm thanh"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "MaxRGB trung bình"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Trước AI thấp/cao/trung bình"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Đường cong Bezier"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Tốc độ bit"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Lam xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Bộ đệm V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Bộ mã hóa / giải mã"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Màu sắc"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Nguồn đã xác nhận"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Tinh chỉnh sáng tạo"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 thấp/cao/trung bình"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 thấp/cao/trung bình"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "Tạo siêu dữ liệu DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Dữ liệu"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Bề mặt đã giải mã"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Bộ giải mã"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Khử xen kẽ"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Đầu ra màn hình"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Rớt khung / bỏ qua"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Lỗi / thử lại / khôi phục"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / nâng độ phân giải"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Chế độ dự phòng"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Siêu dữ liệu tệp"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Định dạng"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Lục xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "Định dạng HDMI"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Đầu vào"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 màn hình đích"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 loại nội dung"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "Đích tinh chỉnh L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 chế độ DM / phiên bản"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 chế độ chạy / phiên bản"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 điểm neo PQ / số mũ"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 tối đa / tối thiểu"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "Đích tinh chỉnh L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 màu cơ bản nguồn"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Các lớp"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Các mức"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Siêu dữ liệu ánh xạ"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Hậu kỳ tối đa"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Hậu kỳ tối đa / tối thiểu"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Hậu kỳ tối thiểu"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Bộ nhớ"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Siêu dữ liệu"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Đổi chế độ"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Đầu ra L1 thấp/cao/trung bình"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Kênh đầu ra"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Định dạng điểm ảnh"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Bộ đệm trình phát"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Xử lý"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Hồ sơ / cấp độ"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Đỏ xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Bộ kết xuất"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Cảnh báo kết xuất"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Kết xuất"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Ánh xạ độ bão hòa"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Khung chứa quét xuất"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Codec được gửi"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Đã gửi tới TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Tín hiệu"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Siêu dữ liệu HDR nguồn"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Siêu dữ liệu HDR10+ nguồn"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Siêu dữ liệu nguồn"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Luồng"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Màn hình đích"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Nhiệt độ"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Truyền tải"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 sử dụng"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Phiên bản / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"

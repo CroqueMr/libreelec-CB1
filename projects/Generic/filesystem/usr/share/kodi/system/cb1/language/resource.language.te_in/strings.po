@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: te_in\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision ప్రొఫైల్"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "రంగు పరిధి"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "పూర్తి (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "పరిమిత (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "వీడియో అవుట్‌పుట్ రంగు పరిధి. \"స్వయంచాలకం\" ఎంపికను గ్రాఫిక్స్ డ్రైవర్‌కు వదిలేస్తుంది. \"పూర్తి\", \"పరిమిత\" ఎంపికలు డ్రైవర్‌ను అదే పరిధిని అవుట్‌పుట్ చేయమని, డ్రైవర్ మద్దతిస్తే డిస్‌ప్లేకు తెలియజేయమని కోరతాయి. డ్రైవర్ మద్దతు లేకపోతే పరిమిత ఎంపిక చేసినప్పుడు Kodi స్వయంగా పరిమిత పరిధికి మారుస్తుంది. మీ డిస్‌ప్లే ఆశించే పరిధిని ఎంచుకోండి: సాధారణ HDMI TVకి పరిమిత, PC మానిటర్ లేదా పూర్తి పరిధి మోడ్ ఉన్న డిస్‌ప్లేకు పూర్తి."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "రంగు ఫార్మాట్"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "చిత్రాన్ని డిస్‌ప్లేకు పంపే రంగు ఫార్మాట్. \"స్వయంచాలకం\" గ్రాఫిక్స్ డ్రైవర్‌ను ఎంచుకోనిస్తుంది; HDMIకి అందుబాటులోని బ్యాండ్‌విడ్త్‌కు YCbCr 4:2:0 అవసరం లేకపోతే RGB ఉంటుంది. ఇతర ఎంపికలు డ్రైవర్‌ను కోరతాయి, అవి అన్ని డిస్‌ప్లేలు లేదా వీడియో మోడ్‌లలో పనిచేయకపోవచ్చు: డ్రైవర్ ఎంపికను అందించకపోతే సెట్టింగ్ స్వయంచాలకానికి తిరిగి వెళ్తుంది; డిస్‌ప్లే లేదా మోడ్ తిరస్కరిస్తే ఆ మోడ్‌కు Kodi స్వయంచాలకానికి తిరిగి వెళ్తుంది. YCbCr ఫార్మాట్‌లు ఎల్లప్పుడూ పరిమిత పరిధిలో ఉంటాయి; రంగు పరిధి సెట్టింగ్ విస్మరించబడుతుంది, డ్రైవర్ మార్పిడి చేస్తుంది. \"అనుకూల\" స్వయంచాలకాన్ని ఉపయోగిస్తుంది, కానీ ప్రతి భాగానికి 8 బిట్‌లకు మించిన వీడియోకు ఆ లోతులో RGB కోసం వీడియో మోడ్ చాలా వేగంగా ఉంటే YCbCr 4:2:2కి, డ్రైవర్‌లో 4:2:2 లేకపోతే 4:2:0కి మారుతుంది; ఉదాహరణకు HDMI 2.0 ద్వారా 50 లేదా 60 Hz వద్ద 4K. HDMI 2.1గా గుర్తించిన లింక్‌లో మారదు; అది RGBగా పంపగలదు. \"color format\" కనెక్టర్ లక్షణం కలిగిన Linux కర్నల్ అవసరం."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "అనుకూల"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "గరిష్ఠ బిట్ లోతు"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "డిస్‌ప్లే కోసం గ్రాఫిక్స్ డ్రైవర్ ఉపయోగించగల ప్రతి రంగు భాగానికి గరిష్ఠ బిట్‌లు. \"స్వయంచాలకం\" డ్రైవర్ అప్రమేయాన్ని ఉంచుతుంది; కొన్ని డ్రైవర్‌లు 8 బిట్‌గా ఉంచుతాయి. 10 బిట్ వీడియోను 8 బిట్‌కు తగ్గించకుండా చూపేందుకు కనీసం 10 బిట్ ఎంచుకోండి. డిస్‌ప్లే లేదా వీడియో మోడ్ ఆ లోతును మోయలేకపోతే డ్రైవర్ స్వయంగా తగ్గిస్తుంది; \"అనుకూల\" రంగు ఫార్మాట్‌తో 8 బిట్ పరిమితి YCbCrకి మారడాన్ని ఆపుతుంది."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 బిట్"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 బిట్"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 బిట్"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision ఇంజిన్"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision అప్రమేయ ప్లేబ్యాక్"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : సూచన"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ మార్పిడి"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : అప్రమేయం"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HLG ఆధారిత Dolby Visionతో సహా Dolby Vision మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "మెరుగైన ప్లేయర్ సమాచారం"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "O నొక్కినప్పుడు మెరుగైన ప్లేయర్ సమాచారాన్ని ఉపయోగించండి. Kodi అసలు సమాచార ప్యానెల్‌ను ఉపయోగించేందుకు నిలిపివేయండి."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "ప్లేయర్ సమాచారం"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 మార్పిడి విధానం"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 రెండరింగ్ మూల మెటాడేటాను ఉపయోగిస్తుంది. LLDV Reference : HDR10 అవుట్‌పుట్ కాన్ఫిగర్ చేసిన డిస్‌ప్లే గరిష్ఠ ప్రకాశం, నలుపు స్థాయి, రంగు వ్యాప్తికి మ్యాప్ చేస్తుంది. HDR10+ చిత్ర గణాంకాలు, ప్రాతినిధ్యం వహించగల సర్దుబాట్లను అనుకూల డిస్‌ప్లేకు పంపుతుంది."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : రెండరింగ్"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference మార్పిడి"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - TV గరిష్ఠ దీప్తి (నిట్)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "తెలిసిన TV గరిష్ఠ దీప్తిని 1 నుంచి 10000 నిట్‌ల వరకు నమోదు చేయండి. ఇది ప్రాసెసింగ్ సూచన విలువ, కొలిచిన TV కాంతి కాదు. LLDV Reference : HDR10 అవుట్‌పుట్‌కు సొంత డిస్‌ప్లే కాలిబ్రేషన్ సెట్టింగ్‌లు ఉన్నాయి."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV ప్యానెల్ రకం"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "TV ప్యానెల్ రకం ఐచ్ఛికం. గరిష్ఠ దీప్తి, రంగు వ్యాప్తి మాన్యువల్ ప్రొఫైల్‌ను నిర్వచిస్తాయి."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "సెట్ చేయలేదు"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV రంగు వ్యాప్తి"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "చాలా HDR TVలకు P3-D65 ఉపయోగించండి; తగినప్పుడు తెలిసిన ప్రత్యామ్నాయం ఎంచుకోండి. ఇది రంగు వ్యాప్తిని ఎంచుకుంటుంది, ప్రత్యేక తెలుపు బిందువు లేదా కొలిచిన కాలిబ్రేషన్‌ను కాదు."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Dolby Vision అవుట్‌పుట్ లేదు"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "HDR10 అవుట్‌పుట్ లేదు"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU ప్రాసెసింగ్ అందుబాటులో లేదు"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "మూలానికి మోడ్ అందుబాటులో లేదు"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "TV ప్రొఫైల్‌ను కాన్ఫిగర్ చేయండి"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "అవుట్‌పుట్ సక్రియం విఫలమైంది"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "డిస్‌ప్లే పునరుద్ధరణ విఫలమైంది"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "లింక్ కనీసం"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "అవుట్‌పుట్ లభ్యత"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "అటామిక్ అవుట్‌పుట్ ఫలితం"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "అందుబాటులో లేదు"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "కనీసం {} బిట్"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - TV ప్రొఫైల్‌ను కాన్ఫిగర్ చేయి"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "నిపుణుల మోడ్ లేదా అనుకూల HDR మ్యాపింగ్ కోసం గరిష్ఠ ప్రకాశం, రంగు వ్యాప్తిని సెట్ చేయండి."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "ప్రారంభంలో ప్లేబ్యాక్ మోడ్ చూపు"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "వీడియో ప్రారంభమైనప్పుడు ఆమోదించిన ప్లేబ్యాక్ మోడ్‌ను ఒకసారి చూపండి."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "ప్లేబ్యాక్ మోడ్"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "TV డైనమిక్ టోన్ మ్యాపింగ్‌ను నిలిపివేయి"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10 అప్రమేయ ప్లేబ్యాక్"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : అప్రమేయం"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : రెండరింగ్"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "HDR10 మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. అనుకూల మోడ్‌కు TV ప్రొఫైల్ అవసరం. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "త్వరిత మార్పు"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "పెండింగ్‌లో"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "ఎంచుకున్నది"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "అవుట్‌పుట్"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision అనుకూల HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "LLDV కంటే Master Reference సిఫార్సు చేయబడింది."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "అసమకాలిక ఫ్రేమ్ సిద్ధీకరణ"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "ప్రస్తుత ఫ్రేమ్ ప్రదర్శించబడుతున్నప్పుడు గరిష్ఠంగా ఒక తదుపరి CB1 ఫ్రేమ్ సిద్ధం చేయండి. మూల, ప్రత్యామ్నాయ ప్లేబ్యాక్ మారవు. తదుపరి వీడియోకు వర్తిస్తుంది."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL రిజల్యూషన్ పెంపు"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL రిజల్యూషన్ పెంపు: VAAPI, GPU ద్విరేఖీయ ఇంటర్‌పొలేషన్ లేదా సూచన GPU. Master Reference ఎల్లప్పుడూ సూచన GPUను ఉపయోగిస్తుంది. VAAPI అందుబాటులో లేకపోతే GPU ద్విరేఖీయ పద్ధతిని ఉపయోగిస్తుంది."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "ద్విరేఖీయ (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "HDR లక్ష్య గరిష్ఠ ప్రకాశాన్ని సెట్ చేయి"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "HDR లక్ష్య రంగు వ్యాప్తిని సెట్ చేయి"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "రెండరింగ్ అదనపు సామర్థ్యం సరిపోదు. Dolby Vision సూచన మోడ్‌కు మారుతోంది."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference అవుట్‌పుట్"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "ప్రాధాన్య TV-Led ప్రసారం. ప్రొఫైల్ 5 నేరుగా IPTగానే ఉంటుంది."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Master Reference నుంచి సూచన మోడ్‌కు మారడానికి అనుమతించు"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "రెండరింగ్ అదనపు సామర్థ్యం నిరంతరం సరిపోనప్పుడు మారండి. నిలిపివేస్తే Master Reference కచ్చితంగా కొనసాగుతుంది."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : మార్పిడి"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDMI ద్వారా HDR10+ లేదు"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "L2 సర్దుబాట్లను నిలిపివేయి"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "సూచన, Master Reference మాత్రమే. L8 సర్దుబాట్లు సక్రియంగా ఉంటాయి."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "బిట్‌మ్యాప్ ఉపశీర్షికలు (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "బిట్‌మ్యాప్ ఉపశీర్షికల సృష్టి రంగు స్థలం"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "స్వయంచాలకం మూల వ్యాఖ్యానాన్ని ఉంచుతుంది. అవసరమైనప్పుడు SDR లేదా PQ ఎంచుకోండి. వర్తింపజేయడానికి ఉపశీర్షిక ట్రాక్‌ను మళ్లీ ఎంచుకోండి లేదా ప్లేబ్యాక్‌ను మళ్లీ తెరవండి. డిస్క్ మెనూలు మినహాయించబడ్డాయి."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "స్వయంచాలకం (మూల వ్యాఖ్యానం)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "బిట్‌మ్యాప్ ఉపశీర్షికల స్థానం"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "మొత్తం బిట్‌మ్యాప్ ఉపశీర్షిక బ్లాక్‌ను మూల వీడియో లేదా తెర జ్యామితికి సంబంధించి తరలించండి. టెక్స్ట్ ఉపశీర్షికలు, డిస్క్ మెనూ గ్రాఫిక్స్ మారవు."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "అసలు స్థానం"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "వీడియో దిగువ"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "వీడియో ఎగువ"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "తెర దిగువ"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "తెర ఎగువ"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "మాన్యువల్ ఆఫ్‌సెట్"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "బిట్‌మ్యాప్ ఉపశీర్షికల నిలువు ఆఫ్‌సెట్"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "ధనాత్మక విలువలు బిట్‌మ్యాప్ ఉపశీర్షికలను పైకి తరలిస్తాయి. మొత్తం బ్లాక్ తెరలోనే ఉంటుంది. సున్నా ఎంచుకున్న స్థానాన్ని ఉంచుతుంది. మాన్యువల్ ఆఫ్‌సెట్‌తో subtitleshiftup, subtitleshiftdown చర్యలు ప్లేబ్యాక్ సమయంలో ఈ విలువను మారుస్తాయి."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "బిట్‌మ్యాప్ ఉపశీర్షికల పరిమాణం"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% అసలు పరిమాణాన్ని ఉంచుతుంది. బహుళ వరుసల బిట్‌మ్యాప్‌లు ఒక బ్లాక్‌గా స్కేల్ అవుతాయి; పెద్ద బ్లాక్‌లు తెరలో సరిపోయేలా పరిమితం అవుతాయి."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDRలో సృష్టించిన బిట్‌మ్యాప్ ప్రకాశం"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDRలో సృష్టించిన బిట్‌మ్యాప్ సంతృప్తత"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQలో సృష్టించిన బిట్‌మ్యాప్ ప్రకాశం"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQలో సృష్టించిన బిట్‌మ్యాప్ సంతృప్తత"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "చిత్రంతో కలపడానికి ముందు బిట్‌మ్యాప్ ఉపశీర్షికలను మాత్రమే వాటి సృష్టి రంగు స్థలంలో సర్దుబాటు చేయండి. 100% అసలు రంగులను ఉంచుతుంది. పాజ్‌లో ఉన్నప్పుడూ మార్పులు వర్తిస్తాయి. టెక్స్ట్ ఉపశీర్షికలు, డిస్క్ మెనూలు, సినిమా పిక్సెల్‌లు మారవు."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : రెండరింగ్"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "పిక్సెల్‌లు మారవు. HDR10+ వక్రం లేదా సంతృప్తత లేదు."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "CM4.0 మెటాడేటాను జోడించు"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "వీడియో పిక్సెల్‌లను మార్చకుండా లేదా L2 సర్దుబాట్లను తీసివేయకుండా CM4 మెటాడేటాను జోడిస్తుంది. TV రెండరింగ్ మారవచ్చు. సూచన, Master మోడ్‌లు మాత్రమే."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "మూలంలో L2 సర్దుబాట్లు లేకపోతే మాత్రమే"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "ఎల్లప్పుడూ"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "స్వయంచాలకం"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "స్వయంచాలకం 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 స్వయంచాలక ట్రిగ్గర్"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "మూలం: TV గరిష్ఠ ప్రకాశం మాస్టరింగ్ గరిష్ఠాన్ని కవర్ చేసినప్పుడు జోడించండి. ఇతర ఎంపికలు స్థిర మాస్టరింగ్ పరిమితిని ఉపయోగిస్తాయి. L2 లేని మూలాలు ఎల్లప్పుడూ అర్హమైనవి."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "మూలం"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 నిట్"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 నిట్"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 నిట్"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 నిట్"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 స్వయంచాలక 2 అదనపు మార్జిన్ (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "L1 గరిష్ఠం TV గరిష్ఠ ప్రకాశం, ఈ మార్జిన్ మొత్తంలో సరిపోతే జోడించండి. TV గరిష్ఠ ప్రకాశం అవసరం. L2 లేని మూలాలు ఎల్లప్పుడూ అర్హమైనవి."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "సూచన (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+ అప్రమేయ ప్లేబ్యాక్"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HDR10+ మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : మూల రూపం"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 రెండరింగ్ గరిష్ఠ ప్రకాశం"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "కొలిచిన గరిష్ఠాన్ని మాన్యువల్‌గా నమోదు చేయండి: 50 నుంచి 10000 నిట్‌లు, 0.1 నిట్ దశల్లో. సున్నా అంటే కాన్ఫిగర్ చేయలేదు. ప్లేయర్ చేసే ఈ మ్యాపింగ్‌ను పోల్చేటప్పుడు డిస్‌ప్లేలో అదనపు టోన్ మ్యాపింగ్‌ను నిలిపివేయండి."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - HDR10 రెండరింగ్ డిస్‌ప్లే నలుపు స్థాయి"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "అంచనా డిస్‌ప్లే కనీస నలుపు స్థాయి. అనుకూల విలువ గరిష్ఠ ప్రకాశం లేదా రంగు వ్యాప్తిని మార్చకుండా అంచనాను భర్తీ చేస్తుంది."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 నిట్)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 నిట్)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "ప్రొజెక్టర్ (0.05 నిట్)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "అనుకూలితం"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - HDR10 రెండరింగ్ అనుకూల నలుపు స్థాయి (నిట్)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 నుంచి 0.5 నిట్, 0.0001 నిట్ దశల్లో. ఎంచుకున్న నలుపు స్థాయి ప్రీసెట్‌కు స్వతంత్రంగా ఈ విలువ గుర్తుంచుకోబడుతుంది."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10 రెండరింగ్ లక్ష్య రంగు వ్యాప్తి"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "రెండరింగ్ నామమాత్ర రంగు ఘనపరిమాణం. HDMI అవుట్‌పుట్ BT.2020 PQగానే ఉంటుంది. BT.2020 ఎంచుకోవడం అంటే డిస్‌ప్లే మొత్తం రంగు వ్యాప్తిని కవర్ చేస్తుందని కాదు."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "ఆప్టిమైజ్ చేసిన GUI రెండరింగ్"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "మద్దతు ఉన్న GPUలలో Dolby Vision ప్లేబ్యాక్ సమయంలో GUI చిత్ర సంయోజన పనిని తగ్గించండి. సినిమా పిక్సెల్‌లు, మెటాడేటా మారవు; GUIలో చాలా చిన్న తేడాలు ఉండవచ్చు. నిలిపివేస్తే ప్రస్తుత రెండరింగ్ మార్గం కొనసాగుతుంది."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "ఎన్‌కోడ్ చేసిన ఫ్రేమ్‌ను Dolby Vision సక్రియ ప్రాంతంగా ఉపయోగించు"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "సరిపోలే మెటాడేటా లేకుండా ఇప్పటికే కత్తిరించిన ఫైల్‌లకు మాత్రమే స్థాయి 5 అంచులను విస్మరించండి. Kodi జూమ్, స్థానం ఇప్పటికీ వర్తిస్తాయి. నిలిపివేస్తే సృష్టికర్త నిర్ణయించిన సక్రియ ప్రాంతం ఉంటుంది; స్వయంచాలక కారక నిష్పత్తి సవరణ జరగదు."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : మార్పిడి"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG అప్రమేయ ప్లేబ్యాక్"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "అసలు HLG వీడియో అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం మూల HLG ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది. SDR రెండరింగ్ కాన్ఫిగర్ చేసిన HDR/DV నుంచి SDR లక్ష్యాన్ని ఉపయోగిస్తుంది."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV నుంచి SDR లక్ష్యం"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 లక్ష్యం HDR10, HDR10+, Dolby Vision నుంచి SDR మార్పిడికి మాత్రమే. మూల SDR ప్లేబ్యాక్ మారదు. అనుకూల విలువలు గరిష్ఠ దీప్తి, గామా, కనీస నలుపు స్థాయిని సెట్ చేస్తాయి."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "సూచన (100 నిట్ / గామా 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "ప్రకాశవంతమైన గది (200 నిట్ / గామా 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "అనుకూలితం / ప్రొజెక్టర్"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR లక్ష్య గరిష్ఠం (నిట్)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR లక్ష్య గామా"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR లక్ష్య నలుపు స్థాయి (నిట్)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "SDR లక్ష్య సెట్టింగ్‌లను తనిఖీ చేయండి"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "రెండరింగ్ మద్దతు తనిఖీ చేస్తోంది"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV అవుట్‌పుట్ ఫార్మాట్"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Dolby Vision : LLDV Reference కోసం ప్రాధాన్య ఫార్మాట్ ఎంచుకోండి. లభ్యత డిస్‌ప్లే, డ్రైవర్, ప్రస్తుత HDMI టైమింగ్‌పై ఆధారపడి ఉంటుంది."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "స్వయంచాలకం"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "చెల్లుబాటు అయ్యే డిస్‌ప్లే డేటా లేదు"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "LLDV కోసం డిస్‌ప్లే ప్రకటించలేదు"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "డ్రైవర్ ధ్రువీకరించలేదు"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI మోడ్‌కు మద్దతు లేదు"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "అనుకూల ఫార్మాట్ లేదు"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "HDMIపై సక్రియం"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "ప్రాధాన్య ఫార్మాట్‌గా అందుబాటులో ఉంది"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI ప్రసారం 12 బిట్ ఫీల్డ్‌లను ఉపయోగిస్తుంది"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · బలవంతం · ప్రయోగాత్మకం"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "సక్రియం · బలవంతం · ప్రయోగాత్మకం"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "ఈ టైమింగ్‌కు అనుకూల LLDV అవుట్‌పుట్ లేదు"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "10 బిట్ HDMI అవసరం"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision చిత్ర మెటాడేటా లేదు లేదా ఉపయోగించలేం."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 లాగ్ వివరాలు"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "సాధారణం"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "మెరుగైనది"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "సాధారణం CB1 హెచ్చరికలు, లోపాలు, ముఖ్య ప్లేబ్యాక్, డిస్‌ప్లే ఘటనలను ఉంచుతుంది. మెరుగైనది వివరణాత్మక CB1 నిర్ధారణలను కలిగి ఉంటుంది. Kodi డీబగ్ లాగింగ్ విడిగా నియంత్రించబడుతుంది."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Dolby Digital / Dolby Digital Plus కోసం సంభాషణ స్థాయి సాధారణీకరణను నిలిపివేయి"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "మద్దతు ఉన్న AC-3, E-AC-3 నేరుగా పంపే స్ట్రీమ్‌లలో సంభాషణ స్థాయి సాధారణీకరణను తటస్థీకరించి అసలు డీకోడ్ చేసిన స్థాయిని ఉంచండి. Dolby Digital Plus Atmos మార్పు లేకుండా పంపబడుతుంది."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Dolby TrueHD Atmos కోసం సంభాషణ స్థాయి సాధారణీకరణను నిలిపివేయి"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "మద్దతు ఉన్న Dolby TrueHD నేరుగా పంపే స్ట్రీమ్‌లలో Atmos ప్రదర్శన కోసం సంభాషణ స్థాయి సాధారణీకరణను తటస్థీకరించండి."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "DTS / DTS-HD కోసం సంభాషణ స్థాయి సాధారణీకరణను నిలిపివేయి"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "మద్దతు ఉన్న DTS, DTS-HD నేరుగా పంపే స్ట్రీమ్‌లలో సంభాషణ స్థాయి సాధారణీకరణను తటస్థీకరించండి."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR అవుట్‌పుట్ రంగు వ్యాప్తి"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "SDR వీడియో ప్లేబ్యాక్ కోసం రంగు వ్యాప్తిని ఎంచుకోండి. స్వయంచాలకం మద్దతు ఉన్న మూల SDRను ఉంచి SDR మార్పిడికి BT.709 ఉపయోగిస్తుంది."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "ఎంచుకున్న BT.2020 ఫార్మాట్‌ను డిస్‌ప్లే ప్రకటించలేదు."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "ప్రస్తుత HDMI అవుట్‌పుట్‌కు BT.2020 అందుబాటులో లేదు."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision సక్రియ ప్రాంతం"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "డిస్‌ప్లే EDID అందుబాటులో లేదు"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "డిస్‌ప్లే EDID అసంపూర్ణం"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "డిస్‌ప్లే EDID చెల్లదు"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV Dolby Vision ప్రకటించలేదు"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Dolby Vision EDID బ్లాక్‌కు మద్దతు లేదు లేదా అస్పష్టం"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV Low-Latency Dolby Vision ప్రకటించలేదు"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "EDIDలో LLDV దీప్తి చెల్లదు"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "EDIDలో LLDV ప్రాథమిక రంగులు చెల్లవు"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "అందుబాటులో ఉంది"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV మాత్రమే"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led మాత్రమే"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "గరిష్ఠం / నలుపు"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID ప్రాథమిక రంగులు"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "డ్రైవర్ ప్రసారం"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "డ్రైవర్ ఫార్మాట్‌ను తిరస్కరించింది"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI టైమింగ్"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "EDID లక్ష్య రంగు వ్యాప్తి చెల్లదు"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : అప్రమేయం"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "రిజల్యూషన్ పెంచేది – 1080p మరియు ఎక్కువ"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "రిజల్యూషన్ పెంచేది – 1080p కంటే తక్కువ"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "మూల వీడియో రిజల్యూషన్ ఆధారంగా ఫిల్టర్‌ను ఎంచుకోండి. Kodi అప్రమేయం ప్రస్తుత వీడియో స్కేలింగ్ సెట్టింగ్‌లను ఉంచుతుంది."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "రిజల్యూషన్ పెంచేది"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K వేగం"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : మూల రూపం"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : మూల రూపం"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "డిస్‌ప్లే వివరాలు"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV అందుబాటులో ఉంది"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV అందుబాటులో లేదు"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV మోడ్‌లు"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "గరిష్ఠ దీప్తి"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "నలుపు స్థాయి"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "ఎరుపు x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "ఆకుపచ్చ x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "నీలం x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID పరిమాణం"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "బలవంతం · ప్రయోగాత్మకం"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV ప్రకటించలేదు"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+కు 10 బిట్ అవుట్‌పుట్ అవసరం"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "డ్రైవర్‌లో HDR10+ మద్దతు లేదు"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TVలో HDR10+ మద్దతు లేదు"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ ప్యాకెట్ పంపలేదు"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ మెటాడేటాకు మద్దతు లేదు"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · బలవంతం, ప్రయోగాత్మకం"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "అనుకూల HDMI ఫార్మాట్ ఎంచుకోండి"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "ప్యాక్ చేయబడింది · ప్రయోగాత్మకం"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID ప్రాథమిక రంగులు BT.2020 రంగు వ్యాప్తికి సర్దుబాటు చేయబడ్డాయి."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "ప్లేయర్ ప్రాసెస్ చేసే Dolby Vision"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Dolby Vision + HDR10+ను ఇలా పరిగణించు"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "ధ్రువీకరించిన HDR10+ మెటాడేటా ఉన్న HEVC Dolby Vision ప్రొఫైల్ 7, 8.1 వీడియోల కోసం అప్రమేయ ఇన్‌పుట్ ఫార్మాట్ ఎంచుకోండి. వీడియో తెరిచినప్పుడు సెట్టింగ్ వర్తిస్తుంది."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "మద్దతు లేని ఫ్రేమ్ రేటు ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "LLDVకి {} fps చాలా ఎక్కువ. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "ఈ డిస్‌ప్లేకు LLDV అవసరం. LLDV Reference ఎంచుకోండి."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR అప్రమేయ ప్లేబ్యాక్"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : మూల రూపం"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "మూల SDR ఎంచుకోండి లేదా SDRను HDR10 (1000 నిట్) లేదా Dolby Vision (600 నిట్)కు విస్తరించండి."
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI మోడల్"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "కారక నిష్పత్తి"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "ఆడియో"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "సగటు MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "AI ముందు కనిష్ఠం/గరిష్ఠం/సగటు"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "బెజియర్ వక్రం"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "బిట్ రేటు"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "నీలం xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "బఫర్లు V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "కోడెక్ / డీకోడర్"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "రంగు"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "నిర్ధారిత మూలం"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "సృజనాత్మక సర్దుబాట్లు"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 కనిష్ఠం/గరిష్ఠం/సగటు"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 కనిష్ఠం/గరిష్ఠం/సగటు"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV మెటాడేటా సృష్టి"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "డేటా"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "డీకోడ్ చేసిన ఉపరితలం"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "డీకోడర్"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "డీఇంటర్‌లేసింగ్"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "డిస్‌ప్లే అవుట్‌పుట్"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "వదిలినవి / దాటినవి"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "లోపం / మళ్లీ ప్రయత్నం / పునరుద్ధరణ"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / రిజల్యూషన్ పెంపు"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "ప్రత్యామ్నాయ మోడ్"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "ఫైల్ మెటాడేటా"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "ఫార్మాట్"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "ఆకుపచ్చ xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI ఫార్మాట్"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "ఇన్‌పుట్"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 లక్ష్య డిస్‌ప్లేలు"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 కంటెంట్ రకం"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 సర్దుబాటు లక్ష్యాలు"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM మోడ్ / వెర్షన్"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 రన్ మోడ్ / వెర్షన్"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ ఆధారం / ఘాతం"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 గరిష్ఠం / కనిష్ఠం"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 సర్దుబాటు లక్ష్యాలు"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 మూల ప్రాథమిక రంగులు"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "పొరలు"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "స్థాయిలు"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "మ్యాపింగ్ మెటాడేటా"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "మాస్టరింగ్ గరిష్ఠం"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "మాస్టరింగ్ గరిష్ఠం / కనిష్ఠం"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "మాస్టరింగ్ కనిష్ఠం"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "మెమరీ"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "మెటాడేటా"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "మోడ్ మార్పు"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "అవుట్‌పుట్ L1 కనిష్ఠం/గరిష్ఠం/సగటు"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "అవుట్‌పుట్ ఛానళ్లు"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "పిక్సెల్ ఫార్మాట్"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "ప్లేయర్ కాష్"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "ప్రాసెసింగ్"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "ప్రొఫైల్ / స్థాయి"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "ఎరుపు xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "రెండరింగ్ ఇంజిన్"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "రెండరింగ్ హెచ్చరిక"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "రెండరింగ్"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "సంతృప్తత మ్యాపింగ్"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "స్కానౌట్ కంటైనర్"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "పంపిన కోడెక్"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "TVకి పంపినది"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "సిగ్నల్"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "మూల HDR మెటాడేటా"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "మూల HDR10+ మెటాడేటా"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "మూల మెటాడేటా"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "స్ట్రీమ్"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "లక్ష్య డిస్‌ప్లే"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "ఉష్ణోగ్రత"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "ప్రసారం"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 ఉపయోగించినది"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "వెర్షన్ / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "వీడియో"

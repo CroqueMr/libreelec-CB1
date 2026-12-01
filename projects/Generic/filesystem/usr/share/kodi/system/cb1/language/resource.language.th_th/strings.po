@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: th_th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "โปรไฟล์ Dolby Vision"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "ช่วงสี"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "เต็ม (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "จำกัด (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "ช่วงสีของเอาต์พุตวิดีโอ \"อัตโนมัติ\" ให้ไดรเวอร์กราฟิกเป็นผู้เลือก \"เต็ม\" และ \"จำกัด\" จะขอให้ไดรเวอร์ส่งออกช่วงนั้นและแจ้งให้จอภาพทราบหากไดรเวอร์รองรับ หากไดรเวอร์ไม่รองรับ Kodi จะแปลงเป็นช่วงจำกัดเองเมื่อเลือกจำกัด เลือกช่วงที่จอภาพต้องการ: จำกัดสำหรับทีวี HDMI ทั่วไป เต็มสำหรับจอ PC หรือจอที่มีโหมดช่วงเต็ม"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "รูปแบบสี"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "รูปแบบสีที่ใช้ส่งภาพไปยังจอภาพ \"อัตโนมัติ\" ให้ไดรเวอร์กราฟิกเลือก ซึ่งสำหรับ HDMI จะเป็น RGB เว้นแต่แบนด์วิดท์ที่มีอยู่จำเป็นต้องใช้ YCbCr 4:2:0 ตัวเลือกอื่นเป็นการขอจากไดรเวอร์และอาจไม่ทำงานกับทุกจอหรือทุกโหมดวิดีโอ หากไดรเวอร์ไม่มีตัวเลือกนั้น การตั้งค่าจะกลับเป็นอัตโนมัติ และหากจอหรือโหมดปฏิเสธ Kodi จะกลับเป็นอัตโนมัติสำหรับโหมดนั้น รูปแบบ YCbCr ใช้ช่วงจำกัดเสมอ จึงไม่ใช้การตั้งค่าช่วงสีและไดรเวอร์จะทำการแปลง \"ปรับตามภาพ\" ใช้อัตโนมัติ แต่จะเปลี่ยนเป็น YCbCr 4:2:2 หรือ 4:2:0 หากไดรเวอร์ไม่มี 4:2:2 สำหรับวิดีโอที่มีมากกว่า 8 บิตต่อองค์ประกอบเมื่อโหมดวิดีโอเร็วเกินกว่าที่ RGB จะรองรับได้ที่ความลึกนั้น เช่น 4K ที่ 50 หรือ 60 Hz ผ่าน HDMI 2.0 จะไม่เปลี่ยนเมื่อพบว่าลิงก์เป็น HDMI 2.1 ซึ่งส่งภาพนั้นเป็น RGB ได้ ต้องใช้เคอร์เนล Linux ที่มีคุณสมบัติตัวเชื่อมต่อ \"color format\""
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "ปรับตามภาพ"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "ความลึกบิตสูงสุด"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "จำนวนบิตสูงสุดต่อองค์ประกอบสีที่ไดรเวอร์กราฟิกสามารถใช้กับจอภาพ \"อัตโนมัติ\" คงค่าเริ่มต้นของไดรเวอร์ ซึ่งบางไดรเวอร์กำหนดไว้ที่ 8 บิต เลือกอย่างน้อย 10 บิตเพื่อแสดงวิดีโอ 10 บิตโดยไม่ลดเหลือ 8 บิต ไดรเวอร์จะลดความลึกเองเมื่อจอภาพหรือโหมดวิดีโอไม่รองรับ และเมื่อใช้รูปแบบสี \"ปรับตามภาพ\" การจำกัดไว้ที่ 8 บิตจะปิดการเปลี่ยนเป็น YCbCr"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 บิต"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 บิต"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 บิต"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - เอนจิน Dolby Vision"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "การเล่น Dolby Vision เริ่มต้น"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : อ้างอิง"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "แปลง HDR10 / HDR10+"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : ค่าเริ่มต้น"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง Dolby Vision รวมถึง Dolby Vision ที่ใช้ HLG ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "ข้อมูลตัวเล่นแบบละเอียด"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "ใช้ข้อมูลตัวเล่นแบบละเอียดเมื่อกด O ปิดเพื่อใช้แผงข้อมูลเดิมของ Kodi"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "ข้อมูลตัวเล่น"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - วิธีแปลง HDR10"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "การเรนเดอร์ HDR10 ใช้เมทาดาทาต้นทาง LLDV Reference : เอาต์พุต HDR10 แมปตามความสว่างสูงสุด ระดับดำ และขอบเขตสีของจอที่กำหนดไว้ HDR10+ ส่งสถิติภาพและค่าปรับที่สามารถแสดงแทนได้ไปยังจอที่รองรับ"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : เรนเดอร์"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "แปลง HDR10 : LLDV Reference"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - ความสว่างสูงสุดของทีวี (นิต)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "ป้อนความสว่างสูงสุดของทีวีที่ทราบ ตั้งแต่ 1 ถึง 10000 นิต ค่านี้เป็นค่าอ้างอิงการประมวลผล ไม่ใช่แสงที่วัดจากทีวี LLDV Reference : เอาต์พุต HDR10 มีการตั้งค่าปรับเทียบจอของตนเอง"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - ประเภทแผงทีวี"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "ระบุประเภทแผงทีวีหรือไม่ก็ได้ ความสว่างสูงสุดและขอบเขตสีกำหนดโปรไฟล์แบบกำหนดเอง"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "ยังไม่ได้ตั้งค่า"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - ขอบเขตสีของทีวี"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "ใช้ P3-D65 สำหรับทีวี HDR ส่วนใหญ่ เลือกทางเลือกอื่นที่ทราบเมื่อเหมาะสม การตั้งค่านี้เลือกขอบเขตสี ไม่ใช่จุดขาวแยกหรือการปรับเทียบที่วัดได้"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "ไม่มีเอาต์พุต Dolby Vision"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "ไม่มีเอาต์พุต HDR10"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "ไม่สามารถประมวลผลด้วย GPU"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "โหมดนี้ใช้กับต้นทางไม่ได้"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "กำหนดโปรไฟล์ทีวี"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "เปิดใช้งานเอาต์พุตไม่สำเร็จ"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "คืนค่าจอภาพไม่สำเร็จ"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "ขั้นต่ำของลิงก์"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "ความพร้อมของเอาต์พุต"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "ผลเอาต์พุตแบบอะตอมมิก"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "ไม่พร้อมใช้งาน"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "ขั้นต่ำ {} บิต"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - กำหนดโปรไฟล์ทีวี"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "ตั้งค่าความสว่างสูงสุดและขอบเขตสีสำหรับโหมดผู้เชี่ยวชาญหรือการแมป HDR แบบปรับตามภาพ"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "แสดงโหมดการเล่นเมื่อเริ่ม"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "แสดงโหมดการเล่นที่ยอมรับแล้วหนึ่งครั้งเมื่อวิดีโอเริ่มเล่น"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "โหมดการเล่น"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "ปิดการแมปโทนแบบไดนามิกของทีวี"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "การเล่น HDR10 เริ่มต้น"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : ค่าเริ่มต้น"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : เรนเดอร์"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง HDR10 ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน โหมดปรับตามภาพต้องใช้โปรไฟล์ทีวี ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "สลับอย่างรวดเร็ว"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "รอดำเนินการ"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "เลือกแล้ว"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "เอาต์พุต"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision HDR แบบปรับตามภาพ"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "แนะนำ Master Reference มากกว่า LLDV"
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "เตรียมเฟรมแบบอะซิงโครนัส"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "เตรียมเฟรม CB1 ถัดไปได้สูงสุดหนึ่งเฟรมขณะแสดงเฟรมปัจจุบัน การเล่นดั้งเดิมและสำรองไม่เปลี่ยนแปลง มีผลกับวิดีโอถัดไป"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "เพิ่มความละเอียด FEL"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "การเพิ่มความละเอียด FEL: VAAPI, แบบสองเชิงเส้นด้วย GPU หรือ GPU อ้างอิง Master Reference ใช้ GPU อ้างอิงเสมอ หาก VAAPI ใช้งานไม่ได้ จะใช้แบบสองเชิงเส้นด้วย GPU"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "สองเชิงเส้น (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "ตั้งความสว่างสูงสุดเป้าหมาย HDR"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "ตั้งขอบเขตสีเป้าหมาย HDR"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "กำลังเรนเดอร์สำรองไม่เพียงพอ กำลังเปลี่ยนเป็น Dolby Vision อ้างอิง"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - เอาต์พุต Master Reference"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "การส่งสัญญาณ TV-Led ที่ต้องการ โปรไฟล์ 5 ยังคงเป็น IPT โดยตรง"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "อนุญาตให้ Master Reference เปลี่ยนเป็นอ้างอิง"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "เปลี่ยนเมื่อกำลังเรนเดอร์สำรองไม่เพียงพออย่างต่อเนื่อง การปิดจะคง Master Reference อย่างเคร่งครัด"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : แปลง"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "ไม่มี HDR10+ ผ่าน HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "ปิดการปรับ L2"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "เฉพาะโหมดอ้างอิงและ Master Reference การปรับ L8 ยังคงทำงาน"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "คำบรรยายแบบบิตแมป (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "ปริภูมิสีที่ใช้สร้างคำบรรยายบิตแมป"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "อัตโนมัติจะคงการตีความดั้งเดิม เลือก SDR หรือ PQ เมื่อจำเป็น เลือกแทร็กคำบรรยายใหม่หรือเปิดการเล่นใหม่เพื่อใช้การตั้งค่า ไม่รวมเมนูแผ่นดิสก์"
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "อัตโนมัติ (การตีความดั้งเดิม)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "ตำแหน่งคำบรรยายบิตแมป"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "ย้ายบล็อกคำบรรยายบิตแมปทั้งหมดเทียบกับเรขาคณิตของวิดีโอดั้งเดิมหรือหน้าจอ คำบรรยายแบบข้อความและกราฟิกเมนูแผ่นดิสก์ไม่เปลี่ยนแปลง"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "ตำแหน่งเดิม"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "ด้านล่างวิดีโอ"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "ด้านบนวิดีโอ"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "ด้านล่างหน้าจอ"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "ด้านบนหน้าจอ"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "ระยะเลื่อนกำหนดเอง"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "ระยะเลื่อนแนวตั้งของคำบรรยายบิตแมป"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "ค่าบวกจะย้ายคำบรรยายบิตแมปขึ้นด้านบน บล็อกทั้งหมดจะยังอยู่ในหน้าจอ ค่าศูนย์คงตำแหน่งที่เลือก เมื่อใช้ระยะเลื่อนกำหนดเอง การกระทำ subtitleshiftup และ subtitleshiftdown จะเปลี่ยนค่านี้ระหว่างเล่น"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "ขนาดคำบรรยายบิตแมป"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% คงขนาดเดิม บิตแมปหลายบรรทัดจะปรับขนาดเป็นบล็อกเดียว บล็อกที่ใหญ่เกินไปจะถูกจำกัดให้พอดีกับหน้าจอ"
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "ความสว่างบิตแมปที่สร้างใน SDR"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "ความอิ่มสีบิตแมปที่สร้างใน SDR"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "ความสว่างบิตแมปที่สร้างใน PQ"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "ความอิ่มสีบิตแมปที่สร้างใน PQ"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "ปรับเฉพาะคำบรรยายบิตแมปในโดเมนที่ใช้สร้างก่อนผสมภาพ 100% คงสีเดิม การเปลี่ยนแปลงมีผลขณะหยุดชั่วคราวด้วย คำบรรยายข้อความ เมนูแผ่นดิสก์ และพิกเซลภาพยนตร์ไม่เปลี่ยนแปลง"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : เรนเดอร์"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "พิกเซลไม่เปลี่ยน ไม่มีเส้นโค้งหรือความอิ่มสี HDR10+"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "เพิ่มเมทาดาทา CM4.0"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "เพิ่มเมทาดาทา CM4 โดยไม่เปลี่ยนพิกเซลวิดีโอหรือลบการปรับ L2 การเรนเดอร์ของทีวีอาจเปลี่ยนไป เฉพาะโหมดอ้างอิงและ Master"
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "เฉพาะเมื่อต้นทางไม่มีการปรับ L2"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "เสมอ"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "อัตโนมัติ"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "อัตโนมัติ 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - เงื่อนไขอัตโนมัติ CM4.0"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "ต้นทาง: เพิ่มเมื่อความสว่างสูงสุดของทีวีครอบคลุมค่าสูงสุดของมาสเตอริง ตัวเลือกอื่นใช้ขีดจำกัดมาสเตอริงคงที่ ต้นทางที่ไม่มี L2 เข้าเงื่อนไขเสมอ"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "ต้นทาง"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 นิต"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 นิต"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 นิต"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 นิต"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "ระยะเผื่อ CM4.0 อัตโนมัติ 2 (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "เพิ่มเมื่อค่าสูงสุด L1 ไม่เกินความสว่างสูงสุดของทีวีรวมระยะเผื่อนี้ ต้องระบุความสว่างสูงสุดของทีวี ต้นทางที่ไม่มี L2 เข้าเงื่อนไขเสมอ"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "อ้างอิง (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "การเล่น HDR10+ เริ่มต้น"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง HDR10+ ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : ดั้งเดิม"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - ความสว่างสูงสุดสำหรับเรนเดอร์ HDR10"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "ป้อนค่าสูงสุดที่วัดได้ด้วยตนเอง: 50 ถึง 10000 นิต ทีละ 0.1 นิต ศูนย์หมายถึงยังไม่ได้กำหนด ปิดการแมปโทนเพิ่มเติมบนจอภาพเมื่อเปรียบเทียบการแมปที่ตัวเล่นเป็นผู้ทำนี้"
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - ระดับดำของจอสำหรับเรนเดอร์ HDR10"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "ค่าระดับดำต่ำสุดโดยประมาณของจอภาพ ค่ากำหนดเองจะแทนค่าประมาณโดยไม่เปลี่ยนความสว่างสูงสุดหรือขอบเขตสี"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 นิต)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 นิต)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "โปรเจ็กเตอร์ (0.05 นิต)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - ระดับดำกำหนดเองสำหรับเรนเดอร์ HDR10 (นิต)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 ถึง 0.5 นิต ทีละ 0.0001 นิต ค่านี้จะถูกจดจำแยกจากค่าระดับดำที่ตั้งไว้ล่วงหน้าซึ่งเลือกอยู่"
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - ขอบเขตสีเป้าหมายสำหรับเรนเดอร์ HDR10"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "ปริมาตรสีตามที่กำหนดสำหรับเรนเดอร์ เอาต์พุต HDMI ยังคงเป็น BT.2020 PQ การเลือก BT.2020 ไม่ได้หมายความว่าจอครอบคลุมขอบเขตสีทั้งหมด"
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "ปรับการเรนเดอร์ GUI ให้เหมาะสม"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "ลดภาระการผสมภาพ GUI ระหว่างเล่น Dolby Vision บน GPU ที่รองรับ พิกเซลภาพยนตร์และเมทาดาทาไม่เปลี่ยนแปลง อาจมีความแตกต่างเล็กน้อยมากใน GUI การปิดจะคงเส้นทางการเรนเดอร์เดิม"
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "ใช้เฟรมที่เข้ารหัสเป็นพื้นที่แสดงผล Dolby Vision"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "ไม่ใช้ขอบ Level 5 เฉพาะไฟล์ที่ถูกครอบตัดแล้วโดยไม่มีเมทาดาทาที่ตรงกัน การซูมและจัดวางของ Kodi ยังมีผล การปิดจะคงพื้นที่แสดงผลตามที่ผู้สร้างกำหนด ไม่มีการแก้ไขอัตราส่วนภาพอัตโนมัติ"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : แปลง"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "การเล่น HLG เริ่มต้น"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับวิดีโอ HLG ต้นฉบับ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่น HLG ดั้งเดิม การเรนเดอร์ SDR ใช้เป้าหมายแปลง HDR/DV เป็น SDR ที่กำหนดไว้"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - เป้าหมายแปลง HDR/DV เป็น SDR"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "เป้าหมาย BT.709 สำหรับการแปลง HDR10, HDR10+ และ Dolby Vision เป็น SDR เท่านั้น การเล่น SDR ดั้งเดิมไม่เปลี่ยน ค่ากำหนดเองกำหนดความสว่างสูงสุด แกมมา และระดับดำต่ำสุด"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "อ้างอิง (100 นิต / แกมมา 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "ห้องสว่าง (200 นิต / แกมมา 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "กำหนดเอง / โปรเจ็กเตอร์"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - ความสว่างสูงสุดเป้าหมาย SDR (นิต)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - แกมมาเป้าหมาย SDR"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - ระดับดำเป้าหมาย SDR (นิต)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "ตรวจสอบการตั้งค่าเป้าหมาย SDR"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "กำลังตรวจสอบการรองรับการเรนเดอร์"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "รูปแบบเอาต์พุต LLDV"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "เลือกรูปแบบที่ต้องการสำหรับ Dolby Vision : LLDV Reference ความพร้อมใช้งานขึ้นอยู่กับจอ ไดรเวอร์ และไทมิง HDMI ปัจจุบัน"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "ไม่มีข้อมูลจอที่ถูกต้อง"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "จอไม่ได้ประกาศรองรับสำหรับ LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "ไดรเวอร์ยังไม่รับรอง"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "ไม่รองรับโหมด HDMI"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "ไม่มีรูปแบบที่เข้ากันได้"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "ทำงานบน HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "ใช้เป็นรูปแบบที่ต้องการได้"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "การส่ง HDMI ใช้ฟิลด์ 12 บิต"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · บังคับ · ทดลอง"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "ทำงาน · บังคับ · ทดลอง"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "ไม่มีเอาต์พุต LLDV ที่เข้ากันได้กับไทมิงนี้"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "ต้องใช้ HDMI 10 บิต"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "เมทาดาทาภาพ Dolby Vision หายไปหรือใช้ไม่ได้"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "รายละเอียดบันทึก CB1"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "ปกติ"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "ละเอียด"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "แบบปกติจะเก็บคำเตือน ข้อผิดพลาด และเหตุการณ์การเล่นและแสดงผลสำคัญของ CB1 แบบละเอียดรวมข้อมูลวินิจฉัย CB1 โดยละเอียด การบันทึกดีบักของ Kodi ควบคุมแยกกัน"
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "ปิดการปรับระดับเสียงบทสนทนาสำหรับ Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "คงระดับเสียงที่ถอดรหัสดั้งเดิมโดยทำให้การปรับระดับเสียงบทสนทนาเป็นกลางในสตรีมส่งผ่าน AC-3 และ E-AC-3 ที่รองรับ Dolby Digital Plus Atmos จะถูกส่งผ่านโดยไม่เปลี่ยนแปลง"
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "ปิดการปรับระดับเสียงบทสนทนาสำหรับ Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "ทำให้การปรับระดับเสียงบทสนทนาเป็นกลางสำหรับการนำเสนอ Atmos ในสตรีมส่งผ่าน Dolby TrueHD ที่รองรับ"
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "ปิดการปรับระดับเสียงบทสนทนาสำหรับ DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "ทำให้การปรับระดับเสียงบทสนทนาเป็นกลางในสตรีมส่งผ่าน DTS และ DTS-HD ที่รองรับ"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "ขอบเขตสีเอาต์พุต SDR"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "เลือกขอบเขตสีสำหรับเล่นวิดีโอ SDR อัตโนมัติจะคง SDR ดั้งเดิมที่รองรับและใช้ BT.709 สำหรับการแปลง SDR"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "จอไม่ได้ประกาศรองรับรูปแบบ BT.2020 ที่เลือก"
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "ไม่สามารถใช้ BT.2020 กับเอาต์พุต HDMI ปัจจุบัน"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "พื้นที่แสดงผล Dolby Vision"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "ไม่มี EDID ของจอ"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "EDID ของจอไม่สมบูรณ์"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "EDID ของจอไม่ถูกต้อง"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "ทีวีไม่ได้ประกาศรองรับ Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "บล็อก EDID ของ Dolby Vision ไม่รองรับหรือกำกวม"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "ทีวีไม่ได้ประกาศรองรับ Low-Latency Dolby Vision"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "ความสว่าง LLDV ใน EDID ไม่ถูกต้อง"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "แม่สี LLDV ใน EDID ไม่ถูกต้อง"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "พร้อมใช้งาน"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV เท่านั้น"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led เท่านั้น"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "สูงสุด / ดำ"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "แม่สี EDID"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "การส่งสัญญาณของไดรเวอร์"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "ไดรเวอร์ปฏิเสธรูปแบบ"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "ไทมิง HDMI"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "ขอบเขตสีเป้าหมาย EDID ไม่ถูกต้อง"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : ค่าเริ่มต้น"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "ตัวเพิ่มความละเอียด – 1080p ขึ้นไป"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "ตัวเพิ่มความละเอียด – ต่ำกว่า 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "เลือกตัวกรองตามความละเอียดวิดีโอต้นทาง ค่าเริ่มต้นของ Kodi คงการตั้งค่าปรับขนาดวิดีโอเดิม"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "ตัวเพิ่มความละเอียด"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K เร็ว"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : ดั้งเดิม"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : ดั้งเดิม"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "รายละเอียดจอภาพ"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "ใช้ LLDV ได้"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "ใช้ LLDV ไม่ได้"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "EDID ของ Dolby Vision"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "โหมดทีวี"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "ความสว่างสูงสุด"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "ระดับดำ"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "แดง x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "เขียว x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "น้ำเงิน x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "ขนาด EDID"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "บังคับ · ทดลอง"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "ทีวีไม่ได้ประกาศรองรับ"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ ต้องใช้เอาต์พุต 10 บิต"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "ไดรเวอร์ไม่รองรับ HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "ทีวีไม่รองรับ HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "ไม่ได้ส่งแพ็กเก็ต HDR10+"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "ไม่รองรับเมทาดาทา HDR10+"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · บังคับ, ทดลอง"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "เลือกรูปแบบ HDMI ที่เข้ากันได้"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "บรรจุแบบแพ็ก · ทดลอง"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "ปรับแม่สี EDID ให้เข้ากับขอบเขต BT.2020 แล้ว"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision ประมวลผลโดยตัวเล่น"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "ใช้ Dolby Vision + HDR10+ เป็น"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "เลือกรูปแบบอินพุตเริ่มต้นสำหรับวิดีโอ HEVC Dolby Vision โปรไฟล์ 7 และ 8.1 ที่มีเมทาดาทา HDR10+ ที่ตรวจสอบแล้ว การตั้งค่ามีผลเมื่อเปิดวิดีโอ"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "ไม่รองรับอัตราเฟรม ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps สูงเกินไปสำหรับ LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "จอนี้ต้องใช้ LLDV เลือก LLDV Reference"
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "การเล่น SDR เริ่มต้น"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : ดั้งเดิม"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "เลือก SDR ดั้งเดิมหรือขยาย SDR เป็น HDR10 (1000 นิต) หรือ Dolby Vision (600 นิต)"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "โมเดล AI"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "อัตราส่วนภาพ"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "เสียง"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "ค่าเฉลี่ย MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "ก่อน AI ต่ำสุด/สูงสุด/เฉลี่ย"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "เส้นโค้งเบซิเยร์"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "อัตราบิต"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "น้ำเงิน xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "บัฟเฟอร์ V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "โคเดก / ตัวถอดรหัส"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "สี"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "ต้นทางที่ยืนยันแล้ว"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "การปรับตามเจตนาผู้สร้าง"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 ต่ำสุด/สูงสุด/เฉลี่ย"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 ต่ำสุด/สูงสุด/เฉลี่ย"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "การสร้างเมทาดาทา DV"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "ข้อมูล"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "พื้นผิวที่ถอดรหัสแล้ว"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "ตัวถอดรหัส"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "ลดการสแกนสลับเส้น"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "เอาต์พุตจอภาพ"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "เฟรมตก / ข้าม"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "ผิดพลาด / ลองใหม่ / กู้คืน"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / เพิ่มความละเอียด"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "โหมดสำรอง"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "เมทาดาทาของไฟล์"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "รูปแบบ"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "เขียว xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "รูปแบบ HDMI"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "อินพุต"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 จอเป้าหมาย"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 ประเภทเนื้อหา"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "เป้าหมายการปรับ L2"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 โหมด DM / เวอร์ชัน"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 โหมดทำงาน / เวอร์ชัน"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 จุดยึด PQ / เลขชี้กำลัง"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 สูงสุด / ต่ำสุด"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "เป้าหมายการปรับ L8"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 แม่สีต้นทาง"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "เลเยอร์"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "ระดับ"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "เมทาดาทาการแมป"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "มาสเตอริงสูงสุด"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "มาสเตอริง สูงสุด / ต่ำสุด"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "มาสเตอริงต่ำสุด"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "หน่วยความจำ"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "เมทาดาทา"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "การเปลี่ยนโหมด"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "เอาต์พุต L1 ต่ำสุด/สูงสุด/เฉลี่ย"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "ช่องสัญญาณขาออก"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "รูปแบบพิกเซล"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "แคชตัวเล่น"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "การประมวลผล"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "โปรไฟล์ / ระดับ"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "แดง xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "เอนจินเรนเดอร์"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "คำเตือนการเรนเดอร์"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "การเรนเดอร์"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "การแมปความอิ่มสี"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "คอนเทนเนอร์สแกนออก"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "โคเดกที่ส่ง"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "ส่งไปยังทีวี"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "สัญญาณ"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "เมทาดาทา HDR ต้นทาง"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "เมทาดาทา HDR10+ ต้นทาง"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "เมทาดาทาต้นทาง"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "สตรีม"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "จอเป้าหมาย"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "อุณหภูมิ"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "การส่งสัญญาณ"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 ใช้"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "เวอร์ชัน / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "วิดีโอ"

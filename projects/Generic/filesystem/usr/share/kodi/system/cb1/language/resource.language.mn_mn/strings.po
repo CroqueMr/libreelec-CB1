@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: mn_mn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision профайл"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Өнгөний муж"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Бүрэн (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Хязгаарлагдмал (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Видео гаралтын өнгөний муж. «Автомат» сонголтыг графикийн драйверт даатгана. «Бүрэн», «Хязгаарлагдмал» нь тухайн мужаар гаргаж, драйвер дэмждэг бол дэлгэцэд мэдэгдэхийг шаардана. Драйвер дэмжихгүй бол Хязгаарлагдмал сонгоход Kodi өөрөө хязгаарлагдмал муж руу хувиргана. Дэлгэцэд тохирох мужийг сонгоно уу: ердийн HDMI зурагтад хязгаарлагдмал, PC монитор эсвэл бүрэн мужийн горимтой дэлгэцэд бүрэн."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Өнгөний формат"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Дүрсийг дэлгэцэд дамжуулах өнгөний формат. «Автомат» нь графикийн драйверт сонголтыг даатгана; HDMI-д боломжит зурвасын өргөн YCbCr 4:2:0 шаардаагүй бол RGB байна. Бусад сонголтыг драйвераас хүсэх бөгөөд бүх дэлгэц эсвэл видео горимд ажиллахгүй байж болно: драйвер тухайн сонголтыг өгөхгүй бол тохиргоо Автомат руу буцна, дэлгэц эсвэл горим татгалзвал Kodi тухайн горимд Автомат руу буцна. YCbCr форматууд үргэлж хязгаарлагдмал мужтай тул өнгөний мужийн тохиргоог үл тоож, драйвер хувиргана. «Дасан зохицох» нь Автомат горимыг ашиглах боловч бүрэлдэхүүн тус бүр 8 битээс их видеонд RGB тухайн гүнд видео горимын хурдыг даахгүй үед YCbCr 4:2:2 руу, драйвер 4:2:2 дэмжихгүй бол 4:2:0 руу шилжинэ, жишээ нь HDMI 2.0-оор 50 эсвэл 60 Hz-ийн 4K. HDMI 2.1 гэж танигдсан, тухайн дүрсийг RGB-ээр дамжуулж чадах холбоонд шилжихгүй. Холбогчийн «color format» шинж чанартай Linux цөм шаардлагатай."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Дасан зохицох"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Битийн дээд гүн"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Графикийн драйвер дэлгэцэд ашиглаж болох өнгөний бүрэлдэхүүн тус бүрийн битийн дээд тоо. «Автомат» нь драйверийн өгөгдмөл утгыг хадгална; зарим драйвер 8 битээр хадгалдаг. 10 битийн видеог 8 бит болгон бууруулахгүй харуулахын тулд дор хаяж 10 бит сонгоно уу. Дэлгэц эсвэл видео горим тухайн гүнийг дэмжихгүй бол драйвер өөрөө бууруулна; «Дасан зохицох» өнгөний форматад 8 битийн хязгаар YCbCr руу шилжихийг идэвхгүй болгоно."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 бит"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 бит"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 бит"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision хөдөлгүүр"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision өгөгдмөл тоглуулалт"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Лавлагаа"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ хувиргалт"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Өгөгдмөл"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HLG-д суурилсан Dolby Vision зэрэг Dolby Vision эхийн өгөгдмөл тоглуулах замыг сонгоно уу. Шинэ файл энэ тохиргоог ашиглана. Тоглуулах цэсний сонголт зөвхөн одоогийн файлд үйлчилнэ. Kodi өгөгдмөл нь Kodi-ийн эх тоглуулалтыг ашиглана."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Тоглуулагчийн дэлгэрэнгүй мэдээлэл"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "O дарахад тоглуулагчийн дэлгэрэнгүй мэдээллийг ашиглана. Kodi-ийн анхны мэдээллийн самбарыг ашиглах бол унтраана уу."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Тоглуулагчийн мэдээлэл"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Дасан зохицох HDR зураглал"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 хувиргах арга"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 дүрслэл эхийн мета өгөгдлийг ашиглана. LLDV Reference : HDR10 гаралт нь тохируулсан дэлгэцийн дээд тодрол, хар түвшин, өнгөний хамрах хүрээнд зураглана. HDR10+ нь дүрсний статистик болон дүрслэх боломжтой тохируулгыг нийцтэй дэлгэцэд илгээнэ."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Дүрслэл"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference хувиргалт"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - ТВ-ийн дээд тодрол (нит)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "ТВ-ийн мэдэгдэж буй дээд тодролыг 1–10000 нитээр оруулна уу. Энэ нь боловсруулалтын лавлагаа бөгөөд ТВ-ээс хэмжсэн гэрэл биш. LLDV Reference : HDR10 гаралт нь дэлгэц тохируулах өөрийн тохиргоотой."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - ТВ самбарын төрөл"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "ТВ самбарын төрөл заавал биш. Дээд тодрол болон өнгөний хамрах хүрээ гар профайлыг тодорхойлно."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Тохируулаагүй"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - ТВ-ийн өнгөний хамрах хүрээ"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Ихэнх HDR ТВ-д P3-D65 ашиглана; тохиромжтой үед мэдэгдэж буй өөр хувилбарыг сонгоно. Энэ нь өнгөний хамрах хүрээг сонгох бөгөөд тусдаа цагаан цэг эсвэл хэмжсэн тохируулга биш."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Dolby Vision гаралт байхгүй"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "HDR10 гаралт байхгүй"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU боловсруулалт боломжгүй"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Эхэд тохирох горим байхгүй"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "ТВ-ийн профайлыг тохируулах"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Гаралт идэвхжүүлж чадсангүй"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Дэлгэцийг сэргээж чадсангүй"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Холбооны доод хэмжээ"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Гаралтын боломж"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Атомик гаралтын үр дүн"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Боломжгүй"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Хамгийн багадаа {} бит"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - ТВ-ийн профайлыг тохируулах"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Мэргэжлийн горим эсвэл дасан зохицох HDR зураглалд дээд тодрол, өнгөний хамрах хүрээг тохируулна."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Эхлэхэд тоглуулах горим харуулах"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Видео эхлэхэд зөвшөөрөгдсөн тоглуулах горимыг нэг удаа харуулна."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Тоглуулах горим"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "ТВ-ийн динамик тон зураглалыг идэвхгүй болгох"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10 өгөгдмөл тоглуулалт"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Өгөгдмөл"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Дүрслэл"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Дасан зохицох HDR зураглал"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "HDR10 эхийн өгөгдмөл тоглуулах замыг сонгоно уу. Шинэ файл энэ тохиргоог ашиглана. Тоглуулах цэсний сонголт зөвхөн одоогийн файлд үйлчилнэ. Дасан зохицох горимд ТВ профайл шаардлагатай. Kodi өгөгдмөл нь Kodi-ийн эх тоглуулалтыг ашиглана."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Түргэн солих"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Хүлээгдэж байна"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Сонгосон"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Гаралт"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision дасан зохицох HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "LLDV-ийн оронд Master Reference ашиглахыг зөвлөж байна."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Кадрыг асинхрон бэлтгэх"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Одоогийн кадр үзүүлж байх үед хамгийн ихдээ нэг дараагийн CB1 кадрыг бэлтгэнэ. Эх болон нөөц тоглуулалт өөрчлөгдөхгүй. Дараагийн видеонд үйлчилнэ."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL нягтрал нэмэх"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL нягтрал нэмэх: VAAPI, GPU хоёр шугаман интерполяц эсвэл лавлагааны GPU. Master Reference үргэлж лавлагааны GPU ашиглана. VAAPI боломжгүй бол GPU хоёр шугаман интерполяц ашиглана."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Хоёр шугаман (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "HDR зорилтот дээд тодрол тохируулах"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "HDR зорилтот өнгөний хамрах хүрээ тохируулах"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Дасан зохицох HDR зураглал"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Дүрслэлийн нөөц хүчин чадал хүрэлцэхгүй. Dolby Vision Лавлагаа руу шилжиж байна."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference гаралт"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Давуу TV-Led дамжуулалт. 5 профайл шууд IPT хэвээр байна."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Master Reference-ээс Лавлагаа руу шилжихийг зөвшөөрөх"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Дүрслэлийн нөөц хүчин чадал удаан хугацаанд хүрэлцэхгүй үед шилжинэ. Унтраавал Master Reference хатуу хэвээр байна."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Хувиргалт"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDMI-ээр HDR10+ байхгүй"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "L2 тохируулгыг идэвхгүй болгох"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Зөвхөн Лавлагаа болон Master Reference. L8 тохируулга идэвхтэй хэвээр."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Растр хадмал (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Растр хадмал үүсгэсэн өнгөний орон"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Автомат нь эх тайлбарыг хадгална. Шаардлагатай бол SDR эсвэл PQ сонгоно. Хэрэгжүүлэхийн тулд хадмалын замыг дахин сонгох эсвэл тоглуулалтыг дахин нээнэ. Дискний цэс хамаарахгүй."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Автомат (эх тайлбар)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Растр хадмалын байрлал"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Растр хадмалын бүх блокийг эх видео эсвэл дэлгэцийн геометртэй харьцуулан зөөнө. Текстэн хадмал болон дискний цэсний график өөрчлөгдөхгүй."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Анхны байрлал"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Видеоны доод хэсэг"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Видеоны дээд хэсэг"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Дэлгэцийн доод хэсэг"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Дэлгэцийн дээд хэсэг"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Гараар шилжүүлэх"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Растр хадмалын босоо шилжилт"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Эерэг утга растр хадмалыг дээш зөөнө. Бүх блок дэлгэцийн дотор үлдэнэ. Тэг нь сонгосон байрлалыг хадгална. Гараар шилжүүлэхэд subtitleshiftup болон subtitleshiftdown үйлдэл тоглуулах үед энэ утгыг өөрчилнө."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Растр хадмалын хэмжээ"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% анхны хэмжээг хадгална. Олон мөрт растр дүрсийг нэг блок болгон хэмжээг өөрчилнө; хэт том блокийг дэлгэцэд багтаан хязгаарлана."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR-д үүсгэсэн растрын тодрол"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR-д үүсгэсэн растрын ханалт"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ-д үүсгэсэн растрын тодрол"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ-д үүсгэсэн растрын ханалт"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Зөвхөн растр хадмалыг нэгтгэхээс өмнө үүсгэсэн өнгөний оронд нь тохируулна. 100% анхны өнгийг хадгална. Өөрчлөлт түр зогсоосон үед ч үйлчилнэ. Текстэн хадмал, дискний цэс, киноны пиксел өөрчлөгдөхгүй."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Дүрслэл"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Пиксел өөрчлөгдөөгүй. HDR10+ муруй болон ханалт байхгүй."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "CM4.0 мета өгөгдөл нэмэх"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Видео пикселийг өөрчлөхгүй, L2 тохируулгыг устгахгүйгээр CM4 мета өгөгдөл нэмнэ. ТВ дүрслэл өөрчлөгдөж болно. Зөвхөн Лавлагаа болон Master горим."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Эхэд L2 тохируулга байхгүй үед л"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Үргэлж"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Автомат"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Автомат 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 автомат нөхцөл"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Эх: ТВ-ийн дээд тодрол мастерингийн дээд тодролыг хамрах үед нэмнэ. Бусад сонголт мастерингийн тогтмол хязгаарыг ашиглана. L2 байхгүй эх үргэлж шаардлага хангана."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Эх үүсвэр"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 нит"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 нит"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 нит"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 нит"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 Автомат 2 нөөц (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "L1 дээд утга ТВ-ийн дээд тодрол дээр энэ нөөцийг нэмсэн хэмжээнд багтах үед нэмнэ. ТВ-ийн дээд тодрол шаардлагатай. L2 байхгүй эх үргэлж шаардлага хангана."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Лавлагаа (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+ өгөгдмөл тоглуулалт"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HDR10+ эхийн өгөгдмөл тоглуулах замыг сонгоно уу. Шинэ файл энэ тохиргоог ашиглана. Тоглуулах цэсний сонголт зөвхөн одоогийн файлд үйлчилнэ. Kodi өгөгдмөл нь Kodi-ийн эх тоглуулалтыг ашиглана."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Эх формат"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 дүрслэлийн дээд тодрол"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Хэмжсэн дээд тодролыг гараар оруулна: 50–10000 нит, 0.1 нитийн алхмаар. Тэг нь тохируулаагүй гэсэн үг. Тоглуулагчийн энэ зураглалыг харьцуулахдаа дэлгэцийн нэмэлт тон зураглалыг унтраана."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - HDR10 дүрслэлийн дэлгэцийн хар түвшин"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Дэлгэцийн тооцоолсон доод хар түвшин. Тусгай утга дээд тодрол эсвэл өнгөний хамрах хүрээг өөрчлөхгүйгээр тооцоог орлоно."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 нит)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 нит)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Проектор (0.05 нит)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Тусгай"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - HDR10 дүрслэлийн тусгай хар түвшин (нит)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0–0.5 нит, 0.0001 нитийн алхмаар. Энэ утгыг сонгосон хар түвшний урьдчилсан тохиргооноос үл хамааран хадгална."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10 дүрслэлийн зорилтот өнгөний хамрах хүрээ"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Дүрслэлийн нэрлэсэн өнгөний эзлэхүүн. HDMI гаралт BT.2020 PQ хэвээр. BT.2020 сонгох нь дэлгэц бүх өнгөний хамрах хүрээг бүрэн хамарна гэсэн үг биш."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Оновчтой GUI дүрслэл"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Дэмжигдсэн GPU дээр Dolby Vision тоглуулах үед GUI нэгтгэх ажлыг багасгана. Киноны пиксел болон мета өгөгдөл өөрчлөгдөхгүй; GUI-д маш бага ялгаа гарч болно. Унтраавал одоогийн дүрслэлийн зам хэвээр."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Кодлогдсон кадрыг Dolby Vision идэвхтэй талбай болгох"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Зөвхөн аль хэдийн тайрагдсан, тохирох мета өгөгдөлгүй файлын 5-р түвшний захыг үл тооно. Kodi-ийн томруулалт, байрлал үйлчилсээр байна. Унтраавал зохиогчийн тогтоосон идэвхтэй талбайг хадгална; талуудын харьцааг автоматаар засахгүй."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Хувиргалт"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG өгөгдмөл тоглуулалт"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Анхны HLG видеоны өгөгдмөл тоглуулах замыг сонгоно. Тоглуулах цэсний сонголт зөвхөн одоогийн файлд үйлчилнэ. Kodi өгөгдмөл нь эх HLG тоглуулалтыг ашиглана. SDR дүрслэл нь тохируулсан HDR/DV-ээс SDR руу хувиргах зорилтыг ашиглана."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV-ээс SDR зорилт"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 зорилт зөвхөн HDR10, HDR10+, Dolby Vision-оос SDR руу хувиргахад. Эх SDR тоглуулалт өөрчлөгдөхгүй. Тусгай утга дээд тодрол, гамма, доод хар түвшнийг тогтооно."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Лавлагаа (100 нит / гамма 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Гэрэлтэй өрөө (200 нит / гамма 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Тусгай / Проектор"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR зорилтот дээд тодрол (нит)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR зорилтот гамма"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR зорилтот хар түвшин (нит)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "SDR зорилтын тохиргоог шалгана уу"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Дүрслэлийн дэмжлэг шалгаж байна"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV гаралтын формат"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Dolby Vision : LLDV Reference-ийн давуу форматыг сонгоно уу. Боломж нь дэлгэц, драйвер, одоогийн HDMI таймингаас хамаарна."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Автомат"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Дэлгэцийн хүчинтэй өгөгдөл байхгүй"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Дэлгэц LLDV-д зориулж зарлаагүй"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Драйвер баталгаажуулаагүй"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI горим дэмжигдээгүй"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Нийцтэй формат байхгүй"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "HDMI дээр идэвхтэй"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Давуу форматаар сонгох боломжтой"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI дамжуулалт 12 битийн талбар ашиглана"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · Албадсан · туршилтын"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Идэвхтэй · албадсан · туршилтын"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Энэ таймингт нийцтэй LLDV гаралт байхгүй"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "10 битийн HDMI шаардлагатай"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision дүрсний мета өгөгдөл байхгүй эсвэл ашиглах боломжгүй."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 бүртгэлийн дэлгэрэнгүй"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Хэвийн"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Өргөтгөсөн"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Хэвийн нь CB1 анхааруулга, алдаа, тоглуулах болон дэлгэцийн гол үйл явдлыг хадгална. Өргөтгөсөн нь CB1 дэлгэрэнгүй оношилгоог багтаана. Kodi-ийн алдаа засах бүртгэлийг тусад нь удирдана."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Dolby Digital / Dolby Digital Plus-ийн ярианы түвшин хэвийн болгохыг унтраах"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Дэмжигдсэн AC-3 болон E-AC-3 шууд дамжуулах урсгалын ярианы түвшин хэвийн болгохыг саармагжуулж, тайлсан анхны түвшнийг хадгална. Dolby Digital Plus Atmos өөрчлөлтгүй дамжина."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Dolby TrueHD Atmos-ийн ярианы түвшин хэвийн болгохыг унтраах"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Дэмжигдсэн Dolby TrueHD шууд дамжуулах урсгал дахь Atmos үзүүлэлтийн ярианы түвшин хэвийн болгохыг саармагжуулна."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "DTS / DTS-HD-ийн ярианы түвшин хэвийн болгохыг унтраах"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Дэмжигдсэн DTS болон DTS-HD шууд дамжуулах урсгалын ярианы түвшин хэвийн болгохыг саармагжуулна."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR гаралтын өнгөний хамрах хүрээ"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "SDR видео тоглуулах өнгөний хамрах хүрээг сонгоно. Автомат нь дэмжигдсэн эх SDR-ийг хадгалж, SDR хувиргалтад BT.709 ашиглана."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Дэлгэц сонгосон BT.2020 форматыг зарлаагүй."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "Одоогийн HDMI гаралтад BT.2020 боломжгүй."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision идэвхтэй талбай"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Дэлгэцийн EDID байхгүй"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "Дэлгэцийн EDID дутуу"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "Дэлгэцийн EDID хүчингүй"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "ТВ Dolby Vision зарлаагүй"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Dolby Vision EDID блок дэмжигдээгүй эсвэл тодорхойгүй"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "ТВ Low-Latency Dolby Vision зарлаагүй"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "EDID дахь LLDV тодрол хүчингүй"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "EDID дахь LLDV үндсэн өнгө хүчингүй"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Боломжтой"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Зөвхөн LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Зөвхөн TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Дээд / хар"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID үндсэн өнгө"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Драйверийн дамжуулалт"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Драйвер форматыг татгалзсан"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI тайминг"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "EDID зорилтот өнгөний хамрах хүрээ хүчингүй"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : Өгөгдмөл"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Нягтрал нэмэгч – 1080p ба түүнээс дээш"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Нягтрал нэмэгч – 1080p-ээс доош"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Эх видеоны нягтралд үндэслэн шүүлтүүр сонгоно. Kodi өгөгдмөл нь видео хэмжээг өөрчлөх одоогийн тохиргоог хадгална."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Нягтрал нэмэгч"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Хурдан"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Эх формат"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Эх формат"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Дэлгэцийн дэлгэрэнгүй"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV боломжтой"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV боломжгүй"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "ТВ-ийн горимууд"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Дээд тодрол"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Хар түвшин"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Улаан x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Ногоон x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Цэнхэр x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID хэмжээ"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Албадсан · туршилтын"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "ТВ зарлаагүй"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ 10 битийн гаралт шаарддаг"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Драйвер HDR10+ дэмждэггүй"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "ТВ HDR10+ дэмждэггүй"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ багц илгээгээгүй"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ мета өгөгдөл дэмжигдээгүй"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Албадсан, туршилтын"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Нийцтэй HDMI формат сонгоно уу"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Багцалсан · туршилтын"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID үндсэн өнгийг BT.2020 өнгөний хамрах хүрээнд тохируулсан."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision тоглуулагчийн боловсруулалт"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Dolby Vision + HDR10+-ийг дараах байдлаар үзэх"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Баталгаажсан HDR10+ мета өгөгдөлтэй HEVC Dolby Vision 7 болон 8.1 профайлын видеоны өгөгдмөл оролтын форматыг сонгоно. Тохиргоо видеог нээхэд үйлчилнэ."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Дэмжигдээгүй кадрын хурд ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps нь LLDV-д хэт өндөр. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Энэ дэлгэц LLDV шаарддаг. LLDV Reference сонгоно уу."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR өгөгдмөл тоглуулалт"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Эх формат"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Эх SDR сонгох эсвэл SDR-ийг HDR10 (1000 нит) буюу Dolby Vision (600 нит) руу өргөтгөнө."
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI загвар"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Талуудын харьцаа"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Дуу"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Дундаж MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "AI өмнө бага/их/дунд"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Безьегийн муруй"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Битийн хурд"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Цэнхэр xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Буфер V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Кодек / тайлагч"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Өнгө"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Баталгаажсан эх"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Бүтээлч тохируулга"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 бага/их/дунд"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 бага/их/дунд"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV мета өгөгдөл үүсгэх"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Өгөгдөл"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Тайлагдсан гадаргуу"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Тайлагч"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Сүлжилт арилгах"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Дэлгэцийн гаралт"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Хаясан / алгассан"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Алдаа / давтах / сэргээсэн"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / нягтрал нэмэх"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Нөөц горим"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Файлын мета өгөгдөл"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Формат"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Ногоон xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI формат"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Оролт"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 зорилтот дэлгэцүүд"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 агуулгын төрөл"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 тохируулгын зорилт"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM горим / хувилбар"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 ажиллагааны горим / хувилбар"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ тулгуур / зэрэг"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 их / бага"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 тохируулгын зорилт"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 эхийн үндсэн өнгө"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Давхаргууд"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Түвшин"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Зураглалын мета өгөгдөл"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Мастерингийн их"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Мастерингийн их / бага"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Мастерингийн бага"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Санах ой"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Мета өгөгдөл"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Горимын өөрчлөлт"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Гаралт L1 бага/их/дунд"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Гаралтын сувгууд"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Пикселийн формат"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Тоглуулагчийн кэш"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Боловсруулалт"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Профайл / түвшин"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Улаан xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Дүрслэх хөдөлгүүр"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Дүрслэлийн анхааруулга"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Дүрслэл"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Ханалтын зураглал"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Дэлгэцэд дамжуулах контейнер"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Илгээсэн кодек"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "ТВ-д илгээсэн"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Дохио"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Эхийн HDR мета өгөгдөл"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Эхийн HDR10+ мета өгөгдөл"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Эхийн мета өгөгдөл"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Урсгал"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Зорилтот дэлгэц"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Температур"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Дамжуулалт"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 ашигласан"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Хувилбар / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Видео"

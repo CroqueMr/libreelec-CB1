@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: fi_fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision -profiili"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Värialue"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Täysi (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Rajoitettu (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Videolähdön värialue. \"Automaattinen\" jättää valinnan näytönohjaimen ajurille. \"Täysi\" ja \"Rajoitettu\" pyytävät ajuria käyttämään kyseistä aluetta ja ilmoittamaan siitä näytölle, jos ajuri tukee sitä. Ilman ajurin tukea Kodi muuntaa kuvan itse rajoitetulle alueelle, kun Rajoitettu on valittu. Valitse näytön odottama alue: rajoitettu tavalliselle HDMI-televisiolle, täysi PC-näytölle tai näytölle, jossa on täyden alueen tila."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Värimuoto"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Värimuoto, jolla kuva lähetetään näytölle. \"Automaattinen\" jättää valinnan näytönohjaimen ajurille. HDMI:llä se on RGB, ellei käytettävissä oleva kaistanleveys edellytä YCbCr 4:2:0 -muotoa. Muita muotoja pyydetään ajurilta, eivätkä ne välttämättä toimi kaikilla näytöillä tai videotiloilla. Jos ajuri ei tarjoa muotoa, asetus palautuu automaattiseksi. Jos näyttö tai tila hylkää muodon, Kodi palaa automaattiseen valintaan kyseisessä tilassa. YCbCr-muodot käyttävät aina rajoitettua aluetta, joten värialueasetus ohitetaan ja ajuri tekee muunnoksen. \"Mukautuva\" käyttää automaattista valintaa, mutta vaihtaa YCbCr 4:2:2 -muotoon tai 4:2:0-muotoon, jos ajuri ei tue 4:2:2-muotoa, kun videossa on yli 8 bittiä komponenttia kohti ja videotila on liian nopea RGB:lle kyseisellä bittisyvyydellä, esimerkiksi 4K 50 tai 60 Hz:n taajuudella HDMI 2.0:n kautta. Muoto ei vaihdu HDMI 2.1:ksi tunnistetulla yhteydellä, joka pystyy siirtämään videon RGB-muodossa. Vaatii Linux-ytimen, jossa liittimellä on \"color format\" -ominaisuus."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Mukautuva"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Enimmäisbittisyvyys"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Suurin bittimäärä värikomponenttia kohti, jonka näytönohjaimen ajuri saa käyttää näytölle. \"Automaattinen\" käyttää ajurin oletusta, joka joillakin ajureilla on 8 bittiä. Valitse vähintään 10 bittiä, jotta 10-bittinen video näkyy ilman muunnosta 8 bittiin. Ajuri pienentää syvyyttä itse, jos näyttö tai videotila ei tue sitä. Mukautuvalla värimuodolla 8 bitin raja poistaa YCbCr-muotoon vaihtamisen käytöstä."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bittiä"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bittiä"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bittiä"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision -moottori"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision -toiston oletus"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision: Referenssi"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ -muunnos"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi: Oletus"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Valitse oletustoistoketju Dolby Vision -lähteille, myös HLG-pohjaiselle Dolby Visionille. Uudet tiedostot käyttävät tätä oletusta. Toistovalikon valinnat koskevat vain nykyistä tiedostoa. Kodin oletus käyttää Kodin omaa toistoa."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Laajennetut toistotiedot"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Näytä laajennetut toistotiedot painettaessa O-näppäintä. Poista käytöstä, jos haluat käyttää Kodin alkuperäistä tietopaneelia."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Toistotiedot"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision: Mukautuva HDR-kartoitus"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10-muunnosmenetelmä"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10-renderöinti käyttää lähteen metatietoja. LLDV Reference: HDR10-lähtö sovittaa kuvan näytön määritettyyn huippukirkkauteen, mustan tasoon ja värintoistoalueeseen. HDR10+ lähettää kuvan tilastot ja esitettävissä olevat säädöt yhteensopivaan näyttöön."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10: Renderöinti"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10: LLDV Reference -muunnos"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - TV:n huippuluminanssi (nits)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Anna TV:n tunnettu huippuluminanssi väliltä 1–10000 nits. Se on käsittelyn viitearvo, ei TV:stä mitattu valontuotto. LLDV Reference: HDR10-lähdöllä on omat näytön kalibrointiasetuksensa."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV:n paneelityyppi"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Valinnainen TV:n paneelityyppi. Huippuluminanssi ja värintoistoalue määrittävät manuaalisen profiilin."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Ei asetettu"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV:n värintoistoalue"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Käytä useimmille HDR-televisioille P3-D65:tä; valitse tunnettu vaihtoehto tarvittaessa. Tämä valitsee värintoistoalueen, ei erillistä valkopistettä tai mitattua kalibrointia."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Ei Dolby Vision -lähtöä"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "Ei HDR10-lähtöä"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU-käsittely ei käytettävissä"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Tila ei käytettävissä lähteelle"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Määritä TV-profiili"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Lähdön aktivointi epäonnistui"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Näytön palautus epäonnistui"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Yhteyden vähimmäissyvyys"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Lähdön saatavuus"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Atomisen lähdön tulos"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Ei käytettävissä"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "Vähintään {} bittiä"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Määritä TV-profiili"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Aseta huippukirkkaus ja värintoistoalue Asiantuntija- tai Mukautuva HDR-kartoitus -tilaa varten."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Näytä toistotila alussa"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Näyttää hyväksytyn toistotilan kerran videon alussa."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Toistotila"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Poista TV:n dynaaminen sävykartoitus käytöstä"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10-toiston oletus"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi: Oletus"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision: Renderöinti"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision: Mukautuva HDR-kartoitus"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Valitse oletustoistoketju HDR10-lähteille. Uudet tiedostot käyttävät tätä oletusta. Toistovalikon valinnat koskevat vain nykyistä tiedostoa. Mukautuva tila vaatii TV-profiilin. Kodin oletus käyttää Kodin omaa toistoa."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Pikavaihto"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Odottaa"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Valittu"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Lähtö"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision mukautuva HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Master Reference on suositeltava LLDV:n sijaan."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Asynkroninen kuvien valmistelu"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Valmistelee enintään yhden seuraavan CB1-kuvan nykyisen kuvan esittämisen aikana. Natiivi- ja varatoisto eivät muutu. Koskee seuraavaa videota."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL-skaalaus"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL-skaalaus: VAAPI, bilineaarinen (GPU) tai Referenssi (GPU). Master Reference käyttää aina Referenssi (GPU) -menetelmää. Jos VAAPI ei ole käytettävissä, käytetään bilineaarista (GPU) menetelmää."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilineaarinen (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Aseta HDR-tavoitekirkkaus"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Aseta HDR-tavoitevärialue"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision: Mukautuva HDR-kartoitus"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Renderöinnin suorituskykyvara ei riitä. Vaihdetaan Dolby Vision Referenssi -tilaan."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference -lähtö"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Ensisijainen TV:n käsittelemä siirtomuoto. Profiili 5 säilyy suorana IPT:nä."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Salli Master Reference -tilan vaihto Referenssiin"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Vaihtaa, kun renderöinnin suorituskykyvara on jatkuvasti riittämätön. Pois käytöstä säilyttää tiukan Master Reference -tilan."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+: Muunnos"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "Ei HDR10+:aa HDMI:n kautta"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Poista L2-säädöt käytöstä"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Vain Referenssi ja Master Reference. L8-säädöt pysyvät käytössä."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Bittikarttatekstitykset (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Bittikarttatekstityksen alkuperäinen muoto"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Automaattinen säilyttää natiivin tulkinnan. Valitse tarvittaessa SDR tai PQ. Ota muutos käyttöön valitsemalla tekstitysraita uudelleen tai käynnistämällä toisto uudelleen. Ei koske levyvalikoita."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Automaattinen (natiivi tulkinta)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Bittikarttatekstityksen sijainti"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Siirtää koko bittikarttatekstityksen lohkoa suhteessa videon tai näytön alkuperäiseen geometriaan. Tekstimuotoiset tekstitykset ja levyvalikkojen grafiikka eivät muutu."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Alkuperäinen sijainti"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Videon alareuna"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Videon yläreuna"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Näytön alareuna"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Näytön yläreuna"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Manuaalinen siirto"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Bittikarttatekstityksen pystysiirto"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Positiiviset arvot siirtävät bittikarttatekstityksiä ylöspäin. Koko lohko pysyy näytön sisällä. Nolla säilyttää valitun sijainnin. Manuaalisessa siirrossa toiminnot subtitleshiftup ja subtitleshiftdown muuttavat arvoa toiston aikana."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Bittikarttatekstityksen koko"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% säilyttää alkuperäisen koon. Moniriviset bittikartat skaalataan yhtenä lohkona; liian suuret lohkot rajoitetaan näytön kokoon."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR-bittikarttojen kirkkaus"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR-bittikarttojen värikylläisyys"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ-bittikarttojen kirkkaus"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ-bittikarttojen värikylläisyys"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Säätää vain bittikarttatekstityksiä niiden alkuperäisessä kuva-alueessa ennen sommittelua. 100% säilyttää alkuperäiset värit. Muutokset tulevat voimaan myös tauon aikana. Tekstimuotoiset tekstitykset, levyvalikot ja elokuvan pikselit eivät muutu."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision: Renderöinti"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Pikselit ennallaan. Ei HDR10+-käyrää tai värikylläisyyttä."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Lisää CM4.0-metatiedot"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Lisää CM4-metatiedot muuttamatta videon pikseleitä tai poistamatta L2-säätöjä. TV:n renderöinti voi muuttua. Vain Referenssi ja Master Reference."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Vain jos lähteessä ei ole L2-säätöjä"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Aina"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Automaattinen"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Automaattinen 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 Automaattinen -kynnys"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Lähde: lisää metatiedot, kun TV:n huippukirkkaus kattaa masteroinnin huippukirkkauden. Muut valinnat käyttävät kiinteää masterointirajaa. Lähteet ilman L2:ta täyttävät ehdon aina."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Lähde"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 Automaattinen 2 -vara (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Lisää metatiedot, kun L1-huippu ei ylitä TV:n huippukirkkautta lisättynä tällä varalla. Vaatii TV:n huippukirkkauden. Lähteet ilman L2:ta täyttävät ehdon aina."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Referenssi (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+-toiston oletus"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Valitse oletustoistoketju HDR10+-lähteille. Uudet tiedostot käyttävät tätä oletusta. Toistovalikon valinnat koskevat vain nykyistä tiedostoa. Kodin oletus käyttää Kodin omaa toistoa."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+: Natiivi"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10-renderöinnin huippukirkkaus"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Anna mitattu huippukirkkaus manuaalisesti: 50–10000 nits, 0.1 nitin askelin. Nolla tarkoittaa, ettei arvoa ole määritetty. Poista näytön ylimääräinen sävykartoitus käytöstä, kun vertaat tätä soittimessa tehtävää kartoitusta."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - Näytön mustan taso HDR10-renderöinnissä"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Näytön arvioitu alin mustan taso. Mukautettu korvaa arvion muuttamatta huippukirkkautta tai värintoistoaluetta."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projektori (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Mukautettu"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - Mukautettu HDR10-mustan taso (nits)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0–0.5 nit, 0.0001 nitin askelin. Arvo tallennetaan valitusta mustan tason esiasetuksesta riippumatta."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10-renderöinnin tavoitevärialue"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Renderöinnin nimellinen värivolyymi. HDMI-lähtö säilyy muodossa BT.2020 PQ. BT.2020:n valitseminen ei tarkoita, että näyttö kattaa koko värintoistoalueen."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Optimoitu GUI-renderöinti"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Vähentää GUI:n sommittelutyötä Dolby Vision -toiston aikana tuetuilla GPU:illa. Elokuvan pikselit ja metatiedot eivät muutu; GUI:ssa voi olla hyvin pieniä eroja. Pois käytöstä säilyttää nykyisen renderöintiketjun."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Käytä koodattua kuvaa Dolby Visionin aktiivisena alueena"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Ohittaa tason 5 reunukset vain valmiiksi rajatuissa tiedostoissa, joiden metatietoja ei ole päivitetty vastaavasti. Kodin zoomaus ja sijoittelu ovat edelleen käytössä. Pois käytöstä säilyttää alkuperäisen aktiivisen alueen; kuvasuhdetta ei korjata automaattisesti."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR: Muunnos"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG-toiston oletus"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Valitse alkuperäisen HLG-videon oletustoistoketju. Toistovalikon valinnat koskevat vain nykyistä tiedostoa. Kodin oletus käyttää natiivia HLG-toistoa. SDR-renderöinti käyttää määritettyä HDR/DV–SDR-muunnoksen kohdetta."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV–SDR-muunnoksen kohde"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709-kohde vain HDR10-, HDR10+- ja Dolby Vision -muunnoksille SDR:ksi. Natiivi SDR-toisto ei muutu. Mukautetut arvot määrittävät huippuluminanssin, gamman ja alimman mustan tason."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Referenssi (100 nits / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Valoisa huone (200 nits / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Mukautettu / Projektori"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR-tavoitekirkkaus (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR-tavoitegamma"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR-tavoitemustan taso (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Tarkista SDR-kohdeasetukset"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Tarkistetaan renderöintitukea"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV-lähtömuoto"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Valitse ensisijainen muoto Dolby Vision: LLDV Reference -tilalle. Saatavuus riippuu näytöstä, ajurista ja nykyisestä HDMI-ajoituksesta."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Automaattinen"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bittiä"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bittiä"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bittiä"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bittiä"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bittiä"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bittiä"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "Ei kelvollisia näyttötietoja"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Näyttö ei ilmoita LLDV-tukea muodolle"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Ajuri ei ole vahvistanut"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI-tilaa ei tueta"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "Ei yhteensopivaa muotoa"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Aktiivinen HDMI:ssä"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Valittavissa ensisijaiseksi muodoksi"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI-siirto käyttää 12-bittisiä kenttiä"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bittinen · Pakotettu · kokeellinen"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Aktiivinen · pakotettu · kokeellinen"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "Ei yhteensopivaa LLDV-lähtöä tällä ajoituksella"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Vaatii 10-bittisen HDMI:n"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision -kuvan metatiedot puuttuvat tai eivät ole käyttökelpoisia."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1-lokin tarkkuus"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Normaali"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Laajennettu"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Normaali säilyttää CB1:n varoitukset, virheet ja tärkeimmät toisto- ja näyttötapahtumat. Laajennettu sisältää yksityiskohtaisen CB1-diagnostiikan. Kodin virheenkorjauslokitusta hallitaan erikseen."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Poista dialogin normalisointi käytöstä Dolby Digital / Dolby Digital Plus -äänelle"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Säilyttää alkuperäisen dekoodatun tason neutraloimalla dialogin normalisoinnin tuetuissa AC-3- ja E-AC-3-läpivientivirroissa. Dolby Digital Plus Atmos välitetään muuttamattomana."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Poista dialogin normalisointi käytöstä Dolby TrueHD Atmos -äänelle"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Neutraloi Atmos-esityksen dialogin normalisoinnin tuetuissa Dolby TrueHD -läpivientivirroissa."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Poista dialogin normalisointi käytöstä DTS / DTS-HD -äänelle"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Neutraloi dialogin normalisoinnin tuetuissa DTS- ja DTS-HD-läpivientivirroissa."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR-lähdön värintoistoalue"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Valitse SDR-videotoiston värintoistoalue. Automaattinen säilyttää tuetun natiivin SDR:n ja käyttää BT.709:ää SDR-muunnokseen."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "Näyttö ei ilmoita valittua BT.2020-muotoa."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 ei ole käytettävissä nykyiselle HDMI-lähdölle."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Visionin aktiivinen alue"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Näytön EDID ei käytettävissä"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "Näytön EDID puutteellinen"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "Näytön EDID virheellinen"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV ei ilmoita Dolby Vision -tukea"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Dolby Vision EDID -lohkoa ei tueta tai se on tulkinnanvarainen"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV ei ilmoita pienen viiveen Dolby Vision -tukea"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Virheellinen LLDV-luminanssi EDID:ssä"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Virheelliset LLDV-päävärit EDID:ssä"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Käytettävissä"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "Vain LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV:n käsittely + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "Vain TV:n käsittely"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Huippu / musta"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID-päävärit"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Ajurin siirtomuoto"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Ajuri hylkäsi muodon"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI-ajoitus"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Virheellinen EDID-tavoitevärialue"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodin oletus"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Skaalaussuodatin – 1080p ja suuremmat"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Skaalaussuodatin – Alle 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Valitse suodatin lähdevideon resoluution perusteella. Kodin oletus säilyttää nykyiset videon skaalausasetukset."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Skaalaussuodatin"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10: Natiivi"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG: Natiivi"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Näytön tiedot"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV käytettävissä"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV ei käytettävissä"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV-tilat"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Huippuluminanssi"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Mustan taso"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Punainen x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Vihreä x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Sininen x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID:n koko"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Pakotettu · kokeellinen"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV ei ilmoita tukea"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ vaatii 10-bittisen lähdön"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Ajuri ei tue HDR10+:aa"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV ei tue HDR10+:aa"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+-pakettia ei lähetetty"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+-metatietoja ei tueta"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Pakotettu, kokeellinen"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Valitse yhteensopiva HDMI-muoto"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Pakattu · kokeellinen"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID-päävärit sovitettu BT.2020-värintoistoalueeseen."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Soittimen käsittelemä Dolby Vision"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Käsittele Dolby Vision + HDR10+ muodossa"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Valitse oletustulomuoto HEVC Dolby Vision -profiilien 7 ja 8.1 videoille, joissa on vahvistetut HDR10+-metatiedot. Asetusta käytetään videota avattaessa."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Kuvataajuutta ei tueta ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps liian suuri LLDV:lle. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "Tämä näyttö vaatii LLDV:n. Valitse LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR-toiston oletus"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR: Natiivi"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Valitse natiivi SDR tai laajenna SDR muotoon HDR10 (1000 nits) tai Dolby Vision (600 nits)."
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI-malli"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Kuvasuhde"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Ääni"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "MaxRGB-keskiarvo"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Ennen AI:ta min/maks/ka"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bézier-käyrä"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Bittinopeus"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Sininen xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Puskurit V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Koodekki / dekooderi"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Väri"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Vahvistettu lähde"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Luovat säädöt"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min/maks/ka"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min/maks/ka"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV-metatietojen luonti"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Data"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Dekoodattu pinta"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Dekooderi"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Lomituksen poisto"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Näyttölähtö"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Pudotetut / ohitetut"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Virhe / uusinta / palautettu"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / skaalaus"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Varatila"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "Tiedoston metatiedot"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Muoto"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Vihreä xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI-muoto"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Tulo"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 kohdenäytöt"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 sisältötyyppi"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2-säätökohteet"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM-tila / versio"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 ajotila / versio"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ-ankkuri / teho"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 maks. / min."
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8-säätökohteet"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 lähteen päävärit"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Kerrokset"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Tasot"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Kartoituksen metatiedot"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Masterointi maks."
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Masterointi maks. / min."
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Masterointi min."
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Muisti"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metatiedot"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Tilan vaihto"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Lähtö L1 min/maks/ka"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Lähtökanavat"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Pikselimuoto"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Soittimen välimuisti"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Käsittely"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profiili / taso"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Punainen xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Renderöintimoottori"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Renderöintivaroitus"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Renderöinti"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Värikylläisyyden kartoitus"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Scanout-säiliö"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Lähetetty koodekki"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Lähetetty TV:lle"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Signaali"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Lähteen HDR-metatiedot"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Lähteen HDR10+-metatiedot"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Lähteen metatiedot"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Virta"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Kohdenäyttö"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Lämpötila"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Siirto"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1:n käyttämät"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Versio / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"

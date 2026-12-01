@@ -1,0 +1,1384 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: hi_in\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision प्रोफ़ाइल"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "रंग सीमा"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "पूर्ण (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "सीमित (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "वीडियो आउटपुट की रंग सीमा। \"स्वतः\" चयन ग्राफ़िक्स ड्राइवर पर छोड़ता है। \"पूर्ण\" और \"सीमित\" ड्राइवर को वही सीमा आउटपुट करने और समर्थित होने पर डिस्प्ले को इसकी सूचना देने के लिए कहते हैं। ड्राइवर का समर्थन न होने पर सीमित चुनने से Kodi स्वयं सीमित सीमा में बदलता है। अपने डिस्प्ले के अनुसार सीमा चुनें: सामान्य HDMI TV के लिए सीमित, PC मॉनिटर या पूर्ण सीमा मोड वाले डिस्प्ले के लिए पूर्ण।"
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "रंग फ़ॉर्मैट"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "डिस्प्ले को चित्र भेजने का रंग फ़ॉर्मैट। \"स्वतः\" ग्राफ़िक्स ड्राइवर को चुनने देता है; HDMI के लिए यह RGB है, जब तक उपलब्ध बैंडविड्थ के लिए YCbCr 4:2:0 आवश्यक न हो। अन्य विकल्प ड्राइवर से अनुरोधित होते हैं और हर डिस्प्ले या वीडियो मोड के साथ काम नहीं कर सकते: ड्राइवर विकल्प न दे तो सेटिंग स्वतः पर लौटती है, और डिस्प्ले या मोड उसे अस्वीकार करे तो Kodi उस मोड के लिए स्वतः पर लौटता है। YCbCr फ़ॉर्मैट हमेशा सीमित सीमा वाले होते हैं, इसलिए रंग सीमा सेटिंग अनदेखी होती है और ड्राइवर रूपांतरण करता है। \"अनुकूली\" स्वतः का उपयोग करता है, लेकिन प्रति घटक 8 बिट से अधिक वीडियो के लिए, जब वीडियो मोड उस गहराई पर RGB के लिए बहुत तेज़ हो, YCbCr 4:2:2 या ड्राइवर में 4:2:2 न होने पर 4:2:0 पर जाता है, जैसे HDMI 2.0 पर 50 या 60 Hz में 4K। HDMI 2.1 के रूप में पहचाने गए लिंक पर यह स्विच नहीं करता, क्योंकि वह इसे RGB में भेज सकता है। \"color format\" कनेक्टर प्रॉपर्टी वाला Linux कर्नेल आवश्यक है।"
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "अनुकूली"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "अधिकतम बिट गहराई"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "रंग के प्रति घटक अधिकतम बिट जिन्हें ग्राफ़िक्स ड्राइवर डिस्प्ले के लिए उपयोग कर सकता है। \"स्वतः\" ड्राइवर का डिफ़ॉल्ट रखता है, जिसे कुछ ड्राइवर 8 बिट पर रखते हैं। 10 बिट वीडियो को 8 बिट में घटाए बिना दिखाने के लिए कम से कम 10 बिट चुनें। डिस्प्ले या वीडियो मोड वह गहराई न संभाल सके तो ड्राइवर स्वयं गहराई घटाता है; \"अनुकूली\" रंग फ़ॉर्मैट के साथ 8 बिट सीमा YCbCr पर स्विच बंद कर देती है।"
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 बिट"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 बिट"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 बिट"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision इंजन"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision का डिफ़ॉल्ट प्लेबैक"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : संदर्भ"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ रूपांतरण"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : डिफ़ॉल्ट"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Dolby Vision स्रोतों के लिए डिफ़ॉल्ट प्लेबैक पथ चुनें, जिसमें HLG आधारित Dolby Vision भी शामिल है। नई फ़ाइलें इस डिफ़ॉल्ट का उपयोग करती हैं। प्लेबैक मेनू का चयन केवल वर्तमान फ़ाइल पर लागू होता है। Kodi डिफ़ॉल्ट में Kodi का मूल प्लेबैक होता है।"
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "उन्नत प्लेयर जानकारी"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "O दबाने पर उन्नत प्लेयर जानकारी दिखाएँ। Kodi का मूल जानकारी पैनल उपयोग करने के लिए बंद करें।"
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "प्लेयर जानकारी"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : अनुकूली HDR मैपिंग"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 रूपांतरण विधि"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 रेंडरिंग स्रोत मेटाडेटा का उपयोग करती है। LLDV Reference : HDR10 आउटपुट कॉन्फ़िगर किए गए डिस्प्ले की चरम चमक, काले स्तर और रंग विस्तार पर मैप करता है। HDR10+ चित्र के आँकड़े और निरूपण योग्य समायोजन संगत डिस्प्ले को भेजता है।"
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : रेंडरिंग"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference रूपांतरण"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - TV की चरम दीप्ति (निट)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "TV की ज्ञात चरम दीप्ति 1 से 10000 निट तक दर्ज करें। यह प्रोसेसिंग संदर्भ है, TV के प्रकाश का मापन नहीं। LLDV Reference : HDR10 आउटपुट की अलग डिस्प्ले कैलिब्रेशन सेटिंग हैं।"
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV पैनल प्रकार"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "TV पैनल प्रकार वैकल्पिक है। चरम दीप्ति और रंग विस्तार मैनुअल प्रोफ़ाइल तय करते हैं।"
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "सेट नहीं"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV रंग विस्तार"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "अधिकतर HDR TV के लिए P3-D65 चुनें; उपयुक्त होने पर ज्ञात विकल्प चुनें। यह रंग विस्तार चुनता है, अलग श्वेत बिंदु या मापा हुआ कैलिब्रेशन नहीं।"
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Dolby Vision आउटपुट नहीं"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "HDR10 आउटपुट नहीं"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU प्रोसेसिंग अनुपलब्ध"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "स्रोत के लिए मोड अनुपलब्ध"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "TV प्रोफ़ाइल कॉन्फ़िगर करें"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "आउटपुट सक्रियण विफल"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "डिस्प्ले बहाली विफल"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "लिंक का न्यूनतम स्तर"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "आउटपुट उपलब्धता"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "परमाण्विक आउटपुट परिणाम"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "अनुपलब्ध"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "न्यूनतम {} बिट"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - TV प्रोफ़ाइल कॉन्फ़िगर करें"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "विशेषज्ञ या अनुकूली HDR मैपिंग के लिए चरम चमक और रंग विस्तार सेट करें।"
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "शुरू में प्लेबैक मोड दिखाएँ"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "वीडियो शुरू होने पर स्वीकार किया गया प्लेबैक मोड एक बार दिखाएँ।"
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "प्लेबैक मोड"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "TV की डायनामिक टोन मैपिंग बंद करें"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10 का डिफ़ॉल्ट प्लेबैक"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : डिफ़ॉल्ट"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : रेंडरिंग"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : अनुकूली HDR मैपिंग"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "HDR10 स्रोतों के लिए डिफ़ॉल्ट प्लेबैक पथ चुनें। नई फ़ाइलें इस डिफ़ॉल्ट का उपयोग करती हैं। प्लेबैक मेनू का चयन केवल वर्तमान फ़ाइल पर लागू होता है। अनुकूली मोड के लिए TV प्रोफ़ाइल आवश्यक है। Kodi डिफ़ॉल्ट में Kodi का मूल प्लेबैक होता है।"
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "त्वरित स्विच"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "लंबित"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "चयनित"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "आउटपुट"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision अनुकूली HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "LLDV के बजाय Master Reference अनुशंसित है।"
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "असिंक्रोनस फ़्रेम तैयारी"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "वर्तमान फ़्रेम प्रदर्शित होने के दौरान अधिकतम एक अगला CB1 फ़्रेम तैयार करें। मूल और वैकल्पिक प्लेबैक अपरिवर्तित रहते हैं। अगले वीडियो पर लागू होता है।"
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL अपस्केलिंग"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL अपस्केलिंग: VAAPI, GPU द्विरेखीय या संदर्भ GPU। Master Reference हमेशा संदर्भ GPU का उपयोग करता है। VAAPI अनुपलब्ध होने पर GPU द्विरेखीय का उपयोग होता है।"
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "द्विरेखीय (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "HDR लक्ष्य की चरम चमक सेट करें"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "HDR लक्ष्य का रंग विस्तार सेट करें"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : अनुकूली HDR मैपिंग"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "रेंडरिंग की अतिरिक्त क्षमता अपर्याप्त है। Dolby Vision संदर्भ पर स्विच हो रहा है।"
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference आउटपुट"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "पसंदीदा TV-Led ट्रांसपोर्ट। प्रोफ़ाइल 5 में सीधे IPT का उपयोग जारी रहता है।"
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Master Reference को संदर्भ पर स्विच करने दें"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "रेंडरिंग की अतिरिक्त क्षमता लगातार अपर्याप्त होने पर स्विच करें। बंद रखने पर Master Reference कठोर रूप से लागू रहता है।"
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : रूपांतरण"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDMI से HDR10+ उपलब्ध नहीं"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "L2 समायोजन बंद करें"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "केवल संदर्भ और Master Reference। L8 समायोजन सक्रिय रहते हैं।"
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "बिटमैप उपशीर्षक (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "बिटमैप उपशीर्षक का मूल रंग क्षेत्र"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "स्वतः मूल व्याख्या बनाए रखता है। आवश्यकता होने पर SDR या PQ चुनें। लागू करने के लिए उपशीर्षक ट्रैक फिर चुनें या प्लेबैक फिर खोलें। डिस्क मेनू शामिल नहीं हैं।"
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "स्वतः (मूल व्याख्या)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "बिटमैप उपशीर्षक की स्थिति"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "पूरे बिटमैप उपशीर्षक ब्लॉक को मूल वीडियो या स्क्रीन की ज्यामिति के सापेक्ष खिसकाएँ। टेक्स्ट उपशीर्षक और डिस्क मेनू ग्राफ़िक्स अपरिवर्तित हैं।"
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "मूल स्थिति"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "वीडियो के नीचे"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "वीडियो के ऊपर"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "स्क्रीन के नीचे"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "स्क्रीन के ऊपर"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "मैनुअल ऑफ़सेट"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "बिटमैप उपशीर्षक का लंबवत ऑफ़सेट"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "धनात्मक मान बिटमैप उपशीर्षक को ऊपर ले जाते हैं। पूरा ब्लॉक स्क्रीन के भीतर रहता है। शून्य चुनी गई स्थिति रखता है। मैनुअल ऑफ़सेट के साथ subtitleshiftup और subtitleshiftdown क्रियाएँ प्लेबैक के दौरान यह मान बदलती हैं।"
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "बिटमैप उपशीर्षक का आकार"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% मूल आकार रखता है। कई पंक्तियों के बिटमैप एक ब्लॉक के रूप में स्केल होते हैं; बहुत बड़े ब्लॉक स्क्रीन में समाने के लिए सीमित होते हैं।"
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR में बनाए बिटमैप की चमक"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR में बनाए बिटमैप की संतृप्ति"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ में बनाए बिटमैप की चमक"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ में बनाए बिटमैप की संतृप्ति"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "संयोजन से पहले केवल बिटमैप उपशीर्षक को उनके मूल रंग क्षेत्र में समायोजित करें। 100% मूल रंग रखता है। बदलाव रुके हुए प्लेबैक में भी लागू होते हैं। टेक्स्ट उपशीर्षक, डिस्क मेनू और फ़िल्म पिक्सेल अपरिवर्तित हैं।"
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : रेंडरिंग"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "पिक्सेल अपरिवर्तित। HDR10+ वक्र या संतृप्ति नहीं।"
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "CM4.0 मेटाडेटा जोड़ें"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "वीडियो पिक्सेल बदले या L2 समायोजन हटाए बिना CM4 मेटाडेटा जोड़ता है। TV रेंडरिंग बदल सकती है। केवल संदर्भ और Master मोड।"
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "केवल जब स्रोत में L2 समायोजन न हों"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "हमेशा"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "स्वतः"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "स्वतः 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 स्वतः ट्रिगर"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "स्रोत: जब TV की चरम चमक मास्टरिंग की चरम चमक को कवर करे तब जोड़ें। अन्य विकल्प निश्चित मास्टरिंग सीमा उपयोग करते हैं। L2 रहित स्रोत हमेशा पात्र हैं।"
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "स्रोत"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 निट"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 निट"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 निट"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 निट"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 स्वतः 2 का मार्जिन (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "जब तक L1 की चरम चमक TV की चरम चमक और इस मार्जिन के योग में समाती है, जोड़ें। TV की चरम चमक आवश्यक है। L2 रहित स्रोत हमेशा पात्र हैं।"
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "संदर्भ (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+ का डिफ़ॉल्ट प्लेबैक"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HDR10+ स्रोतों के लिए डिफ़ॉल्ट प्लेबैक पथ चुनें। नई फ़ाइलें इस डिफ़ॉल्ट का उपयोग करती हैं। प्लेबैक मेनू का चयन केवल वर्तमान फ़ाइल पर लागू होता है। Kodi डिफ़ॉल्ट में Kodi का मूल प्लेबैक होता है।"
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : मूल"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 रेंडरिंग की चरम चमक"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "मापी गई चरम चमक मैनुअल रूप से दर्ज करें: 50 से 10000 निट, 0.1 निट के चरणों में। शून्य का अर्थ कॉन्फ़िगर नहीं है। प्लेयर द्वारा की गई इस मैपिंग की तुलना करते समय डिस्प्ले पर अतिरिक्त टोन मैपिंग बंद करें।"
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - HDR10 रेंडरिंग का डिस्प्ले काला स्तर"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "डिस्प्ले के न्यूनतम काले स्तर का अनुमान। कस्टम सेटिंग चरम चमक या रंग विस्तार बदले बिना अनुमान को बदलती है।"
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 निट)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 निट)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "प्रोजेक्टर (0.05 निट)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "कस्टम"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - HDR10 रेंडरिंग का कस्टम काला स्तर (निट)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 से 0.5 निट, 0.0001 निट के चरणों में। यह मान चयनित काले स्तर के प्रीसेट से स्वतंत्र रूप से याद रखा जाता है।"
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10 रेंडरिंग का लक्ष्य रंग विस्तार"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "नाममात्र रेंडरिंग रंग आयतन। HDMI आउटपुट BT.2020 PQ रहता है। BT.2020 चुनने का अर्थ यह नहीं कि डिस्प्ले संपूर्ण रंग विस्तार कवर करता है।"
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "अनुकूलित GUI रेंडरिंग"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "समर्थित GPU पर Dolby Vision प्लेबैक के दौरान GUI संयोजन का काम घटाएँ। फ़िल्म पिक्सेल और मेटाडेटा अपरिवर्तित रहते हैं; GUI में बहुत छोटे अंतर संभव हैं। बंद रखने पर मौजूदा रेंडरिंग पथ रहता है।"
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "एन्कोड किए गए फ़्रेम को Dolby Vision सक्रिय क्षेत्र मानें"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Level 5 की सीमाएँ केवल ऐसी फ़ाइलों के लिए अनदेखी करें जिन्हें संबंधित मेटाडेटा के बिना पहले ही काटा गया है। Kodi ज़ूम और स्थिति अब भी लागू होते हैं। बंद रखने पर मूल निर्धारित सक्रिय क्षेत्र रहता है; स्वतः पहलू अनुपात सुधार नहीं होता।"
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : रूपांतरण"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG का डिफ़ॉल्ट प्लेबैक"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "मूल HLG वीडियो के लिए डिफ़ॉल्ट प्लेबैक पथ चुनें। प्लेबैक मेनू का चयन केवल वर्तमान फ़ाइल पर लागू होता है। Kodi डिफ़ॉल्ट में मूल HLG प्लेबैक होता है। SDR रेंडरिंग कॉन्फ़िगर किए गए HDR/DV से SDR लक्ष्य का उपयोग करती है।"
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV से SDR लक्ष्य"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 लक्ष्य केवल HDR10, HDR10+ और Dolby Vision से SDR रूपांतरण के लिए। मूल SDR प्लेबैक अपरिवर्तित है। कस्टम मान चरम दीप्ति, गामा और न्यूनतम काला स्तर सेट करते हैं।"
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "संदर्भ (100 निट / गामा 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "उजला कमरा (200 निट / गामा 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "कस्टम / प्रोजेक्टर"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR लक्ष्य चरम चमक (निट)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR लक्ष्य गामा"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR लक्ष्य काला स्तर (निट)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "SDR लक्ष्य सेटिंग जाँचें"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "रेंडरिंग समर्थन की जाँच"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV आउटपुट फ़ॉर्मैट"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Dolby Vision : LLDV Reference के लिए पसंदीदा फ़ॉर्मैट चुनें। उपलब्धता डिस्प्ले, ड्राइवर और वर्तमान HDMI टाइमिंग पर निर्भर करती है।"
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "स्वतः"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "मान्य डिस्प्ले डेटा नहीं"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "डिस्प्ले ने LLDV के लिए घोषित नहीं किया"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "ड्राइवर द्वारा सत्यापित नहीं"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI मोड असमर्थित"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "कोई संगत फ़ॉर्मैट नहीं"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "HDMI पर सक्रिय"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "पसंदीदा फ़ॉर्मैट के रूप में उपलब्ध"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI ट्रांसपोर्ट 12 बिट फ़ील्ड उपयोग करता है"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · बाध्य · प्रायोगिक"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "सक्रिय · बाध्य · प्रायोगिक"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "इस टाइमिंग पर संगत LLDV आउटपुट नहीं"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "10 बिट HDMI आवश्यक"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision चित्र मेटाडेटा गायब है या उपयोग योग्य नहीं है।"
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 लॉग विवरण"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "सामान्य"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "उन्नत"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "सामान्य CB1 चेतावनियाँ, त्रुटियाँ और प्रमुख प्लेबैक व डिस्प्ले घटनाएँ रखता है। उन्नत में विस्तृत CB1 निदान शामिल हैं। Kodi डीबग लॉगिंग अलग नियंत्रित होती है।"
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Dolby Digital / Dolby Digital Plus के लिए संवाद सामान्यीकरण बंद करें"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "समर्थित AC-3 और E-AC-3 पासथ्रू स्ट्रीम में संवाद सामान्यीकरण निष्प्रभावी करके मूल डिकोडेड स्तर रखें। Dolby Digital Plus Atmos बिना बदलाव पास होता है।"
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Dolby TrueHD Atmos के लिए संवाद सामान्यीकरण बंद करें"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "समर्थित Dolby TrueHD पासथ्रू स्ट्रीम में Atmos प्रस्तुति का संवाद सामान्यीकरण निष्प्रभावी करें।"
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "DTS / DTS-HD के लिए संवाद सामान्यीकरण बंद करें"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "समर्थित DTS और DTS-HD पासथ्रू स्ट्रीम में संवाद सामान्यीकरण निष्प्रभावी करें।"
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR आउटपुट रंग विस्तार"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "SDR वीडियो प्लेबैक का रंग विस्तार चुनें। स्वतः समर्थित मूल SDR रखता है और SDR रूपांतरण के लिए BT.709 उपयोग करता है।"
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "डिस्प्ले चुने गए BT.2020 फ़ॉर्मैट को घोषित नहीं करता।"
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "वर्तमान HDMI आउटपुट के लिए BT.2020 अनुपलब्ध है।"
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision सक्रिय क्षेत्र"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "डिस्प्ले EDID अनुपलब्ध"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "डिस्प्ले EDID अधूरा"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "डिस्प्ले EDID अमान्य"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV Dolby Vision घोषित नहीं करता"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Dolby Vision EDID ब्लॉक असमर्थित या अस्पष्ट"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV Low-Latency Dolby Vision घोषित नहीं करता"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "EDID में LLDV दीप्ति अमान्य"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "EDID में LLDV प्राथमिक रंग अमान्य"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "उपलब्ध"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "केवल LLDV"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "केवल TV-led"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "चरम / काला"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID प्राथमिक रंग"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "ड्राइवर ट्रांसपोर्ट"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "ड्राइवर ने फ़ॉर्मैट अस्वीकार किया"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI टाइमिंग"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "EDID लक्ष्य रंग विस्तार अमान्य"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : डिफ़ॉल्ट"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "अपस्केलर – 1080p और अधिक"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "अपस्केलर – 1080p से कम"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "स्रोत वीडियो के रिज़ॉल्यूशन के आधार पर फ़िल्टर चुनें। Kodi डिफ़ॉल्ट मौजूदा वीडियो स्केलिंग सेटिंग रखता है।"
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "अपस्केलर"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K तेज़"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : मूल"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : मूल"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "डिस्प्ले विवरण"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV उपलब्ध"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV अनुपलब्ध"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV मोड"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "चरम दीप्ति"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "काला स्तर"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "लाल x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "हरा x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "नीला x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID आकार"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "बाध्य · प्रायोगिक"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "TV द्वारा घोषित नहीं"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ के लिए 10 बिट आउटपुट आवश्यक"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "ड्राइवर में HDR10+ समर्थन नहीं"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV में HDR10+ समर्थन नहीं"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ पैकेट नहीं भेजा गया"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ मेटाडेटा असमर्थित"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · बाध्य, प्रायोगिक"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "संगत HDMI फ़ॉर्मैट चुनें"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "पैक किया गया · प्रायोगिक"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID प्राथमिक रंग BT.2020 रंग विस्तार में समायोजित किए गए।"
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision प्लेयर द्वारा संसाधित"
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Dolby Vision + HDR10+ को इस रूप में मानें"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "सत्यापित HDR10+ मेटाडेटा वाले HEVC Dolby Vision प्रोफ़ाइल 7 और 8.1 वीडियो के लिए डिफ़ॉल्ट इनपुट फ़ॉर्मैट चुनें। वीडियो खोलते समय सेटिंग लागू होती है।"
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "असमर्थित फ़्रेम दर ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "LLDV के लिए {} fps बहुत अधिक। HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "इस डिस्प्ले को LLDV आवश्यक है। LLDV Reference चुनें।"
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR का डिफ़ॉल्ट प्लेबैक"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : मूल"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "मूल SDR चुनें या SDR को HDR10 (1000 निट) या Dolby Vision (600 निट) तक विस्तारित करें।"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI मॉडल"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "पहलू अनुपात"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "ऑडियो"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "औसत MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "AI से पहले न्यूनतम/अधिकतम/औसत"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "बेज़ियर वक्र"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "बिटरेट"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "नीला xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "बफ़र V / A"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "कोडेक / डिकोडर"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "रंग"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "प्रतिबद्ध स्रोत"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "रचनात्मक समायोजन"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 न्यूनतम/अधिकतम/औसत"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 न्यूनतम/अधिकतम/औसत"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV मेटाडेटा निर्माण"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "डेटा"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "डिकोड की गई सतह"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "डिकोडर"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "डीइंटरलेसिंग"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "डिस्प्ले आउटपुट"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "छूटे / छोड़े गए"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "त्रुटि / पुनः प्रयास / बहाल"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / अपस्केलिंग"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "वैकल्पिक मोड"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "फ़ाइल मेटाडेटा"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "फ़ॉर्मैट"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "हरा xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI फ़ॉर्मैट"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "इनपुट"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 लक्ष्य डिस्प्ले"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 सामग्री का प्रकार"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 समायोजन लक्ष्य"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM मोड / संस्करण"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 रन मोड / संस्करण"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 एंकर PQ / घात"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 अधिकतम / न्यूनतम"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 समायोजन लक्ष्य"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 स्रोत के प्राथमिक रंग"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "परतें"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "स्तर"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "मैपिंग मेटाडेटा"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "मास्टरिंग अधिकतम"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "मास्टरिंग अधिकतम / न्यूनतम"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "मास्टरिंग न्यूनतम"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "मेमोरी"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "मेटाडेटा"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "मोड परिवर्तन"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "आउटपुट L1 न्यूनतम/अधिकतम/औसत"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "आउटपुट चैनल"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "पिक्सेल फ़ॉर्मैट"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "प्लेयर कैश"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "प्रोसेसिंग"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "प्रोफ़ाइल / स्तर"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "लाल xy"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "रेंडरिंग इंजन"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "रेंडरिंग चेतावनी"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "रेंडरिंग"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "संतृप्ति मैपिंग"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "स्कैनआउट कंटेनर"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "भेजा गया कोडेक"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "TV को भेजा गया"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "सिग्नल"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "स्रोत HDR मेटाडेटा"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "स्रोत HDR10+ मेटाडेटा"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "स्रोत मेटाडेटा"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "स्ट्रीम"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "लक्ष्य डिस्प्ले"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "तापमान"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "परिवहन"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 द्वारा प्रयुक्त"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "संस्करण / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "वीडियो"
