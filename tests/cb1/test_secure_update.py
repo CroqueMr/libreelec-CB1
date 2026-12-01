@@ -19,7 +19,7 @@ MINISIGN = os.environ.get("CB1_MINISIGN_TEST")
 SODIUM = os.environ.get("CB1_SODIUM_PREFIX")
 REPO = 1388186965
 sys.path.insert(0,str(ROOT/"packages/sysutils/cb1-secure-update/source"))
-from manager import Manager
+from manager import Manager, GitHub
 from archive_contract import describe
 
 def digest(data):
@@ -71,10 +71,10 @@ class SecureUpdate(unittest.TestCase):
 
     def write_all(self):
         self.sign("policy.json",self.policy,"root")
-        self.sign("manifest.json",self.manifest)
+        self.sign("manifest.json",self.manifest,self.manifest["key_id"])
         m=self.manifest
         self.catalogue["entries"]=[{"id":m["id"],"version":m["version"],"sequence":m["sequence"],"security_epoch":m["security_epoch"],"protocol":m["protocol"],"data_epoch":m["data_epoch"],"preview":False,"date":self.now,"manifest_asset_id":42,"manifest_sig_asset_id":43,"github_release_id":44,"archive_bytes":m["archive"]["bytes"],"manifest_sha256":digest((self.bundle/"manifest.json").read_bytes()),"notes":"Test release"}]
-        self.sign("catalogue.json",self.catalogue)
+        self.sign("catalogue.json",self.catalogue,self.catalogue["key_id"])
         (self.bundle/"request.json").write_text(json.dumps({"id":m["id"],"action":"update" if m["sequence"]>10 else "rollback"}))
 
     def run_verify(self, command, *args, ok=True):
@@ -219,6 +219,41 @@ class SecureUpdate(unittest.TestCase):
         self.assertEqual(result["freed_bytes"],len(b"old archive")*2)
         self.assertEqual({p.name for p in (manager.base/"cache").iterdir()},{"CB1-R1.4.0","CB1-R1.3.9"})
         self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").exists())
+
+    def test_root_authorizes_release_key_rotation(self):
+        self.run_verify("catalogue")
+        self.policy["epoch"]=2
+        self.policy["keys"]=[{"id":"other","public_key":(self.root/"other.pub").read_text().splitlines()[-1]}]
+        self.catalogue["key_epoch"]=2;self.catalogue["key_id"]="other";self.manifest["key_id"]="other"
+        self.write_all();self.run_verify("boot")
+        self.sign("catalogue.json",self.catalogue,"release")
+        self.run_verify("catalogue",ok=False)
+
+    def test_rollback_across_data_epoch_requires_backup(self):
+        self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.manifest["sequence"]=9;self.manifest["data_epoch"]=2
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        with self.assertRaises(ValueError):manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        (manager.userdata/"guisettings.xml").write_text("earlier profile")
+        manager.backup(earlier)
+        (manager.userdata/"guisettings.xml").write_text("current profile")
+        manager.confirm(self.manifest["id"],"rollback");manager.install()
+        pending=manager.base/"pending";self.assertTrue((pending/"restore.json").exists())
+        (pending/"request.json").rename(pending/"installed.json")
+        self.build.write_text(json.dumps(earlier));manager.postboot()
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"earlier profile")
+        self.assertEqual((next(manager.base.glob("userdata-before-restore-*"))/"guisettings.xml").read_text(),"current profile")
+
+    def test_github_release_status_must_match_signed_catalogue(self):
+        entry=self.catalogue["entries"][0]
+        release={"id":44,"draft":False,"prerelease":False,"published_at":"2026-12-01T10:00:00Z",
+                 "assets":[{"id":i,"state":"uploaded"} for i in (41,42,43)]}
+        github=GitHub();self.assertEqual(github.release(entry,{44:release}),{41,42,43})
+        release["prerelease"]=True
+        with self.assertRaises(ValueError):github.release(entry,{44:release})
+        release["draft"]=True;entry["preview"]=True
+        with self.assertRaises(ValueError):github.release(entry,{44:release})
 
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")
