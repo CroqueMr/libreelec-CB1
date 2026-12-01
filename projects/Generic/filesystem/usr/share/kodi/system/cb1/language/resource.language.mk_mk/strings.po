@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Приспособливо HDR мапирање"
+msgstr "Dolby Vision: адаптивно HDR мапирање"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -713,7 +713,7 @@ msgstr "Нема валидни податоци за екран"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Екранот не го објавува за LLDV"
+msgstr "Екранот не го наведува форматот за LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -845,7 +845,7 @@ msgstr "EDID на екранот е невалиден"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "ТВ не објавува Dolby Vision"
+msgstr "ТВ не наведува поддршка за Dolby Vision во EDID"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
@@ -853,7 +853,7 @@ msgstr "Неподдржан или двосмислен Dolby Vision EDID бл�
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "ТВ не објавува Dolby Vision со мала латентност"
+msgstr "ТВ не наведува поддршка за LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -929,7 +929,7 @@ msgstr "Изберете филтер според резолуцијата на
 
 msgctxt "#41305"
 msgid "Upscaler"
-msgstr "Филтер за зголемување на резолуцијата"
+msgstr "Зголемувач на резолуција"
 
 msgctxt "#41306"
 msgid "FSR 1 (EASU)"
@@ -1005,7 +1005,7 @@ msgstr "Принудно · експериментално"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "ТВ не објавува"
+msgstr "Не е наведено од ТВ"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1045,7 +1045,7 @@ msgstr "Спакувано · експериментално"
 
 msgctxt "#41343"
 msgid "EDID primaries adjusted to BT.2020 gamut."
-msgstr "EDID примарните бои се приспособени на гамата BT.2020."
+msgstr "Примарните бои од EDID се приспособени на опсегот на бои BT.2020."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
@@ -1117,11 +1117,11 @@ msgstr "Поставките на CB1 не можеа да се ресетира
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Филтри за зголемување"
+msgstr "Зголемување"
 
 msgctxt "#41519"
 msgid "Circuits"
-msgstr "Кола за обработка"
+msgstr "Кола"
 
 msgctxt "#41520"
 msgid "Applies to this video only."
@@ -1241,7 +1241,7 @@ msgstr "Потврден извор"
 
 msgctxt "#41619"
 msgid "Consider Reference"
-msgstr "Разгледајте го референтниот режим"
+msgstr "Разгледајте Reference"
 
 msgctxt "#41620"
 msgid "Creative trims"
@@ -1281,7 +1281,7 @@ msgstr "Стандардно"
 
 msgctxt "#41629"
 msgid "Deinterlacing"
-msgstr "Отстранување на преплетување"
+msgstr "Одпреплетување"
 
 msgctxt "#41630"
 msgid "Display mapping"
@@ -1309,7 +1309,7 @@ msgstr "Цел на проширување"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
-msgstr "FEL / зголемување на резолуцијата"
+msgstr "FEL / скалирање нагоре"
 
 msgctxt "#41637"
 msgid "Fallback"
@@ -1573,7 +1573,7 @@ msgstr "Механизам за исцртување"
 
 msgctxt "#41702"
 msgid "Render warning"
-msgstr "Предупредување за исцртување"
+msgstr "Предупр. за исцртување"
 
 msgctxt "#41703"
 msgid "Rendering"
@@ -1717,7 +1717,7 @@ msgstr "Нема компатибилни корекции"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "Проширување според метаподатоците"
+msgstr "Ширење според метаподатоци"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
@@ -1765,7 +1765,7 @@ msgstr "Макс. на RPU изворот"
 
 msgctxt "#41750"
 msgid "Compatibility fallback"
-msgstr "Резервен режим за компатибилност"
+msgstr "Резервен за компатибилност"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"

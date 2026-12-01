@@ -853,7 +853,7 @@ msgstr "Blok EDID Dolby Vision tidak disokong atau tak jelas"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV tidak mengisytiharkan sokongan Low-Latency Dolby Vision"
+msgstr "TV tidak mengisytiharkan sokongan LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1329,7 +1329,7 @@ msgstr "Penimbal bingkai"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Penimbal bingkai / min sambungan"
+msgstr "Penimbal bingkai/min pautan"
 
 msgctxt "#41642"
 msgid "Full FEL"

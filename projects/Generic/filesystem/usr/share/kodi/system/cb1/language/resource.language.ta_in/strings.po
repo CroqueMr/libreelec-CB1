@@ -221,7 +221,7 @@ msgstr "அணுவகை வெளியீட்டு முடிவு"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "கிடைக்கவில்லை"
+msgstr "கிடைக்காது"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -281,7 +281,7 @@ msgstr "நிலுவையில்"
 
 msgctxt "#40878"
 msgid "Selected"
-msgstr "தேர்ந்தெடுக்கப்பட்டது"
+msgstr "தேர்வானது"
 
 msgctxt "#40879"
 msgid "Output"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : தகவமைப்பு HDR வரைபடுத்தல்"
+msgstr "Dolby Vision: தகவமைப்பு HDR மேப்பிங்"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -713,11 +713,11 @@ msgstr "செல்லுபடியான திரைத் தரவு இ
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "LLDV-க்குத் திரை அறிவிக்கவில்லை"
+msgstr "LLDV வடிவத்தைத் திரை அறிவிக்கவில்லை"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "இயக்கி தகுதிப்படுத்தவில்லை"
+msgstr "இயக்கி உறுதிசெய்யவில்லை"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -845,15 +845,15 @@ msgstr "திரை EDID செல்லாது"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "தொலைக்காட்சி Dolby Vision ஆதரவை அறிவிக்கவில்லை"
+msgstr "TV Dolby Vision ஆதரவை அறிவிக்கவில்லை"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID தொகுதி ஆதரிக்கப்படவில்லை அல்லது தெளிவற்றது"
+msgstr "Dolby Vision EDID பகுதி: ஆதரவிலா/தெளிவிலா"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "தொலைக்காட்சி Low-Latency Dolby Vision ஆதரவை அறிவிக்கவில்லை"
+msgstr "TV LLDV ஆதரவை அறிவிக்கவில்லை"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1129,7 +1129,7 @@ msgstr "இந்தக் காணொளிக்கு மட்டும் 
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "தற்போதைய தெளிவுத்திறனில் உயர்வு இல்லை."
+msgstr "தற்போதைய தெளிவுத்திறனில் உயர்த்தல் இல்லை."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1197,7 +1197,7 @@ msgstr "சராசரி MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "AI முன் குறைவு/அதிகம்/சராசரி"
+msgstr "AI முன் min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1241,7 +1241,7 @@ msgstr "உறுதிசெய்த மூலம்"
 
 msgctxt "#41619"
 msgid "Consider Reference"
-msgstr "குறிப்பு பயன்முறையைக் கருதுக"
+msgstr "குறிப்பு முறையைப் பரிசீலி"
 
 msgctxt "#41620"
 msgid "Creative trims"
@@ -1301,7 +1301,7 @@ msgstr "விடுபட்டவை / தவிர்த்தவை"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "பிழை / மீண்டும் முயற்சி / மீட்பு"
+msgstr "பிழை/மறுமுயற்சி/மீட்பு"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "சட்டக இடையகம்"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "சட்டக இடையகம் / இணைப்பு குறைந்தபட்சம்"
+msgstr "சட்டக பஃபர்/இணைப்பு min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ அதிகம் · குறைவு/சராசரி மதிப்பிட்டது"
+msgstr "HDR10+ max·min/avg மதிப்பீடு"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ அதிகம்/சராசரி · குறைவு மதிப்பிட்டது"
+msgstr "HDR10+ max/avg·min மதிப்பீடு"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1421,7 +1421,7 @@ msgstr "L254 DM பயன்முறை / பதிப்பு"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 இயக்கப் பயன்முறை / பதிப்பு"
+msgstr "L255 இயக்க முறை/பதிப்பு"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1429,7 +1429,7 @@ msgstr "L3 பெயர்ச்சி அதிகம்/சராசரி"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 பெயர்ச்சி குறைவு/அதிகம்/சராசரி"
+msgstr "L3 பெயர்ச்சி min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1461,7 +1461,7 @@ msgstr "நிலைகள்"
 
 msgctxt "#41674"
 msgid "Mapping metadata"
-msgstr "வரைபடுத்தல் மேனிலைத் தரவு"
+msgstr "வரைபடுத்தல் மேல்தரவு"
 
 msgctxt "#41675"
 msgid "Mapping target"
@@ -1501,7 +1501,7 @@ msgstr "Min/max/avg: AI"
 
 msgctxt "#41684"
 msgid "Min/max/avg: estimated"
-msgstr "குறைவு/அதிகம்/சராசரி: மதிப்பிட்டது"
+msgstr "min/max/avg: மதிப்பீடு"
 
 msgctxt "#41685"
 msgid "Mode change"
@@ -1537,7 +1537,7 @@ msgstr "செயலில் இல்லை"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "வெளியீடு L1 குறைவு/அதிகம்/சராசரி"
+msgstr "வெளியீடு L1 min/max/avg"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1713,15 +1713,15 @@ msgstr "பிளேயரில் பயன்படுத்தப்பட�
 
 msgctxt "#41737"
 msgid "No compatible trims"
-msgstr "இணக்கமான சீரமைப்புகள் இல்லை"
+msgstr "இணக்கச் சீரமைப்பு இல்லை"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "மேனிலைத் தரவு வழி விரிவாக்கம்"
+msgstr "மேல்தரவு வழி விரிவு"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "டிவிக்கேற்ப சீரமைத்த மேனிலைத் தரவு"
+msgstr "TV-க்கேற்ப மாற்றிய மேல்தரவு"
 
 msgctxt "#41740"
 msgid "Original metadata"
@@ -1765,7 +1765,7 @@ msgstr "RPU-இல் மூலத்தின் அதிகபட்சம்
 
 msgctxt "#41750"
 msgid "Compatibility fallback"
-msgstr "இணக்கத்திற்கான மாற்றுப் பயன்முறை"
+msgstr "இணக்க மாற்று முறை"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"

@@ -713,7 +713,7 @@ msgstr "Geçerli ekran verisi yok"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Ekran LLDV için bildirmiyor"
+msgstr "Ekran bu biçimi LLDV için bildirmiyor"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1161,7 +1161,7 @@ msgstr "Dolby Vision analizi için yetersiz bellek."
 
 msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
-msgstr "Dolby Vision analizi için yetersiz bellek. Doğal video çıkışı kullanılıyor."
+msgstr "Dolby Vision analizi için yetersiz bellek. Yerel video çıkışına geçiliyor."
 
 msgctxt "#41600"
 msgid "1 target · {} nits"

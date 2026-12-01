@@ -849,7 +849,7 @@ msgstr "TV meldet kein Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision-EDID-Block nicht unterstützt oder mehrdeutig"
+msgstr "Dolby Vision-EDID-Block: nicht unterstützt/mehrdeutig"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"

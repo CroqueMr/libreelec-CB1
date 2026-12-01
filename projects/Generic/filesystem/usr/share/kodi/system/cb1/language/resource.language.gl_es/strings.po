@@ -129,7 +129,7 @@ msgstr "HDR10 : Renderización"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Conversión LLDV Reference"
+msgstr "HDR10 : Conversión a LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -845,7 +845,7 @@ msgstr "EDID da pantalla non válido"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "O TV non anuncia Dolby Vision"
+msgstr "O televisor non anuncia Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
@@ -1117,7 +1117,7 @@ msgstr "Non se puido restablecer a configuración de CB1."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Filtros de escalado"
+msgstr "Escalado"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Só para este vídeo."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Sen escalado coa resolución actual."
+msgstr "Non se aumenta a resolución actual."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1329,7 +1329,7 @@ msgstr "Búfer de fotogramas"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Búfer de fotogramas / mín. da ligazón"
+msgstr "Búfer de fotograma / mín. enlace"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1421,7 +1421,7 @@ msgstr "L254 modo DM / versión"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 modo de execución / versión"
+msgstr "L255 modo exec./versión"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"

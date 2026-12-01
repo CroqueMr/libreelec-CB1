@@ -129,7 +129,7 @@ msgstr "HDR10 : עיבוד תצוגה"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "המרת HDR10 : LLDV Reference"
+msgstr "HDR10 : המרה ל־LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -717,7 +717,7 @@ msgstr "לא הוצהר על ידי התצוגה עבור LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "לא אושר בידי מנהל ההתקן"
+msgstr "לא אומת בידי מנהל ההתקן"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -1129,7 +1129,7 @@ msgstr "חל על סרטון זה בלבד."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "אין הגדלת רזולוציה ברזולוציה הנוכחית."
+msgstr "הרזולוציה הנוכחית אינה מוגדלת."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."

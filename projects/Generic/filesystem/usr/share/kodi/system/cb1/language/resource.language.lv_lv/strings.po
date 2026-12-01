@@ -713,7 +713,7 @@ msgstr "Nav derīgu displeja datu"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Displejs nenorāda LLDV"
+msgstr "Displejs nenorāda šo formātu LLDV režīmam"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1129,7 +1129,7 @@ msgstr "Tikai šim video."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Pie pašreizējās izšķirtspējas mērogošana nenotiek."
+msgstr "Šajā izšķirtspējā attēla izšķirtspēja netiek palielināta."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1341,7 +1341,7 @@ msgstr "Spēle"
 
 msgctxt "#41644"
 msgid "Gamut / peak / gamma"
-msgstr "Krāsu gamma / maksimums / gamma"
+msgstr "Krāsu gamma / maks. / gamma"
 
 msgctxt "#41645"
 msgid "Green xy"

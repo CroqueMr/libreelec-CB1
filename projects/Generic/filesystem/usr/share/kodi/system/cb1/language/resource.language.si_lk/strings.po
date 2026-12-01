@@ -221,7 +221,7 @@ msgstr "පරමාණුක ප්‍රතිදාන ප්‍රතිඵ�
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "ලබාගත නොහැක"
+msgstr "නොලැබේ"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -713,7 +713,7 @@ msgstr "වලංගු සංදර්ශක දත්ත නැත"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "LLDV සඳහා සංදර්ශකය ප්‍රකාශ කර නැත"
+msgstr "සංදර්ශකය LLDV සඳහා මෙම ආකෘතිය දක්වා නැත"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -845,15 +845,15 @@ msgstr "සංදර්ශක EDID අවලංගුයි"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "රූපවාහිනිය Dolby Vision ප්‍රකාශ කර නැත"
+msgstr "TV EDID තුළ Dolby Vision සහාය දක්වා නැත"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID කොටසට සහය නැත හෝ අපැහැදිලියි"
+msgstr "Dolby Vision EDID කොටස: සහය නැති/අපැහැදිලි"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "රූපවාහිනිය Low-Latency Dolby Vision ප්‍රකාශ කර නැත"
+msgstr "TV: LLDV ප්‍රකාශ කර නැත"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1005,7 +1005,7 @@ msgstr "බල කළ · පර්යේෂණාත්මක"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "රූපවාහිනිය ප්‍රකාශ කර නැත"
+msgstr "රූපවාහිනියෙන් දක්වා නැත"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1301,7 +1301,7 @@ msgstr "අතහැරීම් / මඟහැරීම්"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "දෝෂය / යළි උත්සාහය / ප්‍රතිසාධිතයි"
+msgstr "දෝෂ/යළි උත්සාහ/ප්‍රතිසාධිත"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1341,7 +1341,7 @@ msgstr "ක්‍රීඩා"
 
 msgctxt "#41644"
 msgid "Gamut / peak / gamma"
-msgstr "වර්ණ පරාසය / උපරිමය / ගැමා"
+msgstr "වර්ණ පරාසය/උච්චය/ගැමා"
 
 msgctxt "#41645"
 msgid "Green xy"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ උපරිම · අවම/සාමාන්‍ය ඇස්තමේන්තුගත"
+msgstr "HDR10+ max·min/avg ඇස්ත."
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ උපරිම/සාමාන්‍ය · අවම ඇස්තමේන්තුගත"
+msgstr "HDR10+ max/avg·min ඇස්ත."
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1421,7 +1421,7 @@ msgstr "L254 DM ප්‍රකාරය / අනුවාදය"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 ධාවන ප්‍රකාරය / අනුවාදය"
+msgstr "L255 ධාවන මාදිලිය/අනුවාදය"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1429,7 +1429,7 @@ msgstr "L3 විස්ථාපනය උපරිම/සාමාන්‍ය"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 විස්ථාපනය අවම/උපරිම/සාමාන්‍ය"
+msgstr "L3 විස්ථාපන min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1501,7 +1501,7 @@ msgstr "Min/max/avg: AI"
 
 msgctxt "#41684"
 msgid "Min/max/avg: estimated"
-msgstr "අවම/උපරිම/සාමාන්‍ය: ඇස්තමේන්තුගත"
+msgstr "min/max/avg: ඇස්තමේන්තුගත"
 
 msgctxt "#41685"
 msgid "Mode change"
@@ -1537,7 +1537,7 @@ msgstr "සක්‍රිය නැත"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "ප්‍රතිදාන L1 අවම/උපරිම/සාමාන්‍ය"
+msgstr "ප්‍රතිදාන L1 min/max/avg"
 
 msgctxt "#41694"
 msgid "Output channels"

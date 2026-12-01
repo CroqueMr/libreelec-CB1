@@ -713,7 +713,7 @@ msgstr "유효한 디스플레이 데이터 없음"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "디스플레이가 LLDV용으로 알리지 않음"
+msgstr "디스플레이가 LLDV용으로 이 형식을 알리지 않음"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"

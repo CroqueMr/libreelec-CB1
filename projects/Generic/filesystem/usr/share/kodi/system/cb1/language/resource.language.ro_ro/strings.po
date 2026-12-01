@@ -845,7 +845,7 @@ msgstr "EDID ecran nevalid"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV-ul nu semnalizează Dolby Vision"
+msgstr "TV-ul nu declară Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
@@ -1765,7 +1765,7 @@ msgstr "Max. din RPU-ul sursă"
 
 msgctxt "#41750"
 msgid "Compatibility fallback"
-msgstr "Mod de rezervă pentru compatibilitate"
+msgstr "Rezervă pentru compatibilitate"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"

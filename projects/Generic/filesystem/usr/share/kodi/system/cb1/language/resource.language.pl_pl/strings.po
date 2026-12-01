@@ -713,7 +713,7 @@ msgstr "Brak prawidłowych danych ekranu"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Ekran nie zgłasza dla LLDV"
+msgstr "Ekran nie zgłasza formatu dla LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -849,7 +849,7 @@ msgstr "TV nie zgłasza Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Nieobsługiwany lub niejednoznaczny blok EDID Dolby Vision"
+msgstr "Blok Dolby Vision EDID: bez obsługi lub niejasny"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"

@@ -713,7 +713,7 @@ msgstr "Nėra tinkamų ekrano duomenų"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Ekranas nedeklaruoja LLDV"
+msgstr "Ekranas nedeklaruoja šio formato LLDV režimui"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1117,11 +1117,11 @@ msgstr "Nepavyko atkurti CB1 nuostatų."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Raiškos didinimo filtrai"
+msgstr "Didinimas"
 
 msgctxt "#41519"
 msgid "Circuits"
-msgstr "Apdorojimo grandinės"
+msgstr "Grandinės"
 
 msgctxt "#41520"
 msgid "Applies to this video only."

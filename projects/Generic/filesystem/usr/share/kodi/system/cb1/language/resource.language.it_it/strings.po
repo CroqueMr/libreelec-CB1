@@ -1145,7 +1145,7 @@ msgstr "Richiede un ingrandimento superiore a 1.3×."
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "Renderer attuale non compatibile."
+msgstr "Non supportato dal renderer attuale."
 
 msgctxt "#41526"
 msgid "Video size unavailable."

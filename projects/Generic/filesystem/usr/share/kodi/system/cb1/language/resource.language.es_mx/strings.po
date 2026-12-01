@@ -129,7 +129,7 @@ msgstr "HDR10: Renderización"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: Conversión LLDV Reference"
+msgstr "HDR10: Conversión a LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -1129,7 +1129,7 @@ msgstr "Se aplica solo a este video."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Sin escalado a la resolución actual."
+msgstr "No se aumenta la resolución actual."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1421,7 +1421,7 @@ msgstr "L254 modo / versión DM"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 modo / versión de ejecución"
+msgstr "L255 modo ejec./versión"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1429,7 +1429,7 @@ msgstr "Desplazamiento L3 máx./prom."
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "Desplazamiento L3 mín./máx./prom."
+msgstr "Desplaz. L3 min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"

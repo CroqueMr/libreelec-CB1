@@ -713,7 +713,7 @@ msgstr "చెల్లుబాటు అయ్యే డిస్‌ప్ల�
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "LLDV కోసం డిస్‌ప్లే ప్రకటించలేదు"
+msgstr "డిస్‌ప్లే LLDV కోసం ఈ ఫార్మాట్‌ను సూచించలేదు"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -845,7 +845,7 @@ msgstr "డిస్‌ప్లే EDID చెల్లదు"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV Dolby Vision ప్రకటించలేదు"
+msgstr "TV EDIDలో Dolby Vision మద్దతు సూచించబడలేదు"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
@@ -853,7 +853,7 @@ msgstr "Dolby Vision EDID బ్లాక్‌కు మద్దతు లే�
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV Low-Latency Dolby Vision ప్రకటించలేదు"
+msgstr "TV EDIDలో LLDV మద్దతు సూచించబడలేదు"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1005,7 +1005,7 @@ msgstr "బలవంతం · ప్రయోగాత్మకం"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "TV ప్రకటించలేదు"
+msgstr "TV ద్వారా సూచించబడలేదు"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1129,7 +1129,7 @@ msgstr "ఈ వీడియోకు మాత్రమే వర్తిస్
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "ప్రస్తుత రిజల్యూషన్‌లో పెంపు లేదు."
+msgstr "ప్రస్తుత రిజల్యూషన్‌లో అప్‌స్కేలింగ్ లేదు."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "వదిలినవి / దాటినవి"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "లోపం / మళ్లీ ప్రయత్నం / పునరుద్ధరణ"
+msgstr "లోపం/పునఃప్రయత్నం/పునరుద్ధరణ"
 
 msgctxt "#41635"
 msgid "Expansion target"

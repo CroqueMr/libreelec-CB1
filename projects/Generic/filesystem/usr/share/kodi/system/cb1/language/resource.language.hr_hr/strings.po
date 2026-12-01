@@ -129,7 +129,7 @@ msgstr "HDR10: Iscrtavanje"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: Pretvorba LLDV Reference"
+msgstr "HDR10: Pretvorba u LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -1129,7 +1129,7 @@ msgstr "Vrijedi samo za ovaj videozapis."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Bez povećavanja pri trenutnoj razlučivosti."
+msgstr "Trenutna razlučivost ne povećava se."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Odbačene / preskočene"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Pogreška / ponovni pokušaj / vraćeno"
+msgstr "Pogreška/ponavlj./obnovljeno"
 
 msgctxt "#41635"
 msgid "Expansion target"

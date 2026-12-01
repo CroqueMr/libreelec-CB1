@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Հարմարվող HDR քարտեզագրում"
+msgstr "Dolby Vision: հարմարվող HDR մափինգ"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -713,7 +713,7 @@ msgstr "Էկրանի վավեր տվյալներ չկան"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Էկրանը չի հայտարարել LLDV-ի համար"
+msgstr "Էկրանը չի հայտնում LLDV ձևաչափը"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -737,7 +737,7 @@ msgstr "Հասանելի է որպես նախընտրելի ձևաչափ"
 
 msgctxt "#41216"
 msgid "HDMI transport uses 12-bit fields"
-msgstr "HDMI փոխանցումն օգտագործում է 12 բիթանոց դաշտեր"
+msgstr "HDMI փոխանցում՝ 12-bit դաշտերով"
 
 msgctxt "#41217"
 msgid "4:2:2 · 10-bit · Forced · experimental"
@@ -845,15 +845,15 @@ msgstr "Էկրանի EDID-ն անվավեր է"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "Հեռուստացույցը չի հայտարարում Dolby Vision աջակցություն"
+msgstr "TV-ն չի հայտարարում Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID բլոկը չի աջակցվում կամ երկիմաստ է"
+msgstr "Dolby Vision EDID բլոկ՝ չաջակցվող/երկիմաստ"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "Հեռուստացույցը չի հայտարարում Low-Latency Dolby Vision աջակցություն"
+msgstr "TV-ն չի հայտարարում LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1129,7 +1129,7 @@ msgstr "Կիրառվում է միայն այս տեսանյութի վրա։"
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Ընթացիկ լուծաչափի դեպքում մեծացում չի կատարվում։"
+msgstr "Ընթացիկ լուծաչափը չի բարձրացվում։"
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1145,7 +1145,7 @@ msgstr "Պահանջվում է 1.3×-ից ավելի մեծացում։"
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "Ընթացիկ պատկերման շարժիչը չի աջակցում։"
+msgstr "Ընթացիկ պատկերման շարժիչը դա չի աջակցում։"
 
 msgctxt "#41526"
 msgid "Video size unavailable."
@@ -1197,7 +1197,7 @@ msgstr "Միջին MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "AI-ից առաջ նվազագույն/առավելագույն/միջին"
+msgstr "AI-ից առաջ min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1245,7 +1245,7 @@ msgstr "Դիտարկել հղումային ռեժիմը"
 
 msgctxt "#41620"
 msgid "Creative trims"
-msgstr "Ստեղծագործական շտկումներ"
+msgstr "Գեղարվեստական շտկում"
 
 msgctxt "#41621"
 msgid "Curve reference"
@@ -1301,7 +1301,7 @@ msgstr "Կորուստ / բացթողում"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Սխալ / կրկին փորձ / վերականգնում"
+msgstr "Սխալ/նոր փորձ/վերականգ."
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "Կադրի բուֆեր"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Կադրի բուֆեր / կապի նվազագույն"
+msgstr "Կադրաբուֆեր/կապի min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1341,7 +1341,7 @@ msgstr "Խաղ"
 
 msgctxt "#41644"
 msgid "Gamut / peak / gamma"
-msgstr "Գունային տիրույթ / պիկ / գամմա"
+msgstr "Գունատիրույթ/պիկ/գամմա"
 
 msgctxt "#41645"
 msgid "Green xy"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ առավելագույն · նվազագույն/միջին գնահատված"
+msgstr "HDR10+ max · min/avg մոտ."
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ առավելագույն/միջին · նվազագույն գնահատված"
+msgstr "HDR10+ max/avg · min մոտ."
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1409,7 +1409,7 @@ msgstr "L10 թիրախային էկրաններ"
 
 msgctxt "#41661"
 msgid "L11 content type"
-msgstr "L11 բովանդակության տեսակ"
+msgstr "L11 նյութի տեսակ"
 
 msgctxt "#41662"
 msgid "L2 trim targets"
@@ -1421,15 +1421,15 @@ msgstr "L254 DM ռեժիմ / տարբերակ"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 գործարկման ռեժիմ / տարբերակ"
+msgstr "L255 գործարկ. ռեժիմ/տարբ."
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
-msgstr "L3 շեղում առավելագույն/միջին"
+msgstr "L3 շեղում max/avg"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 շեղում նվազագույն/առավելագույն/միջին"
+msgstr "L3 շեղում min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1441,7 +1441,7 @@ msgstr "L6 առավելագույն"
 
 msgctxt "#41669"
 msgid "L6 max / min"
-msgstr "L6 առավելագույն / նվազագույն"
+msgstr "L6 max/min"
 
 msgctxt "#41670"
 msgid "L8 trim targets"
@@ -1449,7 +1449,7 @@ msgstr "L8 շտկման թիրախներ"
 
 msgctxt "#41671"
 msgid "L9 source primaries"
-msgstr "L9 աղբյուրի հիմնական գույներ"
+msgstr "L9 աղբյուրի հիմն. գույներ"
 
 msgctxt "#41672"
 msgid "Layers"
@@ -1461,7 +1461,7 @@ msgstr "Մակարդակներ"
 
 msgctxt "#41674"
 msgid "Mapping metadata"
-msgstr "Քարտեզագրման մետատվյալներ"
+msgstr "Մափինգի մետատվյալներ"
 
 msgctxt "#41675"
 msgid "Mapping target"
@@ -1469,11 +1469,11 @@ msgstr "Քարտեզագրման թիրախ"
 
 msgctxt "#41676"
 msgid "Mastering max"
-msgstr "Մաստերինգի առավելագույն"
+msgstr "Մաստերինգ max"
 
 msgctxt "#41677"
 msgid "Mastering max / min"
-msgstr "Մաստերինգի առավելագույն / նվազագույն"
+msgstr "Մաստերինգ max/min"
 
 msgctxt "#41678"
 msgid "Mastering min"
@@ -1501,7 +1501,7 @@ msgstr "Min/max/avg: AI"
 
 msgctxt "#41684"
 msgid "Min/max/avg: estimated"
-msgstr "նվազագույն/առավելագույն/միջին: գնահատված"
+msgstr "min/max/avg՝ մոտավոր"
 
 msgctxt "#41685"
 msgid "Mode change"
@@ -1537,7 +1537,7 @@ msgstr "Ակտիվ չէ"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "Ելք L1 նվազագույն/առավելագույն/միջին"
+msgstr "Ելք L1 min/max/avg"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1581,11 +1581,11 @@ msgstr "Պատկերում"
 
 msgctxt "#41704"
 msgid "Saturation mapping"
-msgstr "Հագեցվածության քարտեզագրում"
+msgstr "Հագեցվածության մափինգ"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Էկրանին փոխանցման կոնտեյներ"
+msgstr "Սքանաութ կոնտեյներ"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1717,11 +1717,11 @@ msgstr "Համատեղելի շտկումներ չկան"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "Ընդլայնում ըստ մետատվյալների"
+msgstr "Ընդլայնում մետատվյալով"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "Հեռուստացույցին հարմարեցված մետատվյալներ"
+msgstr "TV-ի համար շտկված մետատվ."
 
 msgctxt "#41740"
 msgid "Original metadata"
@@ -1757,15 +1757,15 @@ msgstr "Միայն վիճակագրություն"
 
 msgctxt "#41748"
 msgid "CM4 added locally"
-msgstr "CM4-ն ավելացվել է նվագարկիչում"
+msgstr "CM4 տեղում ավելացված"
 
 msgctxt "#41749"
 msgid "RPU source max"
-msgstr "Աղբյուրի առավելագույնը՝ RPU-ում"
+msgstr "RPU աղբյուրի max"
 
 msgctxt "#41750"
 msgid "Compatibility fallback"
-msgstr "Համատեղելիության պահուստային ռեժիմ"
+msgstr "Համատեղելիության այլ ռեժիմ"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"

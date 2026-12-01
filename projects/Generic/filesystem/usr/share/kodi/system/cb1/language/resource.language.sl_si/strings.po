@@ -713,7 +713,7 @@ msgstr "Ni veljavnih podatkov zaslona"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Zaslon ne oglašuje za LLDV"
+msgstr "Zaslon ne sporoča tega formata za LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -725,7 +725,7 @@ msgstr "Način HDMI ni podprt"
 
 msgctxt "#41213"
 msgid "No compatible format"
-msgstr "Ni združljive oblike"
+msgstr "Ni združljivega formata"
 
 msgctxt "#41214"
 msgid "Active on HDMI"
@@ -845,7 +845,7 @@ msgstr "EDID zaslona ni veljaven"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV ne oglašuje Dolby Vision"
+msgstr "TV ne sporoča podpore za Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
@@ -853,7 +853,7 @@ msgstr "Nepodprt ali dvoumen blok EDID Dolby Vision"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV ne oglašuje Dolby Vision z nizko zakasnitvijo"
+msgstr "TV ne sporoča podpore za LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -901,7 +901,7 @@ msgstr "Prenos gonilnika"
 
 msgctxt "#41298"
 msgid "Driver rejected format"
-msgstr "Gonilnik je zavrnil obliko"
+msgstr "Gonilnik je zavrnil format"
 
 msgctxt "#41299"
 msgid "HDMI timing"
@@ -1005,7 +1005,7 @@ msgstr "Vsiljeno · poskusno"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "TV ne oglašuje"
+msgstr "TV tega ne sporoča"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1129,7 +1129,7 @@ msgstr "Velja le za ta video."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Pri trenutni ločljivosti ni povečave."
+msgstr "Pri tej ločljivosti ni pretvorbe na višjo ločljivost."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Zavržene / preskočene"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Napaka / ponovni poskus / obnovljeno"
+msgstr "Napaka/ponovitev/obnovljeno"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "Medpomnilnik sličic"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Medpomnilnik sličic / min. povezave"
+msgstr "Medpomnilnik / min. povezave"
 
 msgctxt "#41642"
 msgid "Full FEL"

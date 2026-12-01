@@ -717,7 +717,7 @@ msgstr "Skärmen anger inte formatet för LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Inte godkänt av drivrutinen"
+msgstr "Inte validerat av drivrutinen"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"

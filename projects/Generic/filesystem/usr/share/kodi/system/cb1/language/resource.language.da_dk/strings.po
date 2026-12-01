@@ -717,7 +717,7 @@ msgstr "Ikke angivet af skærmen til LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Ikke godkendt af driveren"
+msgstr "Ikke valideret af driveren"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -1045,7 +1045,7 @@ msgstr "Pakket · eksperimentelt"
 
 msgctxt "#41343"
 msgid "EDID primaries adjusted to BT.2020 gamut."
-msgstr "EDID-primærfarver tilpasset BT.2020-farvespektret."
+msgstr "EDID-primærfarver tilpasset BT.2020-farverummet."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
@@ -1097,7 +1097,7 @@ msgstr "Vælg oprindelig SDR, eller udvid SDR til HDR10 (1000 nits) eller Dolby 
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
-msgstr "Nulstil CB1 til standard"
+msgstr "Nulstil CB1-indstillinger til standard"
 
 msgctxt "#41514"
 msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
@@ -1161,7 +1161,7 @@ msgstr "Utilstrækkelig hukommelse til Dolby Vision-analyse."
 
 msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
-msgstr "Utilstrækkelig hukommelse til Dolby Vision-analyse. Bruger oprindeligt videooutput."
+msgstr "Utilstrækkelig hukommelse til Dolby Vision-analyse. Der bruges nativt videooutput."
 
 msgctxt "#41600"
 msgid "1 target · {} nits"

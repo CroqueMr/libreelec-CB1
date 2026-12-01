@@ -713,11 +713,11 @@ msgstr "မှန်ကန်သော ပြသစက်ဒေတာမရှ�
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "ပြသစက်က LLDV အတွက် ကြေညာမထားပါ"
+msgstr "ပြသစက်က LLDV အတွက် ဤဖော်မတ်ကို ဖော်ပြမထားပါ"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "ဒရိုင်ဘာက အတည်မပြုပါ"
+msgstr "ဒရိုင်ဘာက အတည်ပြုမထားပါ"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -845,15 +845,15 @@ msgstr "ပြသစက် EDID မမှန်ကန်ပါ"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV က Dolby Vision ကို ကြေညာမထားပါ"
+msgstr "TV ၏ EDID တွင် Dolby Vision ပံ့ပိုးမှုကို ဖော်ပြမထားပါ"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "မထောက်ပံ့သော သို့မဟုတ် မရှင်းလင်းသော Dolby Vision EDID အစု"
+msgstr "Dolby Vision EDID အစု: မထောက်ပံ့/မရှင်းလင်း"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV က Low-Latency Dolby Vision ကို ကြေညာမထားပါ"
+msgstr "TV ၏ EDID တွင် LLDV ပံ့ပိုးမှု မဖော်ပြပါ"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1005,7 +1005,7 @@ msgstr "အတင်းသုံး · စမ်းသပ်ဆဲ"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "TV က ကြေညာမထားပါ"
+msgstr "TV က ဖော်ပြမထားပါ"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1109,7 +1109,7 @@ msgstr "CB1 ဆက်တင်အားလုံးကို မူလအတိ�
 
 msgctxt "#41516"
 msgid "Stop playback before resetting CB1 settings."
-msgstr "CB1 ဆက်တင်များ ပြန်သတ်မှတ်မီ ဖွင့်နေသော ဗီဒီယိုကို ရပ်ပါ။"
+msgstr "CB1 ဆက်တင်များ ပြန်သတ်မှတ်မီ မီဒီယာဖွင့်ခြင်းကို ရပ်ပါ။"
 
 msgctxt "#41517"
 msgid "CB1 settings could not be reset."
@@ -1197,7 +1197,7 @@ msgstr "ပျမ်းမျှ MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "AI မတိုင်မီ အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+msgstr "AI မတိုင်မီ min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1329,7 +1329,7 @@ msgstr "ဖရိမ် ကြားခံမှတ်ဉာဏ်"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "ဖရိမ် ကြားခံ / ချိတ်ဆက်မှု အနည်းဆုံး"
+msgstr "ဖရိမ်ကြားခံ/လင့်ခ် min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ အများဆုံး · အနည်းဆုံး/ပျမ်းမျှ ခန့်မှန်း"
+msgstr "HDR10+ max · min/avg ခန့်မှန်း"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ အများဆုံး/ပျမ်းမျှ · အနည်းဆုံး ခန့်မှန်း"
+msgstr "HDR10+ max/avg · min ခန့်မှန်း"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1429,7 +1429,7 @@ msgstr "L3 အော့ဖ်ဆက် အများဆုံး/ပျမ်�
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 အော့ဖ်ဆက် အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+msgstr "L3 အော့ဖ်ဆက် min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1537,7 +1537,7 @@ msgstr "မသုံးနေပါ"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "အထွက် L1 အနည်းဆုံး/အများဆုံး/ပျမ်းမျှ"
+msgstr "အထွက် L1 min/max/avg"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1721,7 +1721,7 @@ msgstr "မက်တာဒေတာအလိုက် ချဲ့ထွင်�
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "တီဗီအတွက် ချိန်ညှိထားသော မက်တာဒေတာ"
+msgstr "TV နှင့်ညှိထားသော မက်တာဒေတာ"
 
 msgctxt "#41740"
 msgid "Original metadata"

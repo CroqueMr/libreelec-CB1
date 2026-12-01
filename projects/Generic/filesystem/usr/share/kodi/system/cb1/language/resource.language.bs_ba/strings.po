@@ -129,7 +129,7 @@ msgstr "HDR10 : Iscrtavanje"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Konverzija LLDV Reference"
+msgstr "HDR10 : Konverzija u LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -713,11 +713,11 @@ msgstr "Nema valjanih podataka o ekranu"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Ekran ne prijavljuje za LLDV"
+msgstr "Ekran ne prijavljuje format za LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Nije potvrđeno od upravljačkog programa"
+msgstr "Upravljački program nije potvrdio format"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -857,11 +857,11 @@ msgstr "TV ne prijavljuje Dolby Vision s malim kašnjenjem"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
-msgstr "Nevaljana luminancija LLDV u EDID"
+msgstr "Nevaljana luminancija LLDV u EDID-u"
 
 msgctxt "#41287"
 msgid "Invalid LLDV primaries in EDID"
-msgstr "Nevaljane primarne boje LLDV u EDID"
+msgstr "Nevaljane primarne boje LLDV u EDID-u"
 
 msgctxt "#41288"
 msgid "LLDV"
@@ -901,7 +901,7 @@ msgstr "Prijenos upravljačkog programa"
 
 msgctxt "#41298"
 msgid "Driver rejected format"
-msgstr "Upravljački program odbio format"
+msgstr "Upravljački program odbio je format"
 
 msgctxt "#41299"
 msgid "HDMI timing"
@@ -1117,7 +1117,7 @@ msgstr "Postavke CB1 nije bilo moguće vratiti."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Filteri za povećanje rezolucije"
+msgstr "Povećavanje"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Samo za ovaj video."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Nema povećanja rezolucije pri trenutnoj rezoluciji."
+msgstr "Trenutna rezolucija se ne povećava."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1145,7 +1145,7 @@ msgstr "Potrebno je povećanje veće od 1.3×."
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "Trenutni mehanizam iscrtavanja ne podržava."
+msgstr "Trenutni mehanizam iscrtavanja to ne podržava."
 
 msgctxt "#41526"
 msgid "Video size unavailable."
@@ -1301,7 +1301,7 @@ msgstr "Ispušteni / preskočeni"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Greška / ponovni pokušaj / obnovljeno"
+msgstr "Greška/ponavlj./obnovljeno"
 
 msgctxt "#41635"
 msgid "Expansion target"

@@ -221,7 +221,7 @@ msgstr "Kết quả đầu ra nguyên tử"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "Không khả dụng"
+msgstr "Không có"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -713,7 +713,7 @@ msgstr "Không có dữ liệu màn hình hợp lệ"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Màn hình không công bố cho LLDV"
+msgstr "Màn hình không khai báo định dạng này cho LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -833,7 +833,7 @@ msgstr "Vùng hoạt động Dolby Vision"
 
 msgctxt "#41280"
 msgid "Display EDID unavailable"
-msgstr "Không có EDID màn hình"
+msgstr "EDID màn hình không khả dụng"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
@@ -845,15 +845,15 @@ msgstr "EDID màn hình không hợp lệ"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV không công bố Dolby Vision"
+msgstr "EDID của TV không khai báo hỗ trợ Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Khối EDID Dolby Vision không được hỗ trợ hoặc không rõ ràng"
+msgstr "Khối EDID Dolby Vision: không hỗ trợ hoặc mơ hồ"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV không công bố Low-Latency Dolby Vision"
+msgstr "TV không khai báo hỗ trợ LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1005,7 +1005,7 @@ msgstr "Ép buộc · thử nghiệm"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "TV không công bố"
+msgstr "TV không khai báo"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1045,7 +1045,7 @@ msgstr "Đóng gói · thử nghiệm"
 
 msgctxt "#41343"
 msgid "EDID primaries adjusted to BT.2020 gamut."
-msgstr "Màu cơ bản EDID đã được điều chỉnh theo gam BT.2020."
+msgstr "Màu cơ bản trong EDID đã được điều chỉnh theo gam màu BT.2020."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ cao · thấp/trung bình ước tính"
+msgstr "HDR10+ max · min/avg ước tính"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ cao/trung bình · thấp ước tính"
+msgstr "HDR10+ max/avg · min ước tính"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"

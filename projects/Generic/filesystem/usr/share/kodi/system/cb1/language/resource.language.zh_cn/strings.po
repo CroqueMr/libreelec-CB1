@@ -1097,7 +1097,7 @@ msgstr "选择原生 SDR，或将 SDR 扩展至 HDR10 (1000 nit) 或 Dolby Visio
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
-msgstr "重置 CB1 设置"
+msgstr "将 CB1 设置恢复为默认值"
 
 msgctxt "#41514"
 msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
@@ -1129,7 +1129,7 @@ msgstr "仅适用于此视频。"
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "当前分辨率下不进行放大。"
+msgstr "当前分辨率下不提升画面分辨率。"
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."

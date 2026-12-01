@@ -713,7 +713,7 @@ msgstr "有効なディスプレイ情報なし"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "ディスプレイがLLDV対応を通知していない"
+msgstr "ディスプレイがこの形式をLLDV用として通知していない"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"

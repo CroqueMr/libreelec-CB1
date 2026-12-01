@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Адаптивное отображение HDR"
+msgstr "Dolby Vision: адаптивный HDR-маппинг"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -713,7 +713,7 @@ msgstr "Нет допустимых данных дисплея"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Дисплей не заявляет для LLDV"
+msgstr "Дисплей не заявляет этот формат для LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -849,7 +849,7 @@ msgstr "ТВ не заявляет Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Неподдерживаемый или неоднозначный блок EDID Dolby Vision"
+msgstr "Dolby Vision EDID-блок: не поддержан или неясен"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
@@ -1097,7 +1097,7 @@ msgstr "Выберите нативный SDR или расширьте SDR до
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
-msgstr "Сбросить настройки CB1 по умолчанию"
+msgstr "Сбросить настройки CB1 до значений по умолчанию"
 
 msgctxt "#41514"
 msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
@@ -1129,7 +1129,7 @@ msgstr "Только для этого видео."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Без масштабирования при текущем разрешении."
+msgstr "При текущем разрешении апскейлинг не применяется."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."

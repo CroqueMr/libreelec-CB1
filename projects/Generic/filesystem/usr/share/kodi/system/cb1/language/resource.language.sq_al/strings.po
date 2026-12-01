@@ -717,7 +717,7 @@ msgstr "Nuk deklarohet nga ekrani për LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Nuk është kualifikuar nga drejtuesi"
+msgstr "Nuk është verifikuar nga drejtuesi"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -833,7 +833,7 @@ msgstr "Zona aktive Dolby Vision"
 
 msgctxt "#41280"
 msgid "Display EDID unavailable"
-msgstr "EDID i ekranit nuk ofrohet"
+msgstr "EDID i ekranit nuk është i disponueshëm"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
@@ -961,11 +961,11 @@ msgstr "Hollësitë e ekranit"
 
 msgctxt "#41321"
 msgid "LLDV available"
-msgstr "LLDV ofrohet"
+msgstr "LLDV i disponueshëm"
 
 msgctxt "#41322"
 msgid "LLDV unavailable"
-msgstr "LLDV nuk ofrohet"
+msgstr "LLDV i padisponueshëm"
 
 msgctxt "#41323"
 msgid "Dolby Vision EDID"
@@ -1117,7 +1117,7 @@ msgstr "Cilësimet e CB1 nuk mund të rivendoseshin."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Filtrat e rritjes së rezolucionit"
+msgstr "Rritje rezolucioni"
 
 msgctxt "#41519"
 msgid "Circuits"

@@ -221,7 +221,7 @@ msgstr "Resultaat atomaire uitvoer"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "Niet beschikbaar"
+msgstr "Onbeschikbaar"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -1145,7 +1145,7 @@ msgstr "Vergroting van meer dan 1.3× vereist."
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "Huidige renderer niet compatibel."
+msgstr "Niet ondersteund door de huidige renderer."
 
 msgctxt "#41526"
 msgid "Video size unavailable."

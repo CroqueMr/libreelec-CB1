@@ -129,7 +129,7 @@ msgstr "HDR10: Megjelenítés"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: LLDV Reference átalakítás"
+msgstr "HDR10: Átalakítás LLDV Reference módba"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -713,11 +713,11 @@ msgstr "Nincs érvényes kijelzőadat"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "A kijelző nem jelzi LLDV-hez"
+msgstr "A kijelző nem jelzi a formátumot LLDV-hez"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Illesztőprogram által nem jóváhagyott"
+msgstr "Az illesztőprogram nem validálta"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -849,15 +849,15 @@ msgstr "A TV nem jelez Dolby Vision-támogatást"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Nem támogatott vagy kétértelmű Dolby Vision EDID-blokk"
+msgstr "Dolby Vision EDID-blokk: nem támogatott/kétértelmű"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "A TV nem jelez alacsony késleltetésű Dolby Vision-támogatást"
+msgstr "A TV nem jelez LLDV-támogatást"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
-msgstr "Érvénytelen LLDV-fényesség az EDID-ben"
+msgstr "Érvénytelen LLDV-fénysűrűség az EDID-ben"
 
 msgctxt "#41287"
 msgid "Invalid LLDV primaries in EDID"
@@ -1105,7 +1105,7 @@ msgstr "Visszaállítja a CB1 alapértelmezett beállításait a TV-profil megta
 
 msgctxt "#41515"
 msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
-msgstr "Visszaállítja a CB1 összes alapbeállítását? A TV-profil megmarad."
+msgstr "Visszaállítja a CB1 összes beállítását az alapértékekre? A TV-profil megmarad."
 
 msgctxt "#41516"
 msgid "Stop playback before resetting CB1 settings."

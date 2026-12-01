@@ -129,7 +129,7 @@ msgstr "HDR10 : Рэндэрынг"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Пераўтварэнне LLDV Reference"
+msgstr "HDR10 : Пераўтварэнне ў LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -273,7 +273,7 @@ msgstr "Абярыце стандартны тракт прайгравання 
 
 msgctxt "#40876"
 msgid "Quick Switch"
-msgstr "Хуткае пераключэнне"
+msgstr "Хуткая змена"
 
 msgctxt "#40877"
 msgid "Pending"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Адаптыўнае HDR-адлюстраванне"
+msgstr "Dolby Vision: адаптыўны HDR-мапінг"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -845,15 +845,15 @@ msgstr "EDID дысплея несапраўдны"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "ТБ не заяўляе Dolby Vision"
+msgstr "Тэлевізар не паведамляе пра падтрымку Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Непадтрыманы або неадназначны блок EDID Dolby Vision"
+msgstr "Dolby Vision EDID-блок: непадтрыманы ці няясны"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "ТБ не заяўляе Dolby Vision з малой затрымкай"
+msgstr "ТБ не паведамляе пра падтрымку LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1117,7 +1117,7 @@ msgstr "Не ўдалося скінуць налады CB1."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Фільтры маштабавання"
+msgstr "Маштабаванне"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Толькі для гэтага відэа."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Пры бягучай раздзяляльнасці маштабаванне не патрэбнае."
+msgstr "Бягучая раздзяляльнасць не павялічваецца."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1145,7 +1145,7 @@ msgstr "Патрабуецца павелічэнне больш за 1.3×."
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "Не падтрымліваецца бягучым рэндэрам."
+msgstr "Не падтрымліваецца бягучым модулем рэндэрынгу."
 
 msgctxt "#41526"
 msgid "Video size unavailable."

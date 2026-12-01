@@ -129,7 +129,7 @@ msgstr "HDR10: Απόδοση"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: Μετατροπή LLDV Reference"
+msgstr "HDR10: Μετατροπή σε LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Προσαρμοστική χαρτογράφηση HDR"
+msgstr "Dolby Vision: προσαρμ. HDR χαρτογρ."
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -1129,7 +1129,7 @@ msgstr "Ισχύει μόνο για αυτό το βίντεο."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Χωρίς μεγέθυνση στην τρέχουσα ανάλυση."
+msgstr "Δεν αυξάνεται η τρέχουσα ανάλυση."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1229,7 +1229,7 @@ msgstr "Αποκοπή"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
-msgstr "Κωδικοποιητής / αποκωδικοποιητής"
+msgstr "Codec/αποκωδικοποιητής"
 
 msgctxt "#41617"
 msgid "Colour"
@@ -1301,7 +1301,7 @@ msgstr "Απορρίψεις / παραλείψεις"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Σφάλμα / επανάληψη / επαναφορά"
+msgstr "Σφάλμα/επανάληψη/επανήλθε"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1421,7 +1421,7 @@ msgstr "L254 λειτουργία / έκδοση DM"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 λειτουργία / έκδοση εκτέλεσης"
+msgstr "L255 λειτουργία/έκδ. εκτέλ."
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1721,7 +1721,7 @@ msgstr "Επέκταση βάσει μεταδεδομένων"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "Μεταδεδομένα προσαρμοσμένα στην TV"
+msgstr "Μεταδεδομένα προσαρμ. σε TV"
 
 msgctxt "#41740"
 msgid "Original metadata"

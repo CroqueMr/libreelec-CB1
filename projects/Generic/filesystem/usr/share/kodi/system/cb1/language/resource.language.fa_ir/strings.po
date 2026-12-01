@@ -129,7 +129,7 @@ msgstr "HDR10 : رندر"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "تبدیل HDR10 : LLDV Reference"
+msgstr "HDR10 : تبدیل به LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -221,7 +221,7 @@ msgstr "نتیجهٔ خروجی اتمی"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "در دسترس نیست"
+msgstr "ناموجود"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -713,7 +713,7 @@ msgstr "دادهٔ معتبر نمایشگر موجود نیست"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "نمایشگر برای LLDV اعلام نکرده است"
+msgstr "نمایشگر این قالب را برای LLDV اعلام نکرده است"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -849,15 +849,15 @@ msgstr "تلویزیون Dolby Vision را اعلام نکرده است"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "بلوک EDID مربوط به Dolby Vision مبهم یا پشتیبانی‌نشده است"
+msgstr "بلوک Dolby Vision EDID: مبهم/پشتیبانی‌نشده"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "تلویزیون Low-Latency Dolby Vision را اعلام نکرده است"
+msgstr "تلویزیون LLDV را اعلام نکرده"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
-msgstr "روشنایی LLDV در EDID نامعتبر است"
+msgstr "درخشندگی LLDV در EDID نامعتبر است"
 
 msgctxt "#41287"
 msgid "Invalid LLDV primaries in EDID"
@@ -1129,7 +1129,7 @@ msgstr "فقط برای همین ویدیو اعمال می‌شود."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "در وضوح فعلی افزایش وضوح انجام نمی‌شود."
+msgstr "وضوح فعلی افزایش نمی‌یابد."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1197,7 +1197,7 @@ msgstr "میانگین MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "پیش از AI کمینه/بیشینه/میانگین"
+msgstr "قبلِ AI min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ بیشینه · کمینه/میانگین برآوردی"
+msgstr "HDR10+ max·≈(min/avg)"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ بیشینه/میانگین · کمینه برآوردی"
+msgstr "HDR10+ max/avg·≈min"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1429,7 +1429,7 @@ msgstr "L3 آفست بیشینه/میانگین"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 آفست کمینه/بیشینه/میانگین"
+msgstr "L3 آفست کم/بیش/معدل"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1501,7 +1501,7 @@ msgstr "Min/max/avg: AI"
 
 msgctxt "#41684"
 msgid "Min/max/avg: estimated"
-msgstr "کمینه/بیشینه/میانگین: برآوردی"
+msgstr "min/max/avg: برآوردی"
 
 msgctxt "#41685"
 msgid "Mode change"
@@ -1537,7 +1537,7 @@ msgstr "غیرفعال"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "خروجی L1 کمینه/بیشینه/میانگین"
+msgstr "خروجی L1 کم/بیش/معدل"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1721,7 +1721,7 @@ msgstr "گسترش بر پایهٔ فراداده"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "فرادادهٔ تنظیم‌شده برای تلویزیون"
+msgstr "فرادادهٔ تنظیم‌شده برای TV"
 
 msgctxt "#41740"
 msgid "Original metadata"

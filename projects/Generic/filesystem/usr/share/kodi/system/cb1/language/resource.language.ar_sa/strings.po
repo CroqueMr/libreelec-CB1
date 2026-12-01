@@ -129,7 +129,7 @@ msgstr "HDR10 : تصيير"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "تحويل HDR10 : LLDV Reference"
+msgstr "HDR10 : تحويل إلى LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -713,7 +713,7 @@ msgstr "لا توجد بيانات شاشة صالحة"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "لم تعلن الشاشة دعمه لـ LLDV"
+msgstr "لم تعلن الشاشة عن التنسيق لـ LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1097,7 +1097,7 @@ msgstr "اختر SDR الأصلي أو وسّع SDR إلى HDR10 (1000 نيت) �
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
-msgstr "إعادة إعدادات CB1 إلى الافتراضي"
+msgstr "إعادة إعدادات CB1 إلى القيم الافتراضية"
 
 msgctxt "#41514"
 msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
@@ -1105,11 +1105,11 @@ msgstr "استعد إعدادات CB1 الافتراضية مع الاحتفاظ
 
 msgctxt "#41515"
 msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
-msgstr "هل تريد إعادة جميع إعدادات CB1 إلى الافتراضي؟ سيُحتفظ بملف تعريف التلفزيون."
+msgstr "هل تريد إعادة جميع إعدادات CB1 إلى قيمها الافتراضية؟ سيُحتفظ بملف تعريف التلفزيون."
 
 msgctxt "#41516"
 msgid "Stop playback before resetting CB1 settings."
-msgstr "أوقف التشغيل قبل إعادة ضبط إعدادات CB1."
+msgstr "أوقف تشغيل الوسائط قبل إعادة ضبط إعدادات CB1."
 
 msgctxt "#41517"
 msgid "CB1 settings could not be reset."
@@ -1717,7 +1717,7 @@ msgstr "لا تعديلات متوافقة"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "توسيع موجّه بالبيانات الوصفية"
+msgstr "توسيع بالبيانات الوصفية"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"

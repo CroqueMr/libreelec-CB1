@@ -129,7 +129,7 @@ msgstr "HDR10: Рендиране"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: Преобразуване LLDV Reference"
+msgstr "HDR10: Преобразуване към LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -273,7 +273,7 @@ msgstr "Изберете веригата за възпроизвеждане п
 
 msgctxt "#40876"
 msgid "Quick Switch"
-msgstr "Бързо превключване"
+msgstr "Бърза смяна"
 
 msgctxt "#40877"
 msgid "Pending"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Адаптивно HDR преобразуване"
+msgstr "Dolby Vision: адаптивно HDR мапиране"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -833,7 +833,7 @@ msgstr "Активна област на Dolby Vision"
 
 msgctxt "#41280"
 msgid "Display EDID unavailable"
-msgstr "EDID на дисплея липсва"
+msgstr "EDID на дисплея е недостъпен"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
@@ -849,11 +849,11 @@ msgstr "Телевизорът не заявява Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Неподдържан или нееднозначен EDID блок за Dolby Vision"
+msgstr "Dolby Vision EDID блок: неподдържан/нееднозначен"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "Телевизорът не заявява Dolby Vision с ниска латентност"
+msgstr "TV не обявява LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1129,7 +1129,7 @@ msgstr "Важи само за този видеоклип."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Без мащабиране при текущата резолюция."
+msgstr "Без увеличаване на текущата резолюция."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Изпуснати / пропуснати"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Грешка / повторение / възстановено"
+msgstr "Грешка/повтор/възстановено"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1421,7 +1421,7 @@ msgstr "L254 режим / версия DM"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 режим / версия на изпълнение"
+msgstr "L255 изпълн. режим/версия"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1449,7 +1449,7 @@ msgstr "Цели на L8 корекции"
 
 msgctxt "#41671"
 msgid "L9 source primaries"
-msgstr "L9 основни цветове на източника"
+msgstr "L9 основни цветове (изт.)"
 
 msgctxt "#41672"
 msgid "Layers"
@@ -1581,7 +1581,7 @@ msgstr "Рендиране"
 
 msgctxt "#41704"
 msgid "Saturation mapping"
-msgstr "Преобразуване на наситеността"
+msgstr "Мапинг на наситеността"
 
 msgctxt "#41705"
 msgid "Scanout container"

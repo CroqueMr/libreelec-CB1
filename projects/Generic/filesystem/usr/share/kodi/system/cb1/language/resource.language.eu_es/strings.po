@@ -221,7 +221,7 @@ msgstr "Irteera atomikoaren emaitza"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "Ez dago erabilgarri"
+msgstr "Ez erabilgarri"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -713,7 +713,7 @@ msgstr "Ez dago pantailaren baliozko daturik"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Pantailak ez du LLDVrako iragartzen"
+msgstr "Pantailak ez du formatu hori LLDVrako iragartzen"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -849,7 +849,7 @@ msgstr "TBk ez du Dolby Vision iragartzen"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Onartu gabeko edo anbiguoa den Dolby Vision EDID blokea"
+msgstr "Dolby Vision EDID blokea: euskarririk ez edo anbiguoa"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
@@ -1117,7 +1117,7 @@ msgstr "Ezin izan dira CB1en ezarpenak berrezarri."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Handitze-iragazkiak"
+msgstr "Handitzea"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Bideo honi soilik aplikatzen zaio."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Uneko bereizmenarekin ez da handitzen."
+msgstr "Uneko bereizmena ez da handitzen."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Baztertuak / saltatuak"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Errorea / berriz saiatu / leheneratua"
+msgstr "Errore/berrsaiatu/leheneratua"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "Fotograma-bufferra"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Fotograma-bufferra / loturaren min."
+msgstr "Fotograma-bufferra / lotura min."
 
 msgctxt "#41642"
 msgid "Full FEL"

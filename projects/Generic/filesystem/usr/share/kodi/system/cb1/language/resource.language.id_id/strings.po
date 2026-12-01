@@ -129,7 +129,7 @@ msgstr "HDR10 : Perenderan"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "Konversi HDR10 : LLDV Reference"
+msgstr "HDR10 : Konversi ke LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -853,7 +853,7 @@ msgstr "Blok EDID Dolby Vision tidak didukung atau ambigu"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV tidak menyatakan dukungan Low-Latency Dolby Vision"
+msgstr "TV tidak mengumumkan dukungan LLDV"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1329,7 +1329,7 @@ msgstr "Penyangga bingkai"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Penyangga bingkai / min sambungan"
+msgstr "Buffer bingkai / min tautan"
 
 msgctxt "#41642"
 msgid "Full FEL"

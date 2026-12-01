@@ -273,7 +273,7 @@ msgstr "Виберіть типовий тракт відтворення дже
 
 msgctxt "#40876"
 msgid "Quick Switch"
-msgstr "Швидке перемикання"
+msgstr "Швидка зміна"
 
 msgctxt "#40877"
 msgid "Pending"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Адаптивне відображення HDR"
+msgstr "Dolby Vision: адаптивний HDR-мапінг"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -849,7 +849,7 @@ msgstr "ТБ не заявляє Dolby Vision"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Непідтримуваний або неоднозначний блок EDID Dolby Vision"
+msgstr "Dolby Vision EDID-блок: непідтриманий чи неясний"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
@@ -1117,11 +1117,11 @@ msgstr "Не вдалося скинути налаштування CB1."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Фільтри масштабування"
+msgstr "Масштабування"
 
 msgctxt "#41519"
 msgid "Circuits"
-msgstr "Контури обробки"
+msgstr "Контури"
 
 msgctxt "#41520"
 msgid "Applies to this video only."
@@ -1129,7 +1129,7 @@ msgstr "Лише для цього відео."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "За поточної роздільності масштабування не застосовується."
+msgstr "За поточної роздільності масштабування не потрібне."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."

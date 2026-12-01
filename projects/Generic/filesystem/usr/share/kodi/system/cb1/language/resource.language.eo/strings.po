@@ -1051,6 +1051,10 @@ msgctxt "#41344"
 msgid "Dolby Vision Player-led"
 msgstr "Dolby Vision Player-led"
 
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-Led Dolby Vision: HDMI-reĝimo rifuzita (RGB 8-bit postulata)."
+
 msgctxt "#41500"
 msgid "Treat Dolby Vision + HDR10+ as"
 msgstr "Trakti Dolby Vision + HDR10+ kiel"
@@ -1091,9 +1095,93 @@ msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
 msgstr "Elektu denaskan SDR aŭ vastigu SDR al HDR10 (1000 nits) aŭ Dolby Vision (600 nits)."
 
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Restarigi defaŭltajn CB1-agordojn"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Restarigu la defaŭltajn CB1-agordojn konservante vian TV-profilon. Aliaj Kodi-agordoj restas senŝanĝaj."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Ĉu restarigi ĉiujn CB1-agordojn al iliaj defaŭltaj valoroj? Via TV-profilo estos konservita."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Haltigu ludadon antaŭ restarigi CB1-agordojn."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "Ne eblis restarigi CB1-agordojn."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Pligrandigiloj"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Cirkvitoj"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Validas nur por ĉi tiu video."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "Neniu pligrandigo ĉe la nuna distingivo."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Postulas denaskan SDR8 aŭ HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Postulas Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Postulas pligrandigon de pli ol 1.3×."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Ne subtenata de la nuna bildigilo."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Videograndeco nedisponebla."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Fonta formato nesubtenata."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Nesufiĉa memoro por analizo de Dolby Vision."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Nesufiĉa memoro por analizo de Dolby Vision. Uzatas denaska videoeligo."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 celo · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} propraj"
+
 msgctxt "#41602"
 msgid "AI model"
 msgstr "AI-modelo"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI-generitaj L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "Kiel kreite en la dosiero"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1115,6 +1203,10 @@ msgctxt "#41609"
 msgid "Bezier curve"
 msgstr "Bézier-kurbo"
 
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Dulinia GPU"
+
 msgctxt "#41611"
 msgid "Bitrate"
 msgstr "Bitrapido"
@@ -1126,6 +1218,14 @@ msgstr "Blua xy"
 msgctxt "#41613"
 msgid "Buffers V / A"
 msgstr "Bufroj V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Kino"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Tondi"
 
 msgctxt "#41616"
 msgid "Codec / decoder"
@@ -1139,9 +1239,17 @@ msgctxt "#41618"
 msgid "Committed source"
 msgstr "Konfirmita fonto"
 
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Konsideru Referencon"
+
 msgctxt "#41620"
 msgid "Creative trims"
 msgstr "Kreaj ĝustigoj"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Kurba referenco"
 
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
@@ -1167,13 +1275,25 @@ msgctxt "#41627"
 msgid "Decoder"
 msgstr "Malĉifrilo"
 
+msgctxt "#41628"
+msgid "Default"
+msgstr "Defaŭlto"
+
 msgctxt "#41629"
 msgid "Deinterlacing"
 msgstr "Malinterplektado"
 
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Ekrana mapado"
+
 msgctxt "#41631"
 msgid "Display output"
 msgstr "Ekrana eligo"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
@@ -1182,6 +1302,10 @@ msgstr "Forĵetitaj / preterlasitaj"
 msgctxt "#41634"
 msgid "Error / retry / restored"
 msgstr "Eraro / reprovo / restarigo"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Etenda celo"
 
 msgctxt "#41636"
 msgid "FEL / upscaling"
@@ -1199,6 +1323,26 @@ msgctxt "#41639"
 msgid "Format"
 msgstr "Formato"
 
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Kadra bufro"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Kadra bufro / konekta min."
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Plena FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Ludo"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamo / pinto / gamo-korekto"
+
 msgctxt "#41645"
 msgid "Green xy"
 msgstr "Verda xy"
@@ -1207,9 +1351,57 @@ msgctxt "#41646"
 msgid "HDMI format"
 msgstr "HDMI-formato"
 
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ maks. · min./mez. AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ maks. · min./mez. taksita"
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ maks./mez. · min. taksita"
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+-metadatumoj"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} fenestroj"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · nedisponebla"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · fenestro 1/{}"
+
 msgctxt "#41654"
 msgid "Input"
 msgstr "Enigo"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi-eligo"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ maks./mez."
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min./maks./mez."
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits maks./mez."
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min./maks./mez."
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1231,9 +1423,21 @@ msgctxt "#41664"
 msgid "L255 run mode / version"
 msgstr "L255 rula reĝimo / versio"
 
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 deŝovo maks./mez."
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 deŝovo min./maks./mez."
+
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
 msgstr "L4 ankro PQ / potenco"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 maks."
 
 msgctxt "#41669"
 msgid "L6 max / min"
@@ -1259,6 +1463,10 @@ msgctxt "#41674"
 msgid "Mapping metadata"
 msgstr "Mapaj metadatumoj"
 
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Mapa celo"
+
 msgctxt "#41676"
 msgid "Mastering max"
 msgstr "Majstrado maks."
@@ -1271,6 +1479,10 @@ msgctxt "#41678"
 msgid "Mastering min"
 msgstr "Majstrado min."
 
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Mezurita L1 / neŭtrala L3"
+
 msgctxt "#41680"
 msgid "Memory"
 msgstr "Memoro"
@@ -1279,9 +1491,49 @@ msgctxt "#41681"
 msgid "Metadata"
 msgstr "Metadatumoj"
 
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Meza"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "min./maks./mez.: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "min./maks./mez.: taksita"
+
 msgctxt "#41685"
 msgid "Mode change"
 msgstr "Reĝimŝanĝo"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Denaska bildigo de Kodi"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "Ne"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "Neniu FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "Neniu sono"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "Neniu sontrako"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "Neniu"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Neaktiva"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
@@ -1310,6 +1562,10 @@ msgstr "Profilo / nivelo"
 msgctxt "#41699"
 msgid "Red xy"
 msgstr "Ruĝa xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Referenca GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
@@ -1355,6 +1611,14 @@ msgctxt "#41711"
 msgid "Source metadata"
 msgstr "Fontaj metadatumoj"
 
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Fonta referenco"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sporto"
+
 msgctxt "#41714"
 msgid "Stream"
 msgstr "Fluo"
@@ -1371,9 +1635,21 @@ msgctxt "#41717"
 msgid "Transport"
 msgstr "Transporto"
 
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Tipo {}"
+
 msgctxt "#41719"
 msgid "Used by CB1"
 msgstr "Uzata de CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Utilaj / HDMI-bitoj"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "Kreita de uzanto"
 
 msgctxt "#41722"
 msgid "Version / CM"
@@ -1382,3 +1658,135 @@ msgstr "Versio / CM"
 msgctxt "#41723"
 msgid "Video"
 msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Jes"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "kreita"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "miksita"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "referenca reĝimo"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} ankroj · genuo {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} propraj · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} ekranoj · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} celoj · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · versio {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} propraj"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Prilaboro nedisponebla"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neŭtrala"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Aplikita loke"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "Neniuj kongruaj ĝustigoj"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Metadatuma gvidata etendo"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadatumoj adaptitaj al TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Originaj metadatumoj"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Ne aplikita"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Plusendita al TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "Rezerva HDR10"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+-kurbo el L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+-kurbo el L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+-scenkurbo"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Nur statistikoj"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 loke aldonita"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU-fonta maks."
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Rezerva kongrueca reĝimo"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2-tunelo"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr-tunelo"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "Supozita"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Plena"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Limigita"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Grizskalo"

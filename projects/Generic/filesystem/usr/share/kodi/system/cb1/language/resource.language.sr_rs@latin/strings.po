@@ -713,7 +713,7 @@ msgstr "Nema valjanih podataka o ekranu"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Ekran ne prijavljuje za LLDV"
+msgstr "Ekran ne prijavljuje ovaj format za LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1117,7 +1117,7 @@ msgstr "Podešavanja CB1 nisu mogla da se vrate."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Filteri za povećanje rezolucije"
+msgstr "Skaliranje"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Samo za ovaj video."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Nema povećanja pri trenutnoj rezoluciji."
+msgstr "Pri ovoj rezoluciji nema skaliranja naviše."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Odbačeni / preskočeni"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Greška / ponovni pokušaj / obnovljeno"
+msgstr "Greška/ponavlj./obnovljeno"
 
 msgctxt "#41635"
 msgid "Expansion target"

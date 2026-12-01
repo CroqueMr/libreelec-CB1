@@ -713,7 +713,7 @@ msgstr "ไม่มีข้อมูลจอที่ถูกต้อง"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "จอไม่ได้ประกาศรองรับสำหรับ LLDV"
+msgstr "จอไม่ได้ระบุว่ารองรับรูปแบบนี้สำหรับ LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -833,7 +833,7 @@ msgstr "พื้นที่แสดงผล Dolby Vision"
 
 msgctxt "#41280"
 msgid "Display EDID unavailable"
-msgstr "ไม่มี EDID ของจอ"
+msgstr "EDID ของจอไม่พร้อมใช้งาน"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
@@ -1145,7 +1145,7 @@ msgstr "ต้องขยายมากกว่า 1.3×"
 
 msgctxt "#41525"
 msgid "Not supported by the current renderer."
-msgstr "เรนเดอร์ปัจจุบันไม่รองรับ"
+msgstr "ตัวเรนเดอร์ปัจจุบันไม่รองรับ."
 
 msgctxt "#41526"
 msgid "Video size unavailable."

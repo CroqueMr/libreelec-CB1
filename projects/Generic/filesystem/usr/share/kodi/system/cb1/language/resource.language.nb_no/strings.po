@@ -717,7 +717,7 @@ msgstr "Ikke oppgitt av skjermen for LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "Ikke godkjent av driveren"
+msgstr "Ikke validert av driveren"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -1097,7 +1097,7 @@ msgstr "Velg opprinnelig SDR, eller utvid SDR til HDR10 (1000 nits) eller Dolby 
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
-msgstr "Tilbakestill CB1 til standard"
+msgstr "Tilbakestill CB1-innstillinger til standard"
 
 msgctxt "#41514"
 msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."

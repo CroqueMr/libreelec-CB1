@@ -281,7 +281,7 @@ msgstr "തീർപ്പാകാത്തത്"
 
 msgctxt "#40878"
 msgid "Selected"
-msgstr "തിരഞ്ഞെടുത്തത്"
+msgstr "തിരഞ്ഞത്"
 
 msgctxt "#40879"
 msgid "Output"
@@ -713,11 +713,11 @@ msgstr "സാധുവായ ഡിസ്പ്ലേ ഡാറ്റയില�
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "LLDV-യ്ക്ക് ഡിസ്പ്ലേ പ്രഖ്യാപിച്ചിട്ടില്ല"
+msgstr "ഡിസ്പ്ലേ LLDV ഫോർമാറ്റ് സൂചിപ്പിച്ചിട്ടില്ല"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
-msgstr "ഡ്രൈവർ യോഗ്യത സ്ഥിരീകരിച്ചിട്ടില്ല"
+msgstr "ഡ്രൈവർ ഈ ഫോർമാറ്റ് സ്ഥിരീകരിച്ചിട്ടില്ല"
 
 msgctxt "#41212"
 msgid "HDMI mode unsupported"
@@ -737,7 +737,7 @@ msgstr "അഭികാമ്യ ഫോർമാറ്റായി ലഭ്യ�
 
 msgctxt "#41216"
 msgid "HDMI transport uses 12-bit fields"
-msgstr "HDMI സംപ്രേഷണം 12 ബിറ്റ് ഫീൽഡുകൾ ഉപയോഗിക്കുന്നു"
+msgstr "HDMI വഴി 12-bit ഫീൽഡുകൾ"
 
 msgctxt "#41217"
 msgid "4:2:2 · 10-bit · Forced · experimental"
@@ -845,15 +845,15 @@ msgstr "ഡിസ്പ്ലേ EDID അസാധു"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "TV Dolby Vision പ്രഖ്യാപിച്ചിട്ടില്ല"
+msgstr "TV Dolby Vision പിന്തുണ സൂചിപ്പിച്ചിട്ടില്ല"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID ബ്ലോക്ക് പിന്തുണയ്ക്കാത്തതോ അവ്യക്തമോ ആണ്"
+msgstr "Dolby Vision EDID ഭാഗം പിന്തുണയില്ല/അവ്യക്തം"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "TV Low-Latency Dolby Vision പ്രഖ്യാപിച്ചിട്ടില്ല"
+msgstr "TV LLDV പിന്തുണ സൂചിപ്പിച്ചിട്ടില്ല"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -1005,7 +1005,7 @@ msgstr "നിർബന്ധിതം · പരീക്ഷണാത്മക�
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "TV പ്രഖ്യാപിച്ചിട്ടില്ല"
+msgstr "TV സൂചിപ്പിച്ചിട്ടില്ല"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1197,7 +1197,7 @@ msgstr "ശരാശരി MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "AI-ക്ക് മുമ്പ് കുറവ്/കൂടുതൽ/ശരാശരി"
+msgstr "AI-ക്ക് മുമ്പ് min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1245,7 +1245,7 @@ msgstr "റഫറൻസ് പരിഗണിക്കുക"
 
 msgctxt "#41620"
 msgid "Creative trims"
-msgstr "സൃഷ്ടിപരമായ ക്രമീകരണങ്ങൾ"
+msgstr "സർഗാത്മക ക്രമീകരണം"
 
 msgctxt "#41621"
 msgid "Curve reference"
@@ -1301,7 +1301,7 @@ msgstr "നഷ്ടം / ഒഴിവാക്കൽ"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "പിശക് / വീണ്ടും ശ്രമം / പുനഃസ്ഥാപനം"
+msgstr "പിശക്/പുനഃശ്രമം/മീട്ടു"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "ഫ്രെയിം ബഫർ"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "ഫ്രെയിം ബഫർ / ലിങ്ക് കുറഞ്ഞത്"
+msgstr "ഫ്രെയിം ബഫർ/ലിങ്ക് min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1341,7 +1341,7 @@ msgstr "ഗെയിം"
 
 msgctxt "#41644"
 msgid "Gamut / peak / gamma"
-msgstr "വർണ വ്യാപ്തി / പരമാവധി / ഗാമ"
+msgstr "വർണപരിധി/പീക്ക്/ഗാമ"
 
 msgctxt "#41645"
 msgid "Green xy"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ max · min/avg AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ കൂടുതൽ · കുറവ്/ശരാശരി കണക്കാക്കിയത്"
+msgstr "HDR10+ max·min/avg ഏകദേശം"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ കൂടുതൽ/ശരാശരി · കുറവ് കണക്കാക്കിയത്"
+msgstr "HDR10+ max/avg·min ഏകദേശം"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
@@ -1421,15 +1421,15 @@ msgstr "L254 DM മോഡ് / പതിപ്പ്"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 പ്രവർത്തന മോഡ് / പതിപ്പ്"
+msgstr "L255 റൺ മോഡ്/പതിപ്പ്"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
-msgstr "L3 ഓഫ്‌സെറ്റ് കൂടുതൽ/ശരാശരി"
+msgstr "L3 ഓഫ്‌സെറ്റ് max/avg"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3 ഓഫ്‌സെറ്റ് കുറവ്/കൂടുതൽ/ശരാശരി"
+msgstr "L3 ഓഫ്‌സെറ്റ് min/max/avg"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
@@ -1449,7 +1449,7 @@ msgstr "L8 ക്രമീകരണ ലക്ഷ്യങ്ങൾ"
 
 msgctxt "#41671"
 msgid "L9 source primaries"
-msgstr "L9 ഉറവിട പ്രാഥമിക വർണങ്ങൾ"
+msgstr "L9 ഉറവിട മൂലവർണങ്ങൾ"
 
 msgctxt "#41672"
 msgid "Layers"
@@ -1473,7 +1473,7 @@ msgstr "മാസ്റ്ററിങ് പരമാവധി"
 
 msgctxt "#41677"
 msgid "Mastering max / min"
-msgstr "മാസ്റ്ററിങ് പരമാവധി / കുറഞ്ഞത്"
+msgstr "മാസ്റ്ററിങ് max/min"
 
 msgctxt "#41678"
 msgid "Mastering min"
@@ -1501,7 +1501,7 @@ msgstr "Min/max/avg: AI"
 
 msgctxt "#41684"
 msgid "Min/max/avg: estimated"
-msgstr "കുറവ്/കൂടുതൽ/ശരാശരി: കണക്കാക്കിയത്"
+msgstr "min/max/avg: ഏകദേശം"
 
 msgctxt "#41685"
 msgid "Mode change"
@@ -1537,7 +1537,7 @@ msgstr "സജീവമല്ല"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "ഔട്ട്പുട്ട് L1 കുറവ്/കൂടുതൽ/ശരാശരി"
+msgstr "ഔട്ട്പുട്ട് L1 min/max/avg"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1713,15 +1713,15 @@ msgstr "പ്ലെയറിൽ പ്രയോഗിച്ചു"
 
 msgctxt "#41737"
 msgid "No compatible trims"
-msgstr "അനുയോജ്യമായ ക്രമീകരണങ്ങളില്ല"
+msgstr "ചേരുന്ന ക്രമീകരണമില്ല"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "മെറ്റാഡാറ്റ അടിസ്ഥാനമാക്കിയുള്ള വിപുലീകരണം"
+msgstr "മെറ്റാഡാറ്റ വഴി വിപുലീകരണം"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"
-msgstr "ടിവിക്ക് അനുയോജ്യമാക്കിയ മെറ്റാഡാറ്റ"
+msgstr "TV-ക്കൊത്ത മെറ്റാഡാറ്റ"
 
 msgctxt "#41740"
 msgid "Original metadata"
@@ -1753,7 +1753,7 @@ msgstr "HDR10+ രംഗ വക്രം"
 
 msgctxt "#41747"
 msgid "Statistics only"
-msgstr "സ്ഥിതിവിവരക്കണക്കുകൾ മാത്രം"
+msgstr "സ്ഥിതിവിവരക്കണക്ക് മാത്രം"
 
 msgctxt "#41748"
 msgid "CM4 added locally"
@@ -1765,7 +1765,7 @@ msgstr "RPU-യിലെ ഉറവിട പരമാവധി"
 
 msgctxt "#41750"
 msgid "Compatibility fallback"
-msgstr "അനുയോജ്യതയ്ക്കുള്ള ബദൽ മോഡ്"
+msgstr "പൊരുത്തത്തിനുള്ള ബദൽ"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"

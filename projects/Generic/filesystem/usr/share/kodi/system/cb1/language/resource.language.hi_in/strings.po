@@ -713,7 +713,7 @@ msgstr "मान्य डिस्प्ले डेटा नहीं"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "डिस्प्ले ने LLDV के लिए घोषित नहीं किया"
+msgstr "डिस्प्ले ने LLDV के लिए फ़ॉर्मैट घोषित नहीं किया"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -1161,7 +1161,7 @@ msgstr "Dolby Vision विश्लेषण के लिए पर्या�
 
 msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
-msgstr "Dolby Vision विश्लेषण के लिए पर्याप्त मेमोरी नहीं है। मूल वीडियो आउटपुट का उपयोग हो रहा है।"
+msgstr "Dolby Vision विश्लेषण के लिए पर्याप्त मेमोरी नहीं है। नेटिव वीडियो आउटपुट का उपयोग हो रहा है।"
 
 msgctxt "#41600"
 msgid "1 target · {} nits"

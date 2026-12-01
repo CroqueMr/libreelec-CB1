@@ -713,7 +713,7 @@ msgstr "Дэлгэцийн хүчинтэй өгөгдөл байхгүй"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Дэлгэц LLDV-д зориулж зарлаагүй"
+msgstr "Дэлгэц LLDV-д энэ форматыг заагаагүй"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -833,7 +833,7 @@ msgstr "Dolby Vision идэвхтэй талбай"
 
 msgctxt "#41280"
 msgid "Display EDID unavailable"
-msgstr "Дэлгэцийн EDID байхгүй"
+msgstr "Дэлгэцийн EDID авах боломжгүй"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
@@ -845,15 +845,15 @@ msgstr "Дэлгэцийн EDID хүчингүй"
 
 msgctxt "#41283"
 msgid "TV does not announce Dolby Vision"
-msgstr "ТВ Dolby Vision зарлаагүй"
+msgstr "ТВ-ийн EDID-д Dolby Vision-ийн дэмжлэгийг заагаагүй"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID блок дэмжигдээгүй эсвэл тодорхойгүй"
+msgstr "Dolby Vision EDID блок: дэмжлэггүй/тодорхойгүй"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
-msgstr "ТВ Low-Latency Dolby Vision зарлаагүй"
+msgstr "ТВ LLDV-ийн дэмжлэгийг заагаагүй"
 
 msgctxt "#41286"
 msgid "Invalid LLDV luminance in EDID"
@@ -901,7 +901,7 @@ msgstr "Драйверийн дамжуулалт"
 
 msgctxt "#41298"
 msgid "Driver rejected format"
-msgstr "Драйвер форматыг татгалзсан"
+msgstr "Драйвер форматыг хүлээн авахаас татгалзсан"
 
 msgctxt "#41299"
 msgid "HDMI timing"
@@ -1005,7 +1005,7 @@ msgstr "Албадсан · туршилтын"
 
 msgctxt "#41332"
 msgid "Not advertised by TV"
-msgstr "ТВ зарлаагүй"
+msgstr "ТВ мэдээлээгүй"
 
 msgctxt "#41334"
 msgid "HDR10+ needs 10-bit output"
@@ -1161,7 +1161,7 @@ msgstr "Dolby Vision шинжилгээнд санах ой хүрэлцэхгү
 
 msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
-msgstr "Dolby Vision шинжилгээнд санах ой хүрэлцэхгүй. Видеог эх форматаар гаргаж байна."
+msgstr "Dolby Vision шинжилгээнд санах ой хүрэлцэхгүй. Видеоны анхны гаралтыг ашиглаж байна."
 
 msgctxt "#41600"
 msgid "1 target · {} nits"
@@ -1329,7 +1329,7 @@ msgstr "Кадрын буфер"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Кадрын буфер / холбооны доод утга"
+msgstr "Кадрын буфер/холболтын min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1421,7 +1421,7 @@ msgstr "L254 DM горим / хувилбар"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 ажиллагааны горим / хувилбар"
+msgstr "L255 ажиллах горим/хувилбар"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
@@ -1717,7 +1717,7 @@ msgstr "Тохирох тохируулга байхгүй"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
-msgstr "Мета өгөгдлөөр чиглүүлсэн өргөтгөл"
+msgstr "Мета өгөгдлөөр өргөтгөл"
 
 msgctxt "#41739"
 msgid "Metadata adjusted for TV"

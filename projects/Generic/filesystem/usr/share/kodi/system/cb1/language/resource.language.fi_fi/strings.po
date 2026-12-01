@@ -849,7 +849,7 @@ msgstr "TV ei ilmoita Dolby Vision -tukea"
 
 msgctxt "#41284"
 msgid "Unsupported or ambiguous Dolby Vision EDID block"
-msgstr "Dolby Vision EDID -lohkoa ei tueta tai se on tulkinnanvarainen"
+msgstr "Dolby Vision EDID -lohko: ei tukea tai epäselvä"
 
 msgctxt "#41285"
 msgid "TV does not announce Low-Latency Dolby Vision"
@@ -1129,7 +1129,7 @@ msgstr "Koskee vain tätä videota."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Ei suurennusta nykyisellä tarkkuudella."
+msgstr "Nykyistä resoluutiota ei skaalata ylöspäin."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."

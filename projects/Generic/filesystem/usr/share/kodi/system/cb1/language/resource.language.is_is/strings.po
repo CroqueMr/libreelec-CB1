@@ -713,7 +713,7 @@ msgstr "Engin gild skjágögn"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Skjár tilkynnir ekki fyrir LLDV"
+msgstr "Skjár tilkynnir ekki sniðið fyrir LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -837,7 +837,7 @@ msgstr "EDID skjás ekki tiltækt"
 
 msgctxt "#41281"
 msgid "Display EDID incomplete"
-msgstr "EDID skjás ófullnægjandi"
+msgstr "EDID skjás ófullkomið"
 
 msgctxt "#41282"
 msgid "Display EDID invalid"
@@ -1045,7 +1045,7 @@ msgstr "Pakkað · tilraunakennt"
 
 msgctxt "#41343"
 msgid "EDID primaries adjusted to BT.2020 gamut."
-msgstr "EDID-frumlitir aðlagaðir að BT.2020 litrófi."
+msgstr "EDID-frumlitir aðlagaðir að BT.2020-litrýminu."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
@@ -1129,7 +1129,7 @@ msgstr "Gildir aðeins um þetta myndskeið."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Engin stækkun við núverandi upplausn."
+msgstr "Núverandi upplausn er ekki aukin."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1197,7 +1197,7 @@ msgstr "Meðaltal MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "Fyrir gervigreind lágm./hám./meðaltal"
+msgstr "Fyrir AI min/max/avg"
 
 msgctxt "#41609"
 msgid "Bezier curve"

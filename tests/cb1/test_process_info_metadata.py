@@ -252,7 +252,7 @@ int main() {
  shown.tags={AVCOL_PRI_BT709,AVCOL_TRC_UNSPECIFIED,true,true,""};
  colour(); assert(properties["DV.SourceColour"]=="IPT-PQc2");
  shown.profile=10; colour(); assert(properties["DV.SourceColour"]=="IPT-PQc2");
- shown.compatibility=1; colour(); assert(properties["DV.SourceColour"]=="BT.709 (assumed) · Full");
+ shown.compatibility=1; colour(); assert(properties["DV.SourceColour"]=="BT.709 (Assumed) · Full");
  // The pinned parser admits seven static + 25 dynamic extension blocks.
  // L10 is static, L8 dynamic: all 32 slots form one legal mixed inventory.
  data->num_ext_blocks=0;
@@ -303,8 +303,8 @@ class PictureStateTests(unittest.TestCase):
 extern "C" {
 #include <libavutil/hdr_dynamic_metadata.h>
 }
-struct StringUtils {template<class... T> static std::string Format(std::format_string<T...> p,T&&... v)
-{return std::format(p,std::forward<T>(v)...);}};
+struct StringUtils {template<class... T> static std::string Format(std::string_view p,T&&... v)
+{return std::vformat(p,std::make_format_args(v...));}};
 int main(){AVDynamicHDRPlus raw{};const auto* plus=&raw;
  struct Side {unsigned rejected{};unsigned RejectedSections()const{return rejected;}} owner;const auto* side=&owner;
  std::map<std::string,std::string> p;

@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Прилагодљиво HDR мапирање"
+msgstr "Dolby Vision: адаптивно HDR мапирање"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -713,7 +713,7 @@ msgstr "Нема ваљаних података о екрану"
 
 msgctxt "#41210"
 msgid "Not advertised by the display for LLDV"
-msgstr "Екран не пријављује за LLDV"
+msgstr "Екран не пријављује овај формат за LLDV"
 
 msgctxt "#41211"
 msgid "Not qualified by driver"
@@ -929,7 +929,7 @@ msgstr "Изаберите филтер према резолуцији изво
 
 msgctxt "#41305"
 msgid "Upscaler"
-msgstr "Филтер за повећање резолуције"
+msgstr "Повећивач резолуције"
 
 msgctxt "#41306"
 msgid "FSR 1 (EASU)"
@@ -1117,7 +1117,7 @@ msgstr "Подешавања CB1 нису могла да се врате."
 
 msgctxt "#41518"
 msgid "Upscalers"
-msgstr "Филтери за повећање резолуције"
+msgstr "Скалирање"
 
 msgctxt "#41519"
 msgid "Circuits"
@@ -1129,7 +1129,7 @@ msgstr "Само за овај видео."
 
 msgctxt "#41521"
 msgid "No upscaling at the current resolution."
-msgstr "Нема повећања при тренутној резолуцији."
+msgstr "При овој резолуцији нема скалирања навише."
 
 msgctxt "#41522"
 msgid "Requires native SDR8 or HDR10 10-bit."
@@ -1301,7 +1301,7 @@ msgstr "Одбачени / прескочени"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Грешка / поновни покушај / обновљено"
+msgstr "Грешка/понављ./обновљено"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1329,7 +1329,7 @@ msgstr "Међумеморија кадра"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Међумеморија кадра / мин. везе"
+msgstr "Бафер кадра / мин. везе"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1357,11 +1357,11 @@ msgstr "HDR10+ макс. · мин./просек AI"
 
 msgctxt "#41648"
 msgid "HDR10+ max · min/avg est."
-msgstr "HDR10+ макс. · мин./просек процена"
+msgstr "HDR10+ макс. · мин./прос. ≈"
 
 msgctxt "#41649"
 msgid "HDR10+ max/avg · min est."
-msgstr "HDR10+ макс./просек · мин. процена"
+msgstr "HDR10+ макс./прос. · мин. ≈"
 
 msgctxt "#41650"
 msgid "HDR10+ metadata"
