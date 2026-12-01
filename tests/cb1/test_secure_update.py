@@ -3,6 +3,7 @@
 import hashlib
 import io
 import shutil
+import shlex
 import sys
 import tarfile
 import json
@@ -187,6 +188,25 @@ class SecureUpdate(unittest.TestCase):
         value=json.loads(state.read_text());value["epoch"]=0;state.write_text(json.dumps(value))
         self.run_verify("catalogue",ok=False)
         self.assertEqual(json.loads(state.read_text())["epoch"],0)
+
+    def test_boot_preparation_uses_real_verifier_before_native_dispatch(self):
+        base=self.folder/"boot-store";base.mkdir();(base/"trust").mkdir()
+        pending=base/"pending";shutil.copytree(self.bundle,pending)
+        flash=self.folder/"flash";flash.mkdir()
+        for name in ("KERNEL","SYSTEM"):(flash/name).write_bytes(b"old system")
+        source=(ROOT/"packages/sysutils/busybox/scripts/init").read_text()
+        fn=source[source.index("cb1_prepare_secure_update() {"):source.index("\ncb1_update_write_failed() {")]
+        fn=fn.replace("/usr/bin/cb1-update-verify",shlex.quote(str(self.binary)))
+        fn=fn.replace("/sysroot/usr/share/cb1-update/build.json",shlex.quote(str(self.build)))
+        fn=fn.replace("/flash/",str(flash)+"/")
+        harness=f"CB1_UPDATE_BASE={shlex.quote(str(base))}\nUPDATE_DISABLED=no\nLIVE=no\nIMAGE_KERNEL=KERNEL\nIMAGE_SYSTEM=SYSTEM\nsync() {{ :; }}\n"+fn+"\ncb1_prepare_secure_update\n"
+        result=subprocess.run(["sh","-c",harness],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr+result.stdout)
+        self.assertTrue((pending/"installing.json").exists())
+        self.assertFalse((pending/"request.json").exists())
+        self.assertEqual({p.name for p in (pending/"native").iterdir()},{"KERNEL","SYSTEM","KERNEL.md5","SYSTEM.md5"})
+        self.assertEqual((flash/"KERNEL").read_bytes(),b"old system")
+        self.assertEqual((flash/"SYSTEM").read_bytes(),b"old system")
 
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")

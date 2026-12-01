@@ -618,7 +618,7 @@
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-install.service": "153972a16002c1e93794abdc5431a7e094c43b06ab16c12e26f4b3fd53ef44ac",
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-postboot.service": "b735e41c1f4a36ad6f22007c1218a63e317d188ec7e76a9b7024976351dee6eb",
     "packages/sysutils/cb1-secure-update/system.d/kodi.service.d/40-cb1-update.conf": "b638fa1c0c1cafbb04bda36313ace317baea8db5706c3f078e7a6d8939223f27",
-    "tests/cb1/test_secure_update.py": "d1e7e82b1122037da41f2ca08dce0fcea50de47cf338a084dc7a4022a94366ce",
+    "tests/cb1/test_secure_update.py": "730fb1f53ed430cd18bf5b0172e5b6ffc34779eb5844ede6e58a8ec22a4f63d1",
     "tests/cb1/test_secure_update_archive.py": "d9320179868705341984cd2c961dfd0da11f972e941e6095bdc34270cc090464",
     "tests/cb1/test_secure_update_boot_contract.py": "24b13f69d94b20a43d6e616679a85e06be9b77b0f9d99f07d5c9f6d906da137c",
     "tools/cb1-update-release.py": "c065c6c576aef971b35edbca6464ec354876926b8d0ae7ca07733017d107967b"
