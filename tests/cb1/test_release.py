@@ -31,13 +31,12 @@ class ReleaseTests(unittest.TestCase):
         script += 'DEVICE=Generic; DISTRONAME=LibreELEC; TARGET_ARCH=x86_64; OS_VERSION=13.0\n' + defaults
         script += '\nprintf "%s\\n" "$CUSTOM_VERSION" "$BUILDER_VERSION" "$BUILDER_NAME" "$CB1_HDR10_AI" "$CUSTOM_IMAGE_NAME"'
         result = subprocess.check_output(["bash", "-c", script], text=True).splitlines()
-        version = "CB1-R1.3.0"
-        self.assertEqual(result, [version, version, "Community & CroqueMr", "yes", "LibreELEC-x86_64-13.0-" + version])
-        versions = json.loads((ROOT / "config/cb1-versions.json").read_text())
-        self.assertEqual(versions["Release"]["version"], result[1])
-        self.assertEqual(versions["Release"]["tag"], version.removeprefix("CB1-"))
-        self.assertEqual(versions["Release"]["image"],
-                         result[4])
+        release = json.loads((ROOT / "config/cb1-versions.json").read_text())["Release"]
+        version = release["version"]
+        image = "LibreELEC-x86_64-13.0-" + version
+        self.assertEqual(result, [version, version, "Community & CroqueMr", "yes", image])
+        self.assertEqual(release["tag"], version.removeprefix("CB1-"))
+        self.assertEqual(release["image"], image)
         for device, override, expected in (
             ("Generic", "Custom-Image", "Custom-Image"),
             ("Generic-legacy", "", ""),
