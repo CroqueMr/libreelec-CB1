@@ -723,7 +723,8 @@
     "packages/sysutils/cb1-secure-update/system.d/kodi.service.d/40-cb1-update.conf": "b638fa1c0c1cafbb04bda36313ace317baea8db5706c3f078e7a6d8939223f27",
     "packages/sysutils/cb1-secure-update/source/archive_contract.py": "f1678855ffcb143dda795a489d6f69d85c673323d6c428321680388e4d6ee6b4",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
-    "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264"
+    "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
+    "packages/multimedia/cb1-engine/patches/c25627745c7e9d534665f41a44057dd547defb6e/0001-match-libplacebo-source-receipt.patch": "2f1bb074bf0d664acea842eaa202743f9a7410b64c1902d7b214489c7b3acf58"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
