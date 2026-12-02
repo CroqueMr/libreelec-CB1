@@ -426,11 +426,8 @@
       "drivers/gpu/drm/amd/display/amdgpu_dm/Makefile": "Build the native AMD Standard-DV adapter with Display Core.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Native AMD connector, HDR/DV presentation and progressive stereo packet/timing lifecycle.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Track connector-local independent boolean DV and HDR10 properties with scalar atomic lifecycle.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Protect Standard-DV v2 transport on explicit AMD DCN native HDMI families",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h": "Protect Standard-DV v2 transport on explicit AMD DCN native HDMI families",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Native byte-tunnel admission, owned sink capabilities and effective neutral-color guards.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Declare native DV and independent HDR10 metadata/final-depth validation interfaces.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c": "Protect Standard-DV v2 transport on explicit AMD DCN native HDMI families",
       "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "Native stream and pipe reprogramming decisions, deterministic vendor packets and generation-specific linebuffer depth.",
       "drivers/gpu/drm/amd/display/dc/dc_stream.h": "Retain the packed RGB8 tunnel marker independently of normal color state."
     }
@@ -1470,12 +1467,10 @@
     "owner": "AMD player-led Dolby Vision experimental transport",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Carry the format request through connector state and native HDMI modesets.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Retain the player-led property and connector format value.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "AMD player-led Dolby Vision experimental transport",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Signal 4:2:2 low latency and protect the packed RGB8 carrier.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Share byte-preserving transport admission with the display state.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c": "AMD player-led Dolby Vision experimental transport",
       "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "Rebuild the DC stream when the DV signalling mode changes.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Retain the player-led property and connector format value.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Share byte-preserving transport admission with the display state.",
       "drivers/gpu/drm/amd/display/dc/dc_stream.h": "Keep the low-latency identity with the candidate stream."
     }
   },
@@ -1923,8 +1918,7 @@
   "projects/Generic/patches/linux/linux-9947-amd-hdmi-rgb-range.patch": {
     "owner": "Backport AMD HDMI RGB quantization for Linux 7.2.6.",
     "files": {
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Backport AMD HDMI RGB quantization for Linux 7.2.6.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c": "Backport AMD HDMI RGB quantization for Linux 7.2.6."
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "drm/amd/display: fix HDMI RGB quantization on 7.2.6"
     }
   },
   "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-stable-playback-availability.patch": {
@@ -2138,12 +2132,12 @@
   "projects/Generic/patches/linux/linux-9978-amd-native-lldv-y444.patch": {
     "owner": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
     "files": {
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
-      "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/dc/dc_stream.h": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
+      "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/dc/hwss/dce110/dce110_hwseq.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/dc/hwss/dcn20/dcn20_hwseq.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout.",
       "drivers/gpu/drm/amd/display/dc/hwss/dcn401/dcn401_hwseq.c": "Validate native AMD LLDV 4:4:4 10-bit EDID, bandwidth and scanout."
@@ -2401,19 +2395,19 @@
   "projects/Generic/patches/linux/linux-9971-amd-native-lldv-rgb10-lab.patch": {
     "owner": "--- a/include/drm/drm_dvbridge.h",
     "files": {
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "--- a/include/drm/drm_dvbridge.h",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "--- a/include/drm/drm_dvbridge.h",
+      "include/drm/drm_dvbridge.h": "--- a/include/drm/drm_dvbridge.h",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "--- a/include/drm/drm_dvbridge.h",
-      "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "--- a/include/drm/drm_dvbridge.h",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "--- a/include/drm/drm_dvbridge.h",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "--- a/include/drm/drm_dvbridge.h",
       "drivers/gpu/drm/amd/display/dc/dc_stream.h": "--- a/include/drm/drm_dvbridge.h",
-      "drivers/gpu/drm/amd/display/dc/hwss/dcn20/dcn20_hwseq.c": "--- a/include/drm/drm_dvbridge.h",
-      "include/drm/drm_dvbridge.h": "--- a/include/drm/drm_dvbridge.h"
+      "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "--- a/include/drm/drm_dvbridge.h",
+      "drivers/gpu/drm/amd/display/dc/hwss/dcn20/dcn20_hwseq.c": "--- a/include/drm/drm_dvbridge.h"
     }
   },
   "projects/Generic/patches/linux/linux-9980-amd-refresh-hdmi-static-hdr.patch": {
     "owner": "drm/amd/display: refresh static HDR on a reused HDMI backend",
     "files": {
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "drm/amd/display: refresh static HDR on a reused HDMI backend",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "drm/amd/display: refresh static HDR on a reused HDMI backend",
       "drivers/gpu/drm/amd/display/dc/hwss/dce110/dce110_hwseq.c": "drm/amd/display: refresh static HDR on a reused HDMI backend"
     }
   },
@@ -2421,15 +2415,12 @@
     "owner": "drm/amd/display: preserve stream-owned HDMI packets across flips",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "drm/amd/display: preserve stream-owned HDMI packets across flips",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "drm/amd/display: preserve stream-owned HDMI packets across flips",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c": "drm/amd/display: preserve stream-owned HDMI packets across flips",
-      "drivers/gpu/drm/amd/display/dc/dc_stream.h": "drm/amd/display: preserve stream-owned HDMI packets across flips"
-    }
-  },
-  "projects/Generic/patches/linux/linux-9982-amd-frl-opt-in.patch": {
-    "owner": "drm/amd/display: keep HDMI FRL opt-in for CB1",
-    "files": {
-      "drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c": "drm/amd/display: keep HDMI FRL opt-in for CB1"
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "drm/amd/display: retain HDMI packet ownership on 7.2",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c": "drm/amd/display: retain HDMI packet ownership on 7.2",
+      "drivers/gpu/drm/amd/display/dc/dc_stream.h": "drm/amd/display: preserve stream-owned HDMI packets across flips",
+      "drivers/gpu/drm/amd/display/dc/dc_types.h": "drm/amd/display: retain HDMI packet ownership on 7.2",
+      "drivers/gpu/drm/amd/display/modules/inc/mod_info_packet.h": "drm/amd/display: retain HDMI packet ownership on 7.2",
+      "drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c": "drm/amd/display: retain HDMI packet ownership on 7.2"
     }
   },
   "packages/graphics/nvidia-open-kernel-modules/patches/615.78.08/0001-drm-fbdev-helper-header.patch": {
@@ -2457,7 +2448,6 @@
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport.",
-      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport.",
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport."
     }
@@ -2476,6 +2466,80 @@
       "src/nvidia-modeset/kapi/include/nvkms-kapi-vsif.h": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
       "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
       "src/nvidia-modeset/src/nvkms.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth."
+    }
+  },
+  "projects/Generic/patches/linux/0102-wifi-mt76-mt7921-keep-join-roc-until-authorized.patch": {
+    "owner": "wifi: mt76: mt7921: keep the join ROC until the station is",
+    "files": {
+      "drivers/net/wireless/mediatek/mt76/mt7921/main.c": "wifi: mt76: mt7921: keep the join ROC until the station is",
+      "drivers/net/wireless/mediatek/mt76/mt792x.h": "wifi: mt76: mt7921: keep the join ROC until the station is"
+    }
+  },
+  "projects/Generic/patches/linux/0103-wifi-mt76-mt7925-keep-join-roc-until-authorized.patch": {
+    "owner": "wifi: mt76: mt7925: keep the join ROC until the station is",
+    "files": {
+      "drivers/net/wireless/mediatek/mt76/mt7925/main.c": "wifi: mt76: mt7925: keep the join ROC until the station is"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9801-drm-color-format.patch": {
+    "owner": "drm: Add new general DRM property \"color format\"",
+    "files": {
+      "Documentation/gpu/drm-kms.rst": "drm: Add new general DRM property \"color format\"",
+      "drivers/gpu/drm/drm_atomic_helper.c": "drm: Add new general DRM property \"color format\"",
+      "drivers/gpu/drm/drm_atomic_uapi.c": "drm: Add new general DRM property \"color format\"",
+      "drivers/gpu/drm/drm_connector.c": "drm: Add new general DRM property \"color format\"",
+      "include/drm/drm_connector.h": "drm: Add new general DRM property \"color format\""
+    }
+  },
+  "projects/Generic/patches/linux/linux-9802-drm-connector-color-format.patch": {
+    "owner": "drm/connector: Let connectors have a say in their color",
+    "files": {
+      "drivers/gpu/drm/drm_connector.c": "drm/connector: Let connectors have a say in their color",
+      "include/drm/drm_connector.h": "drm/connector: Let connectors have a say in their color"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9803-drm-hdmi-gaming-edid.patch": {
+    "owner": "drm/edid: parse HDMI 2.1 gaming (ALLM/VRR) capabilities from",
+    "files": {
+      "drivers/gpu/drm/drm_edid.c": "drm/edid: parse HDMI 2.1 gaming (ALLM/VRR) capabilities from",
+      "include/drm/drm_connector.h": "drm/edid: parse HDMI 2.1 gaming (ALLM/VRR) capabilities from"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9804-amd-frl-nondestructive-cap.patch": {
+    "owner": "drm/amd/display: restore FRL cap on non-destructive HDMI link",
+    "files": {
+      "drivers/gpu/drm/amd/display/dc/link/link_detection.c": "drm/amd/display: restore FRL cap on non-destructive HDMI link"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9950-01-wcl-single-scaler.patch": {
+    "owner": "drm/i915/display: Single scaler per pipe on WCL",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_display_device.c": "drm/i915/display: Single scaler per pipe on WCL"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9950-02-wcl-disable-joiner.patch": {
+    "owner": "drm/i915/display: Disable pipe joiner on WCL",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_dp.c": "drm/i915/display: Disable pipe joiner on WCL"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9950-02a-cdclk-register-fields.patch": {
+    "owner": "drm/i915/cdclk: Clean up CDCLK_CTL defines",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_display_regs.h": "drm/i915/cdclk: Clean up CDCLK_CTL defines"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9950-03-cdclk-pipe-mask.patch": {
+    "owner": "drm/i915/cdclk: Introduce bxt_cdclk_cd2x_pipe_mask() and use",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_cdclk.c": "drm/i915/cdclk: Introduce bxt_cdclk_cd2x_pipe_mask() and use"
+    }
+  },
+  "projects/Generic/patches/linux/linux-9805-drm-amd-vsdb-freesync.patch": {
+    "owner": "drm/edid: Parse AMD VSDB for FreeSync refresh range",
+    "files": {
+      "drivers/gpu/drm/drm_edid.c": "drm/edid: Parse AMD VSDB for FreeSync refresh range",
+      "include/drm/drm_connector.h": "drm/edid: Parse AMD VSDB for FreeSync refresh range"
     }
   }
 }

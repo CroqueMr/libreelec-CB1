@@ -13,10 +13,10 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "65350f1cac0f166e2f7dd659b0856305fe2c5e11"
+    "source_revision": "3619547cc73d215fb8b7c27419f93ce8177f3a7c"
   },
   "Linux": {
-    "version": "7.4-rc4",
+    "version": "7.2.15",
     "modified": true
   },
   "FFmpeg": {
@@ -44,7 +44,7 @@
   },
   "CB1": {
     "version": "1.2",
-    "revision": "364818bae695baef38058eb9c0480afede7d4838",
+    "revision": "ca9d809df412defd507749c8c631cdcf943f7397",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
