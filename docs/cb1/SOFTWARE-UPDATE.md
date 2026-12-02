@@ -2,6 +2,8 @@
 
 The native LibreELEC Updates window exposes one list of published CB1 releases and pre-releases. The signed catalogue authorizes every selectable entry; older authorized entries are labelled Rollback. There is no channel setting, custom server, automatic download/installation, or Studio dependency. Public GitHub release state can suppress entries, never authorize one. The signed catalogue stays valid between releases. The selected detached manifest is independently verified before downloading an archive.
 
+The client saves the signed catalogue before advancing its accepted revision. If GitHub's publication check is interrupted, unchanged entries that were already confirmed can still be used with cached downloads. Signed withdrawals take effect immediately. New or changed entries wait for a successful publication check.
+
 ## Build and trust inputs
 
 The implementation is inactive until both **public** files are explicitly supplied for Generic x86_64 builds:
@@ -34,7 +36,7 @@ The same native verifier and upstream Minisign are installed in the initramfs. A
 
 ## Rollback and recovery limits
 
-`/storage/.cb1-update/trust` is outside Kodi profile snapshots and must never be restored by a software rollback. The same catalogue/manifest checks apply to cached archives. Offline rollback is possible only when the cache matches the most recently accepted signed catalogue and policy and the exact cached archive and manifest are present. The first manually installed build can be downloaded again from an authorized catalogue; its update archive is not necessarily cached by that installation.
+`/storage/.cb1-update/trust` is outside Kodi profile snapshots and must never be restored by a software rollback. The same catalogue/manifest checks apply to cached archives. Offline rollback is possible only when the cache matches the most recently accepted signed catalogue and policy and the exact cached archive and manifest are present. The first manually installed build can be downloaded again from an authorized catalogue; its update archive is not necessarily cached by that installation. Cleanup uses the predecessor recorded by the last successful installation. It preserves the cache while an update is pending or when no predecessor has been recorded.
 
 Before updating, with Kodi stopped, the manager backs up userdata (including profiles, databases and add-on settings; thumbnails are reproducible cache and excluded). Media and other storage files are untouched. A rollback across `data_epoch` requires a matching verified profile snapshot. Space for both the current backup and the full restore is checked before confirmation and again after Kodi stops. The destination profile is extracted and synced on storage before arming the update; postboot uses resumable same-filesystem renames before Kodi starts and preserves the previous userdata directory. A profile located on another filesystem or itself mounted is refused before a rollback that would restore it. Installed add-on binaries and externally located files are not snapshotted. Unknown profile file types are refused instead of silently omitting data. After the new build and Kodi service have started, the verified archive is retained in cache; this is a boot-health receipt, not a claim that every video format has been tested. Archive and backup retention consume storage. Explicit cleanup removes only older authenticated update cache entries, retaining the current and most recent previous healthy archive and all profile backups. No user media are removed to make room.
 

@@ -242,30 +242,48 @@ class Manager:
 
     def refresh(self):
         with self.locked(), tempfile.TemporaryDirectory(dir=self.base) as tmp:
+            try:
+                previous = {entry["id"]: entry for entry in self.catalogue()["entries"]}
+            except (OSError, ValueError):
+                previous = {}
             folder = Path(tmp)/"catalogue"
             folder.mkdir()
             self.network.catalogue(folder, lambda bundle: self.verify("policy", bundle))
-            data = self.verify("catalogue", folder)
+            data = self.verify("catalogue-preview", folder)
             # The signed catalogue is authoritative; public GitHub release state
             # may only remove entries, never authorize an unsigned one.
-            visible = []
-            published = self.network.published()
-            for entry in data["entries"]:
-                if entry["protocol"] != 1:
-                    continue
-                try:
-                    self.network.release(entry, published)
-                except (ValueError, KeyError, urllib.error.HTTPError) as error:
-                    if isinstance(error, urllib.error.HTTPError) and error.code not in (404, 410):
-                        raise
-                    continue
-                visible.append(entry["id"])
-            write_json(folder/"published.json", visible)
-            publish_directory(folder, self.base/"catalogue")
-        return self.catalogue()
+            cached = {entry["id"] for entry in data["entries"] if previous.get(entry["id"]) == entry}
+            write_json(folder/"published.json", sorted(cached))
+            destination = self.base/"catalogue"
+            publish_directory(folder, destination)
+            # Commit the revision only after the signed bundle can be read offline.
+            self.verify("catalogue", destination)
+            visible = cached.copy()
+            try:
+                published = self.network.published()
+                for entry in data["entries"]:
+                    if entry["protocol"] != 1:
+                        continue
+                    try:
+                        self.network.release(entry, published)
+                    except (ValueError, KeyError, urllib.error.HTTPError) as error:
+                        if isinstance(error, urllib.error.HTTPError) and error.code not in (404, 410):
+                            raise
+                        visible.discard(entry["id"])
+                    else:
+                        visible.add(entry["id"])
+            finally:
+                if visible != cached:
+                    write_json(destination/"published.json", sorted(visible))
+            return self.catalogue()
+
+    def catalogue_path(self):
+        folder = self.base/"catalogue"
+        # A power loss between the two publish_directory renames leaves the prior bundle here.
+        return folder if folder.exists() else folder.with_name("catalogue.previous")
 
     def catalogue(self):
-        folder = self.base/"catalogue"
+        folder = self.catalogue_path()
         data = self.verify("catalogue", folder)
         visible = set(read_json(folder/"published.json"))
         # Only releases confirmed published during the most recent authenticated refresh.
@@ -276,7 +294,8 @@ class Manager:
         try:
             return self.refresh()
         except (urllib.error.URLError, TimeoutError, ConnectionError):
-            return self.catalogue()
+            with self.locked():
+                return self.catalogue()
 
     def entry(self, selected, action):
         verified_id(selected)
@@ -323,8 +342,9 @@ class Manager:
             entry = self.entry(selected, action)
             folder = Path(tmp)/"ready"
             folder.mkdir()
+            catalogue = self.catalogue_path()
             for name in METADATA:
-                shutil.copyfile(self.base/"catalogue"/name, folder/name)
+                shutil.copyfile(catalogue/name, folder/name)
             cache = self.base/"cache"/verified_id(selected)
             cached = cache/"archive.tar"
             manifest = None
@@ -470,6 +490,7 @@ class Manager:
                     self.prepare_restore(manifest, ready/"restore-data")
                     write_json(ready/"restore.json", {"id": manifest["id"], "data_epoch": manifest["data_epoch"],
                                                       "previous": f"userdata-before-restore-{time.time_ns()}"})
+                write_json(ready/"origin.json", {"id": verified_id(current["id"])})
                 self.verify("boot", ready)
                 os.replace(ready, self.base/"pending")
                 sync_dir(self.base)
@@ -569,24 +590,26 @@ class Manager:
     def clean(self):
         """Explicit cleanup only; retain current and most recent prior archive and all backups."""
         with self.locked():
-            current = self.current()["id"]
+            if (self.base/"pending").exists():
+                return {"freed_bytes": 0}
+            current = verified_id(self.current()["id"])
             cache = self.base/"cache"
-            entries = []
+            try:
+                previous = verified_id(read_json(cache/current/"origin.json")["id"])
+            except (OSError, ValueError, KeyError):
+                # Legacy installations have no reliable boot order.
+                return {"freed_bytes": 0}
+            freed = 0
             for path in cache.iterdir():
-                if path.is_symlink() or not path.is_dir() or not safe_id(path.name):
+                if path.name in (current, previous) or path.is_symlink() or not path.is_dir() or not safe_id(path.name):
                     continue
                 if not (path/"healthy.json").is_file() or not (path/"archive.tar").is_file():
                     continue
                 try:
                     identity = read_json(path/"healthy.json")
-                    if identity["id"] == path.name and type(identity["sequence"]) is int:
-                        entries.append((identity["sequence"], path))
+                    if identity["id"] != path.name or type(identity["sequence"]) is not int:
+                        continue
                 except (OSError, ValueError, KeyError):
-                    continue
-            previous = next((path for _, path in sorted(entries, reverse=True) if path.name != current), None)
-            freed = 0
-            for _, path in entries:
-                if path.name == current or path == previous:
                     continue
                 freed += (path/"archive.tar").stat().st_size
                 shutil.rmtree(path)
