@@ -33,7 +33,7 @@
     "docs/cb1/PLAYBACK.md": "495bdcadc2830b6fbb857f70b199bc3e1e77210b808acf2323323c3fab883dfc",
     "packages/multimedia/bdj-runtime/package.mk": "1c0e1163651be3f08d75c1524bea594f6ab8bd8b11849cfa141e8018a18d8638",
     "packages/multimedia/bdj-runtime/profile.d/90-bdj.conf": "a1328b1ad9daf6f7710b53cc10686e7b6329cdb497d3fabb6f7b7585a1924a56",
-    "packages/multimedia/libbluray/package.mk": "164896b79dc058ae5243df594389d87bbf0bb4af8bd4591c6435eddd55fc3e6f",
+    "packages/multimedia/libbluray/package.mk": "d1a56954a1abba43d104ccac024b505aefbd9c2050b90e7a5581231cb8d54bfb",
     "packages/multimedia/libbluray/patches/0001-set-headless-false.patch": "698a7effc1f88e4614097dd94b2db5ef9a0615bd3f94acdf3296510011cfb114",
     "packages/addons/tools/jre.zulu/package.mk": "fb12aa9f046378d8e2026a2a6c27445c0b2883731937343b7f7029512b3c6378",
     "tests/cb1/test_bdj_runtime_packaging.py": "fe6ce557c5d06869e106735668955eff34bf170c7af19bff51df0fb723bdfe91",
@@ -55,7 +55,7 @@
     "packages/multimedia/nvidia-vaapi-driver/package.mk": "3f95489706cb4882bf8abc4d18d6f5f06134632c251c3dfb86d67a1cd9716d86",
     "packages/graphics/nvidia/common.mk": "48225d3a0b4187df7cc07a91cc59989c04a6cc0058227e88dac086c08d0ea2bb",
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-07-mov-dovi-hevc-entry.patch": "aa05e86280c350901336088fb7f894bfac488a597942bc45e6b0681a0ce6ee2d",
-    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "c595ba0fd1d55939554d61a826e932d27c32f4b7141fe55074a63f118a647225",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "c8f7d322a1ea36d85fb5211dd4d6069a724eb3e27e2358ad2da350fe10916043",
     "packages/graphics/nvidia-pascal/package.mk": "423889a438e221206ec8a55278b19c9fbbdd4b2aae0ed6502cf678efde13367f",
     "projects/Generic/patches/linux/linux-9900-09-include__linux__hdmi.h.patch": "fc52a46f7745449a0bfd6fe499050c8147dfe32b59d8a3a6f3c08e8b87f7cd91",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9001-dv-v1-legacy.patch": "09c2da66eddfc83b1ca16aaa12f8d1e8c3c3278c30b3bf2b17372674ce5db070",
@@ -85,7 +85,7 @@
     "packages/graphics/nvidia/generate-pci-map.py": "78cef860e69b33ecce878be25debee19feea720c4e6efcdf7707c7ad3a26f774",
     "packages/sysutils/busybox/scripts/kernel-overlays-setup": "6ee00627c50f5ad639708d1437b41062eea7a9debfd5515521cdf689ad763d3d",
     "packages/mediacenter/kodi/patches/9902-headers-only.patch": "01f9dbd516b5aaf59ee7420be913d0928a1eca436504da847d2f5bc4aba5848b",
-    "config/cb1-versions.json": "c94eb3c56aacdc546e68f62797b009c73e6fc741fb004e514e6a5cb2ebb0f7b5",
+    "config/cb1-versions.json": "664301ebec4cd9caa6a3e81b6294e5466ac043d401ad8bacf734c508c0d787d8",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1-white.png": "72ed1d13473ec391e897b602bcc7d9473e70d5ca8aa3c7c81f99ea87d7dbb4e5",
     "projects/Generic/patches/linux/linux-9900-02-drivers__gpu__drm__i915__display__intel_display_params.c.patch": "687342587646cfff52b26f217cbcc80c8cad40725324e192de67a578d6fdcd0b",
     "projects/Generic/patches/linux/linux-9901-native-hdmi-level-shifter.patch": "09525288b5514cb4595bfffb6c513fc2e1a9f20d47b1a75cbeb3c1db7cc64731",
@@ -568,7 +568,7 @@
     "docs/cb1/PERFORMANCE-GUIDE.md": "e460476b5bdf95e2f388924d3cf3cf3a5f77a70d51db06d751da13f65b7058d7",
     "docs/cb1/RELEASE-R1.2.0.md": "e9852bd4898f86fbdd50a35201047a7772271143fec171df782618b4d135b80d",
     "docs/cb1/UPSTREAM.md": "ae0c68dbc3c6bed278b11975b60383af4603968b1d166971c34c1c5bbb2f94d1",
-    "docs/cb1/VERSIONS.md": "13c159df4262a00ab52107012ca1019b167eb2dc1541c68a791fef39c23d3538",
+    "docs/cb1/VERSIONS.md": "84e2f996c22544ebb7e68a24409f418c022293e4165c7ce0b1df77677f986627",
     "tests/cb1/test_external_drm_handoff.py": "1070395c9023d4cfee67a4eaa82c707b2215983c89b9d7f5888357a30b603bbd",
     "packages/mediacenter/kodi/scripts/kodi-drm-handoff": "31fe3472a6b08a50746050b97506c182669ccb2ae1217724fd70391a3d769579",
     "packages/mediacenter/kodi/drm-handoff/kodi.service.d/10-drm-depth-handoff.conf": "73009c53284f5f0cc37719b2aef0b0b8eb32bf08dfa0e1fbd2f68d6a0c2b5ae7",
@@ -723,7 +723,8 @@
     "packages/sysutils/cb1-secure-update/system.d/kodi.service.d/40-cb1-update.conf": "b638fa1c0c1cafbb04bda36313ace317baea8db5706c3f078e7a6d8939223f27",
     "packages/sysutils/cb1-secure-update/source/archive_contract.py": "f1678855ffcb143dda795a489d6f69d85c673323d6c428321680388e4d6ee6b4",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
-    "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264"
+    "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
+    "packages/multimedia/cb1-engine/patches/c25627745c7e9d534665f41a44057dd547defb6e/0001-match-libplacebo-source-receipt.patch": "518624f6965953fcff9c143d0067e6bead2b87121cf382ce91de437af5dfbe0e"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

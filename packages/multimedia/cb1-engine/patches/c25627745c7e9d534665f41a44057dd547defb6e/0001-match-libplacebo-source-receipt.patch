@@ -1,0 +1,48 @@
+From 9d207cdbca5c4a59d54242f175f75b727a637296 Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 23:20:13 +0100
+Subject: [PATCH] cb1-engine: match the reviewed libplacebo source receipt
+
+Record the exact libplacebo fork archive identity and framebuffer header digest. The verifier and public interfaces are unchanged.
+---
+ config/dependencies.json | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/config/dependencies.json b/config/dependencies.json
+index 97f75af..c66705f 100644
+--- a/config/dependencies.json
++++ b/config/dependencies.json
+@@ -28,9 +28,9 @@
+   "libplacebo": {
+     "version": "7.387.0",
+     "upstream_revision": "275f7dea27924cdd34ab2e6c20e448b6bc4fab65",
+-    "source_url": "https://github.com/CroqueMr/libplacebo/archive/58cb63dd1c5d8ef4998aa524cb435077883e8c03.tar.gz",
+-    "archive": "libplacebo-58cb63dd1c5d8ef4998aa524cb435077883e8c03.tar.gz",
+-    "archive_sha256": "e6527260400aac2b538358bfed71f0576b238db152329b9900806dfa52940106",
++    "source_url": "https://github.com/CroqueMr/libplacebo/archive/5f00846ac146d6afd8dd024ca070230994913e89.tar.gz",
++    "archive": "libplacebo-5f00846ac146d6afd8dd024ca070230994913e89.tar.gz",
++    "archive_sha256": "92f53ec7e5f5f83cd6e27d30cfc584ed3eb14452aa7a3ed56d69845b2949bb16",
+     "modified": true,
+     "numerical_realization": "Existing default-off cb1_stable_pq uses the original ST2084 operator/constants/domain. Its shared inverse helper uses a fixed general expm1 P5(z/16) seed and four deficit doublings, an explicitly bounded primitive approximation, not an exact identity or fitted curve. Original nonpositive-to-zero behavior is retained with positive-only log; negative super-white deficits and the final power remain. Forward emission and native/Basic are unchanged.",
+     "interfaces": [
+@@ -57,7 +57,7 @@
+       "pl_opengl_create_with_gles_compute (explicit opt-in to core GLES compute; default constructor and parameters ABI unchanged)"
+     ],
+     "upstream_tag": "v7.387.0",
+-    "fork_revision": "58cb63dd1c5d8ef4998aa524cb435077883e8c03"
++    "fork_revision": "5f00846ac146d6afd8dd024ca070230994913e89"
+   },
+   "patches": {
+     "patches/libplacebo/libplacebo-9919-player-led-host.patch": "a6de071a3a0b8d9e4ce0e4e2dcb31dc5124838aaaf33948adc903346019cfb24",
+@@ -125,7 +125,7 @@
+     "libplacebo/src/colorspace.h": "be89c90273f853dc7cf3add68a96950fce52abf07a9926386bd25234449cbb5a",
+     "libplacebo/src/gamut_mapping.c": "1f87d68549d20096e4c76e9b206a70e5c2b4755cb91b06b086ea034b0018843f",
+     "libplacebo/src/include/libplacebo/utils/libav.h": "1a7e026d7b2bc1c11791b93c141a3451bb722fcd9a85c8388886acff027c81c6",
+-    "libplacebo/src/opengl/gpu.h": "e3e13b9f0bf9119d865e3ff8cb450ed0ae34ca45d515a7f64c5046ade9f39dcb",
++    "libplacebo/src/opengl/gpu.h": "865f1606af7a77ed675eeb19e508b841ad313372fe852488f18bda44fd202cfa",
+     "libplacebo/src/include/libplacebo/opengl.h": "65bd73b1125972ca9cd56c4d4319f80800cceedb1994910248bbbc03944b475c",
+     "libplacebo/src/opengl/context.c": "87684c2a9a1136035d28a93fc7942a412cef31422c782b85cf1698bd0f40e063",
+     "libplacebo/src/opengl/stubs.c": "56055d40d30105c567df4807eae6167e09274ed9af95ff3e5a0cc6de42b8bfec",
+-- 
+2.55.0.windows.5
+

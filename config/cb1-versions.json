@@ -28,7 +28,7 @@
     "version": "7.387.0",
     "revision": "275f7dea27924cdd34ab2e6c20e448b6bc4fab65",
     "modified": true,
-    "source_revision": "58cb63dd1c5d8ef4998aa524cb435077883e8c03"
+    "source_revision": "5f00846ac146d6afd8dd024ca070230994913e89"
   },
   "Mesa": {
     "version": "26.3.0",
@@ -80,6 +80,6 @@
   "libbluray": {
     "version": "1.5.1",
     "modified": true,
-    "source_revision": "7b18d8f440c85fa4f96d4c65daba5c4dffcfd720"
+    "source_revision": "3ecc836cc69cf9358e34fb516984ecc6fc4e8975"
   }
 }
