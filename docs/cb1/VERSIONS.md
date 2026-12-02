@@ -11,8 +11,8 @@ The **CB1-R1.4.0** image uses [the release source revision](https://github.com/C
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/f6f3668b7b0ffe1296b7b57b6fb530deca885413) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/dbe897dabe2f0f34b60cb8cd94d353f6ae0b6aed) |
-| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/58cb63dd1c5d8ef4998aa524cb435077883e8c03) |
-| libbluray | [1.5.1](https://github.com/CroqueMr/libbluray-cb1/tree/7b18d8f440c85fa4f96d4c65daba5c4dffcfd720) |
+| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/5f00846ac146d6afd8dd024ca070230994913e89) |
+| libbluray | [1.5.1](https://github.com/CroqueMr/libbluray-cb1/tree/3ecc836cc69cf9358e34fb516984ecc6fc4e8975) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
 | libva | 2.24.1 |
