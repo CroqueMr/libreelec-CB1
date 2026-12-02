@@ -140,6 +140,76 @@ class SecureUpdate(unittest.TestCase):
         self.assertFalse((manager.base/"pending").exists())
         self.assertEqual(calls, [])
 
+    def test_interrupted_visibility_check_keeps_cached_rollback(self):
+        self.manifest.update(id="CB1-R1.3.9", version="CB1-R1.3.9", sequence=9)
+        manager, _ = self.manager()
+        self.assertEqual(manager.refresh()["sequence"], 1)
+        manager.download(self.manifest["id"], "rollback")
+        shutil.copytree(manager.base/"ready", manager.base/"cache"/self.manifest["id"])
+
+        self.catalogue["sequence"] = 2
+        self.sign("catalogue.json", self.catalogue)
+        with patch.object(manager.network, "published", side_effect=urllib.error.URLError("offline")):
+            self.assertEqual(manager.browse()["sequence"], 2)
+            with patch.object(manager.network, "asset", side_effect=AssertionError("rollback must use cache")):
+                self.assertEqual(manager.download(self.manifest["id"], "rollback")["ready"], self.manifest["id"])
+
+        self.assertEqual(manager.refresh()["sequence"], 2)
+        self.catalogue["sequence"] = 1
+        self.sign("catalogue.json", self.catalogue)
+        with self.assertRaisesRegex(ValueError, "Catalogue rollback"):
+            manager.refresh()
+
+    def test_signed_withdrawal_survives_interrupted_visibility_check(self):
+        manager, _ = self.manager()
+        self.assertEqual(len(manager.refresh()["entries"]), 1)
+        self.catalogue.update(sequence=2, entries=[])
+        self.sign("catalogue.json", self.catalogue)
+        with patch.object(manager.network, "published", side_effect=urllib.error.URLError("disconnected")):
+            self.assertEqual(manager.browse()["entries"], [])
+        self.assertEqual(manager.catalogue()["sequence"], 2)
+
+    def test_offline_catalogue_recovers_from_interrupted_directory_swap(self):
+        manager, _ = self.manager()
+        original = manager.refresh()
+        (manager.base/"catalogue").rename(manager.base/"catalogue.previous")
+        with patch.object(manager.network, "catalogue", side_effect=urllib.error.URLError("disconnected")):
+            self.assertEqual(manager.browse(), original)
+        manager.download(self.manifest["id"], "update")
+        self.assertEqual(manager.status()["ready"]["id"], self.manifest["id"])
+        self.assertEqual(manager.refresh(), original)
+        self.assertFalse((manager.base/"catalogue.previous").exists())
+
+    def test_failed_catalogue_publish_leaves_trusted_sequence_readable(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.catalogue["sequence"] = 2
+        self.sign("catalogue.json", self.catalogue)
+        with patch("manager.publish_directory", side_effect=OSError("interrupted")):
+            with self.assertRaisesRegex(OSError, "interrupted"):
+                manager.refresh()
+        self.assertEqual(manager.catalogue()["sequence"], 1)
+        self.assertEqual(manager.refresh()["sequence"], 2)
+
+    def test_refresh_repairs_old_client_with_catalogue_behind_trust(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.catalogue["sequence"] = 2
+        self.sign("catalogue.json", self.catalogue)
+        manager.verify("catalogue", self.bundle)
+        with self.assertRaisesRegex(ValueError, "Catalogue rollback"):
+            manager.catalogue()
+        self.assertEqual(manager.refresh()["sequence"], 2)
+
+    def test_changed_release_requires_fresh_publication_check(self):
+        manager, _ = self.manager()
+        self.assertEqual(len(manager.refresh()["entries"]), 1)
+        self.catalogue["sequence"] = 2
+        self.catalogue["entries"][0]["manifest_sig_asset_id"] = 45
+        self.sign("catalogue.json", self.catalogue)
+        with patch.object(manager.network, "published", side_effect=urllib.error.URLError("offline")):
+            self.assertEqual(manager.browse()["entries"], [])
+
     def test_manager_requires_confirmation_and_preserves_userdata(self):
         manager,calls=self.manager()
         data=manager.refresh();self.assertEqual(len(data["entries"]),1)
@@ -259,7 +329,7 @@ class SecureUpdate(unittest.TestCase):
         self.assertEqual((flash/"KERNEL").read_bytes(),b"old system")
         self.assertEqual((flash/"SYSTEM").read_bytes(),b"old system")
 
-    def test_cache_cleanup_keeps_current_previous_and_profile_backups(self):
+    def test_cache_cleanup_preserves_legacy_cache_of_unknown_order(self):
         manager,_=self.manager();manager.backup(manager.current())
         for number in (7,8,9,10):
             name="CB1-R1.4.0" if number==10 else f"CB1-R1.3.{number}"
@@ -267,8 +337,9 @@ class SecureUpdate(unittest.TestCase):
             (path/"archive.tar").write_bytes(b"old archive")
             (path/"healthy.json").write_text(json.dumps({"id":name,"sequence":number}))
         result=manager.clean()
-        self.assertEqual(result["freed_bytes"],len(b"old archive")*2)
-        self.assertEqual({p.name for p in (manager.base/"cache").iterdir()},{"CB1-R1.4.0","CB1-R1.3.9"})
+        self.assertEqual(result["freed_bytes"], 0)
+        self.assertEqual({p.name for p in (manager.base/"cache").iterdir()},
+                         {"CB1-R1.4.0", "CB1-R1.3.7", "CB1-R1.3.8", "CB1-R1.3.9"})
         self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").exists())
 
     def test_root_authorizes_release_key_rotation(self):
@@ -279,6 +350,42 @@ class SecureUpdate(unittest.TestCase):
         self.write_all();self.run_verify("boot")
         self.sign("catalogue.json",self.catalogue,"release")
         self.run_verify("catalogue",ok=False)
+
+    def test_cleanup_keeps_other_archives_if_recorded_predecessor_was_never_cached(self):
+        manager, _ = self.manager()
+        current = manager.base/"cache"/manager.current()["id"]
+        current.mkdir()
+        (current/"origin.json").write_text(json.dumps({"id": "CB1-R1.3.8"}))
+        alternative = manager.base/"cache"/"CB1-R1.3.9"
+        alternative.mkdir()
+        (alternative/"archive.tar").write_bytes(b"old archive")
+        (alternative/"healthy.json").write_text(json.dumps({"id": alternative.name, "sequence": 9}))
+        self.assertEqual(manager.clean()["freed_bytes"], 0)
+        self.assertTrue((alternative/"archive.tar").is_file())
+
+    def test_cleanup_keeps_version_left_by_successful_install_after_rollback(self):
+        manager, _ = self.manager()
+        departed = manager.current()
+        unrelated = {**departed, "id": "CB1-R1.4.2", "sequence": 12}
+        for build in (departed, unrelated):
+            cache = manager.base/"cache"/build["id"]
+            cache.mkdir()
+            (cache/"archive.tar").write_bytes(b"old archive")
+            (cache/"healthy.json").write_text(json.dumps(build))
+
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        manager.confirm(self.manifest["id"], "update")
+        manager.install()
+        installed = {**departed, "id": self.manifest["id"], "sequence": self.manifest["sequence"]}
+        self.build.write_text(json.dumps(installed))
+        (manager.base/"pending"/"installed.json").write_text(json.dumps(installed))
+        self.assertEqual(manager.clean()["freed_bytes"], 0)
+        with patch("manager.time.sleep"):
+            manager.healthy()
+
+        manager.clean()
+        self.assertEqual({p.name for p in (manager.base/"cache").iterdir()}, {departed["id"], installed["id"]})
 
     def test_rollback_across_data_epoch_requires_backup(self):
         self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.manifest["sequence"]=9;self.manifest["data_epoch"]=2

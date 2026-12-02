@@ -309,7 +309,7 @@ struct Trust
 };
 
 Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildPath,
-           bool policyOnly)
+           bool policyOnly, bool commitCatalogue)
 {
   directory(bundle);
   directory(trust);
@@ -390,7 +390,10 @@ Trust load(const fs::path& bundle, const fs::path& trust, const fs::path& buildP
             hashString(string(entry,"manifest_sha256")) && string(entry,"notes").size()<=16384,
             "Invalid or repeated catalogue release");
   }
-  state["sequence"]=seq;state["catalogue_sha256"]=catalogHash;atomicState(trust,state);
+  if (commitCatalogue)
+  {
+    state["sequence"]=seq;state["catalogue_sha256"]=catalogHash;atomicState(trust,state);
+  }
   return {policy,catalogue,build,state,floor};
 }
 
@@ -429,18 +432,19 @@ int main(int argc, char** argv)
     require(sodium_init()>=0,"Cannot initialize update hashing");
     require(argc>=5,"Invalid verifier arguments");
     const std::string command=argv[1];const fs::path bundle=argv[2];
-    require(((command=="catalogue" || command=="boot" || command=="policy") && argc==5) ||
+    const bool cataloguePreview=command=="catalogue-preview";
+    require(((command=="catalogue" || cataloguePreview || command=="boot" || command=="policy") && argc==5) ||
             (command=="target" && argc==6) ||
             ((command=="release" || command=="archive") && argc==7), "Unknown verifier command");
     const fs::path trustDir=argv[3];directory(trustDir);
     Fd lock(open((trustDir/"lock").c_str(), O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600));
     require(flock(lock, LOCK_EX) == 0, "Cannot lock authenticated update state");
-    const Trust trust=load(bundle,trustDir,argv[4],command=="policy");
+    const Trust trust=load(bundle,trustDir,argv[4],command=="policy",!cataloguePreview);
     if (command=="policy")
     {
       std::cout<<"{}\n";return 0;
     }
-    if (command=="catalogue")
+    if (command=="catalogue" || cataloguePreview)
     {
       Json result=trust.catalogue;
       for (auto& entry : result["entries"])
