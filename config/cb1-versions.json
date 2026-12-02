@@ -16,7 +16,7 @@
     "source_revision": "52d454ddfdc1ed6e14e0b9d29a0a15c4a344196f"
   },
   "Linux": {
-    "version": "7.4-rc4",
+    "version": "7.2.15",
     "modified": true
   },
   "FFmpeg": {
