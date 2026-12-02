@@ -131,22 +131,9 @@ int main(void) {
  return 0;
 }
 '''
-        owner = function(hwseq, 'dce110_set_input_transfer_func')
-        if 'struct pipe_ctx *pipe_ctx' in owner:
-            code = code.replace('@@FUNCTIONS@@', '''
-struct dc;
-struct pipe_ctx {
-    struct { struct input_pixel_processor *ipp; } plane_res;
-    struct dc_stream_state *stream;
-};
-@@FUNCTIONS@@''')
-            code = code.replace('struct set_input_transfer_func_params params={&ipp,&stream,&plane};',
-                                'struct pipe_ctx pipe = { {&ipp}, &stream };')
-            code = code.replace('dce110_set_input_transfer_func(&params)',
-                                'dce110_set_input_transfer_func(NULL, &pipe, &plane)')
-            code = code.replace('#include <stdint.h>', '#include <stdint.h>\n#include <stddef.h>')
         funcs = '\n'.join([function(ipp, 'dce_ipp_program_prescale'),
-                            function(hwseq, 'dce110_prescale_params'), owner])
+                            function(hwseq, 'dce110_prescale_params'),
+                            function(hwseq, 'dce110_set_input_transfer_func')])
         self.run_c(code.replace('@@ENUM@@', enum).replace('@@FUNCTIONS@@', funcs))
 
     def test_deep_output_is_independent_of_dv_on_vegam(self):

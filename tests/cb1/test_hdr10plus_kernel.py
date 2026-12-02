@@ -6,8 +6,6 @@ import subprocess
 import tempfile
 import unittest
 
-from test_hdr10_transport import amdgpu_source, native_name
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -33,9 +31,7 @@ class HDR10PlusKernelTests(unittest.TestCase):
             root = Path(temporary)
             connector = (kernel / 'drivers/gpu/drm/drm_connector.c').read_text()
             amd = (kernel / 'drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c').read_text()
-            amd_connector = native_name(amdgpu_source('amdgpu_dm_connector.c'),
-                                        'amdgpu_dm_fill_hdr10plus_info_packet',
-                                        'fill_hdr10plus_info_packet')
+            amd_connector = (kernel / 'drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c').read_text()
             self.assertTrue('int drm_connector_check_hdr10plus(' in connector,
                             'The matched kernel lacks frame-owned HDR10+ admission')
             (root / 'connector_check.inc').write_text(function(connector, 'drm_connector_check_hdr10plus'))

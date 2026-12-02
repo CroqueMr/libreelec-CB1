@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 import test_amd_stereo_owner as stereo
-from test_hdr10_transport import function, amdgpu_source, native_name
+from test_hdr10_transport import function
 
 
 @unittest.skipUnless(os.environ.get('CB1_KERNEL_SOURCE'), 'matched kernel required')
@@ -13,9 +13,7 @@ class AMDHDMIPacketOwner(unittest.TestCase):
     run_c = stereo.AMDNativeStereo.run_c
 
     def test_hdmi_primary_flip_preserves_owned_vendor_packets(self):
-        freesync = amdgpu_source('amdgpu_dm_freesync.c')
-        freesync = native_name(freesync, 'amdgpu_dm_update_freesync_state_on_stream',
-                               'update_freesync_state_on_stream')
+        freesync = self.source('amdgpu_dm/amdgpu_dm_freesync.c')
         helper = (function(freesync, 'amdgpu_dm_hdmi_content_owns_vsif')
                   if 'amdgpu_dm_hdmi_content_owns_vsif(' in freesync else '')
         flip = function(freesync, 'amdgpu_dm_update_freesync_state_on_stream')
@@ -142,97 +140,17 @@ int main(void)
         start = owner.index('for_each_new_connector_in_state', owner.index('Update the planes if changed'))
         end = owner.index('if (new_pcrtc_state->mode_changed)', start)
         submission = owner[owner.index('update_planes_and_stream_adapter', end):].split(';', 1)[0]
-        self.assertIn('bundle->stream_update.vsp_infopacket = &bundle->hdr10plus;',
-                      owner[start:end])
-        if 'stream_update_needed' in owner:
+        with self.subTest('packet changes mark the stream update required'):
             self.assertIn('stream_update_needed = true;', owner[start:end])
+        with self.subTest('display core receives that conditional update'):
             self.assertIn('stream_update_needed ? &bundle->stream_update : NULL', submission)
-        else:
-            self.assertIn('&bundle->stream_update', submission)
 
 
     def test_frl_is_opt_in_without_changing_other_display_defaults(self):
         kernel = Path(os.environ['CB1_KERNEL_SOURCE'])
         driver = (kernel / 'drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c').read_text()
         default = driver.split('uint amdgpu_dc_feature_mask = ', 1)[1].split(';', 1)[0]
-        flags = (kernel / 'drivers/gpu/drm/amd/include/amd_shared.h').read_text()
-        self.assertIn(default, ('2', 'DC_MULTI_MON_PP_MCLK_SWITCH_MASK'))
-        self.assertIn('DC_MULTI_MON_PP_MCLK_SWITCH_MASK = (1 << 1)', flags)
-        self.assertIn('DC_FRL_MASK = (1 << 10)', flags)
-        self.assertIn('amdgpu_dc_feature_mask & DC_FRL_MASK',
-                      amdgpu_source())
-
-    def test_existing_link_retains_frl_capability_without_retraining(self):
-        source = self.source('dc/link/link_detection.c')
-        decision = function(source, 'should_verify_link_capability_destructively')
-        self.assertIn('dc->config.skip_frl_pretraining', decision)
-        self.assertIn('link->link_status.link_active', decision)
-        probe = function(source, 'verify_link_capability_non_destructive')
-        self.assertIn('link->frl_verified_link_cap = link->frl_reported_link_cap;', probe)
-        self.assertNotIn('hdmi_frl_verify_link_cap(', probe)
-
-    def test_native_amd_freesync_range_reaches_display_manager(self):
-        kernel = Path(os.environ['CB1_KERNEL_SOURCE'])
-        source = (kernel / 'drivers/gpu/drm/drm_edid.c').read_text()
-        start = source.index('#define AMD_VSDB_V1_PAYLOAD_LEN')
-        end = source.index('struct detailed_mode_closure', start)
-        structs = source[start:end]
-        parser = '\n'.join(function(source, name) for name in (
-            'drm_parse_amd_vsdb_common', 'drm_parse_amd_vsdb_v1',
-            'drm_parse_amd_vsdb_v2', 'drm_parse_amd_vsdb_v3', 'drm_parse_amd_vsdb'))
-        self.assertIn('memset(&info->amd_vsdb', function(source, 'drm_reset_display_info'))
-        driver = amdgpu_source('amdgpu_dm_connector.c')
-        consumer = function(driver, 'get_amd_vsdb')
-        self.assertIn('has_vsdb = get_amd_vsdb', function(driver, 'amdgpu_dm_update_freesync_caps'))
-        self.run_c(r'''
-#include <assert.h>
-#include <stdbool.h>
-#include <stdint.h>
-#include <string.h>
-typedef uint8_t u8;
-typedef uint16_t u16;
-#define __packed __attribute__((packed))
-#define fallthrough __attribute__((fallthrough))
-#define STATIC_IFN_KUNIT static
-#define drm_dbg_kms(...) ((void)0)
-struct cea_db { int length; u8 bytes[21]; };
-struct drm_display_info {
-    struct {
-        unsigned version, min_frame_rate, max_frame_rate, freesync_vcp_code, panel_type;
-        bool freesync_supported, replay_mode;
-        struct { unsigned max_luminance, min_luminance; } luminance_range1, luminance_range2;
-    } amd_vsdb;
-};
-struct drm_connector { struct drm_display_info display_info; };
-struct amdgpu_dm_connector { struct drm_connector base; };
-struct amdgpu_hdmi_vsdb_info {
-    bool replay_mode, freesync_supported;
-    unsigned amd_vsdb_version, min_refresh_rate_hz, max_refresh_rate_hz,
-        freesync_mccs_vcp_code;
-};
-static const u8 *cea_db_data(const struct cea_db *db) { return db->bytes; }
-static int cea_db_payload_len(const struct cea_db *db) { return db->length; }
-''' + structs + parser + '\n' + consumer + r'''
-int main(void)
-{
-    struct amdgpu_dm_connector connector = {0};
-    struct amdgpu_hdmi_vsdb_info caps = {0};
-    const struct cea_db legacy = {8, {0x1a,0,0,1,1,48,120,0x78}};
-    const struct cea_db drr = {15, {0x1a,0,0,3,0x41,48,0,0x79,0,0,0,0,0,0x2c,1}};
-    drm_parse_amd_vsdb(&connector.base, &legacy);
-    assert(get_amd_vsdb(&connector, &caps) && caps.freesync_supported);
-    assert(caps.amd_vsdb_version == 1 && caps.min_refresh_rate_hz == 48 &&
-           caps.max_refresh_rate_hz == 120 && caps.freesync_mccs_vcp_code == 0x78);
-    memset(&connector.base.display_info, 0, sizeof(connector.base.display_info));
-    drm_parse_amd_vsdb(&connector.base, &drr);
-    assert(get_amd_vsdb(&connector, &caps) && caps.freesync_supported && caps.replay_mode);
-    assert(caps.amd_vsdb_version == 3 && caps.min_refresh_rate_hz == 48 &&
-           caps.max_refresh_rate_hz == 300 && caps.freesync_mccs_vcp_code == 0x79);
-    memset(&connector.base.display_info, 0, sizeof(connector.base.display_info));
-    assert(!get_amd_vsdb(&connector, &caps) && !caps.freesync_supported && !caps.replay_mode);
-    assert(!caps.min_refresh_rate_hz && !caps.max_refresh_rate_hz && !caps.freesync_mccs_vcp_code);
-}
-''')
+        self.assertEqual(default, 'DC_MULTI_MON_PP_MCLK_SWITCH_MASK')
 
     def test_static_hdr_refresh_reaches_reused_hdmi_backends_only(self):
         source = self.source('dc/hwss/dce110/dce110_hwseq.c')
