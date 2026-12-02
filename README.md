@@ -38,6 +38,8 @@
 
 This page describes the current source tree (CB1-R1.4.0). See [Versions](docs/cb1/VERSIONS.md) and [published release notes](https://github.com/CroqueMr/libreelec-CB1/releases); published images are available from Releases.
 
+R1.4.0 introduces signed updates from the LibreELEC settings menu. Install R1.4.0 manually once to enable it. [Software update](docs/cb1/SOFTWARE-UPDATE.md)
+
 For a fresh installation use the `.img.gz` image. For an existing installation use the matching LibreELEC `.tar` update. Press **O** while a video is playing to see the active input, processing and output, open Quick Switch, or return to the video. Set the default for each input in **Settings → Player → Videos**. [Playback settings](docs/cb1/PLAYBACK.md)
 
 ## Player Information and Quick Switch

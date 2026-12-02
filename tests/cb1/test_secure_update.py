@@ -1,0 +1,490 @@
+# SPDX-License-Identifier: MIT
+"""Native verifier tests; keys and trust state are isolated and disposable."""
+import hashlib
+import io
+import shutil
+import shlex
+import sys
+import tarfile
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+import unittest
+import urllib.error
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+MINISIGN = os.environ.get("CB1_MINISIGN_TEST")
+SODIUM = os.environ.get("CB1_SODIUM_PREFIX")
+REPO = 1388186965
+sys.path.insert(0,str(ROOT/"packages/sysutils/cb1-secure-update/source"))
+from manager import Manager, GitHub
+from archive_contract import describe
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+@unittest.skipUnless(MINISIGN and SODIUM, "Set matched Minisign and libsodium test dependencies")
+class SecureUpdate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.root = Path(cls.tmp.name)
+        for name in ("root", "release", "other"):
+            subprocess.run([MINISIGN, "-G", "-W", "-p", str(cls.root/(name+".pub")),
+                            "-s", str(cls.root/(name+".key"))], check=True, capture_output=True)
+        cls.public = (cls.root/"release.pub").read_text().splitlines()[-1]
+        cls.binary = cls.root/"verify"
+        subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-O2",
+                        "-I"+str(Path(SODIUM)/"include"),
+                        '-DCB1_ROOT_KEY_FILE="'+str(cls.root/"root.pub")+'"',
+                        '-DCB1_MINISIGN_PATH="'+MINISIGN+'"',
+                        str(ROOT/"packages/sysutils/cb1-secure-update/source/verify.cpp"),
+                        "-L"+str(Path(SODIUM)/"lib"), "-lsodium", "-o", str(cls.binary)], check=True)
+
+    def sign(self, name, obj, key="release"):
+        f=self.bundle/name
+        f.write_text(json.dumps(obj, separators=(",", ":")))
+        self.sign_raw(f,key)
+
+    def sign_raw(self, f, key="release"):
+        subprocess.run([MINISIGN,"-S","-s",str(self.root/(key+".key")),"-m",str(f)],check=True,capture_output=True)
+
+    def setUp(self):
+        self.case=tempfile.TemporaryDirectory(dir=self.root)
+        self.addCleanup(self.case.cleanup)
+        self.folder=Path(self.case.name); self.bundle=self.folder/"bundle"; self.bundle.mkdir()
+        self.trust=self.folder/"trust"; self.trust.mkdir()
+        self.build=self.folder/"build.json"; self.now=int(time.time())
+        self.build.write_text(json.dumps({"schema":1,"repo":REPO,"target":"Generic.x86_64","id":"CB1-R1.4.0","sequence":10,"security_epoch":1,"protocol":1,"data_epoch":1,"built_at":self.now-60}))
+        self.policy={"schema":1,"repo":REPO,"epoch":1,"issued":self.now-3600,"security_floor":1,"keys":[{"id":"release","public_key":self.public}],"revoked":[]}
+        self.archive=self.bundle/"archive.tar"; self.archive.write_bytes(b"test archive bytes" * 10)
+        self.native=self.bundle/"native"; self.native.mkdir()
+        (self.native/"KERNEL").write_bytes(b"kernel test bytes")
+        (self.native/"SYSTEM").write_bytes(b"system test bytes")
+        files=lambda p:{"bytes":p.stat().st_size,"sha256":digest(p.read_bytes())}
+        self.manifest={"schema":1,"repo":REPO,"target":"Generic.x86_64","id":"CB1-R1.4.1","version":"CB1-R1.4.1","sequence":11,"security_epoch":1,"protocol":1,"data_epoch":1,"commit":"a"*40,"key_id":"release","archive":{"asset_id":41,"name":"LibreELEC-CB1-R1.4.1.tar",**files(self.archive)},"kernel":files(self.native/"KERNEL"),"system":files(self.native/"SYSTEM")}
+        self.catalogue={"schema":1,"repo":REPO,"key_epoch":1,"sequence":1,"issued":self.now-60,"key_id":"release","entries":[]}
+        self.write_all()
+
+    def write_all(self):
+        self.sign("policy.json",self.policy,"root")
+        self.sign("manifest.json",self.manifest,self.manifest["key_id"])
+        m=self.manifest
+        self.catalogue["entries"]=[{"id":m["id"],"version":m["version"],"sequence":m["sequence"],"security_epoch":m["security_epoch"],"protocol":m["protocol"],"data_epoch":m["data_epoch"],"preview":False,"date":self.now,"manifest_asset_id":42,"manifest_sig_asset_id":43,"github_release_id":44,"archive_bytes":m["archive"]["bytes"],"manifest_sha256":digest((self.bundle/"manifest.json").read_bytes()),"notes":"Test release"}]
+        self.sign("catalogue.json",self.catalogue,self.catalogue["key_id"])
+        (self.bundle/"request.json").write_text(json.dumps({"id":m["id"],"action":"update" if m["sequence"]>10 else "rollback"}))
+
+    def run_verify(self, command, *args, ok=True):
+        p=subprocess.run([str(self.binary),command,str(self.bundle),str(self.trust),str(self.build),*map(str,args)],capture_output=True,text=True)
+        self.assertEqual(p.returncode==0,ok,p.stderr+p.stdout)
+        return json.loads(p.stdout) if ok else p.stderr
+
+    def manager(self, offline=False):
+        with tarfile.open(self.archive,"w") as tar:
+            for name in ("KERNEL","SYSTEM"):
+                data=(self.native/name).read_bytes()
+                member=tarfile.TarInfo(self.manifest["archive"]["name"][:-4]+"/target/"+name)
+                member.size=len(data);tar.addfile(member,io.BytesIO(data))
+        self.manifest["archive"].update(describe(self.archive));self.write_all()
+        fixture=self.bundle
+        class Network:
+            def catalogue(self, dest, verify_policy):
+                for name in ("policy.json", "policy.json.minisig"):
+                    shutil.copyfile(fixture/name, dest/name)
+                verify_policy(dest)
+                for name in ("catalogue.json", "catalogue.json.minisig"):
+                    shutil.copyfile(fixture/name, dest/name)
+            def published(self): return {44:True}
+            def release(self, entry, releases=None):
+                if offline: raise OSError("network unavailable")
+                return {41,42,43}
+            def asset(self, number, dest, limit, exact=None, progress=None):
+                if offline: raise OSError("network unavailable")
+                path=fixture/{41:"archive.tar",42:"manifest.json",43:"manifest.json.minisig"}[number]
+                shutil.copyfile(path,dest)
+                if progress: progress(path.stat().st_size,exact)
+        userdata=self.folder/"userdata";userdata.mkdir(exist_ok=True)
+        (userdata/"guisettings.xml").write_text("profile")
+        calls=[]
+        manager=Manager(self.folder/"runtime",self.build,userdata,str(self.binary),Network(),lambda *args:calls.append(args))
+        return manager,calls
+
+    def test_browse_refreshes_the_versions_and_uses_verified_cache_on_disconnection(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.catalogue["sequence"] = 2
+        self.sign("catalogue.json", self.catalogue)
+        self.assertEqual(manager.browse()["sequence"], 2)
+
+        def disconnected(dest, verify_policy):
+            raise urllib.error.URLError("disconnected")
+
+        manager.network.catalogue = disconnected
+        self.assertEqual(manager.browse()["sequence"], 2)
+
+    def test_revocation_after_download_prevents_confirmation(self):
+        manager, calls = self.manager()
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        self.policy.update(epoch=2, revoked=[self.manifest["id"]])
+        self.catalogue["key_epoch"] = 2
+        self.write_all()
+        self.assertEqual(manager.refresh()["entries"][0]["action"], "")
+        with self.assertRaises(ValueError):
+            manager.confirm(self.manifest["id"], "update")
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertEqual(calls, [])
+
+    def test_manager_requires_confirmation_and_preserves_userdata(self):
+        manager,calls=self.manager()
+        data=manager.refresh();self.assertEqual(len(data["entries"]),1)
+        manager.download(self.manifest["id"],"update")
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertEqual(calls,[])
+        manager.confirm(self.manifest["id"],"update")
+        self.assertEqual(calls,[("--no-block","start","cb1-update-install.service")])
+        manager.install()
+        self.assertTrue((manager.base/"pending"/"request.json").is_file())
+        self.assertEqual(calls[-2:],[ ("stop","kodi.service"),("--no-block","reboot") ])
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+        self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").is_file())
+        manager.verify("boot",manager.base/"pending")
+
+    def test_offline_verified_cache_remains_usable(self):
+        manager,_=self.manager()
+        manager.refresh();manager.download(self.manifest["id"],"update")
+        cache=manager.base/"cache"/self.manifest["id"]
+        shutil.copytree(manager.base/"ready",cache)
+        def offline(*args,**kwargs): raise OSError("network unavailable")
+        manager.network.asset=offline;manager.network.release=offline
+        result=manager.download(self.manifest["id"],"update")
+        self.assertEqual(result["ready"],self.manifest["id"])
+        self.assertFalse((manager.base/"pending").exists())
+
+    def test_cancelled_download_never_arms_boot(self):
+        manager,calls=self.manager();manager.refresh()
+        fetch=manager.network.asset
+        def interrupted(number,*args,**kwargs):
+            if number==41: raise InterruptedError("cancelled")
+            return fetch(number,*args,**kwargs)
+        manager.network.asset=interrupted
+        with self.assertRaises(InterruptedError):manager.download(self.manifest["id"],"update")
+        self.assertFalse((manager.base/"ready").exists());self.assertFalse((manager.base/"pending").exists())
+        self.assertEqual(calls,[])
+
+    def test_public_status_filters_unpublished_releases(self):
+        manager,_=self.manager()
+        original=self.catalogue["entries"][0]
+        preview={**original,"id":"CB1-R1.4.2-RC1","version":"CB1-R1.4.2-RC1","sequence":12,"preview":True,"github_release_id":45}
+        hidden={**original,"id":"CB1-R1.4.3","version":"CB1-R1.4.3","sequence":13,"github_release_id":46}
+        self.catalogue["entries"]=[original,preview,hidden];self.sign("catalogue.json",self.catalogue)
+        manager.network.published=lambda:{44:True,45:True}
+        def published(entry, releases=None):
+            if entry["github_release_id"] not in releases: raise ValueError("Not published")
+            return {41,42,43}
+        manager.network.release=published
+        entries=manager.refresh()["entries"]
+        self.assertEqual([(e["id"],e["preview"]) for e in entries],[(original["id"],False),(preview["id"],True)])
+
+    def test_restore_keeps_current_data_until_backup_is_verified(self):
+        manager,_=self.manager()
+        current=manager.current();manager.backup(current)
+        (manager.userdata/"guisettings.xml").write_text("new settings")
+        prepared=manager.base/"restore-data"
+        manager.prepare_restore(current,prepared)
+        manager.restore({**current,"previous":"userdata-before-restore-test"},prepared)
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+        preserved=list(manager.base.glob("userdata-before-restore-*"))
+        self.assertEqual((preserved[0]/"guisettings.xml").read_text(),"new settings")
+        backup=manager.base/"backups"/current["id"]/"userdata.tar"
+        backup.write_bytes(b"corrupt")
+        with self.assertRaises(ValueError):manager.prepare_restore(current,prepared)
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+
+    def test_restore_can_resume_after_interrupted_directory_rename(self):
+        manager,_=self.manager();current=manager.current();manager.backup(current)
+        (manager.userdata/"guisettings.xml").write_text("new settings")
+        prepared=manager.base/"restore-data"
+        manager.prepare_restore(current,prepared)
+        old=manager.base/"userdata-before-restore-simulated"
+        manager.userdata.rename(old)
+        receipt={**current,"previous":old.name}
+        manager.restore(receipt,prepared)
+        manager.restore(receipt,prepared)
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+        self.assertEqual((old/"guisettings.xml").read_text(),"new settings")
+
+    def test_corrupt_persisted_trust_is_not_reinitialized(self):
+        self.run_verify("catalogue")
+        state=self.trust/"state.json"
+        value=json.loads(state.read_text());value["epoch"]=0;state.write_text(json.dumps(value))
+        self.run_verify("catalogue",ok=False)
+        self.assertEqual(json.loads(state.read_text())["epoch"],0)
+
+    def test_boot_preparation_uses_real_verifier_before_native_dispatch(self):
+        base=self.folder/"boot-store";base.mkdir();(base/"trust").mkdir()
+        pending=base/"pending";shutil.copytree(self.bundle,pending)
+        flash=self.folder/"flash";flash.mkdir()
+        for name in ("KERNEL","SYSTEM"):(flash/name).write_bytes(b"old system")
+        source=(ROOT/"packages/sysutils/busybox/scripts/init").read_text()
+        fn=source[source.index("cb1_prepare_secure_update() {"):source.index("\ncb1_update_write_failed() {")]
+        fn=fn.replace("/usr/bin/cb1-update-verify",shlex.quote(str(self.binary)))
+        fn=fn.replace("/sysroot/usr/share/cb1-update/build.json",shlex.quote(str(self.build)))
+        fn=fn.replace("/flash/",str(flash)+"/")
+        harness=f"CB1_UPDATE_BASE={shlex.quote(str(base))}\nUPDATE_DISABLED=no\nLIVE=no\nIMAGE_KERNEL=KERNEL\nIMAGE_SYSTEM=SYSTEM\nsync() {{ :; }}\n"+fn+"\ncb1_prepare_secure_update\n"
+        result=subprocess.run(["sh","-c",harness],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr+result.stdout)
+        self.assertTrue((pending/"installing.json").exists())
+        self.assertFalse((pending/"request.json").exists())
+        self.assertEqual({p.name for p in (pending/"native").iterdir()},{"KERNEL","SYSTEM","KERNEL.md5","SYSTEM.md5"})
+        self.assertEqual((flash/"KERNEL").read_bytes(),b"old system")
+        self.assertEqual((flash/"SYSTEM").read_bytes(),b"old system")
+
+    def test_cache_cleanup_keeps_current_previous_and_profile_backups(self):
+        manager,_=self.manager();manager.backup(manager.current())
+        for number in (7,8,9,10):
+            name="CB1-R1.4.0" if number==10 else f"CB1-R1.3.{number}"
+            path=manager.base/"cache"/name;path.mkdir()
+            (path/"archive.tar").write_bytes(b"old archive")
+            (path/"healthy.json").write_text(json.dumps({"id":name,"sequence":number}))
+        result=manager.clean()
+        self.assertEqual(result["freed_bytes"],len(b"old archive")*2)
+        self.assertEqual({p.name for p in (manager.base/"cache").iterdir()},{"CB1-R1.4.0","CB1-R1.3.9"})
+        self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").exists())
+
+    def test_root_authorizes_release_key_rotation(self):
+        self.run_verify("catalogue")
+        self.policy["epoch"]=2
+        self.policy["keys"]=[{"id":"other","public_key":(self.root/"other.pub").read_text().splitlines()[-1]}]
+        self.catalogue["key_epoch"]=2;self.catalogue["key_id"]="other";self.manifest["key_id"]="other"
+        self.write_all();self.run_verify("boot")
+        self.sign("catalogue.json",self.catalogue,"release")
+        self.run_verify("catalogue",ok=False)
+
+    def test_rollback_across_data_epoch_requires_backup(self):
+        self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.manifest["sequence"]=9;self.manifest["data_epoch"]=2
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        with self.assertRaises(ValueError):manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        (manager.userdata/"guisettings.xml").write_text("earlier profile")
+        manager.backup(earlier)
+        (manager.userdata/"guisettings.xml").write_text("current profile")
+        manager.confirm(self.manifest["id"],"rollback");manager.install()
+        pending=manager.base/"pending";self.assertTrue((pending/"restore.json").exists())
+        self.assertTrue((pending/"restore-data"/"guisettings.xml").is_file())
+        self.assertEqual((pending/"restore-data"/"guisettings.xml").read_text(),"earlier profile")
+        (pending/"request.json").rename(pending/"installed.json")
+        self.build.write_text(json.dumps(earlier))
+        with patch("manager.tarfile.open",side_effect=AssertionError("Postboot must not extract a profile")):
+            manager.postboot()
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"earlier profile")
+        self.assertEqual((next(manager.base.glob("userdata-before-restore-*"))/"guisettings.xml").read_text(),"current profile")
+
+    def test_rollback_reserves_restored_profile_before_installation(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        (manager.userdata/"large-settings").write_bytes(b"x"*65536)
+        manager.backup(earlier)
+        (manager.userdata/"large-settings").unlink()
+        from manager import RESERVE
+        usage=shutil.disk_usage(manager.base)
+        with patch("manager.shutil.disk_usage",return_value=usage._replace(free=RESERVE+32768)):
+            with self.assertRaisesRegex(ValueError,"space"):
+                manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+        self.assertFalse((manager.base/"pending").exists())
+
+    def test_rollback_preparation_failure_resumes_kodi_without_arming(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        manager.backup(earlier)
+        manager.confirm(self.manifest["id"],"rollback")
+        with patch.object(manager,"prepare_restore",side_effect=OSError("No space left on device")):
+            with self.assertRaises(OSError):
+                manager.install()
+        self.assertEqual(calls[-2:],[("stop","kodi.service"),("--no-block","start","kodi.service")])
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertFalse((manager.base/"intent.json").exists())
+        self.assertTrue((manager.base/"ready"/"request.json").exists())
+        self.assertEqual((manager.userdata/"guisettings.xml").read_text(),"profile")
+
+    def test_rollback_refuses_profile_on_separate_filesystem(self):
+        self.manifest.update(id="CB1-R1.3.9",version="CB1-R1.3.9",sequence=9,data_epoch=2)
+        manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")
+        earlier={**manager.current(),"id":self.manifest["id"],"data_epoch":2,"sequence":9}
+        manager.backup(earlier)
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as other:
+            manager.userdata=Path(other)/"userdata"
+            manager.userdata.mkdir()
+            if manager.userdata.stat().st_dev == manager.base.stat().st_dev:
+                self.skipTest("Test requires a second filesystem")
+            with self.assertRaisesRegex(ValueError,"filesystem"):
+                manager.confirm(self.manifest["id"],"rollback")
+        self.assertEqual(calls,[])
+
+    def test_rollback_refuses_mounted_profile_on_same_filesystem(self):
+        manager,_=self.manager()
+        original=Path.read_text
+        def fake_mountinfo(path,*args,**kwargs):
+            if path == Path("/proc/self/mountinfo"):
+                return f"1 0 0:1 / {manager.userdata.resolve()} rw - tmpfs tmpfs rw\n"
+            return original(path,*args,**kwargs)
+        with patch.object(Path,"read_text",fake_mountinfo):
+            with self.assertRaisesRegex(ValueError,"mounted profile"):
+                manager.restore_layout()
+
+    def test_higher_security_epoch_requires_root_floor_before_install(self):
+        self.manifest["security_epoch"]=2
+        self.write_all()
+        entry=self.run_verify("catalogue")["entries"][0]
+        self.assertEqual(entry["action"],"")
+        self.run_verify("boot",ok=False)
+        self.policy.update(epoch=2,security_floor=2)
+        self.catalogue["key_epoch"]=2
+        self.write_all()
+        self.run_verify("boot")
+        installed=json.loads(self.build.read_text())
+        installed.update(id=self.manifest["id"],sequence=11,security_epoch=2)
+        self.build.write_text(json.dumps(installed))
+        self.assertEqual(self.run_verify("catalogue")["entries"][0]["reason"],"Already installed")
+        self.manifest.update(id="CB1-R1.4.2",version="CB1-R1.4.2",sequence=12)
+        self.catalogue["sequence"]=2
+        self.write_all()
+        self.run_verify("boot")
+
+    def test_github_release_status_must_match_signed_catalogue(self):
+        entry=self.catalogue["entries"][0]
+        release={"id":44,"draft":False,"prerelease":False,"published_at":"2026-12-01T10:00:00Z",
+                 "assets":[{"id":i,"state":"uploaded"} for i in (41,42,43)]}
+        github=GitHub();self.assertEqual(github.release(entry,{44:release}),{41,42,43})
+        release["prerelease"]=True
+        with self.assertRaises(ValueError):github.release(entry,{44:release})
+        release["draft"]=True;entry["preview"]=True
+        with self.assertRaises(ValueError):github.release(entry,{44:release})
+
+    def test_signed_catalogue_and_archive(self):
+        result=self.run_verify("catalogue")
+        self.assertEqual(result["entries"][0]["action"],"update")
+        self.run_verify("release",self.manifest["id"],"update")
+        self.run_verify("archive",self.manifest["id"],"update")
+        self.run_verify("boot")
+        self.assertTrue((self.trust/"state.json").is_file())
+
+    def test_incoming_system_preserves_the_trust_anchor(self):
+        target=self.folder/"target"
+        (target/"usr/share/cb1-update").mkdir(parents=True)
+        (target/"etc/cb1-update").mkdir(parents=True)
+        (target/"usr/bin").mkdir(parents=True)
+        expected=json.loads(self.build.read_text())
+        for field in ("id","sequence","security_epoch","protocol","data_epoch"):
+            expected[field]=self.manifest[field]
+        (target/"usr/share/cb1-update/build.json").write_text(json.dumps(expected))
+        (target/"etc/cb1-update/root.pub").write_bytes((self.root/"root.pub").read_bytes())
+        for program in ("cb1-update-verify","minisign","cb1-update-manager"):
+            p=target/"usr/bin"/program;p.write_text("test");p.chmod(0o755)
+        (self.bundle/"request.json").rename(self.bundle/"installing.json")
+        self.run_verify("target",target)
+        (target/"etc/cb1-update/root.pub").write_bytes((self.root/"other.pub").read_bytes())
+        self.run_verify("target",target,ok=False)
+
+    def test_untrusted_signature_and_modified_archive(self):
+        self.sign("catalogue.json", self.catalogue,"other")
+        self.run_verify("catalogue",ok=False)
+        self.write_all();self.archive.write_bytes(b"different bytes")
+        self.run_verify("boot",ok=False)
+
+    def test_modified_component_and_extra_native_file(self):
+        (self.native/"KERNEL").write_bytes(b"different bytes")
+        self.run_verify("boot",ok=False)
+        (self.native/"KERNEL").write_bytes(b"kernel test bytes")
+        (self.native/"extra").write_bytes(b"unexpected")
+        self.run_verify("boot",ok=False)
+
+    def test_permanent_metadata_after_years_and_without_an_accurate_clock(self):
+        old = self.now - 4 * 365 * 86400
+        self.policy["issued"] = old
+        self.catalogue["issued"] = old
+        self.now = old
+        self.write_all()
+        # A system with an inaccurate future RTC must not poison trust state.
+        state = self.trust / "state.json"
+        state.write_text(json.dumps({"epoch":1, "policy_sha256":digest((self.bundle/"policy.json").read_bytes()),
+                                     "sequence":0, "catalogue_sha256":"", "security_floor":1,
+                                     "last_time":old + 100 * 365 * 86400}))
+        self.run_verify("boot")
+        self.run_verify("boot")
+        self.assertNotIn("last_time", json.loads(state.read_text()))
+
+    def test_legacy_expiry_is_not_silently_removed_and_wrong_target_is_refused(self):
+        self.catalogue["expires"] = self.now-1
+        self.write_all()
+        self.run_verify("catalogue", ok=False)
+        del self.catalogue["expires"]
+        self.manifest["target"] = "other"
+        self.write_all()
+        self.run_verify("release", self.manifest["id"], "update", ok=False)
+
+    def test_catalogue_stress_remains_monotonic_and_empty_catalogue_withdraws_all(self):
+        for sequence in range(1, 41):
+            self.catalogue["sequence"] = sequence
+            self.sign("catalogue.json", self.catalogue)
+            self.run_verify("catalogue")
+            if sequence > 1:
+                self.sign("catalogue.json", {**self.catalogue, "sequence":sequence-1})
+                self.run_verify("catalogue", ok=False)
+        self.sign("catalogue.json", {**self.catalogue, "sequence":41, "entries":[]})
+        self.assertEqual(self.run_verify("catalogue")["entries"], [])
+        self.run_verify("boot", ok=False)
+
+    def test_policy_is_applied_when_catalogue_download_is_interrupted(self):
+        manager, _ = self.manager()
+        manager.refresh()
+        self.policy["epoch"] = 2
+        self.policy["revoked"] = [self.manifest["id"]]
+        self.sign("policy.json", self.policy, "root")
+
+        def broken_catalogue(dest, verify_policy):
+            for name in ("policy.json", "policy.json.minisig"):
+                shutil.copyfile(self.bundle/name, dest/name)
+            verify_policy(dest)
+            raise OSError("catalogue download interrupted")
+
+        manager.network.catalogue = broken_catalogue
+        with self.assertRaisesRegex(OSError, "interrupted"):
+            manager.refresh()
+        state = json.loads((manager.base/"trust/state.json").read_text())
+        self.assertEqual(state["epoch"], 2)
+        with self.assertRaises(ValueError):
+            manager.catalogue()
+
+    def test_monotonic_catalogue_and_same_sequence_different_bytes(self):
+        self.run_verify("catalogue")
+        self.catalogue["sequence"]=2;self.write_all();self.run_verify("catalogue")
+        self.catalogue["sequence"]=1;self.write_all();self.run_verify("catalogue",ok=False)
+        self.catalogue["sequence"]=2;self.catalogue["issued"]-=60;self.write_all()
+        self.run_verify("catalogue",ok=False)
+
+    def test_revocation_and_explicit_rollback(self):
+        self.manifest["sequence"]=9;self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.write_all()
+        self.run_verify("release",self.manifest["id"],"update",ok=False)
+        self.run_verify("boot")
+        self.policy["epoch"]=2;self.policy["revoked"]=[self.manifest["id"]];self.catalogue["key_epoch"]=2;self.write_all()
+        self.run_verify("boot",ok=False)
+        self.policy["epoch"]=1;self.policy["revoked"]=[];self.catalogue["key_epoch"]=1;self.write_all()
+        self.run_verify("catalogue",ok=False)
+
+    def test_security_floor_and_duplicate_json_fields(self):
+        self.policy["security_floor"]=2;self.write_all();self.run_verify("boot",ok=False)
+        self.policy["epoch"]=2;self.policy["security_floor"]=2;self.catalogue["key_epoch"]=2;self.write_all()
+        f=self.bundle/"catalogue.json";f.write_text(f.read_text().replace('"schema":1','"schema":1,"schema":1'));self.sign_raw(f)
+        self.run_verify("catalogue",ok=False)
+
+if __name__ == "__main__": unittest.main()

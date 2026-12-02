@@ -50,8 +50,10 @@
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
   },
   "LibreELEC Settings": {
-    "revision": "43b834fa64cb4901c86c96275b417e728d34dda7",
-    "modified": false
+    "revision": "f6f3668b7b0ffe1296b7b57b6fb530deca885413",
+    "modified": true,
+    "upstream_revision": "43b834fa64cb4901c86c96275b417e728d34dda7",
+    "activation": "secure updater"
   },
   "NVIDIA": {
     "version": "620.73.04",
