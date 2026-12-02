@@ -169,10 +169,11 @@ class GitHub:
         return releases
 
     def release(self, entry, releases=None):
-        if releases is None:
-            release = self.get_json(f"{API}/repos/{self.repo()}/releases/{int(entry['github_release_id'])}")
-        else:
-            release = releases.get(entry["github_release_id"], {})
+        release_id = entry["github_release_id"]
+        release = releases.get(release_id) if releases is not None else None
+        if release is None:
+            # GitHub's release index can omit an individually accessible release.
+            release = self.get_json(f"{API}/repos/{self.repo()}/releases/{int(release_id)}")
         require(release.get("id") == entry["github_release_id"] and not release.get("draft")
                 and release.get("prerelease") == entry["preview"] and release.get("published_at"),
                 "Release is not published with the signed release status")

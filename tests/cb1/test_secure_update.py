@@ -183,13 +183,27 @@ class SecureUpdate(unittest.TestCase):
         preview={**original,"id":"CB1-R1.4.2-RC1","version":"CB1-R1.4.2-RC1","sequence":12,"preview":True,"github_release_id":45}
         hidden={**original,"id":"CB1-R1.4.3","version":"CB1-R1.4.3","sequence":13,"github_release_id":46}
         self.catalogue["entries"]=[original,preview,hidden];self.sign("catalogue.json",self.catalogue)
-        manager.network.published=lambda:{44:True,45:True}
-        def published(entry, releases=None):
-            if entry["github_release_id"] not in releases: raise ValueError("Not published")
-            return {41,42,43}
-        manager.network.release=published
-        entries=manager.refresh()["entries"]
-        self.assertEqual([(e["id"],e["preview"]) for e in entries],[(original["id"],False),(preview["id"],True)])
+        github = GitHub()
+        github._repo = "owner/repository"
+        manager.network.published = github.published
+        manager.network.release = github.release
+
+        def release(number, preview):
+            return {"id": number, "draft": False, "prerelease": preview, "published_at": "2026-12-01T10:00:00Z",
+                    "assets": [{"id": asset, "state": "uploaded"} for asset in (41, 42, 43)]}
+
+        for code in (404, 410, 503):
+            with self.subTest(code=code):
+                missing = urllib.error.HTTPError(f"https://api.github.com/repos/owner/repository/releases/46",
+                                                 code, "Unavailable", {}, None)
+                with patch.object(github, "get_json", side_effect=[[release(44, False)], release(45, True), missing]):
+                    if code == 503:
+                        with self.assertRaises(urllib.error.HTTPError):
+                            manager.refresh()
+                    else:
+                        entries = manager.refresh()["entries"]
+                        self.assertEqual([(e["id"], e["preview"]) for e in entries],
+                                         [(original["id"], False), (preview["id"], True)])
 
     def test_restore_keeps_current_data_until_backup_is_verified(self):
         manager,_=self.manager()
@@ -369,6 +383,25 @@ class SecureUpdate(unittest.TestCase):
         with self.assertRaises(ValueError):github.release(entry,{44:release})
         release["draft"]=True;entry["preview"]=True
         with self.assertRaises(ValueError):github.release(entry,{44:release})
+
+    def test_github_release_missing_from_index_is_looked_up_by_signed_id(self):
+        entry = self.catalogue["entries"][0]
+        release = {"id": 44, "draft": False, "prerelease": False, "published_at": "2026-12-01T10:00:00Z",
+                   "assets": [{"id": number, "state": "uploaded"} for number in (41, 42, 43)]}
+        github = GitHub()
+        github._repo = "owner/repository"
+        with patch.object(github, "get_json", return_value=release) as request:
+            self.assertEqual(github.release(entry, {}), {41, 42, 43})
+            request.assert_called_once_with("https://api.github.com/repos/owner/repository/releases/44")
+            request.reset_mock()
+            self.assertEqual(github.release(entry, {44: release}), {41, 42, 43})
+            request.assert_not_called()
+            for fields in ({"draft": True}, {"published_at": None}, {"prerelease": True},
+                           {"assets": [{"id": 42, "state": "uploaded"}]}, {"id": 45}):
+                with self.subTest(fields=fields):
+                    request.return_value = {**release, **fields}
+                    with self.assertRaises(ValueError):
+                        github.release(entry, {})
 
     def test_signed_catalogue_and_archive(self):
         result=self.run_verify("catalogue")
