@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repo": 1388186965,
+  "epoch": 1,
+  "issued": 1796220714,
+  "security_floor": 1,
+  "keys": [
+    {
+      "id": "cb1-release-20261202",
+      "public_key": "RWRhhdnyTeGvWhGXqYeyegD5HOJpc4zS1QXkfMP+t7COUKjkKMBf5hXa"
+    }
+  ],
+  "revoked": []
+}
