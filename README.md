@@ -6,7 +6,7 @@
   <strong>Dolby Vision without compromise. Full FEL. Native LLDV. Master Reference precision that surpassed the best dedicated Dolby Vision players in independent testing.</strong>
 </p>
 
-**Powered by [CB1 1.2, an open-source Dolby Vision engine](https://github.com/CroqueMr/CB1/tree/e28a8fa885dd0f60719b935644480149edc34439)**, this x86 build plays everything from SDR to Dolby Vision FEL and UHD Blu-ray ISOs, built to preserve the original image and bring the full disc experience to your screen.
+**Powered by [CB1 1.3, an open-source Dolby Vision engine](https://github.com/CroqueMr/CB1/tree/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b)**, this x86 build plays everything from SDR to Dolby Vision FEL and UHD Blu-ray ISOs, built to preserve the original image and bring the full disc experience to your screen.
 
 - **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
 - **The most accurate known 12-bit Dolby Vision player.** Master Reference led DMDreview’s tests by a wide margin in precision and fidelity. [See the measurements](#dolby-vision-output-accuracy)
@@ -21,7 +21,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-version-anthracite.svg">
-  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.3.0 · CB1 1.2" width="100%">
+  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.4.0 · CB1 1.3" width="100%">
 </picture>
 
 <p align="center">
@@ -36,7 +36,9 @@
   <a href="#found-a-bug-or-have-a-feature-suggestion">Report a bug or suggest a feature</a>
 </p>
 
-This page describes the current source tree (CB1-R1.3.0). See [Versions](docs/cb1/VERSIONS.md) and [release notes](docs/cb1/RELEASE-R1.3.0.md); published images are available from Releases.
+This page describes the current source tree (CB1-R1.4.0). See [Versions](docs/cb1/VERSIONS.md) and [published release notes](https://github.com/CroqueMr/libreelec-CB1/releases); published images are available from Releases.
+
+R1.4.0 introduces signed updates from the LibreELEC settings menu. Install R1.4.0 manually once to enable it. [Software update](docs/cb1/SOFTWARE-UPDATE.md)
 
 For a fresh installation use the `.img.gz` image. For an existing installation use the matching LibreELEC `.tar` update. Press **O** while a video is playing to see the active input, processing and output, open Quick Switch, or return to the video. Set the default for each input in **Settings → Player → Videos**. [Playback settings](docs/cb1/PLAYBACK.md)
 
@@ -54,18 +56,18 @@ For a fresh installation use the `.img.gz` image. For an existing installation u
 
 ## Dolby Vision
 
-Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8.4**, and **Profile 10**. Circuit availability also depends on the exact source and output. [Playback settings](docs/cb1/PLAYBACK.md) · [Circuit versions](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/CIRCUITS.md)
+Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8.4**, and **Profile 10**. Circuit availability also depends on the exact source and output. [Playback settings](docs/cb1/PLAYBACK.md) · [Circuit versions](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/CIRCUITS.md)
 
 | Circuit | Output | What it does |
 | --- | --- | --- |
-| [Dolby Vision : Master Reference](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/MASTER-REFERENCE.md) | Dolby Vision, TV-led | State-of-the-art Dolby Vision output with uncompromised precision. |
-| [Dolby Vision : Reference](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#dolby-vision-reference) | Dolby Vision, TV-led | Optimized Dolby Vision output with imperceptible quality loss, significantly reducing GPU load. |
-| [Dolby Vision : Adaptive HDR Mapping](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#authored-dolby-vision-adaptive-hdr-mapping) | Dolby Vision, TV-led | Uses the configured display profile and scene metadata to expand selected highlights and midtones. |
+| [Dolby Vision : Master Reference](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/MASTER-REFERENCE.md) | Dolby Vision, TV-led | State-of-the-art Dolby Vision output with uncompromised precision. |
+| [Dolby Vision : Reference](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#dolby-vision-reference) | Dolby Vision, TV-led | Optimized Dolby Vision output with imperceptible quality loss, significantly reducing GPU load. |
+| [Dolby Vision : Adaptive HDR Mapping](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#authored-dolby-vision-adaptive-hdr-mapping) | Dolby Vision, TV-led | Uses the configured display profile and scene metadata to expand selected highlights and midtones. |
 | [Dolby Vision : LLDV Reference](docs/cb1/LLDV.md#native-low-latency-dolby-vision) | Dolby Vision, player-led | Maps to the display target read from its Dolby Vision EDID. |
-| [HDR10 : Rendering](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#dolby-vision-to-hdr10-rendering) | HDR10 | Uses source mastering information and scene guidance. |
-| [HDR10 : LLDV Reference conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#dolby-vision-to-lldv-reference--hdr10-output) | HDR10 | Maps to a manually configured HDR10 target with compatible creative guidance. |
-| [HDR10+ : Conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/HDR10PLUS.md#metadata-conversion) | HDR10+ | Reconstructs the image and generates frame-owned dynamic metadata for an HDR10+ display. |
-| [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Reconstructs Dolby Vision and maps it to the selected SDR target. |
+| [HDR10 : Rendering](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#dolby-vision-to-hdr10-rendering) | HDR10 | Uses source mastering information and scene guidance. |
+| [HDR10 : LLDV Reference conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#dolby-vision-to-lldv-reference--hdr10-output) | HDR10 | Maps to a manually configured HDR10 target with compatible creative guidance. |
+| [HDR10+ : Conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/HDR10PLUS.md#metadata-conversion) | HDR10+ | Reconstructs the image and generates frame-owned dynamic metadata for an HDR10+ display. |
+| [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Reconstructs Dolby Vision and maps it to the selected SDR target. |
 | [Kodi : Default](docs/cb1/NATIVE-PLAYBACK.md#dolby-vision) | Kodi-selected | Uses Kodi’s original playback and fallback behavior. |
 
 **Reference vs Master Reference.** Both reconstruct applicable FEL and send the Dolby Vision metadata to the TV for TV-led display mapping. Reference substantially reduces GPU work, with small image differences intended to be imperceptible in normal viewing. Master Reference preserves the highest reconstruction precision with exact source-domain arithmetic and dedicated FEL filters on admitted sources. [Processing and metadata](docs/cb1/PROCESSING.md#reference-and-master-reference) · [Matched image crops and GPU measurements](docs/reports/master-reference-vs-standard-2026-10-21.md)
@@ -75,8 +77,8 @@ Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8
 | Circuit | Output | What it does |
 | --- | --- | --- |
 | [HDR10+ : Native](docs/cb1/NATIVE-PLAYBACK.md#hdr10-native) | HDR10+ | Preserves the decoded picture and authored dynamic metadata on a compatible HDMI chain. |
-| [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/HDR10PLUS.md#hdr10-to-dolby-vision) | Dolby Vision, TV-led | Preserves the source picture and uses HDR10+ scene statistics to generate Dolby Vision metadata. |
-| [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Maps the picture to the independent SDR target using available scene statistics. |
+| [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/HDR10PLUS.md#hdr10-to-dolby-vision) | Dolby Vision, TV-led | Preserves the source picture and uses HDR10+ scene statistics to generate Dolby Vision metadata. |
+| [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Maps the picture to the independent SDR target using available scene statistics. |
 | [Kodi : Default](docs/cb1/NATIVE-PLAYBACK.md#hdr10-kodi-default) | HDR10 | Uses the ordinary Kodi HDR path. Select **HDR10+ : Native** to send the source dynamic metadata. |
 
 ## HDR10 and HLG
@@ -84,12 +86,12 @@ Common sources include **Profile 5**, **Profile 7 MEL/FEL**, **Profile 8.1/8.2/8
 | Source | Circuit | Output | What it does |
 | --- | --- | --- | --- |
 | HDR10 | [HDR10 : Native](docs/cb1/NATIVE-PLAYBACK.md#hdr10) | HDR10 | Keeps native HDR10 playback on a compatible display. |
-| HDR10 | [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#reference-output) | Dolby Vision, TV-led | Derives Dolby Vision scene metadata through image analysis and a LightGBM model. |
-| HDR10 | [Dolby Vision : Adaptive HDR Mapping](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md#adaptive-hdr-mapping-output) | Dolby Vision, TV-led | Combines generated scene metadata with highlight expansion for the configured display. |
-| HDR10 | [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Maps the original PQ picture to the selected SDR target. |
+| HDR10 | [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#reference-output) | Dolby Vision, TV-led | Derives Dolby Vision scene metadata through image analysis and a LightGBM model. |
+| HDR10 | [Dolby Vision : Adaptive HDR Mapping](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md#adaptive-hdr-mapping-output) | Dolby Vision, TV-led | Combines generated scene metadata with highlight expansion for the configured display. |
+| HDR10 | [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/SDR-HLG.md#sdr-values-and-presentation) | SDR, BT.709 by default | Maps the original PQ picture to the selected SDR target. |
 | HLG | [HLG : Native](docs/cb1/NATIVE-PLAYBACK.md#hlg) | HLG | Keeps the original HLG signal on a compatible display. |
-| HLG | [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/SDR-HLG.md#plain-hlg-to-dv-reference) | Dolby Vision, TV-led | Normalizes HLG to the BT.2100 reference display before scene analysis and Dolby Vision output. |
-| HLG | [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/SDR-HLG.md#plain-hlg-to-sdr) | SDR | Maps the original HLG picture to the selected SDR target. |
+| HLG | [Dolby Vision : Rendering](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/SDR-HLG.md#plain-hlg-to-dv-reference) | Dolby Vision, TV-led | Normalizes HLG to the BT.2100 reference display before scene analysis and Dolby Vision output. |
+| HLG | [SDR : Conversion](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/SDR-HLG.md#plain-hlg-to-sdr) | SDR | Maps the original HLG picture to the selected SDR target. |
 
 ## SDR
 
@@ -106,7 +108,7 @@ Video upscaling is selected by source resolution, not dynamic range. Native SDR 
 CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD detail while preserving the original grain, textures and natural edges, rather than artificially sharpening the picture. It adapts the scaling pipeline to the enlargement ratio.
 
 - **CB1 NScale** — prioritizes reconstruction fidelity.
-- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.3.0 image.
+- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.4.0 image.
 
 Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
 
@@ -189,7 +191,7 @@ For new features, [send your suggestion privately](https://docs.google.com/forms
 
 ## Documentation
 
-[Component versions and source repositories](docs/cb1/VERSIONS.md) · [Processing and metadata](docs/cb1/PROCESSING.md) · [Algorithms](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md) · [Blu-ray menus and subtitles](docs/cb1/PLAYBACK.md#bitmap-subtitles-and-blu-ray-menus) · [AMD HDMI 3D](docs/cb1/3D.md) · [Audio](docs/cb1/AUDIO-INFORMATION.md) · [Full documentation index](docs/cb1/README.md) · [Licensing and credits](docs/cb1/LICENSING.md)
+[Component versions and source repositories](docs/cb1/VERSIONS.md) · [Processing and metadata](docs/cb1/PROCESSING.md) · [Algorithms](https://github.com/CroqueMr/CB1/blob/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b/docs/ALGORITHMS.md) · [Blu-ray menus and subtitles](docs/cb1/PLAYBACK.md#bitmap-subtitles-and-blu-ray-menus) · [AMD HDMI 3D](docs/cb1/3D.md) · [Audio](docs/cb1/AUDIO-INFORMATION.md) · [Full documentation index](docs/cb1/README.md) · [Licensing and credits](docs/cb1/LICENSING.md)
 
 ## Credits
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=CB1 authenticated update installation
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cb1-update-manager install
+TimeoutStartSec=0
