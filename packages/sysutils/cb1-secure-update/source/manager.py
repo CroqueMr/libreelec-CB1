@@ -599,6 +599,9 @@ class Manager:
             except (OSError, ValueError, KeyError):
                 # Legacy installations have no reliable boot order.
                 return {"freed_bytes": 0}
+            predecessor = cache/previous
+            if not (predecessor/"archive.tar").is_file() or not (predecessor/"healthy.json").is_file():
+                return {"freed_bytes": 0}
             freed = 0
             for path in cache.iterdir():
                 if path.name in (current, previous) or path.is_symlink() or not path.is_dir() or not safe_id(path.name):

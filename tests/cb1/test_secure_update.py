@@ -351,6 +351,18 @@ class SecureUpdate(unittest.TestCase):
         self.sign("catalogue.json",self.catalogue,"release")
         self.run_verify("catalogue",ok=False)
 
+    def test_cleanup_keeps_other_archives_if_recorded_predecessor_was_never_cached(self):
+        manager, _ = self.manager()
+        current = manager.base/"cache"/manager.current()["id"]
+        current.mkdir()
+        (current/"origin.json").write_text(json.dumps({"id": "CB1-R1.3.8"}))
+        alternative = manager.base/"cache"/"CB1-R1.3.9"
+        alternative.mkdir()
+        (alternative/"archive.tar").write_bytes(b"old archive")
+        (alternative/"healthy.json").write_text(json.dumps({"id": alternative.name, "sequence": 9}))
+        self.assertEqual(manager.clean()["freed_bytes"], 0)
+        self.assertTrue((alternative/"archive.tar").is_file())
+
     def test_cleanup_keeps_version_left_by_successful_install_after_rollback(self):
         manager, _ = self.manager()
         departed = manager.current()
