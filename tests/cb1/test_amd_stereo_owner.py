@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_hdr10_transport import function
+from test_hdr10_transport import function, amdgpu_source, native_name
 
 
 FLAGS = r'''
@@ -73,7 +73,7 @@ class AMDNativeStereo(unittest.TestCase):
             self.assertEqual(ran.returncode, 0, ran.stderr)
 
     def test_real_stream_entry_rejects_unrepresentable_stereo_before_allocation(self):
-        source = self.source('amdgpu_dm/amdgpu_dm_connector.c')
+        source = amdgpu_source('amdgpu_dm_connector.c')
         owner = function(source.replace('struct dc_stream_state *\ncreate_stream_for_sink',
                                         'struct dc_stream_state *create_stream_for_sink'),
                          'create_stream_for_sink')
@@ -132,7 +132,7 @@ int main(void)
 
     def test_native_hdmi_packet_replaces_3d_with_explicit_2d(self):
         kernel = Path(os.environ['CB1_KERNEL_SOURCE'])
-        source = self.source('amdgpu_dm/amdgpu_dm_connector.c')
+        source = amdgpu_source('amdgpu_dm_connector.c')
         owner = function(source.replace('struct dc_stream_state *\ncreate_stream_for_sink',
                                         'struct dc_stream_state *create_stream_for_sink'),
                          'create_stream_for_sink')
@@ -317,7 +317,7 @@ int main(void)
 ''')
 
     def test_frame_packing_keeps_native_crtc_doubling_with_scaling(self):
-        source = self.source('amdgpu_dm/amdgpu_dm_connector.c')
+        source = amdgpu_source('amdgpu_dm_connector.c')
         drm = (Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/drm_modes.c').read_text()
         owners = '\n'.join((function(drm, 'drm_mode_set_crtcinfo'),
             function(source, 'copy_crtc_timing_for_drm_display_mode'),
@@ -352,13 +352,16 @@ int main(void)
 ''')
 
     def test_freesync_video_cannot_replace_stereo_with_2d_base(self):
-        source = self.source('amdgpu_dm/amdgpu_dm_connector.c')
+        source = native_name(amdgpu_source('amdgpu_dm_connector.c'),
+                             'amdgpu_dm_get_highest_refresh_rate_mode',
+                             'get_highest_refresh_rate_mode')
         self.run_c(MODES + r'''
 struct amdgpu_dm_connector { struct drm_display_mode *highest; };
 static struct drm_display_mode *amdgpu_dm_get_highest_refresh_rate_mode(
     struct amdgpu_dm_connector *c,bool use_preferred)
 { (void)use_preferred; return c->highest; }
-''' + function(source, 'amdgpu_dm_is_freesync_video_mode') + r'''
+''' + function(native_name(source, 'amdgpu_dm_is_freesync_video_mode',
+                           'is_freesync_video_mode'), 'amdgpu_dm_is_freesync_video_mode') + r'''
 int main(void)
 {
     struct drm_display_mode base={.clock=74250,.hdisplay=1920,.vdisplay=1080};
@@ -375,7 +378,9 @@ int main(void)
 ''')
 
     def test_freesync_reuse_cannot_hide_changed_stereo_layout(self):
-        source = self.source('amdgpu_dm/amdgpu_dm_freesync.c')
+        source = amdgpu_source('amdgpu_dm_freesync.c')
+        source = native_name(source, 'amdgpu_dm_is_timing_unchanged_for_freesync',
+                             'is_timing_unchanged_for_freesync')
         self.run_c(MODES + r'''
 struct drm_crtc_state { struct drm_display_mode mode; };
 ''' + function(source, 'amdgpu_dm_is_timing_unchanged_for_freesync') + r'''

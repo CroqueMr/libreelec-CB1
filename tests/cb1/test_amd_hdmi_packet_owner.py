@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 import test_amd_stereo_owner as stereo
-from test_hdr10_transport import function
+from test_hdr10_transport import function, amdgpu_source, native_name
 
 
 @unittest.skipUnless(os.environ.get('CB1_KERNEL_SOURCE'), 'matched kernel required')
@@ -13,7 +13,9 @@ class AMDHDMIPacketOwner(unittest.TestCase):
     run_c = stereo.AMDNativeStereo.run_c
 
     def test_hdmi_primary_flip_preserves_owned_vendor_packets(self):
-        freesync = self.source('amdgpu_dm/amdgpu_dm_freesync.c')
+        freesync = amdgpu_source('amdgpu_dm_freesync.c')
+        freesync = native_name(freesync, 'amdgpu_dm_update_freesync_state_on_stream',
+                               'update_freesync_state_on_stream')
         helper = (function(freesync, 'amdgpu_dm_hdmi_content_owns_vsif')
                   if 'amdgpu_dm_hdmi_content_owns_vsif(' in freesync else '')
         flip = function(freesync, 'amdgpu_dm_update_freesync_state_on_stream')
@@ -140,17 +142,34 @@ int main(void)
         start = owner.index('for_each_new_connector_in_state', owner.index('Update the planes if changed'))
         end = owner.index('if (new_pcrtc_state->mode_changed)', start)
         submission = owner[owner.index('update_planes_and_stream_adapter', end):].split(';', 1)[0]
-        with self.subTest('packet changes mark the stream update required'):
+        self.assertIn('bundle->stream_update.vsp_infopacket = &bundle->hdr10plus;',
+                      owner[start:end])
+        if 'stream_update_needed' in owner:
             self.assertIn('stream_update_needed = true;', owner[start:end])
-        with self.subTest('display core receives that conditional update'):
             self.assertIn('stream_update_needed ? &bundle->stream_update : NULL', submission)
+        else:
+            self.assertIn('&bundle->stream_update', submission)
 
 
     def test_frl_is_opt_in_without_changing_other_display_defaults(self):
         kernel = Path(os.environ['CB1_KERNEL_SOURCE'])
         driver = (kernel / 'drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c').read_text()
         default = driver.split('uint amdgpu_dc_feature_mask = ', 1)[1].split(';', 1)[0]
-        self.assertEqual(default, 'DC_MULTI_MON_PP_MCLK_SWITCH_MASK')
+        flags = (kernel / 'drivers/gpu/drm/amd/include/amd_shared.h').read_text()
+        self.assertIn(default, ('2', 'DC_MULTI_MON_PP_MCLK_SWITCH_MASK'))
+        self.assertIn('DC_MULTI_MON_PP_MCLK_SWITCH_MASK = (1 << 1)', flags)
+        self.assertIn('DC_FRL_MASK = (1 << 10)', flags)
+        self.assertIn('amdgpu_dc_feature_mask & DC_FRL_MASK',
+                      amdgpu_source())
+
+    def test_existing_link_retains_frl_capability_without_retraining(self):
+        source = self.source('dc/link/link_detection.c')
+        decision = function(source, 'should_verify_link_capability_destructively')
+        self.assertIn('dc->config.skip_frl_pretraining', decision)
+        self.assertIn('link->link_status.link_active', decision)
+        probe = function(source, 'verify_link_capability_non_destructive')
+        self.assertIn('link->frl_verified_link_cap = link->frl_reported_link_cap;', probe)
+        self.assertNotIn('hdmi_frl_verify_link_cap(', probe)
 
     def test_static_hdr_refresh_reaches_reused_hdmi_backends_only(self):
         source = self.source('dc/hwss/dce110/dce110_hwseq.c')

@@ -1,22 +1,17 @@
-Subject: [PATCH] drm/amd/display: preserve stream-owned HDMI packets across flips
+Subject: [PATCH] drm/amd/display: retain HDMI packet ownership on 7.2
 
-Prevent auto low-latency updates from replacing Dolby, HDR10+ or timing
-metadata. Keep a mode-owned packet for ordinary HDMI when ALLM ends.
-Submit a stream update when only the HDR10+ packet changes.
+Carry the active HDMI Forum VRR/ALLM state and the separate SPD/VTEM
+slots into the monolithic Display Manager. Keep the stream-owned HDMI
+packet when ALLM is off and defer to native Dolby, HDR10+, 3D and HDMI VIC.
 
---- a/drivers/gpu/drm/amd/display/dc/dc_stream.h
-+++ b/drivers/gpu/drm/amd/display/dc/dc_stream.h
-@@ -218,6 +218,7 @@
- 	struct dc_info_packet vrr_infopacket;
- 	struct dc_info_packet vsc_infopacket;
- 	struct dc_info_packet vsp_infopacket;
-+	struct dc_info_packet cb1_mode_vsp_infopacket;
- 	struct dc_info_packet hfvsif_infopacket;
- 	struct dc_info_packet vtem_infopacket;
- 	struct dc_info_packet adaptive_sync_infopacket;
---- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
-+++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
-@@ -1801,6 +1801,7 @@
+Based on upstream 1f47aaf3ff0d, fa3389c71379, 8b607d6f54b0, 640fd039dc8b,
+dd601ed4ce28, 123e9515f7e0 and fbb201890156.
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+index 49100d821..5e4fc1880 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -8063,6 +8063,7 @@ create_stream_for_sink(struct drm_connector *connector,
  		} else {
  			amdgpu_dm_build_hdmi_vsif(connector, &mode, &stream->vsp_infopacket);
  		}
@@ -24,26 +19,22 @@ Submit a stream update when only the HDR10+ packet changes.
  		stream->timing.timing_3d_format = saved_3d;
  		stream->view_format = saved_view;
  	}
---- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-+++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -4223,8 +4223,10 @@
- 					continue;
- 				if (!amdgpu_dm_fill_hdr10plus_info_packet(conn->hdr10plus_metadata, &bundle->hdr10plus) &&
- 				    memcmp(&bundle->hdr10plus, &acrtc_state->stream->vsp_infopacket,
--					   sizeof(bundle->hdr10plus)))
-+					   sizeof(bundle->hdr10plus))) {
- 					bundle->stream_update.vsp_infopacket = &bundle->hdr10plus;
-+					stream_update_needed = true;
-+				}
- 			}
- 		}
- 		if (new_pcrtc_state->mode_changed) {
---- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c
-+++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c
-@@ -190,6 +190,18 @@
- 	return hdr->sb[DP_HDR_SDP_EOTF_IDX] == HDMI_EOTF_SMPTE_ST2084;
+@@ -10620,6 +10621,30 @@ static void remove_stream(struct amdgpu_device *adev,
+ 	acrtc->enabled = false;
  }
  
++#define DP_HDR_SDP_EOTF_IDX 2
++
++static bool dm_dp_in_hdr_mode(const struct dc_stream_state *stream)
++{
++	const struct dc_info_packet *hdr = &stream->hdr_static_metadata;
++
++	if (!dc_is_dp_signal(stream->signal) || !hdr->valid)
++		return false;
++
++	return hdr->sb[DP_HDR_SDP_EOTF_IDX] == HDMI_EOTF_SMPTE_ST2084;
++}
++
 +static bool amdgpu_dm_hdmi_content_owns_vsif(const struct dc_stream_state *stream,
 +					     const struct dm_crtc_state *crtc)
 +{
@@ -56,64 +47,635 @@ Submit a stream update when only the HDR10+ packet changes.
 +		oui == HDMI_HDR10PLUS_IEEE_OUI);
 +}
 +
- void amdgpu_dm_update_freesync_state_on_stream(
+ static void update_freesync_state_on_stream(
  	struct amdgpu_display_manager *dm,
  	struct dm_crtc_state *new_crtc_state,
-@@ -269,20 +281,16 @@
- 		 TRANSFER_FUNC_PQ2084 :
- 		 TRANSFER_FUNC_UNKNOWN;
+@@ -10629,12 +10654,14 @@ static void update_freesync_state_on_stream(
+ {
+ 	struct mod_vrr_params vrr_params;
+ 	struct dc_info_packet vrr_infopacket = {0};
++	struct dc_info_packet vtem_infopacket = {0};
+ 	struct amdgpu_device *adev = dm->adev;
+ 	struct amdgpu_crtc *acrtc = to_amdgpu_crtc(new_crtc_state->base.crtc);
+ 	unsigned long flags;
+ 	bool pack_sdp_v1_3 = false;
+ 	struct amdgpu_dm_connector *aconn;
+ 	enum vrr_packet_type packet_type = PACKET_TYPE_VRR;
++	enum color_transfer_func app_tf;
+ 
+ 	if (!new_stream)
+ 		return;
+@@ -10684,27 +10711,86 @@ static void update_freesync_state_on_stream(
+ 
+ 		mod_build_adaptive_sync_infopacket(new_stream, aconn->as_type, NULL,
+ 					&new_stream->adaptive_sync_infopacket);
++	} else if (aconn && aconn->vsdb_info.amd_vsdb_version == 3 &&
++		   aconn->max_vfreq > 255) {
++		/*
++		 * v1 saturates at 255 Hz. Keyed on the sink's max, not the mode's
++		 * rate, so the packet version stays fixed per sink.
++		 */
++		packet_type = PACKET_TYPE_FS_V3;
+ 	}
  
 -	mod_freesync_build_vrr_infopacket(
 -		dm->freesync_module,
 -		new_stream,
 -		&vrr_params,
 -		packet_type,
--		app_tf,
+-		TRANSFER_FUNC_UNKNOWN,
 -		&vrr_infopacket,
 -		pack_sdp_v1_3);
++	app_tf = dm_dp_in_hdr_mode(new_stream) ?
++		 TRANSFER_FUNC_PQ2084 :
++		 TRANSFER_FUNC_UNKNOWN;
++
 +	if (!new_stream->dv_standard)
 +		mod_freesync_build_vrr_infopacket(dm->freesync_module, new_stream,
 +						&vrr_params, packet_type, app_tf,
 +						&vrr_infopacket, pack_sdp_v1_3);
- 
- 	/*
- 	 * If the sink does not support FreeSync, but it does support VRR,
- 	 * we need to build a VTEM packet to enable VRR.
- 	 */
--	if (aconn && !aconn->vsdb_info.freesync_supported &&
++
++	/*
++	 * If the sink does not support FreeSync, but it does support VRR,
++	 * we need to build a VTEM packet to enable VRR.
++	 */
 +	if (!new_stream->dv_standard && aconn && !aconn->vsdb_info.freesync_supported &&
- 	    aconn->base.display_info.hdmi.vrr_cap.supported &&
- 	    (new_stream->signal == SIGNAL_TYPE_HDMI_FRL ||
- 	     new_stream->signal == SIGNAL_TYPE_HDMI_TYPE_A)) {
-@@ -306,15 +314,16 @@
++	    aconn->base.display_info.hdmi.vrr_cap.supported &&
++	    (new_stream->signal == SIGNAL_TYPE_HDMI_FRL ||
++	     new_stream->signal == SIGNAL_TYPE_HDMI_TYPE_A)) {
++		mod_build_infopacket_vtem(new_stream, &vrr_params, 0, &vtem_infopacket);
++		memset(&vrr_infopacket, 0, sizeof(vrr_infopacket));
++	}
+ 
+ 	new_crtc_state->freesync_vrr_info_changed |=
+ 		(memcmp(&new_crtc_state->vrr_infopacket,
+ 			&vrr_infopacket,
+ 			sizeof(vrr_infopacket)) != 0);
+ 
++	new_crtc_state->freesync_vrr_info_changed |=
++		(memcmp(&new_crtc_state->vtem_infopacket,
++			&vtem_infopacket,
++			sizeof(vtem_infopacket)) != 0);
++
+ 	acrtc->dm_irq_params.vrr_params = vrr_params;
+ 	new_crtc_state->vrr_infopacket = vrr_infopacket;
++	new_crtc_state->vtem_infopacket = vtem_infopacket;
  
  	new_stream->vrr_infopacket = vrr_infopacket;
- 	new_stream->vtem_infopacket = vtem_infopacket;
 -	new_stream->allow_freesync = mod_freesync_get_freesync_enabled(&vrr_params);
++	new_stream->vtem_infopacket = vtem_infopacket;
 +	new_stream->allow_freesync = !new_stream->dv_standard &&
 +		mod_freesync_get_freesync_enabled(&vrr_params);
- 
- 	/*
- 	 * HDMI ALLM: when Gaming-VRR is active (VRR_EN=1) and the sink
- 	 * advertises ALLM in the SCDS, the Source shall transmit the HF-VSIF
- 	 * with ALLM_Mode=1 (HDMI 2.1 Section 7.6.6).
- 	 */
--	if (new_stream->signal == SIGNAL_TYPE_HDMI_TYPE_A ||
--	    new_stream->signal == SIGNAL_TYPE_HDMI_FRL) {
++
++	/*
++	 * HDMI ALLM: when Gaming-VRR is active (VRR_EN=1) and the sink
++	 * advertises ALLM in the SCDS, the Source shall transmit the HF-VSIF
++	 * with ALLM_Mode=1 (HDMI 2.1 Section 7.6.6).
++	 */
 +	if (dc_is_hdmi_signal(new_stream->signal) &&
 +	    !amdgpu_dm_hdmi_content_owns_vsif(new_stream, new_crtc_state)) {
- 		struct dc_info_packet vsp_infopacket = {0};
- 		bool sink_allm = aconn && aconn->base.display_info.hdmi.allm;
- 		bool allm = sink_allm &&
-@@ -322,7 +331,10 @@
- 			 vrr_params.state == VRR_STATE_ACTIVE_FIXED);
- 		bool allm_changed;
- 
--		mod_build_hf_vsif_infopacket(new_stream, &vsp_infopacket, allm, allm);
++		struct dc_info_packet vsp_infopacket = {0};
++		bool sink_allm = aconn && aconn->base.display_info.hdmi.allm;
++		bool allm = sink_allm &&
++			(vrr_params.state == VRR_STATE_ACTIVE_VARIABLE ||
++			 vrr_params.state == VRR_STATE_ACTIVE_FIXED);
++		bool allm_changed;
++
 +		if (allm)
 +			mod_build_hf_vsif_infopacket(new_stream, &vsp_infopacket, true, true);
 +		else
 +			vsp_infopacket = new_stream->cb1_mode_vsp_infopacket;
++
++		allm_changed = memcmp(&new_stream->vsp_infopacket, &vsp_infopacket,
++				      sizeof(vsp_infopacket)) != 0;
++		new_crtc_state->freesync_vrr_info_changed |= allm_changed;
++		new_stream->vsp_infopacket = vsp_infopacket;
++
++		if (allm_changed)
++			drm_dbg_driver(adev_to_drm(adev),
++				       "ALLM: flip on crtc=%u: sink_allm=%d vrr_state=%d -> ALLM_Mode=%d\n",
++				    new_crtc_state->base.crtc->base.id,
++				    sink_allm,
++				    vrr_params.state, allm);
++	}
  
- 		allm_changed = memcmp(&new_stream->vsp_infopacket, &vsp_infopacket,
- 				      sizeof(vsp_infopacket)) != 0;
+ 	if (new_crtc_state->freesync_vrr_info_changed)
+ 		drm_dbg_kms(adev_to_drm(adev), "VRR packet update: crtc=%u enabled=%d state=%d",
+@@ -11280,9 +11366,14 @@ static void amdgpu_dm_commit_planes(struct drm_atomic_commit *state,
+ 		}
+ 
+ 		if (acrtc_state->stream) {
+-			if (acrtc_state->freesync_vrr_info_changed)
++			if (acrtc_state->freesync_vrr_info_changed) {
+ 				bundle->stream_update.vrr_infopacket =
+ 					&acrtc_state->stream->vrr_infopacket;
++				bundle->stream_update.vtem_infopacket =
++					&acrtc_state->stream->vtem_infopacket;
++				bundle->stream_update.vsp_infopacket =
++					&acrtc_state->stream->vsp_infopacket;
++			}
+ 		}
+ 	}
+ 
+@@ -12691,6 +12782,14 @@ static void get_freesync_config_for_crtc(
+ 					vrefresh >= aconnector->min_vfreq &&
+ 					vrefresh <= aconnector->max_vfreq;
+ 
++	/*
++	 * DC reads allow_freesync while validating the new state, for example
++	 * to keep SubVP off a single FreeSync display, but it is otherwise set
++	 * only on the first flip after the commit.  Set it here, so that a
++	 * stream created by this commit is not validated without it.
++	 */
++	new_crtc_state->stream->allow_freesync = new_crtc_state->vrr_supported;
++
+ 	if (new_crtc_state->vrr_supported) {
+ 		new_crtc_state->stream->ignore_msa_timing_param = true;
+ 		fs_vid_mode = new_crtc_state->freesync_config.state == VRR_STATE_ACTIVE_FIXED;
+@@ -12714,6 +12813,14 @@ static void get_freesync_config_for_crtc(
+ 	}
+ out:
+ 	new_crtc_state->freesync_config = config;
++
++	drm_dbg_driver(new_con_state->base.connector->dev,
++		       "VRR: cfg vrr_enabled=%d vrr_supported=%d fs_capable=%d vrefresh=%d min=%d max=%d state=%d\n",
++		       new_crtc_state->base.vrr_enabled,
++		       new_crtc_state->vrr_supported,
++		       new_con_state->freesync_capable, vrefresh,
++		       aconnector->min_vfreq, aconnector->max_vfreq,
++		       config.state);
+ }
+ 
+ static void reset_freesync_config_for_crtc(
+@@ -12723,6 +12830,8 @@ static void reset_freesync_config_for_crtc(
+ 
+ 	memset(&new_crtc_state->vrr_infopacket, 0,
+ 	       sizeof(new_crtc_state->vrr_infopacket));
++	memset(&new_crtc_state->vtem_infopacket, 0,
++	       sizeof(new_crtc_state->vtem_infopacket));
+ }
+ 
+ static bool
+@@ -14661,38 +14770,6 @@ static int get_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+ 	return connector->display_info.amd_vsdb.version != 0;
+ }
+ 
+-static int parse_hdmi_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+-			       const struct edid *edid,
+-			       struct amdgpu_hdmi_vsdb_info *vsdb_info)
+-{
+-	u8 *edid_ext = NULL;
+-	int i;
+-	bool valid_vsdb_found = false;
+-
+-	/*----- drm_find_cea_extension() -----*/
+-	/* No EDID or EDID extensions */
+-	if (edid == NULL || edid->extensions == 0)
+-		return -ENODEV;
+-
+-	/* Find CEA extension */
+-	for (i = 0; i < edid->extensions; i++) {
+-		edid_ext = (uint8_t *)edid + EDID_LENGTH * (i + 1);
+-		if (edid_ext[0] == CEA_EXT)
+-			break;
+-	}
+-
+-	if (i == edid->extensions)
+-		return -ENODEV;
+-
+-	/*----- cea_db_offsets() -----*/
+-	if (edid_ext[0] != CEA_EXT)
+-		return -ENODEV;
+-
+-	valid_vsdb_found = parse_edid_cea(aconnector, edid_ext, EDID_LENGTH, vsdb_info);
+-
+-	return valid_vsdb_found ? i : -ENODEV;
+-}
+-
+ /**
+  * amdgpu_dm_update_freesync_caps - Update Freesync capabilities
+  *
+@@ -14711,7 +14788,7 @@ static int parse_hdmi_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 				    const struct drm_edid *drm_edid, bool do_mccs)
+ {
+-	int i = 0;
++	bool has_vsdb = 0;
+ 	struct amdgpu_dm_connector *amdgpu_dm_connector =
+ 			to_amdgpu_dm_connector(connector);
+ 	struct dm_connector_state *dm_con_state = NULL;
+@@ -14748,73 +14825,155 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 	if (!adev->dm.freesync_module || !dc_supports_vrr(sink->ctx->dce_version))
+ 		goto update;
+ 
+-	edid = drm_edid_raw(drm_edid); // FIXME: Get rid of drm_edid_raw()
++	drm_dbg_driver(adev_to_drm(adev),
++		       "VRR: enter signal=%d hdmi_vrr=%d mrange[%d-%d] hdmi.vrr_cap[sup=%d min=%d max=%d]\n",
++		       sink->sink_signal, connector->display_info.hdmi.vrr_cap.supported,
++		       connector->display_info.monitor_range.min_vfreq,
++		       connector->display_info.monitor_range.max_vfreq,
++		       connector->display_info.hdmi.vrr_cap.supported,
++		       connector->display_info.hdmi.vrr_cap.vrr_min,
++		       connector->display_info.hdmi.vrr_cap.vrr_max);
++
++	/* FIXME: Get rid of drm_edid_raw() */
++	edid = drm_edid_raw(drm_edid);
+ 
+ 	/* Some eDP panels only have the refresh rate range info in DisplayID */
+ 	if ((connector->display_info.monitor_range.min_vfreq == 0 ||
+ 	     connector->display_info.monitor_range.max_vfreq == 0))
+ 		parse_edid_displayid_vrr(connector, edid);
+ 
+-	if (edid && (sink->sink_signal == SIGNAL_TYPE_DISPLAY_PORT ||
+-		     sink->sink_signal == SIGNAL_TYPE_EDP)) {
+-		if (amdgpu_dm_connector->dc_link &&
+-		    amdgpu_dm_connector->dc_link->dpcd_caps.allow_invalid_MSA_timing_param) {
+-			amdgpu_dm_connector->min_vfreq = connector->display_info.monitor_range.min_vfreq;
+-			amdgpu_dm_connector->max_vfreq = connector->display_info.monitor_range.max_vfreq;
+-			if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
+-				freesync_capable = true;
++	has_vsdb = get_amd_vsdb(amdgpu_dm_connector, &vsdb_info) != 0;
++	amdgpu_dm_connector->vsdb_info = vsdb_info;
++
++	if (has_vsdb) {
++		/* copy refresh rate info as long as VSDB advertises FreeSync */
++		if (vsdb_info.freesync_supported) {
++			amdgpu_dm_connector->min_vfreq = vsdb_info.min_refresh_rate_hz;
++			amdgpu_dm_connector->max_vfreq = vsdb_info.max_refresh_rate_hz;
++
++			connector->display_info.monitor_range.min_vfreq =
++				vsdb_info.min_refresh_rate_hz;
++			connector->display_info.monitor_range.max_vfreq =
++				vsdb_info.max_refresh_rate_hz;
+ 		}
++	} else {
++		/* fall back to the base EDID range when there is no VSDB */
++		amdgpu_dm_connector->min_vfreq = connector->display_info.monitor_range.min_vfreq;
++		amdgpu_dm_connector->max_vfreq = connector->display_info.monitor_range.max_vfreq;
++	}
+ 
+-		get_amd_vsdb(amdgpu_dm_connector, &vsdb_info);
++	if (sink->sink_signal == SIGNAL_TYPE_DISPLAY_PORT ||
++	    sink->sink_signal == SIGNAL_TYPE_EDP) {
++		if (amdgpu_dm_connector->dc_link &&
++		    amdgpu_dm_connector->dc_link->dpcd_caps.allow_invalid_MSA_timing_param &&
++		    amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
++			freesync_capable = true;
+ 
+ 		if (vsdb_info.replay_mode) {
+-			amdgpu_dm_connector->vsdb_info.replay_mode = vsdb_info.replay_mode;
+-			amdgpu_dm_connector->vsdb_info.amd_vsdb_version = vsdb_info.amd_vsdb_version;
+ 			amdgpu_dm_connector->as_type = ADAPTIVE_SYNC_TYPE_EDP;
+ 		}
++	} else if (has_vsdb && (sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A ||
++				sink->sink_signal == SIGNAL_TYPE_HDMI_FRL)) {
++		amdgpu_dm_connector->vsdb_info = vsdb_info;
++		sink->edid_caps.freesync_vcp_code = vsdb_info.freesync_mccs_vcp_code;
+ 
+-	} else if (drm_edid && sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A) {
+-		i = parse_hdmi_amd_vsdb(amdgpu_dm_connector, edid, &vsdb_info);
+-		if (i >= 0) {
+-			amdgpu_dm_connector->vsdb_info = vsdb_info;
+-			sink->edid_caps.freesync_vcp_code = vsdb_info.freesync_mccs_vcp_code;
++		if (vsdb_info.freesync_supported) {
++			amdgpu_dm_connector->min_vfreq = vsdb_info.min_refresh_rate_hz;
++			amdgpu_dm_connector->max_vfreq = vsdb_info.max_refresh_rate_hz;
++			if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
++				freesync_capable = true;
+ 
+-			if (vsdb_info.freesync_supported) {
+-				amdgpu_dm_connector->min_vfreq = vsdb_info.min_refresh_rate_hz;
+-				amdgpu_dm_connector->max_vfreq = vsdb_info.max_refresh_rate_hz;
+-				if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
+-					freesync_capable = true;
++			connector->display_info.monitor_range.min_vfreq = vsdb_info.min_refresh_rate_hz;
++			connector->display_info.monitor_range.max_vfreq = vsdb_info.max_refresh_rate_hz;
++		}
++	}
++
++	drm_dbg_driver(adev_to_drm(adev),
++		       "VRR: amd_vsdb fs_sup=%d min=%d max=%d fs_capable=%d\n",
++		       vsdb_info.freesync_supported,
++		       vsdb_info.min_refresh_rate_hz,
++		       vsdb_info.max_refresh_rate_hz, freesync_capable);
+ 
+-				connector->display_info.monitor_range.min_vfreq = vsdb_info.min_refresh_rate_hz;
+-				connector->display_info.monitor_range.max_vfreq = vsdb_info.max_refresh_rate_hz;
++	/*
++	 * If AMD VSDB didn't provide a valid FreeSync range, fall back to
++	 * the HDMI 2.1 VRR capability parsed from the HF-VSDB.
++	 */
++	if (!freesync_capable && connector->display_info.hdmi.vrr_cap.supported) {
++		struct drm_hdmi_vrr_cap *vrr_cap =
++			&connector->display_info.hdmi.vrr_cap;
++
++		drm_dbg_driver(adev_to_drm(adev),
++			       "VRR: HF-VSDB fallback: hdmi_vrr=1 vrr_cap[sup=%d min=%d max=%d] mrange_max=%d\n",
++			       vrr_cap->supported, vrr_cap->vrr_min, vrr_cap->vrr_max,
++			       connector->display_info.monitor_range.max_vfreq);
++
++		if (vrr_cap->supported && vrr_cap->vrr_min > 0) {
++			amdgpu_dm_connector->min_vfreq = vrr_cap->vrr_min;
++			amdgpu_dm_connector->max_vfreq = vrr_cap->vrr_max ?
++				vrr_cap->vrr_max :
++				connector->display_info.monitor_range.max_vfreq;
++
++			/*
++			 * VRRMAX = 0 in the HF-VSDB means "up to the Base
++			 * Refresh Rate". If the EDID also did not provide a
++			 * monitor range max, fall back to the Base Refresh
++			 * Rate (the highest refresh rate of the preferred
++			 * timing) so a valid VRR range is still reported to
++			 * userspace.
++			 */
++			if (!amdgpu_dm_connector->max_vfreq) {
++				struct drm_display_mode *brr_mode =
++					get_highest_refresh_rate_mode(amdgpu_dm_connector, true);
++
++				if (brr_mode)
++					amdgpu_dm_connector->max_vfreq =
++						drm_mode_vrefresh(brr_mode);
+ 			}
++
++			if (amdgpu_dm_connector->max_vfreq -
++			    amdgpu_dm_connector->min_vfreq > 10)
++				freesync_capable = true;
++
++			connector->display_info.monitor_range.min_vfreq =
++				amdgpu_dm_connector->min_vfreq;
++			connector->display_info.monitor_range.max_vfreq =
++				amdgpu_dm_connector->max_vfreq;
+ 		}
+ 	}
+ 
+ 	if (amdgpu_dm_connector->dc_link)
+ 		as_type = dm_get_adaptive_sync_support_type(amdgpu_dm_connector->dc_link);
+ 
+-	if (as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) {
+-		i = parse_hdmi_amd_vsdb(amdgpu_dm_connector, edid, &vsdb_info);
+-		if (i >= 0) {
+-			amdgpu_dm_connector->vsdb_info = vsdb_info;
+-			sink->edid_caps.freesync_vcp_code = vsdb_info.freesync_mccs_vcp_code;
+-
+-			if (vsdb_info.freesync_supported && vsdb_info.amd_vsdb_version > 0) {
+-				amdgpu_dm_connector->pack_sdp_v1_3 = true;
+-				amdgpu_dm_connector->as_type = as_type;
++	if (has_vsdb && as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) {
++		sink->edid_caps.freesync_vcp_code = vsdb_info.freesync_mccs_vcp_code;
+ 
+-				amdgpu_dm_connector->min_vfreq = vsdb_info.min_refresh_rate_hz;
+-				amdgpu_dm_connector->max_vfreq = vsdb_info.max_refresh_rate_hz;
+-				if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
+-					freesync_capable = true;
++		if (vsdb_info.freesync_supported && vsdb_info.amd_vsdb_version > 0) {
++			amdgpu_dm_connector->pack_sdp_v1_3 = true;
++			amdgpu_dm_connector->as_type = as_type;
+ 
+-				connector->display_info.monitor_range.min_vfreq = vsdb_info.min_refresh_rate_hz;
+-				connector->display_info.monitor_range.max_vfreq = vsdb_info.max_refresh_rate_hz;
+-			}
++			if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
++				freesync_capable = true;
+ 		}
+ 	}
+ 
++	/*
++	 * Apply per-monitor FreeSync range quirks. Some panels report a
++	 * VRR minimum that does not operate reliably; force it when the
++	 * monitor is quirked (see apply_edid_quirks()).
++	 */
++	if (sink->edid_caps.panel_patch.force_freesync_min_hz && freesync_capable) {
++		amdgpu_dm_connector->min_vfreq =
++			sink->edid_caps.panel_patch.force_freesync_min_hz;
++		connector->display_info.monitor_range.min_vfreq =
++			amdgpu_dm_connector->min_vfreq;
++	}
++
++	/* HDMI/PCON without an EDID FreeSync VCP code is not FreeSync-capable. */
++	if ((sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A ||
++	     as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) &&
++	    !sink->edid_caps.freesync_vcp_code)
++		freesync_capable = false;
++
+ 	/* Handle MCCS */
+ 	if (do_mccs) {
+ 		dm_helpers_read_mccs_caps(adev->dm.dc->ctx, amdgpu_dm_connector->dc_link, sink);
+@@ -14830,6 +14989,11 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 	if (dm_con_state)
+ 		dm_con_state->freesync_capable = freesync_capable;
+ 
++	drm_dbg_driver(adev_to_drm(adev),
++		       "VRR: caps result: freesync_capable=%d min_vfreq=%d max_vfreq=%d\n",
++		       freesync_capable, amdgpu_dm_connector->min_vfreq,
++		       amdgpu_dm_connector->max_vfreq);
++
+ 	if (connector->state && amdgpu_dm_connector->dc_link && !freesync_capable &&
+ 	    amdgpu_dm_connector->dc_link->replay_settings.config.replay_supported) {
+ 		amdgpu_dm_connector->dc_link->replay_settings.config.replay_supported = false;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+index 2ca4e0da1..6f2b91a26 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+@@ -1043,6 +1043,7 @@ struct dm_crtc_state {
+ 	bool vrr_supported;
+ 	struct mod_freesync_config freesync_config;
+ 	struct dc_info_packet vrr_infopacket;
++	struct dc_info_packet vtem_infopacket;
+ 
+ 	int abm_level;
+ 
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
+index ee7140d8d..724896b91 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
+@@ -145,6 +145,24 @@ static void apply_edid_quirks(struct dc_link *link, struct edid *edid,
+ 		drm_dbg_driver(dev, "Hiding secondary tile on panel id %X\n", panel_id);
+ 		edid_caps->panel_patch.disable_second_tile = true;
+ 		break;
++	/*
++	 * Workaround for the Acer Predator X34GS which reports a FreeSync
++	 * minimum refresh rate that does not operate reliably. Force the
++	 * FreeSync range minimum to 55 Hz.
++	 */
++	case drm_edid_encode_panel_id('A', 'C', 'R', 0x08AF):
++		drm_dbg_driver(dev, "Force FreeSync min to 55 Hz on panel id %X\n", panel_id);
++		edid_caps->panel_patch.force_freesync_min_hz = 55;
++		break;
++	/*
++	 * Workaround for the Lenovo G34w-30 which reports a FreeSync
++	 * minimum refresh rate (48 Hz) that fails to light up over DP.
++	 * Force the FreeSync range minimum to 60 Hz.
++	 */
++	case drm_edid_encode_panel_id('L', 'E', 'N', 0x66F1):
++		drm_dbg_driver(dev, "Force FreeSync min to 60 Hz on panel id %X\n", panel_id);
++		edid_caps->panel_patch.force_freesync_min_hz = 60;
++		break;
+ 	default:
+ 		return;
+ 	}
+diff --git a/drivers/gpu/drm/amd/display/dc/dc_stream.h b/drivers/gpu/drm/amd/display/dc/dc_stream.h
+index 43cfc845e..3c47f8d94 100644
+--- a/drivers/gpu/drm/amd/display/dc/dc_stream.h
++++ b/drivers/gpu/drm/amd/display/dc/dc_stream.h
+@@ -186,6 +186,7 @@ struct dc_stream_state {
+ 	struct dc_info_packet vrr_infopacket;
+ 	struct dc_info_packet vsc_infopacket;
+ 	struct dc_info_packet vsp_infopacket;
++	struct dc_info_packet cb1_mode_vsp_infopacket;
+ 	struct dc_info_packet hfvsif_infopacket;
+ 	struct dc_info_packet vtem_infopacket;
+ 	struct dc_info_packet adaptive_sync_infopacket;
+diff --git a/drivers/gpu/drm/amd/display/dc/dc_types.h b/drivers/gpu/drm/amd/display/dc/dc_types.h
+index 6482e275e..e811cf30d 100644
+--- a/drivers/gpu/drm/amd/display/dc/dc_types.h
++++ b/drivers/gpu/drm/amd/display/dc/dc_types.h
+@@ -189,6 +189,7 @@ struct dc_panel_patch {
+ 	unsigned int remove_sink_ext_caps;
+ 	bool disable_second_tile;
+ 	unsigned int disable_colorimetry;
++	unsigned int force_freesync_min_hz;
+ 	uint8_t blankstream_before_otg_off;
+ 	bool oled_optimize_display_on;
+ 	unsigned int force_mst_blocked_discovery;
+diff --git a/drivers/gpu/drm/amd/display/modules/inc/mod_info_packet.h b/drivers/gpu/drm/amd/display/modules/inc/mod_info_packet.h
+index eee8206bc..5181d889f 100644
+--- a/drivers/gpu/drm/amd/display/modules/inc/mod_info_packet.h
++++ b/drivers/gpu/drm/amd/display/modules/inc/mod_info_packet.h
+@@ -67,6 +67,10 @@ struct AS_Df_params {
+ 	struct frame_duration_op decrease;
+ };
+ 
++void mod_build_infopacket_vtem(const struct dc_stream_state *stream,
++		const struct mod_vrr_params *vrr, int fva_factor,
++		struct dc_info_packet *infopacket);
++
+ void mod_build_adaptive_sync_infopacket(const struct dc_stream_state *stream,
+ 		enum adaptive_sync_type asType, const struct AS_Df_params *param,
+ 		struct dc_info_packet *info_packet);
+diff --git a/drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c b/drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c
+index 4aadbf5f5..ee6bebcf0 100644
+--- a/drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c
++++ b/drivers/gpu/drm/amd/display/modules/info_packet/info_packet.c
+@@ -291,6 +291,21 @@ void set_vsc_packet_colorimetry_data(
+ 	info_packet->sb[18] = 0;
+ }
+ 
++static void set_field_with_mask(unsigned char *dest, unsigned int mask, unsigned int value)
++{
++	unsigned int shift = 0;
++
++	if (!mask || !dest)
++		return;
++
++	while (!((mask >> shift) & 1))
++		shift++;
++
++	*dest = *dest & ~mask;
++	value = value & (mask >> shift);
++	*dest = *dest | (value << shift);
++}
++
+ void mod_build_vsc_infopacket(const struct dc_stream_state *stream,
+ 		struct dc_info_packet *info_packet,
+ 		enum dc_color_space cs,
+@@ -648,6 +663,100 @@ void mod_build_hf_vsif_infopacket(const struct dc_stream_state *stream,
+ 		info_packet->valid = true;
+ }
+ 
++static void build_vtem_infopacket_data(const struct dc_stream_state *stream,
++		const struct mod_vrr_params *vrr, int fva_factor,
++		struct dc_info_packet *infopacket)
++{
++	unsigned int field_rate_in_hz;
++
++	/* FVA Factor setting */
++	set_field_with_mask(&infopacket->sb[VTEM_MD0], MASK_VTEM_MD0__FVA_FACTOR_M1,
++			(fva_factor > 0) ? (fva_factor - 1) : 0);
++	/* VRR Parameters */
++	if (vrr->state == VRR_STATE_ACTIVE_VARIABLE ||
++	    vrr->state == VRR_STATE_ACTIVE_FIXED) {
++		set_field_with_mask(&infopacket->sb[VTEM_MD0], MASK_VTEM_MD0__VRR_EN, 1);
++	} else {
++		set_field_with_mask(&infopacket->sb[VTEM_MD0], MASK_VTEM_MD0__VRR_EN, 0);
++	}
++
++	if (vrr->state == VRR_STATE_ACTIVE_FIXED)
++		set_field_with_mask(&infopacket->sb[VTEM_MD0], MASK_VTEM_MD0__M_CONST, vrr->m_const);
++
++	if (!stream->timing.vic) {
++		set_field_with_mask(&infopacket->sb[VTEM_MD1], MASK_VTEM_MD1__BASE_VFRONT,
++				stream->timing.v_front_porch);
++
++
++		/* TODO: In dal2, we check mode flags for a reduced blanking timing.
++		 * Need a way to relay that information to this function.
++		 * if("ReducedBlanking")
++		 * {
++		 *   set_field_with_mask(&infopacket->sb[VRR_VTEM_MD2], MASK__VRR_VTEM_MD2__RB, 1;
++		 * }
++		 */
++
++		field_rate_in_hz = stream->timing.pix_clk_100hz * 100;
++		field_rate_in_hz /= stream->timing.h_total;
++		field_rate_in_hz = (field_rate_in_hz + stream->timing.v_total / 2)
++						/ stream->timing.v_total;
++
++		set_field_with_mask(&infopacket->sb[VTEM_MD2],  MASK_VTEM_MD2__BASE_REFRESH_RATE_98,
++				field_rate_in_hz >> 8);
++		set_field_with_mask(&infopacket->sb[VTEM_MD3], MASK_VTEM_MD3__BASE_REFRESH_RATE_07,
++				field_rate_in_hz);
++
++	}
++
++	/*
++	 * When no VTEM feature is enabled (neither VRR nor FVA), signal a
++	 * zero-length data set (MLDS) by clearing Data_Set_Length. HDMI 2.1
++	 * 10.10.2.4 requires the Source to either stop transmitting the VTEM
++	 * or set Data_Set_Length = 0 when no feature is enabled; keeping the
++	 * VTEM with Data_Set_Length = 0 preserves the every-MTW cadence while
++	 * staying compliant (e.g. HDMI GCTS HF1-58 step 6.2).
++	 */
++	if (vrr->state != VRR_STATE_ACTIVE_VARIABLE &&
++	    vrr->state != VRR_STATE_ACTIVE_FIXED && fva_factor == 0)
++		set_field_with_mask(&infopacket->sb[VTEM_PB6],
++				 MASK_VTEM_PB6__DATA_SET_LENGTH_LSB, 0);
++
++	infopacket->valid = true;
++}
++
++static void build_infopacket_header_vtem(enum signal_type signal,
++		struct dc_info_packet *infopacket)
++{
++	/* HEADER */
++
++	/* HB0, HB1, HB2 indicates PacketType VTEMPacket */
++	infopacket->hb0 = 0x7F;
++	infopacket->hb1 = 0xC0;
++	infopacket->hb2 = 0x00; /* sequence_index */
++
++	set_field_with_mask(&infopacket->sb[VTEM_PB0], MASK_VTEM_PB0__VFR, 1);
++	set_field_with_mask(&infopacket->sb[VTEM_PB2], MASK_VTEM_PB2__ORGANIZATION_ID, 1);
++	set_field_with_mask(&infopacket->sb[VTEM_PB3], MASK_VTEM_PB3__DATA_SET_TAG_MSB, 0);
++	set_field_with_mask(&infopacket->sb[VTEM_PB4], MASK_VTEM_PB4__DATA_SET_TAG_LSB, 1);
++	set_field_with_mask(&infopacket->sb[VTEM_PB5], MASK_VTEM_PB5__DATA_SET_LENGTH_MSB, 0);
++	set_field_with_mask(&infopacket->sb[VTEM_PB6], MASK_VTEM_PB6__DATA_SET_LENGTH_LSB, 4);
++}
++
++void mod_build_infopacket_vtem(const struct dc_stream_state *stream,
++		const struct mod_vrr_params *vrr, int fva_factor,
++		struct dc_info_packet *infopacket)
++{
++	/* VTEM info packet for HdmiVrr */
++
++	memset(infopacket, 0, sizeof(struct dc_info_packet));
++
++	/* VTEM Packet is structured differently */
++	build_infopacket_header_vtem(stream->signal, infopacket);
++	build_vtem_infopacket_data(stream, vrr, fva_factor, infopacket);
++
++	infopacket->valid = true;
++}
++
+ void mod_build_adaptive_sync_infopacket(const struct dc_stream_state *stream,
+ 		enum adaptive_sync_type asType,
+ 		const struct AS_Df_params *param,

@@ -24,6 +24,17 @@ def function(source, name):
     return source[start:position]
 
 
+
+def amdgpu_source(component='amdgpu_dm.c'):
+    root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
+    path = root/component
+    return (path if path.exists() else root/'amdgpu_dm.c').read_text()
+
+
+def native_name(source, current, previous):
+    return re.sub(r'\b' + re.escape(previous) + r'(?=\()', current, source)
+
+
 @unittest.skipUnless(os.environ.get('CB1_KERNEL_SOURCE'),
                      'set CB1_KERNEL_SOURCE to the privately replayed pinned kernel')
 class HDR10Transport(unittest.TestCase):
@@ -39,7 +50,11 @@ class HDR10Transport(unittest.TestCase):
 
     def test_amd_hdmi_preserves_deep_color_through_format_selection_and_atomic_check(self):
         root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
-        source = (root/'amdgpu_dm_connector.c').read_text()
+        source = amdgpu_source('amdgpu_dm_connector.c')
+        source = native_name(source, 'amdgpu_dm_create_validate_stream_for_sink',
+                             'create_validate_stream_for_sink')
+        source = native_name(source, 'amdgpu_dm_convert_color_depth_from_display_info',
+                             'convert_color_depth_from_display_info')
         source = source.replace('struct dc_stream_state *\namdgpu_dm_create_validate_stream_for_sink',
                                 'struct dc_stream_state *amdgpu_dm_create_validate_stream_for_sink')
         dv = (root/'amdgpu_dm_dv.c').read_text()
@@ -355,7 +370,7 @@ int main(void)
         root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
         dv = (root/'amdgpu_dm_dv.c').read_text()
         source = (root/'amdgpu_dm.c').read_text()
-        connector = (root/'amdgpu_dm_connector.c').read_text()
+        connector = amdgpu_source('amdgpu_dm_connector.c')
         atomic = function(source, 'amdgpu_dm_atomic_check')
         cursor = atomic[atomic.index('if (state->legacy_cursor_update)'):].split('/* Check scaling', 1)[0]
         self.assertIn('amdgpu_dm_sdr_bt2020_atomic_check(state)', cursor)
