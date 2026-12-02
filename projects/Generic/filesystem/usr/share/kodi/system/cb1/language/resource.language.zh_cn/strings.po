@@ -17,7 +17,7 @@ msgstr "色彩范围"
 
 msgctxt "#36923"
 msgid "Full (0-255)"
-msgstr "完整 (0-255)"
+msgstr "完全 (0-255)"
 
 msgctxt "#36924"
 msgid "Limited (16-235)"
@@ -25,7 +25,7 @@ msgstr "有限 (16-235)"
 
 msgctxt "#36925"
 msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
-msgstr "视频输出的色彩范围。“自动”由图形驱动程序选择。“完整”和“有限”要求驱动程序输出相应范围，并在支持时向显示设备发送范围信号。如果驱动程序不支持，选择有限时 Kodi 会自行转换为有限范围。请选择显示设备所需的范围：普通 HDMI 电视使用有限范围，PC 显示器或支持完整范围模式的显示设备使用完整范围。"
+msgstr "视频输出的色彩范围。“自动”由图形驱动程序选择。设为“完全”或“有限”会要求驱动程序输出相应范围，并在支持时向显示设备发送指定范围信号。如果驱动程序不支持，当选择“有限”时 Kodi 会自行转换为有限范围。请选择显示设备所需的范围：普通 HDMI 电视使用有限范围，PC 显示器或支持完全范围模式的显示设备使用完全范围。"
 
 msgctxt "#36926"
 msgid "Colour format"
@@ -33,7 +33,7 @@ msgstr "色彩格式"
 
 msgctxt "#36927"
 msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
-msgstr "向显示设备传输画面时使用的色彩格式。“自动”由图形驱动程序选择：HDMI 默认使用 RGB，除非可用带宽要求使用 YCbCr 4:2:0。其他格式需要向驱动程序请求，可能并非所有显示设备或视频模式都支持。如果驱动程序未提供某种格式，设置将恢复为自动；如果显示设备或视频模式拒绝该格式，Kodi 将在该模式下恢复为自动。YCbCr 格式始终使用有限范围，因此会忽略色彩范围设置，由驱动程序完成转换。“自适应”使用自动设置，但对于每分量超过 8 位的视频，当视频模式的速率超出该位深下 RGB 的带宽时（例如通过 HDMI 2.0 输出 4K 50 或 60 Hz），切换到 YCbCr 4:2:2；如果驱动程序不支持 4:2:2，则使用 4:2:0。如果检测到 HDMI 2.1 连接，则不会切换，因为该连接可用 RGB 传输。需要支持“color format”连接器属性的 Linux 内核。"
+msgstr "向显示设备传输画面时使用的色彩格式。“自动”由图形驱动程序选择：HDMI 默认使用 RGB，仅在带宽不足以传输 RGB 时使用 YCbCr 4:2:0。其他格式需要向驱动程序提出请求，但可能并非所有显示设备或视频模式都支持。如果驱动程序未提供某种格式，设置将恢复为自动；如果显示设备或视频模式拒绝该格式，Kodi 将在该模式下恢复为自动。YCbCr 格式始终使用有限范围，因此会忽略色彩范围设置，由驱动程序完成转换。“自适应”使用自动设置，但对于每个分量位深超过 8 位的视频，当视频模式的速率超出该位深下 RGB 格式的带宽时（例如通过 HDMI 2.0 输出 4K 50 或 60 Hz），将切换到 YCbCr 4:2:2；如果驱动程序不支持 4:2:2，则使用 4:2:0。如果检测到 HDMI 2.1 连接，则不会切换，因为该连接可用 RGB 传输。需要支持“color format”连接器属性的 Linux 内核。"
 
 msgctxt "#36928"
 msgid "RGB"
