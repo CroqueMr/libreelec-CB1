@@ -1,21 +1,21 @@
 # CB1 builds
 
-## CB1-R1.3.0 x86-64 image
+## CB1-R1.4.0 x86-64 image
 
-Use the [source revision corresponding to the release](https://github.com/CroqueMr/libreelec-CB1/tree/23844704acf0a9dcf0971fc2b96640700f68c1ba) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.2, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
+Use the [source revision corresponding to the release](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.3, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
 ```sh
 python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R1.3.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.3.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.3.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R1.4.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.4.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.4.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
 ## Optional independent upscalers
 
 The public source build includes the generic external-upscaler interface, not
 the separately licensed CB1 NScale runtime, shaders or model assets. The
-official R1.3.0 distribution images include the verified NScale bundle staged
+official R1.4.0 distribution images include the verified NScale bundle staged
 outside Git. With the bundle installed, NScale Fast is the default for new
 profiles. Source-only builds without it retain Kodi Default and the other
 open-source upscalers. The bundle is not a dependency of the public build.
