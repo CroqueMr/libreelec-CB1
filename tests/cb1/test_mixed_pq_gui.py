@@ -15,7 +15,8 @@ class MixedPQGUI(unittest.TestCase):
         header = (tree/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h').read_text()
         render = body(window, 'bool CWinSystemGbmGLESContext::RenderDVBridge(')
         start = '  const bool mergedPQGUI =' if '  const bool mergedPQGUI =' in render else '  const bool subtitlesOnly ='
-        route = render[render.index(start):render.index('  // The TV masks L5 margins.')]
+        end = render.index(';', render.index('  const bool fullGUI ='))
+        route = render[render.index(start):end + 1]
         merge = body(window, 'bool CWinSystemGbmGLESContext::ComposeDVPQGUI(') if 'bool CWinSystemGbmGLESContext::ComposeDVPQGUI(' in window else '{return false;}'
         begin = body(window, 'bool CWinSystemGbmGLESContext::BeginGuiComposite(')
         reset = begin[begin.index('  m_dvSubtitleBounds = {};'):begin.index('#endif', begin.index('  m_dvSubtitleBounds = {};'))]
