@@ -245,7 +245,7 @@
     "projects/Generic/patches/linux/linux-9950-09-ptl-gmbus-mask-bits.patch": "7acfbc29ba89ce0422634a0725358cfef65b9dc22be8395bb9e38ee673fb24df",
     "tests/cb1/test_intel_xe3_backports.py": "20765e1dfeb6c9688c42cfbdfdacd06a244c5892085147e6aac3d8383c4eacb9",
     "docs/cb1/XE3-TEST.md": "dc817b38f96fc4b51c52b1710fea31c61a8b87751b9a3ee160a6cb02ff7b49c9",
-    "tests/cb1/test_release.py": "ffdb0404b104592a451047de95c6b1011276bc10c4ab4431ad528e082c374a7c",
+    "tests/cb1/test_release.py": "bb04fa0c07d19f5cd00d13313ec37a25f58762fdfe7503fb0582d1fcdf8db3e9",
     "packages/sysutils/busybox/package.mk": "0abbdab0fa53c3cc25b1a470692056043f22db95ac313e101a7a8281d0a7e99b",
     "packages/sysutils/busybox/scripts/installer-boot-log": "f9d2b0bf8e3e437f08dd06e847e158060001e07f283815d84850096c50471bac",
     "packages/sysutils/busybox/system.d/installer-boot-log.service": "ed8bd3696a72c12eacf9dc300f22f7a35db277844c63b264cf97f7a76ba8b358",
