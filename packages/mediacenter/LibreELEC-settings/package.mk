@@ -12,11 +12,12 @@ PKG_DEPENDS_TARGET="toolchain Python3 connman dbussy"
 . "${ROOT}/packages/sysutils/cb1-secure-update/activation"
 PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
-  PKG_VERSION="99f52fae258db6adeaa989b69fb319d9b838d239"
-  PKG_SHA256="351725696054fe54a1040c3eb8937817e9d6c53543d08dfcd45a9fae792e1f9d"
+  PKG_VERSION="f6f3668b7b0ffe1296b7b57b6fb530deca885413"
+  PKG_SHA256="e6f746d537a7af428bdec605c07f33bc6d33b76a59694822e3a0c80c30b25b59"
   PKG_URL="https://github.com/CroqueMr/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
   PKG_DEPENDS_TARGET+=" cb1-secure-update"
 fi
+PKG_STAMP="${PKG_VERSION}"
 PKG_LONGDESC="LibreELEC-settings: is a settings dialog for LibreELEC"
 
 PKG_MAKE_OPTS_TARGET="ADDON_VERSION=${OS_VERSION} \
