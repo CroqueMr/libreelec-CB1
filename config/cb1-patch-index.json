@@ -2534,5 +2534,12 @@
     "files": {
       "drivers/gpu/drm/i915/display/intel_cdclk.c": "drm/i915/cdclk: Introduce bxt_cdclk_cd2x_pipe_mask() and use"
     }
+  },
+  "projects/Generic/patches/linux/linux-9805-drm-amd-vsdb-freesync.patch": {
+    "owner": "drm/edid: Parse AMD VSDB for FreeSync refresh range",
+    "files": {
+      "drivers/gpu/drm/drm_edid.c": "drm/edid: Parse AMD VSDB for FreeSync refresh range",
+      "include/drm/drm_connector.h": "drm/edid: Parse AMD VSDB for FreeSync refresh range"
+    }
   }
 }

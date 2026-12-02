@@ -370,7 +370,7 @@
     "tests/cb1/test_pascal_hdr10_scanout.py": "51c1e4a24733815b9f26bf9b9ebb5f53d50f355d1bb8b9cc3b06bba1b63d6d12",
     "tests/cb1/test_output_window_teardown.py": "ad4e6dc14ef8104ff156639c905488769591e4db5b855b06707ac712e763934d",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9008-optional-vsif-reference.patch": "5b1f0fea996844004f837559ce7acd714a23bbf5017a1cf12f1950c23bfceeb7",
-    "config/cb1-patch-index.json": "249eca8c28c2382e1d022bef6fc454dac3d5b483c20d6cf8268d940bc8c70283",
+    "config/cb1-patch-index.json": "b306a8d66887313783a6e44b7974be78b46d2c3a20d866c38e0ff7bf203059d2",
     "projects/Generic/patches/linux/linux-9948-intel-hdmi-ready-recovery.patch": "c10f4aa258ca6d2be95a175006389362ccfad3566cff1e892f0b162faf486780",
     "projects/Generic/patches/linux/linux-9970-rx550-native-dv.patch": "27964d48331d2e49380d1104c40e1e857d02a75671148ca206929a757f218b3b",
     "tests/cb1/test_bluray_overlay_order.py": "538775e911baa402d135669964fb31e021a121bf66ee06d95e1068777a9bf27c",
@@ -514,9 +514,9 @@
     "tests/cb1/test_decoder_replay.py": "5945e13c1edba4e42e5368ef11471681a821cfe652ad2cdc7049979e9d2f3a34",
     "tests/cb1/test_fel_eof.py": "69f58a96231c350ccc5b18ec9348acad28dced44aa3019b7af7fb46dcd66717d",
     "tests/cb1/test_dv_startup_edid.py": "2c226c18439653d8013f852f64a6513e506c1110e3ab6cd2a6984cda43ff2489",
-    "projects/Generic/patches/linux/linux-9981-amd-hdmi-vsif-ownership.patch": "c9a3792d70e7bd43a0156c5959687ef1dcb694b72d691f3e79ca8ca5bbcaad79",
+    "projects/Generic/patches/linux/linux-9981-amd-hdmi-vsif-ownership.patch": "35f4b7152d2f3517a0cbda708b0b8d0bfafb8c0a0fbf893016572cc8763d2b0d",
     "projects/Generic/linux/7.2.15/linux.x86_64.conf": "13a9c3fe27cd070eca5b890b41d4b03406c6bce11bdcf84106e95b56bb1b9cac",
-    "tests/cb1/test_amd_hdmi_packet_owner.py": "e4a51772771e22773e1180a7a6bf71eece0b6a4706a65fe7d50e3f4493a9f12b",
+    "tests/cb1/test_amd_hdmi_packet_owner.py": "1047f9fb021074f2c8753af5473af1d6fbd9493df282243922d3c88a825b799e",
     "packages/graphics/nvidia-open-kernel-modules/patches/615.78.08/0001-drm-fbdev-helper-header.patch": "e423e71b2f25aeb414083ad9be1a535ab5da8553e5703aa172500fb45e7acd2e",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9010-linux-7.4-drm-state.patch": "51ec3fd81239a1a97a6b3a4194d83bd195149cbf934778640d3a2d3eef5744f7",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9011-tv-led-carrier-ownership.patch": "80b22b516b8e8f6e5aa083c24518d19314dfafd04a135397b0acbf0ad29fc3e0",
@@ -711,7 +711,8 @@
     "projects/Generic/patches/linux/linux-9950-02-wcl-disable-joiner.patch": "e2819b535ce138cef5937ac2e80719c350bfcbdf55dc0070d39e0b8daf929339",
     "projects/Generic/patches/linux/linux-9950-02a-cdclk-register-fields.patch": "58fae011a3629add87d774e7d8a03c31512a64b5d515d9dde0fa8e60e989f0f1",
     "projects/Generic/patches/linux/linux-9950-03-cdclk-pipe-mask.patch": "c6fb7f09a93aeb93d3aeaf5ff69c5fc17bb632ee27724c3e29f93dc0266d04f7",
-    "projects/Generic/patches/linux/linux-9980-amd-refresh-hdmi-static-hdr.patch": "5a0fb8d43dca19b9fba5b2c74c52e42d4deb4285013aca53a61f7baf9e52c8e1"
+    "projects/Generic/patches/linux/linux-9980-amd-refresh-hdmi-static-hdr.patch": "5a0fb8d43dca19b9fba5b2c74c52e42d4deb4285013aca53a61f7baf9e52c8e1",
+    "projects/Generic/patches/linux/linux-9805-drm-amd-vsdb-freesync.patch": "8b908edb3933d32fa6a44a923c8a32677fbd92488a902e543654af722cce2d64"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

@@ -5,10 +5,10 @@ slots into the monolithic Display Manager. Keep the stream-owned HDMI
 packet when ALLM is off and defer to native Dolby, HDR10+, 3D and HDMI VIC.
 
 Based on upstream 1f47aaf3ff0d, fa3389c71379, 8b607d6f54b0, 640fd039dc8b,
-dd601ed4ce28, 123e9515f7e0 and fbb201890156.
+dd601ed4ce28, 123e9515f7e0 fbb201890156 and f65198b3d073.
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 49100d821..5e4fc1880 100644
+index 49100d821..747fa156b 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 @@ -8063,6 +8063,7 @@ create_stream_for_sink(struct drm_connector *connector,
@@ -216,7 +216,15 @@ index 49100d821..5e4fc1880 100644
  }
  
  static bool
-@@ -14661,38 +14770,6 @@ static int get_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+@@ -14657,42 +14766,14 @@ static int get_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+ 
+ 	vsdb_info->replay_mode = connector->display_info.amd_vsdb.replay_mode;
+ 	vsdb_info->amd_vsdb_version = connector->display_info.amd_vsdb.version;
++	vsdb_info->freesync_supported = connector->display_info.amd_vsdb.freesync_supported;
++	vsdb_info->min_refresh_rate_hz = connector->display_info.amd_vsdb.min_frame_rate;
++	vsdb_info->max_refresh_rate_hz = connector->display_info.amd_vsdb.max_frame_rate;
++	vsdb_info->freesync_mccs_vcp_code = connector->display_info.amd_vsdb.freesync_vcp_code;
+ 
  	return connector->display_info.amd_vsdb.version != 0;
  }
  
@@ -255,7 +263,7 @@ index 49100d821..5e4fc1880 100644
  /**
   * amdgpu_dm_update_freesync_caps - Update Freesync capabilities
   *
-@@ -14711,7 +14788,7 @@ static int parse_hdmi_amd_vsdb(struct amdgpu_dm_connector *aconnector,
+@@ -14711,7 +14792,7 @@ static int parse_hdmi_amd_vsdb(struct amdgpu_dm_connector *aconnector,
  void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
  				    const struct drm_edid *drm_edid, bool do_mccs)
  {
@@ -264,7 +272,7 @@ index 49100d821..5e4fc1880 100644
  	struct amdgpu_dm_connector *amdgpu_dm_connector =
  			to_amdgpu_dm_connector(connector);
  	struct dm_connector_state *dm_con_state = NULL;
-@@ -14748,73 +14825,155 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+@@ -14748,73 +14829,155 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
  	if (!adev->dm.freesync_module || !dc_supports_vrr(sink->ctx->dce_version))
  		goto update;
  
@@ -460,7 +468,7 @@ index 49100d821..5e4fc1880 100644
  	/* Handle MCCS */
  	if (do_mccs) {
  		dm_helpers_read_mccs_caps(adev->dm.dc->ctx, amdgpu_dm_connector->dc_link, sink);
-@@ -14830,6 +14989,11 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+@@ -14830,6 +14993,11 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
  	if (dm_con_state)
  		dm_con_state->freesync_capable = freesync_capable;
  
