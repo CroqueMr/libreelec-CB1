@@ -8,6 +8,35 @@ import unittest
 ROOT=Path(__file__).resolve().parents[2]
 
 class BootContract(unittest.TestCase):
+    def test_secure_boot_only_warns_for_files_staged_as_legacy_updates(self):
+        source = (ROOT / 'packages/sysutils/busybox/scripts/init').read_text()
+        start = source.index('cb1_prepare_secure_update() {')
+        end = source.index('\nprepare_sysroot() {', start)
+        check_update = source[start:end].replace('@CB1_SECURE_UPDATE@', 'yes')
+        for staged, should_warn in (
+            (None, False), ('.', False), ('notes.txt', False), ('update.tar', True),
+            ('update.img.gz', True), ('update.img', True), ('KERNEL', True), ('SYSTEM', True),
+        ):
+            with self.subTest(staged=staged), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp) / '.update'
+                if staged is not None:
+                    root.mkdir()
+                    if staged != '.':
+                        (root / staged).touch()
+                harness = (
+                    f'CB1_UPDATE_BASE={shlex.quote(temp)}\n'
+                    f'UPDATE_ROOT={shlex.quote(str(root))}\n'
+                    'UPDATE_KERNEL=KERNEL\nUPDATE_SYSTEM=SYSTEM\n'
+                    'UPDATE_DISABLED=no\nLIVE=no\n'
+                    'progress() { printf "%s\\n" "$*"; }\n'
+                    + check_update + '\ncheck_update\n'
+                )
+                result = subprocess.run(['sh', '-c', harness], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stderr, '')
+                self.assertEqual('Only authenticated software update' in result.stdout, should_warn)
+                self.assertNotIn('Checking for updates', result.stdout)
+
     def test_secure_receipt_is_created_when_missing(self):
         source=(ROOT/'packages/sysutils/busybox/scripts/init').read_text()
         fn=source[source.index('update_file() {'):source.index('\nupdate_partition() {')]
