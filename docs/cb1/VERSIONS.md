@@ -7,7 +7,7 @@ This table follows the current integration branch. The [R1.4.0 tag](https://gith
 | R1.4.0 release | [CB1-R1.4.0](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0) |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/15a6f814d667a5d8a0bd60dc9d8dc4aaf3d14a86) |
-| CB1 engine | [1.3](https://github.com/CroqueMr/CB1/tree/c25627745c7e9d534665f41a44057dd547defb6e) |
+| CB1 engine | [1.3](https://github.com/CroqueMr/CB1/tree/5c8414969b9ba46a0a528d80e154d89eebba6119) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/f6f3668b7b0ffe1296b7b57b6fb530deca885413) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/7b8d24a65caa80c0084b00b56d5a12ed6ef6bbb3) |
@@ -21,7 +21,7 @@ This table follows the current integration branch. The [R1.4.0 tag](https://gith
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/c25627745c7e9d534665f41a44057dd547defb6e/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/5c8414969b9ba46a0a528d80e154d89eebba6119/docs/CIRCUITS.md).
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
