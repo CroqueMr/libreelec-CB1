@@ -1,8 +1,8 @@
 # Updating LibreELEC × CB1
 
-## Install R1.4.0 the first time
+## Install CB1 the first time
 
-R1.4.0 is the first CB1 release with signed updates from Kodi. On an existing compatible LibreELEC installation, put the R1.4.0 `.tar` in `/storage/.update` and restart. For a fresh installation, write the `.img.gz` to a USB drive and boot from it. [Download R1.4.0](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.0)
+R1.4.0 is the first CB1 release with signed updates from Kodi. On an existing compatible LibreELEC installation, put the R1.4.1 `.tar` in `/storage/.update` and restart. For a fresh installation, write the `.img.gz` to a USB drive and boot from it. [Download R1.4.1](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.1)
 
 ## Update from Kodi
 
@@ -11,7 +11,7 @@ R1.4.0 is the first CB1 release with signed updates from Kodi. On an existing co
 3. Choose a version marked **Release** or **Pre-release** and confirm the download.
 4. Stop playback and confirm installation. LibreELEC backs up your Kodi profile and restarts to apply the verified update.
 
-The list shows only published builds authorized by the signed catalogue. **Already installed** means the device is on that version. R1.4.0 is the only entry at launch, so a device running R1.4.0 has no update to install yet. [Public update catalogue](https://github.com/CroqueMr/libreelec-CB1/tree/cb1-update-catalogue)
+The list shows only published builds authorized by the signed catalogue. **Already installed** means the device is on that version. On R1.4.0, choose **Check for updates** first to replace any previously cached catalogue before opening **Available versions**. If Updates is already stuck, restart Kodi and start with **Check for updates**. [Public update catalogue](https://github.com/CroqueMr/libreelec-CB1/tree/cb1-update-catalogue)
 
 ## Roll back or switch builds
 
@@ -32,7 +32,7 @@ The implementation is inactive until both **public** files are explicitly suppli
 - `config/cb1-update-root.pub`: the Minisign recovery public key (not a private key).
 - `config/cb1-update-build.json`: immutable build identity: `schema: 1`, `repo: 1388186965`, `target: "Generic.x86_64"`, `id` matching `CUSTOM_VERSION`, positive integer `sequence`, `security_epoch`, `data_epoch`, `protocol: 1`, and UTC Unix `built_at`.
 
-The release-specific copies in config/cb1-release/R1.4.0 are public inputs kept outside the activation paths. See [the release build instructions](BUILD.md#public-secure-update-inputs). A partial configuration fails the build. There is no runtime switch or test/public default key. New builds must preserve the recovery public key. An explicitly trusted initial image is required; the R1.3.0 and older images do not enforce this protocol and must not be added to the signed catalogue. Recovery-key replacement requires a separately trusted bootstrap.
+The release-specific copies in `config/cb1-release/<release-tag>` are public inputs kept outside the activation paths. See [the release build instructions](BUILD.md#public-secure-update-inputs). A partial configuration fails the build. There is no runtime switch or test/public default key. New builds must preserve the recovery public key. An explicitly trusted initial image is required; the R1.3.0 and older images do not enforce this protocol and must not be added to the signed catalogue. Recovery-key replacement requires a separately trusted bootstrap.
 
 Keep the recovery private key offline, and the release private key encrypted on the maintainer's PC. Use Minisign on the maintainer PC (for example, in WSL). Only the public key and detached signatures are published. A root-signed `policy.json` contains `schema`, `repo`, `epoch`, `issued`, `security_floor`, `keys` (array of `id` and `public_key` Minisign base64 values), and `revoked` release IDs. Policy epochs and the security floor cannot regress. The policy is permanent. Rotate/revoke release keys by issuing a higher root-signed epoch.
 

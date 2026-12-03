@@ -1,8 +1,8 @@
 {
   "Release": {
-    "version": "CB1-R1.4.0",
-    "tag": "R1.4.0",
-    "image": "LibreELEC-x86_64-13.0-CB1-R1.4.0"
+    "version": "CB1-R1.4.1",
+    "tag": "R1.4.1",
+    "image": "LibreELEC-x86_64-13.0-CB1-R1.4.1"
   },
   "LibreELEC": {
     "version": "13 Beta 1 (12.95.1)",

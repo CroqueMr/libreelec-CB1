@@ -21,7 +21,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-version-anthracite.svg">
-  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.4.0 · CB1 1.3" width="100%">
+  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.4.1 · CB1 1.3" width="100%">
 </picture>
 
 <p align="center">
@@ -37,9 +37,9 @@
   <a href="#found-a-bug-or-have-a-feature-suggestion">Report a bug or suggest a feature</a>
 </p>
 
-The current release is **CB1-R1.4.0**. [Download and release notes](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.0) · [Component versions](docs/cb1/VERSIONS.md)
+The current release is **CB1-R1.4.1**. [Download and release notes](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.1) · [Component versions](docs/cb1/VERSIONS.md)
 
-R1.4.0 introduces signed updates from **Settings → LibreELEC → Updates**. Install R1.4.0 manually once to enable updates from Kodi. [Install, update or roll back](docs/cb1/SOFTWARE-UPDATE.md)
+Use signed updates from **Settings → LibreELEC → Updates**. On R1.4.0, select **Check for updates** before opening **Available versions**. [Install, update or roll back](docs/cb1/SOFTWARE-UPDATE.md)
 
 For a fresh installation use the `.img.gz` image. For an existing installation use the matching LibreELEC `.tar` update. Press **O** while a video is playing to see the active input, processing and output, open Quick Switch, or return to the video. Set the default for each input in **Settings → Player → Videos**. [Playback settings](docs/cb1/PLAYBACK.md)
 
@@ -109,7 +109,7 @@ Video upscaling is selected by source resolution, not dynamic range. Native SDR 
 CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD detail while preserving the original grain, textures and natural edges, rather than artificially sharpening the picture. It adapts the scaling pipeline to the enlargement ratio.
 
 - **CB1 NScale** — prioritizes reconstruction fidelity.
-- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.4.0 image.
+- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.4.1 image.
 
 Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
 
