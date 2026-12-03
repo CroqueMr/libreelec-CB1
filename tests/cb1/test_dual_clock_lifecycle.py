@@ -137,6 +137,12 @@ struct CCurrentStream{
 };
 struct CVideoPlayer{
  CCurrentStream m_CurrentVideo;Video output;Video* m_VideoPlayerVideo=&output;
+ struct {
+  int calls=0;
+  void EndSegment(){++calls;}
+  void Add(double,double,const KODI::VIDEO::BLURAY::OffsetMetadata&){++calls;}
+  void NoteFrame(double){++calls;}
+ } m_offsetMetadata;
  void CheckStreamChanges(CCurrentStream&,CDemuxStream*){assert(false);}
  bool CheckContinuity(CCurrentStream&,DemuxPacket*){assert(false);return false;}
  void UpdateTimestamps(CCurrentStream&,DemuxPacket*){assert(false);}
@@ -164,8 +170,11 @@ int main(){
  p.pData=nullptr;p.iSize=0;
  int before=c.m_iLastKeyframe;
  assert(c.AddData(p)&&calls==4&&submits==3&&c.m_iLastKeyframe==before);
+ // A terminal EL-only packet must bypass all presentation bookkeeping.
+ p.mvcOffsetNewSegment=true;
  CVideoPlayer player;player.ProcessVideoData(nullptr,&p);
  assert(player.output.calls==1&&player.m_CurrentVideo.packets==0);
+ assert(player.m_offsetMetadata.calls==0);
  p.doviLayerTimes.epoch=1;
  assert(c.AddData(p)&&c.m_dvFailed&&calls==4&&submits==3);
 }

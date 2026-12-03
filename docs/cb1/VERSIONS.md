@@ -6,7 +6,7 @@ This table follows the current integration branch. The [CB1-R1.4.0 source baseli
 | --- | --- |
 | R1.4.0 baseline | [CB1-R1.4.0](https://github.com/CroqueMr/libreelec-CB1/tree/f2a3690dc51bccbbbe54b1cf0aab0b303d5122ed) |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/dc879e32562c04d735e34210611f21cb98c8fdb3) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/3314f6a181e85b85007c87aa722ec3f956502fbf) |
 | CB1 engine | [1.3](https://github.com/CroqueMr/CB1/tree/c25627745c7e9d534665f41a44057dd547defb6e) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/f6f3668b7b0ffe1296b7b57b6fb530deca885413) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
