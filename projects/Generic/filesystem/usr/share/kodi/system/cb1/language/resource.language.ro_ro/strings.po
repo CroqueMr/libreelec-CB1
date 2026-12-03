@@ -1165,7 +1165,7 @@ msgstr "Memorie insuficientă pentru analiza Dolby Vision. Se utilizează ieșir
 
 msgctxt "#41530"
 msgid "Uses Kodi scaling for enlargement below 1%."
-msgstr "Kodi mărește imaginea cu mai puțin de 1%."
+msgstr "Pentru măriri sub 1%, Kodi redimensionează imaginea."
 
 msgctxt "#41600"
 msgid "1 target · {} nits"
