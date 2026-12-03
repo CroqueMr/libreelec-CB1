@@ -1173,6 +1173,10 @@ msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
 msgstr "Dolby Vision ခွဲခြမ်းစိတ်ဖြာရန် မမ်မိုရီ မလုံလောက်ပါ။ မူရင်းဗီဒီယို အထွက်ကို သုံးနေသည်။"
 
+msgctxt "#41530"
+msgid "Uses Kodi scaling for enlargement below 1%."
+msgstr "၁% ထက်နည်းသော ချဲ့ခြင်းကို Kodi က လုပ်ဆောင်သည်။"
+
 msgctxt "#41600"
 msgid "1 target · {} nits"
 msgstr "ပစ်မှတ် 1 ခု · {} နစ်"
