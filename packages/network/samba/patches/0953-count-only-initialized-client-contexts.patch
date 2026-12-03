@@ -1,0 +1,36 @@
+From: LibreELEC CB1 maintainers
+Subject: [PATCH] libsmbclient: count only initialized contexts on free
+
+A caller must release a context when initialization fails. It never
+contributed to the live count and must not tear down module state
+used by another initialized context.
+
+diff --git a/source3/libsmb/libsmb_context.c b/source3/libsmb/libsmb_context.c
+index a639223..e247db9 100644
+--- a/source3/libsmb/libsmb_context.c
++++ b/source3/libsmb/libsmb_context.c
+@@ -274,6 +274,7 @@ smbc_free_context(SMBCCTX *context,
+                   int shutdown_ctx)
+ {
+ 	TALLOC_CTX *frame;
++	bool initialized;
+         if (!context) {
+                 errno = EBADF;
+                 return 1;
+@@ -344,6 +345,7 @@ smbc_free_context(SMBCCTX *context,
+         smbc_setNetbiosName(context, NULL);
+         smbc_setUser(context, NULL);
+ 
++	initialized = context->internal->initialized;
+ 	TALLOC_FREE(context->internal->mem_ctx);
+ 	SAFE_FREE(context->internal);
+         SAFE_FREE(context);
+@@ -355,7 +357,7 @@ smbc_free_context(SMBCCTX *context,
+                 smb_panic("error locking 'initialized_ctx_count'");
+ 	}
+ 
+-	if (initialized_ctx_count) {
++	if (initialized && initialized_ctx_count) {
+ 		initialized_ctx_count--;
+ 	}
+ 
