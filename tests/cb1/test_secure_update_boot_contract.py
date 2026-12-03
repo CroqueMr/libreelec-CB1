@@ -8,34 +8,49 @@ import unittest
 ROOT=Path(__file__).resolve().parents[2]
 
 class BootContract(unittest.TestCase):
-    def test_secure_boot_only_warns_for_files_staged_as_legacy_updates(self):
+    def test_boot_dispatches_manual_updates_only_without_pending_ota(self):
         source = (ROOT / 'packages/sysutils/busybox/scripts/init').read_text()
         start = source.index('cb1_prepare_secure_update() {')
         end = source.index('\nprepare_sysroot() {', start)
         check_update = source[start:end].replace('@CB1_SECURE_UPDATE@', 'yes')
-        for staged, should_warn in (
-            (None, False), ('.', False), ('notes.txt', False), ('update.tar', True),
-            ('update.img.gz', True), ('update.img', True), ('KERNEL', True), ('SYSTEM', True),
+        for staged, transaction, expected in (
+            ((), None, 0), (('notes.txt',), None, 0), (('update.tar',), None, 73),
+            (('update.img.gz',), None, 73), (('update.img',), None, 73),
+            (('KERNEL',), None, 0), (('KERNEL', 'SYSTEM'), None, 73),
+            (('update.tar',), 'request', 0), (('update.tar',), 'malformed', 0),
+            (('update.tar',), 'installing', 0), (('update.tar',), 'interrupted', 77),
         ):
-            with self.subTest(staged=staged), tempfile.TemporaryDirectory() as temp:
+            with self.subTest(staged=staged, transaction=transaction), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp) / '.update'
-                if staged is not None:
-                    root.mkdir()
-                    if staged != '.':
-                        (root / staged).touch()
+                root.mkdir()
+                for name in staged:
+                    (root / name).touch()
+                pending = Path(temp) / 'pending'
+                pending.mkdir()
+                if transaction == 'request':
+                    (pending / 'request.json').write_text('{}')
+                elif transaction == 'malformed':
+                    (pending / 'request.json').mkdir()
+                elif transaction in ('installing', 'interrupted'):
+                    (pending / 'installing.json').write_text('{}')
+                    if transaction == 'interrupted':
+                        (pending / 'status').write_text('writing\n')
                 harness = (
                     f'CB1_UPDATE_BASE={shlex.quote(temp)}\n'
-                    f'UPDATE_ROOT={shlex.quote(str(root))}\n'
+                    f'UPDATE_ROOT={shlex.quote(str(root))}\nUPDATE_DIR="$UPDATE_ROOT"\n'
                     'UPDATE_KERNEL=KERNEL\nUPDATE_SYSTEM=SYSTEM\n'
+                    'IMAGE_KERNEL=cb1-test-absent-kernel\nIMAGE_SYSTEM=cb1-test-absent-system\n'
                     'UPDATE_DISABLED=no\nLIVE=no\n'
-                    'progress() { printf "%s\\n" "$*"; }\n'
+                    'progress() { printf "%s\\n" "$*"; exit 73; }\n'
+                    'sync() { :; }\ndebug_shell() { exit 77; }\n'
                     + check_update + '\ncheck_update\n'
                 )
-                result = subprocess.run(['sh', '-c', harness], capture_output=True, text=True)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                result = subprocess.run(['sh', '-c', harness], capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
                 self.assertEqual(result.stderr, '')
-                self.assertEqual('Only authenticated software update' in result.stdout, should_warn)
-                self.assertNotIn('Checking for updates', result.stdout)
+                self.assertEqual('Checking for updates' in result.stdout, expected == 73)
+                if not transaction and expected == 0:
+                    self.assertEqual(result.stdout, '')
 
     def test_secure_receipt_is_created_when_missing(self):
         source=(ROOT/'packages/sysutils/busybox/scripts/init').read_text()
