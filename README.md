@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/CroqueMr/libreelec-CB1/releases">Downloads and release notes</a> ·
+  <a href="docs/cb1/SOFTWARE-UPDATE.md">Software updates</a> ·
   <a href="#native-hdmi-compatibility">HDMI compatibility</a> ·
   <a href="#recommended-hardware">Recommended hardware</a> ·
   <a href="#dolby-vision-output-accuracy">Output accuracy</a> ·
@@ -36,9 +37,9 @@
   <a href="#found-a-bug-or-have-a-feature-suggestion">Report a bug or suggest a feature</a>
 </p>
 
-This page describes the current source tree (CB1-R1.4.0). See [Versions](docs/cb1/VERSIONS.md) and [published release notes](https://github.com/CroqueMr/libreelec-CB1/releases); published images are available from Releases.
+The current release is **CB1-R1.4.0**. [Download and release notes](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.0) · [Component versions](docs/cb1/VERSIONS.md)
 
-R1.4.0 introduces signed updates from the LibreELEC settings menu. Install R1.4.0 manually once to enable it. [Software update](docs/cb1/SOFTWARE-UPDATE.md)
+R1.4.0 introduces signed updates from **Settings → LibreELEC → Updates**. Install R1.4.0 manually once to enable updates from Kodi. [Install, update or roll back](docs/cb1/SOFTWARE-UPDATE.md)
 
 For a fresh installation use the `.img.gz` image. For an existing installation use the matching LibreELEC `.tar` update. Press **O** while a video is playing to see the active input, processing and output, open Quick Switch, or return to the video. Set the default for each input in **Settings → Player → Videos**. [Playback settings](docs/cb1/PLAYBACK.md)
 

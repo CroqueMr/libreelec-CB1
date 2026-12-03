@@ -1,6 +1,27 @@
-# CB1 Software Update (protocol 1)
+# Updating LibreELEC × CB1
 
-The native LibreELEC Updates window exposes one list of published CB1 releases and pre-releases. The signed catalogue authorizes every selectable entry; older authorized entries are labelled Rollback. There is no channel setting, custom server, automatic download/installation, or Studio dependency. Public GitHub release state can suppress entries, never authorize one. The signed catalogue stays valid between releases. The selected detached manifest is independently verified before downloading an archive.
+## Install R1.4.0 the first time
+
+R1.4.0 is the first CB1 release with signed updates from Kodi. On an existing compatible LibreELEC installation, put the R1.4.0 `.tar` in `/storage/.update` and restart. For a fresh installation, write the `.img.gz` to a USB drive and boot from it. [Download R1.4.0](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.0)
+
+## Update from Kodi
+
+1. Open **Settings → LibreELEC → Updates**.
+2. Select **Check for updates** to fetch the latest signed catalogue, then open **Available versions**.
+3. Choose a version marked **Release** or **Pre-release** and confirm the download.
+4. Stop playback and confirm installation. LibreELEC backs up your Kodi profile and restarts to apply the verified update.
+
+The list shows only published builds authorized by the signed catalogue. **Already installed** means the device is on that version. R1.4.0 is the only entry at launch, so a device running R1.4.0 has no update to install yet. [Public update catalogue](https://github.com/CroqueMr/libreelec-CB1/tree/cb1-update-catalogue)
+
+## Roll back or switch builds
+
+An eligible older version in **Available versions** is marked **Rollback**. It follows the same download and confirmation steps. Eligibility can depend on the available Kodi profile backup.
+
+To switch builds manually, put a compatible LibreELEC update archive in `/storage/.update` and restart. The manual path uses LibreELEC's compatibility and integrity checks and does not require a CB1 signature. A pending OTA installation takes priority on that boot. A separate USB installer uses its normal installation procedure.
+
+## How Kodi verifies an update
+
+The updater reads the public GitHub release list and the signed catalogue. The catalogue authorizes which builds Kodi can offer. Kodi checks the selected build's signed manifest and archive before installation. Downloads and installations require confirmation.
 
 The client saves the signed catalogue before advancing its accepted revision. If GitHub's publication check is interrupted, unchanged entries that were already confirmed can still be used with cached downloads. Signed withdrawals take effect immediately. New or changed entries wait for a successful publication check.
 
@@ -33,8 +54,6 @@ Do not mutate a published build under the same signed identity. Use a new releas
 The settings addon delegates to `cb1-update-manager`. It caches authenticated metadata, downloads to a private temporary directory, independently verifies the manifest/archive, extracts only KERNEL/SYSTEM, and prepares them without writing `/flash`. A second explicit confirmation is mandatory; Kodi playback must be stopped. An on-demand systemd job stops Kodi, backs up userdata, verifies again, atomically arms a pending transaction, and reboots. Cancellation or failed verification cannot create an authorized boot request.
 
 The same native verifier and upstream Minisign are installed in the initramfs. An OTA transaction uses `/storage/.cb1-update/pending` and never falls back to a manually staged update if verification fails. The boot guard validates the signed request, archive, prepared components, security floor, current build and incoming SYSTEM before the native compatibility and space checks and any flash write. The incoming SYSTEM must preserve the root public key and contain the secure updater. Native writes are checked and compared with the authorized prepared bytes. Missing MD5 receipts are recreated. Before the first write, a durable transaction marker is recorded; an incomplete write stops normal boot and requires trusted recovery. Interrupted requests are not retried automatically.
-
-For a manual update, place a compatible LibreELEC update archive in `/storage/.update` and restart. This uses LibreELEC's existing compatibility and integrity checks and does not require a CB1 signature. A pending OTA transaction takes priority on that boot. Booting a separate USB installer uses its normal installation procedure.
 
 ## Rollback and recovery limits
 
