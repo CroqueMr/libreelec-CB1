@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Quick Switch upscaling must remain playback-scoped and use the existing renderer."""
+"""Quick Switch applies and saves the upscaler for the active source resolution."""
 import unittest
 from test_ai_reentry import execute
 from test_native_video_source import TREE, body
@@ -46,18 +46,38 @@ int main()
         self.assertNotIn("Close(", page)
         self.assertIn("m_cb1ShowingUpscalers = false", body(source, "void CGUIDialogSelect::Reset()"))
 
-    def test_selection_uses_current_admission_and_not_persistent_settings(self):
+    def test_upscaler_selection_refreshes_the_open_page(self):
+        source = (TREE / "xbmc/dialogs/GUIDialogSelect.cpp").read_text()
+        message = body(source, "bool CGUIDialogSelect::OnMessage(")
+        click = body(message, "if (m_cb1ShowingUpscalers && m_cb1SelectUpscaler)")
+        self.assertIn('item->GetProperty("CB1.UpscalerMethod")', click)
+        self.assertIn("return true;", click)
+        self.assertNotIn("OnSelect(", click)
+        self.assertNotIn("Close(", click)
+
+        fill = body(source, "void CGUIDialogSelect::SetPlaybackUpscalers(")
+        refresh = body(fill, "if (m_cb1ShowingUpscalers)")
+        self.assertIn("SetItems(items)", refresh)
+        self.assertIn("m_viewControl.SetSelectedItem(focus)", refresh)
+        self.assertNotIn("m_cb1SelectUpscaler =", refresh)
+        self.assertNotIn("Close(", refresh)
+
+    def test_selection_saves_after_current_playback_admission(self):
         source = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
         fill = body(source, "void FillPlaybackUpscalers(")
         self.assertIn("FillOptions({}, options, selectedMethod)", fill)
         self.assertIn("UpscalerUnavailable(option.value", fill)
-        apply = body(source, "if (!settingsMenu && upscalePage)")
+        apply = body(source, "const auto selectUpscaler =")
         self.assertIn("PlaybackToken() != upscalerToken", apply)
         self.assertIn("SourceType() != nativeSource", apply)
         self.assertIn("UpscalerUnavailable(method", apply)
         self.assertIn("SetPlaybackMethod(upscalerToken, method)", apply)
-        self.assertNotIn("SetInt(", apply)
-        self.assertNotIn("Save(", apply)
+        self.assertIn("IsAtLeast1080p(stream.width, stream.height)", apply)
+        self.assertIn("AT_LEAST_1080P : BELOW_1080P", apply)
+        self.assertLess(apply.index("SetPlaybackMethod("), apply.index("settings->SetInt("))
+        self.assertIn("settings->SetInt(setting, method)", apply)
+        self.assertIn("settings->Save()", apply)
+        self.assertNotIn("41520", fill)
         admission = body(source, "int UpscalerUnavailable(")
         self.assertIn("!Enlarges(", admission)
         self.assertNotIn("SupportsCB1Route(", admission)
