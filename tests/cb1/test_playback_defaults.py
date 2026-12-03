@@ -31,6 +31,8 @@ class PlaybackDefaultsTests(unittest.TestCase):
         control = (TREE/'xbmc/settings/windows/GUIControlSettings.cpp').read_text()
         action = body(control[control.index('void CGUIControlButtonSetting::Update('):], 'case SettingType::Action:')
         selector = body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
+        bucket = body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h').read_text(),
+                      'constexpr bool IsAtLeast1080p(')
         program = r'''
 #include <algorithm>
 #include <atomic>
@@ -44,6 +46,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #include <string>
 #include <vector>
 #include <iterator>
+#include <functional>
 #include <cassert>
 #define HAVE_DVBRIDGE
 #ifndef CB1_TEST_NO_AI
@@ -59,7 +62,8 @@ struct Settings {
  double GetNumber(const char* key){return numbers[key];}
  bool GetBool(const char* key){return ints[key];}
  bool SetInt(const char* key,int value){++writes;if(fail==key)return false;ints[key]=value;return true;}
- void Save(){++saves;}
+ bool saveOk=true;
+ bool Save(){++saves;return saveOk;}
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
@@ -67,8 +71,11 @@ struct CVariant {bool value=false;int number=0;CVariant()=default;CVariant(bool 
  CVariant(int n):value(n!=0),number(n){}
  CVariant(const std::string&){}bool asBoolean()const{return value;}int asInteger()const{return number;}};
 namespace KODI::VIDEO::UPSCALER {
+ constexpr bool IsAtLeast1080p(unsigned int width, unsigned int height) BUCKET
  static uint64_t token=1;
  static int selectedMethod=-1;
+ constexpr auto AT_LEAST_1080P="videoplayer.upscaler1080pandabove";
+ constexpr auto BELOW_1080P="videoplayer.upscalerbelow1080p";
  uint64_t PlaybackToken(){return token;}
  bool SetPlaybackMethod(uint64_t t,int method){if(t!=token)return false;selectedMethod=method;return true;}
 }
@@ -82,22 +89,32 @@ struct CFileItem {CFileItem(std::string){}void SetLabel2(std::string){}void SetP
  void SetProperty(std::string,const char*){}bool HasProperty(const std::string& key){return key=="CB1.UpscalerMethod";}
  CVariant GetProperty(std::string key){return key=="CB1.UpscalerMethod" ? CVariant(19) : CVariant{};}};
 struct CGUIDialogSelect {
- int selected=0,current=-1;bool confirmed=true,upscalers=false,stale=false;std::vector<CFileItem> items;
- void Reset(){items.clear();}template<class T>void SetHeading(T){}void SetUseDetails(bool){}
+ int selected=0,current=-1,method=19,refreshes=0;
+ bool confirmed=true,upscalers=false,stale=false;std::vector<CFileItem> items;
+ std::function<void(int)> selectUpscaler;
+ void Reset(){items.clear();selectUpscaler={};}template<class T>void SetHeading(T){}void SetUseDetails(bool){}
  void Add(const CFileItem& item){items.push_back(item);}void SetSelected(int i){current=i;}
- void SetProperty(const char*,CVariant){}void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;}
+ void SetProperty(const char*,CVariant){}
+ void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;if(upscalers && selectUpscaler)selectUpscaler(method);}
  bool IsPlaybackUpscalerPage(){return upscalers;}
  std::shared_ptr<CFileItem> GetSelectedFileItem(){return upscalers?std::make_shared<CFileItem>("FSR"):nullptr;}
  bool IsConfirmed(){return confirmed;}int GetSelectedItem(){return selected;}
 } dialog;
-constexpr int WINDOW_DIALOG_SELECT=1,LOGINFO=1;
+constexpr int WINDOW_DIALOG_SELECT=1,LOGINFO=1,LOGERROR=2;
+struct CLog {template<class... T>static void Log(T...){}};
+struct CGUIDialogKaiToast {
+ enum { Error };
+ static inline int errors=0;
+ static void QueueNotification(int,const std::string&,const std::string&){++errors;}
+};
 struct Manager {template<class T>T* GetWindow(int){return &dialog;}} manager;
 struct GUI {Manager& GetWindowManager(){return manager;}} gui;
 constexpr int TMSG_MEDIA_SEEK_TIME=1;
-struct VideoStreamInfo{};
+struct VideoStreamInfo{int width=1280,height=720;};
+static VideoStreamInfo currentStream;
 constexpr int CURRENT_STREAM=-1;
 struct CApplicationPlayer {bool CanSeek(){return false;}bool IsInMenu(){return false;}
- bool IsPlayingVideo()const{return true;}void GetVideoStreamInfo(int,VideoStreamInfo&)const{}
+ bool IsPlayingVideo()const{return true;}void GetVideoStreamInfo(int,VideoStreamInfo& stream)const{stream=currentStream;}
  float GetPlaySpeed(){return 1.0f;}int GetTime(){return 0;}} player;
 struct AppComponents {template<class T>T* GetComponent(){return &player;}} appComponents;
 struct AppMessenger {void PostMsg(int,int){assert(false);}} appMessenger;
@@ -107,7 +124,10 @@ struct DataCacheCore {
  static inline VideoInfo recording{};
  VideoInfo GetVideoProcessingInfo(){return recording;}
 };
-void FillPlaybackUpscalers(CGUIDialogSelect&,const CApplicationPlayer&,const DataCacheCore::VideoInfo&){}
+void FillPlaybackUpscalers(CGUIDialogSelect& dialog,const CApplicationPlayer&,
+                          const DataCacheCore::VideoInfo&,std::function<void(int)> action={}){
+ if(action)dialog.selectUpscaler=std::move(action);else ++dialog.refreshes;
+}
 static bool unavailable=false;
 int UpscalerUnavailable(int,const VideoStreamInfo&,const DataCacheCore::VideoInfo&,const CApplicationPlayer&){return unavailable?1:0;}
 struct CServiceBroker {static auto& GetAppComponents(){return appComponents;}
@@ -171,14 +191,36 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
  }
  if(scenario=="upscaler"){
   using namespace KODI::VIDEO::UPSCALER;
-  dialog.upscalers=true;
+  dialog.upscalers=true;dialog.confirmed=false;
+  stored->ints[AT_LEAST_1080P]=23;stored->ints[BELOW_1080P]=16;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
   assert(selectedMethod==19 && FrameOutputSettings().SameValues(initial));
-  selectedMethod=-1;dialog.stale=true;
+  assert(stored->ints.at(BELOW_1080P)==19 && stored->ints.at(AT_LEAST_1080P)==23);
+  assert(stored->saves==1 && stored->writes==1 && dialog.refreshes==1);
+  currentStream={1920,1080};dialog.method=24;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(selectedMethod==24 && stored->ints.at(AT_LEAST_1080P)==24);
+  assert(stored->ints.at(BELOW_1080P)==19);
+  assert(stored->saves==2 && stored->writes==2 && dialog.refreshes==2);
+  selectedMethod=-1;saved=stored->ints;dialog.stale=true;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
   assert(selectedMethod==-1);dialog.stale=false;unavailable=true;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(selectedMethod==-1 && stored->ints==saved && stored->writes==0);
+  assert(selectedMethod==-1 && stored->ints==saved && stored->writes==2 && stored->saves==2);
+  unavailable=false;currentStream={1920,800};
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(stored->writes==2 && stored->saves==2);
+  dialog.method=25;stored->saveOk=false;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(stored->ints.at(AT_LEAST_1080P)==24 && CGUIDialogKaiToast::errors==1);
+  stored->saveOk=true;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(stored->ints.at(AT_LEAST_1080P)==25 && stored->ints.at(BELOW_1080P)==19);
+  saved=stored->ints;currentStream={-1,0};dialog.method=-1;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
+  assert(stored->ints==saved);
+
+
  }
  if(scenario=="fallback-menu"){
   stored->ints["dvbridge.outputmode"]=int(OutputMode::PlayerLed);
@@ -338,7 +380,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   p.output=OutputMode::Disabled;assert(SelectOutput(p,caps).reason==OutputReason::None);
  }
 }
-'''.replace('HEADER',header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('MENU',menu).replace('CHOICES',choices).replace('LABEL',label).replace('ACTION',action)
+'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('MENU',menu).replace('CHOICES',choices).replace('LABEL',label).replace('ACTION',action)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):

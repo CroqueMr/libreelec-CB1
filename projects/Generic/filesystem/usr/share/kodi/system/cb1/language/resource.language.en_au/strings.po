@@ -1,0 +1,1796 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: en_au\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision profile"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "Colour range"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "Full (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "Limited (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "Colour format"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "Adaptive"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "Maximum bit depth"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "10 bit"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "12 bit"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision engine"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision default playback"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : Reference"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ conversion"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : Default"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "Enhanced player information"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "Player information"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptive HDR Mapping"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 conversion method"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : Rendering"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference conversion"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - TV peak luminance (nits)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - TV panel type"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "Optional TV panel type. Peak luminance and colour gamut define the manual profile."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "Unset"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - TV colour gamut"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "No Dolby Vision output"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "No HDR10 output"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU processing unavailable"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "Mode unavailable for source"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "Configure the TV profile"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "Output activation failed"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "Display restore failed"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "Link minimum"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "Output availability"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "Atomic output result"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "Unavailable"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "{}-bit minimum"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - Configure TV profile"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "Set peak and gamut for Expert or Adaptive HDR Mapping."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "Show playback mode at start"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "Show the accepted playback mode once when a video starts."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "Playback mode"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "Disable TV dynamic tone mapping"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10 default playback"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : Default"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Rendering"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptive HDR Mapping"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "Quick Switch"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "Pending"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "Selected"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "Output"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision Adaptive HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "Master Reference is recommended over LLDV."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "Asynchronous frame preparation"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL upscaling"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "Bilinear (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "Set HDR target peak"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "Set HDR target gamut"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : Adaptive HDR Mapping"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference output"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "Preferred TV-Led transport. Profile 5 remains direct IPT."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Allow Master Reference to switch to Reference"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : Conversion"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "No HDR10+ via HDMI"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "Disable L2 trims"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "Reference and Master Reference only. L8 trims remain active."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "Bitmap subtitles (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "Bitmap subtitle authoring"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "Auto (native interpretation)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "Bitmap subtitle position"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "Original placement"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "Bottom of video"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "Top of video"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "Bottom of screen"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "Top of screen"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "Manual offset"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "Bitmap subtitle vertical offset"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "Bitmap subtitle size"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR-authored bitmap brightness"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR-authored bitmap saturation"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ-authored bitmap brightness"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ-authored bitmap saturation"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : Rendering"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "Pixels unchanged. No HDR10+ curve or saturation."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "Add CM4.0 metadata"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "Only if source has no L2 trims"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "Always"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "Auto"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "Auto 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 Auto trigger"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "Source"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "1000 nits"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "2000 nits"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "4000 nits"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "10000 nits"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 Auto 2 headroom (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "Reference (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+ default playback"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : Native"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 rendering peak brightness"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - HDR10 rendering display black level"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (0 nits)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (0.005 nits)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "Projector (0.05 nits)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "Custom"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - HDR10 rendering custom black level (nits)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10 rendering target colour gamut"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "Optimised GUI rendering"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "Use encoded frame as Dolby Vision active area"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : Conversion"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG default playback"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV to SDR target"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "Reference (100 nits / gamma 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "Bright room (200 nits / gamma 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "Custom / Projector"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR target peak (nits)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR target gamma"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR target black (nits)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "Check SDR target settings"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "Checking rendering support"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV output format"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "Automatic"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "No valid display data"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "Not advertised by the display for LLDV"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "Not qualified by driver"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI mode unsupported"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "No compatible format"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "Active on HDMI"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "Available as a format preference"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI transport uses 12-bit fields"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · Forced · experimental"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "Active · forced · experimental"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "No compatible LLDV output at this timing"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "Requires 10-bit HDMI"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision picture metadata is missing or unusable."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 log detail"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "Enhanced"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Disable dialogue normalisation for Dolby Digital / Dolby Digital Plus"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "Keep the original decoded level by neutralising dialogue normalisation in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Disable dialogue normalisation for Dolby TrueHD Atmos"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "Neutralise dialogue normalisation for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "Disable dialogue normalisation for DTS / DTS-HD"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "Neutralise dialogue normalisation in supported DTS and DTS-HD passthrough streams."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR output gamut"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "The display does not advertise the selected BT.2020 format."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "BT.2020 is unavailable for the current HDMI output."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision active area"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "Display EDID unavailable"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "Display EDID incomplete"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "Display EDID invalid"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV does not announce Dolby Vision"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Unsupported or ambiguous Dolby Vision EDID block"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV does not announce Low-Latency Dolby Vision"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "Invalid LLDV luminance in EDID"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "Invalid LLDV primaries in EDID"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "Available"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV only"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led only"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "Peak / black"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID primaries"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "Driver transport"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "Driver rejected format"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI timing"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "Invalid EDID target gamut"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi default"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "Upscaler – 1080p and above"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "Upscaler – Below 1080p"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "Upscaler"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : Native"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : Native"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "Display details"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV available"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV unavailable"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "TV modes"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "Peak luminance"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "Black level"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "Red x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "Green x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "Blue x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID size"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "Forced · experimental"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "Not advertised by TV"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ needs 10-bit output"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "Driver lacks HDR10+"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "TV lacks HDR10+"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ packet not sent"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ metadata unsupported"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · Forced, experimental"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "Choose a compatible HDMI format"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "Packed · experimental"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID primaries adjusted to BT.2020 gamut."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "Dolby Vision Player-led"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Treat Dolby Vision + HDR10+ as"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "Unsupported frame rate ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "{} fps too high for LLDV. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "This display requires LLDV. Select LLDV Reference."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR default playback"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : Native"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "Reset CB1 settings to defaults"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "Stop playback before resetting CB1 settings."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "CB1 settings could not be reset."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "Upscalers"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "Applies to this video only."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "No upscaling at the current resolution."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "Requires native SDR8 or HDR10 10-bit."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Requires Dolby Vision Master Reference."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "Requires more than 1.3× enlargement."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "Not supported by the current renderer."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "Video size unavailable."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "Source format not supported."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Insufficient memory for Dolby Vision analysis."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Insufficient memory for Dolby Vision analysis. Using native video output."
+
+msgctxt "#41530"
+msgid "Uses Kodi scaling for enlargement below 1%."
+msgstr "Uses Kodi scaling for enlargement below 1%."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "1 target · {} nits"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} nits · {} custom"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI model"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI-generated L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "As authored in the file"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "Aspect ratio"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "Audio"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "Average MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "Before AI min/max/avg"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "Bezier curve"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "Bilinear GPU"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "Blue xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "Buffers V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "Cinema"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "Clip"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "Codec / decoder"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "Colour"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "Committed source"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "Consider Reference"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "Creative trims"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "Curve reference"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min/max/avg"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min/max/avg"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV metadata generation"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "Data"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "Decoded surface"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "Decoder"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "Default"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "Deinterlacing"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "Display mapping"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "Display output"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "Drop / skip"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "Error / retry / restored"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "Expansion target"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / upscaling"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "Fallback"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "File metadata"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "Format"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "Framebuffer"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "Framebuffer / link min"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "Full FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "Game"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "Gamut / peak / gamma"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "Green xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI format"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max · min/avg est."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/avg · min est."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ metadata"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / {} windows"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · unavailable"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · window 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "Input"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi output"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 target displays"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 content type"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 trim targets"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM mode / version"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 run mode / version"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 offset max/avg"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 offset min/max/avg"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 anchor PQ / power"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 max"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 max / min"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 trim targets"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 source primaries"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "Layers"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "Levels"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "Mapping metadata"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "Mapping target"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "Mastering max"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "Mastering max / min"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "Mastering min"
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "Measured L1 / neutral L3"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "Memory"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "Metadata"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "Mid"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "Min/max/avg: estimated"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "Mode change"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Native Kodi rendering"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "No"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "No FEL"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "No audio"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "No audio track"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "None"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "Not active"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "Out L1 min/max/avg"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "Output channels"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "Pixel format"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "Player cache"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "Processing"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "Profile / level"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "Red xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "Reference GPU"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "Render engine"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "Render warning"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "Rendering"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "Saturation mapping"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "Scanout container"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "Sent codec"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "Sent to TV"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "Signal"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "Source HDR metadata"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "Source HDR10+ metadata"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "Source metadata"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "Source reference"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "Sport"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "Stream"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "Target display"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "Temperature"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "Transport"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "Type {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "Used by CB1"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "Useful / HDMI bits"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "User-generated"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "Version / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "Video"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "Yes"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "authored"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "mixed"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "reference mode"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "{} anchors · knee {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "{} custom · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "{} displays · {}–{} nits · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "{} targets · {}–{} nits"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · version {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} nits · {} custom"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "Treatment unavailable"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "Neutral"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "Applied locally"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "No compatible trims"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "Metadata-guided expansion"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "Metadata adjusted for TV"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "Original metadata"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "Not applied"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "Forwarded to TV"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 fallback"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "HDR10+ curve from L8"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "HDR10+ curve from L2"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ scene curve"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "Statistics only"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 added locally"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU source max"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "Compatibility fallback"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 tunnel"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr tunnel"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "assumed"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "Full"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "Limited"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "Grayscale"

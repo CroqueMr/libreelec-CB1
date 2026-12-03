@@ -134,6 +134,13 @@ pre_make_target() {
   # set initramfs source
   ${PKG_BUILD}/scripts/config --set-str CONFIG_INITRAMFS_SOURCE "$(kernel_initramfs_confs) ${BUILD}/initramfs"
 
+  . "${ROOT}/packages/sysutils/cb1-secure-update/activation"
+  if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
+    # Keep initramfs inspectable inside the already compressed Generic kernel.
+    ${PKG_BUILD}/scripts/config --enable CONFIG_INITRAMFS_COMPRESSION_NONE
+    ${PKG_BUILD}/scripts/config --disable CONFIG_INITRAMFS_COMPRESSION_ZSTD
+  fi
+
   # set default hostname based on ${DISTRONAME}
   ${PKG_BUILD}/scripts/config --set-str CONFIG_DEFAULT_HOSTNAME "${DISTRONAME}"
 

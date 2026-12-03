@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 import unittest
 from shipped_kodi import shipped_code
+from test_native_video_source import TREE
+from localization_helpers import english_cpp_lookup
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -33,6 +35,7 @@ struct Data { Transaction transaction; Output output; int nativeHDR10PlusFallbac
 struct CDVPlaybackInfo { static const char* RequestedPolicy(int,bool=false) {return "policy";} static const char* Policy(const Output&){return "policy";} };
 struct StringUtils { template<class... T> static std::string Format(const char*,T...) {return "error";} };
 POLICY_TEXT
+struct VideoProcessingInfoGUI { static std::string LocalizeMode(std::string text) { return text; } };
 std::map<std::string,std::string> properties;
 void SetProperty(const char* key,const std::string& value) {properties[key]=value;}
 void SetProperty(const char* key,const char* value) {properties[key]=value;}
@@ -40,7 +43,7 @@ void SetProperty(const char* key,bool value) {properties[key]=value ? "true" : "
 void update(Data data) {
   const auto active=data.output.flags;
   const auto reasonText=[](DVBRIDGE::OutputReason reason) {return reason==DVBRIDGE::OutputReason::None ? "" : "reason";};
-  const auto yesno=[](bool value) {return value ? "Yes" : "No";};
+
   const bool transaction=BLOCK
 }
 int main() {
@@ -81,7 +84,7 @@ int main() {
 '''.replace('BLOCK',block).replace('SOURCE_BINDING',binding).replace('POLICY_TEXT',policy)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
-            (root/'check.cpp').write_text(program)
+            (root/'check.cpp').write_text(english_cpp_lookup(TREE) + program)
             build=subprocess.run(['c++','-std=c++20',str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             run=subprocess.run([str(root/'check')],capture_output=True,text=True)

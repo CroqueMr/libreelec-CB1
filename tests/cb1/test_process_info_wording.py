@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from localization_helpers import english_panel, english_cpp_lookup
+from test_native_video_source import TREE
 
 PANEL=(Path(__file__).resolve().parents[2]/
        'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
@@ -71,6 +73,7 @@ struct CServiceBroker {
  static SourceCache& GetDataCacheCore(){static SourceCache cache; return cache;}
 };
 struct VideoProcessingInfoGUI {
+ static std::string LocalizeMode(std::string text) {return text;}
  static std::string Mode(const VideoProcessingInfo& info, bool hdr10PlusSource) @MODE@
 };
 int main(){
@@ -110,7 +113,7 @@ int main(){
 }
 '''.replace('@MODE@',mode).replace('@MODE_PROPERTIES@',mode_properties).replace('CODE',code)
         with tempfile.TemporaryDirectory(prefix='cb1-ai-info-') as temp:
-            root=Path(temp);(root/'test.cpp').write_text(program)
+            root=Path(temp);(root/'test.cpp').write_text(english_cpp_lookup(tree) + program if 'Text(' in program else program)
             build=subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),str(root/'test.cpp'),
                 '-lfmt','-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
@@ -157,7 +160,7 @@ int main() {
 }
 '''.replace('CAPTURE',capture).replace('PUBLICATION',publication)
         with tempfile.TemporaryDirectory(prefix='cb1-accepted-mapping-') as temp:
-            root=Path(temp);(root/'test.cpp').write_text(program)
+            root=Path(temp);(root/'test.cpp').write_text(english_cpp_lookup(tree) + program if 'Text(' in program else program)
             built=subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),
                 '-I'+str(Path(__file__).resolve().parents[2]/'CB1/src'),
                 str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
@@ -233,7 +236,7 @@ int main() {
 }
 '''.replace('STATEMENTS', '\n'.join(statements))
         with tempfile.TemporaryDirectory(prefix='cb1-display-info-') as temp:
-            root=Path(temp);(root/'test.cpp').write_text(program)
+            root=Path(temp);(root/'test.cpp').write_text(english_cpp_lookup(tree) + program if 'Text(' in program else program)
             built=subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),
                 str(root/'test.cpp'),'-lfmt','-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
@@ -293,7 +296,7 @@ int main() {
 '''.replace('FORMATTER', formatter).replace('USED_STATEMENT', used_statement).replace('STATEMENT', statement)
         with tempfile.TemporaryDirectory(prefix='cb1-metadata-use-') as temp:
             root = Path(temp)
-            (root/'test.cpp').write_text(program)
+            (root/'test.cpp').write_text(english_cpp_lookup(tree) + program if 'Text(' in program else program)
             built = subprocess.run(['c++', '-std=c++20', '-I'+str(tree/'xbmc'),
                                     str(root/'test.cpp'), '-o', str(root/'test')],
                                    capture_output=True, text=True)
@@ -302,7 +305,7 @@ int main() {
             self.assertEqual(ran.returncode, 0, ran.stderr)
 
     def test_block_details_keep_source_use_and_delivery_visible_together(self):
-        panel=ET.parse(PANEL)
+        panel=english_panel(PANEL, TREE)
         rows=(panel.findall('.//include[@content="DVInfoRow"]')+
               panel.findall('.//include[@content="DVStackedRow"]'))
         self.assertEqual(len(rows),77)
@@ -359,7 +362,7 @@ int main() {
     def test_memory_meter_reads_the_refreshed_property(self):
         # System.Memory parses /proc/meminfo on every evaluation; the dialog samples it at 2 Hz.
         self.assertNotIn('System.Memory',PANEL.read_text())
-        panel=ET.parse(PANEL)
+        panel=english_panel(PANEL, TREE)
         meter=next(m for m in panel.findall('.//include[@content="DVMeterBar"]')
                    if m.find('./param[@name="label"]').get('value')=='Memory')
         self.assertEqual(meter.find('./param[@name="value"]').get('value'),
@@ -379,7 +382,7 @@ int main() {
         self.assertIn('for (const int bar : {9402, 9403})',refresh)
 
     def test_metadata_levels_are_chips_matched_as_whole_levels(self):
-        panel=ET.parse(PANEL)
+        panel=english_panel(PANEL, TREE)
         # Parsed and sent levels are plain chips; Processing shows only actually applied levels.
         lists={i.find('./param[@name="list"]').get('value') for i in panel.findall('.//include[@content="DVBlockChips"]')}
         self.assertEqual(lists,{'DV.ParsedBlocks','DV.TransmittedBlocks'})

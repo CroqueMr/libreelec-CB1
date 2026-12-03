@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Source only in the packages that own the secure updater installation.
+CB1_SECURE_UPDATE="no"
+if [ "${PROJECT}" = "Generic" -a "${TARGET_ARCH}" = "x86_64" -a "${DEVICE}" = "Generic" ] &&
+    { [ -f "${ROOT}/config/cb1-update-root.pub" ] || [ -f "${ROOT}/config/cb1-update-build.json" ]; }; then
+  if [ ! -s "${ROOT}/config/cb1-update-root.pub" -o ! -s "${ROOT}/config/cb1-update-build.json" ]; then
+    echo "CB1 secure updates require both public trust and build identity files." >&2
+    exit 1
+  fi
+  CB1_SECURE_UPDATE="yes"
+fi

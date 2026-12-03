@@ -13,6 +13,20 @@ MEDIA = ROOT / 'projects/Generic/filesystem/usr/share/kodi/media'
 
 
 class QuickSwitchResources(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("KODI_NATIVE_SOURCE_TREE"), "Set patched Kodi source tree")
+    def test_video_settings_button_reuses_quick_switch_title(self):
+        tree = Path(os.environ["KODI_NATIVE_SOURCE_TREE"])
+        settings = (tree / "xbmc/video/dialogs/GUIDialogVideoSettings.cpp").read_text()
+        modes = (tree / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
+        catalog = (tree / "addons/resource.language.en_gb/resources/strings.po").read_text()
+        label = re.search(r'AddButton\(groupSaveAsDefault,\s*"dvbridge.playbackchoice",\s*(\d+)', settings)
+        title = re.search(r'SetHeading\(strings.Get\(settingsMenu \? 40811 : (\d+)\)\)', modes)
+        self.assertIsNotNone(label)
+        self.assertIsNotNone(title)
+        self.assertIsNotNone(re.search(r'msgctxt "#' + label[1] + r'"\nmsgid "[^"\n]+"', catalog),
+                             f"Missing Quick Switch label #{label[1]}")
+        self.assertEqual(label[1], title[1])
+
     def test_tabs_are_optional_and_highlight_exactly_the_current_page(self):
         panel = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml').find(
             "./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")

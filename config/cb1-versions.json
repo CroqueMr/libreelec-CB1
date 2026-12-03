@@ -1,8 +1,8 @@
 {
   "Release": {
-    "version": "CB1-R1.3.0",
-    "tag": "R1.3.0",
-    "image": "LibreELEC-x86_64-13.0-CB1-R1.3.0"
+    "version": "CB1-R1.4.0",
+    "tag": "R1.4.0",
+    "image": "LibreELEC-x86_64-13.0-CB1-R1.4.0"
   },
   "LibreELEC": {
     "version": "13 Beta 1 (12.95.1)",
@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "40b065f3f71fa3a2715e83fd4490171e1b68f4d4"
+    "source_revision": "15a6f814d667a5d8a0bd60dc9d8dc4aaf3d14a86"
   },
   "Linux": {
     "version": "7.4-rc4",
@@ -22,13 +22,13 @@
   "FFmpeg": {
     "version": "9.0.2",
     "modified": true,
-    "source_revision": "dbe897dabe2f0f34b60cb8cd94d353f6ae0b6aed"
+    "source_revision": "7b8d24a65caa80c0084b00b56d5a12ed6ef6bbb3"
   },
   "libplacebo": {
     "version": "7.387.0",
     "revision": "275f7dea27924cdd34ab2e6c20e448b6bc4fab65",
     "modified": true,
-    "source_revision": "58cb63dd1c5d8ef4998aa524cb435077883e8c03"
+    "source_revision": "5f00846ac146d6afd8dd024ca070230994913e89"
   },
   "Mesa": {
     "version": "26.3.0",
@@ -43,15 +43,17 @@
     "modified": false
   },
   "CB1": {
-    "version": "1.2",
-    "revision": "d737c4cf0d03eae908b03f77d6b6c5570e1db8f4",
+    "version": "1.3",
+    "revision": "5c8414969b9ba46a0a528d80e154d89eebba6119",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
   },
   "LibreELEC Settings": {
-    "revision": "43b834fa64cb4901c86c96275b417e728d34dda7",
-    "modified": false
+    "revision": "f6f3668b7b0ffe1296b7b57b6fb530deca885413",
+    "modified": true,
+    "upstream_revision": "43b834fa64cb4901c86c96275b417e728d34dda7",
+    "activation": "secure updater"
   },
   "NVIDIA": {
     "version": "620.73.04",
@@ -78,6 +80,6 @@
   "libbluray": {
     "version": "1.5.1",
     "modified": true,
-    "source_revision": "7b18d8f440c85fa4f96d4c65daba5c4dffcfd720"
+    "source_revision": "3ecc836cc69cf9358e34fb516984ecc6fc4e8975"
   }
 }

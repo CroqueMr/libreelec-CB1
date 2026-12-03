@@ -28,6 +28,8 @@
 
 UPDATE_ROOT=/storage/.update
 UPDATE_DIR="$UPDATE_ROOT"
+CB1_SECURE_INSTALL="no"
+CB1_UPDATE_BASE="/storage/.cb1-update"
 
 UPDATE_KERNEL="KERNEL"
 UPDATE_SYSTEM="SYSTEM"
@@ -248,24 +250,36 @@ check_is_compatible() {
 }
 
 update_file() {
-  if [ -f "$UPDATE_DIR/$2" ] && [ -f "$3" ]; then
-    mount -o remount,rw /flash
+  local result=0
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    [ -f "${UPDATE_DIR}/$2" ] || return 1
+    case "$3" in
+      *.md5) [ ! -e "$3" -o -f "$3" ] || return 1 ;;
+      *) [ -f "$3" ] || return 1 ;;
+    esac
+  fi
+  if [ -f "$UPDATE_DIR/$2" ] && { [ -f "$3" ] || [ "${CB1_SECURE_INSTALL}" = "yes" ]; }; then
+    mount -o remount,rw /flash || { [ "${CB1_SECURE_INSTALL}" != "yes" ] || return 1; }
 
-    rm -f "$3"
+    rm -f "$3" || { [ "${CB1_SECURE_INSTALL}" != "yes" ] || return 1; }
     StartProgress percent "Updating $1... " "$3" $(stat -t "$UPDATE_DIR/$2" | awk '{print $2}')
       # use dd here with conv=fsync so that all writes are non-buffered
       # ensuring accurate progress - take the sync hit during the
       # transfer, rather than when flushing file buffers after the progress
       # meter declares the transfer already complete
-      dd if=$UPDATE_DIR/$2 of=$3 bs=1M conv=fsync 2>/dev/null
+      dd if="${UPDATE_DIR}/$2" of="$3" bs=1M conv=fsync 2>/dev/null || result=1
+      if [ "${CB1_SECURE_INSTALL}" = "yes" ] && [ "${result}" = "0" ]; then
+        cmp -s "${UPDATE_DIR}/$2" "$3" || result=1
+      fi
       StopProgress
 
     # loopback file needs writable /flash all the time
     if [ "${disk%%=*}" != "FILE" ]; then
-      mount -o remount,ro /flash
+      mount -o remount,ro /flash || result=1
     fi
     sync
   fi
+  [ "${CB1_SECURE_INSTALL}" != "yes" ] || return "${result}"
 }
 
 update_partition() {
@@ -280,18 +294,19 @@ update_partition() {
 }
 
 update_bootloader() {
-  local result
+  local result status=0
 
   export BOOT_ROOT="/flash"
   export SYSTEM_ROOT="/update"
 
   if [ -f $SYSTEM_ROOT/usr/share/bootloader/update.sh ]; then
     StartProgress spinner "Updating Boot Files... "
-      result="$(sh $SYSTEM_ROOT/usr/share/bootloader/update.sh 2>&1)"
+      result="$(sh $SYSTEM_ROOT/usr/share/bootloader/update.sh 2>&1)" || status=$?
       sync
       StopProgress "done"
     [ -n "${result}" ] && echo "${result}"
   fi
+  [ "${CB1_SECURE_INSTALL}" != "yes" ] || return "${status}"
 }
 
 load_splash() {
@@ -616,8 +631,66 @@ do_cleanup() {
   StopProgress "done"
 }
 
+# Secure builds never dispatch legacy update files. The staged components and
+# archive are independently authenticated by the initramfs before use.
+cb1_prepare_secure_update() {
+  local pending="${CB1_UPDATE_BASE}/pending"
+  local hash file
+  if [ "${UPDATE_DISABLED}" = "yes" -o "${LIVE}" = "yes" ]; then
+    return 1
+  fi
+  if [ -f "${pending}/installing.json" -a -f "${pending}/status" ]; then
+    cb1_update_write_failed
+  fi
+  if [ ! -f "${pending}/request.json" ]; then
+    if [ -d /storage/.update ]; then
+      echo "CB1: Only authenticated software update transactions are accepted."
+    fi
+    return 1
+  fi
+  if [ -b "/${IMAGE_KERNEL}" -o ! -f "/flash/${IMAGE_KERNEL}" -o ! -f "/flash/${IMAGE_SYSTEM}" ]; then
+    echo "CB1: Secure update requires a local Generic system partition."
+    return 1
+  fi
+  if ! /usr/bin/cb1-update-verify boot "${pending}" "${CB1_UPDATE_BASE}/trust" \
+      /sysroot/usr/share/cb1-update/build.json >/dev/null; then
+    echo "CB1: Update verification failed. Starting the installed system."
+    mv "${pending}/request.json" "${pending}/rejected.json"
+    sync
+    return 1
+  fi
+  UPDATE_ROOT="${pending}/native"
+  UPDATE_DIR="${UPDATE_ROOT}"
+  # The native installer still uses MD5 receipts; derive them from the already
+  # authenticated files, rather than accepting externally supplied receipts.
+  for file in KERNEL SYSTEM; do
+    hash="$(md5sum "${UPDATE_DIR}/${file}")" || return 1
+    printf '%s  target/%s\n' "${hash%% *}" "${file}" > "${UPDATE_DIR}/${file}.md5" || return 1
+  done
+  # Consume the request once. An interrupted or rejected write is never retried
+  # automatically on a later boot.
+  mv "${pending}/request.json" "${pending}/installing.json" || return 1
+  sync || return 1
+  CB1_SECURE_INSTALL="yes"
+  return 0
+}
+
+cb1_update_write_failed() {
+  echo "CB1: Update writes did not complete. Use the trusted recovery image."
+  printf '%s\n' "write-failed" > "${CB1_UPDATE_BASE}/pending/status"
+  sync
+  # Never continue this boot with a potentially mixed KERNEL and SYSTEM.
+  while :; do
+    debug_shell
+    sleep 1
+  done
+}
+
 check_update() {
   progress "Checking for updates"
+  if [ "@CB1_SECURE_UPDATE@" = "yes" ]; then
+    cb1_prepare_secure_update || return 0
+  fi
   UPDATE_TAR=$(ls -1 "$UPDATE_DIR"/*.tar 2>/dev/null | head -n 1)
   UPDATE_IMG_GZ=$(ls -1 "$UPDATE_DIR"/*.img.gz 2>/dev/null | head -n 1)
   UPDATE_IMG=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | head -n 1)
@@ -757,7 +830,7 @@ check_update() {
   fi
 
   # check md5 sums if .nocheck doesn't exist
-  if [ ! -f "$UPDATE_ROOT/.nocheck" ]; then
+  if [ "${CB1_SECURE_INSTALL}" = "yes" -o ! -f "$UPDATE_ROOT/.nocheck" ]; then
     if [ -f "$UPDATE_DIR/${UPDATE_KERNEL}.md5" ] && [ -f "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" ]; then
       # *.md5 size-check
       if [ ! -s "$UPDATE_DIR/${UPDATE_KERNEL}.md5" ] || [ ! -s "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" ]; then
@@ -796,15 +869,36 @@ check_update() {
     fi
   fi
 
-  mount_part "$UPDATE_DIR/$UPDATE_SYSTEM" "/update" "ro,loop"
-
-  # Verify that the new update is compatible with the current system - this should avoid creating
-  # non-booting systems after (for example) an RPi tar is incorrectly applied to an RPi2 system.
-  if [ ! -f "$UPDATE_ROOT/.nocompat" ]; then
-    if ! check_is_compatible "$UPDATE_FILENAME"; then
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    if ! mount -t squashfs -o ro,loop "${UPDATE_DIR}/${UPDATE_SYSTEM}" /update; then
+      echo "CB1: Cannot open the authenticated target system."
       do_cleanup
-      StartProgress countdown "Normal startup in 60s... " 60 "NOW"
       return 0
+    fi
+    if ! /usr/bin/cb1-update-verify target "${CB1_UPDATE_BASE}/pending" \
+        "${CB1_UPDATE_BASE}/trust" /sysroot/usr/share/cb1-update/build.json /update >/dev/null; then
+      echo "CB1: Target system does not match the authorized secure release."
+      do_cleanup
+      return 0
+    fi
+    old_arch="$(get_project_arch /sysroot)"
+    new_arch="$(get_project_arch /update)"
+    if [ -z "${old_arch}" -o "${old_arch}" != "${new_arch}" ]; then
+      echo "CB1: Target system is not compatible with this installation."
+      do_cleanup
+      return 0
+    fi
+  else
+    mount_part "$UPDATE_DIR/$UPDATE_SYSTEM" "/update" "ro,loop"
+
+    # Verify that the new update is compatible with the current system - this should avoid creating
+    # non-booting systems after (for example) an RPi tar is incorrectly applied to an RPi2 system.
+    if [ ! -f "$UPDATE_ROOT/.nocompat" ]; then
+      if ! check_is_compatible "$UPDATE_FILENAME"; then
+        do_cleanup
+        StartProgress countdown "Normal startup in 60s... " 60 "NOW"
+        return 0
+      fi
     fi
   fi
 
@@ -847,20 +941,47 @@ check_update() {
   fi
 
   # all ok, update
-  if [ -b "/$IMAGE_KERNEL" ]; then
-    update_partition "Kernel    " "${UPDATE_KERNEL}"     "/${IMAGE_KERNEL}"
-    update_partition "Kernel md5" "${UPDATE_KERNEL}.md5" "/${IMAGE_KERNEL}.md5"
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    # Persist the transition before the first write. A power loss after this
+    # point requires recovery rather than an automatic retry or normal boot.
+    printf '%s\n' "writing" > "${CB1_UPDATE_BASE}/pending/status" || return 0
+    sync || return 0
+    if ! update_file "Kernel    " "${UPDATE_KERNEL}" "/flash/${IMAGE_KERNEL}" ||
+       ! update_file "Kernel md5" "${UPDATE_KERNEL}.md5" "/flash/${IMAGE_KERNEL}.md5"; then
+      cb1_update_write_failed
+    fi
+    umount /sysroot || cb1_update_write_failed
+    if ! update_file "System    " "${UPDATE_SYSTEM}" "/flash/${IMAGE_SYSTEM}" ||
+       ! update_file "System md5" "${UPDATE_SYSTEM}.md5" "/flash/${IMAGE_SYSTEM}.md5" ||
+       ! update_bootloader; then
+      cb1_update_write_failed
+    fi
+    mv "${CB1_UPDATE_BASE}/pending/installing.json" "${CB1_UPDATE_BASE}/pending/installed.json" || cb1_update_write_failed
+    sync || cb1_update_write_failed
+    rm -f "${CB1_UPDATE_BASE}/pending/status"
+    sync
   else
-    update_file "Kernel    " "${UPDATE_KERNEL}"     "/flash/${IMAGE_KERNEL}"
-    update_file "Kernel md5" "${UPDATE_KERNEL}.md5" "/flash/${IMAGE_KERNEL}.md5"
-  fi
+    if [ -b "/$IMAGE_KERNEL" ]; then
+      update_partition "Kernel    " "${UPDATE_KERNEL}"     "/${IMAGE_KERNEL}"
+      update_partition "Kernel md5" "${UPDATE_KERNEL}.md5" "/${IMAGE_KERNEL}.md5"
+    else
+      update_file "Kernel    " "${UPDATE_KERNEL}"     "/flash/${IMAGE_KERNEL}"
+      update_file "Kernel md5" "${UPDATE_KERNEL}.md5" "/flash/${IMAGE_KERNEL}.md5"
+    fi
 
-  umount /sysroot
-  update_file "System    " "${UPDATE_SYSTEM}"     "/flash/${IMAGE_SYSTEM}"
-  update_file "System md5" "${UPDATE_SYSTEM}.md5" "/flash/${IMAGE_SYSTEM}.md5"
-  update_bootloader
+    umount /sysroot
+    update_file "System    " "${UPDATE_SYSTEM}"     "/flash/${IMAGE_SYSTEM}"
+    update_file "System md5" "${UPDATE_SYSTEM}.md5" "/flash/${IMAGE_SYSTEM}.md5"
+    update_bootloader
+  fi
   do_cleanup
   do_reboot
+  if [ "${CB1_SECURE_INSTALL}" = "yes" ]; then
+    echo "CB1: Update installed. Restart the device if it does not reboot."
+    while :; do
+      sleep 1
+    done
+  fi
 }
 
 prepare_sysroot() {

@@ -1,0 +1,1796 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CB1 Kodi localization\n"
+"Language: si_lk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#20478"
+msgid "Dolby Vision profile"
+msgstr "Dolby Vision පැතිකඩ"
+
+msgctxt "#36922"
+msgid "Colour range"
+msgstr "වර්ණ පරාසය"
+
+msgctxt "#36923"
+msgid "Full (0-255)"
+msgstr "පූර්ණ (0-255)"
+
+msgctxt "#36924"
+msgid "Limited (16-235)"
+msgstr "සීමිත (16-235)"
+
+msgctxt "#36925"
+msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
+msgstr "වීඩියෝ ප්‍රතිදානයේ වර්ණ පරාසය. \"ස්වයංක්‍රීය\" තේරීම චිත්‍රක ධාවකයට භාර දෙයි. \"පූර්ණ\" සහ \"සීමිත\" මඟින් එම පරාසය ප්‍රතිදානය කර, ධාවකය සහය දක්වන්නේ නම් සංදර්ශකයට එය දැනුම් දීමට ධාවකයට ඉල්ලීමක් කරයි. ධාවක සහය නොමැති විට සීමිත තේරූ විට Kodi විසින්ම සීමිත පරාසයට පරිවර්තනය කරයි. සංදර්ශකය අපේක්ෂා කරන පරාසය තෝරන්න: සාමාන්‍ය HDMI රූපවාහිනියකට සීමිත, PC මොනිටරයකට හෝ පූර්ණ පරාස ප්‍රකාරයක් ඇති සංදර්ශකයකට පූර්ණ."
+
+msgctxt "#36926"
+msgid "Colour format"
+msgstr "වර්ණ ආකෘතිය"
+
+msgctxt "#36927"
+msgid "Colour format used to send the picture to the display. \"Auto\" lets the graphics driver choose, which for HDMI is RGB unless the available bandwidth requires YCbCr 4:2:0. The other choices are requested from the driver and may not work with every display or video mode: if the driver does not offer one, the setting goes back to Auto, and if the display or the mode refuses one, Kodi goes back to Auto for that mode. The YCbCr formats are always limited range, so the colour range setting is ignored and the driver does the conversion. \"Adaptive\" uses Auto, but switches to YCbCr 4:2:2, or 4:2:0 if the driver has no 4:2:2, for video with more than 8 bits per component when the video mode is too fast for RGB at that depth, such as 4K at 50 or 60 Hz over HDMI 2.0. It does not switch on a link that is detected as HDMI 2.1, which carries that as RGB. Requires a Linux kernel with the \"color format\" connector property."
+msgstr "රූපය සංදර්ශකයට යැවීමට භාවිතා කරන වර්ණ ආකෘතිය. \"ස්වයංක්‍රීය\" චිත්‍රක ධාවකයට තෝරා ගැනීමට ඉඩ දෙයි; HDMI සඳහා තිබෙන කලාප පළලට YCbCr 4:2:0 අවශ්‍ය නොවේ නම් RGB වේ. වෙනත් තේරීම් ධාවකයෙන් ඉල්ලනු ලබන අතර සියලු සංදර්ශක හෝ වීඩියෝ ප්‍රකාර සමඟ ක්‍රියා නොකරනු ඇත: ධාවකය තේරීමක් නොදෙන්නේ නම් සැකසුම ස්වයංක්‍රීය වෙත ආපසු යයි; සංදර්ශකය හෝ ප්‍රකාරය එය ප්‍රතික්ෂේප කරන්නේ නම් Kodi එම ප්‍රකාරයට ස්වයංක්‍රීය වෙත ආපසු යයි. YCbCr ආකෘති සැමවිටම සීමිත පරාසය භාවිතා කරන බැවින් වර්ණ පරාස සැකසුම නොසලකා ධාවකය පරිවර්තනය කරයි. \"අනුවර්තී\" ස්වයංක්‍රීය භාවිතා කරයි; එහෙත් සංරචකයකට බිටු 8 ට වැඩි වීඩියෝවකට, එම ගැඹුරේ RGB සඳහා වීඩියෝ ප්‍රකාරය වේගවත් වැඩි නම් YCbCr 4:2:2 වෙත හෝ ධාවකයේ 4:2:2 නැති නම් 4:2:0 වෙත මාරු වේ; උදාහරණයක් ලෙස HDMI 2.0 හරහා 50 හෝ 60 Hz හි 4K. HDMI 2.1 ලෙස හඳුනාගත් සබැඳියක මාරු නොවේ, එයට RGB ලෙස යැවිය හැකිය. \"color format\" සම්බන්ධක ගුණාංගය සහිත Linux කර්නලයක් අවශ්‍යයි."
+
+msgctxt "#36928"
+msgid "RGB"
+msgstr "RGB"
+
+msgctxt "#36929"
+msgid "YCbCr 4:4:4"
+msgstr "YCbCr 4:4:4"
+
+msgctxt "#36930"
+msgid "YCbCr 4:2:2"
+msgstr "YCbCr 4:2:2"
+
+msgctxt "#36931"
+msgid "YCbCr 4:2:0"
+msgstr "YCbCr 4:2:0"
+
+msgctxt "#36932"
+msgid "Adaptive"
+msgstr "අනුවර්තී"
+
+msgctxt "#36933"
+msgid "Maximum bit depth"
+msgstr "උපරිම බිටු ගැඹුර"
+
+msgctxt "#36934"
+msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
+msgstr "සංදර්ශකයට චිත්‍රක ධාවකය භාවිතා කළ හැකි එක් එක් වර්ණ සංරචකයක උපරිම බිටු ගණන. \"ස්වයංක්‍රීය\" ධාවක පෙරනිමිය තබයි; සමහර ධාවක බිටු 8 තබයි. බිටු 10 වීඩියෝව බිටු 8 දක්වා අඩු නොකර පෙන්වීමට අවම වශයෙන් බිටු 10 තෝරන්න. සංදර්ශකයට හෝ වීඩියෝ ප්‍රකාරයට එම ගැඹුර දරාගත නොහැකි විට ධාවකයම ගැඹුර අඩු කරයි; \"අනුවර්තී\" වර්ණ ආකෘතියේ බිටු 8 සීමාව YCbCr වෙත මාරුවීම අක්‍රිය කරයි."
+
+msgctxt "#36935"
+msgid "8 bit"
+msgstr "බිටු 8"
+
+msgctxt "#36936"
+msgid "10 bit"
+msgstr "බිටු 10"
+
+msgctxt "#36937"
+msgid "12 bit"
+msgstr "බිටු 12"
+
+msgctxt "#40810"
+msgid "CB1 - Dolby Vision engine"
+msgstr "CB1 - Dolby Vision එන්ජිම"
+
+msgctxt "#40811"
+msgid "Dolby Vision default playback"
+msgstr "Dolby Vision පෙරනිමි ධාවනය"
+
+msgctxt "#40812"
+msgid "Dolby Vision : Reference"
+msgstr "Dolby Vision : යොමු"
+
+msgctxt "#40813"
+msgid "HDR10 / HDR10+ conversion"
+msgstr "HDR10 / HDR10+ පරිවර්තනය"
+
+msgctxt "#40814"
+msgid "Kodi : Default"
+msgstr "Kodi : පෙරනිමි"
+
+msgctxt "#40815"
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HLG මත පදනම් වූ Dolby Vision ඇතුළු Dolby Vision මූලාශ්‍ර සඳහා පෙරනිමි ධාවන මාර්ගය තෝරන්න. නව ගොනු මෙම පෙරනිමිය භාවිතා කරයි. ධාවන මෙනු තේරීම් අදාළ වන්නේ වත්මන් ගොනුවට පමණි. Kodi පෙරනිමිය Kodi හි මුල් ධාවනය භාවිතා කරයි."
+
+msgctxt "#40816"
+msgid "Enhanced player information"
+msgstr "වැඩිදියුණු කළ ධාවක තොරතුරු"
+
+msgctxt "#40817"
+msgid "Use enhanced player information when pressing O. Disable to use Kodi's original information panel."
+msgstr "O එබූ විට වැඩිදියුණු කළ ධාවක තොරතුරු භාවිතා කරන්න. Kodi හි මුල් තොරතුරු පුවරුව භාවිතා කිරීමට අක්‍රිය කරන්න."
+
+msgctxt "#40818"
+msgid "Player information"
+msgstr "ධාවක තොරතුරු"
+
+msgctxt "#40819"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : අනුවර්තී HDR සිතියම්කරණය"
+
+msgctxt "#40820"
+msgid " - HDR10 conversion method"
+msgstr " - HDR10 පරිවර්තන ක්‍රමය"
+
+msgctxt "#40821"
+msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
+msgstr "HDR10 විදැහුම්කරණය මූලාශ්‍ර පාරදත්ත භාවිතා කරයි. LLDV Reference : HDR10 ප්‍රතිදානය වින්‍යාස කළ සංදර්ශක උපරිම දීප්තිය, කළු මට්ටම සහ වර්ණ ආවරණ පරාසය වෙත සිතියම්ගත කරයි. HDR10+ රූප සංඛ්‍යාලේඛන සහ නිරූපණය කළ හැකි ගැළපීම් අනුකූල සංදර්ශකයකට යවයි."
+
+msgctxt "#40822"
+msgid "HDR10 : Rendering"
+msgstr "HDR10 : විදැහුම්කරණය"
+
+msgctxt "#40823"
+msgid "HDR10 : LLDV Reference conversion"
+msgstr "HDR10 : LLDV Reference පරිවර්තනය"
+
+msgctxt "#40829"
+msgid " - TV peak luminance (nits)"
+msgstr " - රූපවාහිනියේ උපරිම දීප්තිය (නිට්)"
+
+msgctxt "#40830"
+msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
+msgstr "දන්නා රූපවාහිනී උපරිම දීප්තිය නිට් 1 සිට 10000 දක්වා ඇතුළත් කරන්න. මෙය සැකසුම් යොමු අගයකි, රූපවාහිනියෙන් මනින ලද ආලෝකය නොවේ. LLDV Reference : HDR10 ප්‍රතිදානයට තමන්ගේම සංදර්ශක ක්‍රමාංකන සැකසුම් ඇත."
+
+msgctxt "#40831"
+msgid " - TV panel type"
+msgstr " - රූපවාහිනී පැනල වර්ගය"
+
+msgctxt "#40832"
+msgid "Optional TV panel type. Peak luminance and color gamut define the manual profile."
+msgstr "රූපවාහිනී පැනල වර්ගය විකල්පයකි. උපරිම දීප්තිය සහ වර්ණ ආවරණ පරාසය අතින් සැකසූ පැතිකඩ නිර්වචනය කරයි."
+
+msgctxt "#40833"
+msgid "Unset"
+msgstr "සකසා නැත"
+
+msgctxt "#40834"
+msgid "OLED"
+msgstr "OLED"
+
+msgctxt "#40835"
+msgid "LCD"
+msgstr "LCD"
+
+msgctxt "#40836"
+msgid " - TV color gamut"
+msgstr " - රූපවාහිනී වර්ණ ආවරණ පරාසය"
+
+msgctxt "#40837"
+msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
+msgstr "බොහෝ HDR රූපවාහිනී සඳහා P3-D65 භාවිතා කරන්න; සුදුසු විට දන්නා විකල්පයක් තෝරන්න. මෙය වර්ණ ආවරණ පරාසය තෝරයි, වෙනම සුදු ලක්ෂ්‍යයක් හෝ මනින ලද ක්‍රමාංකනයක් නොවේ."
+
+msgctxt "#40838"
+msgid "BT709"
+msgstr "BT709"
+
+msgctxt "#40839"
+msgid "P3-D65"
+msgstr "P3-D65"
+
+msgctxt "#40840"
+msgid "BT2020"
+msgstr "BT2020"
+
+msgctxt "#40841"
+msgid "No Dolby Vision output"
+msgstr "Dolby Vision ප්‍රතිදානය නැත"
+
+msgctxt "#40842"
+msgid "No HDR10 output"
+msgstr "HDR10 ප්‍රතිදානය නැත"
+
+msgctxt "#40843"
+msgid "GPU processing unavailable"
+msgstr "GPU සැකසුම ලබාගත නොහැක"
+
+msgctxt "#40844"
+msgid "Mode unavailable for source"
+msgstr "මූලාශ්‍රයට ප්‍රකාරය නොලැබේ"
+
+msgctxt "#40845"
+msgid "Configure the TV profile"
+msgstr "රූපවාහිනී පැතිකඩ වින්‍යාස කරන්න"
+
+msgctxt "#40846"
+msgid "Output activation failed"
+msgstr "ප්‍රතිදානය සක්‍රිය කිරීම අසාර්ථකයි"
+
+msgctxt "#40847"
+msgid "Display restore failed"
+msgstr "සංදර්ශක ප්‍රතිසාධනය අසාර්ථකයි"
+
+msgctxt "#40848"
+msgid "Link minimum"
+msgstr "සබැඳි අවමය"
+
+msgctxt "#40849"
+msgid "Output availability"
+msgstr "ප්‍රතිදාන ලබාගත හැකියාව"
+
+msgctxt "#40850"
+msgid "Atomic output result"
+msgstr "පරමාණුක ප්‍රතිදාන ප්‍රතිඵලය"
+
+msgctxt "#40851"
+msgid "Unavailable"
+msgstr "නොලැබේ"
+
+msgctxt "#40852"
+msgid "{}-bit minimum"
+msgstr "අවම බිටු {}"
+
+msgctxt "#40853"
+msgid " - Configure TV profile"
+msgstr " - රූපවාහිනී පැතිකඩ වින්‍යාස කරන්න"
+
+msgctxt "#40854"
+msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
+msgstr "විශේෂඥ ප්‍රකාරය හෝ අනුවර්තී HDR සිතියම්කරණය සඳහා උපරිම දීප්තිය සහ වර්ණ ආවරණ පරාසය සකසන්න."
+
+msgctxt "#40857"
+msgid "Show playback mode at start"
+msgstr "ආරම්භයේ ධාවන ප්‍රකාරය පෙන්වන්න"
+
+msgctxt "#40858"
+msgid "Show the accepted playback mode once when a video starts."
+msgstr "වීඩියෝව ආරම්භ වන විට පිළිගත් ධාවන ප්‍රකාරය වරක් පෙන්වන්න."
+
+msgctxt "#40863"
+msgid "Playback mode"
+msgstr "ධාවන ප්‍රකාරය"
+
+msgctxt "#40864"
+msgid "Disable TV dynamic tone mapping"
+msgstr "රූපවාහිනී ගතික ටෝන සිතියම්කරණය අක්‍රිය කරන්න"
+
+msgctxt "#40865"
+msgid "HDR10 default playback"
+msgstr "HDR10 පෙරනිමි ධාවනය"
+
+msgctxt "#40866"
+msgid "Kodi : Default"
+msgstr "Kodi : පෙරනිමි"
+
+msgctxt "#40867"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : විදැහුම්කරණය"
+
+msgctxt "#40868"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : අනුවර්තී HDR සිතියම්කරණය"
+
+msgctxt "#40870"
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgstr "HDR10 මූලාශ්‍ර සඳහා පෙරනිමි ධාවන මාර්ගය තෝරන්න. නව ගොනු මෙම පෙරනිමිය භාවිතා කරයි. ධාවන මෙනු තේරීම් අදාළ වන්නේ වත්මන් ගොනුවට පමණි. අනුවර්තී ප්‍රකාරයට රූපවාහිනී පැතිකඩක් අවශ්‍යයි. Kodi පෙරනිමිය Kodi හි මුල් ධාවනය භාවිතා කරයි."
+
+msgctxt "#40876"
+msgid "Quick Switch"
+msgstr "ඉක්මන් මාරුව"
+
+msgctxt "#40877"
+msgid "Pending"
+msgstr "අපේක්ෂිතයි"
+
+msgctxt "#40878"
+msgid "Selected"
+msgstr "තෝරා ඇත"
+
+msgctxt "#40879"
+msgid "Output"
+msgstr "ප්‍රතිදානය"
+
+msgctxt "#40880"
+msgid "Dolby Vision Adaptive HDR"
+msgstr "Dolby Vision අනුවර්තී HDR"
+
+msgctxt "#40881"
+msgid "Master Reference is recommended over LLDV."
+msgstr "LLDV වෙනුවට Master Reference නිර්දේශ කෙරේ."
+
+msgctxt "#40900"
+msgid "Asynchronous frame preparation"
+msgstr "අසමමුහුර්ත රාමු සකස් කිරීම"
+
+msgctxt "#40901"
+msgid "Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video."
+msgstr "වත්මන් රාමුව පෙන්වන අතරතුර ඊළඟ CB1 රාමු එකක් උපරිමයෙන් සූදානම් කරන්න. මුල් හා විකල්ප ධාවනය වෙනස් නොවේ. ඊළඟ වීඩියෝවට අදාළ වේ."
+
+msgctxt "#40907"
+msgid "FEL upscaling"
+msgstr "FEL විභේදනය වැඩි කිරීම"
+
+msgctxt "#40908"
+msgid "FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used."
+msgstr "FEL විභේදනය වැඩි කිරීම: VAAPI, GPU ද්විරේඛීය අන්තර්නිවේෂණය හෝ යොමු GPU. Master Reference සැමවිටම යොමු GPU භාවිතා කරයි. VAAPI නොලැබේ නම් GPU ද්විරේඛීය ක්‍රමය භාවිතා කරයි."
+
+msgctxt "#40909"
+msgid "Bilinear (GPU)"
+msgstr "ද්විරේඛීය (GPU)"
+
+msgctxt "#40910"
+msgid "VAAPI"
+msgstr "VAAPI"
+
+msgctxt "#40911"
+msgid "Set HDR target peak"
+msgstr "HDR ඉලක්ක උපරිම දීප්තිය සකසන්න"
+
+msgctxt "#40912"
+msgid "Set HDR target gamut"
+msgstr "HDR ඉලක්ක වර්ණ ආවරණ පරාසය සකසන්න"
+
+msgctxt "#40913"
+msgid "Dolby Vision : Master Reference"
+msgstr "Dolby Vision : Master Reference"
+
+msgctxt "#40914"
+msgid "Dolby Vision : Adaptive HDR Mapping"
+msgstr "Dolby Vision : අනුවර්තී HDR සිතියම්කරණය"
+
+msgctxt "#40915"
+msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
+msgstr "විදැහුම් අමතර ධාරිතාව ප්‍රමාණවත් නොවේ. Dolby Vision යොමු වෙත මාරු වේ."
+
+msgctxt "#40916"
+msgid " - Master Reference output"
+msgstr " - Master Reference ප්‍රතිදානය"
+
+msgctxt "#40917"
+msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
+msgstr "කැමති TV-Led සම්ප්‍රේෂණය. පැතිකඩ 5 සෘජු IPT ලෙස පවතී."
+
+msgctxt "#40918"
+msgid "YCbCr"
+msgstr "YCbCr"
+
+msgctxt "#40919"
+msgid "IPT-PQc2"
+msgstr "IPT-PQc2"
+
+msgctxt "#40920"
+msgid "Allow Master Reference to switch to Reference"
+msgstr "Master Reference යොමු වෙත මාරු වීමට ඉඩ දෙන්න"
+
+msgctxt "#40921"
+msgid "Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict."
+msgstr "විදැහුම් අමතර ධාරිතාව අඛණ්ඩව ප්‍රමාණවත් නොවන විට මාරු වන්න. අක්‍රිය කිරීම Master Reference දැඩිව පවත්වා ගනී."
+
+msgctxt "#40922"
+msgid "HDR10+ : Conversion"
+msgstr "HDR10+ : පරිවර්තනය"
+
+msgctxt "#40923"
+msgid "No HDR10+ via HDMI"
+msgstr "HDMI හරහා HDR10+ නැත"
+
+msgctxt "#40925"
+msgid "Disable L2 trims"
+msgstr "L2 ගැළපීම් අක්‍රිය කරන්න"
+
+msgctxt "#40926"
+msgid "Reference and Master Reference only. L8 trims remain active."
+msgstr "යොමු සහ Master Reference පමණි. L8 ගැළපීම් සක්‍රියව පවතී."
+
+msgctxt "#40940"
+msgid "Bitmap subtitles (PGS/DVB)"
+msgstr "බිට්මැප් උපසිරැසි (PGS/DVB)"
+
+msgctxt "#40941"
+msgid "Bitmap subtitle authoring"
+msgstr "බිට්මැප් උපසිරැසි නිර්මාණ වර්ණ අවකාශය"
+
+msgctxt "#40942"
+msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
+msgstr "ස්වයංක්‍රීය මුල් අර්ථ නිරූපණය පවත්වා ගනී. අවශ්‍ය විට SDR හෝ PQ තෝරන්න. යෙදීමට උපසිරැසි පථය යළි තෝරන්න හෝ ධාවනය යළි විවෘත කරන්න. තැටි මෙනු ඇතුළත් නොවේ."
+
+msgctxt "#40943"
+msgid "Auto (native interpretation)"
+msgstr "ස්වයංක්‍රීය (මුල් අර්ථ නිරූපණය)"
+
+msgctxt "#40944"
+msgid "SDR (BT.709)"
+msgstr "SDR (BT.709)"
+
+msgctxt "#40945"
+msgid "HDR PQ (BT.2020)"
+msgstr "HDR PQ (BT.2020)"
+
+msgctxt "#40946"
+msgid "Bitmap subtitle position"
+msgstr "බිට්මැප් උපසිරැසි පිහිටීම"
+
+msgctxt "#40947"
+msgid "Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged."
+msgstr "සම්පූර්ණ බිට්මැප් උපසිරැසි කොටස මුල් වීඩියෝවට හෝ තිර ජ්‍යාමිතියට සාපේක්ෂව ගෙනයන්න. පෙළ උපසිරැසි සහ තැටි මෙනු චිත්‍රක වෙනස් නොවේ."
+
+msgctxt "#40948"
+msgid "Original placement"
+msgstr "මුල් පිහිටීම"
+
+msgctxt "#40949"
+msgid "Bottom of video"
+msgstr "වීඩියෝවේ පහළ"
+
+msgctxt "#40950"
+msgid "Top of video"
+msgstr "වීඩියෝවේ ඉහළ"
+
+msgctxt "#40951"
+msgid "Bottom of screen"
+msgstr "තිරයේ පහළ"
+
+msgctxt "#40952"
+msgid "Top of screen"
+msgstr "තිරයේ ඉහළ"
+
+msgctxt "#40953"
+msgid "Manual offset"
+msgstr "අතින් විස්ථාපනය"
+
+msgctxt "#40954"
+msgid "Bitmap subtitle vertical offset"
+msgstr "බිට්මැප් උපසිරැසි සිරස් විස්ථාපනය"
+
+msgctxt "#40955"
+msgid "Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback."
+msgstr "ධන අගයන් බිට්මැප් උපසිරැසි ඉහළට ගෙනයයි. සම්පූර්ණ කොටස තිරය තුළ පවතී. ශූන්‍යය තෝරාගත් පිහිටීම පවත්වා ගනී. අතින් විස්ථාපනය යටතේ subtitleshiftup සහ subtitleshiftdown ක්‍රියා ධාවනය අතරතුර මෙම අගය වෙනස් කරයි."
+
+msgctxt "#40956"
+msgid "Bitmap subtitle size"
+msgstr "බිට්මැප් උපසිරැසි ප්‍රමාණය"
+
+msgctxt "#40957"
+msgid "100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen."
+msgstr "100% මුල් ප්‍රමාණය පවත්වා ගනී. බහු පේළි බිට්මැප් එකම කොටසක් ලෙස ප්‍රමාණය වෙනස් කරයි; අධිප්‍රමාණ කොටස් තිරයට ගැළපෙන ලෙස සීමා කෙරේ."
+
+msgctxt "#40958"
+msgid "SDR-authored bitmap brightness"
+msgstr "SDR තුළ නිර්මාණය කළ බිට්මැප් දීප්තිය"
+
+msgctxt "#40959"
+msgid "SDR-authored bitmap saturation"
+msgstr "SDR තුළ නිර්මාණය කළ බිට්මැප් සංතෘප්තිය"
+
+msgctxt "#40960"
+msgid "PQ-authored bitmap brightness"
+msgstr "PQ තුළ නිර්මාණය කළ බිට්මැප් දීප්තිය"
+
+msgctxt "#40961"
+msgid "PQ-authored bitmap saturation"
+msgstr "PQ තුළ නිර්මාණය කළ බිට්මැප් සංතෘප්තිය"
+
+msgctxt "#40962"
+msgid "Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged."
+msgstr "සංයෝජනයට පෙර බිට්මැප් උපසිරැසි පමණක් ඒවා නිර්මාණය කළ වර්ණ අවකාශය තුළ සකසන්න. 100% මුල් වර්ණ පවත්වා ගනී. විරාමයේදීද වෙනස්කම් අදාළ වේ. පෙළ උපසිරැසි, තැටි මෙනු සහ චිත්‍රපට පික්සල වෙනස් නොවේ."
+
+msgctxt "#40970"
+msgid "Dolby Vision : Rendering"
+msgstr "Dolby Vision : විදැහුම්කරණය"
+
+msgctxt "#40971"
+msgid "Pixels unchanged. No HDR10+ curve or saturation."
+msgstr "පික්සල වෙනස් නොවේ. HDR10+ වක්‍රයක් හෝ සංතෘප්තියක් නැත."
+
+msgctxt "#40980"
+msgid "Add CM4.0 metadata"
+msgstr "CM4.0 පාරදත්ත එකතු කරන්න"
+
+msgctxt "#40981"
+msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
+msgstr "වීඩියෝ පික්සල වෙනස් නොකර හෝ L2 ගැළපීම් ඉවත් නොකර CM4 පාරදත්ත එක් කරයි. රූපවාහිනී විදැහුම්කරණය වෙනස් විය හැක. යොමු සහ Master ප්‍රකාර පමණි."
+
+msgctxt "#40982"
+msgid "Only if source has no L2 trims"
+msgstr "මූලාශ්‍රයේ L2 ගැළපීම් නැති විට පමණි"
+
+msgctxt "#40983"
+msgid "Always"
+msgstr "සැමවිටම"
+
+msgctxt "#40984"
+msgid "Auto"
+msgstr "ස්වයංක්‍රීය"
+
+msgctxt "#40985"
+msgid "Auto 2"
+msgstr "ස්වයංක්‍රීය 2"
+
+msgctxt "#40986"
+msgid " - CM4.0 Auto trigger"
+msgstr " - CM4.0 ස්වයංක්‍රීය සක්‍රිය කිරීමේ කොන්දේසිය"
+
+msgctxt "#40987"
+msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
+msgstr "මූලාශ්‍රය: රූපවාහිනී උපරිම දීප්තිය මාස්ටරින් උපරිමය ආවරණය කරන විට එක් කරන්න. අනෙකුත් තේරීම් ස්ථාවර මාස්ටරින් සීමාවක් භාවිතා කරයි. L2 නැති මූලාශ්‍ර සැමවිටම සුදුසුයි."
+
+msgctxt "#40988"
+msgid "Source"
+msgstr "මූලාශ්‍රය"
+
+msgctxt "#40989"
+msgid "1000 nits"
+msgstr "නිට් 1000"
+
+msgctxt "#40990"
+msgid "2000 nits"
+msgstr "නිට් 2000"
+
+msgctxt "#40991"
+msgid "4000 nits"
+msgstr "නිට් 4000"
+
+msgctxt "#40992"
+msgid "10000 nits"
+msgstr "නිට් 10000"
+
+msgctxt "#40993"
+msgid "CM4.0 Auto 2 headroom (%)"
+msgstr "CM4.0 ස්වයංක්‍රීය 2 අමතර ඉඩ (%)"
+
+msgctxt "#40994"
+msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
+msgstr "L1 උපරිමය රූපවාහිනී උපරිම දීප්තිය හා මෙම අමතර ඉඩේ එකතුවට ගැළපෙන තාක් එකතු කරන්න. රූපවාහිනී උපරිම දීප්තිය අවශ්‍යයි. L2 නැති මූලාශ්‍ර සැමවිටම සුදුසුයි."
+
+msgctxt "#40995"
+msgid "Reference (GPU)"
+msgstr "යොමු (GPU)"
+
+msgctxt "#41012"
+msgid "HDR10+ default playback"
+msgstr "HDR10+ පෙරනිමි ධාවනය"
+
+msgctxt "#41013"
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgstr "HDR10+ මූලාශ්‍ර සඳහා පෙරනිමි ධාවන මාර්ගය තෝරන්න. නව ගොනු මෙම පෙරනිමිය භාවිතා කරයි. ධාවන මෙනු තේරීම් අදාළ වන්නේ වත්මන් ගොනුවට පමණි. Kodi පෙරනිමිය Kodi හි මුල් ධාවනය භාවිතා කරයි."
+
+msgctxt "#41014"
+msgid "HDR10+ : Native"
+msgstr "HDR10+ : මුල්"
+
+msgctxt "#41030"
+msgid " - HDR10 rendering peak brightness"
+msgstr " - HDR10 විදැහුම් උපරිම දීප්තිය"
+
+msgctxt "#41031"
+msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
+msgstr "මනින ලද උපරිමය අතින් ඇතුළත් කරන්න: නිට් 50 සිට 10000 දක්වා, නිට් 0.1 පියවරෙන්. ශූන්‍යය වින්‍යාස කර නොමැති බවයි. ධාවකය කරන මෙම සිතියම්කරණය සංසන්දනය කරන විට සංදර්ශකයේ අමතර ටෝන සිතියම්කරණය අක්‍රිය කරන්න."
+
+msgctxt "#41032"
+msgid " - HDR10 rendering display black level"
+msgstr " - HDR10 විදැහුම් සංදර්ශක කළු මට්ටම"
+
+msgctxt "#41033"
+msgid "Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut."
+msgstr "සංදර්ශකයේ ඇස්තමේන්තු කළ අවම කළු මට්ටම. අභිරුචි අගය උපරිම දීප්තිය හෝ වර්ණ ආවරණ පරාසය වෙනස් නොකර ඇස්තමේන්තුව ප්‍රතිස්ථාපනය කරයි."
+
+msgctxt "#41034"
+msgid "OLED (0 nits)"
+msgstr "OLED (නිට් 0)"
+
+msgctxt "#41035"
+msgid "LCD / Mini-LED (0.005 nits)"
+msgstr "LCD / Mini-LED (නිට් 0.005)"
+
+msgctxt "#41036"
+msgid "Projector (0.05 nits)"
+msgstr "ප්‍රක්ෂේපකය (නිට් 0.05)"
+
+msgctxt "#41037"
+msgid "Custom"
+msgstr "අභිරුචි"
+
+msgctxt "#41038"
+msgid " - HDR10 rendering custom black level (nits)"
+msgstr " - HDR10 විදැහුම් අභිරුචි කළු මට්ටම (නිට්)"
+
+msgctxt "#41039"
+msgid "0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset."
+msgstr "නිට් 0 සිට 0.5 දක්වා, නිට් 0.0001 පියවරෙන්. තෝරාගත් කළු මට්ටමේ පෙරසැකසුමෙන් ස්වාධීනව මෙම අගය මතක තබා ගනී."
+
+msgctxt "#41040"
+msgid " - HDR10 rendering target color gamut"
+msgstr " - HDR10 විදැහුම් ඉලක්ක වර්ණ ආවරණ පරාසය"
+
+msgctxt "#41041"
+msgid "Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut."
+msgstr "නාමික විදැහුම් වර්ණ පරිමාව. HDMI ප්‍රතිදානය BT.2020 PQ ලෙස පවතී. BT.2020 තේරීමෙන් සංදර්ශකය මුළු වර්ණ ආවරණ පරාසයම ආවරණය කරන බව අදහස් නොවේ."
+
+msgctxt "#41100"
+msgid "Optimized GUI rendering"
+msgstr "ප්‍රශස්ත GUI විදැහුම්කරණය"
+
+msgctxt "#41101"
+msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
+msgstr "සහය දක්වන GPU මත Dolby Vision ධාවනයේදී GUI සංයෝජන කාර්යය අඩු කරන්න. චිත්‍රපට පික්සල හා පාරදත්ත වෙනස් නොවේ; GUI හි ඉතා කුඩා වෙනස්කම් ඇති විය හැක. අක්‍රිය කිරීම පවතින විදැහුම් මාර්ගය තබා ගනී."
+
+msgctxt "#41120"
+msgid "Use encoded frame as Dolby Vision active area"
+msgstr "කේතනය කළ රාමුව Dolby Vision සක්‍රිය ප්‍රදේශය ලෙස භාවිතා කරන්න"
+
+msgctxt "#41121"
+msgid "Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed."
+msgstr "ගැළපෙන පාරදත්ත නොමැතිව කලින් කපා ඇති ගොනු සඳහා පමණක් 5 මට්ටමේ මායිම් නොසලකන්න. Kodi විශාලනය සහ පිහිටුවීම තවමත් අදාළ වේ. අක්‍රිය කිරීම නිර්මාණකරු නියම කළ සක්‍රිය ප්‍රදේශය පවත්වා ගනී; ස්වයංක්‍රීය දර්ශන අනුපාත නිවැරදි කිරීමක් සිදු නොවේ."
+
+msgctxt "#41130"
+msgid "SDR : Conversion"
+msgstr "SDR : පරිවර්තනය"
+
+msgctxt "#41131"
+msgid "HLG default playback"
+msgstr "HLG පෙරනිමි ධාවනය"
+
+msgctxt "#41132"
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgstr "මුල් HLG වීඩියෝ සඳහා පෙරනිමි ධාවන මාර්ගය තෝරන්න. ධාවන මෙනු තේරීම් අදාළ වන්නේ වත්මන් ගොනුවට පමණි. Kodi පෙරනිමිය මුල් HLG ධාවනය භාවිතා කරයි. SDR විදැහුම්කරණය වින්‍යාස කළ HDR/DV සිට SDR ඉලක්කය භාවිතා කරයි."
+
+msgctxt "#41133"
+msgid " - HDR/DV to SDR target"
+msgstr " - HDR/DV සිට SDR ඉලක්කය"
+
+msgctxt "#41134"
+msgid "BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor."
+msgstr "BT.709 ඉලක්කය HDR10, HDR10+ සහ Dolby Vision සිට SDR පරිවර්තනය සඳහා පමණි. මුල් SDR ධාවනය වෙනස් නොවේ. අභිරුචි අගයන් උපරිම දීප්තිය, ගැමා සහ අවම කළු මට්ටම සකසයි."
+
+msgctxt "#41135"
+msgid "Reference (100 nits / gamma 2.4)"
+msgstr "යොමු (නිට් 100 / ගැමා 2.4)"
+
+msgctxt "#41136"
+msgid "Bright room (200 nits / gamma 2.2)"
+msgstr "දීප්තිමත් කාමරය (නිට් 200 / ගැමා 2.2)"
+
+msgctxt "#41137"
+msgid "Custom / Projector"
+msgstr "අභිරුචි / ප්‍රක්ෂේපකය"
+
+msgctxt "#41138"
+msgid " - SDR target peak (nits)"
+msgstr " - SDR ඉලක්ක උපරිම දීප්තිය (නිට්)"
+
+msgctxt "#41139"
+msgid " - SDR target gamma"
+msgstr " - SDR ඉලක්ක ගැමා"
+
+msgctxt "#41140"
+msgid " - SDR target black (nits)"
+msgstr " - SDR ඉලක්ක කළු මට්ටම (නිට්)"
+
+msgctxt "#41141"
+msgid "Check SDR target settings"
+msgstr "SDR ඉලක්ක සැකසුම් පරීක්ෂා කරන්න"
+
+msgctxt "#41142"
+msgid "Checking rendering support"
+msgstr "විදැහුම් සහය පරීක්ෂා කරයි"
+
+msgctxt "#41200"
+msgid "LLDV output format"
+msgstr "LLDV ප්‍රතිදාන ආකෘතිය"
+
+msgctxt "#41201"
+msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Dolby Vision : LLDV Reference සඳහා කැමති ආකෘතිය තෝරන්න. ලබාගත හැකියාව සංදර්ශකය, ධාවකය සහ වත්මන් HDMI කාල සැකසුම මත රඳා පවතී."
+
+msgctxt "#41202"
+msgid "Automatic"
+msgstr "ස්වයංක්‍රීය"
+
+msgctxt "#41203"
+msgid "YCbCr 4:2:2 · 10 bits"
+msgstr "YCbCr 4:2:2 · 10 bits"
+
+msgctxt "#41204"
+msgid "YCbCr 4:2:2 · 12 bits"
+msgstr "YCbCr 4:2:2 · 12 bits"
+
+msgctxt "#41205"
+msgid "RGB 4:4:4 · 10 bits"
+msgstr "RGB 4:4:4 · 10 bits"
+
+msgctxt "#41206"
+msgid "RGB 4:4:4 · 12 bits"
+msgstr "RGB 4:4:4 · 12 bits"
+
+msgctxt "#41207"
+msgid "YCbCr 4:4:4 · 10 bits"
+msgstr "YCbCr 4:4:4 · 10 bits"
+
+msgctxt "#41208"
+msgid "YCbCr 4:4:4 · 12 bits"
+msgstr "YCbCr 4:4:4 · 12 bits"
+
+msgctxt "#41209"
+msgid "No valid display data"
+msgstr "වලංගු සංදර්ශක දත්ත නැත"
+
+msgctxt "#41210"
+msgid "Not advertised by the display for LLDV"
+msgstr "සංදර්ශකය LLDV සඳහා මෙම ආකෘතිය දක්වා නැත"
+
+msgctxt "#41211"
+msgid "Not qualified by driver"
+msgstr "ධාවකය තහවුරු කර නැත"
+
+msgctxt "#41212"
+msgid "HDMI mode unsupported"
+msgstr "HDMI ප්‍රකාරයට සහය නැත"
+
+msgctxt "#41213"
+msgid "No compatible format"
+msgstr "අනුකූල ආකෘතියක් නැත"
+
+msgctxt "#41214"
+msgid "Active on HDMI"
+msgstr "HDMI මත සක්‍රියයි"
+
+msgctxt "#41215"
+msgid "Available as a format preference"
+msgstr "කැමති ආකෘතියක් ලෙස ලබාගත හැක"
+
+msgctxt "#41216"
+msgid "HDMI transport uses 12-bit fields"
+msgstr "HDMI සම්ප්‍රේෂණය බිටු 12 ක්ෂේත්‍ර භාවිතා කරයි"
+
+msgctxt "#41217"
+msgid "4:2:2 · 10-bit · Forced · experimental"
+msgstr "4:2:2 · 10-bit · බල කළ · පර්යේෂණාත්මක"
+
+msgctxt "#41218"
+msgid "Active · forced · experimental"
+msgstr "සක්‍රියයි · බල කළ · පර්යේෂණාත්මක"
+
+msgctxt "#41221"
+msgid "Dolby Vision : LLDV Reference"
+msgstr "Dolby Vision : LLDV Reference"
+
+msgctxt "#41222"
+msgid "No compatible LLDV output at this timing"
+msgstr "මෙම කාල සැකසුමට අනුකූල LLDV ප්‍රතිදානයක් නැත"
+
+msgctxt "#41223"
+msgid "Requires 10-bit HDMI"
+msgstr "බිටු 10 HDMI අවශ්‍යයි"
+
+msgctxt "#41224"
+msgid "Dolby Vision picture metadata is missing or unusable."
+msgstr "Dolby Vision රූප පාරදත්ත නැත හෝ භාවිතා කළ නොහැක."
+
+msgctxt "#41225"
+msgid "CB1 log detail"
+msgstr "CB1 සටහන් විස්තර"
+
+msgctxt "#41226"
+msgid "Normal"
+msgstr "සාමාන්‍ය"
+
+msgctxt "#41227"
+msgid "Enhanced"
+msgstr "වැඩිදියුණු කළ"
+
+msgctxt "#41228"
+msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
+msgstr "සාමාන්‍ය CB1 අනතුරු ඇඟවීම්, දෝෂ සහ ප්‍රධාන ධාවන හා සංදර්ශක සිදුවීම් තබයි. වැඩිදියුණු කළ ප්‍රකාරයට සවිස්තර CB1 දෝෂ විනිශ්චය ඇතුළත් වේ. Kodi දෝෂ නිරාකරණ සටහන් වෙනම පාලනය කෙරේ."
+
+msgctxt "#41260"
+msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
+msgstr "Dolby Digital / Dolby Digital Plus සඳහා සංවාද හඬ මට්ටම් සාමාන්‍යකරණය අක්‍රිය කරන්න"
+
+msgctxt "#41261"
+msgid "Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged."
+msgstr "සහය දක්වන AC-3 සහ E-AC-3 සෘජු සම්ප්‍රේෂණ ප්‍රවාහවල සංවාද හඬ මට්ටම් සාමාන්‍යකරණය උදාසීන කර මුල් විකේතනය කළ මට්ටම පවත්වා ගන්න. Dolby Digital Plus Atmos වෙනස් නොකර සෘජුව යවයි."
+
+msgctxt "#41264"
+msgid "Disable dialogue normalization for Dolby TrueHD Atmos"
+msgstr "Dolby TrueHD Atmos සඳහා සංවාද හඬ මට්ටම් සාමාන්‍යකරණය අක්‍රිය කරන්න"
+
+msgctxt "#41265"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams."
+msgstr "සහය දක්වන Dolby TrueHD සෘජු සම්ප්‍රේෂණ ප්‍රවාහවල Atmos ඉදිරිපත් කිරීමේ සංවාද හඬ මට්ටම් සාමාන්‍යකරණය උදාසීන කරන්න."
+
+msgctxt "#41266"
+msgid "Disable dialogue normalization for DTS / DTS-HD"
+msgstr "DTS / DTS-HD සඳහා සංවාද හඬ මට්ටම් සාමාන්‍යකරණය අක්‍රිය කරන්න"
+
+msgctxt "#41267"
+msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
+msgstr "සහය දක්වන DTS සහ DTS-HD සෘජු සම්ප්‍රේෂණ ප්‍රවාහවල සංවාද හඬ මට්ටම් සාමාන්‍යකරණය උදාසීන කරන්න."
+
+msgctxt "#41270"
+msgid "SDR output gamut"
+msgstr "SDR ප්‍රතිදාන වර්ණ ආවරණ පරාසය"
+
+msgctxt "#41271"
+msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
+msgstr "SDR වීඩියෝ ධාවනයේ වර්ණ ආවරණ පරාසය තෝරන්න. ස්වයංක්‍රීය සහය දක්වන මුල් SDR පවත්වා ගනිමින් SDR පරිවර්තනයට BT.709 භාවිතා කරයි."
+
+msgctxt "#41272"
+msgid "BT.709"
+msgstr "BT.709"
+
+msgctxt "#41273"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+msgctxt "#41274"
+msgid "The display does not advertise the selected BT.2020 format."
+msgstr "සංදර්ශකය තෝරාගත් BT.2020 ආකෘතිය ප්‍රකාශ නොකරයි."
+
+msgctxt "#41275"
+msgid "BT.2020 is unavailable for the current HDMI output."
+msgstr "වත්මන් HDMI ප්‍රතිදානය සඳහා BT.2020 ලබාගත නොහැක."
+
+msgctxt "#41276"
+msgid "Dolby Vision active area"
+msgstr "Dolby Vision සක්‍රිය ප්‍රදේශය"
+
+msgctxt "#41280"
+msgid "Display EDID unavailable"
+msgstr "සංදර්ශක EDID නොලැබේ"
+
+msgctxt "#41281"
+msgid "Display EDID incomplete"
+msgstr "සංදර්ශක EDID අසම්පූර්ණයි"
+
+msgctxt "#41282"
+msgid "Display EDID invalid"
+msgstr "සංදර්ශක EDID අවලංගුයි"
+
+msgctxt "#41283"
+msgid "TV does not announce Dolby Vision"
+msgstr "TV EDID තුළ Dolby Vision සහාය දක්වා නැත"
+
+msgctxt "#41284"
+msgid "Unsupported or ambiguous Dolby Vision EDID block"
+msgstr "Dolby Vision EDID කොටස: සහය නැති/අපැහැදිලි"
+
+msgctxt "#41285"
+msgid "TV does not announce Low-Latency Dolby Vision"
+msgstr "TV: LLDV ප්‍රකාශ කර නැත"
+
+msgctxt "#41286"
+msgid "Invalid LLDV luminance in EDID"
+msgstr "EDID හි LLDV දීප්තිය අවලංගුයි"
+
+msgctxt "#41287"
+msgid "Invalid LLDV primaries in EDID"
+msgstr "EDID හි LLDV ප්‍රාථමික වර්ණ අවලංගුයි"
+
+msgctxt "#41288"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#41289"
+msgid "Available"
+msgstr "ලබාගත හැක"
+
+msgctxt "#41290"
+msgid "EDID"
+msgstr "EDID"
+
+msgctxt "#41291"
+msgid "LLDV only"
+msgstr "LLDV පමණි"
+
+msgctxt "#41292"
+msgid "TV-led + LLDV"
+msgstr "TV-led + LLDV"
+
+msgctxt "#41293"
+msgid "TV-led only"
+msgstr "TV-led පමණි"
+
+msgctxt "#41294"
+msgid "Peak / black"
+msgstr "උපරිම / කළු"
+
+msgctxt "#41295"
+msgid "EDID primaries"
+msgstr "EDID ප්‍රාථමික වර්ණ"
+
+msgctxt "#41296"
+msgid "Driver transport"
+msgstr "ධාවක සම්ප්‍රේෂණය"
+
+msgctxt "#41298"
+msgid "Driver rejected format"
+msgstr "ධාවකය ආකෘතිය ප්‍රතික්ෂේප කළේය"
+
+msgctxt "#41299"
+msgid "HDMI timing"
+msgstr "HDMI කාල සැකසුම"
+
+msgctxt "#41300"
+msgid "Invalid EDID target gamut"
+msgstr "EDID ඉලක්ක වර්ණ ආවරණ පරාසය අවලංගුයි"
+
+msgctxt "#41301"
+msgid "Kodi default"
+msgstr "Kodi : පෙරනිමි"
+
+msgctxt "#41302"
+msgid "Upscaler – 1080p and above"
+msgstr "විභේදන වර්ධකය – 1080p සහ ඉහළ"
+
+msgctxt "#41303"
+msgid "Upscaler – Below 1080p"
+msgstr "විභේදන වර්ධකය – 1080p ට පහළ"
+
+msgctxt "#41304"
+msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgstr "මූලාශ්‍ර වීඩියෝ විභේදනය අනුව පෙරහන තෝරන්න. Kodi පෙරනිමිය පවතින වීඩියෝ පරිමාණ සැකසුම් පවත්වා ගනී."
+
+msgctxt "#41305"
+msgid "Upscaler"
+msgstr "විභේදන වර්ධකය"
+
+msgctxt "#41306"
+msgid "FSR 1 (EASU)"
+msgstr "FSR 1 (EASU)"
+
+msgctxt "#41307"
+msgid "FSRCNNX x2"
+msgstr "FSRCNNX x2"
+
+msgctxt "#41308"
+msgid "Anime4K Fast"
+msgstr "Anime4K Fast"
+
+msgctxt "#41309"
+msgid "FSR 1 (EASU + RCAS)"
+msgstr "FSR 1 (EASU + RCAS)"
+
+msgctxt "#41310"
+msgid "HDR10 : Native"
+msgstr "HDR10 : මුල්"
+
+msgctxt "#41311"
+msgid "HLG : Native"
+msgstr "HLG : මුල්"
+
+msgctxt "#41320"
+msgid "Display details"
+msgstr "තිර විස්තර"
+
+msgctxt "#41321"
+msgid "LLDV available"
+msgstr "LLDV ලබාගත හැක"
+
+msgctxt "#41322"
+msgid "LLDV unavailable"
+msgstr "LLDV ලබාගත නොහැක"
+
+msgctxt "#41323"
+msgid "Dolby Vision EDID"
+msgstr "Dolby Vision EDID"
+
+msgctxt "#41324"
+msgid "TV modes"
+msgstr "රූපවාහිනී ප්‍රකාර"
+
+msgctxt "#41325"
+msgid "Peak luminance"
+msgstr "උපරිම දීප්තිය"
+
+msgctxt "#41326"
+msgid "Black level"
+msgstr "කළු මට්ටම"
+
+msgctxt "#41327"
+msgid "Red x/y"
+msgstr "රතු x/y"
+
+msgctxt "#41328"
+msgid "Green x/y"
+msgstr "කොළ x/y"
+
+msgctxt "#41329"
+msgid "Blue x/y"
+msgstr "නිල් x/y"
+
+msgctxt "#41330"
+msgid "EDID size"
+msgstr "EDID ප්‍රමාණය"
+
+msgctxt "#41331"
+msgid "Forced · experimental"
+msgstr "බල කළ · පර්යේෂණාත්මක"
+
+msgctxt "#41332"
+msgid "Not advertised by TV"
+msgstr "රූපවාහිනියෙන් දක්වා නැත"
+
+msgctxt "#41334"
+msgid "HDR10+ needs 10-bit output"
+msgstr "HDR10+ සඳහා බිටු 10 ප්‍රතිදානය අවශ්‍යයි"
+
+msgctxt "#41335"
+msgid "Driver lacks HDR10+"
+msgstr "ධාවකයට HDR10+ සහය නැත"
+
+msgctxt "#41336"
+msgid "TV lacks HDR10+"
+msgstr "රූපවාහිනියට HDR10+ සහය නැත"
+
+msgctxt "#41337"
+msgid "HDR10+ packet not sent"
+msgstr "HDR10+ පැකට්ටුව යවා නැත"
+
+msgctxt "#41338"
+msgid "HDR10+ metadata unsupported"
+msgstr "HDR10+ පාරදත්ත සඳහා සහය නැත"
+
+msgctxt "#41339"
+msgid "4:2:2 · Forced, experimental"
+msgstr "4:2:2 · බල කළ, පර්යේෂණාත්මක"
+
+msgctxt "#41340"
+msgid "Choose a compatible HDMI format"
+msgstr "අනුකූල HDMI ආකෘතියක් තෝරන්න"
+
+msgctxt "#41341"
+msgid "EDID RGB / YCbCr 4:4:4"
+msgstr "EDID RGB / YCbCr 4:4:4"
+
+msgctxt "#41342"
+msgid "Packed · experimental"
+msgstr "ඇසුරුම් කළ · පර්යේෂණාත්මක"
+
+msgctxt "#41343"
+msgid "EDID primaries adjusted to BT.2020 gamut."
+msgstr "EDID ප්‍රාථමික වර්ණ BT.2020 වර්ණ ආවරණ පරාසයට සකසා ඇත."
+
+msgctxt "#41344"
+msgid "Dolby Vision Player-led"
+msgstr "ධාවකය සකසන Dolby Vision"
+
+msgctxt "#41345"
+msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
+msgstr "TV-led Dolby Vision: HDMI ප්‍රකාරය ප්‍රතික්ෂේප විය (RGB 8-bit අවශ්‍යයි)."
+
+msgctxt "#41500"
+msgid "Treat Dolby Vision + HDR10+ as"
+msgstr "Dolby Vision + HDR10+ මෙසේ සලකන්න"
+
+msgctxt "#41501"
+msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
+msgstr "තහවුරු කළ HDR10+ පාරදත්ත සහිත HEVC Dolby Vision පැතිකඩ 7 හා 8.1 වීඩියෝ සඳහා පෙරනිමි ආදාන ආකෘතිය තෝරන්න. වීඩියෝවක් විවෘත කරන විට සැකසුම අදාළ වේ."
+
+msgctxt "#41502"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#41503"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#41504"
+msgid "Unsupported frame rate ({} fps)"
+msgstr "සහය නොදක්වන රාමු අනුපාතය ({} fps)"
+
+msgctxt "#41505"
+msgid "{} fps too high for LLDV. HDR10"
+msgstr "LLDV සඳහා {} fps ඉතා වැඩියි. HDR10"
+
+msgctxt "#41506"
+msgid "This display requires LLDV. Select LLDV Reference."
+msgstr "මෙම සංදර්ශකයට LLDV අවශ්‍යයි. LLDV Reference තෝරන්න."
+
+msgctxt "#41510"
+msgid "SDR default playback"
+msgstr "SDR පෙරනිමි ධාවනය"
+
+msgctxt "#41511"
+msgid "SDR : Native"
+msgstr "SDR : මුල්"
+
+msgctxt "#41512"
+msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
+msgstr "මුල් SDR තෝරන්න හෝ SDR, HDR10 (නිට් 1000) හෝ Dolby Vision (නිට් 600) දක්වා පුළුල් කරන්න."
+
+msgctxt "#41513"
+msgid "Reset CB1 settings to defaults"
+msgstr "CB1 සැකසුම් පෙරනිමියට යළි සකසන්න"
+
+msgctxt "#41514"
+msgid "Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged."
+msgstr "රූපවාහිනී පැතිකඩ රඳවාගෙන CB1 සැකසුම් පෙරනිමියට ප්‍රතිසාධනය කරන්න. අනෙකුත් Kodi සැකසුම් වෙනස් නොවේ."
+
+msgctxt "#41515"
+msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
+msgstr "සියලු CB1 සැකසුම් පෙරනිමියට යළි සකසන්නද? රූපවාහිනී පැතිකඩ රඳවා ගැනේ."
+
+msgctxt "#41516"
+msgid "Stop playback before resetting CB1 settings."
+msgstr "CB1 සැකසුම් යළි සැකසීමට පෙර ධාවනය නවත්වන්න."
+
+msgctxt "#41517"
+msgid "CB1 settings could not be reset."
+msgstr "CB1 සැකසුම් යළි සැකසිය නොහැකි විය."
+
+msgctxt "#41518"
+msgid "Upscalers"
+msgstr "විශාලනය"
+
+msgctxt "#41519"
+msgid "Circuits"
+msgstr "පරිපථ"
+
+msgctxt "#41520"
+msgid "Applies to this video only."
+msgstr "මෙම වීඩියෝවට පමණක් අදාළයි."
+
+msgctxt "#41521"
+msgid "No upscaling at the current resolution."
+msgstr "වත්මන් විභේදනයේදී විභේදනය වැඩි නොවේ."
+
+msgctxt "#41522"
+msgid "Requires native SDR8 or HDR10 10-bit."
+msgstr "මුල් SDR8 හෝ HDR10 10-bit අවශ්‍යයි."
+
+msgctxt "#41523"
+msgid "Requires Dolby Vision Master Reference."
+msgstr "Dolby Vision Master Reference අවශ්‍යයි."
+
+msgctxt "#41524"
+msgid "Requires more than 1.3× enlargement."
+msgstr "1.3× ට වඩා වැඩි විශාලනයක් අවශ්‍යයි."
+
+msgctxt "#41525"
+msgid "Not supported by the current renderer."
+msgstr "වත්මන් විදැහුම්කරු සහාය නොදක්වයි."
+
+msgctxt "#41526"
+msgid "Video size unavailable."
+msgstr "වීඩියෝ මාන ලබාගත නොහැක."
+
+msgctxt "#41527"
+msgid "Source format not supported."
+msgstr "මූලාශ්‍ර ආකෘතියට සහාය නොදක්වයි."
+
+msgctxt "#41528"
+msgid "Insufficient memory for Dolby Vision analysis."
+msgstr "Dolby Vision විශ්ලේෂණයට මතකය ප්‍රමාණවත් නැත."
+
+msgctxt "#41529"
+msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
+msgstr "Dolby Vision විශ්ලේෂණයට මතකය ප්‍රමාණවත් නැත. මුල් වීඩියෝ ප්‍රතිදානය භාවිත කරයි."
+
+msgctxt "#41530"
+msgid "Uses Kodi scaling for enlargement below 1%."
+msgstr "1% ට අඩු විශාල කිරීම් Kodi මගින් සිදු කරයි."
+
+msgctxt "#41600"
+msgid "1 target · {} nits"
+msgstr "ඉලක්ක 1 · {} නිට්"
+
+msgctxt "#41601"
+msgid "1: {} nits · {} custom"
+msgstr "1: {} නිට් · අභිරුචි {}"
+
+msgctxt "#41602"
+msgid "AI model"
+msgstr "AI ආකෘතිය"
+
+msgctxt "#41603"
+msgid "AI-generated L1/L3"
+msgstr "AI ජනිත L1/L3"
+
+msgctxt "#41604"
+msgid "As authored in the file"
+msgstr "ගොනුවේ මුලින් සකසා ඇති පරිදි"
+
+msgctxt "#41605"
+msgid "Aspect ratio"
+msgstr "දර්ශන අනුපාතය"
+
+msgctxt "#41606"
+msgid "Audio"
+msgstr "ශ්‍රව්‍ය"
+
+msgctxt "#41607"
+msgid "Average MaxRGB"
+msgstr "සාමාන්‍ය MaxRGB"
+
+msgctxt "#41608"
+msgid "Before AI min/max/avg"
+msgstr "AI පෙර අවම/උපරිම/සාමාන්‍ය"
+
+msgctxt "#41609"
+msgid "Bezier curve"
+msgstr "බෙසියේ වක්‍රය"
+
+msgctxt "#41610"
+msgid "Bilinear GPU"
+msgstr "ද්විරේඛීය GPU"
+
+msgctxt "#41611"
+msgid "Bitrate"
+msgstr "බිටු අනුපාතය"
+
+msgctxt "#41612"
+msgid "Blue xy"
+msgstr "නිල් xy"
+
+msgctxt "#41613"
+msgid "Buffers V / A"
+msgstr "බෆර V / A"
+
+msgctxt "#41614"
+msgid "Cinema"
+msgstr "සිනමා"
+
+msgctxt "#41615"
+msgid "Clip"
+msgstr "අග කප්පාදුව"
+
+msgctxt "#41616"
+msgid "Codec / decoder"
+msgstr "කෝඩෙක් / විකේතකය"
+
+msgctxt "#41617"
+msgid "Colour"
+msgstr "වර්ණය"
+
+msgctxt "#41618"
+msgid "Committed source"
+msgstr "තහවුරු කළ මූලාශ්‍රය"
+
+msgctxt "#41619"
+msgid "Consider Reference"
+msgstr "යොමු ප්‍රකාරය සලකා බලන්න"
+
+msgctxt "#41620"
+msgid "Creative trims"
+msgstr "නිර්මාණාත්මක ගැළපීම්"
+
+msgctxt "#41621"
+msgid "Curve reference"
+msgstr "වක්‍ර යොමුව"
+
+msgctxt "#41622"
+msgid "DV L1 min/max/avg"
+msgstr "DV L1 min/max/avg"
+
+msgctxt "#41623"
+msgid "DV L3 min/max/avg"
+msgstr "DV L3 min/max/avg"
+
+msgctxt "#41624"
+msgid "DV metadata generation"
+msgstr "DV පාරදත්ත ජනනය"
+
+msgctxt "#41625"
+msgid "Data"
+msgstr "දත්ත"
+
+msgctxt "#41626"
+msgid "Decoded surface"
+msgstr "විකේතනය කළ මතුපිට"
+
+msgctxt "#41627"
+msgid "Decoder"
+msgstr "විකේතකය"
+
+msgctxt "#41628"
+msgid "Default"
+msgstr "පෙරනිමි"
+
+msgctxt "#41629"
+msgid "Deinterlacing"
+msgstr "අන්තර්විවීම ඉවත් කිරීම"
+
+msgctxt "#41630"
+msgid "Display mapping"
+msgstr "සංදර්ශක සිතියම්කරණය"
+
+msgctxt "#41631"
+msgid "Display output"
+msgstr "සංදර්ශක ප්‍රතිදානය"
+
+msgctxt "#41632"
+msgid "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-Led"
+
+msgctxt "#41633"
+msgid "Drop / skip"
+msgstr "අතහැරීම් / මඟහැරීම්"
+
+msgctxt "#41634"
+msgid "Error / retry / restored"
+msgstr "දෝෂ/යළි උත්සාහ/ප්‍රතිසාධිත"
+
+msgctxt "#41635"
+msgid "Expansion target"
+msgstr "විස්තාරණ ඉලක්කය"
+
+msgctxt "#41636"
+msgid "FEL / upscaling"
+msgstr "FEL / විභේදනය වැඩි කිරීම"
+
+msgctxt "#41637"
+msgid "Fallback"
+msgstr "විකල්ප ප්‍රකාරය"
+
+msgctxt "#41638"
+msgid "File metadata"
+msgstr "ගොනු පාරදත්ත"
+
+msgctxt "#41639"
+msgid "Format"
+msgstr "ආකෘතිය"
+
+msgctxt "#41640"
+msgid "Framebuffer"
+msgstr "රාමු බෆරය"
+
+msgctxt "#41641"
+msgid "Framebuffer / link min"
+msgstr "රාමු බෆරය / සබැඳි අවමය"
+
+msgctxt "#41642"
+msgid "Full FEL"
+msgstr "සම්පූර්ණ FEL"
+
+msgctxt "#41643"
+msgid "Game"
+msgstr "ක්‍රීඩා"
+
+msgctxt "#41644"
+msgid "Gamut / peak / gamma"
+msgstr "වර්ණ පරාසය/උච්චය/ගැමා"
+
+msgctxt "#41645"
+msgid "Green xy"
+msgstr "කොළ xy"
+
+msgctxt "#41646"
+msgid "HDMI format"
+msgstr "HDMI ආකෘතිය"
+
+msgctxt "#41647"
+msgid "HDR10+ max · min/avg AI"
+msgstr "HDR10+ max · min/avg AI"
+
+msgctxt "#41648"
+msgid "HDR10+ max · min/avg est."
+msgstr "HDR10+ max·min/avg ඇස්ත."
+
+msgctxt "#41649"
+msgid "HDR10+ max/avg · min est."
+msgstr "HDR10+ max/avg·min ඇස්ත."
+
+msgctxt "#41650"
+msgid "HDR10+ metadata"
+msgstr "HDR10+ පාරදත්ත"
+
+msgctxt "#41651"
+msgid "HDR10+ v{} / {} windows"
+msgstr "HDR10+ v{} / කවුළු {}"
+
+msgctxt "#41652"
+msgid "HDR10+ · unavailable"
+msgstr "HDR10+ · ලබාගත නොහැක"
+
+msgctxt "#41653"
+msgid "HDR10+ · window 1/{}"
+msgstr "HDR10+ · කවුළුව 1/{}"
+
+msgctxt "#41654"
+msgid "Input"
+msgstr "ආදානය"
+
+msgctxt "#41655"
+msgid "Kodi output"
+msgstr "Kodi ප්‍රතිදානය"
+
+msgctxt "#41656"
+msgid "L1 PQ max/avg"
+msgstr "L1 PQ max/avg"
+
+msgctxt "#41657"
+msgid "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/avg"
+
+msgctxt "#41658"
+msgid "L1 nits max/avg"
+msgstr "L1 nits max/avg"
+
+msgctxt "#41659"
+msgid "L1 nits min/max/avg"
+msgstr "L1 nits min/max/avg"
+
+msgctxt "#41660"
+msgid "L10 target displays"
+msgstr "L10 ඉලක්ක සංදර්ශක"
+
+msgctxt "#41661"
+msgid "L11 content type"
+msgstr "L11 අන්තර්ගත වර්ගය"
+
+msgctxt "#41662"
+msgid "L2 trim targets"
+msgstr "L2 ගැළපීම් ඉලක්ක"
+
+msgctxt "#41663"
+msgid "L254 DM mode / version"
+msgstr "L254 DM ප්‍රකාරය / අනුවාදය"
+
+msgctxt "#41664"
+msgid "L255 run mode / version"
+msgstr "L255 ධාවන මාදිලිය/අනුවාදය"
+
+msgctxt "#41665"
+msgid "L3 offset max/avg"
+msgstr "L3 විස්ථාපනය උපරිම/සාමාන්‍ය"
+
+msgctxt "#41666"
+msgid "L3 offset min/max/avg"
+msgstr "L3 විස්ථාපන min/max/avg"
+
+msgctxt "#41667"
+msgid "L4 anchor PQ / power"
+msgstr "L4 PQ නැංගුරම / ඝාතය"
+
+msgctxt "#41668"
+msgid "L6 max"
+msgstr "L6 උපරිම"
+
+msgctxt "#41669"
+msgid "L6 max / min"
+msgstr "L6 උපරිම / අවම"
+
+msgctxt "#41670"
+msgid "L8 trim targets"
+msgstr "L8 ගැළපීම් ඉලක්ක"
+
+msgctxt "#41671"
+msgid "L9 source primaries"
+msgstr "L9 මූලාශ්‍ර ප්‍රාථමික වර්ණ"
+
+msgctxt "#41672"
+msgid "Layers"
+msgstr "ස්තර"
+
+msgctxt "#41673"
+msgid "Levels"
+msgstr "මට්ටම්"
+
+msgctxt "#41674"
+msgid "Mapping metadata"
+msgstr "සිතියම්කරණ පාරදත්ත"
+
+msgctxt "#41675"
+msgid "Mapping target"
+msgstr "සිතියම්කරණ ඉලක්කය"
+
+msgctxt "#41676"
+msgid "Mastering max"
+msgstr "මාස්ටරින් උපරිම"
+
+msgctxt "#41677"
+msgid "Mastering max / min"
+msgstr "මාස්ටරින් උපරිම / අවම"
+
+msgctxt "#41678"
+msgid "Mastering min"
+msgstr "මාස්ටරින් අවම"
+
+msgctxt "#41679"
+msgid "Measured L1 / neutral L3"
+msgstr "මැනූ L1 / උදාසීන L3"
+
+msgctxt "#41680"
+msgid "Memory"
+msgstr "මතකය"
+
+msgctxt "#41681"
+msgid "Metadata"
+msgstr "පාරදත්ත"
+
+msgctxt "#41682"
+msgid "Mid"
+msgstr "මැද"
+
+msgctxt "#41683"
+msgid "Min/max/avg: AI"
+msgstr "Min/max/avg: AI"
+
+msgctxt "#41684"
+msgid "Min/max/avg: estimated"
+msgstr "min/max/avg: ඇස්තමේන්තුගත"
+
+msgctxt "#41685"
+msgid "Mode change"
+msgstr "ප්‍රකාර වෙනස"
+
+msgctxt "#41686"
+msgid "Native Kodi rendering"
+msgstr "Kodi මුල් විදැහුම"
+
+msgctxt "#41687"
+msgid "No"
+msgstr "නැහැ"
+
+msgctxt "#41688"
+msgid "No FEL"
+msgstr "FEL නැත"
+
+msgctxt "#41689"
+msgid "No audio"
+msgstr "ශ්‍රව්‍ය නැත"
+
+msgctxt "#41690"
+msgid "No audio track"
+msgstr "ශ්‍රව්‍ය පථයක් නැත"
+
+msgctxt "#41691"
+msgid "None"
+msgstr "කිසිවක් නැත"
+
+msgctxt "#41692"
+msgid "Not active"
+msgstr "සක්‍රිය නැත"
+
+msgctxt "#41693"
+msgid "Out L1 min/max/avg"
+msgstr "ප්‍රතිදාන L1 min/max/avg"
+
+msgctxt "#41694"
+msgid "Output channels"
+msgstr "ප්‍රතිදාන නාලිකා"
+
+msgctxt "#41695"
+msgid "Pixel format"
+msgstr "පික්සල ආකෘතිය"
+
+msgctxt "#41696"
+msgid "Player cache"
+msgstr "ධාවක හැඹිලිය"
+
+msgctxt "#41697"
+msgid "Processing"
+msgstr "සැකසීම"
+
+msgctxt "#41698"
+msgid "Profile / level"
+msgstr "පැතිකඩ / මට්ටම"
+
+msgctxt "#41699"
+msgid "Red xy"
+msgstr "රතු xy"
+
+msgctxt "#41700"
+msgid "Reference GPU"
+msgstr "යොමු GPU"
+
+msgctxt "#41701"
+msgid "Render engine"
+msgstr "විදැහුම් එන්ජිම"
+
+msgctxt "#41702"
+msgid "Render warning"
+msgstr "විදැහුම් අනතුරු ඇඟවීම"
+
+msgctxt "#41703"
+msgid "Rendering"
+msgstr "විදැහුම්කරණය"
+
+msgctxt "#41704"
+msgid "Saturation mapping"
+msgstr "සංතෘප්ති සිතියම්කරණය"
+
+msgctxt "#41705"
+msgid "Scanout container"
+msgstr "තිරයට යැවීමේ බහාලුම"
+
+msgctxt "#41706"
+msgid "Sent codec"
+msgstr "යැවූ කෝඩෙක්"
+
+msgctxt "#41707"
+msgid "Sent to TV"
+msgstr "TV වෙත යැවූ"
+
+msgctxt "#41708"
+msgid "Signal"
+msgstr "සංඥාව"
+
+msgctxt "#41709"
+msgid "Source HDR metadata"
+msgstr "මූලාශ්‍ර HDR පාරදත්ත"
+
+msgctxt "#41710"
+msgid "Source HDR10+ metadata"
+msgstr "මූලාශ්‍ර HDR10+ පාරදත්ත"
+
+msgctxt "#41711"
+msgid "Source metadata"
+msgstr "මූලාශ්‍ර පාරදත්ත"
+
+msgctxt "#41712"
+msgid "Source reference"
+msgstr "මූලාශ්‍ර යොමුව"
+
+msgctxt "#41713"
+msgid "Sport"
+msgstr "ක්‍රීඩා තරග"
+
+msgctxt "#41714"
+msgid "Stream"
+msgstr "ප්‍රවාහය"
+
+msgctxt "#41715"
+msgid "Target display"
+msgstr "ඉලක්ක සංදර්ශකය"
+
+msgctxt "#41716"
+msgid "Temperature"
+msgstr "උෂ්ණත්වය"
+
+msgctxt "#41717"
+msgid "Transport"
+msgstr "සම්ප්‍රේෂණය"
+
+msgctxt "#41718"
+msgid "Type {}"
+msgstr "වර්ගය {}"
+
+msgctxt "#41719"
+msgid "Used by CB1"
+msgstr "CB1 භාවිතා කරයි"
+
+msgctxt "#41720"
+msgid "Useful / HDMI bits"
+msgstr "සඵල / HDMI බිටු"
+
+msgctxt "#41721"
+msgid "User-generated"
+msgstr "පරිශීලක ජනිත"
+
+msgctxt "#41722"
+msgid "Version / CM"
+msgstr "අනුවාදය / CM"
+
+msgctxt "#41723"
+msgid "Video"
+msgstr "වීඩියෝ"
+
+msgctxt "#41724"
+msgid "Yes"
+msgstr "ඔව්"
+
+msgctxt "#41725"
+msgid "authored"
+msgstr "මුලින් නිර්මිත"
+
+msgctxt "#41726"
+msgid "mixed"
+msgstr "මිශ්‍ර"
+
+msgctxt "#41727"
+msgid "reference mode"
+msgstr "යොමු ප්‍රකාරය"
+
+msgctxt "#41728"
+msgid "{} anchors · knee {:.3f} / {:.3f}"
+msgstr "නැංගුරම් {} · නැමුම {:.3f} / {:.3f}"
+
+msgctxt "#41729"
+msgid "{} custom · #{}–#{}"
+msgstr "අභිරුචි {} · #{}–#{}"
+
+msgctxt "#41730"
+msgid "{} displays · {}–{} nits · {}"
+msgstr "සංදර්ශක {} · {}–{} නිට් · {}"
+
+msgctxt "#41731"
+msgid "{} targets · {}–{} nits"
+msgstr "ඉලක්ක {} · {}–{} නිට්"
+
+msgctxt "#41732"
+msgid "{} · version {}"
+msgstr "{} · අනුවාදය {}"
+
+msgctxt "#41733"
+msgid "{}: {}–{} nits · {} custom"
+msgstr "{}: {}–{} නිට් · අභිරුචි {}"
+
+msgctxt "#41734"
+msgid "Treatment unavailable"
+msgstr "සැකසීම ලබා ගත නොහැක"
+
+msgctxt "#41735"
+msgid "Neutral"
+msgstr "උදාසීන"
+
+msgctxt "#41736"
+msgid "Applied locally"
+msgstr "ධාවකය තුළ යොදා ඇත"
+
+msgctxt "#41737"
+msgid "No compatible trims"
+msgstr "අනුකූල ගැළපීම් නැත"
+
+msgctxt "#41738"
+msgid "Metadata-guided expansion"
+msgstr "පාරදත්ත අනුව පුළුල් කිරීම"
+
+msgctxt "#41739"
+msgid "Metadata adjusted for TV"
+msgstr "රූපවාහිනියට ගැළපූ පාරදත්ත"
+
+msgctxt "#41740"
+msgid "Original metadata"
+msgstr "මුල් පාරදත්ත"
+
+msgctxt "#41741"
+msgid "Not applied"
+msgstr "යොදා නැත"
+
+msgctxt "#41742"
+msgid "Forwarded to TV"
+msgstr "රූපවාහිනියට යොමු කර ඇත"
+
+msgctxt "#41743"
+msgid "HDR10 fallback"
+msgstr "HDR10 විකල්ප ප්‍රකාරය"
+
+msgctxt "#41744"
+msgid "HDR10+ curve from L8"
+msgstr "L8 වෙතින් HDR10+ වක්‍රය"
+
+msgctxt "#41745"
+msgid "HDR10+ curve from L2"
+msgstr "L2 වෙතින් HDR10+ වක්‍රය"
+
+msgctxt "#41746"
+msgid "HDR10+ scene curve"
+msgstr "HDR10+ දර්ශන වක්‍රය"
+
+msgctxt "#41747"
+msgid "Statistics only"
+msgstr "සංඛ්‍යාලේඛන පමණි"
+
+msgctxt "#41748"
+msgid "CM4 added locally"
+msgstr "CM4 ධාවකය තුළ එක් කර ඇත"
+
+msgctxt "#41749"
+msgid "RPU source max"
+msgstr "RPU හි මූලාශ්‍ර උපරිමය"
+
+msgctxt "#41750"
+msgid "Compatibility fallback"
+msgstr "අනුකූලතා විකල්ප ප්‍රකාරය"
+
+msgctxt "#41751"
+msgid "TV-Led / IPT-PQc2 tunnel"
+msgstr "TV-Led / IPT-PQc2 ටනලය"
+
+msgctxt "#41752"
+msgid "TV-Led / YCbCr tunnel"
+msgstr "TV-Led / YCbCr ටනලය"
+
+msgctxt "#41753"
+msgid "Assumed"
+msgstr "අනුමානිත"
+
+msgctxt "#41754"
+msgid "Full"
+msgstr "පූර්ණ"
+
+msgctxt "#41755"
+msgid "Limited"
+msgstr "සීමිත"
+
+msgctxt "#41756"
+msgid "Grayscale"
+msgstr "අළු පරිමාණය"

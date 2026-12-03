@@ -12,6 +12,8 @@ class LegacyUpscalerAdmission(unittest.TestCase):
     def test_native_sd_sources_admitted(self):
         renderer = TREE / 'xbmc/cores/VideoPlayer/VideoRenderers'
         menu = body((TREE / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text(), 'int UpscalerUnavailable(')
+        policy = body((renderer / 'ExternalUpscaler.cpp').read_text(),
+                      'bool ExternalSkipsMinorUpscaling(')
         program = r"""
 #include <cassert>
 #include <optional>
@@ -25,6 +27,12 @@ constexpr int KODI_DEFAULT=-1;
 constexpr bool Enlarges(float w,float h,float tw,float th) { return tw>w || th>h; }
 constexpr bool UsesShaderHooks(int) { return true; }
 bool ExternalSupportsSignal(int,int signal) { return signal>=0; }
+struct Slot { std::string label; };
+std::array<Slot,2>& Manifest() {
+  static std::array<Slot,2> slots{{{"CB1 NScale"}, {"CB1 NScale Fast"}}};
+  return slots;
+}
+bool ExternalSkipsMinorUpscaling(int method) POLICY
 }
 struct Rect { float w,h; float Width() const { return w; } float Height() const { return h; } };
 struct VideoStreamInfo { bool valid=true; int width=704,height=480; Rect SrcRect{704,480}, DestRect{1920,1080}; };
@@ -47,8 +55,15 @@ int main() {
   video.tags.transfer=AVCOL_TRC_SMPTE2084; video.outputType=VideoOutputType::HDR10;
   assert(UpscalerUnavailable(24,stream,video,player)); video.sourceBits=10; assert(!UpscalerUnavailable(24,stream,video,player));
   stream.DestRect=stream.SrcRect; assert(UpscalerUnavailable(24,stream,video,player));
+  stream.SrcRect={3832,1600}; stream.DestRect={3840,1603};
+  assert(UpscalerUnavailable(23,stream,video,player)==41530);
+  assert(UpscalerUnavailable(24,stream,video,player)==41530);
+  KODI::VIDEO::UPSCALER::Manifest()[1].label="Another external preset";
+  assert(!UpscalerUnavailable(24,stream,video,player));
+  video.output.flags=1; assert(!UpscalerUnavailable(-1,stream,video,player));
+  assert(UpscalerUnavailable(23,stream,video,player)==41530);
 }
-""".replace('BODY',menu)
+""".replace('BODY',menu).replace('POLICY',policy)
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'test.cpp'; source.write_text(program)
             binary=Path(tmp)/'test'

@@ -205,6 +205,7 @@ struct NativeOutput @@NATIVE@@;
 #include <cassert>
 @@DECLARATIONS@@
 std::string PolicyText(std::string text) @@POLICY_TEXT@@
+struct VideoProcessingInfoGUI {static std::string LocalizeMode(std::string text) {return text;}};
 std::string label(VideoProcessingInfo data,bool transaction=true,bool active=true){return @@REQUESTED@@;}
 int main(){VideoProcessingInfo data;data.transaction.requested=1;
  assert(label(data)=="DV : Reference");

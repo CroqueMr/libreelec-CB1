@@ -26,8 +26,8 @@ class GUICache(unittest.TestCase):
         render = body(source, 'bool CWinSystemGbmGLESContext::RenderDVBridge(')
         available = re.search(r'  const bool guiAvailable = .*?;', render, re.S)
         overlay = re.search(r'  const bool overlayFree = .*?;', render, re.S)[0]
-        route = render[render.index('  const bool mergedPQGUI ='):render.index('  // The TV masks L5 margins.')]
-        visible = re.search(r'm_dvBridge->SetOverlayVisible\((.*?)\);',render,re.S)[1]
+        route = render[render.index('  const bool mergedPQGUI ='):
+                       render.index('  m_dvBridge->SetOverlayVisibility(')]
         transfer = body(source,'bool CWinSystemGbmGLESContext::ConfigureGuiCompositing(')
         transfer = transfer[transfer.index('  m_guiCacheValid = false;'):transfer.index('  if (m_guiCompositing)')]
         program = r'''
@@ -110,6 +110,7 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  void EndGuiComposite() @END@
  bool ComposeDVPQGUI(){return m_dvPQGuiComposed;}
  bool Visible(){bool capturing=false,masterCapture=false,m_dvOverlays=false;
+ const bool m_dvOverlayRequiresFullRaster=false;
  struct{bool optimizedDV=true;}preferences;
  struct{struct{int mode=5;}policy;}m_dvSelection;
  struct{void*Data(){return this;}}metadata;
@@ -117,7 +118,7 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  @OVERLAY@
  @ROUTE@
  assert(!overlayFree && fullGUI);
- return @VISIBLE@;}
+ return overlayVisible && requiresFullRaster;}
 };
 int main(){
  CWinSystemGbmGLESContext w;
@@ -186,7 +187,7 @@ int main(){
 '''
         for key,value in {'CAPABILITY':capability,'BEGIN':body(source,'bool CWinSystemGbmGLESContext::BeginGuiComposite('),
                           'END':body(source,'void CWinSystemGbmGLESContext::EndGuiComposite()'),
-                          'AVAILABLE':available[0] if available else '', 'OVERLAY':overlay,'ROUTE':route,'VISIBLE':visible,
+                          'AVAILABLE':available[0] if available else '', 'OVERLAY':overlay,'ROUTE':route,
                           'TRANSFER':transfer}.items():
             program=program.replace('@'+key+'@',value)
         self.run_cpp(program)

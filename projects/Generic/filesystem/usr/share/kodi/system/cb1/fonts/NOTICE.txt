@@ -1,0 +1,20 @@
+CB1 locale fallback fonts — unmodified Google Noto Sans families, licensed under SIL OFL 1.1.
+The matching OFL notices are distributed alongside each font.
+Fallback only for scripts missing from the built-in Kodi/Estuary fonts.
+
+hi.ttf: https://github.com/google/fonts/tree/main/ofl/notosansdevanagari
+SHA-256: 14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e
+ml.ttf: https://github.com/google/fonts/tree/main/ofl/notosansmalayalam
+SHA-256: 312e0e7c3cc15fa09eb42a8f749eeb246b593ed420e3c81aafe8d910c3a6fb56
+my.ttf: https://github.com/google/fonts/tree/main/ofl/notosansmyanmar
+SHA-256: 7abbbfbe2514105d7ce94937aee3feb2ba89b73a256c8b77b5866bd9b83e32ec
+si.ttf: https://github.com/google/fonts/tree/main/ofl/notosanssinhala
+SHA-256: 9bd93e407a278075be403324063bc94a7e306c44de4df81214e932330c22eecf
+ta.ttf: https://github.com/google/fonts/tree/main/ofl/notosanstamil
+SHA-256: aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88
+te.ttf: https://github.com/google/fonts/tree/main/ofl/notosanstelugu
+SHA-256: e618af7bf999df192ed4f388eba2e563f2b5015034e9cbb317b5bd793bd7334d
+th.ttf: https://github.com/google/fonts/tree/main/ofl/notosansthai
+SHA-256: 5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8
+am.ttf: https://github.com/google/fonts/tree/main/ofl/notosansethiopic
+SHA-256: 0dbccc00b22d180ebd6a4bd8a733918a29e709fa6798023adc3e6cd40da65077
