@@ -14,8 +14,8 @@ PKG_PATCH_DIRS="postproc libreelec"
 PKG_NO_REFRESH_PATCHES="tools/ffmpeg/gen-patches.sh"
 
 CB1_FFMPEG_SOURCE_REPOSITORY="https://github.com/CroqueMr/FFmpeg"
-CB1_FFMPEG_SOURCE_COMMIT="dbe897dabe2f0f34b60cb8cd94d353f6ae0b6aed"
-CB1_FFMPEG_SOURCE_SHA256="998fc07ccb9fb4a237288e4a06e53e9dd7287e7e4d73a35af821706a37a6370b"
+CB1_FFMPEG_SOURCE_COMMIT="7b8d24a65caa80c0084b00b56d5a12ed6ef6bbb3"
+CB1_FFMPEG_SOURCE_SHA256="67583371ddff9167f9d6cdd963bd995ebee3169b2347ea0edeec545756227e54"
 
 PKG_FFMPEG_REQUEST_DISABLE="--disable-libudev --disable-v4l2-request"
 PKG_FFMPEG_REQUEST_ENABLE="--enable-libudev --enable-v4l2-request"
