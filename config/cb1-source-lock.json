@@ -203,7 +203,7 @@
     "projects/Generic/patches/kodi/kodi-9992-cb1-display.patch": "6ed7c72146cfeaa86b34a0a065e8c72bf1b832d9ac323f66c039ea7dd8bdc5d8",
     "projects/Generic/patches/kodi/kodi-9993-cb1-interface.patch": "f93453fb69b707e0bb132248d5c72752b492f6cb119d5bd156a04dd85de61dcb",
     "projects/Generic/patches/kodi/kodi-9994-cb1-integration.patch": "2675086aa08f050fbe8916f9f312a8d5cbadfba6fb994a67eeab550339498a64",
-    "tests/cb1/test_dual_clock_lifecycle.py": "9995cb8a1ae22c61b547c12b0095df2ec79a77a0ea1bb38b9b1d8ad40e5e22ec",
+    "tests/cb1/test_dual_clock_lifecycle.py": "3959c1f92e172307b530f7e41162b2fbfdd0e1d502d539eb692239db2618ec4d",
     "tests/cb1/test_bluray_carriage.py": "73b142df2e2090014f790cf95710d6b05ffb178d45b83036708cf33aec34d3a5",
     "tests/cb1/test_matroska_rpu_carriage.py": "3948a35278902c9b6584e73c405d08d8e2b3ea129341009ae1ba4cdacc398f11",
     "tests/cb1/test_dovi_rpu_padding.py": "4835a0d707f1316b00ff12c1204bea9c1448044996bd1be52e8012b620737f22",
