@@ -1163,6 +1163,10 @@ msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
 msgstr "ذاكرة غير كافية لتحليل Dolby Vision. يُستخدم إخراج الفيديو الأصلي."
 
+msgctxt "#41530"
+msgid "Uses Kodi scaling for enlargement below 1%."
+msgstr "يتولى Kodi التكبير عندما يكون أقل من 1٪."
+
 msgctxt "#41600"
 msgid "1 target · {} nits"
 msgstr "1 هدف · {} نيت"

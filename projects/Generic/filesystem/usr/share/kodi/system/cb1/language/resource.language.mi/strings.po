@@ -1163,6 +1163,10 @@ msgctxt "#41529"
 msgid "Insufficient memory for Dolby Vision analysis. Using native video output."
 msgstr "He iti rawa te pūmahara mō te tātari Dolby Vision. Ka whakamahia te putanga ataata taketake."
 
+msgctxt "#41530"
+msgid "Uses Kodi scaling for enlargement below 1%."
+msgstr "Mā Kodi te whakaahua e whakarahi mēnā he iti iho i te 1%."
+
 msgctxt "#41600"
 msgid "1 target · {} nits"
 msgstr "1 ūnga · {} nits"
