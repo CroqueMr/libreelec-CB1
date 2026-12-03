@@ -568,7 +568,7 @@
     "docs/cb1/PERFORMANCE-GUIDE.md": "e460476b5bdf95e2f388924d3cf3cf3a5f77a70d51db06d751da13f65b7058d7",
     "docs/cb1/RELEASE-R1.2.0.md": "e9852bd4898f86fbdd50a35201047a7772271143fec171df782618b4d135b80d",
     "docs/cb1/UPSTREAM.md": "ae0c68dbc3c6bed278b11975b60383af4603968b1d166971c34c1c5bbb2f94d1",
-    "docs/cb1/VERSIONS.md": "24838b0bd162bae1faf1b6d734da37afa9d103c31d3cede19d46840c29b7e628",
+    "docs/cb1/VERSIONS.md": "73feb2c99fdf3c4e5e84155fbd783d2b9af1d73c40c1339a2807be2a9c3b4a66",
     "tests/cb1/test_external_drm_handoff.py": "1070395c9023d4cfee67a4eaa82c707b2215983c89b9d7f5888357a30b603bbd",
     "packages/mediacenter/kodi/scripts/kodi-drm-handoff": "31fe3472a6b08a50746050b97506c182669ccb2ae1217724fd70391a3d769579",
     "packages/mediacenter/kodi/drm-handoff/kodi.service.d/10-drm-depth-handoff.conf": "73009c53284f5f0cc37719b2aef0b0b8eb32bf08dfa0e1fbd2f68d6a0c2b5ae7",
