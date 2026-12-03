@@ -631,21 +631,25 @@ do_cleanup() {
   StopProgress "done"
 }
 
-# Secure builds never dispatch legacy update files. The staged components and
-# archive are independently authenticated by the initramfs before use.
+# OTA uses a dedicated staging directory. A pending OTA transaction takes
+# priority over a manually staged LibreELEC update for this boot.
 cb1_prepare_secure_update() {
   local pending="${CB1_UPDATE_BASE}/pending"
   local hash file
   if [ "${UPDATE_DISABLED}" = "yes" -o "${LIVE}" = "yes" ]; then
     return 1
   fi
-  if [ -f "${pending}/installing.json" -a -f "${pending}/status" ]; then
-    cb1_update_write_failed
-  fi
-  if [ ! -f "${pending}/request.json" ]; then
-    if [ -d /storage/.update ]; then
-      echo "CB1: Only authenticated software update transactions are accepted."
+  if [ -e "${pending}/installing.json" ] || [ -L "${pending}/installing.json" ]; then
+    if [ -f "${pending}/status" ]; then
+      cb1_update_write_failed
     fi
+    return 1
+  fi
+  if ! [ -e "${pending}/request.json" ] && ! [ -L "${pending}/request.json" ]; then
+    return 0
+  fi
+  if ! [ -f "${pending}/request.json" ] || [ -L "${pending}/request.json" ]; then
+    echo "CB1: Invalid OTA request. Starting the installed system."
     return 1
   fi
   if [ -b "/${IMAGE_KERNEL}" -o ! -f "/flash/${IMAGE_KERNEL}" -o ! -f "/flash/${IMAGE_SYSTEM}" ]; then
@@ -687,7 +691,6 @@ cb1_update_write_failed() {
 }
 
 check_update() {
-  progress "Checking for updates"
   if [ "@CB1_SECURE_UPDATE@" = "yes" ]; then
     cb1_prepare_secure_update || return 0
   fi
@@ -699,6 +702,8 @@ check_update() {
      ! [ -f "$UPDATE_TAR" -o -f "$UPDATE_IMG_GZ" -o -f "$UPDATE_IMG" ]; then
     return 0
   fi
+
+  progress "Checking for updates"
 
   if [ "$UPDATE_DISABLED" = "yes" ]; then
     echo "Updating is not supported on netboot"
