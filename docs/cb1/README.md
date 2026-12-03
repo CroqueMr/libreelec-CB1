@@ -1,12 +1,13 @@
-# CB1-R1.3.0 documentation
+# LibreELEC × CB1 documentation
 
-See the [project README](../../README.md) for rendering circuits by source, HDMI compatibility and hardware recommendations. The current image integrates the pinned CB1 1.2 and upstream component forks; [versions and source repositories](VERSIONS.md) identify the exact build sources.
+See the [project README](../../README.md) for rendering circuits by source, HDMI compatibility and hardware recommendations. [Versions and source repositories](VERSIONS.md) identify the exact build sources.
 
 ## Playback
 
 | Page | Content |
 | --- | --- |
 | [Features and downloads](../../README.md) | Profiles, rendering modes, captures and installation |
+| [Software updates](SOFTWARE-UPDATE.md) | First installation, signed updates from Kodi, manual updates and rollback |
 | [Hardware](HARDWARE.md) | Supported Intel, AMD and NVIDIA GPU families |
 | [Image quality and performance](PERFORMANCE-GUIDE.md) | Reference vs Master Reference, video upscalers and recommended hardware |
 | [CB1 NScale](PERFORMANCE-GUIDE.md#cb1-nscale-and-nscale-fast) | NScale and NScale Fast, comparison and GPU headroom |
@@ -27,7 +28,7 @@ See the [project README](../../README.md) for rendering circuits by source, HDMI
 
 | Page | Content |
 | --- | --- |
-| [CB1 1.2](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/README.md) | Pinned engine boundary and source layout |
+| [CB1 1.3](https://github.com/CroqueMr/CB1/blob/5c8414969b9ba46a0a528d80e154d89eebba6119/README.md) | Pinned engine boundary and source layout |
 | [Algorithms](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md) | Curves, variables, metadata and color processing |
 | [Circuit versions](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/CIRCUITS.md) | Current end-to-end identifiers |
 | [Master Reference](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/MASTER-REFERENCE.md) | Representation, reconstruction and fidelity contract |
