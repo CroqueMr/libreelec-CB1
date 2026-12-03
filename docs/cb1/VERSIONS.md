@@ -1,12 +1,12 @@
 # Versions and source repositories
 
-The **CB1-R1.4.0** image uses [the release source revision](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0). It uses the following component versions. Its build sources are pinned in the native LibreELEC package recipes; the retained `CB1/` snapshot is not the linked CB1 1.3 engine.
+This table follows the current integration branch. The [CB1-R1.4.0 source baseline](https://github.com/CroqueMr/libreelec-CB1/tree/f2a3690dc51bccbbbe54b1cf0aab0b303d5122ed) records the source used for the R1.4.0 image. Build sources are pinned in the native LibreELEC package recipes; the retained `CB1/` snapshot is not the linked CB1 1.3 engine.
 
 | Component | Version / source |
 | --- | --- |
-| Integration | [CB1-R1.4.0](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0) |
+| R1.4.0 baseline | [CB1-R1.4.0](https://github.com/CroqueMr/libreelec-CB1/tree/f2a3690dc51bccbbbe54b1cf0aab0b303d5122ed) |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/8dfb6880326ef2d5ee271dbfd0c1ba645ecdf9dc) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/d1216a934fac43f320f7af491b42ebab8c0356e2) |
 | CB1 engine | [1.3](https://github.com/CroqueMr/CB1/tree/c25627745c7e9d534665f41a44057dd547defb6e) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/f6f3668b7b0ffe1296b7b57b6fb530deca885413) in signed builds. Ordinary builds use LibreELEC Settings upstream. |

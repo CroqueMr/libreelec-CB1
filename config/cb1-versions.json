@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "8dfb6880326ef2d5ee271dbfd0c1ba645ecdf9dc"
+    "source_revision": "d1216a934fac43f320f7af491b42ebab8c0356e2"
   },
   "Linux": {
     "version": "7.4-rc4",
