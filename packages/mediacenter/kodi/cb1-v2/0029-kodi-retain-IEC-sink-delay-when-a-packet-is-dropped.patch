@@ -1,0 +1,26 @@
+From 016730d979f3377efa5b2600f38475097b6cb5c5 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:13:51 +0100
+Subject: [PATCH 29/35] kodi: retain IEC sink delay when a packet is dropped
+
+Backport xbmc/xbmc#30738 by 1358. Preserve the sink delay when an IEC passthrough packet is discarded for synchronization.
+---
+ xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp
+index 54b1e5f..f5ce6d9 100644
+--- a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp
++++ b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp
+@@ -1192,7 +1192,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
+     // A packet dropped for a/v sync has no frames and never enters the loop above. Query the
+     // sink anyway, otherwise the engine is told the sink holds no audio at all and the next
+     // sync error measurements are off by the whole sink delay.
+-    if (!m_needIecPack && totalFrames == 0)
++    if (totalFrames == 0)
+       m_sink->GetDelay(status);
+     m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
+   }
+-- 
+2.43.0
+

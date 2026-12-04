@@ -1,0 +1,75 @@
+From 3cbcabfa7cd5f8f867a7149fd146647673198388 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:13:51 +0100
+Subject: [PATCH 27/35] kodi: refresh and preserve subtitle presentation
+
+Backport Kodi PRs #30474 (garbear, backport of #30346) and #30428 (sundermann). Refresh cached subtitle colours when the renderer changes and preserve subtitle position when applying video settings.
+---
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        | 19 ++++++++++++-------
+ .../VideoRenderers/OverlayRenderer.cpp        |  2 +-
+ .../VideoRenderers/RenderManager.cpp          |  1 +
+ 3 files changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index c6782a1..f0bdbaf 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -6952,13 +6952,18 @@ CVideoSettings CVideoPlayer::GetVideoSettings() const
+ 
+ void CVideoPlayer::SetVideoSettings(CVideoSettings& settings)
+ {
+-  m_processInfo->SetVideoSettings(settings);
+-  m_renderManager.SetVideoSettings(settings);
+-  m_renderManager.SetDelay(static_cast<int>(settings.m_AudioDelay * 1000.0f));
+-  m_renderManager.SetSubtitleVerticalPosition(settings.m_subtitleVerticalPosition,
+-                                              settings.m_subtitleVerticalPositionSave);
+-  m_VideoPlayerVideo->EnableSubtitle(settings.m_SubtitleOn);
+-  m_VideoPlayerVideo->SetSubtitleDelay(static_cast<int>(-settings.m_SubtitleDelay * DVD_TIME_BASE));
++  // The subtitle position is established by the overlay renderer and is not stored per file,
++  // so settings loaded for a newly opened file must not overwrite it.
++  CVideoSettings vs{settings};
++  const CVideoSettings current{m_processInfo->GetVideoSettings()};
++  vs.m_subtitleVerticalPosition = current.m_subtitleVerticalPosition;
++  vs.m_subtitleVerticalPositionSave = current.m_subtitleVerticalPositionSave;
++
++  m_processInfo->SetVideoSettings(vs);
++  m_renderManager.SetVideoSettings(vs);
++  m_renderManager.SetDelay(static_cast<int>(vs.m_AudioDelay * 1000.0f));
++  m_VideoPlayerVideo->EnableSubtitle(vs.m_SubtitleOn);
++  m_VideoPlayerVideo->SetSubtitleDelay(static_cast<int>(-vs.m_SubtitleDelay * DVD_TIME_BASE));
+ }
+ 
+ void CVideoPlayer::FrameMove()
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+index 93967b7..89dbf0b 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+@@ -101,12 +101,12 @@ void CRenderer::Flush()
+   for(std::vector<SElement>& buffer : m_buffers)
+     Release(buffer);
+ 
+-  ReleaseCache();
+   Reset();
+ }
+ 
+ void CRenderer::Reset()
+ {
++  ReleaseCache();
+   m_subtitlePosition = 0;
+   m_subtitlePosResInfo = -1;
+ }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+index a9a5986..bee4c01 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -345,6 +345,7 @@ bool CRenderManager::Configure()
+     m_clockSync.Reset();
+     m_dvdClock.SetVsyncAdjust(0);
+     m_overlays.Reset();
++    OVERLAY::MarkDirty();
+     m_overlays.SetStereoMode(m_picture.stereoMode);
+ 
+     m_renderState = STATE_CONFIGURED;
+-- 
+2.43.0
+

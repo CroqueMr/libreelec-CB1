@@ -220,12 +220,16 @@ struct Player {
  } audio, *m_VideoPlayerAudio=&audio;
  struct CLog { template<class... A> static void Log(A...){} };
  bool demuxClosed=false;
+ bool keepSubtitleFile=false;
  int drainsAtAudioClose=-1;
+ int subtitleCloses=0;
+ bool KeepBluraySubtitleFile() const { return keepSubtitleFile; }
  void CloseDemuxer(){demuxClosed=true;}
  void SetCaching(int){}
  void CloseStream(Stream& stream,bool wait) {
   assert(demuxClosed && (wait || &stream==&m_CurrentSubtitle));
   if (&stream==&m_CurrentAudio) drainsAtAudioClose=video.drains;
+  if (&stream==&m_CurrentSubtitle) ++subtitleCloses;
  }
  void Handoff() {
   for (int once=0;once<1;++once) HANDOFF
@@ -233,7 +237,12 @@ struct Player {
 };
 int main() {
  Player ai;
- ai.Handoff(); assert(ai.drainsAtAudioClose==1 && ai.video.drains==1);
+ ai.Handoff(); assert(ai.drainsAtAudioClose==1 && ai.video.drains==1 && ai.subtitleCloses==1);
+ Player withSidecar;
+ withSidecar.keepSubtitleFile=true;
+ withSidecar.Handoff();
+ assert(withSidecar.drainsAtAudioClose==1 && withSidecar.video.drains==1);
+ assert(withSidecar.subtitleCloses==0);
  Player native;
  native.m_renderManager.ai=false;
  native.Handoff(); assert(native.drainsAtAudioClose==0);

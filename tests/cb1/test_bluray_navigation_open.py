@@ -40,6 +40,7 @@ struct CVideoPlayer {
  struct { int iSelectedAudioStream=-1, iSelectedSPUStream=-1; } m_dvd;
  bool visible=false, preference=false;
  int automaticSelections=0;
+ bool KeepBluraySubtitleFile() const { return false; }
  void OpenDefaultStreams(bool reset=false);
 };
 void CVideoPlayer::OpenDefaultStreams(bool reset) PREFIX

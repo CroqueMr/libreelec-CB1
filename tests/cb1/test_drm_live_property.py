@@ -49,3 +49,73 @@ int main() {
             self.assertEqual(built.returncode, 0, built.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_immutable_property_flags_and_rejected_plane_move(self):
+        drm = TREE / 'xbmc/windowing/gbm/drm'
+        object_code = (drm / 'DRMObject.cpp').read_text()
+        plane_code = (drm / 'DRMPlane.cpp').read_text()
+        program = r'''
+#include <algorithm>
+#include <cassert>
+#include <memory>
+#include <optional>
+#include <string_view>
+#include <utility>
+#include <vector>
+#include <xf86drmMode.h>
+
+constexpr int LOGDEBUG = 0;
+struct CLog { template <class... Args> static void LogF(Args&&...) {} };
+
+struct CDRMPlane
+{
+  std::vector<std::unique_ptr<drmModePropertyRes>> m_propsInfo;
+  uint64_t zpos, min, max;
+  bool accepts;
+  CDRMPlane(uint64_t position, bool immutable, bool accepts)
+    : zpos(position), min(0), max(5), accepts(accepts)
+  {
+    auto property = std::make_unique<drmModePropertyRes>();
+    property->flags = DRM_MODE_PROP_RANGE | (immutable ? DRM_MODE_PROP_IMMUTABLE : 0);
+    property->name[0] = 'z';
+    property->name[1] = 'p';
+    property->name[2] = 'o';
+    property->name[3] = 's';
+    m_propsInfo.push_back(std::move(property));
+  }
+  std::optional<bool> IsPropertyImmutable(std::string_view name) const IMMUTABILITY_BODY
+  bool SupportsProperty(std::string_view name) const { return name == "zpos"; }
+  std::optional<uint64_t> GetPropertyValue(std::string_view) const { return zpos; }
+  std::optional<std::pair<uint64_t, uint64_t>> GetRangePropertyLimits(std::string_view) const
+  {
+    return std::pair{min, max};
+  }
+  uint64_t GetId() const { return zpos + 1; }
+  bool SetProperty(std::string_view, uint64_t value)
+  {
+    if (!accepts)
+      return false;
+    zpos = value;
+    return true;
+  }
+  bool MoveOnTopOf(CDRMPlane* other) MOVE
+};
+int main()
+{
+  CDRMPlane fixed(2, true, false), other(3, false, false);
+  assert(fixed.IsPropertyImmutable("zpos") == true);
+  assert(other.IsPropertyImmutable("zpos") == false);
+  assert(!fixed.IsPropertyImmutable("absent"));
+  assert(!fixed.MoveOnTopOf(&other) && other.zpos == 3);
+  other.accepts = true;
+  assert(fixed.MoveOnTopOf(&other) && other.zpos == 0);
+}
+'''
+        program = program.replace('IMMUTABILITY_BODY', body(object_code, 'CDRMObject::IsPropertyImmutable('), 1)
+        program = program.replace('MOVE', body(plane_code, 'CDRMPlane::MoveOnTopOf('))
+        with tempfile.TemporaryDirectory() as directory:
+            source, binary = Path(directory) / 'test.cpp', Path(directory) / 'test'
+            source.write_text(program)
+            cflags = subprocess.check_output(['pkg-config', '--cflags', 'libdrm'], text=True).split()
+            subprocess.run(['c++', '-std=c++20', *cflags, str(source), '-o', str(binary)], check=True)
+            subprocess.run([binary], check=True)
