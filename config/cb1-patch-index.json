@@ -2462,6 +2462,15 @@
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Validate only explicitly requested native AMD HDMI SDR BT.2020 deep-color transport."
     }
   },
+  "projects/Generic/patches/linux/linux-9986-amd-hdmi-allm-game-content.patch": {
+    "owner": "drm/amd/display: ask for ALLM while the content type is Game",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "drm/amd/display: ask for ALLM while the content type is Game",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "drm/amd/display: ask for ALLM while the content type is Game",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h": "drm/amd/display: ask for ALLM while the content type is Game",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c": "drm/amd/display: ask for ALLM while the content type is Game"
+    }
+  },
   "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9012-native-output-bpc-readback.patch": {
     "owner": "Read accepted output color depth atomically from the owned active NVKMS head instead of querying the write-only DPMS attribute.",
     "files": {

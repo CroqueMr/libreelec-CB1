@@ -37,6 +37,7 @@ typedef uint32_t u32;
 enum { SIGNAL_TYPE_HDMI_TYPE_A, SIGNAL_TYPE_HDMI_FRL, SIGNAL_TYPE_DISPLAY_PORT };
 enum vrr_packet_type { PACKET_TYPE_VRR, PACKET_TYPE_FS_V1, PACKET_TYPE_FS_V2, PACKET_TYPE_FS_V3 };
 enum color_transfer_func { TRANSFER_FUNC_UNKNOWN, TRANSFER_FUNC_PQ2084 };
+enum display_content_type { DISPLAY_CONTENT_TYPE_NO_DATA, DISPLAY_CONTENT_TYPE_GAME = 8 };
 struct dc_info_packet { bool valid; uint8_t hb0, hb1, hb2, sb[32]; };
 struct mod_vrr_params { int state, adjust; };
 struct amdgpu_device { int family, event_lock; };
@@ -45,6 +46,7 @@ struct dc_plane_state { int unused; };
 struct dc_stream_state {
     int signal;
     bool dv_standard, allow_freesync;
+    enum display_content_type content_type;
     void *dm_stream_context;
     struct { unsigned h_total, v_total, hdmi_vic; } timing;
     struct dc_info_packet hdr_static_metadata, vsp_infopacket, cb1_mode_vsp_infopacket,
@@ -130,6 +132,10 @@ int main(void)
         amdgpu_dm_update_freesync_state_on_stream(&dm, &crtc_state, &stream, 0, 0);
         assert(!memcmp(&stream.vsp_infopacket, &stream.cb1_mode_vsp_infopacket,
                        sizeof(stream.vsp_infopacket)));
+        stream.content_type = DISPLAY_CONTENT_TYPE_GAME;
+        amdgpu_dm_update_freesync_state_on_stream(&dm, &crtc_state, &stream, 0, 0);
+        assert(stream.vsp_infopacket.sb[1] == 0xd8);
+        stream.content_type = DISPLAY_CONTENT_TYPE_NO_DATA;
     }
 }
 ''')

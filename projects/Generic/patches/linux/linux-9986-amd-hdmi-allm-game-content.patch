@@ -1,0 +1,138 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chris <meischris39@hotmail.com>
+Date: Fri, 4 Dec 2026 16:19:40 +0000
+Subject: [PATCH 1/2] drm/amd/display: ask for ALLM while the content type is
+ Game
+
+An HDMI sink switches to its own low latency (game) mode when the HDMI
+Forum vendor specific infoframe sets ALLM_Mode. amdgpu_dm only sets it
+while VRR is active, so a game shown at a fixed refresh rate never gets
+it. Ask for ALLM as well while the connector content type is Game.
+
+A change of content type forced a modeset, but with unchanged timing DC
+keeps the pipe and never reprograms its infoframes, so neither the AVI
+content type nor ALLM reached the sink. Don't force the modeset; apply
+the change to the running stream as a stream update, as HDR metadata is.
+---
+ drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c | 15 ++++++++++++++-
+ .../amd/display/amdgpu_dm/amdgpu_dm_connector.c   |  8 +++++---
+ .../amd/display/amdgpu_dm/amdgpu_dm_connector.h   |  4 ++--
+ .../amd/display/amdgpu_dm/amdgpu_dm_freesync.c    |  6 ++++--
+ 4 files changed, 25 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+index 7f56cc2..4bc6f7f 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -5332,6 +5332,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 		struct dc_info_packet hdr_packet;
+ 		struct dc_stream_status *status = NULL;
+ 		bool abm_changed, hdr_changed, scaling_changed, output_color_space_changed = false;
++		bool content_type_changed;
+ 
+ 		memset(&stream_update, 0, sizeof(stream_update));
+ 
+@@ -5363,7 +5364,10 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 		hdr_changed =
+ 			!drm_connector_atomic_hdr_metadata_equal(old_con_state, new_con_state);
+ 
+-		if (!scaling_changed && !abm_changed && !hdr_changed && !output_color_space_changed)
++		content_type_changed = new_con_state->content_type != old_con_state->content_type;
++
++		if (!scaling_changed && !abm_changed && !hdr_changed && !output_color_space_changed &&
++		    !content_type_changed)
+ 			continue;
+ 
+ 		stream_update.stream = dm_new_crtc_state->stream;
+@@ -5395,6 +5399,15 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 			stream_update.hdr_static_metadata = &hdr_packet;
+ 		}
+ 
++		if (content_type_changed) {
++			struct dc_stream_state *stream = dm_new_crtc_state->stream;
++
++			stream->content_type = get_output_content_type(new_con_state);
++			/* ALLM follows the content type; this commit may not flip. */
++			amdgpu_dm_update_freesync_state_on_stream(dm, dm_new_crtc_state, stream, NULL, 0);
++			stream_update.vsp_infopacket = &stream->vsp_infopacket;
++		}
++
+ 		status = dc_stream_get_status(dm_new_crtc_state->stream);
+ 
+ 		if (WARN_ON(!status))
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 219c9af..61f1b3e 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -820,7 +820,7 @@ amdgpu_dm_get_output_color_space(const struct dc_crtc_timing *dc_crtc_timing,
+ }
+ EXPORT_IF_KUNIT(amdgpu_dm_get_output_color_space);
+ 
+-STATIC_IFN_KUNIT enum display_content_type
++enum display_content_type
+ get_output_content_type(const struct drm_connector_state *connector_state)
+ {
+ 	switch (connector_state->content_type) {
+@@ -3004,12 +3004,14 @@ amdgpu_dm_connector_atomic_check(struct drm_connector *conn,
+ 		new_crtc_state->mode_changed = true;
+ 	}
+ 
++	/*
++	 * A modeset with unchanged timing keeps the old infoframes, so the
++	 * content type is sent with a stream update in commit_tail instead.
++	 */
+ 	if (new_con_state->content_type != old_con_state->content_type) {
+ 		new_crtc_state = drm_atomic_get_crtc_state(state, crtc);
+ 		if (IS_ERR(new_crtc_state))
+ 			return PTR_ERR(new_crtc_state);
+-
+-		new_crtc_state->mode_changed = true;
+ 	}
+ 
+ 	if (!drm_connector_atomic_hdr_metadata_equal(old_con_state, new_con_state)) {
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
+index f7cd885..64224c9 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
+@@ -133,6 +133,8 @@ enum dc_color_space
+ amdgpu_dm_get_output_color_space(const struct dc_crtc_timing *dc_crtc_timing,
+ 		       const struct drm_connector_state *connector_state,
+ 		       enum signal_type signal);
++enum display_content_type
++get_output_content_type(const struct drm_connector_state *connector_state);
+ 
+ struct drm_display_mode *
+ amdgpu_dm_get_highest_refresh_rate_mode(struct amdgpu_dm_connector *aconnector,
+@@ -211,8 +213,6 @@ amdgpu_dm_connector_detect(struct drm_connector *connector, bool force);
+ void amdgpu_dm_connector_unregister(struct drm_connector *connector);
+ int amdgpu_dm_connector_late_register(struct drm_connector *connector);
+ void amdgpu_dm_connector_destroy(struct drm_connector *connector);
+-enum display_content_type
+-get_output_content_type(const struct drm_connector_state *connector_state);
+ bool adjust_colour_depth_from_display_info(struct dc_crtc_timing *timing_out,
+ 					   const struct drm_display_info *info);
+ 
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c
+index d8e945e..b2c3fd8 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_freesync.c
+@@ -320,7 +320,8 @@ void amdgpu_dm_update_freesync_state_on_stream(
+ 	/*
+ 	 * HDMI ALLM: when Gaming-VRR is active (VRR_EN=1) and the sink
+ 	 * advertises ALLM in the SCDS, the Source shall transmit the HF-VSIF
+-	 * with ALLM_Mode=1 (HDMI 2.1 Section 7.6.6).
++	 * with ALLM_Mode=1 (HDMI 2.1 Section 7.6.6). Game content asks for it
++	 * too, so that a sink lowers its latency for a game shown without VRR.
+ 	 */
+ 	if (dc_is_hdmi_signal(new_stream->signal) &&
+ 	    !amdgpu_dm_hdmi_content_owns_vsif(new_stream, new_crtc_state)) {
+@@ -328,7 +329,8 @@ void amdgpu_dm_update_freesync_state_on_stream(
+ 		bool sink_allm = aconn && aconn->base.display_info.hdmi.allm;
+ 		bool allm = sink_allm &&
+ 			(vrr_params.state == VRR_STATE_ACTIVE_VARIABLE ||
+-			 vrr_params.state == VRR_STATE_ACTIVE_FIXED);
++			 vrr_params.state == VRR_STATE_ACTIVE_FIXED ||
++			 new_stream->content_type == DISPLAY_CONTENT_TYPE_GAME);
+ 		bool allm_changed;
+ 
+ 		if (allm)
