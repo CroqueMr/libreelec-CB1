@@ -1,10 +1,10 @@
 # Versions and source repositories
 
-This table follows the current integration branch. The [R1.4.0 tag](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0) records the exact source once the image is published. The native LibreELEC package recipes pin the build sources, including the linked CB1 1.3 engine.
+This table follows the current integration branch. The [R1.4.1 tag](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.1) records the exact source once the image is published. The native LibreELEC package recipes pin the build sources, including the linked CB1 1.3 engine.
 
 | Component | Version / source |
 | --- | --- |
-| R1.4.0 release | [CB1-R1.4.0](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.0) |
+| R1.4.1 release | [CB1-R1.4.1](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.1) |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/15a6f814d667a5d8a0bd60dc9d8dc4aaf3d14a86) |
 | CB1 engine | [1.3](https://github.com/CroqueMr/CB1/tree/5c8414969b9ba46a0a528d80e154d89eebba6119) |
@@ -25,6 +25,6 @@ CB1 circuit versions are defined in the pinned engine and shown in Player Inform
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R1.4.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.4.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R1.4.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.4.1.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).

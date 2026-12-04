@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "repo": 1388186965,
+  "target": "Generic.x86_64",
+  "id": "CB1-R1.4.1",
+  "sequence": 2,
+  "security_epoch": 1,
+  "data_epoch": 1,
+  "protocol": 1,
+  "built_at": 1796340775
+}
