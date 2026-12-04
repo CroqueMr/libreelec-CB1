@@ -122,13 +122,16 @@ int main()
         prefix = Path(os.environ['FFMPEG_TEST_PREFIX'])
         run(self, {'test.cpp': program}, ('-I' + str(prefix/'include'),))
 
-    def test_settings_category_has_requested_engine_name(self):
-        import re
-        settings=ET.parse(TREE/'system/settings/settings.xml')
-        self.assertIsNotNone(settings.find(".//group[@label='40810']"))
-        strings=(TREE/'addons/resource.language.en_gb/resources/strings.po').read_text()
-        match=re.search(r'msgctxt "#40810"\s+msgid "([^"]+)"',strings)
-        self.assertEqual(match.group(1),'CB1 - Dolby Vision engine')
+    def test_playback_and_studio_categories_have_their_own_names(self):
+        settings = ET.parse(TREE / 'system/settings/settings.xml')
+        player = settings.find("./section[@id='player']")
+        strings = (TREE / 'addons/resource.language.en_gb/resources/strings.po').read_text()
+        categories = (('cb1playback', '43800', 'CB1 Playback'),
+                      ('cb1profiles', '43801', 'CB1 Profiles & Studio'))
+        for category, label, title in categories:
+            with self.subTest(category=category):
+                self.assertIsNotNone(player.find(f"category[@id='{category}'][@label='{label}']"))
+                self.assertIn(f'msgctxt "#{label}"\nmsgid "{title}"', strings)
 
 
 if __name__ == '__main__':

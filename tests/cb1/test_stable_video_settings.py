@@ -8,28 +8,32 @@ from test_native_video_source import TREE, body
 class StableVideoSettings(unittest.TestCase):
     def setUp(self):
         self.settings = ET.parse(TREE / "system/settings/settings.xml")
-        self.video = self.settings.find(".//section[@id='player']/category[@id='videoplayer']")
+        player = self.settings.find(".//section[@id='player']")
+        self.video = player.find("category[@id='videoplayer']")
+        self.playback = player.find("category[@id='cb1playback']")
+        self.profiles = player.find("category[@id='cb1profiles']")
 
     def test_playback_controls_and_sdr_dependencies(self):
-        group = self.video.find("group[@id='99']")
-        ids = [setting.get("id") for setting in group]
-        self.assertEqual(ids[:16], [f"dvbridge.{name}" for name in
-                         ("studio", "studiourl", "studiopassword", "processingtweaks", "circuitprofiles", "sdrsource", "curvehdrpeak",
-                          "playback", "masteroutput", "hdr10source", "hdr10plussource", "hybridsource",
-                          "hlgsource", "legacycircuits", "sdrpreset", "sdrgamut")])
-        bypass = group.find("setting[@id='dvbridge.processingtweaks']")
+        group = self.playback.find("group[@id='1']")
+        ids = [setting.get("id") for setting in group.findall("setting")]
+        self.assertEqual(ids[:12], [f"dvbridge.{name}" for name in
+                         ("playback", "masteroutput", "lldvformat", "hdr10source", "hdr10plussource",
+                          "hlgsource", "sdrsource", "curvehdrpeak", "hybridsource", "legacycircuits",
+                          "sdrpreset", "sdrgamut")])
+        profiles = self.profiles.find("group[@id='1']")
+        self.assertEqual([setting.get("id") for setting in profiles.findall("setting")], [f"dvbridge.{name}" for name in
+                         ("processingtweaks", "circuitprofiles", "studio", "studiourl", "studiopassword")])
+        bypass = profiles.find("setting[@id='dvbridge.processingtweaks']")
         self.assertEqual(bypass.findtext("default"), "false")
         self.assertEqual(bypass.get("type"), "boolean")
-        gamut = group.find("setting[@id='dvbridge.sdrgamut']")
-        self.assertIsNone(gamut.find("dependencies/dependency[@type='visible']"))
-        for name in ("sdrpreset", "sdrpeak", "sdrgamma", "sdrblack"):
+        for name in ("sdrpreset", "sdrgamut", "sdrpeak", "sdrgamma", "sdrblack"):
             conditions = group.findall(f"setting[@id='dvbridge.{name}']/dependencies/dependency/or/condition")
             self.assertEqual({(c.get("setting"), c.text) for c in conditions},
                              {("dvbridge.outputmode", "6"), ("dvbridge.sdrsource", "6"), ("dvbridge.hdr10source", "4"),
                               ("dvbridge.hdr10plussource", "4"), ("dvbridge.hlgsource", "2")})
 
     def test_master_reference_output_is_expert_and_defaults_to_ycbcr(self):
-        master = self.video.find(".//setting[@id='dvbridge.masteroutput']")
+        master = self.playback.find(".//setting[@id='dvbridge.masteroutput']")
         self.assertEqual(master.findtext("level"), "3")
         default = master.findtext("default")
         option = master.find("constraints/options/option[@label='40918']")
@@ -39,7 +43,7 @@ class StableVideoSettings(unittest.TestCase):
         self.assertEqual(visible.text, "4")
 
     def test_tv_peak_visibility_excludes_cm4_auto2(self):
-        visible = self.video.find(".//setting[@id='dvbridge.tvpeak']/dependencies/dependency[@type='visible']")
+        visible = self.playback.find(".//setting[@id='dvbridge.tvpeak']/dependencies/dependency[@type='visible']")
         self.assertEqual([condition.text for condition in visible.findall(".//condition[@setting='dvbridge.cmv40']")],
                          ["3"])
         self.assertEqual(visible.findtext(".//condition[@setting='dvbridge.cmv40trigger']"), "0")
@@ -51,7 +55,7 @@ class StableVideoSettings(unittest.TestCase):
         group = self.video.find("group[@id='40']")
         self.assertEqual(group.attrib["label"], "41518")
         self.assertEqual(group.find("setting").get("id"), "videoplayer.upscalingrule")
-        self.assertIsNone(self.video.find("group[@id='99']/setting[@id='videoplayer.upscalingrule']"))
+        self.assertIsNone(self.playback.find(".//setting[@id='videoplayer.upscalingrule']"))
 
     def test_async_is_not_a_setting(self):
         self.assertIsNone(self.settings.find(".//setting[@id='dvbridge.asyncpreparation']"))

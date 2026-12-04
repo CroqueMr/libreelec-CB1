@@ -129,6 +129,8 @@ struct CGUIDialogSelect {
  void SetProperty(const char*,CVariant){}
  void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;if(upscalers && selectUpscaler)selectUpscaler(method);}
  void Close(bool){}
+ void OpenOnPlaybackUpscalers(bool open){if(open)upscalers=true;}
+ bool HasPlaybackUpscalers()const{return bool(selectUpscaler);}
  void SetPlaybackRefresh(std::function<bool(CFileItemList&)>){}
  void SetPlaybackFocus(int i){current=i;}
  int PlaybackFocus()const{return selected;}
@@ -211,8 +213,8 @@ void NotifyCurveSwitchFailure(int=42627){}
 int ProfileFailureLabel(std::string_view){return 42627;}
 void ClearQuickSwitchProperties(CGUIDialogSelect&){}
 std::string PlaybackOutputName(const DataCacheCore::VideoInfo&){return {};}
-template<class F, class G> bool ShowCurveChoices(CGUIDialogSelect&,CurveCircuit,const std::string&,uint64_t,F,G){
- assert(false);return false;
+template<class F, class G> QuickSwitchPage ShowCurveChoices(CGUIDialogSelect&,CurveCircuit,const std::string&,uint64_t,bool,F,G){
+ assert(false);return QuickSwitchPage::None;
 }
 namespace CB1::ToneCurves {std::string ProfileFile(){assert(false);return {};}}
 struct LldvMenuChoice {int preference{};uint32_t connector{};uint64_t edid{};unsigned transportBit{};};

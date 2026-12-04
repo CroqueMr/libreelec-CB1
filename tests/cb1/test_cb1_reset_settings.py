@@ -32,7 +32,7 @@ OWNED_EXTRAS = {
 class CB1SettingsReset(unittest.TestCase):
     def test_native_action_registration(self):
         root = ET.parse(TREE / 'system/settings/settings.xml')
-        action = root.find("./section[@id='player']/category[@id='videoplayer']/group[@id='99']/"
+        action = root.find("./section[@id='player']/category[@id='cb1playback']/group[@id='1']/"
                            "setting[@id='dvbridge.resetsettings']")
         self.assertIsNotNone(action)
         self.assertEqual(action.get('type'), 'action')

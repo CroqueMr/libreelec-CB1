@@ -12,21 +12,22 @@ def section(text, first, last):
 
 
 class DtmSessionTest(unittest.TestCase):
-    def test_quick_switch_replays_right_when_the_focused_row_becomes_ready(self):
+    def test_quick_switch_updates_profile_availability_without_changing_page(self):
         native = os.environ.get("KODI_NATIVE_SOURCE_TREE")
         if not native:
             self.skipTest("requires unpacked and patched Kodi")
         kodi = Path(native) / "xbmc"
         dialog = (kodi / "dialogs/GUIDialogSelect.cpp").read_text()
         move = section(dialog, "void CGUIDialogSelect::FrameMove()", "  const int received")
-        navigate = section(dialog, "bool CGUIDialogSelect::NavigatePlaybackModes(",
+        navigate = section(dialog, "bool CGUIDialogSelect::CanSwitchPlaybackProfiles()",
                            "void CGUIDialogSelect::FrameMove()")
         action = section(dialog, "bool CGUIDialogSelect::OnAction(",
-                         "\n#ifdef HAVE_DVBRIDGE\nbool CGUIDialogSelect::NavigatePlaybackModes(")
+                         "\n#ifdef HAVE_DVBRIDGE\nbool CGUIDialogSelect::CanSwitchPlaybackProfiles()")
         program = r"""
 #include "dialogs/DVPlaybackCurveMenu.h"
 #include <cassert>
 #include <functional>
+#include <memory>
 #include <string_view>
 
 using CB1::ToneCurves::QuickSwitchPage;
@@ -46,25 +47,38 @@ struct Items {
   Item rows[2];
   int Size() const { return 2; }
   bool IsEmpty() const { return false; }
-  Item* Get(int row) { return &rows[row]; }
+  const Item* Get(int row) const { return &rows[row]; }
 };
 struct CGUIDialogBoxBase {
   bool OnAction(const CAction&) { return false; }
   void FrameMove() {}
 };
 struct CGUIDialogSelect : CGUIDialogBoxBase {
-  Items items, *m_vecList{&items};
+  std::unique_ptr<Items> m_vecList{std::make_unique<Items>()}, m_cb1OtherItems;
   struct { int row{}; int GetSelectedItem() const { return row; } } m_viewControl;
-  int m_pendingCurveRow{-1}, m_playbackFocus{-1};
-  bool m_bConfirmed{}, closed{};
-  bool m_cb1OtherItems{}, m_cb1ShowingUpscalers{};
-  void SwitchPlaybackPage(bool upscalers) { m_cb1ShowingUpscalers=upscalers; }
+  int m_cb1OtherFocus{}, m_playbackFocus{-1};
+  bool m_bConfirmed{}, closed{}, profilesVisible{}, m_cb1ShowingUpscalers{};
+  bool HasPlaybackUpscalers() const { return bool(m_cb1OtherItems); }
+  void SwitchPlaybackPage(bool upscalers) {
+    if (m_cb1ShowingUpscalers == upscalers)
+      return;
+    std::swap(m_viewControl.row, m_cb1OtherFocus);
+    m_vecList.swap(m_cb1OtherItems);
+    m_cb1ShowingUpscalers = upscalers;
+  }
   QuickSwitchPage m_playbackPage{QuickSwitchPage::None};
   std::function<int()> m_playbackReceipt;
   std::function<bool(Items&)> m_playbackRefresh;
-  Property GetProperty(std::string_view key) const { return {key == "CB1.PlaybackModes"}; }
+  Property GetProperty(std::string_view key) const {
+    return {key == "CB1.PlaybackModes" || (key == "CB1.SwitchProfiles" && profilesVisible)};
+  }
+  void SetProperty(std::string_view key, bool value) {
+    assert(key == "CB1.SwitchProfiles");
+    profilesVisible = value;
+  }
   void Close(bool) { closed = true; }
   bool OnAction(const CAction& action);
+  bool CanSwitchPlaybackProfiles() const;
   bool NavigatePlaybackModes(int action);
   void FrameMove();
 };
@@ -75,19 +89,21 @@ int main()
   for (bool moveFocus : {false, true})
   {
     CGUIDialogSelect menu;
-    menu.items.rows[0].pending = true;
+    menu.m_vecList->rows[0].pending = true;
     bool ready = false;
     menu.m_playbackRefresh = [&](Items& list) {
       list.rows[0].available = ready;
       return ready;
     };
-    assert(menu.OnAction({ACTION_MOVE_RIGHT}));
+    assert(!menu.OnAction({ACTION_MOVE_RIGHT}));
     menu.FrameMove();
-    assert(!menu.closed);
+    assert(!menu.closed && !menu.profilesVisible);
     if (moveFocus)
       menu.m_viewControl.row = 1;
     ready = true;
     menu.FrameMove();
+    assert(!menu.closed && menu.profilesVisible == !moveFocus);
+    assert(menu.OnAction({ACTION_MOVE_RIGHT}) == !moveFocus);
     assert(menu.closed == !moveFocus);
     if (!moveFocus)
       assert(menu.m_playbackFocus == 0 && menu.m_playbackPage == QuickSwitchPage::Curves);
@@ -96,8 +112,8 @@ int main()
   rejected.m_playbackRefresh = [](Items&) { return false; };
   assert(!rejected.OnAction({ACTION_MOVE_RIGHT}));
   CGUIDialogSelect combined;
-  combined.m_cb1OtherItems = true;
-  combined.items.rows[0].available = true;
+  combined.m_cb1OtherItems = std::make_unique<Items>();
+  combined.m_vecList->rows[0].available = true;
   int refreshes = 0;
   combined.m_playbackRefresh = [&](Items&) { ++refreshes; return false; };
   assert(combined.OnAction({ACTION_MOVE_LEFT}) && combined.m_cb1ShowingUpscalers && !combined.closed);
@@ -109,11 +125,13 @@ int main()
   assert(combined.OnAction({ACTION_MOVE_RIGHT}) && combined.closed &&
          combined.m_playbackPage==QuickSwitchPage::Curves);
   CGUIDialogSelect ordinary;
-  ordinary.m_cb1OtherItems = true;
-  assert(ordinary.OnAction({ACTION_MOVE_RIGHT}) && !ordinary.closed);
+  ordinary.m_cb1OtherItems = std::make_unique<Items>();
+  ordinary.m_vecList->rows[0].available = true;
   DVBRIDGE::tweaks = false;
-  assert(ordinary.OnAction({ACTION_MOVE_RIGHT}) && ordinary.m_cb1ShowingUpscalers);
-  assert(ordinary.OnAction({ACTION_MOVE_RIGHT}) && !ordinary.m_cb1ShowingUpscalers);
+  ordinary.FrameMove();
+  assert(!ordinary.profilesVisible);
+  assert(ordinary.OnAction({ACTION_MOVE_RIGHT}) && ordinary.m_cb1ShowingUpscalers && !ordinary.closed);
+  assert(ordinary.OnAction({ACTION_MOVE_RIGHT}) && !ordinary.m_cb1ShowingUpscalers && !ordinary.closed);
 }
 """
         with tempfile.TemporaryDirectory() as tmp:

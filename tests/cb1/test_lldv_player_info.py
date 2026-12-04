@@ -489,7 +489,7 @@ int main()
         self.assertIn('row.SetLabel2(strings.Get(42670))', menu)
         self.assertIn('row.SetLabel2(strings.Get(42671))', menu)
         # No new connector ioctls for the active-row receipt on every GUI frame.
-        sheet = body(menu, 'bool ShowCurveChoices(')
+        sheet = body(menu, 'QuickSwitchPage ShowCurveChoices(')
         callback = sheet[sheet.index('dialog.SetPlaybackReceipt('):sheet.index('dialog.Open();')]
         self.assertNotIn('ReadCurveTarget(', callback)
         self.assertIn('!= rows[row].target', sheet)
