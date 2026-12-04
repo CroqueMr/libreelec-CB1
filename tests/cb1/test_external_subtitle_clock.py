@@ -13,6 +13,7 @@ class ExternalSubtitleClock(unittest.TestCase):
         methods = {
             'SUBTITLE_PROCESS': ('VideoPlayerSubtitle.cpp', 'void CVideoPlayerSubtitle::Process('),
             'VIDEO_OVERLAYS': ('VideoPlayerVideo.cpp', 'void CVideoPlayerVideo::ProcessOverlays('),
+            'WEBOS_OVERLAYS': ('MediaPipelineWebOS.cpp', 'void CMediaPipelineWebOS::ProcessOverlays('),
         }
         code = r'''
 #include <cassert>
@@ -76,11 +77,29 @@ struct CVideoPlayerVideo
   } m_renderManager;
   void ProcessOverlays(const VideoPicture* pSource, double pts) VIDEO_OVERLAYS
 };
+using CCriticalSection = std::recursive_mutex;
+struct CMediaPipelineWebOS
+{
+  Container& m_overlayContainer;
+  double m_subtitleDelay{DVD_MSEC_TO_TIME(250)};
+  bool m_subtitle{true};
+  mutable CVideoPlayerVideo::RenderManager m_renderManager;
+  void ProcessOverlays(double pts) const WEBOS_OVERLAYS
+};
+void CheckClocks(const CVideoPlayerVideo::RenderManager& renderer, double pts, double titleTime)
+{
+  const auto& clocks = renderer.clocks;
+  assert(clocks.size() == 2);
+  assert(clocks[0].first == DVDOverlaySource::MENU && clocks[0].second == pts);
+  assert(clocks[1].first == DVDOverlaySource::SUBTITLE);
+  assert(clocks[1].second == titleTime && "libass must receive the title clock");
+}
 int main()
 {
   Container container;
   CVideoPlayerSubtitle subtitles{&container};
   CVideoPlayerVideo video{&container};
+  CMediaPipelineWebOS webos{container};
   auto graphic = std::make_shared<CDVDOverlay>(DVDOVERLAY_TYPE_IMAGE);
   graphic->bForced = true;
   graphic->SetDiscMenu(true);
@@ -95,11 +114,10 @@ int main()
     video.m_renderManager.clocks.clear();
     video.ProcessOverlays(nullptr, pts);
 
-    const auto& clocks = video.m_renderManager.clocks;
-    assert(clocks.size() == 2);
-    assert(clocks[0].first == DVDOverlaySource::MENU && clocks[0].second == pts);
-    assert(clocks[1].first == DVDOverlaySource::SUBTITLE);
-    assert(clocks[1].second == titleTime && "libass must receive the title clock");
+    CheckClocks(video.m_renderManager, pts, titleTime);
+    webos.m_renderManager.clocks.clear();
+    webos.ProcessOverlays(pts);
+    CheckClocks(webos.m_renderManager, pts, titleTime);
   }
 }
 '''

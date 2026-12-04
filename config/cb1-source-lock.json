@@ -851,8 +851,9 @@
     "packages/mediacenter/kodi/cb1-v2/0023-studio-rollback-version-badge.patch": "394e22c2879ad01491476e927f9fc1e90d4ac3d6fd8d92f097e3a5fbffea0110",
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0001-LibreELEC-settings-keep-the-download-dialog-focused.patch": "89b63f609af997e595ad837f31a59d5e6c11c64965483d4489ce4928df860904",
     "packages/mediacenter/kodi/cb1-v2/0024-fixed-profile-wording.patch": "b87da08f4a9ec5b8efea04fa8e1178de94c129723b90769afaf0f1998ed741e9",
-    "tests/cb1/test_external_subtitle_clock.py": "0e2224729d1342335567ea6d942e659970641d78c817637ed3835a1a419cffb2",
-    "packages/mediacenter/kodi/cb1-v2/0025-external-subtitle-file-clock.patch": "c27b2956d42bf7ecd535c7ceb2387b6d691a72f77f84cfb0223980b466667920"
+    "tests/cb1/test_external_subtitle_clock.py": "f383ee68c224a8513a4d4682c4cc582c9a5f0673b0b177ed3ae955c632449068",
+    "packages/mediacenter/kodi/cb1-v2/0025-external-subtitle-file-clock.patch": "c27b2956d42bf7ecd535c7ceb2387b6d691a72f77f84cfb0223980b466667920",
+    "packages/mediacenter/kodi/cb1-v2/0026-webos-external-subtitle-file-clock.patch": "6f18bd57f70dbfcd7d292ce2c379ef78e01a734ca40a3b4bd52b385065897fa8"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
