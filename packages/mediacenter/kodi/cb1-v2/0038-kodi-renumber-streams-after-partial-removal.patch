@@ -1,0 +1,34 @@
+From 29d08dda49e55fb1deee0d49dc11eb3221e1bf0d Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 22:14:58 +0100
+Subject: [PATCH] VideoPlayer: reindex streams after partial removal
+
+The ordinal in TypeIndexOf must match Get after the demuxer is
+replaced and external streams remain registered.
+---
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 036a9a4..b023eb0 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -470,7 +470,15 @@ void CSelectionStreams::Clear(StreamType type, StreamSource source)
+                                   return (type == StreamType::NONE || stream.type == type) &&
+                                          (source == 0 || stream.source == source);
+                                 });
++  if (new_end == m_Streams.end())
++    return;
++
+   m_Streams.erase(new_end, m_Streams.end());
++
++  // Get() uses the surviving order, including sidecars kept when the demuxer is replaced.
++  std::unordered_map<StreamType, int> indices;
++  for (auto& stream : m_Streams)
++    stream.type_index = indices[stream.type]++;
+ }
+ 
+ SelectionStream& CSelectionStreams::Get(StreamType type, int index)
+-- 
+2.43.0
+

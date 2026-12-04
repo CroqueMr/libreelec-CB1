@@ -851,7 +851,7 @@
     "packages/mediacenter/kodi/cb1-v2/0023-studio-rollback-version-badge.patch": "394e22c2879ad01491476e927f9fc1e90d4ac3d6fd8d92f097e3a5fbffea0110",
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0001-LibreELEC-settings-keep-the-download-dialog-focused.patch": "89b63f609af997e595ad837f31a59d5e6c11c64965483d4489ce4928df860904",
     "packages/mediacenter/kodi/cb1-v2/0024-fixed-profile-wording.patch": "b87da08f4a9ec5b8efea04fa8e1178de94c129723b90769afaf0f1998ed741e9",
-    "tests/cb1/test_external_subtitle_clock.py": "f383ee68c224a8513a4d4682c4cc582c9a5f0673b0b177ed3ae955c632449068",
+    "tests/cb1/test_external_subtitle_clock.py": "8a325cf4777282cd5a52fca41254c4fc1542a3ac82a80bf8c2ea5fc11e8ebc23",
     "packages/mediacenter/kodi/cb1-v2/0025-external-subtitle-file-clock.patch": "c27b2956d42bf7ecd535c7ceb2387b6d691a72f77f84cfb0223980b466667920",
     "packages/mediacenter/kodi/cb1-v2/0026-webos-external-subtitle-file-clock.patch": "6f18bd57f70dbfcd7d292ce2c379ef78e01a734ca40a3b4bd52b385065897fa8",
     "packages/mediacenter/kodi/cb1-v2/0027-kodi-refresh-and-preserve-subtitle-presentation.patch": "10227f6ddb219df95a3bc11063294370e355e001b9af12aef8e6e53e427b624c",
@@ -865,7 +865,8 @@
     "packages/mediacenter/kodi/cb1-v2/0035-kodi-preserve-the-paired-layer-seek-on-subtitle-chan.patch": "c68bd9d8252a356f876b57ff7bbacab1e8759d6e943451a1231bc14f9fc776ed",
     "packages/mediacenter/kodi/cb1-v2/0036-kodi-renegotiate-VAAPI-pools-when-decoded-depth-chan.patch": "ccfa112df8e78c7f40dd6440536af26b7c1f7bf6c61949e77d1b6f43a895aa5c",
     "tests/cb1/test_drm_live_property.py": "240c08a8c4e49734cdaca112d6c7511ab359ec9e050ff9429fe6e821f7b60f09",
-    "packages/mediacenter/kodi/cb1-v2/0037-kodi-keep-sidecar-subtitles-across-bluray-seeks.patch": "0a2bc81c623df4b68c4c79a9fdeab42379d34948d5f28f5908e32825c7ed8d16"
+    "packages/mediacenter/kodi/cb1-v2/0037-kodi-keep-sidecar-subtitles-across-bluray-seeks.patch": "0a2bc81c623df4b68c4c79a9fdeab42379d34948d5f28f5908e32825c7ed8d16",
+    "packages/mediacenter/kodi/cb1-v2/0038-kodi-renumber-streams-after-partial-removal.patch": "fda7b387b609e03cf8187ed5bb4bfa9a433ba868faad93770821d75c40142680"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
