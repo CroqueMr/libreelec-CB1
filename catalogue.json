@@ -2,8 +2,8 @@
   "schema": 1,
   "repo": 1388186965,
   "key_epoch": 1,
-  "sequence": 2,
-  "issued": 1796327437,
+  "sequence": 3,
+  "issued": 1796343819,
   "key_id": "cb1-release-20261202",
   "entries": [
     {
@@ -20,7 +20,23 @@
       "manifest_sig_asset_id": 828646200,
       "archive_bytes": 818042880,
       "manifest_sha256": "bcaaeac68165573a651525ea4e1384b627ade7416a34f55385c9dd5c44763bf4",
-      "notes": "<picture>\r\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/57598d193b3eac76d18569ae6f8d47b61fe121b3/docs/cb1/images/libreelec-cb1-header-thin.png\">\r\n  <img src=\"https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/57598d193b3eac76d18569ae6f8d47b61fe121b3/docs/cb1/images/libreelec-cb1-header-light.png\" alt=\"LibreELEC × CB1\" width=\"100%\">\r\n</picture>\r\n\r\n# R1.4.0 - Translations, OTA Update, HDR Statibily improvement\r\n\r\nBonjour ! · 你好！ · Привет! · Hello! · ¡Hola! · Hallo! · Ciao! · Olá! · こんにちは！ · 안녕하세요! · Cześć! · Merhaba! · مرحبًا! · नमस्ते! · Привіт!\r\n\r\n## Changes since R1.3.0\r\n\r\n### Translations\r\n\r\nCB1 menus and player panels now follow Kodi’s language setting.\r\n\r\n- **CB1 interface · 74 language variants:** Afrikaans, Albanian, Amharic, Arabic, Armenian, Asturian, Azerbaijani, Basque, Belarusian, Bosnian, Bulgarian, Burmese, Catalan, Chinese (Simplified), Chinese (Traditional), Croatian, Czech, Danish, Dari, Dutch, English (Australia), English (New Zealand), English (United States), Esperanto, Estonian, Faroese, Finnish, French (Canada), French (France), Galician, German, Greek, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Maltese, Mongolian, Māori, Norwegian Bokmål, Persian, Polish, Portuguese (Brazil), Portuguese (Portugal), Romanian, Russian, Serbian (Cyrillic), Serbian (Latin), Silesian, Sinhala, Slovak, Slovenian, Spanish (Argentina), Spanish (Mexico), Spanish (Spain), Swedish, Tajik, Tamil, Telugu, Thai, Turkish, Ukrainian, Uzbek, Vietnamese, Welsh.\r\n- **OTA update menu · 15 language variants:** Chinese (Simplified), Chinese (Traditional), Dutch, English, French (France), German, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Portuguese (Portugal), Russian, Spanish (Spain), Turkish.\r\n\r\n### OTA updates from Kodi\r\n\r\n- Install **CB1-R1.4.0** manually once to enable OTA updates.\r\n- Find future signed releases and pre-releases in **LibreELEC Settings → Updates** once they’re listed in the signed catalogue. Choose a version and confirm the restart.\r\n- Eligible older builds appear as **Rollback**.\r\n- A previously confirmed release can still be selected during a GitHub outage when its signed archive is cached.\r\n- Clearing old update files keeps the cached archive of the version you last left.\r\n\r\n### Playback and display\r\n\r\n- Improved seeking in Dolby Vision FEL and MEL, including packed Profile 7 streams.\r\n- Fixed an Adaptive playback startup failure on Dolby Vision files with unspecified mastering luminance.\r\n- Kept the Adaptive HDR Mapping label at the standard size in the Quick Switch.\r\n- Removed the update message during normal startup.\r\n- Manual LibreELEC updates remain available. Updates from Kodi require a valid signature.\r\n- Fixed brightness shifts in Dolby Vision Master Reference when subtitles appear or disappear. Active-area metadata stays stable across subtitle cues, including subtitles in letterbox bars.\r\n- Fixed a memory leak during OpenGL upscaling.\r\n- Improved Blu-ray subtitle and menu graphics handling with upstream PGS row and crop fixes.\r\n- Stabilized brightness in SDR → Dolby Vision and improved safeguards for unsuitable upscaling cases.\r\n- Improved HDMI restoration after external applications, and cleared stale HDR10+ metadata when NVIDIA disables a display.\r\n- Kept SMB video browsing responsive while a remote file is closing, and shortened the wait when disconnecting a share.\r\n- Fixed stale per-frame HDR metadata, refined HDR interface colours, and improved Dolby Vision and HDR10+ metadata parsing.\r\n- Preserved external subtitles during Blu-ray navigation and corrected positioning for stereoscopic subtitles.\r\n- Improved recovery after the system power service restarts. Minor resizes use Kodi scaling when an NScale preset is selected.\r\n- Quick Switch keeps the upscaler tab open, applies the change to the current video, and saves it as the default for its source resolution group (below 1080p or 1080p and above).\r\n\r\nThanks to [hadesdevls](https://github.com/hadesdevls/LibreELEC-Hades) for the HDR, CEC and stereoscopic subtitle work reused in these fixes.\r\n\r\nCB1 builds on LibreELEC and Kodi. Applicable fixes will be submitted upstream. [LibreELEC](https://github.com/LibreELEC/LibreELEC.tv) · [Kodi](https://github.com/xbmc/xbmc) · [Source lock](https://github.com/CroqueMr/libreelec-CB1/blob/00c9a2c64cf3e63b18dbb90a6ce3ab0d34b0ea82/config/cb1-source-lock.json)\r\n\r\n### Downloads\r\n\r\nUse the `.img.gz` for a fresh install and the `.tar` for the first R1.4.0 upgrade. Verify downloads against `SHA256SUMS`.\r\n\r\nThe official image includes the separately licensed **CB1 NScale** and **CB1 NScale Fast** runtime. Fast remains the default for new profiles. [NScale comparison](https://croquemr.github.io/CB1-NScale-Comparison/)\r\n\r\n[Build source](https://github.com/CroqueMr/libreelec-CB1/tree/00c9a2c64cf3e63b18dbb90a6ce3ab0d34b0ea82)\r\n\r\n"
+      "notes": "R1.4.0 introduced signed software updates from Kodi and translated CB1 menus."
+    },
+    {
+      "id": "CB1-R1.4.1",
+      "version": "CB1-R1.4.1",
+      "sequence": 2,
+      "security_epoch": 1,
+      "protocol": 1,
+      "data_epoch": 1,
+      "preview": false,
+      "date": 1796343800,
+      "github_release_id": 468519990,
+      "manifest_asset_id": 829700455,
+      "manifest_sig_asset_id": 829700504,
+      "archive_bytes": 818022400,
+      "manifest_sha256": "e90f4bfd28e54f36c0c9076814cb93fb285f08f1de8a24138bfa0b4788d12d38",
+      "notes": "Fixed a freeze in the Updates menu when release notes contain non-ASCII characters. (#444)\n"
     }
   ]
 }
