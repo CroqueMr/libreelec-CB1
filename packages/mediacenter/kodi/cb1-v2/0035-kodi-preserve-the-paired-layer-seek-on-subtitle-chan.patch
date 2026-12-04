@@ -1,0 +1,31 @@
+From 424f296c3eb477209420dbdbedd07853f76ac837 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:19:28 +0100
+Subject: [PATCH 35/35] kodi: preserve the paired-layer seek on subtitle
+ changes
+
+A demux-only seek can restart a dual-layer epoch while retaining the queued decode path. Keep the existing shared BL and EL preroll when an enhancement layer is present.
+---
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index ef32882..b752809 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -4785,6 +4785,12 @@ bool CVideoPlayer::RereadSubtitleData()
+       !m_processInfo->IsTempoAllowed(static_cast<float>(m_playSpeed) / DVD_PLAYSPEED_NORMAL)};
+   if (ffrw || m_offset_pts != 0.0 || !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_FILE))
+     return false;
++#ifdef HAVE_DVBRIDGE
++  // Seeking resets the paired-layer demuxer. Restart both decoders together
++  // on the normal seek path so EL references can prime from a shared keyframe.
++  if (m_CurrentVideo.hint.doviDeclaredEL || m_CurrentVideo.hint.dovi.el_present_flag)
++    return false;
++#endif
+ 
+   // Replayed packets are found by dts, the demuxer has to be ahead of the clock
+   const double clock{GetCaughtUpClock()};
+-- 
+2.43.0
+

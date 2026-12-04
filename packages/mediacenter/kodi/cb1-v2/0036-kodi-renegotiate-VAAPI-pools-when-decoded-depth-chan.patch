@@ -1,0 +1,51 @@
+From 74bc2188f3e3742c271e61ae1e64ac49be543c2a Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:21:54 +0100
+Subject: [PATCH] kodi: renegotiate VAAPI pools when decoded depth changes
+
+FFmpeg updates sw_pix_fmt before get_format while pix_fmt can still be the hardware format. The existing CB1 pool selection also uses bits_per_raw_sample as a fallback.
+---
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp | 6 +++++-
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h   | 2 ++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
+index bd7d44e..f6aa61f 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
+@@ -848,6 +848,8 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
+     std::unique_lock lock(m_DecoderSection);
+     m_framesRef.reset(av_buffer_ref(framesRef));
+     m_swFormat = avctx->pix_fmt;
++    m_softwarePixelFormat = avctx->sw_pix_fmt;
++    m_bitsPerRawSample = avctx->bits_per_raw_sample;
+     m_profile = avctx->profile;
+     m_refs = avctx->refs;
+   }
+@@ -863,7 +865,9 @@ bool CDecoder::Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt)
+   std::unique_lock lock(m_DecoderSection);
+   if (!m_framesRef || fmt != AV_PIX_FMT_VAAPI || !m_vaapiConfigured ||
+       m_DisplayState != VAAPI_OPEN ||
+-      avctx->pix_fmt != m_swFormat || avctx->profile != m_profile || avctx->refs != m_refs ||
++      avctx->pix_fmt != m_swFormat || avctx->sw_pix_fmt != m_softwarePixelFormat ||
++      avctx->bits_per_raw_sample != m_bitsPerRawSample || avctx->profile != m_profile ||
++      avctx->refs != m_refs ||
+       avctx->coded_width != m_vaapiConfig.surfaceWidth ||
+       avctx->coded_height != m_vaapiConfig.surfaceHeight ||
+       avctx->width != m_vaapiConfig.vidWidth || avctx->height != m_vaapiConfig.vidHeight ||
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
+index 77a201f..db71fd3 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
+@@ -630,6 +630,8 @@ private:
+   std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_deviceRef;
+   std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_framesRef;
+   AVPixelFormat m_swFormat{AV_PIX_FMT_NONE};
++  AVPixelFormat m_softwarePixelFormat{AV_PIX_FMT_NONE};
++  int m_bitsPerRawSample{0};
+   int m_profile{AV_PROFILE_UNKNOWN};
+   int m_refs{0};
+ };
+-- 
+2.43.0
+

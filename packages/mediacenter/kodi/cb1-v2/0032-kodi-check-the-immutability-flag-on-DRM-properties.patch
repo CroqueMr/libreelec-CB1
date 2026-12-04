@@ -1,0 +1,49 @@
+From cfa2e5a646dad207b9e871d519da3826d1c473c9 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:14:57 +0100
+Subject: [PATCH 32/35] kodi: check the immutability flag on DRM properties
+
+Backport xbmc/xbmc#30963 by neo1973. A DRM property flag is independent of the property type. Propagate a failed zpos change instead of returning success.
+---
+ xbmc/windowing/gbm/drm/DRMObject.cpp |  2 +-
+ xbmc/windowing/gbm/drm/DRMPlane.cpp  | 11 +++++++----
+ 2 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/drm/DRMObject.cpp b/xbmc/windowing/gbm/drm/DRMObject.cpp
+index aea3c62..508edab 100644
+--- a/xbmc/windowing/gbm/drm/DRMObject.cpp
++++ b/xbmc/windowing/gbm/drm/DRMObject.cpp
+@@ -197,7 +197,7 @@ std::optional<bool> CDRMObject::IsPropertyImmutable(std::string_view name) const
+   if (property == m_propsInfo.end())
+     return {};
+ 
+-  return static_cast<bool>(drm_property_type_is(property->get(), DRM_MODE_PROP_IMMUTABLE));
++  return ((*property)->flags & DRM_MODE_PROP_IMMUTABLE) != 0;
+ }
+ 
+ bool CDRMObject::SupportsProperty(std::string_view name)
+diff --git a/xbmc/windowing/gbm/drm/DRMPlane.cpp b/xbmc/windowing/gbm/drm/DRMPlane.cpp
+index aa01621..bd1aedc 100644
+--- a/xbmc/windowing/gbm/drm/DRMPlane.cpp
++++ b/xbmc/windowing/gbm/drm/DRMPlane.cpp
+@@ -184,10 +184,13 @@ bool CDRMPlane::MoveOnTopOf(CDRMPlane* other)
+ 
+   if (!other_zpos_immutable && zpos_immutable && zpos > other_zpos_min)
+   {
+-    other->SetProperty("zpos", other_zpos_min);
+-    CLog::LogF(LOGDEBUG, "moving down plane {}, zpos [{}->{}] under plane {} zpos {}",
+-               other->GetId(), other_zpos, other_zpos_min, GetId(), zpos);
+-    return true;
++    if (other->SetProperty("zpos", other_zpos_min))
++    {
++      CLog::LogF(LOGDEBUG, "moving down plane {}, zpos [{}->{}] under plane {} zpos {}",
++                 other->GetId(), other_zpos, other_zpos_min, GetId(), zpos);
++      return true;
++    }
++    return false;
+   }
+ 
+   if (other_zpos_immutable && !zpos_immutable && zpos_max > other_zpos)
+-- 
+2.43.0
+

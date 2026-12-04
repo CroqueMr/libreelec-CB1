@@ -1,0 +1,32 @@
+From c7931b708c76fa66d10a69326c796d31ef741ba2 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:15:57 +0100
+Subject: [PATCH 33/35] kodi: adjust late passthrough audio in ActiveAE
+
+Adapt xbmc/xbmc#30779 by ksooo to CB1. Preserve the existing PCM handover threshold and TrueHD measurement path while applying the upstream startup decision to IEC passthrough.
+---
+ xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp
+index f22601f..3e3845f 100644
+--- a/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp
++++ b/xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp
+@@ -2669,11 +2669,9 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
+     CLog::Log(LOGDEBUG, "ActiveAE::SyncStream - average error {:f} dropped", error);
+   }
+ 
+-  // Without resampling, the player moves its clock to the audio once the error exceeds its own
+-  // limit. Audio starting late is therefore left to the player, as skipping it would lose the
+-  // start of the audio. The errors of TrueHD passthrough are scaled down, so they do not tell how
+-  // late the audio is.
+-  const bool clockFollowsAudio{!stream->m_resampleMode && !IsTrueHDPassthrough()};
++  // Leave late PCM startup to the player rather than skipping audible samples. For
++  // passthrough, correct the error here while the stream is muted for synchronization.
++  const bool clockFollowsAudio{!stream->m_resampleMode && m_mode != MODE_RAW};
+   const auto keepAudible = [&](double syncError)
+   {
+     return fabs(syncError) <= threshold ||
+-- 
+2.43.0
+

@@ -1,0 +1,136 @@
+From 297d40e108633607d6972b91e54313c755701fe0 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:16:59 +0100
+Subject: [PATCH 34/35] kodi: reuse matching VAAPI decode pools safely
+
+Adapt xbmc/xbmc#30789 by kel-mo. Protect the pool and decoder state with the decoder lock, require a valid FFmpeg reference, and keep CB1 FEL and HDR10 AI pool ownership unchanged.
+---
+ .../DVDCodecs/Video/DVDVideoCodec.h           |  1 +
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp   | 10 +++++
+ .../VideoPlayer/DVDCodecs/Video/VAAPI.cpp     | 39 +++++++++++++++++++
+ .../cores/VideoPlayer/DVDCodecs/Video/VAAPI.h |  5 +++
+ 4 files changed, 55 insertions(+)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
+index 569cc78..967df62 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
+@@ -297,6 +297,7 @@ public:
+   IHardwareDecoder() = default;
+   ~IHardwareDecoder() override = default;
+   virtual bool Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum AVPixelFormat) = 0;
++  virtual bool Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt) { return false; }
+   virtual CDVDVideoCodec::VCReturn Decode(AVCodecContext* avctx, AVFrame* frame) = 0;
+   virtual bool GetPicture(AVCodecContext* avctx, VideoPicture* picture) = 0;
+   virtual CDVDVideoCodec::VCReturn Check(AVCodecContext* avctx) = 0;
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+index 8d7afe7..e336f4c 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+@@ -314,6 +314,16 @@ enum AVPixelFormat CDVDVideoCodecFFmpeg::GetFormat(struct AVCodecContext * avctx
+     return defaultFmt;
+   }
+ 
++  // FFmpeg asks again on every SPS change, even if the decoder could carry on
++  if (ctx->HasHardware())
++  {
++    for (const AVPixelFormat* cur = fmt; *cur != AV_PIX_FMT_NONE; cur++)
++    {
++      if (ctx->m_pHardware->Reuse(avctx, *cur))
++        return *cur;
++    }
++  }
++
+   // hardware decoder de-selected, restore standard ffmpeg
+   if (ctx->HasHardware())
+   {
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
+index 2803d41..bd7d44e 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp
+@@ -834,6 +834,23 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
+   framesCtx->width  = avctx->coded_width;
+   framesCtx->height = avctx->coded_height;
+ 
++  // FEL and HDR10 AI size their pools for separately managed frame lifetimes.
++  // Leave their pool ownership on the original path.
++  bool canRetainPool = true;
++#ifdef HAVE_DVBRIDGE
++  canRetainPool = !dvDecoder || !dvDecoder->NeedsDVEnhancement();
++#endif
++#ifdef CB1_HAS_HDR10_AI
++  canRetainPool &= m_hdr10AIBuffers == DVBRIDGE::HDR10AIBuffers::Native;
++#endif
++  if (canRetainPool)
++  {
++    std::unique_lock lock(m_DecoderSection);
++    m_framesRef.reset(av_buffer_ref(framesRef));
++    m_swFormat = avctx->pix_fmt;
++    m_profile = avctx->profile;
++    m_refs = avctx->refs;
++  }
+   avctx->hw_frames_ctx = framesRef;
+   avctx->get_buffer2 = CDecoder::FFGetBuffer;
+   avctx->slice_flags = SLICE_FLAG_CODED_ORDER|SLICE_FLAG_ALLOW_FIELD;
+@@ -841,6 +858,27 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
+   return true;
+ }
+ 
++bool CDecoder::Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt)
++{
++  std::unique_lock lock(m_DecoderSection);
++  if (!m_framesRef || fmt != AV_PIX_FMT_VAAPI || !m_vaapiConfigured ||
++      m_DisplayState != VAAPI_OPEN ||
++      avctx->pix_fmt != m_swFormat || avctx->profile != m_profile || avctx->refs != m_refs ||
++      avctx->coded_width != m_vaapiConfig.surfaceWidth ||
++      avctx->coded_height != m_vaapiConfig.surfaceHeight ||
++      avctx->width != m_vaapiConfig.vidWidth || avctx->height != m_vaapiConfig.vidHeight ||
++      av_cmp_q(avctx->sample_aspect_ratio, m_vaapiConfig.aspect) != 0)
++    return false;
++
++#ifdef CB1_HAS_HDR10_AI
++  if (static_cast<ICallbackHWAccel*>(avctx->opaque)->GetHDR10AIBufferCount() !=
++      DVBRIDGE::HDR10AIBuffers::Native)
++    return false;
++#endif
++
++  return av_buffer_replace(&avctx->hw_frames_ctx, m_framesRef.get()) == 0;
++}
++
+ void CDecoder::Close()
+ {
+   CLog::Log(LOGINFO, "VAAPI::{}", __FUNCTION__);
+@@ -849,6 +887,7 @@ void CDecoder::Close()
+ 
+   FiniVAAPIOutput();
+ 
++  m_framesRef.reset();
+   m_deviceRef.reset();
+ 
+   if (m_vaapiConfig.context)
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
+index efcc8cc..77a201f 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.h
+@@ -551,6 +551,7 @@ public:
+   ~CDecoder() override;
+ 
+   bool Open (AVCodecContext* avctx, AVCodecContext* mainctx, const enum AVPixelFormat) override;
++  bool Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt) override;
+   CDVDVideoCodec::VCReturn Decode (AVCodecContext* avctx, AVFrame* frame) override;
+   bool GetPicture(AVCodecContext* avctx, VideoPicture* picture) override;
+   void Reset() override;
+@@ -627,6 +628,10 @@ private:
+   };
+ 
+   std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_deviceRef;
++  std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_framesRef;
++  AVPixelFormat m_swFormat{AV_PIX_FMT_NONE};
++  int m_profile{AV_PROFILE_UNKNOWN};
++  int m_refs{0};
+ };
+ 
+ //-----------------------------------------------------------------------------
+-- 
+2.43.0
+

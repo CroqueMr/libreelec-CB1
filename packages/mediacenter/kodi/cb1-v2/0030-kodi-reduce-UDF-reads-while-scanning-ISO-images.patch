@@ -1,0 +1,325 @@
+From df1e62214cd918d7deb2c28f5792168667db0ad0 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 21:13:51 +0100
+Subject: [PATCH 30/35] kodi: reduce UDF reads while scanning ISO images
+
+Backport xbmc/xbmc#29894 by 78andyp. Cache short block reads without modifying the Blu-ray timestamps.
+---
+ xbmc/filesystem/BlurayDirectory.cpp        |   3 +-
+ xbmc/filesystem/UDFBlockInput.cpp          |  52 ++++++++--
+ xbmc/filesystem/UDFBlockInput.h            |   7 ++
+ xbmc/filesystem/UDFDirectory.cpp           |  21 ++--
+ xbmc/filesystem/test/CMakeLists.txt        |   4 +
+ xbmc/filesystem/test/TestUDFBlockInput.cpp | 112 +++++++++++++++++++++
+ xbmc/utils/DiscsUtils.cpp                  |   5 +-
+ 7 files changed, 185 insertions(+), 19 deletions(-)
+ create mode 100644 xbmc/filesystem/test/TestUDFBlockInput.cpp
+
+diff --git a/xbmc/filesystem/BlurayDirectory.cpp b/xbmc/filesystem/BlurayDirectory.cpp
+index 1a654bb..4757412 100644
+--- a/xbmc/filesystem/BlurayDirectory.cpp
++++ b/xbmc/filesystem/BlurayDirectory.cpp
+@@ -178,7 +178,8 @@ bool GetPlaylistsFromDisc(const CURL& url,
+ {
+   const CURL url2{URIUtils::AddFileToFolder(url.GetHostName(), "BDMV", "PLAYLIST", "")};
+   CDirectory::CHints hints;
+-  hints.flags = flags;
++  // Only the names are needed, each playlist being read in full below
++  hints.flags = flags | DIR_FLAG_NO_FILE_INFO;
+   CFileItemList allTitles;
+   if (!CDirectory::GetDirectory(url2, allTitles, hints))
+     return false;
+diff --git a/xbmc/filesystem/UDFBlockInput.cpp b/xbmc/filesystem/UDFBlockInput.cpp
+index a25510b..8e4c184 100644
+--- a/xbmc/filesystem/UDFBlockInput.cpp
++++ b/xbmc/filesystem/UDFBlockInput.cpp
+@@ -10,10 +10,29 @@
+ 
+ #include "filesystem/File.h"
+ 
++#include <algorithm>
++#include <cstring>
+ #include <mutex>
+ 
+ #include <udfread/udfread.h>
+ 
++namespace
++{
++//! Blocks read at once for a smaller read. The structures of a disc (descriptors, file entries,
++//! directories, playlists) mostly lie close together, and every read is a round trip when the
++//! image is on a network share, so the reads that follow are mostly answered from memory.
++constexpr uint32_t READ_AHEAD_BLOCKS{32};
++
++ssize_t ReadBlocks(XFILE::CFile& file, uint32_t lba, void* buf, uint32_t blocks)
++{
++  const int64_t pos{static_cast<int64_t>(lba) * UDF_BLOCK_SIZE};
++  if (file.Seek(pos, SEEK_SET) != pos)
++    return -1;
++
++  return file.Read(buf, static_cast<size_t>(blocks) * UDF_BLOCK_SIZE);
++}
++} // namespace
++
+ int CUDFBlockInput::Close(udfread_block_input* bi)
+ {
+   auto m_bi = reinterpret_cast<UDF_BI*>(bi);
+@@ -36,17 +55,34 @@ int CUDFBlockInput::Read(
+   auto m_bi = reinterpret_cast<UDF_BI*>(bi);
+   std::unique_lock lock(m_bi->lock);
+ 
+-  int64_t pos = static_cast<int64_t>(lba) * UDF_BLOCK_SIZE;
++  // A large read gains nothing from reading ahead
++  if (blocks >= READ_AHEAD_BLOCKS)
++  {
++    const ssize_t read{ReadBlocks(*m_bi->fp, lba, buf, blocks)};
++    if (read > 0)
++      return static_cast<int>(read / UDF_BLOCK_SIZE);
+ 
+-  if (m_bi->fp->Seek(pos, SEEK_SET) != pos)
+-    return -1;
++    return static_cast<int>(read);
++  }
++
++  if (lba < m_bi->readAheadLba ||
++      uint64_t{lba} + blocks > uint64_t{m_bi->readAheadLba} + m_bi->readAheadBlocks)
++  {
++    m_bi->readAhead.resize(READ_AHEAD_BLOCKS * UDF_BLOCK_SIZE);
++    const ssize_t read{ReadBlocks(*m_bi->fp, lba, m_bi->readAhead.data(), READ_AHEAD_BLOCKS)};
++    m_bi->readAheadLba = lba;
++    m_bi->readAheadBlocks = read > 0 ? static_cast<uint32_t>(read / UDF_BLOCK_SIZE) : 0;
++    if (read < 0)
++      return static_cast<int>(read);
++  }
+ 
+-  ssize_t size = blocks * UDF_BLOCK_SIZE;
+-  ssize_t read = m_bi->fp->Read(buf, size);
+-  if (read > 0)
+-    return static_cast<int>(read / UDF_BLOCK_SIZE);
++  // Fewer blocks than asked for are available at the end of the image
++  const uint32_t available{std::min(blocks, m_bi->readAheadLba + m_bi->readAheadBlocks - lba)};
++  std::memcpy(
++      buf, m_bi->readAhead.data() + static_cast<size_t>(lba - m_bi->readAheadLba) * UDF_BLOCK_SIZE,
++      static_cast<size_t>(available) * UDF_BLOCK_SIZE);
+ 
+-  return static_cast<int>(read);
++  return static_cast<int>(available);
+ }
+ 
+ udfread_block_input* CUDFBlockInput::GetBlockInput(const std::string& file)
+diff --git a/xbmc/filesystem/UDFBlockInput.h b/xbmc/filesystem/UDFBlockInput.h
+index e7cfc88..9dd96ac 100644
+--- a/xbmc/filesystem/UDFBlockInput.h
++++ b/xbmc/filesystem/UDFBlockInput.h
+@@ -10,7 +10,9 @@
+ 
+ #include "threads/CriticalSection.h"
+ 
++#include <cstdint>
+ #include <memory>
++#include <vector>
+ 
+ #include <udfread/blockinput.h>
+ 
+@@ -37,6 +39,11 @@ private:
+     struct udfread_block_input bi;
+     std::shared_ptr<XFILE::CFile> fp{nullptr};
+     CCriticalSection lock;
++
++    //! The blocks read ahead, starting at readAheadLba
++    std::vector<uint8_t> readAhead;
++    uint32_t readAheadLba{0};
++    uint32_t readAheadBlocks{0};
+   };
+ 
+   std::unique_ptr<UDF_BI> m_bi{nullptr};
+diff --git a/xbmc/filesystem/UDFDirectory.cpp b/xbmc/filesystem/UDFDirectory.cpp
+index badef3c..60dd729 100644
+--- a/xbmc/filesystem/UDFDirectory.cpp
++++ b/xbmc/filesystem/UDFDirectory.cpp
+@@ -70,18 +70,23 @@ bool CUDFDirectory::GetDirectory(const CURL& url, CFileItemList& items)
+     else
+     {
+       std::string filename = dirent.d_name;
+-      std::string filenameWithPath{strSub + filename};
+-      auto file = udfread_file_open(udf, filenameWithPath.c_str());
+-      if (!file)
+-        continue;
+-
+       CFileItemPtr pItem(new CFileItem(filename));
+       pItem->SetPath(strRoot + filename);
+       pItem->SetFolder(false);
+-      pItem->SetSize(udfread_file_size(file));
+-      items.Add(pItem);
+ 
+-      udfread_file_close(file);
++      // A file's size is held in its own entry rather than the directory's, so it costs a read
++      if (!(m_flags & DIR_FLAG_NO_FILE_INFO))
++      {
++        std::string filenameWithPath{strSub + filename};
++        auto file = udfread_file_open(udf, filenameWithPath.c_str());
++        if (!file)
++          continue;
++
++        pItem->SetSize(udfread_file_size(file));
++        udfread_file_close(file);
++      }
++
++      items.Add(pItem);
+     }
+   }
+ 
+diff --git a/xbmc/filesystem/test/CMakeLists.txt b/xbmc/filesystem/test/CMakeLists.txt
+index 6de7fba..ec38ed4 100644
+--- a/xbmc/filesystem/test/CMakeLists.txt
++++ b/xbmc/filesystem/test/CMakeLists.txt
+@@ -18,6 +18,10 @@ if(TARGET ${APP_NAME_LC}::Bluray)
+                       TestStreamParser.cpp)
+ endif()
+ 
++if(TARGET ${APP_NAME_LC}::Udfread)
++  list(APPEND SOURCES TestUDFBlockInput.cpp)
++endif()
++
+ if(TARGET ${APP_NAME_LC}::MicroHttpd)
+   list(APPEND SOURCES TestHTTPDirectory.cpp
+                       TestCurlHttpClientNetwork.cpp)
+diff --git a/xbmc/filesystem/test/TestUDFBlockInput.cpp b/xbmc/filesystem/test/TestUDFBlockInput.cpp
+new file mode 100644
+index 0000000..5301b00
+--- /dev/null
++++ b/xbmc/filesystem/test/TestUDFBlockInput.cpp
+@@ -0,0 +1,112 @@
++/*
++ *  Copyright (C) 2026 Team Kodi
++ *  This file is part of Kodi - https://kodi.tv
++ *
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ *  See LICENSES/README.md for more information.
++ */
++
++#include "filesystem/File.h"
++#include "filesystem/UDFBlockInput.h"
++#include "test/TestUtils.h"
++
++#include <algorithm>
++#include <cstdint>
++#include <vector>
++
++#include <gtest/gtest.h>
++#include <udfread/udfread.h>
++
++namespace
++{
++constexpr uint32_t IMAGE_BLOCKS{70};
++
++//! Every byte of a block holds the block's number, so that a block read from the wrong place shows
++bool HoldsBlocks(const std::vector<uint8_t>& buf, uint32_t firstBlock, uint32_t blocks)
++{
++  for (uint32_t block{0}; block < blocks; ++block)
++  {
++    for (uint32_t byte{0}; byte < UDF_BLOCK_SIZE; ++byte)
++    {
++      if (buf[block * UDF_BLOCK_SIZE + byte] != static_cast<uint8_t>(firstBlock + block))
++        return false;
++    }
++  }
++  return true;
++}
++
++class TestUDFBlockInput : public ::testing::Test
++{
++protected:
++  void SetUp() override
++  {
++    m_image = XBMC_CREATETEMPFILE("");
++    ASSERT_NE(nullptr, m_image);
++    m_image->Close();
++    ASSERT_TRUE(m_image->OpenForWrite(XBMC_TEMPFILEPATH(m_image), true));
++    std::vector<uint8_t> block(UDF_BLOCK_SIZE);
++    for (uint32_t i{0}; i < IMAGE_BLOCKS; ++i)
++    {
++      std::ranges::fill(block, static_cast<uint8_t>(i));
++      ASSERT_EQ(static_cast<ssize_t>(block.size()), m_image->Write(block.data(), block.size()));
++    }
++    m_image->Close();
++
++    m_blockInput = m_input.GetBlockInput(XBMC_TEMPFILEPATH(m_image));
++    ASSERT_NE(nullptr, m_blockInput);
++  }
++
++  void TearDown() override
++  {
++    if (m_blockInput)
++      m_blockInput->close(m_blockInput);
++    XBMC_DELETETEMPFILE(m_image);
++  }
++
++  //! Read blocks and check that each holds what is at that place in the image
++  void ExpectRead(uint32_t lba, uint32_t blocks, int expectedBlocks)
++  {
++    std::vector<uint8_t> buf(blocks * UDF_BLOCK_SIZE);
++    EXPECT_EQ(expectedBlocks, m_blockInput->read(m_blockInput, lba, buf.data(), blocks, 0))
++        << "reading " << blocks << " block(s) at " << lba;
++    if (expectedBlocks > 0)
++    {
++      EXPECT_TRUE(HoldsBlocks(buf, lba, static_cast<uint32_t>(expectedBlocks)))
++          << "reading " << blocks << " block(s) at " << lba;
++    }
++  }
++
++  XFILE::CFile* m_image{nullptr};
++  CUDFBlockInput m_input;
++  udfread_block_input* m_blockInput{nullptr};
++};
++} // namespace
++
++TEST_F(TestUDFBlockInput, ReadsEveryBlockInTurn)
++{
++  for (uint32_t lba{0}; lba < IMAGE_BLOCKS; ++lba)
++    ExpectRead(lba, 1, 1);
++}
++
++TEST_F(TestUDFBlockInput, ReadsOutOfOrder)
++{
++  ExpectRead(50, 1, 1);
++  ExpectRead(3, 2, 2);
++  ExpectRead(4, 1, 1); // within the blocks just read ahead
++  ExpectRead(2, 1, 1); // just before them
++  ExpectRead(33, 3, 3); // overlapping the end of them
++  ExpectRead(49, 1, 1);
++}
++
++TEST_F(TestUDFBlockInput, ReadsLargeReadsDirectly)
++{
++  ExpectRead(5, 40, 40);
++  ExpectRead(6, 1, 1);
++}
++
++TEST_F(TestUDFBlockInput, ReadsUpToTheEndOfTheImage)
++{
++  ExpectRead(IMAGE_BLOCKS - 2, 4, 2);
++  ExpectRead(IMAGE_BLOCKS - 1, 1, 1);
++  ExpectRead(IMAGE_BLOCKS, 1, 0);
++}
+diff --git a/xbmc/utils/DiscsUtils.cpp b/xbmc/utils/DiscsUtils.cpp
+index 5f0a4fc..43305d8 100644
+--- a/xbmc/utils/DiscsUtils.cpp
++++ b/xbmc/utils/DiscsUtils.cpp
+@@ -51,11 +51,12 @@ bool UTILS::DISCS::IsBlurayDiscImage(const std::string& path)
+   if (!URIUtils::IsDiscImage(path))
+     return false;
+ 
++  // A disc's index is almost always in its BDMV folder, and each probe mounts the image
+   static constexpr std::array<std::string_view, 4> blurayFiles = {
+-      "index.bdmv",
+-      "INDEX.BDM",
+       "BDMV/index.bdmv",
+       "BDMV/INDEX.BDM",
++      "index.bdmv",
++      "INDEX.BDM",
+   };
+   CURL url("udf://");
+   url.SetHostName(path);
+-- 
+2.43.0
+

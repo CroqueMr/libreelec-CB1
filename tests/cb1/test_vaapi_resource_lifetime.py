@@ -76,6 +76,73 @@ int main(){Texture texture;CVaapiRenderPicture pic;VADRMPRIMESurfaceDescriptor s
 '''.replace('@@CODE@@',code)
         self.run_native(program)
 
+    def test_vaapi_reuse_requires_a_live_matching_pool(self):
+        source = (TREE / 'xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp').read_text()
+        reuse = body(source, 'bool CDecoder::Reuse(')
+        program = r'''
+#include <cassert>
+#include <memory>
+#include <mutex>
+
+enum AVPixelFormat { AV_PIX_FMT_NONE, AV_PIX_FMT_VAAPI, AV_PIX_FMT_P010, AV_PIX_FMT_YUV420P };
+struct AVBufferRef {};
+struct Rational { int num, den; };
+int av_cmp_q(Rational lhs, Rational rhs) { return lhs.num * rhs.den - rhs.num * lhs.den; }
+struct AVCodecContext {
+  AVPixelFormat pix_fmt{AV_PIX_FMT_VAAPI}, sw_pix_fmt{AV_PIX_FMT_P010};
+  int bits_per_raw_sample{10};
+  int profile{2}, refs{4}, coded_width{1920}, coded_height{1088}, width{1920}, height{1080};
+  Rational sample_aspect_ratio{1, 1};
+  AVBufferRef* hw_frames_ctx{};
+};
+constexpr int VAAPI_OPEN = 1;
+bool failReference{};
+AVBufferRef* av_buffer_ref(AVBufferRef* ref) { return failReference ? nullptr : ref; }
+int av_buffer_replace(AVBufferRef** dest, const AVBufferRef* ref) {
+  if (failReference)
+    return -1;
+  *dest = const_cast<AVBufferRef*>(ref);
+  return 0;
+}
+struct Decoder {
+  std::mutex m_DecoderSection;
+  bool m_vaapiConfigured{true};
+  int m_DisplayState{VAAPI_OPEN};
+  AVPixelFormat m_swFormat{AV_PIX_FMT_VAAPI};
+  AVPixelFormat m_softwarePixelFormat{AV_PIX_FMT_P010};
+  int m_bitsPerRawSample{10};
+  int m_profile{2}, m_refs{4};
+  std::unique_ptr<AVBufferRef> m_framesRef;
+  struct {
+    int surfaceWidth{1920}, surfaceHeight{1088}, vidWidth{1920}, vidHeight{1080};
+    Rational aspect{1, 1};
+  } m_vaapiConfig;
+  bool Reuse(AVCodecContext* avctx, AVPixelFormat fmt) REUSE
+};
+int main() {
+  Decoder decoder;
+  AVCodecContext ctx;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI) && "A missing pool cannot be reused");
+  decoder.m_framesRef = std::make_unique<AVBufferRef>();
+  failReference = true;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI) && !ctx.hw_frames_ctx);
+  failReference = false;
+  assert(decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI) && ctx.hw_frames_ctx == decoder.m_framesRef.get());
+  ctx.sw_pix_fmt = AV_PIX_FMT_YUV420P;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI) && "A new decoded format needs a new pool");
+  ctx.sw_pix_fmt = AV_PIX_FMT_P010;
+  ctx.bits_per_raw_sample = 8;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI) && "A changed fallback depth needs a new pool");
+  ctx.bits_per_raw_sample = 10;
+  ctx.coded_width = 1280;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI));
+  ctx.coded_width = 1920;
+  decoder.m_DisplayState = 0;
+  assert(!decoder.Reuse(&ctx, AV_PIX_FMT_VAAPI));
+}
+'''.replace('REUSE', reuse)
+        self.run_native(program)
+
     def run_native(self,program):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)

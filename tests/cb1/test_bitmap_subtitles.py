@@ -75,6 +75,7 @@ struct CRenderer {
  CRect m_rs;
  int m_subtitlePosition{},m_subtitlePosResInfo{};
  std::shared_ptr<COverlay> ConvertLibass(SElement&) {assert(false);return nullptr;}
+ void ReleaseCache() RELEASE_CACHE
  void Reset() RESET
  std::shared_ptr<COverlay> Convert(SElement& e) CONVERT
 };
@@ -87,6 +88,10 @@ int main() {
  auto first=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
  assert(first->loadedState==0);
  assert(renderer.Convert(entry)==first && "unchanged output reuses the native texture");
+ renderer.Reset();
+ auto reset=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
+ assert(reset!=first && reset->loadedState==0 && "reconfiguration invalidates an unchanged palette");
+
  // Configure calls Reset, not Flush. Retain the decoded subtitle and its texture id.
  CServiceBroker::window.composite=false;
  CServiceBroker::window.eotf=KODI::UTILS::Eotf::TRADITIONAL_SDR;
@@ -125,6 +130,7 @@ int main() {
             'SHOULD_CONVERT': body(utility, 'bool ShouldConvertPQPaletteToSRGB('),
             'OUTPUT_STATE_HELPER': helper,
             'SET_CACHED_STATE': 'm_paletteOutputState=loadedState;' if helper else '',
+            'RELEASE_CACHE': body(source, 'void CRenderer::ReleaseCache()'),
             'RESET': body(source, 'void CRenderer::Reset()'),
             'CONVERT': body(source, 'std::shared_ptr<COverlay> CRenderer::Convert(SElement& e)'),
         }

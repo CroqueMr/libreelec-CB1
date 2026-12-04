@@ -437,7 +437,7 @@
     "tests/cb1/test_bdj_repaint_progress.py": "6676d47051bdbcc61fb599426f3e3c9186a98498610df978d6e392f7b697fd15",
     "tests/cb1/test_bdj_runtime_packaging.py": "fe6ce557c5d06869e106735668955eff34bf170c7af19bff51df0fb723bdfe91",
     "tests/cb1/test_bitmap_settings_loading.py": "127f1290cbbe5ea6a28863234293972e7451e12036af3c4a854f08352906988c",
-    "tests/cb1/test_bitmap_subtitles.py": "e0a84c9b091ce0b9b15b4b24947bb8dfb1b7c78fbb63bad52eba8099deb52915",
+    "tests/cb1/test_bitmap_subtitles.py": "e26b982ab1947e72a6a9de2378526f928e32e75eb391901c1df9a15d4936e1d7",
     "tests/cb1/test_bluray_bdj_capability.py": "c03f4d3b59e2f6d5ac0e76a356b468aca28475763f7427545790f12cf92d450e",
     "tests/cb1/test_bluray_carriage.py": "73b142df2e2090014f790cf95710d6b05ffb178d45b83036708cf33aec34d3a5",
     "tests/cb1/test_bluray_demux_retry.py": "93079910e386e1243d1246fc33d8a726e40c3c5cb0ced94e53d6243c89b2a78a",
@@ -675,7 +675,7 @@
     "tests/cb1/test_tv_profile_visibility.py": "6441df82f3c7bd58ad35085530135169dac81bdc87a4da626ff73d8063ebfe00",
     "tests/cb1/test_upscaler_preferences.py": "8a274fef9abffa34333927994c62ee0913c8f82d36467d1937a14b2ffc1e423c",
     "tests/cb1/test_vaapi_egl_probe.py": "1732ba41d1d9771b5e8de2570f3432bda2e82107c34570c6154bc239c166365e",
-    "tests/cb1/test_vaapi_resource_lifetime.py": "dd346dabd5ec64bb58f0c0273dac6effc2ef1c26e3d80ea5121e54885a5e7081",
+    "tests/cb1/test_vaapi_resource_lifetime.py": "d47be82fb1d1cf010360b05d03c43c7e53cd50623a2b644616f2ddc6f13535a2",
     "tests/cb1/test_vaapi_stream_depth.py": "d26e3e4661465e507cb1f8b26e2a1fab3be3703212bf2df5318349908ca6a0a7",
     "tests/cb1/test_vegam_lifecycle.py": "2fb3f0a121cd7876f75d144a373937656a7a799d6f47ddb81613d840f96b4391",
     "tests/cb1/test_vegam_transport.py": "01446bad1ddaf201da49c8d5217a42cfae4138ac82bf19dd53878e068ad4aaaf",
@@ -853,7 +853,18 @@
     "packages/mediacenter/kodi/cb1-v2/0024-fixed-profile-wording.patch": "b87da08f4a9ec5b8efea04fa8e1178de94c129723b90769afaf0f1998ed741e9",
     "tests/cb1/test_external_subtitle_clock.py": "f383ee68c224a8513a4d4682c4cc582c9a5f0673b0b177ed3ae955c632449068",
     "packages/mediacenter/kodi/cb1-v2/0025-external-subtitle-file-clock.patch": "c27b2956d42bf7ecd535c7ceb2387b6d691a72f77f84cfb0223980b466667920",
-    "packages/mediacenter/kodi/cb1-v2/0026-webos-external-subtitle-file-clock.patch": "6f18bd57f70dbfcd7d292ce2c379ef78e01a734ca40a3b4bd52b385065897fa8"
+    "packages/mediacenter/kodi/cb1-v2/0026-webos-external-subtitle-file-clock.patch": "6f18bd57f70dbfcd7d292ce2c379ef78e01a734ca40a3b4bd52b385065897fa8",
+    "packages/mediacenter/kodi/cb1-v2/0027-kodi-refresh-and-preserve-subtitle-presentation.patch": "10227f6ddb219df95a3bc11063294370e355e001b9af12aef8e6e53e427b624c",
+    "packages/mediacenter/kodi/cb1-v2/0028-kodi-keep-audio-and-video-running-on-embedded-subtit.patch": "eef5234708566e2e2af0ef76ab54e175f5a4d063344cbf103ca1fdaf327f884e",
+    "packages/mediacenter/kodi/cb1-v2/0029-kodi-retain-IEC-sink-delay-when-a-packet-is-dropped.patch": "bee2e5fc61745ad095e04d01235342bb02d433b85df52b460e67bd488959eee7",
+    "packages/mediacenter/kodi/cb1-v2/0030-kodi-reduce-UDF-reads-while-scanning-ISO-images.patch": "d617f9a8ad433674e2169d9cd12241810bf4db37a0051ab351ca34a6757f957a",
+    "packages/mediacenter/kodi/cb1-v2/0031-kodi-reduce-waits-and-redundant-metadata-reads-for-B.patch": "1b43d36485d187ff6c7f3aff0d4d9abaed07d9f5b06198b77678338c07c897f3",
+    "packages/mediacenter/kodi/cb1-v2/0032-kodi-check-the-immutability-flag-on-DRM-properties.patch": "8513564d280310c8b15b50a1db718ce7fd3a1ca8c8e69fb783787698ca91aa65",
+    "packages/mediacenter/kodi/cb1-v2/0033-kodi-adjust-late-passthrough-audio-in-ActiveAE.patch": "7ee31be2a48275165c9e5caccc866b5f04a153f793a07dc33e0d426e8dfe8470",
+    "packages/mediacenter/kodi/cb1-v2/0034-kodi-reuse-matching-VAAPI-decode-pools-safely.patch": "30408aa44483d40a36b13b2264fffc3632d2294df9308bfd1951368dd41af7d3",
+    "packages/mediacenter/kodi/cb1-v2/0035-kodi-preserve-the-paired-layer-seek-on-subtitle-chan.patch": "c68bd9d8252a356f876b57ff7bbacab1e8759d6e943451a1231bc14f9fc776ed",
+    "packages/mediacenter/kodi/cb1-v2/0036-kodi-renegotiate-VAAPI-pools-when-decoded-depth-chan.patch": "ccfa112df8e78c7f40dd6440536af26b7c1f7bf6c61949e77d1b6f43a895aa5c",
+    "tests/cb1/test_drm_live_property.py": "240c08a8c4e49734cdaca112d6c7511ab359ec9e050ff9429fe6e821f7b60f09"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
