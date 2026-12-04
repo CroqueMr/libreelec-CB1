@@ -1,5 +1,6 @@
 """Source-resolved first-page acceptance releases the native player startup."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -53,10 +54,14 @@ class HLGStartup(unittest.TestCase):
 #include <string>
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/HDR10AIActivation.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+namespace KODI::WINDOWING::GBM {
+struct CWinSystemGbmGLESContext { static bool ToneCurvePreviewActive() { return false; } };
+}
 using namespace std::chrono_literals;
 constexpr double DVD_NOPTS_VALUE=-1e20;
 constexpr int DVD_PLAYSPEED_NORMAL=1000,DVD_PLAYSPEED_PAUSE=0;
@@ -73,6 +78,8 @@ struct Windows {bool fullscreen=true;bool IsWindowActive(int){return fullscreen;
 struct GUI {auto& GetWindowManager(){return windows;}} gui;
 struct Messenger {void PostMsg(int){}} messenger;
 struct CServiceBroker {
+ struct DataCache { uint64_t GetVideoProcessingGeneration() const { assert(false); return 0; } };
+ static DataCache GetDataCacheCore() { return {}; }
  static auto GetSettingsComponent(){return &component;}
  static auto GetGUI(){return &gui;}
  static auto GetAppMessenger(){return &messenger;}
@@ -80,6 +87,7 @@ struct CServiceBroker {
 enum {WINDOW_FULLSCREEN_VIDEO,TMSG_SWITCHTOFULLSCREEN,LOGDEBUG};
 struct CLog {template<class...T>static void Log(T...){}};
 @BINDING@
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @SETTINGS@
 enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
 @FAMILY@
@@ -101,7 +109,10 @@ struct Source {
  bool Matches(DVBRIDGE::SourceBinding binding)const @MATCHES@
  bool Current(DVBRIDGE::SourceBinding binding,const DVBRIDGE::OutputPreferences& preferences)const @CURRENT@
  bool HDR10Plus()const @PLUS@
- bool Presented(DVBRIDGE::SourceBinding binding,bool success) @PRESENTED@
+ cb1_ai_identity Identity(DVBRIDGE::SourceBinding b)const{return {b.stream,b.picture,33};}
+ bool OwnsPrediction(DVBRIDGE::SourceBinding binding,const cb1_ai_identity& presented)const @OWNS@
+ std::vector<std::pair<uint64_t,uint64_t>> m_guidedSources;uint64_t m_committedGuidedSerial{};
+ bool Presented(DVBRIDGE::SourceBinding binding,const cb1_ai_identity& presented,bool success) @PRESENTED@
  const auto& Committed()const{return m_committed;}
 };
 struct Context {Source source;auto& HDR10AI(){return source;}};
@@ -127,7 +138,11 @@ struct Window {
   assert(source.m_activation.Observe(CB1_AI_READY,identity,0)==DVBRIDGE::HDR10AIActivation::Decision::Prepare);
   source.m_prepared=Source::Result{identity};
   assert(!HDR10AIFrameCommitted()); // Prepared analysis alone cannot release startup.
-  assert(source.Presented(m_aiActivation,accepted)==accepted);}
+  auto stale=identity;--stale.revision;
+  assert(!source.Presented(m_aiActivation,stale,true));
+  assert(!source.Presented(m_aiActivation,stale,false));
+  assert(!source.m_fallback && !source.m_committed && source.m_prepared);
+  assert(source.Presented(m_aiActivation,identity,accepted)==accepted);}
 };
 struct Manager {
  Window renderer;Window* m_pRenderer=&renderer;std::mutex m_presentlock;
@@ -203,6 +218,7 @@ int main(){
   handoff(m);Manager paused;paused.renderer.Prepare(false,true);handoff(paused,0);
  }
  // The same getter remains correct for HDR10 and independently saved HDR10+.
+ stored->ints["dvbridge.legacycircuits"]=1;
  for(int hdr:{1,2}){stored->ints["dvbridge.hdr10source"]=hdr;Manager m;m.renderer.Prepare(false,false);handoff(m);}
  stored->ints["dvbridge.hdr10plussource"]=3;Manager plus;plus.renderer.Prepare(true,false);handoff(plus);
  stored->ints["dvbridge.hlgsource"]=0;Manager native;native.renderer.Prepare(false,true);
@@ -245,6 +261,7 @@ int main(){
             '@FAMILY@': family, '@CONFIG@': config,
             '@MATCHES@': body(source_cpp, 'bool HDR10AISource::Matches('),
             '@CURRENT@': body(source_h, 'bool Current('),
+            '@OWNS@': body(source_h, 'bool OwnsPrediction('),
             '@PRESENTED@': body(source_cpp, 'bool HDR10AISource::Presented('),
             '@PLUS@': body(source_h, 'bool HDR10Plus() const'),
             '@ACCESSOR@': accessor,
@@ -261,11 +278,11 @@ int main(){
         self.assertIn(replacements['@SOURCE_ASSIGNMENT@'], bridge_cpp)
         for marker, value in replacements.items():
             program = program.replace(marker, value)
-        repo = Path(__file__).resolve().parents[2]
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'check.cpp').write_text(program)
-            build = subprocess.run(['c++', '-std=c++20', '-I'+str(repo/'CB1/src'),
+            build = subprocess.run(['c++', '-std=c++20', '-I'+str(engine/'src'),
                                     '-I'+str(TREE/'xbmc'), str(root/'check.cpp'), '-o', str(root/'check')],
                                    capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)

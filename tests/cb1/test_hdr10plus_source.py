@@ -28,8 +28,9 @@ struct CDRMAtomic:DRM {
  Connector connector;
  std::optional<std::array<uint8_t,31>> packet;
  uint64_t generation{};
+ bool HDR10PlusActive()const{return packet.has_value();}
  Connector* GetConnector(){return &connector;}
- void StageHDR10Plus(std::optional<std::array<uint8_t,31>> p,uint64_t g){packet=p;generation=g;}
+ void StageHDR10Plus(std::optional<std::array<uint8_t,31>> p,uint64_t g,bool required=false){assert(!required);packet=p;generation=g;}
 };
 struct Display {int version=1; int HDR10PlusVersion() const {return version;}};
 struct Cache {uint64_t generation=7; uint64_t GetVideoProcessingGeneration(){return generation;}};
@@ -63,10 +64,16 @@ template<class... A>bool DiagnosticLog(int,fmt::format_string<A...> f,A&&...args
  messages.push_back(fmt::format(f,std::forward<A>(args)...));return true;
 }
 }
+namespace CB1::ToneCurves { enum class CurveCircuit { Hdr10Native, Hdr10PlusNative }; }
 struct CWinSystemGbmGLESContext {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<const VideoSourceSideData> m_videoSourceSideData;
  Display display;KODI::UTILS::Eotf eotf=KODI::UTILS::Eotf::PQ;
+ int m_plusUIReason{};bool HDR10PlusCurveLab() const {return false;}
+ int HDR10PlusCurveReason(unsigned) const {assert(false);return 0;}
+ struct {std::optional<std::array<uint8_t,31>> packet;} m_plusTap;
+ struct Draw {bool pixelsChanged{};CB1::ToneCurves::CurveCircuit circuit{};};std::optional<Draw> m_nativeCurveDraw;
+ bool m_nativeSourceStaged=true;int m_nativeKodiPQ{};
  std::string m_hdr10plusReason;
  int depth=10;int GetOutputBitDepth()const{return depth;}
  const Display* GetDisplayInfo() const {return &display;}
@@ -130,6 +137,14 @@ int main() {
  w.display.version=1;drm->connector.supported=false;assert(w.StageNativeHDR10Plus()==41335);assert(!drm->packet);
  drm->connector.supported=true;CServiceBroker::cache.generation=8;w.StageNativeHDR10Plus();assert(!drm->packet);
  w.m_videoSourceSideData.reset();w.StageNativeHDR10Plus();assert(!drm->packet);
+ // Dynamic source packets only describe original pixels, including GUI-only repaints.
+ CServiceBroker::cache.generation=7;w.m_videoSourceSideData=VideoSourceSideData::Capture(7,5,AV_CODEC_ID_HEVC,frame,nullptr);
+ w.m_nativeCurveDraw.emplace().pixelsChanged=true;w.StageNativeHDR10Plus();assert(!drm->packet);
+ w.m_nativeCurveDraw.reset();
+ w.m_nativeSourceStaged=false;w.StageNativeHDR10Plus();assert(!drm->packet);
+ w.m_nativeCurveDraw.emplace().pixelsChanged=false;w.StageNativeHDR10Plus();assert(drm->packet);
+ w.m_nativeCurveDraw.reset();w.m_nativeSourceStaged=true;w.StageNativeHDR10Plus();assert(drm->packet);
+ w.m_nativeSourceStaged=false;w.StageNativeHDR10Plus();assert(drm->packet);
  av_frame_free(&frame);
 }
 '''.replace('SERIALIZER',str(serializer)).replace('BODY',implementation))

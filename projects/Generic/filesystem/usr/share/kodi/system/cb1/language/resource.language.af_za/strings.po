@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision-verstekspeelmodus"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Verwysing"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Verwysing"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+-omskakeling"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Verstek"
+msgid "Kodi Default"
+msgstr "Kodi Verstek"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10-weergawe gebruik bronmetadata. LLDV Reference : HDR10-uitvoer karteer na die ingestelde skermpiek, swartvlak en kleurspektrum. HDR10+ stuur beeldstatistiek en verteenwoordigbare aanpassings na 'n versoenbare skerm."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Weergawe"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Weergawe"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference-omskakeling"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10-verstekspeelmodus"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Verstek"
+msgid "Kodi Default"
+msgstr "Kodi Verstek"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Weergawe"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Weergawe"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Aanpasbare HDR-kartering"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Aanpasbare HDR-kartering"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Stel HDR-teikenkleurspektrum"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Skakel oor wanneer die beskikbare reserwe vir beeldweergawe aanhoudend onvoldoende is. Af hou Master Reference streng."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Omskakeling"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Omskakeling"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Pas slegs bitmap-onderskrifte in hul oorspronklike domein aan voordat hulle saamgestel word. 100% behou die oorspronklike kleure. Veranderinge geld ook tydens onderbreking. Teksonderskrifte, skyfkeuselyse en filmpiksels bly onveranderd."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Weergawe"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Weergawe"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Kies die verstekspeelroete vir HDR10+-bronne. Nuwe lêers gebruik hierdie verstek. Keuses in die speelkeuselys geld slegs vir die huidige lêer. Kodi-verstek gebruik Kodi se inheemse afspeelroete."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Inheems"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Inheems"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Ignoreer Level 5-marges slegs vir lêers wat reeds sonder ooreenstemmende metadata gesny is. Kodi se zoem en plasing bly van toepassing. Af behou die oorspronklik bepaalde aktiewe gebied; geen outomatiese aspekverhoudingkorreksie word gedoen nie."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Omskakeling"
+msgid "SDR Conversion"
+msgstr "SDR Omskakeling"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Aktief · geforseer · eksperimenteel"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Inheems"
+msgid "HDR10 Native"
+msgstr "HDR10 Inheems"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Inheems"
+msgid "HLG Native"
+msgstr "HLG Inheems"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Beperk"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Grysskaal"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Inheems"

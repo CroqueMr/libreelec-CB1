@@ -1,0 +1,157 @@
+From 9cc9d163b0d2b6bf0d8bdc153a115646fc133308 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 09:28:04 +0100
+Subject: [PATCH] kodi: simplify Studio playback and expose resolution
+ upscalers
+
+Keep the conversion type in the playback menu and make the two
+Kodi upscaler preferences directly visible in Studio.
+---
+ system/cb1-studio/index.html         |  6 +++---
+ system/cb1-studio/studio-language.js |  2 +-
+ system/cb1-studio/studio.css         |  6 +++---
+ system/cb1-studio/studio.js          |  8 +++++---
+ xbmc/dialogs/DVPlaybackModes.cpp     | 13 +++++++++----
+ 5 files changed, 21 insertions(+), 14 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 8c49059..2f97646 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -15,14 +15,14 @@
+     <div class="playback-summary">
+       <span id="playback-idle" role="status">Nothing playing</span>
+       <button id="playback-trigger" type="button" popovertarget="playback-menu" aria-label="Playback" hidden>
+-        <span class="playback-step playback-input"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 4.5 7 4.5-7 4.5z"/></svg><span id="playback-input"></span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-circuit-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h4l4 8h4M3 13h4l4-8h4m-2-2 2 2-2 2m0 4 2 2-2 2"/></svg><span id="playback-route" hidden></span><strong id="playback-active"></strong></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-profile-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3.5v11m6-11v11M3.75 7h4.5m1.5 4h4.5"/></svg><span id="playback-applied"></span><span id="playback-live" hidden>Live Edit</span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-tv"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9" rx="1"/></svg><span id="playback-output"></span></span>
++        <span class="playback-step playback-input"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 4.5 7 4.5-7 4.5z"/></svg><span id="playback-input"></span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-circuit-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h4l4 8h4M3 13h4l4-8h4m-2-2 2 2-2 2m0 4 2 2-2 2"/></svg><strong id="playback-active"></strong></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-profile-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3.5v11m6-11v11M3.75 7h4.5m1.5 4h4.5"/></svg><span id="playback-applied"></span><span id="playback-live" hidden>Live Edit</span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-tv"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9" rx="1"/></svg><span id="playback-output"></span></span>
+         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="m4 6 4 4 4-4"/></svg>
+       </button>
+     </div>
+     <section id="playback-menu" popover="auto" aria-labelledby="playback-menu-title">
+       <h2 id="playback-menu-title">Playback</h2>
+       <button id="playback-circuit" class="playback-field" type="button" aria-expanded="false" aria-controls="playback-circuit-choices">
+-        <span>Circuit</span><strong id="playback-circuit-value"></strong>
++        <span>Circuit</span><span class="playback-menu-circuit"><span id="playback-route" hidden></span><strong id="playback-circuit-value"></strong></span>
+       </button>
+       <div id="playback-circuit-choices" class="playback-choices" aria-label="Circuit" role="group" hidden></div>
+       <button id="playback-profile" class="playback-field" type="button" aria-expanded="false" aria-controls="playback-profile-choices">
+@@ -91,7 +91,7 @@
+             <label class="compact">Input zoom <select id="graph-input-zoom" aria-label="Input zoom"></select></label>
+             <label class="compact">Output zoom <select id="graph-output-zoom" aria-label="Output zoom"></select></label>
+             <button id="graph-near-black" aria-pressed="false" title="Set both axes to 10 nits">Near black</button>
+-            <div class="frame-peak-readout" id="frame-peak-readout" aria-hidden="true"><span>Peak</span><span><span id="frame-peak-in-label">Nits in</span> <strong id="frame-peak-in"></strong></span><span><span id="frame-peak-out-label">Nits out</span> <strong id="frame-peak-out"></strong></span></div>
++            <div class="frame-peak-readout" id="frame-peak-readout" aria-hidden="true"><span>Peak brightness</span><span><span id="frame-peak-in-label">Nits in</span> <strong id="frame-peak-in"></strong></span><span><span id="frame-peak-out-label">Nits out</span> <strong id="frame-peak-out"></strong></span></div>
+           </div>
+         </section>
+           <div id="tone-controls" class="tone-controls">
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index bb480e0..e9a337c 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -14,7 +14,7 @@ const studioFrenchAdjustments = {
+   'Live Edit unavailable. Profile and playback routes differ.':'Édition en direct indisponible. Les trajets du profil et de la lecture diffèrent.',
+   'This preset requires a compatible conversion circuit.':'Ce préréglage nécessite un circuit de conversion compatible.',
+   'Playback is using a fallback circuit. Profile switching is unavailable.':'La lecture utilise un circuit de repli. Le changement de profil est indisponible.',
+-  'Output pending':'Sortie en attente'
++  'Output pending':'Sortie en attente', 'Peak brightness':'Pic de luminosité'
+ };
+ for(const locale of ['fr_fr','fr_ca'])
+   Object.assign(studioTranslations[locale] ??= {}, studioFrenchAdjustments);
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 0950464..7ef08ec 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -876,9 +876,9 @@ dialog h2 { font-size:1.6rem; }
+   #playback-menu { left:12px !important; right:12px !important; width:auto; }
+ }
+ 
+-#profile-route, #playback-route { color:var(--green);font-size:.84rem;font-weight:690;white-space:nowrap; }
+-#playback-trigger #playback-route { font-size:.79rem;margin-inline-end:4px; }
+-#playback-trigger .playback-circuit-step:has(#playback-route:not([hidden])) > svg { display:none; }
++#profile-route { color:var(--green);font-size:.84rem;font-weight:690;white-space:nowrap; }
++.playback-menu-circuit { display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:3px 8px; }
++#playback-menu #playback-route { color:var(--green);font-size:.77rem;white-space:nowrap; }
+ #profile-live-compatibility:not([hidden]) { display:grid;gap:3px;color:var(--muted);line-height:1.15; }
+ #profile-live-label { font-size:.8rem;color:#e4cec0; }
+ #profile-live-detail { font-size:.75rem; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index f10b669..3bb8233 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -2409,13 +2409,16 @@ function startStudio() {
+     captureEpoch++;captureSerial=null;captureFresh=false;viewport.hidden=true;
+     captureFrame=null;$('video-frame').hidden=true;$('video-frame').removeAttribute('src');
+     $('capture-placeholder').hidden=false;$('capture-placeholder').textContent=reason;$('frame-badge').hidden=true;
++    $('capture-status').hidden=false;
+     status('capture-status',label);
++    $('capture-status').title=reason;
+     if(page==='editor'&&tab==='tone')renderGraph();
+   }
+   function waitCapture(label,reason){
+     if(!captureFrame||!equalId(captureSerial,state.player?.serial)){clearCapture(label,reason);return;}
+     if(captureFresh){captureFresh=false;captureEpoch++;if(tab==='tone')renderGraph();}
+     $('frame-badge').hidden=true;
++    $('capture-status').hidden=false;
+     status('capture-status',label);
+     $('capture-status').title=reason;
+   }
+@@ -2452,8 +2455,7 @@ function startStudio() {
+       videoFrame.replaceWith(decoded);videoFrame=decoded;
+       $('capture-placeholder').hidden=true;
+       $('frame-badge').hidden=!live;$('frame-badge').textContent=live?.receipt.adjusted?'ADJUSTED ON TV':'ORIGINAL ON TV';
+-      status('capture-status','Live',true);
+-      $('capture-status').title='';
++      $('capture-status').hidden=true;
+       readFrameCrop();
+     }catch(e){if(current())waitCapture('Updating',e.message);}
+     finally{captureBusy=false;}
+@@ -2588,7 +2590,7 @@ function startStudio() {
+     for(const [index,g] of (playbackSettings.groups||[]).entries()){
+       const items=(g.items||[]).filter(i=>i.visible!==false).map(localizedSetting);
+       if(!items.length)continue;
+-      columns[index%2].push('<details class="panel settings-group" data-group="'+esc(g.key)+'"'+((first?['dolby','defaults'].includes(g.key):open.has(g.key))?' open':'')+'><summary>'+esc(t(g.label))+'</summary>'+(g.key==='defaults'?'<p class="muted settings-group-note">Default circuits apply to the next playback. Assign profiles in Circuit Profiles.</p><div class="setting-columns"><span>Source</span><span>Default circuit</span><span>Processing profile</span></div>':'')+items.map(settingRow).join('')+'</details>');
++      columns[index%2].push('<details class="panel settings-group" data-group="'+esc(g.key)+'"'+((first?['dolby','defaults','upscaling'].includes(g.key):open.has(g.key))?' open':'')+'><summary>'+esc(t(g.label))+'</summary>'+(g.key==='defaults'?'<p class="muted settings-group-note">Default circuits apply to the next playback. Assign profiles in Circuit Profiles.</p><div class="setting-columns"><span>Source</span><span>Default circuit</span><span>Processing profile</span></div>':'')+items.map(settingRow).join('')+'</details>');
+     }
+     const stacks=columns.filter(column=>column.length).map(column=>'<div class="settings-stack">'+column.join('')+'</div>');
+     root.innerHTML=stacks.join('')||'<div class="panel"><p class="muted">No playback settings are available.</p></div>';
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index fe2997b..1176cc5 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2636,8 +2636,8 @@ constexpr StudioSetting STUDIO_SETTINGS[] = {
+     {"targets","dvbridge.expertblack","live"}, {"targets","dvbridge.expertblackcustom","live"},
+     {"targets","dvbridge.expertgamut","live"}, {"targets","dvbridge.tvpeak","live"},
+     {"targets","dvbridge.tvgamut","live"},
+-    {"video","videoplayer.upscaler1080pandabove","live"},
+-    {"video","videoplayer.upscalerbelow1080p","live"},
++    {"upscaling","videoplayer.upscaler1080pandabove","live"},
++    {"upscaling","videoplayer.upscalerbelow1080p","live"},
+     {"video","subtitles.bitmapauthoring","live"}, {"video","subtitles.bitmapplacement","live"},
+     {"video","subtitles.bitmapoffset","live"}, {"video","subtitles.bitmapzoom","live"},
+     {"video","subtitles.bitmapsdrbrightness","live"}, {"video","subtitles.bitmapsdrsaturation","live"},
+@@ -2780,7 +2780,12 @@ StudioJson NativeItem(const CSettings& settings,const StudioSetting& entry,
+         KODI::VIDEO::UPSCALER::FillOptions(setting,options,current);
+         row["kind"]="choice";
+         for (const auto& option:options)
+-          row["options"].push_back(ChoiceOption(option.value,option.label,!DisabledOption(option),option.label2));
++        {
++          auto choice=ChoiceOption(option.value,option.label,!DisabledOption(option),option.label2);
++          if (const int label=KODI::VIDEO::UPSCALER::Label(option.value))
++            choice["labelId"]=label;
++          row["options"].push_back(std::move(choice));
++        }
+       }
+       else return {}; // Other dynamic fillers can mutate the setting on read.
+       break;
+@@ -2919,7 +2924,7 @@ StudioJson SettingsRead(const CSettings& settings,const std::string& context,
+   StudioJson groups=StudioJson::array();
+   const std::pair<const char*,const char*> definitions[]={
+       {"dolby","Dolby Vision"},{"defaults","Default playback"},{"targets","Display targets and conversions"},
+-      {"video","Video and subtitles"},{"general","Behavior and diagnostics"}};
++      {"upscaling","Upscalers"},{"video","Video and subtitles"},{"general","Behavior and diagnostics"}};
+   for (const auto& [key,label]:definitions)
+   {
+     StudioJson items=StudioJson::array();
+-- 
+2.43.0
+

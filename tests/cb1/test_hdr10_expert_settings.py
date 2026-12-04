@@ -34,20 +34,24 @@ struct CSettingsBase {
  }
 };
 struct Settings:CSettingsBase {
+ static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*){return true;}
  bool Load(const TiXmlElement* root,bool& updated) BODY
 };
 int main(){
- for(bool explicitPeak:{false,true})for(bool explicitGamut:{false,true})for(bool defaults:{false,true}){
+ for(bool explicitPeak:{false,true})for(bool explicitGamut:{false,true})for(bool defaults:{false,true})
+ for(bool explicitProcessing:{false,true}){
   std::string xml="<settings><setting id='dvbridge.tvpeak' default='"+std::string(defaults?"true":"false")+
    "'>1234.5</setting><setting id='dvbridge.tvgamut'>3</setting>";
   if(explicitPeak)xml+="<setting id='dvbridge.expertpeak'>900.1</setting>";
   if(explicitGamut)xml+="<setting id='dvbridge.expertgamut'>1</setting>";
+  if(explicitProcessing)xml+="<setting id='dvbridge.processingtweaks'>false</setting>";
   xml+="</settings>";TiXmlDocument doc;doc.Parse(xml.c_str());assert(!doc.Error());
   TiXmlPrinter before;doc.Accept(&before);
   Settings settings;bool updated=false;assert(settings.Load(doc.RootElement(),updated));
   assert(settings.values["dvbridge.tvpeak"]=="1234.5" && settings.values["dvbridge.tvgamut"]=="3");
-  assert(updated==(!explicitPeak && !defaults));
+  assert(updated==((!explicitPeak && !defaults) || !explicitProcessing));
+  assert(settings.values["dvbridge.processingtweaks"]==(explicitProcessing?"false":"true"));
   if(explicitPeak)assert(settings.values["dvbridge.expertpeak"]=="900.1");
   else if(!defaults)assert(settings.values["dvbridge.expertpeak"]=="1234.5");
   else assert(!settings.values.contains("dvbridge.expertpeak"));
@@ -70,7 +74,9 @@ int main(){
         source=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         loaded=body(source,'void CDVPlaybackModes::OnSettingsLoaded()')
         changed=body(source,'void CDVPlaybackModes::OnSettingChanged(')
+        reset=body(source,'void ResetLegacyDefaults(')
         program=r'''
+#include <array>
 #include <atomic>
 #include <bit>
 #include <cassert>
@@ -81,6 +87,7 @@ int main(){
 #include <mutex>
 #include <optional>
 #include <string>
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #define HAVE_DVBRIDGE
@@ -91,13 +98,17 @@ struct Settings {
  double GetNumber(const char* k){return numbers[k];}
  bool GetBool(const char* k){return ints[k];}
  bool SetBool(const char* k,bool v){ints[k]=v;return true;}
+ bool SetInt(const char* k,int v){ints[k]=v;return true;}
  bool SetNumber(const char* k,double v){numbers[k]=v;return true;}
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
-struct CServiceBroker {static auto GetSettingsComponent(){return &component;}};
+struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
+void ResetLegacyDefaults(Settings& settings) RESET_LEGACY
 struct CSetting {std::string id;std::string GetId()const{return id;}};
 struct Callback {
  int m_expertBlackPreset{};
@@ -106,6 +117,7 @@ struct Callback {
 };
 int main(){
  using namespace DVBRIDGE;
+ stored->ints["dvbridge.legacycircuits"]=1;
  stored->ints["dvbridge.outputmode"]=1;stored->ints["dvbridge.hdr10method"]=1;
  stored->ints["dvbridge.expertgamut"]=2;stored->numbers["dvbridge.expertpeak"]=1234.5;
  stored->ints["dvbridge.expertblack"]=3;stored->numbers["dvbridge.expertblackcustom"]=.0042;
@@ -143,10 +155,10 @@ int main(){
   assert(stored->numbers["dvbridge.expertblackcustom"]==.1234);
  }
 }
-'''.replace('HEADER',header).replace('LOADED',loaded).replace('CHANGED',changed)
+'''.replace('HEADER',header).replace('LOADED',loaded).replace('CHANGED',changed).replace('RESET_LEGACY',reset)
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'test.cpp').write_text(program)
-            result=subprocess.run(['c++','-std=c++20','-I'+str(REPO/'CB1/src'),str(root/'test.cpp'),
+            result=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(REPO/'CB1')))/'src'),'-I'+str(TREE/'xbmc'),str(root/'test.cpp'),
                                    '-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             result=subprocess.run([str(root/'test')],capture_output=True,text=True)

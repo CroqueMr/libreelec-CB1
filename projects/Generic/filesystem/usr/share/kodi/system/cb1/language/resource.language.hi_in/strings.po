@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision का डिफ़ॉल्ट प्लेबैक"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : संदर्भ"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision संदर्भ"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+ रूपांतरण"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : डिफ़ॉल्ट"
+msgid "Kodi Default"
+msgstr "Kodi डिफ़ॉल्ट"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 रेंडरिंग स्रोत मेटाडेटा का उपयोग करती है। LLDV Reference : HDR10 आउटपुट कॉन्फ़िगर किए गए डिस्प्ले की चरम चमक, काले स्तर और रंग विस्तार पर मैप करता है। HDR10+ चित्र के आँकड़े और निरूपण योग्य समायोजन संगत डिस्प्ले को भेजता है।"
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : रेंडरिंग"
+msgid "HDR10 Rendering"
+msgstr "HDR10 रेंडरिंग"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference रूपांतरण"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10 का डिफ़ॉल्ट प्लेबैक"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : डिफ़ॉल्ट"
+msgid "Kodi Default"
+msgstr "Kodi डिफ़ॉल्ट"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : रेंडरिंग"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision रेंडरिंग"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : अनुकूली HDR मैपिंग"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision अनुकूली HDR मैपिंग"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "HDR लक्ष्य का रंग विस्तार सेट करें"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "रेंडरिंग की अतिरिक्त क्षमता लगातार अपर्याप्त होने पर स्विच करें। बंद रखने पर Master Reference कठोर रूप से लागू रहता है।"
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : रूपांतरण"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ रूपांतरण"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "संयोजन से पहले केवल बिटमैप उपशीर्षक को उनके मूल रंग क्षेत्र में समायोजित करें। 100% मूल रंग रखता है। बदलाव रुके हुए प्लेबैक में भी लागू होते हैं। टेक्स्ट उपशीर्षक, डिस्क मेनू और फ़िल्म पिक्सेल अपरिवर्तित हैं।"
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : रेंडरिंग"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision रेंडरिंग"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "HDR10+ स्रोतों के लिए डिफ़ॉल्ट प्लेबैक पथ चुनें। नई फ़ाइलें इस डिफ़ॉल्ट का उपयोग करती हैं। प्लेबैक मेनू का चयन केवल वर्तमान फ़ाइल पर लागू होता है। Kodi डिफ़ॉल्ट में Kodi का मूल प्लेबैक होता है।"
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : मूल"
+msgid "HDR10+ Native"
+msgstr "HDR10+ मूल"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Level 5 की सीमाएँ केवल ऐसी फ़ाइलों के लिए अनदेखी करें जिन्हें संबंधित मेटाडेटा के बिना पहले ही काटा गया है। Kodi ज़ूम और स्थिति अब भी लागू होते हैं। बंद रखने पर मूल निर्धारित सक्रिय क्षेत्र रहता है; स्वतः पहलू अनुपात सुधार नहीं होता।"
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : रूपांतरण"
+msgid "SDR Conversion"
+msgstr "SDR रूपांतरण"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "सक्रिय · बाध्य · प्रायोगिक"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : मूल"
+msgid "HDR10 Native"
+msgstr "HDR10 मूल"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : मूल"
+msgid "HLG Native"
+msgstr "HLG मूल"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "सीमित"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "धूसर रंग"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR मूल"

@@ -1,27 +1,24 @@
 <p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/libreelec-cb1-header-anthracite.png">
-    <img src="docs/cb1/images/libreelec-cb1-header-light-v2.png" alt="LibreELEC × CB1 — Dolby Vision Master Reference. HDR10+, Blu-ray 3D, Disc Menus &amp; More." width="100%">
-  </picture><br>
-  <strong>Dolby Vision without compromise. Full FEL. Native LLDV. Master Reference precision that surpassed the best dedicated Dolby Vision players in independent testing.</strong>
+  <img src="docs/cb1/images/libreelec-cb1-studio-header.png" alt="LibreELEC × CB1. Precision video processing for Kodi, with Dolby Vision Master Reference, CB1 Studio and CB1 NScale." width="100%">
 </p>
 
-**Powered by [CB1 1.3, an open-source Dolby Vision engine](https://github.com/CroqueMr/CB1/tree/f7d9dd1b72ad9b994c363a3e7d25052a22cbfb1b)**, this x86 build plays everything from SDR to Dolby Vision FEL and UHD Blu-ray ISOs, built to preserve the original image and bring the full disc experience to your screen.
+LibreELEC × CB1 is a LibreELEC build for x86-64 media PCs. Watch Dolby Vision, HDR10+, HLG, SDR and UHD Blu-ray ISOs, with playback circuits for TVs and projectors.
 
 - **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
-- **The most accurate known 12-bit Dolby Vision player.** Master Reference led DMDreview’s tests by a wide margin in precision and fidelity. [See the measurements](#dolby-vision-output-accuracy)
+- **Dolby Vision Master Reference.** TV-led playback with full FEL reconstruction on compatible displays. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
 - **Dolby Vision rendering for HDR10 displays.** Full FEL reconstruction and HDR10 calibrated to your display’s peak brightness, black level and gamut.
 - **HDR10+ dynamic metadata.** Native HDR10+, Dolby Vision to HDR10+ conversion, and HDR10+ scene data for Dolby Vision output.
 - **Native playback and conversions.** Dolby Vision, HDR10, HDR10+, HLG and SDR for TVs and projectors.
 - **SDR to HDR10 and Dolby Vision.** GPU-based SDR expansion to 1,000-nit HDR10 or 600-nit TV-led Dolby Vision, with native SDR unchanged by default.
 - **Full Blu-ray menus.** HDMV and BD-J on Blu-ray and UHD ISOs, with chapters, extras, audio and subtitles.
 - **Blu-ray 3D over HDMI.** MVC frame packing on compatible systems, plus side-by-side and top-and-bottom.
-- **On-the-fly picture controls.** Switch circuits and upscalers during playback, inspect HDMI output and choose separate defaults for 1080p and above or below 1080p.
-- **Vulkan for external applications and add-ons.** Kodi retains its normal playback renderer. Desktop OpenGL is available as a separate build target.
+- **On-the-fly picture controls.** Switch circuits and upscalers during playback, inspect HDMI output and choose an upscaler by resolution, source frame rate or folder.
+- **CB1 Studio.** Create picture profiles in your browser and see compatible changes on your TV as you edit.
+- **CB1 NScale.** Neural video upscaling, with a Fast option for lower-power GPUs.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-version-anthracite.svg">
-  <img src="docs/cb1/images/cb1-version-light-v2.svg" alt="CB1-R1.4.1 · CB1 1.3" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.0.0 · CB1 2.0" width="100%">
 </picture>
 
 <p align="center">
@@ -30,6 +27,7 @@
   <a href="#native-hdmi-compatibility">HDMI compatibility</a> ·
   <a href="#recommended-hardware">Recommended hardware</a> ·
   <a href="#dolby-vision-output-accuracy">Output accuracy</a> ·
+  <a href="#cb1-studio">CB1 Studio</a> ·
   <a href="#cb1-nscale">CB1 NScale</a> ·
   <a href="#benchmarks-and-upscalers">Benchmarks and upscalers</a> ·
   <a href="#add-ons">Add-ons</a> ·
@@ -37,11 +35,26 @@
   <a href="#found-a-bug-or-have-a-feature-suggestion">Report a bug or suggest a feature</a>
 </p>
 
-The current release is **CB1-R1.4.1**. [Download and release notes](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R1.4.1) · [Component versions](docs/cb1/VERSIONS.md)
+## CB1 Studio
 
-Use signed updates from **Settings → LibreELEC → Updates**. On R1.4.0, select **Check for updates** before opening **Available versions**. [Install, update or roll back](docs/cb1/SOFTWARE-UPDATE.md)
+![Dolby Vision movie → DV to SDR conversion → optional custom tone mapping → SDR output](docs/cb1/images/cb1-studio-circuit-profile.png)
 
-For a fresh installation use the `.img.gz` image. For an existing installation use the matching LibreELEC `.tar` update. Press **O** while a video is playing to see the active input, processing and output, open Quick Switch, or return to the video. Set the default for each input in **Settings → Player → Videos**. [Playback settings](docs/cb1/PLAYBACK.md)
+Choose a playback circuit for your source and display. For example, select **DV to SDR conversion** for a Dolby Vision movie on an SDR display. Add an **HDR → SDR** profile if you want to customise the tone mapping. The display still receives SDR.
+
+### Optional Profile
+
+Start with the default profile and adjust it to your liking, or create your own from scratch.
+
+- **Tone mapping** — shape the curve with highlight compression, expansion, shadow lift and filters for specific brightness ranges.
+- **Luminance** — adjust brightness and contrast, including how near-black detail is rendered.
+- **Color** — adjust saturation and color temperature.
+- **Calibration & CLF** — set reference white and display black, or import a compatible 1D CLF LUT.
+
+Use **Live Edit** to compare the original and adjusted picture during compatible playback. Save a profile and assign it to a circuit in Studio or Kodi. Choose **None** to use the circuit's built-in processing. [Get started with CB1 Studio](docs/cb1/STUDIO.md)
+
+[![CB1 Studio Live Edit, with the tone mapping curve on the left and the Onscreen view on the right](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)
+
+*CB1 Studio during Dolby Vision → SDR playback.*
 
 ## Player Information and Quick Switch
 
@@ -109,7 +122,7 @@ Video upscaling is selected by source resolution, not dynamic range. Native SDR 
 CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD detail while preserving the original grain, textures and natural edges, rather than artificially sharpening the picture. It adapts the scaling pipeline to the enlargement ratio.
 
 - **CB1 NScale** — prioritizes reconstruction fidelity.
-- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.4.1 image.
+- **CB1 NScale Fast** — optimized for low-power GPUs and the default for new profiles in the official R1.4.0 image.
 
 Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
 
@@ -157,7 +170,7 @@ Both tiers require native HDMI. [Performance details](docs/cb1/PERFORMANCE-GUIDE
 ## Benchmarks and upscalers
 
 - **Reference vs Master Reference** — image crops, amplified differences and GPU measurements from two matched film samples. [Image and performance report](docs/reports/master-reference-vs-standard-2026-10-21.md)
-- **Video upscalers** — matching live-action and animation crops, median and P95 GPU time, with Kodi Default identified. The source resolution selects one of two filters. [Settings and results](docs/cb1/PERFORMANCE-GUIDE.md#video-upscalers) · [AMD comparison PDF](docs/reports/upscaler-comparison-amd.pdf)
+- **Video upscalers** — matching live-action and animation crops, median and P95 GPU time, with Kodi Default identified. Choose one rule by resolution, frame rate or folder, or set one filter for all videos. [Settings and results](docs/cb1/PERFORMANCE-GUIDE.md#video-upscalers) · [AMD comparison PDF](docs/reports/upscaler-comparison-amd.pdf)
 - **FEL upscaling** — enlarges the enhancement layer during Dolby Vision reconstruction. [VAAPI, Bilinear and Reference GPU comparison](docs/cb1/FEL-UPSCALING.md)
 
 ## Add-ons

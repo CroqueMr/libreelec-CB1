@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision 默认播放方式"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision：参考"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision 参考"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+ 转换"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi：默认"
+msgid "Kodi Default"
+msgstr "Kodi 默认"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 渲染使用源元数据。LLDV Reference：HDR10 输出将画面映射到已设置的显示设备峰值亮度、黑位和色域。HDR10+ 向兼容的显示设备发送画面统计信息及可表示的调整参数。"
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10：渲染"
+msgid "HDR10 Rendering"
+msgstr "HDR10 渲染"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10：LLDV Reference 转换"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10 默认播放方式"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi：默认"
+msgid "Kodi Default"
+msgstr "Kodi 默认"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision：渲染"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision 渲染"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision：自适应 HDR 映射"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision 自适应 HDR 映射"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "设置 HDR 目标色域"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision：Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "渲染性能余量持续不足时切换。关闭后保持严格的 Master Reference 模式。"
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+：转换"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ 转换"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "仅在合成前于位图字幕原始编码域内调整字幕。100% 保持原始色彩。暂停时更改也会生效。文本字幕、光盘菜单和影片像素不变。"
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision：渲染"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision 渲染"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "选择 HDR10+ 源的默认播放路径。新文件使用此默认设置。播放菜单中的选择仅适用于当前文件。Kodi 默认模式使用 Kodi 原生播放方式。"
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+：原生"
+msgid "HDR10+ Native"
+msgstr "HDR10+ 原生"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "仅对已裁剪但没有相应元数据的文件忽略 5 级边距。Kodi 缩放和定位仍然生效。关闭时保留原始有效区域，不自动校正宽高比。"
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR：转换"
+msgid "SDR Conversion"
+msgstr "SDR 转换"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "已启用 · 强制 · 实验性"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision：LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10：原生"
+msgid "HDR10 Native"
+msgstr "HDR10 原生"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG：原生"
+msgid "HLG Native"
+msgstr "HLG 原生"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,15 @@ msgstr "有限"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "灰度"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR 原生"
+
+msgctxt "#43800"
+msgid "CB1 Playback"
+msgstr "CB1 播放"
+
+msgctxt "#43801"
+msgid "CB1 Profiles & Studio"
+msgstr "CB1 配置与 Studio"

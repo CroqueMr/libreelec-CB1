@@ -36,12 +36,32 @@ extern "C" {
 #include "utils/DVBridgeLldv.h"
 #include "cores/VideoProcessingInfo.h"
 #include "cores/VideoSourceSideData.h"
-namespace KODI::RENDERING::CAPTURE {struct ReadbackBuffer;}
+namespace KODI::RENDERING::CAPTURE {struct ReadbackBuffer; struct StudioFrameIdentity; struct StudioReferenceCarrier; struct CaptureRequest {};}
+#include "cores/VideoPlayer/CB1ToneCurveColor.h"
+#include "cores/VideoPlayer/CB1ProcessingConfig.h"
+bool dvbridge_renderer_supports_reference_curve(dvbridge_renderer*){return false;}
+bool dvbridge_reference_curve_geometry_supported(dvbridge_mode,dvbridge_geometry){return false;}
+dvbridge_dv_policy_status dvbridge_render_dv_reference_curve_prepare(dvbridge_renderer*,const dvbridge_policy*,
+    const dvbridge_identity*,const pl_frame*,const void*,size_t,double,double,dvbridge_geometry,const dvbridge_curve_config*)
+{assert(false && "SDR must not start a native DV regrade");return DVBRIDGE_DV_UNSUPPORTED;}
+dvbridge_dv_policy_status dvbridge_render_dv_reference_curve_reuse(dvbridge_renderer*,const dvbridge_policy*,
+    const dvbridge_identity*,const pl_frame*,const void*,size_t,double,double,dvbridge_geometry,
+    const dvbridge_curve_config*,const dvbridge_identity*)
+{assert(false && "SDR must not reuse a native DV regrade");return DVBRIDGE_DV_UNSUPPORTED;}
+void dvbridge_renderer_set_reference_el_source(dvbridge_renderer*,const cb1_master_el_source* el)
+{assert(el && !el->filter && !el->native_width && !el->native_height && !el->native_phase);}
+
 struct CRect {};
 struct CServiceBroker
 {
  struct DataCache { void SetVideoUpscaler(int, uint64_t) {} };
  static DataCache GetDataCacheCore() { return {}; }
+ struct Capture {
+  std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> latched;
+  auto StudioPeakRequest(){return latched;}
+  auto Request(){return latched=std::make_shared<KODI::RENDERING::CAPTURE::CaptureRequest>();}
+ };
+ static Capture* GetCaptureService(){static Capture capture;return &capture;}
 };
 constexpr int LOGINFO=1;
 @SETTINGS@
@@ -79,11 +99,14 @@ unsigned directCalls=0,stagedCalls=0,resolveCalls=0,releaseCalls=0,commitCalls=0
 bool queryOK=true,drawOK=true,importOK=true,commitOK=true;
 int retired=DVBRIDGE_DV_IDLE;bool fenceOK=true;unsigned fences=0;
 dvbridge_hdr10_policy_output pending{},accepted{};
+std::optional<dvbridge_identity> studioPeak;
+unsigned studioPeakResets{};
+bool studioSourcePeak{};
 pl_opengl_t gl{};
 pl_fmt_t sourceFormats[2]{},targetFormat{};
 pl_tex_t sourceTextures[2]{},targetTexture{};
 pl_chroma_location SourceChroma(AVChromaLocation source,unsigned profile) @CHROMA@
-bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const CDVBridgeGLES::Layer& layer,unsigned*hdrInputUsed=nullptr) @IMPORT@
+bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const CDVBridgeGLES::Layer& layer,unsigned*hdrInputUsed=nullptr,bool managedSDR=false) @IMPORT@
 @SDR_AUDIT@
 }
 struct CDVBridgeGLES::Context::State {
@@ -104,12 +127,14 @@ CDVBridgeGLES::Context::~Context()=default;
 bool CDVBridgeGLES::Context::Quarantined()const{return m_state->quarantined;}
 bool CDVBridgeGLES::Context::AsyncPreparation(uint64_t){return true;}
 @CONTEXT@
-void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD,bool){}
+void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD,ESCALINGMETHOD,bool,uint64_t){}
 int CDVBridgeGLES::Context::Upscaler() const { return -1; }
-int KODI::VIDEO::UPSCALER::Get(unsigned int, unsigned int, int kodi) { return kodi; }
+int KODI::VIDEO::UPSCALER::Get(int kodi) { return kodi; }
+std::optional<int> KODI::VIDEO::UPSCALER::RuleMethod(unsigned int,unsigned int) { return std::nullopt; }
 struct CDVBridgeGLES::PlayerLedCpu {
   DVBRIDGE::SourceBinding source;
   uint64_t generation{}, revision{};
+  std::deque<unsigned> queue;
   bool Backpressured() const {return false;}
 };
 CDVBridgeGLES::CDVBridgeGLES(bool playerLed):m_playerLed(playerLed){}
@@ -120,20 +145,23 @@ void CDVBridgeGLES::CountPresentation(bool,uint64_t,uint64_t){}
 void CDVBridgeGLES::ReportHDR10Plus(){}
 bool CDVBridgeGLES::Presented(bool){return false;}
 bool CDVBridgeGLES::PollReady(){return m_prepared;}
-bool CDVBridgeGLES::Prepare(const Layer&,const Layer*,const CDVMetadataBuffer&,dvbridge_geometry,bool){return false;}
+bool CDVBridgeGLES::Prepare(const Layer&,const Layer*,const CDVMetadataBuffer&,dvbridge_geometry,bool,const CB1::Processing::Config*){return false;}
 CDVBridgeGLES::FrameStatus CDVBridgeGLES::BeginHDR10Plus(){return FrameStatus::Failed;}
 void CDVBridgeGLES::CaptureMetadata(const CDVMetadataBuffer&,bool){m_pendingInfo=CDVPlaybackInfo::SDR;}
 DVBRIDGE::SourceBinding CDVBridgeGLES::SelectionIdentity(DVBRIDGE::SourceBinding b,const DVBRIDGE::OutputPreferences&,dvbridge_mode)const{return b;}
 void CDVBridgeGLES::Cancel(){m_pending=m_prepared=m_packed=false;m_submission={};}
 bool CDVBridgeGLES::PreparePlayerLed(const pl_frame&,const CDVMetadataBuffer&,
-    dvbridge_geometry,const dvbridge_policy&,double,double){assert(false);return false;}
+    dvbridge_geometry,const dvbridge_policy&,double,double,const CB1::Processing::Config*){assert(false);return false;}
 const dvbridge_hdr10_policy_output*CDVBridgeGLES::HDR10Output()const{return &pending;}
-@METHODS@
 extern "C" {
 void cb1_hdr10plus_analysis_commit_scene(cb1_hdr10plus_analysis*){assert(false);}
 void dvbridge_renderer_set_l2_trims_disabled(dvbridge_renderer*,bool){}
 void dvbridge_renderer_set_cmv40(dvbridge_renderer*,const cb1_cmv40_options*){}
 void dvbridge_renderer_set_optimized_dv(dvbridge_renderer*,bool){}
+void dvbridge_renderer_begin_studio_peak_for_domain(dvbridge_renderer*,const dvbridge_identity* id,bool source)
+{if(!id)++studioPeakResets;studioPeak=id?std::optional{*id}:std::nullopt;studioSourcePeak=id && source;}
+void dvbridge_renderer_begin_studio_peak(dvbridge_renderer* renderer,const dvbridge_identity* id)
+{dvbridge_renderer_begin_studio_peak_for_domain(renderer,id,false);}
 void dvbridge_renderer_set_fel_filter(dvbridge_renderer*,dvbridge_fel_filter){}
 void dvbridge_renderer_set_processing_optimizations(dvbridge_renderer*,bool){}
 void dvbridge_renderer_set_overlay_visible(dvbridge_renderer*,bool){}
@@ -143,6 +171,32 @@ bool dvbridge_render_sdr_policy_rgb(dvbridge_renderer*,const dvbridge_policy*p,c
 bool dvbridge_render_hdr10_policy_rgb(dvbridge_renderer*r,const dvbridge_policy*p,const dvbridge_identity*id,const pl_frame*f,const void*m,size_t n,double a,double b,dvbridge_geometry g){return dvbridge_render_sdr_policy_rgb(r,p,id,f,m,n,a,b,g);}
 bool dvbridge_render_sdr_policy_resolve(dvbridge_renderer*,pl_tex t,bool,bool,unsigned){++resolveCalls;pending.final_target=t;return drawOK;}
 bool dvbridge_render_hdr10_policy_resolve(dvbridge_renderer*r,pl_tex t,bool a,bool b,unsigned c){return dvbridge_render_sdr_policy_resolve(r,t,a,b,c);}
+bool dvbridge_render_hdr10_policy_direct_curve(dvbridge_renderer* r,const dvbridge_policy* p,
+    const dvbridge_identity* id,const pl_frame* f,const void* m,size_t n,double pts,double el,
+    dvbridge_geometry g,pl_tex t,bool flip,bool limited,unsigned b,const dvbridge_curve_config* curve)
+{
+ assert(!curve);
+ return dvbridge_render_hdr10_policy_direct(r,p,id,f,m,n,pts,el,g,t,flip,limited,b);
+}
+bool dvbridge_render_sdr_policy_direct_curve(dvbridge_renderer* r,const dvbridge_policy* p,
+    const dvbridge_identity* id,const pl_frame* f,const void* m,size_t n,double pts,double el,
+    dvbridge_geometry g,pl_tex t,bool flip,bool limited,unsigned b,const dvbridge_curve_config* curve)
+{
+ return dvbridge_render_hdr10_policy_direct_curve(r,p,id,f,m,n,pts,el,g,t,flip,limited,b,curve);
+}
+bool dvbridge_render_hdr10_policy_rgb_curve(dvbridge_renderer* r,const dvbridge_policy* p,
+    const dvbridge_identity* id,const pl_frame* f,const void* m,size_t n,double pts,double el,
+    dvbridge_geometry g,const dvbridge_curve_config* curve)
+{
+ assert(!curve);
+ return dvbridge_render_hdr10_policy_rgb(r,p,id,f,m,n,pts,el,g);
+}
+bool dvbridge_render_sdr_policy_resolve_curve(dvbridge_renderer* r,pl_tex t,bool flip,bool limited,
+    unsigned b,const dvbridge_curve_config* curve)
+{
+ assert(!curve);
+ return dvbridge_render_sdr_policy_resolve(r,t,flip,limited,b);
+}
 bool dvbridge_render_hdr10(dvbridge_renderer*,pl_tex,bool,bool,unsigned){return false;}
 bool dvbridge_render_policy_commit(dvbridge_renderer*,const dvbridge_identity*id,pl_tex target){++commitCalls;if(!commitOK||!dvbridge_identity_equal(id,&pending.identity)||target!=pending.final_target)return false;accepted=pending;return true;}
 bool dvbridge_render_policy_committed(const dvbridge_renderer*,dvbridge_hdr10_policy_output*out){*out=accepted;return true;}
@@ -179,6 +233,7 @@ static void setup(CDVBridgeGLES& r){
  targetTexture.params.w=targetTexture.params.h=8;targetTexture.params.format=&targetFormat;
  r.m_context=std::make_shared<CDVBridgeGLES::Context>();r.m_gl=&gl;r.m_renderer=reinterpret_cast<dvbridge_renderer*>(1);r.m_scanout=&targetTexture;r.m_hdr10=true;r.m_requested.output=DVBRIDGE::OutputMode::SDR;
 }
+@METHODS@
 @PROVENANCE@
 static void audit_cases(){
  using namespace DVBRIDGE;testEnabled=true;SetDetailedDiagnostics(true);
@@ -338,5 +393,23 @@ int main(){
  provenance();
  raw_sources();
  audit_cases();
+ // A prepared picture owns its attempt; a new request must never inherit it.
+ auto* studio=CServiceBroker::GetCaptureService();
+ r.m_pendingIdentity={1,2,3};r.BeginStudioPeak();
+ assert(!studioPeak && !r.StudioPeakAttempt());
+ auto first=studio->Request();
+ assert(!r.StudioPeakAttempt()); // The already-prepared image did not sample this request.
+ const auto resets=studioPeakResets;
+ r.BeginStudioPeak();assert(studioPeak && dvbridge_identity_equal(&*studioPeak,&r.m_pendingIdentity));
+ assert(r.StudioPeakAttempt()==first && studioPeakResets==resets+1);
+ r.BeginStudioPeak();assert(studioPeak && dvbridge_identity_equal(&*studioPeak,&r.m_pendingIdentity));
+ assert(r.StudioPeakAttempt()==first && studioPeakResets==resets+1 && !studioSourcePeak); // Same identity/request retry.
+ ++r.m_pendingIdentity.revision;assert(!r.StudioPeakAttempt());
+ r.BeginStudioPeak();assert(r.StudioPeakAttempt()==first && studioPeakResets==resets+1);
+ ++r.m_pendingIdentity.picture;assert(!r.StudioPeakAttempt());
+ r.BeginStudioPeak(true);assert(r.StudioPeakAttempt()==first && studioSourcePeak); // Sample the source for this preparation.
+ auto second=studio->Request();assert(r.StudioPeakAttempt()==first && first!=second);
+ r.BeginStudioPeak();assert(r.StudioPeakAttempt()==second && studioPeakResets==resets+2);
+ studio->latched.reset();r.BeginStudioPeak();assert(!studioPeak && !r.StudioPeakAttempt());
  std::cout<<"COMPLETE actual PrepareFrame/ResolveHDR10/Presented owners\n";
 }

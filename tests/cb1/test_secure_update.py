@@ -236,6 +236,45 @@ class SecureUpdate(unittest.TestCase):
         self.assertEqual(result["ready"],self.manifest["id"])
         self.assertFalse((manager.base/"pending").exists())
 
+    def test_device_restart_cannot_arm_or_cross_an_update_transaction(self):
+        manager, calls = self.manager()
+        manager.boot_id = lambda: "boot-one"
+        manager.refresh(); manager.download(self.manifest["id"], "update")
+        with manager.locked(), self.assertRaisesRegex(ValueError, "already running"):
+            manager.restart()
+        self.assertEqual(manager.restart(), {"restarting": True})
+        self.assertTrue((manager.base/"ready"/"request.json").is_file())
+        self.assertFalse((manager.base/"pending").exists())
+        self.assertTrue(manager.status()["restarting"])
+        with self.assertRaisesRegex(ValueError, "restart is already scheduled"):
+            manager.confirm(self.manifest["id"], "update")
+        manager.boot_id = lambda: "boot-two"
+        manager.confirm(self.manifest["id"], "update")
+        self.assertEqual(manager.status()["pending"]["state"], "request")
+        with self.assertRaisesRegex(ValueError, "already scheduled"):
+            manager.download(self.manifest["id"], "update")
+        with self.assertRaisesRegex(ValueError, "already scheduled"):
+            manager.confirm(self.manifest["id"], "update")
+        with self.assertRaisesRegex(ValueError, "already scheduled"):
+            manager.restart()
+        self.assertEqual(calls, [("--no-block", "reboot"),
+                                 ("--no-block", "start", "cb1-update-install.service")])
+
+    def test_discard_preserves_pending_recovery_evidence(self):
+        manager, _ = self.manager()
+        pending = manager.base/"pending"
+        pending.mkdir()
+        (pending/"installing.json").write_text('{}')
+        for marker in ("", "writing", "write-failed"):
+            (pending/"status").write_text(marker)
+            self.assertTrue(manager.status()["recovery_required"])
+            with self.assertRaisesRegex(ValueError, "recovery image"):
+                manager.discard()
+            self.assertTrue((pending/"installing.json").is_file())
+            self.assertEqual((pending/"status").read_text(), marker)
+        (pending/"status").unlink()
+        self.assertEqual(manager.discard(), {"discarded": True})
+
     def test_cancelled_download_never_arms_boot(self):
         manager,calls=self.manager();manager.refresh()
         fetch=manager.network.asset

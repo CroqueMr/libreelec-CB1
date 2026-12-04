@@ -21,7 +21,7 @@ class RenderingLabelsTests(unittest.TestCase):
         method=settings.find(".//setting[@id='dvbridge.hdr10method']")
         dynamic=next(option for option in method.findall('./constraints/options/option')
                      if option.text=='2')
-        self.assertEqual(labels[dynamic.get('label')],'HDR10+ : Conversion')
+        self.assertEqual(labels[dynamic.get('label')],'HDR10+ Conversion')
         panel=ET.parse(Path(__file__).resolve().parents[2]/
             'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
         for node in panel.iter('param'):
@@ -39,13 +39,13 @@ class RenderingLabelsTests(unittest.TestCase):
         self.assertEqual(playback.get('type'),'action')
         self.assertEqual(playback.find('control').get('format'),'action')
         source=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        table=re.search(r'dvChoices\[\]=(.*?);',source,re.S).group(1)
-        choices=re.findall(r'\{(\d+),(\d+),(\d+)\}',table)
+        registry=(TREE/'xbmc/cores/VideoPlayer/CB1ToneCurveChoices.h').read_text()
+        choices=re.findall(r'PlaybackChoice\{CurveSource::Dv, (\d+), (\d+), (\d+)',registry)
         self.assertEqual([labels[label] for _,_,label in choices],[
-            'Dolby Vision : Master Reference', 'Dolby Vision : Reference',
-            'Dolby Vision : Adaptive HDR Mapping', 'Kodi : Default',
-            'HDR10 : Rendering', 'HDR10 : LLDV Reference conversion',
-            'HDR10+ : Conversion', 'SDR : Conversion', 'Dolby Vision : LLDV Reference'])
+            'Dolby Vision Master Reference', 'Dolby Vision Reference',
+            'Dolby Vision Adaptive HDR Mapping (Legacy)', 'Kodi Default',
+            'HDR10 Rendering', 'HDR10 LLDV Reference',
+            'HDR10+ Conversion', 'SDR Conversion', 'Dolby Vision LLDV Reference'])
         self.assertIn('CFileItem item(settingsMenu ? (gray ?',source)
         for key in ('dvbridge.outputmode','dvbridge.hdr10method'):
             self.assertEqual(settings.find(f".//setting[@id='{key}']").findtext('visible'),'false')
@@ -60,7 +60,14 @@ class RenderingLabelsTests(unittest.TestCase):
         callback=registered[registered.index('RegisterCallback(&CDVPlaybackModes::GetInstance()'):]
         callback=callback[:callback.index('});')]
         self.assertIn('"dvbridge.playback"',callback)
-        self.assertNotIn('"dvbridge.outputmode"',callback)
+        # Legacy admission validates raw defaults without acquiring the output
+        # owner or synchronizing a shadow setting.
+        self.assertIn('"dvbridge.outputmode"',callback)
+        self.assertIn('"dvbridge.hdr10source"',callback)
+        admission=body(source,'bool CDVPlaybackModes::OnSettingChanging(')
+        self.assertIn('IsLegacyCircuit(',admission)
+        self.assertNotIn('OutputSettingsMutex',admission)
+        self.assertNotIn('FrameOutputSettings',admission)
         self.assertNotIn('"dvbridge.hdr10method"',callback)
 
     def test_native_and_default_labels_match_each_source_choice(self):
@@ -68,11 +75,11 @@ class RenderingLabelsTests(unittest.TestCase):
         labels=dict(re.findall(r'msgctxt "#(\d+)"\s+msgid "([^"\n]*)"',catalog))
         settings=ET.parse(TREE/'system/settings/settings.xml')
         for key,expected in {
-            'dvbridge.hdr10source': [('1','Dolby Vision : Rendering'), ('2','Dolby Vision : Adaptive HDR Mapping'),
-                                     ('0','HDR10 : Native'), ('4','SDR : Conversion')],
-            'dvbridge.hdr10plussource': [('3','Dolby Vision : Rendering'), ('5','HDR10+ : Native'),
-                                         ('0','Kodi : Default'), ('4','SDR : Conversion')],
-            'dvbridge.hlgsource': [('1','Dolby Vision : Rendering'), ('0','HLG : Native'), ('2','SDR : Conversion')],
+            'dvbridge.hdr10source': [('1','Dolby Vision Rendering'), ('2','Dolby Vision Adaptive HDR Mapping (Legacy)'),
+                                     ('0','HDR10 Native'), ('4','SDR Conversion')],
+            'dvbridge.hdr10plussource': [('3','Dolby Vision Rendering'), ('5','HDR10+ Native'),
+                                         ('0','Kodi Default'), ('4','SDR Conversion')],
+            'dvbridge.hlgsource': [('1','Dolby Vision Rendering'), ('0','HLG Native'), ('2','SDR Conversion')],
         }.items():
             node=settings.find(f".//setting[@id='{key}']")
             actual=[(option.text,labels[option.get('label')]) for option in node.findall('constraints/options/option')]
@@ -86,7 +93,7 @@ class RenderingLabelsTests(unittest.TestCase):
                           ('dvbridge.hdr10plussource','HDR10+ default playback'),
                           ('dvbridge.hlgsource','HLG default playback')]:
             self.assertEqual(labels[settings.find(f".//setting[@id='{key}']").get('label')],title)
-        self.assertEqual(labels['40823'],'HDR10 : LLDV Reference conversion')
+        self.assertEqual(labels['40823'],'HDR10 LLDV Reference')
         self.assertEqual(labels['41133'],' - HDR/DV to SDR target')
         self.assertIn('HDR10',labels['41134']);self.assertIn('Dolby Vision',labels['41134'])
         for key in ('dvbridge.optimizedgui','dvbridge.encodedactivearea'):

@@ -17,20 +17,21 @@ class IndependentUpscalerContract(unittest.TestCase):
         self.assertEqual([x.strip() for x in values.split(",")][:3],
                          ["KODI_DEFAULT", "EXTERNAL_FIRST", "EXTERNAL_LAST"])
 
-    def test_active_tab_matches_row_focus_background(self):
+    def test_upscaler_tabs_share_the_active_underline(self):
         root = ET.parse(REPO / "projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml")
-        layout = root.find(".//include[@name='CB1PlaybackModeLayout']")
-        tabs = [el for el in layout.findall(".//control[@type='image']")
-                if "CB1.SwitchUpscalers" in (el.findtext("visible") or "")]
-        self.assertEqual(len(tabs), 2)
-        focus = root.find(".//include[@name='CB1PlaybackModeRows']/focusedlayout/control[@type='image']/texture")
-        self.assertIsNotNone(focus)
-        for tab in tabs:
-            self.assertEqual(tab.find("texture").get("colordiffuse"), focus.get("colordiffuse"))
+        tabs = root.find(".//include[@name='CB1PlaybackModeLayout']//control[@id='9110']")
+        upscalers = [tab for tab in tabs.findall(".//include[@content='CB1PlaybackTab']")
+                     if tab.find("param[@name='label']").get("value") == "$LOCALIZE[41518]"]
+        self.assertEqual(len(upscalers), 2)
+        for tab in upscalers:
+            self.assertIn("CB1.SwitchUpscalers", tab.find("param[@name='active']").get("value"))
+        underline = root.find(".//include[@name='CB1PlaybackTab']//control[@type='image']")
+        self.assertEqual(underline.findtext("visible"), "$PARAM[active]")
+        self.assertEqual(underline.find("texture").get("colordiffuse"), "FF65E18D")
 
     def test_renderer_selection_not_circuit_conditioned(self):
         source = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
-        fit = body(source, "ESCALINGMETHOD OutputScalingMethod(")
+        fit = body(source, "OutputScalingMethod(")
         self.assertNotIn("SupportsCB1Route(", fit)
         menu = body((TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text(), "int UpscalerUnavailable(")
         self.assertNotIn("DVBRIDGE_MODE_MASTER_REFERENCE", menu)
@@ -39,7 +40,7 @@ class IndependentUpscalerContract(unittest.TestCase):
         src = (TREE / "xbmc/settings/Settings.cpp").read_text()
         defaults = body(src, "void CSettings::InitializeDefaults()")
         self.assertIn("!ExternalLabel(EXTERNAL_LAST).empty()", defaults)
-        self.assertIn("{AT_LEAST_1080P, BELOW_1080P}", defaults)
+        self.assertIn("{AT_LEAST_1080P, BELOW_1080P, DEFAULT_FILTER}", defaults)
         self.assertIn("SetDefault(EXTERNAL_LAST)", defaults)
 
     def test_external_compute_does_not_change_engine_context(self):

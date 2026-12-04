@@ -1,5 +1,6 @@
 """CB1 consumes Kodi's filter choice without a second Auto policy."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -19,11 +20,21 @@ class NativeSpatialContractTests(unittest.TestCase):
             self.run_program(r'''
 #include <cassert>
 #include <initializer_list>
-constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_PLAYER_LED=8;
-struct Context { bool exact=false; void SetSpatialMethod(int,bool value){exact=value;} };
-bool run(int mode){Context context;auto* m_context=&context;int m_spatialMethod=1;
+#include <utility>
+#include "dvbridge_policy.h"
+struct Context {
+ bool exact=false;
+ void SetSpatialMethod(int preferred,int fallback,bool value,unsigned stream){
+  assert(preferred==1 && fallback==2 && stream==42);exact=value;
+ }
+};
+bool run(int mode){Context context;auto* m_context=&context;
+ const std::pair<int,int> m_spatialMethod{1,2};
+ struct {struct {unsigned stream;} binding;} base{{42}};
  struct{int mode;}policy{mode}; CALL return context.exact;}
-int main(){for(int mode:{0,1,2,3,5,8})assert(run(mode)==(mode==5 || (PLAYER_LED && mode==8)));}
+int main(){for(int mode=0;mode<DVBRIDGE_MODE_COUNT;++mode)
+ assert(run(mode)==(mode==DVBRIDGE_MODE_MASTER_REFERENCE || mode==DVBRIDGE_MODE_REFERENCE_COMPACT ||
+                   (PLAYER_LED && mode==DVBRIDGE_MODE_PLAYER_LED)));}
 '''.replace('CALL',call).replace('PLAYER_LED &&',('true' if player_led else 'false')+' &&'))
 
     def test_native_supported_hdr_types_include_advertised_hdr10plus(self):
@@ -65,23 +76,28 @@ int main(){CWinSystemGbm w;assert(w.GetDisplayHDRCapabilities().flags==7);
         self.run_program(r'''
 #include <cassert>
 #include <cstddef>
-constexpr int CB1_MASTER_READY=0,DVBRIDGE_MODE_MASTER_REFERENCE=0;
+#include <initializer_list>
+#include "dvbridge_policy.h"
+constexpr int CB1_MASTER_READY=0;
 struct pl_cb1_dovi_reference{};
 int mapping=0;bool transport=true;
 int cb1_master_reference_map(pl_cb1_dovi_reference*,const void*,size_t,bool){return mapping;}
 bool cb1_master_reference_transport(const void*,size_t){return transport;}
 namespace DVBRIDGE {enum class OutputReason{None,SourceIneligible};}
-bool admit(unsigned left,unsigned right){
+bool admit(unsigned left,unsigned right,dvbridge_mode mode){
  struct {const void* Data(){return nullptr;}size_t Size(){return 0;}} metadata;
- struct {struct {bool usable=true;DVBRIDGE::OutputReason reason{};}processing[1];}caps;
- unsigned margins[4]={left,right,0,0};int mode=0;bool paired=false;pl_cb1_dovi_reference raw{};
+ struct {struct {bool usable=true;DVBRIDGE::OutputReason reason{};}processing[DVBRIDGE_MODE_COUNT];}caps;
+ unsigned margins[4]={left,right,0,0};bool paired=false;pl_cb1_dovi_reference raw{};
  PREDICATE
  return caps.processing[mode].usable;
 }
 int main(){
- assert(admit(0,0) && admit(1,1) && admit(17,24));
- mapping=1;assert(!admit(1,1));mapping=0;
- transport=false;assert(!admit(1,1));
+ for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+  transport=true;assert(admit(0,0,mode) && admit(1,1,mode) && admit(17,24,mode));
+  mapping=1;assert(!admit(1,1,mode));mapping=0;
+  transport=false;assert(!admit(1,1,mode));
+ }
+ assert(admit(1,1,DVBRIDGE_MODE_PLAYER_LED)); // Player-led does not need TV-led transport.
 }
 '''.replace("PREDICATE", predicate))
 
@@ -95,10 +111,17 @@ int main(){
 #include <cassert>
 #include <cmath>
 struct CRect {float x1,y1,x2,y2;float Width()const{return x2-x1;}float Height()const{return y2-y1;}
+ void SetRect(float a,float b,float c,float d){x1=a;y1=b;x2=c;y2=d;}
  void Intersect(const CRect& r){x1=std::max(x1,r.x1);y1=std::max(y1,r.y1);x2=std::min(x2,r.x2);y2=std::min(y2,r.y2);} };
-struct Context {int GetWidth()const{return 1920;}int GetHeight()const{return 1080;}};
+struct Context {int GetWidth()const{return 1920;}int GetHeight()const{return 1080;}
+ struct Resolution {float fPixelRatio=1;}; Resolution GetResInfo()const{return {};}};
 struct Window {int w=3840,h=2160;Context c;int GetWidth()const{return w;}int GetHeight()const{return h;}const Context& GetGfxContext()const{return c;}} window;
-struct CServiceBroker {static Window* GetWinSystem(){return &window;}};
+namespace KODI::WINDOWING::GBM {
+struct CWinSystemGbmGLESContext { static bool ToneCurvePreviewActive(){return false;} };
+}
+struct GUI {const GUI& GetWindowManager()const{return *this;}bool IsWindowActive(int)const{return false;}};
+struct CServiceBroker {static Window* GetWinSystem(){return &window;}
+ static GUI* GetGUI(){assert(false);return nullptr;}};
 struct dvbridge_geometry{int source_width,source_height,x,y,width,height,target_width,target_height;float crop[4],placement[4];bool ignore_l5;};
 struct Test {int m_sourceWidth=1920,m_sourceHeight=800;struct {int m_Orientation=90;}m_videoSettings;
  CRect dest{-336,0,2256,1080};
@@ -116,38 +139,67 @@ int main(){Test t;auto g=t.run();assert(g.x==0 && g.width==3840);
     def test_screenshot_readback_uses_current_surface_size(self):
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
         capture = body(text, "bool CDVBridgeGLES::ReadScreenshot(")
+        standard = body((TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h").read_text(),
+                        "bool StandardDVScreenshot()")
         prefix = capture[1:capture.index("  if (!read)")]
         self.run_program(r'''
 #include <cassert>
+#include <initializer_list>
 constexpr int LOGWARNING=1;
 namespace DVBRIDGE {
  bool DiagnosticsEnabled(){return false;}unsigned DiagnosticNowMs(){return 0;}
  struct DiagnosticFailures{bool Record(unsigned,const char*){return false;}};
  template<class... T>void DiagnosticLog(T...){}
 }
-constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_SDR=7,GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
+#include "dvbridge_policy.h"
+constexpr int GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
 using GLint=int;void glGetIntegerv(int,int* p){*p=0;}void glBindFramebuffer(int,unsigned){}
 namespace KODI::RENDERING::CAPTURE {
  struct ReadbackBuffer{int width=0,height=0;};
+ bool ReadScaledFramebufferRegion(int,int,int,int,unsigned,unsigned,int,bool,ReadbackBuffer&,bool){return false;}
  bool ReadFramebufferRegion(int,int,int w,int h,int,bool,ReadbackBuffer& p){p.width=w;p.height=h;return true;}
 }
+struct Identity {unsigned stream=1,picture=1,revision=1;bool operator==(const Identity&)const=default;};
+struct Receipt {struct {Identity identity;bool resolved=true;} value;};
+const Receipt* dvbridge_render_dv_policy_output(const Receipt* receipt){return receipt;}
+bool dvbridge_identity_equal(const Identity* a,const Identity* b){return *a==*b;}
 struct Test{
  DVBRIDGE::DiagnosticFailures m_captureFailures;
- struct{unsigned stream=0,picture=0,revision=0;}m_pendingIdentity;
- int m_effectiveMode=1;bool m_prepared=true,m_direct=true;unsigned m_scanoutFramebuffer=0,m_outputBits=8;
+ Identity m_pendingIdentity;
+ Receipt receipt;Receipt* m_renderer=&receipt;
+ int m_effectiveMode=DVBRIDGE_MODE_STANDARD;bool m_prepared=true,m_direct=true;unsigned m_scanoutFramebuffer=0,m_outputBits=8;
  struct Texture{struct{int w=1920,h=1080;}params;} texture;Texture* m_scanout=&texture;
- bool videoOnly=false,m_nativeOverlayEnabled=false,m_guiComposed=false,m_playerLed=false;
+ bool videoOnly=false,m_nativeOverlayEnabled=false,m_guiComposed=false,m_playerLed=false,m_hdr10=false,regraded=false;
+ bool m_advanced=false,m_pendingExpansion=false,m_dvPolicyActive=false;
+ bool StandardDVScreenshot()const @@STANDARD@@
+ bool ResolvedPolicyDVScreenshot()const{
+  assert(m_effectiveMode!=DVBRIDGE_MODE_ENHANCED_DV);return false;
+ }
+ bool RegradedNativeDV()const{return regraded;}
+ bool Pack(unsigned f,int w,int h,bool flip){return f==m_scanoutFramebuffer && w==texture.params.w && h==texture.params.h && flip;}
  struct {float rect[4]{};} m_nativeOverlay;
  struct CLog { static void Log(int,const char*){} };
  unsigned GetPQFramebuffer(bool){return 2;}
  bool ReadPlayerLedScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer&){assert(false);return false;}
- bool run(){KODI::RENDERING::CAPTURE::ReadbackBuffer out;
+ bool run(){unsigned maxWidth=0,maxHeight=0;KODI::RENDERING::CAPTURE::ReadbackBuffer out;
   PREFIX return read && pixels.width==texture.params.w && pixels.height==texture.params.h;}
 };
-int main(){Test t;assert(t.run());t.m_effectiveMode=5;assert(t.run());
- t.texture.params={2560,1440};assert(t.run());t.m_effectiveMode=7;assert(t.run());
+int main(){Test t;assert(t.run());
+ for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+  t.m_effectiveMode=mode;t.texture.params={1920,1080};assert(t.run());
+  t.texture.params={2560,1440};assert(t.run());}
+ t.m_effectiveMode=DVBRIDGE_MODE_SDR;assert(t.run());
+ t.m_effectiveMode=DVBRIDGE_MODE_STANDARD;t.m_hdr10=true;t.m_outputBits=10;assert(t.run());
+ t.m_hdr10=false;t.m_advanced=t.m_pendingExpansion=t.m_dvPolicyActive=true;assert(t.run());
+ ++t.receipt.value.identity.picture;assert(!t.run());--t.receipt.value.identity.picture;
+ t.m_advanced=t.m_pendingExpansion=t.m_dvPolicyActive=false;
+ t.regraded=true;t.m_direct=false;
+ for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+  t.m_effectiveMode=mode;assert(t.run());}
+ t.receipt.value.resolved=false;assert(!t.run());t.receipt.value.resolved=true;
+ t.videoOnly=true;assert(!t.run());t.videoOnly=false;
  t.m_scanout=nullptr;assert(!t.run());}
-'''.replace("PREFIX",prefix))
+'''.replace("PREFIX",prefix).replace("@@STANDARD@@",standard))
 
     def test_direct_hdr_admission_uses_actual_target(self):
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
@@ -262,45 +314,54 @@ int main(){Test t;assert(t.run());w=2560;h=1440;assert(t.run());w=3840;h=2160;as
         program = r'''
 #include <cassert>
 #include <cstdint>
-constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=5;
+#include "dvbridge_policy.h"
 struct Texture {struct {int w,h;} params{1920,1080};};
-struct Identity{};
-struct Submission {Identity id;Texture* texture;uint64_t serial,sequence;bool eligible;};
-struct Output {uint64_t resolve_serial=3;};
+struct Identity{uint64_t picture=1;};
+bool dvbridge_identity_equal(const Identity* a,const Identity* b){return a->picture==b->picture;}
+struct Submission {Identity identity;Texture* target;uint64_t resolveSerial,sequence;bool eligible;};
+struct Output {uint64_t resolve_serial=3;struct {bool resolved=false;Texture* final_target=nullptr;unsigned final_framebuffer=0;Identity identity;} value;};
 static Output result;
-bool dvbridge_render_dv_policy_resolve(void*,Texture*,unsigned,bool){return true;}
+static int resolves=0;
+bool dvbridge_render_dv_policy_resolve(void*,Texture* target,unsigned framebuffer,bool){++resolves;result.value.resolved=true;result.value.final_target=target;result.value.final_framebuffer=framebuffer;++result.resolve_serial;return true;}
 Output* dvbridge_render_dv_policy_output(void*){return &result;}
 void* dvbridge_render_candidate(void*){return nullptr;}
 const uint32_t* dvbridge_packets(void*,unsigned* count){*count=0;return nullptr;}
 bool dvbridge_gl_pack(void*,unsigned,unsigned,int,int,const uint32_t*,unsigned,bool){return true;}
 struct CDVBridgeGLES {
- bool m_packed=false,m_prepared=true,m_advanced=false,m_dvPolicyActive=false;
+ bool m_packed=false,m_prepared=true,m_advanced=false,m_dvPolicyActive=false,regraded=false;
+ bool RegradedNativeDV()const{return regraded;}
  bool m_direct=true,m_live=true,m_asyncEligible=true,m_directUsable=true;
  unsigned m_scanoutFramebuffer=0;Texture texture;Texture* m_scanout=&texture;
- void* m_renderer=nullptr;void* m_packer=nullptr;int m_effectiveMode=5;
+ void* m_renderer=nullptr;void* m_packer=nullptr;int m_effectiveMode=DVBRIDGE_MODE_MASTER_REFERENCE;
  Identity m_pendingIdentity;uint64_t m_submissionSequence=0;Submission m_submission{};
  bool Failure(const char*){return false;}unsigned GetPQTexture(){return 0;}
  bool Pack(unsigned framebuffer,int width,int height,bool flipY) PACK
 };
 int main(){
+ for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT})
  for(auto size: {1280,1920,2560,3840}) {
-  CDVBridgeGLES r;r.texture.params={size,size*9/16};
+  CDVBridgeGLES r;r.m_effectiveMode=mode;r.texture.params={size,size*9/16};
   assert(r.Pack(0,size,size*9/16,true));
   assert(!r.Pack(0,size+2,size*9/16,true));
   assert(!r.Pack(0,size,size*9/16,false));
   r.m_advanced=r.m_dvPolicyActive=true;
   assert(r.Pack(0,size,size*9/16,true));
   assert(!r.Pack(0,size+2,size*9/16,true));
+  r.regraded=true;result.value.resolved=false;
+  assert(r.Pack(0,size,size*9/16,true));
+  const int prior=resolves;assert(r.Pack(0,size,size*9/16,true));assert(resolves==prior);
+  ++r.m_pendingIdentity.picture;assert(r.Pack(0,size,size*9/16,true));assert(resolves==prior+1);
  }
 }
 '''.replace("PACK", pack).replace("#include <cstdint>", "#include <cstdint>\n#include <initializer_list>")
         self.run_program(program)
 
     def run_program(self, program):
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "test.cpp").write_text(program)
-            built = subprocess.run(["c++", "-std=c++20", str(root / "test.cpp"),
+            built = subprocess.run(["c++", "-std=c++20", '-I'+str(engine/'src'), str(root / "test.cpp"),
                                     "-o", str(root / "test")], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             ran = subprocess.run([str(root / "test")], capture_output=True, text=True)

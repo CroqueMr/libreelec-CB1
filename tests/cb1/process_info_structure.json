@@ -3,7 +3,7 @@
     "includes": [
       {"name": "", "params": {"height": null, "background": null, "panel": null, "surface": null, "col1": null, "col2": null, "col3": null, "dv": null, "gauge": null, "memory": null}},
       {"name": "DVColumnHeading", "params": {"left": "40", "title": "Input", "primary": "$VAR[DVSourceFormat]", "secondary": "$VAR[DVInputAudio]"}},
-      {"name": "DVColumnHeading", "params": {"left": "654", "title": "Processing", "primary": "$VAR[DVPanelMode]", "secondary": "$VAR[DVModeDetail]"}},
+      {"name": "DVColumnHeading", "params": {"left": "654", "title": "Processing", "primary": "$VAR[DVPanelMode]", "primaryCaption": "$LOCALIZE[42608]", "secondary": "$VAR[DVPanelProfile]", "secondaryCaption": "$LOCALIZE[42747]", "showCaptions": "true", "valueLeft": "170", "valueAlign": "right", "secondaryColor": "FFEEF2F3"}},
       {"name": "DVColumnHeading", "params": {"left": "1268", "title": "Output", "primary": "$VAR[DVOutputFormat]", "secondary": "$VAR[DVOutputAudio]"}},
       {"name": "DVColumnSpacer", "params": {}},
       {"name": "DVInputFields", "params": {}},
@@ -110,6 +110,7 @@
       {"name": "DVInfoRow", "params": {"label": "$LOCALIZE[41305]", "value": "$INFO[Window(playerprocessinfo).Property(DV.VideoUpscaler)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.VideoUpscaler))"}},
       {"name": "DVInfoRow", "params": {"label": "Deinterlacing", "value": "$INFO[Player.Process(deintmethod)]", "visible": "String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"}},
       {"name": "DVInfoRow", "params": {"label": "Creative trims", "value": "$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]", "visible": "String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"}},
+      {"name": "DVInfoRow", "params": {"label": "Render engine", "value": "$VAR[DVModeDetail]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))"}},
       {"name": "DVInfoRow", "params": {"label": "Mapping metadata", "value": "$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"}},
       {"name": "DVInfoRow", "params": {"label": "FEL / upscaling", "value": "$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]", "visible": "String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"}},
       {"name": "DVInfoRow", "params": {"label": "$VAR[DVMappingLabel]", "value": "$INFO[Window(playerprocessinfo).Property(DV.TVProfile)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A)"}},

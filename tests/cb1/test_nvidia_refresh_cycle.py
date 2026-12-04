@@ -77,6 +77,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm,CRenderSystemGLES {
  CModeChangeHold m_modeHold;CHeldModeAnnouncement m_modeAnnouncement;
  CDVBridgeState m_dvState;
  std::optional<int> m_videoSourceSideData;
+  std::optional<int> m_nativeKodiPQ;
  bool IsHDRDisplay() const {return false;}
  struct HDRCapabilities{bool SupportsHLG()const{return false;}bool SupportsHDR10()const{return false;}};
  HDRCapabilities GetDisplayHDRCapabilities() const {return {};}

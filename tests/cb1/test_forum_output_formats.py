@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from test_native_curve_receipt import native_telemetry_declarations
 from test_native_video_source import TREE, body
 from test_process_info_metadata import run, statement
 
@@ -23,6 +24,7 @@ using KODI::UTILS::Eotf;
 Eotf eotf; Eotf GetEotf(){return eotf;}
 bool IsNativeSDRVideo(){return false;}
 bool NativeSDRBT2020Committed(){return false;}
+NATIVE_TELEMETRY
 struct Cache {
  uint64_t generation=0; VideoProcessingInfo info;
  uint64_t GetVideoProcessingGeneration(){return generation;}
@@ -36,6 +38,7 @@ VideoProcessingInfo NativeProcessingInfo(int){VideoProcessingInfo info;return in
 }
 struct Drm {bool plus=false;bool HDR10PlusActive(){return plus;}};
 int nativeHDR10PlusFallback{};
+bool m_studioCapturePending=false;
 void accepted(Drm* drm) BODY
 int main(){
  Drm drm;
@@ -52,10 +55,10 @@ int main(){
  drm.plus=true;accepted(&drm);assert(cache.info.nativeHDR10PlusFallbackLabel==0);
  assert(!cache.info.output.flags);
 }
-'''.replace('BODY', code)
+'''.replace('NATIVE_TELEMETRY', native_telemetry_declarations()).replace('BODY', code)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); (root / 'test.cpp').write_text(program)
-            policy = Path(__file__).resolve().parents[2]/'CB1/src'
+            policy = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))/'src'
             build = subprocess.run(['c++', '-std=c++20', '-I' + str(TREE/'xbmc/cores'),
                                     '-I' + str(policy), str(root/'test.cpp'), '-o', str(root/'test')], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)

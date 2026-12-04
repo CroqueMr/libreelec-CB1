@@ -60,6 +60,9 @@ struct DRM {
 };
 struct CDRMAtomic:DRM {
   bool range=false,accept=true,lastAccepted=false,lastAsync=false;
+  bool stageHDR=true;uint32_t stagedBlob=0;
+  bool StageFrameHDRMetadata(uint32_t blob){if(!stageHDR)return false;stagedBlob=blob;return true;}
+  void SetColorRangeTransition(){range=true;}
   int calls=0, discardedColorRequests=0;
   bool clearHDR10Plus=false, modeset=false, pending=false;
   bool fenceReady=false;
@@ -147,7 +150,7 @@ struct Window {
   void UpdateDriverLimitedRange(){}void RetryConnectorProperties(){}
   void FlipPage(bool rendered,bool videoLayer,bool async) @FLIP@
   bool FlipPage(bool rendered,bool videoLayer,bool async,
-                const std::shared_ptr<gbm_bo>& carrier) @FLIP_CARRIER@
+                const std::shared_ptr<gbm_bo>& carrier,bool guardFrame=false,uint32_t hdrBlob=0) @FLIP_CARRIER@
   bool CompleteDVBridgePage(int timeoutMs=0) @PAGE@
   bool StageTransportPreferences() {return true;}
   DVBRIDGE::LldvConnectorStatus GetLldvConnectorStatus() const
@@ -206,6 +209,13 @@ int main(){
   window.m_nativeSDRActive=false;drm->range=true;drm->accept=true;
   window.FlipPage(true,false,true);
   assert(displayed!=previousWide && !window.m_nativeSDRSubmitted);
+  auto* acceptedNative=displayed;
+  drm->stageHDR=false;
+  assert(!window.FlipPage(true,false,true,{},true,99) && displayed==acceptedNative && acceptedNative->locked);
+  drm->stageHDR=true;drm->accept=false;
+  assert(!window.FlipPage(true,false,true,{},true,99) && displayed==acceptedNative && drm->stagedBlob==99);
+  drm->accept=true;
+  assert(window.FlipPage(true,false,true,{},true,101) && displayed!=acceptedNative && drm->stagedBlob==101 && !drm->lastAsync);
   using namespace DVBRIDGE;
   CDVBridgeState state;
   auto* before=displayed;

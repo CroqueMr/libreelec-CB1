@@ -18,7 +18,8 @@ class NativeVideoScreenshot(unittest.TestCase):
         bridge = (xbmc / 'cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         window = (xbmc / 'windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         prepare = body(window, 'bool CWinSystemGbmGLESContext::RenderDVBridge(')
-        refresh = prepare[prepare.index('  if (masterCapture)'):prepare.index('  const bool guiAvailable')]
+        refresh = prepare[prepare.index('  const bool studioCapture ='):prepare.index('  const bool guiAvailable')]
+        refresh = refresh.replace('  const auto capturePlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();\n', '')
         reader = body(window, 'bool CWinSystemGbmGLESContext::ReadDVBridgeScreenshot(')
         dispatch = reader[reader.rindex('  }') + 3:-1]
         colors = body((xbmc / 'rendering/capture/CaptureMetadata.cpp').read_text(),
@@ -27,6 +28,7 @@ class NativeVideoScreenshot(unittest.TestCase):
 #include "rendering/capture/CaptureReadback.h"
 #include "rendering/capture/CapturePixels.h"
 #include "dvbridge_metadata_bounds.h"
+#include "dvbridge_policy.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
 extern "C" {
 #include <libavutil/imgutils.h>
@@ -52,14 +54,15 @@ struct CServiceBroker { static Window* GetWinSystem(){static Window w; return &w
 namespace MathUtils { int round_int(float v){return std::lround(v);} }
 enum class CaptureCadence { ONESHOT, CONTINUOUS };
 enum class CaptureFormat { NATIVE, BGRA8 }; enum class CaptureContent { VIDEO, COMPOSITE, BOTH };
-struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; };
+struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; bool studio=false; };
 struct CaptureResult {
   std::shared_ptr<ICapturePixels> pixels; unsigned width=0,height=0; int stride=0;
   AVPixelFormat format=AV_PIX_FMT_NONE; ImageColorMetadata color; int displayMetadata=0, lightMetadata=0;
   bool hasDisplayMetadata=false, hasLightMetadata=false; CaptureContent content=CaptureContent::VIDEO;
 };
 
-enum dvbridge_mode { DVBRIDGE_MODE_MASTER_REFERENCE, HDR10, SDR, PLAYER_LED, ENHANCED };
+constexpr auto HDR10=DVBRIDGE_MODE_HDR10_BASIC, SDR=DVBRIDGE_MODE_SDR,
+               PLAYER_LED=DVBRIDGE_MODE_PLAYER_LED, ENHANCED=DVBRIDGE_MODE_ENHANCED_DV;
 static dvbridge_mode mode=DVBRIDGE_MODE_MASTER_REFERENCE;
 static bool logical=true, masterIPT=false, valid=true, bottom=true;
 static CDVMetadataBuffer metadata;
@@ -98,7 +101,7 @@ public:
   bool Read(CaptureResult& out){out.format=AV_PIX_FMT_RGBA;return true;}
 };
 struct Request {CaptureSpec spec;};
-static bool fresh(const CaptureSpec& spec) {
+static bool fresh(const CaptureSpec& spec, bool paused=false) {
   Request item{spec};
   struct {
     Request* r;
@@ -111,9 +114,10 @@ static bool fresh(const CaptureSpec& spec) {
   CDVBridgeGLES renderer; auto* m_dvBridge=&renderer;
   struct {struct {dvbridge_mode mode;} policy;} m_dvSelection{{mode}};
   struct { bool masterIPT; } preferences{masterIPT};
-  bool capturing=!capture->TakeActive(CaptureContent::COMPOSITE).empty();
+  const auto compositeRequests=capture->TakeActive(CaptureContent::COMPOSITE);
+  struct Player {bool paused;bool IsPausedPlayback()const{return paused;}} player{paused};
+  auto* capturePlayer=&player;
   const bool m_sdrConversion=mode==SDR,m_hdrConversion=mode==HDR10 || m_sdrConversion;
-  const bool masterCapture=mode==DVBRIDGE_MODE_MASTER_REFERENCE && capturing;
   REFRESH
   if(m_hdrConversion && spec.content==CaptureContent::VIDEO && spec.width==0 && spec.height==0 &&
      spec.format==CaptureFormat::NATIVE && spec.cadence==CaptureCadence::ONESHOT) assert(capturing==!m_sdrConversion);
@@ -161,6 +165,9 @@ int main() {
   assert(run({0,0,CaptureFormat::NATIVE,CaptureCadence::CONTINUOUS},crop).last.format==AV_PIX_FMT_RGBA);
   assert(fresh({}) && !fresh({2,3,CaptureFormat::NATIVE}) &&
          !fresh({0,0,CaptureFormat::BGRA8}) && !fresh({0,0,CaptureFormat::NATIVE,CaptureCadence::CONTINUOUS}));
+  mode=DVBRIDGE_MODE_REFERENCE_COMPACT;
+  assert(fresh({}) && !fresh({2,3,CaptureFormat::NATIVE}));
+  assert(run({},crop).last.format==AV_PIX_FMT_RGBA64LE && ordinaryReads==3);
   for (auto other : {PLAYER_LED,ENHANCED}) {
     mode=other; auto single=run({},crop);
     assert(single.failed && !single.success && !fresh({}));
@@ -173,6 +180,12 @@ int main() {
     assert(single.last.color.transfer==(mode==SDR ? AVCOL_TRC_IEC61966_2_1 : AVCOL_TRC_SMPTE2084));
     assert(single.last.color.range==AVCOL_RANGE_JPEG && !single.last.hasDisplayMetadata && !single.last.hasLightMetadata);
   }
+  CaptureSpec studio;studio.studio=true;studio.content=CaptureContent::COMPOSITE;
+  for(auto managed:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT,HDR10,SDR,PLAYER_LED,ENHANCED}){
+    mode=managed;
+    assert(fresh(studio,true));   // Paused managed image must be prepared for this request.
+    assert(!fresh(studio,false)); // Playing films must retain their normal cadence.
+  }
   mode=DVBRIDGE_MODE_MASTER_REFERENCE; masterIPT=true;
   size_t size=0; auto* source=av_dovi_metadata_alloc(&size); assert(source);
   auto* color=av_dovi_get_color(source);
@@ -180,6 +193,9 @@ int main() {
   assert(metadata.Assign(reinterpret_cast<const uint8_t*>(source),size));
   assert(!fresh({}) && run({},crop).failed);
   partial=run(both,crop); assert(!partial.success && !partial.failed);
+  mode=DVBRIDGE_MODE_REFERENCE_COMPACT;
+  assert(fresh({}) && run({},crop).last.format==AV_PIX_FMT_RGBA64LE);
+  mode=DVBRIDGE_MODE_MASTER_REFERENCE;
   color->signal_color_space=2; // An authored P5 IPT carrier stays in its source encoding.
   assert(metadata.Assign(reinterpret_cast<const uint8_t*>(source),size));
   assert(fresh({}) && run({},crop).last.format==AV_PIX_FMT_RGBA64LE);
@@ -194,12 +210,13 @@ int main() {
 }
 ''']
         prefix = Path(os.environ['FFMPEG_TEST_PREFIX'])
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(tmp) / 'capture.cpp'
             program.write_text('\n'.join(parts))
             binary = Path(tmp) / 'capture'
             subprocess.run(['c++', '-std=c++20', '-DHAVE_DVBRIDGE', '-I'+str(xbmc),
-                            '-I'+str(prefix/'include'), '-I'+str(Path(__file__).resolve().parents[2]/'CB1/src'), str(program), '-L'+str(prefix/'lib'),
+                            '-I'+str(prefix/'include'), '-I'+str(engine/'src'), str(program), '-L'+str(prefix/'lib'),
                             '-lavutil', '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True,
                            env=dict(os.environ, LD_LIBRARY_PATH=str(prefix/'lib')))

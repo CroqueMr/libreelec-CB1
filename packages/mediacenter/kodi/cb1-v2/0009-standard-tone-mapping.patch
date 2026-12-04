@@ -1,0 +1,397 @@
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 05584d1501b86bbf4efc47f16d928c163760cd13..f1e1a4d550d502b3c4a621101632e5a3919bfdee 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -111,9 +111,14 @@
+                   <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="output-peak-nits" min="20" max="10000" step="any" aria-label="Target peak in nits" aria-describedby="output-peak-source output-peak-status"><span>nits</span></span></div>
+                   <span id="output-peak-source" class="muted"></span>
+                 </div>
++                <div class="expansion-start-fields" id="sdr-output-gamma-control" hidden>
++                  <label class="compact" for="sdr-output-gamma">SDR Output Gamma</label>
++                  <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="sdr-output-gamma" min="1.8" max="2.8" step="any" placeholder="Circuit" aria-describedby="sdr-output-gamma-help"></span></div>
++                  <span id="sdr-output-gamma-help" class="muted" hidden>Blank follows the circuit.</span>
++                </div>
+                 <div class="expansion-start-fields" id="expansion-start-control" hidden>
+                   <label class="compact" for="expansion-start-nits">Expansion starts at</label>
+-                  <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="expansion-start-nits" min=".01" max="10000" step="any" aria-label="Expansion start in nits" aria-describedby="expansion-status"><span>nits</span></span></div>
++                  <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="expansion-start-nits" min="0" max="10000" step="any" aria-label="Expansion start in nits" aria-describedby="expansion-status"><span>nits</span></span></div>
+                 </div>
+               </div>
+               <p id="output-peak-status" class="muted" role="status"></p><p id="base-curve-status" class="muted" role="status"></p>
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index aa7267d9c5862ad274ca5fc363c260fe32dfad5e..3bc26f110517f5f0619faaf0514c4391f7f07bcd 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -6,17 +6,20 @@ const nextSequence = seq => String(BigInt(seq) + 1n);
+ const hdrExpansion = 'hdr-peak-expansion';
+ const hdrCompressor = 'hdr-compressor';
+ const conversionIdentity = 'conversion-identity';
+-const highlightBases = [['','None'],[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'Highlight Compression']];
++const none = ['','None'];
+ const profileBases = [
+-  highlightBases,
+-  [[conversionIdentity,'None'],['sdr-to-hdr','Expansion Curve'],['sdr-soft-expansion','CB1 Soft Expansion',600],
+-    ['sdr-extended-expansion','CB1 Extended Expansion',1000]],
+-  [[conversionIdentity,'None'],['hdr-to-sdr','Compression Curve'],['sdr-reference','CB1 SDR Reference',100],
+-    ['sdr-bright-room','CB1 SDR Bright Room',200]],
+-  highlightBases
++  [none,[hdrCompressor,'Highlight Compression'],[hdrExpansion,'Highlight Expansion']],
++  [['bt2408','BT.2408 Direct Mapping',203],['sdr-soft-expansion','CB1 Soft Expansion',600],
++    ['bt2446-a-inverse','BT.2446 A Inverse',1000],['sdr-extended-expansion','CB1 Extended Expansion',1000],
++    ['sdr-to-hdr','CB1 Custom Expansion'],[conversionIdentity,'None']],
++  [['bt2446-a','BT.2446 A',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
++    ['sdr-bright-room','CB1 SDR Bright Room',200,2.2],['hdr-to-sdr','CB1 Custom SDR Conversion'],
++    [conversionIdentity,'None']],
++  [none,[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'Highlight Compression']]
+ ];
++const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
+ const compressorFields = [
+-  ['thresholdNits','HDR threshold','nits',1,10000,1],
++  ['thresholdNits','HDR threshold','nits',0,10000,1],
+   ['ratio','Ratio',':1',1,16,.1],
+   ['kneeStops','Knee','stops',0,8,.1]
+ ];
+@@ -567,7 +570,7 @@ function startStudio() {
+       '<p class="muted">HDR includes Dolby Vision, HDR10, HDR10+ and HLG on compatible circuits.</p>',
+       'Create profile',async()=>{
+         const route=Number($('route-input').value),name=nameValue();
+-        const fixed=profileBases[route].find(([, , peak])=>peak),targetNits=fixed?.[2]??suggestedTarget(route);
++        const fixed=profileBases[route].find(([key])=>key===defaultConversionBases[route]),targetNits=fixed?.[2]??suggestedTarget(route);
+         if(!Number.isFinite(targetNits))throw Error('Enter a valid target peak.');
+         const {advanced}=await api('advancedPreset',{shadowPreset:'default',highlightPreset:'default'});
+         const settings={...advanced,autoPeak:!fixed,tonalRanges:[]};
+@@ -801,6 +804,12 @@ function startStudio() {
+     number.min=hdr?50:20;number.max=hdr?10000:500;
+     number.disabled=Boolean(!a||toneLocked()||clf||fixed||ref.displayTarget!==null);
+     syncBaseSteps(number);
++    const gamma=$('sdr-output-gamma'),showGamma=draft.route===2&&hasTonal()&&Boolean(a?.conversionPreset);
++    $('sdr-output-gamma-control').hidden=!showGamma;
++    if(gamma!==document.activeElement)
++      gamma.value=showGamma?(base?.[3]||(draft.gamma?decimalValue(draft.gamma):'')):'';
++    gamma.disabled=!showGamma||toneLocked()||fixed;
++    $('sdr-output-gamma-help').hidden=!showGamma||fixed||Boolean(draft.gamma);
+     const sourceLabel=$('output-peak-source');
+     sourceLabel.textContent=ref.displayTarget!==null?'Display EDID':ref.inheritedPeak!==null?'Circuit target':'';
+     sourceLabel.hidden=!sourceLabel.textContent;
+@@ -934,12 +943,27 @@ function startStudio() {
+     await changeTone(candidate=>{candidate.targetNits=value;candidate.advanced.autoPeak=false;});
+     if(page==='editor')restore();
+   },'change');
++  bind('sdr-output-gamma',async e=>{
++    const input=e.target,value=input.value===''?0:input.valueAsNumber;
++    if(input.disabled)return;
++    const base=profileBases[draft.route].find(([key])=>key===draft.advanced.baseCurve);
++    const restore=()=>{input.value=base?.[3]||(draft.gamma?decimalValue(draft.gamma):'');};
++    if(value!==0&&(!Number.isFinite(value)||value<1.8||value>2.8)){
++      restore();
++      return;
++    }
++    await changeTone(candidate=>{
++      if(value)candidate.gamma=value;
++      else delete candidate.gamma;
++    });
++    if(page==='editor')restore();
++  },'change');
+   bind('expansion-start-nits',async e=>{
+     if(e.target.disabled||!hasHighlightExpansion(draft)||toneLocked())return;
+     const input=e.target,peak=resolvedTonePeak(currentRef()),value=input.valueAsNumber;
+     const restore=()=>{input.value=draft.advanced?.expansionStartNits??expansionStartDefault;syncBaseSteps(input);};
+-    if(!Number.isFinite(value)||Math.fround(value)<=0||Math.fround(value)>=Math.fround(peak)){
+-      expansionFeedback='Enter a positive start below the target peak.';
++    if(!Number.isFinite(value)||Math.fround(value)<0||Math.fround(value)>=Math.fround(peak)){
++      expansionFeedback='Enter a start of 0 nits or higher, below the target peak.';
+       restore();renderOutput();return;
+     }
+     expansionFeedback='';
+@@ -1061,12 +1085,14 @@ function startStudio() {
+         choices.map(([key,[name,path,help]])=>'<button type="button" role="option" tabindex="-1" data-filter="'+key+
+           '" aria-selected="'+(range.type===key)+'" title="'+esc(help||name)+'">'+filterIcon(path)+'<span>'+name+'</span></button>').join('')+
+         '</div>';
+-      const dormant=!legacy&&!offset&&range.enabled&&(range.anchorNits>=resolvedPeak||range.anchorNits<=black);
++      const zeroStart=range.type==='expansion'||range.type==='compressor';
++      const dormant=!legacy&&!offset&&range.enabled&&(range.anchorNits>=resolvedPeak||
++        (range.anchorNits<=black&&!(zeroStart&&range.anchorNits===0)));
+       return '<div class="tonal-row" data-range="'+index+'">'+
+         '<div class="tonal-identity">'+filterIcon(icon)+'<div>'+control('name','Name','<input type="text" placeholder="'+label+'" value="'+esc(range.name??'')+'"')+picker+'</div></div>'+
+         (offset?number('offsetNits','Offset',-1000,1000,'nits')+'<span class="tonal-empty"></span>':
+           lift?number('anchorNits','Shadows up to',shadowLiftMin(black),nextNits(resolvedPeak,-1),'nits'):
+-          number('anchorNits',range.type==='around'?'Center':expansion?'Start at':'Threshold',.01,legacy?nextNits(draft.targetNits,-1):10000,'nits'))+
++          number('anchorNits',range.type==='around'?'Center':expansion?'Start at':'Threshold',zeroStart?0:.01,legacy?nextNits(draft.targetNits,-1):10000,'nits'))+
+         (offset?'':lift?number('strength','Strength',0,2,''):
+           compressor?number('ratio','Ratio',1,16,':1'):number('gainStops',expansion?'Amount':'Gain',expansion?0:-4,4,'stops'))+
+         (offset?'<span class="tonal-empty"></span>':legacy?select('shape','Roll-off',rangeShapes):
+@@ -1729,10 +1755,10 @@ function startStudio() {
+       }
+       const disabled=selectedSlot!==0||isLegacy()||unsupported;
+       const attrs=' min="'+formatTweak(d.minimum)+'" max="'+formatTweak(d.maximum)+'" step="'+(d.discrete?1:'any')+'" data-tweak="'+esc(k)+'"'+(disabled?' disabled':'');
+-      const value=tweakValue(k,d),display=sliderReadout(value,k);
+-      return '<div class="tweak-field"><label class="slider-line" for="tweak-number-'+k+'">'+esc(title(k))+
+-        '<input type="number" id="tweak-number-'+k+'" aria-label="'+esc(title(k))+'"'+attrs+' value="'+display+
+-        '"></label><input type="range" id="tweak-range-'+k+'" aria-label="'+esc(title(k))+'"'+attrs+
++      const value=tweakValue(k,d),display=sliderReadout(value,k),label=k==='gamma'?'Gamma Correction':title(k);
++      return '<div class="tweak-field"><label class="slider-line" for="tweak-number-'+k+'">'+esc(label)+
++        '<input type="number" id="tweak-number-'+k+'" aria-label="'+esc(label)+'"'+attrs+' value="'+display+
++        '"></label><input type="range" id="tweak-range-'+k+'" aria-label="'+esc(label)+'"'+attrs+
+         ' value="'+formatTweak(value)+'" aria-valuetext="'+display+'"><small class="tweak-help">'+
+         esc(unsupported?'Unavailable on selected circuit':tweakHelp(d))+'</small></div>';
+     }).join(''):'<p class="muted">No native descriptors reported.</p>';
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index 5357c8e8a5dbee826a7016e9179a2684973d9261..34f9f5b31ba2e85d3ce4b6d855f1187c58c00ddb 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -129,6 +129,18 @@ inline AdvancedResolution ResolveTonalRanges(const AdvancedSettings& settings, f
+       tone.ranges[tone.range_count++] = {0, 0, 0, authored.parameter, 0, PL_CB1_TONAL_OFFSET};
+       continue;
+     }
++    if (authored.anchorNits == 0 && authored.type == RangeType::Expansion)
++    {
++      tone.ranges[tone.range_count++] = {0, 1, peak, authored.gainStops,
++                                        authored.parameter, PL_CB1_TONAL_EXPANSION};
++      continue;
++    }
++    if (authored.anchorNits == 0 && authored.type == RangeType::Compressor)
++    {
++      tone.ranges[tone.range_count++] = {0, 1, 0, 1 - 1 / authored.parameter,
++                                        authored.widthStops, PL_CB1_TONAL_COMPRESSOR};
++      continue;
++    }
+     if (authored.anchorNits <= std::max(.0001f, black) || authored.anchorNits >= peak)
+     {
+       if ((authored.type == RangeType::Below || authored.type == RangeType::Above) &&
+@@ -399,6 +411,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const bool hdrToSdr = draft.route == Route::HdrToSdr;
+     const bool hdrToHdr = draft.route == Route::HdrToHdr10;
+     const bool hdrSource = hdrToSdr || hdrToHdr;
++    const auto standardBase = StandardConversionBase(draft);
++    const bool standard = standardBase.mode != PL_CB1_BASE_HDR;
+     const bool expansion = HasSdrExpansionBase(draft) || (!identity &&
+         (circuit == CurveCircuit::SdrExpansionHdr10 || circuit == CurveCircuit::SdrExpansionDv));
+     const bool nativeHdr = hdrToHdr && circuit &&
+@@ -406,10 +420,11 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+          *circuit == CurveCircuit::DvToDvReference);
+     const bool compressor = advanced.baseCurve == BaseCurve::HdrCompressor;
+     // The expansion's SDR reference spans nominal white through 109% super-white.
+-    const float sdrReferencePeak = expansion || identity ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
+-    const float sourcePeak = hdrSource ? ResolveExpansionSource(advanced.sourcePeakNits) : sdrReferencePeak;
++    const float sdrReferencePeak = expansion || identity || standard ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
++    const float sourcePeak = hdrSource ? (standard ? 1000 : ResolveExpansionSource(advanced.sourcePeakNits)) :
++        (standard ? 100 : sdrReferencePeak);
+     const float sourceDomain = hdrSource ? SourcePeak(draft.route) : sdrReferencePeak;
+-    const auto hdrMapping = HdrBase(draft, preview.resolvedPeak, sourcePeak);
++    const auto hdrMapping = standard ? standardBase : HdrBase(draft, preview.resolvedPeak, sourcePeak);
+     if (!pl_cb1_hdr_mapping_valid(hdrMapping))
+       return {};
+     const bool mapped = pl_cb1_hdr_mapping_active(hdrMapping);
+@@ -432,7 +447,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     }
+     preview.sourcePeak = sourcePeak;
+     preview.representative = hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+-        !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
++        !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+     const bool filters = pl_cb1_processing_quick_active(&processing) || processing.mask;
+     const auto outputFilter = [&](float nits) {
+       const float value = filters ? pl_cb1_processing_luma(&processing, nits / domain) * domain : nits;
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index 307cc155a260493c821afd85e48ab64ba3d07f0b..bc225633e0c88ea04f939baa1a17a20fe5716935 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -395,17 +395,20 @@ private:
+         };
+         if (draft.route == ToneCurves::Route::HdrToSdr)
+         {
+-          addBase("conversion-identity", "None");
+-          addBase("hdr-to-sdr", "Compression Curve");
++          addBase("bt2446-a", "BT.2446 A");
+           addBase("sdr-reference", "CB1 SDR Reference");
+           addBase("sdr-bright-room", "CB1 SDR Bright Room");
++          addBase("hdr-to-sdr", "CB1 Custom SDR Conversion");
++          addBase("conversion-identity", "None");
+         }
+         if (draft.route == ToneCurves::Route::SdrToHdr10)
+         {
+-          addBase("conversion-identity", "None");
+-          addBase("sdr-to-hdr", "Expansion Curve");
++          addBase("bt2408", "BT.2408 Direct Mapping");
+           addBase("sdr-soft-expansion", "CB1 Soft Expansion");
++          addBase("bt2446-a-inverse", "BT.2446 A Inverse");
+           addBase("sdr-extended-expansion", "CB1 Extended Expansion");
++          addBase("sdr-to-hdr", "CB1 Custom Expansion");
++          addBase("conversion-identity", "None");
+         }
+         if (draft.route == ToneCurves::Route::HdrToHdr10 || draft.route == ToneCurves::Route::SdrToSdr)
+         {
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index 9e11aeef291e3e03a039bb78737c45712569f9fa..39f5b905a6188bfda404db2a74e75bf7f49940e6 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -147,6 +147,7 @@ enum class BaseCurve
+ {
+   Neutral, HdrToSdr, SdrToHdr, HdrPeakExpansion, HdrCompressor,
+   ConversionIdentity, SdrReference, SdrBrightRoom, SdrSoftExpansion, SdrExtendedExpansion,
++  Bt2408, Bt2446A, Bt2446AInverse,
+ };
+ constexpr unsigned PROFILE_SCHEMA_MAX = 13;
+ inline constexpr size_t MAX_TONAL_RANGES = 4;
+@@ -330,14 +331,30 @@ inline float FixedBasePeak(BaseCurve base)
+ {
+   switch (base)
+   {
++    case BaseCurve::Bt2446A:
+     case BaseCurve::SdrReference: return 100;
+     case BaseCurve::SdrBrightRoom: return 200;
+     case BaseCurve::SdrSoftExpansion: return 600;
++    case BaseCurve::Bt2408: return 203;
++    case BaseCurve::Bt2446AInverse:
+     case BaseCurve::SdrExtendedExpansion: return 1000;
+     default: return 0;
+   }
+ }
+ 
++inline pl_cb1_hdr_mapping StandardConversionBase(const Curve& curve)
++{
++  if (!HasConversionPreset(curve))
++    return {};
++  switch (curve.advanced->baseCurve)
++  {
++    case BaseCurve::Bt2408: return {0, 203, 0, {}, PL_CB1_BASE_BT2408};
++    case BaseCurve::Bt2446A: return {0, 100, 0, {}, PL_CB1_BASE_BT2446A};
++    case BaseCurve::Bt2446AInverse: return {0, 1000, 0, {}, PL_CB1_BASE_BT2446A_INVERSE};
++    default: return {};
++  }
++}
++
+ inline bool HasConversionIdentity(const Curve& curve)
+ {
+   return HasConversionPreset(curve) && curve.advanced->baseCurve == BaseCurve::ConversionIdentity;
+@@ -480,7 +497,7 @@ inline unsigned AdvancedSchema(const Curve& curve)
+     return 13;
+   if (curve.advanced->baseCurve == BaseCurve::HdrCompressor)
+     return 12;
+-  if (curve.advanced->expansionStartNits > 0)
++  if (HasPeakExpansion(curve) || curve.advanced->expansionStartNits > 0)
+     return 11;
+   if (curve.advanced->peakRollOffNits > 0 ||
+       std::ranges::any_of(*curve.advanced->tonalRanges, [](const TonalRange& range) {
+@@ -514,7 +531,8 @@ inline bool ValidAdvanced(const Curve& curve)
+   if (a.tonalRanges)
+   {
+     const float fixed = FixedBasePeak(a.baseCurve);
+-    const bool sdrFixed = a.baseCurve == BaseCurve::SdrReference || a.baseCurve == BaseCurve::SdrBrightRoom;
++    const bool sdrFixed = a.baseCurve == BaseCurve::SdrReference ||
++        a.baseCurve == BaseCurve::SdrBrightRoom || a.baseCurve == BaseCurve::Bt2446A;
+     const bool sameDomain = curve.route == Route::HdrToHdr10 || curve.route == Route::SdrToSdr;
+     const bool correctBase = a.baseCurve == BaseCurve::Neutral ||
+         (a.baseCurve == BaseCurve::ConversionIdentity && a.conversionPreset && !a.autoPeak &&
+@@ -524,14 +542,14 @@ inline bool ValidAdvanced(const Curve& curve)
+         (a.baseCurve == BaseCurve::HdrToSdr && curve.route == Route::HdrToSdr) ||
+         (a.baseCurve == BaseCurve::SdrToHdr && curve.route == Route::SdrToHdr10) ||
+         (a.baseCurve == BaseCurve::HdrCompressor && a.conversionPreset &&
+-         a.compressor.threshold_nits > 0 && (curve.route == Route::HdrToSdr ||
++         a.compressor.ratio > 0 && (curve.route == Route::HdrToSdr ||
+          (sameDomain && !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
+           a.compressor.threshold_nits < curve.targetNits))) ||
+         (a.baseCurve == BaseCurve::HdrPeakExpansion && sameDomain &&
+          a.conversionPreset && !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
+-         a.expansionStartNits > 0 && a.expansionStartNits < curve.targetNits);
++         a.expansionStartNits >= 0 && a.expansionStartNits < curve.targetNits);
+     if (!correctBase || !pl_cb1_compressor_valid(a.compressor) ||
+-        (a.baseCurve != BaseCurve::HdrCompressor && a.compressor.threshold_nits != 0) ||
++        (a.baseCurve != BaseCurve::HdrCompressor && a.compressor.ratio != 0) ||
+         (a.baseCurve != BaseCurve::HdrPeakExpansion && a.expansionStartNits != 0) ||
+         (a.conversionPreset && a.baseCurve == BaseCurve::Neutral) || a.shadowStrength != 0 || a.highlightStrength != 0 ||
+         a.tonalRanges->size() > MAX_TONAL_RANGES ||
+@@ -557,7 +575,8 @@ inline bool ValidAdvanced(const Curve& curve)
+                                      range.type == RangeType::Around ? .25f : 0.0f;
+           return range.type >= RangeType::Below && range.type <= RangeType::ShadowCompressor &&
+                  range.shape >= RangeShape::Standard && range.shape <= RangeShape::Late &&
+-                 bounded(range.anchorNits, .01f, 10000) &&
++                 bounded(range.anchorNits,
++                         expansion || range.type == RangeType::Compressor ? 0.0f : .01f, 10000) &&
+                  (!legacy || fixed || a.baseCurve == BaseCurve::ConversionIdentity ||
+                   (range.anchorNits < curve.targetNits && range.anchorNits > curve.blackNits)) &&
+                  ValidBandName(range.name) &&
+@@ -843,7 +862,8 @@ inline constexpr std::array RANGE_TYPES{
+ inline constexpr std::array RANGE_SHAPES{"standard", "progressive", "late"};
+ inline constexpr std::array BASE_CURVES{"neutral", "hdr-to-sdr", "sdr-to-hdr",
+     "hdr-peak-expansion", "hdr-compressor", "conversion-identity", "sdr-reference",
+-    "sdr-bright-room", "sdr-soft-expansion", "sdr-extended-expansion"};
++    "sdr-bright-room", "sdr-soft-expansion", "sdr-extended-expansion",
++    "bt2408", "bt2446-a", "bt2446-a-inverse"};
+ 
+ inline Json EncodeAdvanced(const AdvancedSettings& a)
+ {
+@@ -885,9 +905,9 @@ inline Json EncodeAdvanced(const AdvancedSettings& a)
+       out["conversionPreset"] = true;
+     if (a.peakRollOffNits > 0)
+       out["peakRollOffNits"] = a.peakRollOffNits;
+-    if (a.expansionStartNits > 0)
++    if (a.baseCurve == BaseCurve::HdrPeakExpansion)
+       out["expansionStartNits"] = a.expansionStartNits;
+-    if (a.compressor.threshold_nits > 0)
++    if (a.compressor.ratio)
+       out["compressor"] = {{"thresholdNits", a.compressor.threshold_nits},
+           {"ratio", a.compressor.ratio}, {"kneeStops", a.compressor.knee_stops}};
+   }
+@@ -909,7 +929,7 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+       (!ranges && (peak || base || preset || rollOff || expansionStart || compressor)) ||
+       (rollOff && !value["peakRollOffNits"].is_number()) ||
+       (expansionStart && (!value["expansionStartNits"].is_number() ||
+-                         value["expansionStartNits"].get<float>() <= 0)) ||
++                         value["expansionStartNits"].get<float>() < 0)) ||
+       (preset && (!base || !peak || !value["conversionPreset"].is_boolean() ||
+                   !value["conversionPreset"].get<bool>())) ||
+       (peak && !value["autoPeak"].is_boolean()))
+@@ -944,6 +964,8 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+   result.autoPeak = peak && value["autoPeak"].get<bool>();
+   result.conversionPreset = preset;
+   result.peakRollOffNits = rollOff ? value["peakRollOffNits"].get<float>() : 0;
++  if ((result.baseCurve == BaseCurve::HdrPeakExpansion) != expansionStart)
++    return {};
+   result.expansionStartNits = expansionStart ? value["expansionStartNits"].get<float>() : 0;
+   if (compressor)
+   {
+@@ -953,7 +975,7 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+         !c.contains("kneeStops") || !c["kneeStops"].is_number())
+       return {};
+     result.compressor = {c["thresholdNits"].get<float>(), c["ratio"].get<float>(), c["kneeStops"].get<float>()};
+-    if (!pl_cb1_compressor_valid(result.compressor) || !result.compressor.threshold_nits)
++    if (!pl_cb1_compressor_valid(result.compressor) || !result.compressor.ratio)
+       return {};
+   }
+   result.tonalRanges.emplace();
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index 8c99c31380c79a872c84e28bd134fe64dee5ae8e..e28827a29a0e553f71537bfa00572d7e36f0b913 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -179,13 +179,17 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+     if (FixedBasePeak(curve.advanced->baseCurve) && curve.route == Route::HdrToSdr)
+     {
+       config.black_nits = 0;
+-      config.sdr_gamma = peak == 200 ? 2.2f : 2.4f;
++      config.sdr_gamma = curve.advanced->baseCurve == BaseCurve::SdrBrightRoom ? 2.2f : 2.4f;
+     }
++    else if (curve.route == Route::HdrToSdr && curve.gamma)
++      config.sdr_gamma = curve.gamma;
+     config.sdr_white_nits = std::min(config.sdr_white_nits, peak);
+     if (HasConversionIdentity(curve))
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_IDENTITY};
+     else if (HasSdrExpansionBase(curve) && (*selected == CurveCircuit::SdrToHdr10))
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_SDR_EXPANSION};
++    else
++      config.hdr_mapping = StandardConversionBase(curve);
+   }
+   pl_cb1_quick_tone quick{};
+   if (!AdvancedTargetUsable(curve, AdvancedTargetStatus(curve, config.target_nits,
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 812bb02baef64e0a5bcc992c1152faede0f0ee19..0becfdfb436fb0ccf328a25876a6b556435ef795 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2628,7 +2628,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+     return draw;
+   }
+   auto base = resolved->hdr_mapping;
+-  if (hdr && base.expansion_start)
++  if (hdr && pl_cb1_hdr_peak_expansion(base))
+   {
+     const auto video = CServiceBroker::GetDataCacheCore().GetVideoProcessingInfo();
+     float sourcePeak = 0;

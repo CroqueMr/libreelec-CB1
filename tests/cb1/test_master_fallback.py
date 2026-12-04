@@ -20,13 +20,13 @@ class MasterFallbackTests(unittest.TestCase):
         program=r'''
 #include <cassert>
 #include "DVBridgePresentation.h"
+#include "dvbridge_policy.h"
 struct Cache {double fps=59.94;double GetVideoFps(){return fps;}};
 struct CServiceBroker {static Cache& GetDataCacheCore(){static Cache cache;return cache;}};
 int main(){bool m_continuousFrameEligible=true;uint64_t m_masterFramePeriodNs=0;
- constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=4;
  struct {bool allowMasterFallback=true;}preferences;
- struct {struct {int mode=4;}policy;}m_dvSelection;
- (void)preferences;(void)m_dvSelection;(void)DVBRIDGE_MODE_MASTER_REFERENCE;
+ struct {struct {int mode=DVBRIDGE_MODE_MASTER_REFERENCE;}policy;}m_dvSelection;
+ (void)preferences;
  double m_previousSourcePts=100000;struct {double pts=133367;}layer;
  (void)m_previousSourcePts;(void)layer;
  ASSIGNMENT
@@ -37,15 +37,20 @@ int main(){bool m_continuousFrameEligible=true;uint64_t m_masterFramePeriodNs=0;
  m_continuousFrameEligible=true;preferences.allowMasterFallback=false;
  ASSIGNMENT
  assert(m_masterFramePeriodNs==16683350); // Timing diagnostics ignore obsolete fallback preference.
- preferences.allowMasterFallback=true;m_dvSelection.policy.mode=0;
+ preferences.allowMasterFallback=true;m_dvSelection.policy.mode=DVBRIDGE_MODE_REFERENCE_COMPACT;
  ASSIGNMENT
- assert(m_masterFramePeriodNs==0);
+ assert(m_masterFramePeriodNs==16683350);
+ for(auto mode:{DVBRIDGE_MODE_DISABLED,DVBRIDGE_MODE_STANDARD,DVBRIDGE_MODE_ENHANCED_DV}){
+  m_dvSelection.policy.mode=mode;
+  ASSIGNMENT
+  assert(m_masterFramePeriodNs==0);
+ }
 }
 '''.replace('ASSIGNMENT',assignment)
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory)/'DVBridgePresentation.h').write_text(header)
             code=Path(directory)/'check.cpp';code.write_text(program);binary=Path(directory)/'check'
-            built=subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-I',directory,str(code),'-o',str(binary)],capture_output=True,text=True)
+            built=subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-I',directory,'-I'+str(Path(os.environ.get('CB1_TEST_ENGINE',str(ROOT/'CB1')))/'src'),str(code),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             run=subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
@@ -70,6 +75,8 @@ struct CDRMAtomic {
   int m_cb1TimingInput=-1,m_inFenceFd=-1;
   uint64_t m_cb1SubmittedNs=7,m_cb1TimingPeriodNs=16683333;
   std::optional<int64_t> m_cb1Headroom=-7000000;
+  bool m_generatedTimingRequest{},m_generatedTimingPending{};
+  struct CadenceTiming { uint64_t previous{},ready{},submitted{},presented{}; } m_generatedTiming;
   DECLARATION
   std::optional<int64_t> TakeCB1Headroom();
   void Submit(){const bool asynchronous=true;ADMISSION}

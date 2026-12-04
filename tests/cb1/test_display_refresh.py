@@ -94,12 +94,14 @@ int main(){
         self.assertIn('bool CWinSystemGbm::RefreshDisplayInfoForVideo()', source,
                       'video-start display refresh is missing')
         method = body(source, 'bool CWinSystemGbm::RefreshDisplayInfoForVideo()')
+        model = body(source, 'std::string CWinSystemGbm::GetStudioDisplayModel(')
         program = r'''
 #include <array>
 #include <cassert>
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <string>
 #include <vector>
 constexpr int LOGINFO=0;
 namespace DVBRIDGE {
@@ -109,6 +111,7 @@ LldvDisplay ReadLldvDisplay(const uint8_t*,size_t) {return {};}
 }
 namespace UTILS {struct CDisplayInfo {
  int value;
+ std::string Model() const {return std::to_string(value);}
  static std::unique_ptr<CDisplayInfo> Create(const std::vector<uint8_t>& bytes) {
   return bytes.empty() || bytes[0]==255 ? nullptr : std::make_unique<CDisplayInfo>(bytes[0]);
  }
@@ -126,13 +129,15 @@ struct CWinSystemGbm {
  std::unique_ptr<DRM> m_DRM=std::make_unique<DRM>();
  std::unique_ptr<UTILS::CDisplayInfo> m_info=std::make_unique<UTILS::CDisplayInfo>(1);
  std::vector<uint8_t> m_displayEdid{1};
- std::mutex m_lldvEdidMutex;
+ mutable std::mutex m_lldvEdidMutex;
  std::vector<uint8_t> m_lldvEdid;
+ std::string m_lldvModel;
  DVBRIDGE::LldvDisplay m_lldvDisplay;
  uint32_t m_lldvEdidConnector{};
  uint64_t m_lldvEdidGeneration{};
  std::array<unsigned,10> m_lldvRejectedTimings{};
  bool RefreshDisplayInfoForVideo() METHOD
+ std::string GetStudioDisplayModel(uint32_t connector,uint64_t generation) const MODEL
 };
 int main() {
  CWinSystemGbm window;
@@ -143,6 +148,9 @@ int main() {
  assert(!window.RefreshDisplayInfoForVideo());
  window.m_DRM->connector.next={1};
  assert(window.RefreshDisplayInfoForVideo() && window.m_info->value==1);
+ const auto old=window.m_lldvEdidGeneration;
+ assert(window.GetStudioDisplayModel(7,old)=="1");
+ assert(window.GetStudioDisplayModel(8,old).empty());
  window.m_lldvRejectedTimings[1]=1;
  assert(!window.RefreshDisplayInfoForVideo() && window.m_lldvRejectedTimings[1]==1);
  window.m_DRM->connector.next={255};
@@ -150,6 +158,8 @@ int main() {
  assert(window.m_lldvRejectedTimings[1]==0);
  window.m_DRM->connector.next={2};
  assert(window.RefreshDisplayInfoForVideo() && window.m_info->value==2);
+ assert(window.GetStudioDisplayModel(7,old).empty());
+ assert(window.GetStudioDisplayModel(7,window.m_lldvEdidGeneration)=="2");
  assert(window.m_displayEdid==std::vector<uint8_t>{2});
  window.m_lldvRejectedTimings[0]=1;
  window.m_DRM.reset();
@@ -157,7 +167,7 @@ int main() {
  assert(window.m_lldvEdid.empty() && window.m_lldvEdidGeneration==6);
  assert(window.m_lldvRejectedTimings[0]==0);
 }
-'''.replace('METHOD', method)
+'''.replace('METHOD', method).replace('MODEL', model)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
             (root/'test.cpp').write_text(program)

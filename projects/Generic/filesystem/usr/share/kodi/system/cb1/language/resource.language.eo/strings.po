@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Defaŭlta ludado de Dolby Vision"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Referenco"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Referenco"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Konvertado al HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Defaŭlto"
+msgid "Kodi Default"
+msgstr "Kodi Defaŭlto"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10-bildigo uzas fontajn metadatumojn. LLDV Reference : HDR10-eligo mapas al la agorditaj pinta lumeco, nigra nivelo kaj kolorgamo de la ekrano. HDR10+ sendas bildajn statistikojn kaj reprezenteblajn ĝustigojn al kongrua ekrano."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Bildigo"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Bildigo"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Konvertado per LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Defaŭlta ludado de HDR10"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Defaŭlto"
+msgid "Kodi Default"
+msgstr "Kodi Defaŭlto"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Bildigo"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Bildigo"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Adapta HDR-mapado"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Adapta HDR-mapado"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Agordi celan HDR-kolorgamon"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Ŝanĝu kiam la bildiga rendimentrezervo restas nesufiĉa. Malŝaltita konservas striktan Master Reference."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Konvertado"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Konvertado"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Ĝustigu nur rastrumajn subtekstojn en ilia originala domajno antaŭ kunmetado. 100% konservas la originalajn kolorojn. Ŝanĝoj validas ankaŭ dum paŭzo. Tekstaj subtekstoj, diskaj menuoj kaj filmpikseloj restas senŝanĝaj."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Bildigo"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Bildigo"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Elektu la defaŭltan ludvojon por HDR10+-fontoj. Novaj dosieroj uzas tiun defaŭlton. Elektoj en la ludmenuo validas nur por la nuna dosiero. La defaŭlto de Kodi uzas la denaskan ludadon de Kodi."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Denaska"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Denaska"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Ignoru la marĝenojn de nivelo 5 nur por dosieroj jam pritonditaj sen kongruaj metadatumoj. Zomo kaj poziciigo de Kodi plu validas. Malŝaltita konservas la originale difinitan aktivan areon; neniu aŭtomata korekto de bildformato estas farata."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Konvertado"
+msgid "SDR Conversion"
+msgstr "SDR Konvertado"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Aktiva · devigita · eksperimenta"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Denaska"
+msgid "HDR10 Native"
+msgstr "HDR10 Denaska"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Denaska"
+msgid "HLG Native"
+msgstr "HLG Denaska"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Limigita"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Grizskalo"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Denaska"

@@ -751,17 +751,22 @@ int main()
         from test_native_video_source import body
 
         kodi = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
-        menu = body((kodi / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text(),
-                    'bool ShowLldvFormatMenu(bool forCircuit, bool inPlayback)\n')
+        source = (kodi / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
+        menu = body(source,
+                    'ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n')
+        preference = source[source.index('int LldvMenuPreference('):
+                            source.index('std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved')]
         self.assertIn('i <= static_cast<int>(LldvFormat::Y444_12)', menu)
         self.assertIn('selected <= LldvFormat::Y444_12', menu)
         self.assertIn('dvbridge_lldv_444_bits(display.sink)', menu)
         self.assertIn('SelectLldvTransport(status, 0, allowModeSwitch)', menu)
         start = menu.index('  const int choice = dialog->GetSelectedItem();')
-        finish = menu.index('  return true;', start) + len('  return true;')
+        finish = menu.index('  return LldvMenuChoice', start)
+        finish = menu.index(';', finish) + 1
         program = r'''
 #include "utils/DVBridgeLldv.h"
 #include <cassert>
+#include <optional>
 
 using namespace DVBRIDGE;
 
@@ -773,14 +778,19 @@ struct Dialog
   bool IsConfirmed() const { return confirmed; }
 };
 
-struct Settings
+struct LldvMenuChoice
 {
-  int stored{LLDV_FORCE_422_10};
-  bool SetInt(const char*, int value) { stored = value; return true; }
-  void Save() {}
+  int preference;
+  uint32_t connector;
+  uint64_t edid;
+  unsigned transportBit;
 };
 
-bool Confirm(const Dialog* dialog, Settings* settings, bool forCircuit,
+FORMAT_PREFERENCE
+int notice{};
+void NotifyCurveSwitchFailure(int label=42627) { notice=label; }
+
+std::optional<LldvMenuChoice> Confirm(const Dialog* dialog, bool forCircuit,
              const LldvConnectorStatus& status, const LldvConnectorStatus& current,
              bool inPlayback = false)
 {
@@ -801,33 +811,33 @@ int main()
   current.forced42210 = true;
   current.active = LldvFormat::Y422_10;
   Dialog dialog;
-  Settings settings;
-  assert(!Confirm(&dialog, &settings, false, current, current));
-  assert(settings.stored == LLDV_FORCE_422_10);
+  assert(!Confirm(&dialog, false, current, current));
   current.active = LldvFormat::Auto;
-  assert(!Confirm(&dialog, &settings, true, current, current));
-  assert(Confirm(&dialog, &settings, false, current, current));
-  assert(settings.stored == 0);
+  assert(!Confirm(&dialog, true, current, current));
+  assert(Confirm(&dialog, false, current, current)->preference == 0);
   dialog.choice = static_cast<int>(LldvFormat::Y422_10);
   dialog.confirmed = false;
-  assert(!Confirm(&dialog, &settings, true, current, current));
+  notice = 0;
+  assert(!Confirm(&dialog, true, current, current));
+  assert(notice == 0);
   dialog.confirmed = true;
   auto changed = current;
   ++changed.edidGeneration;
-  assert(!Confirm(&dialog, &settings, true, current, changed));
-  assert(settings.stored == 0);
-  assert(Confirm(&dialog, &settings, true, current, current));
-  assert(settings.stored == LLDV_FORCE_422_10);
+  assert(!Confirm(&dialog, true, current, changed));
+  assert(notice == 42705);
+  const auto forced = Confirm(&dialog, true, current, current);
+  assert(forced && forced->preference == LLDV_FORCE_422_10 &&
+         forced->connector == current.connectorId && forced->edid == current.edidGeneration);
+  assert(forced->transportBit==LldvTransportBit(SelectLldvTransport(current,LLDV_FORCE_422_10,true)));
   current.currentRejected = LldvTransportBit(SelectLldvTransport(current, LLDV_FORCE_422_10));
   current.availableTiming = true;
-  assert(!Confirm(&dialog, &settings, true, current, current, true));
-  assert(Confirm(&dialog, &settings, true, current, current));
+  assert(!Confirm(&dialog, true, current, current, true));
+  assert(Confirm(&dialog, true, current, current));
   dialog.choice = 0;
-  assert(Confirm(&dialog, &settings, false, {}, {}));
-  assert(settings.stored == 0);
+  assert(Confirm(&dialog, false, {}, {})->preference == 0);
 }
-'''.replace('CONFIRM', menu[start:finish]).replace('PREFERENCES',
-    menu[menu.index('  const auto requiresForcing'):menu.index('  const auto saved')])
+'''.replace('FORMAT_PREFERENCE',preference).replace('CONFIRM', menu[start:finish]).replace('PREFERENCES',
+    menu[menu.index('  const auto requiresForcing'):menu.index('  dialog->Reset()')])
         run(self, {'test.cpp': program})
 
     def test_edid_and_selection(self):

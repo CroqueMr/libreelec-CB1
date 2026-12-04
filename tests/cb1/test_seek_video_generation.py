@@ -37,12 +37,16 @@ struct Renderer {
   bool Render(int index) RENDER
 };
 struct Window {
+ bool m_nativeCurveFrameAbandoned{};
   struct Bridge {
     uint64_t generation = 7;
     uint64_t PendingSourceGeneration() const { return generation; }
   };
   std::unique_ptr<Bridge> m_dvBridge = std::make_unique<Bridge>();
   bool m_dvFrame = true, m_cb1FramePending = false, discarded = false;
+  bool m_hdrConversion{},m_dvOrdinaryFrame{},m_dvActivating{};
+  struct { bool Captured() const { return false; } } m_dvState;
+  struct Draw {int circuit{};}; std::shared_ptr<Draw> m_nativeCurveDraw; Draw m_nativeKodiPQ;
   int submitted = 0;
   void DiscardDVBridgeFrame() { discarded = true; m_dvFrame = m_cb1FramePending = false; }
   void Commit() { if (m_dvFrame) ++submitted; }

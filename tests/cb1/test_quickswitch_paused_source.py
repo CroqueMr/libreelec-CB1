@@ -15,6 +15,7 @@ class PausedQuickSwitch(unittest.TestCase):
         source = (tree / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         gate = body(source, 'bool CDVPlaybackModes::ShowMenu(')
         gate = gate[:gate.index('#ifdef CB1_HAS_HDR10_AI')] + '\nreturn true;\n}'
+        playing_sdr = "bool PlayingSDR() " + body(source, "bool PlayingSDR()")
         signature = 'StreamHdrType CDVPlaybackModes::SourceType()'
         getter = signature + body(source, signature) if signature in source else ''
         code = r'''
@@ -39,7 +40,10 @@ struct Windows {bool present=true;template<class T>T* GetWindow(int){static T di
 struct GUI {Windows windows;Windows& GetWindowManager(){return windows;}};
 struct Settings {int GetSettings(){return 0;}};
 struct Resources {int GetLocalizeStrings(){return 0;}};
+struct SourceFrame {StreamHdrType primary; StreamHdrType PrimaryType(StreamHdrType) const{return primary;}};
+struct SourceCache {std::shared_ptr<SourceFrame> frame; auto GetVideoSourceSideDataSnapshot(){return frame;}};
 struct CServiceBroker {
+ static SourceCache& GetDataCacheCore(){static SourceCache value;return value;}
  static Components& GetAppComponents(){static Components value;return value;}
  static GUI* GetGUI(){static GUI value;return &value;}
  static Settings* GetSettingsComponent(){static Settings value;return &value;}
@@ -51,6 +55,7 @@ struct Snapshot {struct {Capabilities capabilities;}transaction;};
 struct StreamTelemetry {static inline Snapshot value;static Snapshot Read(){return value;}};
 template<class... T>void DiagnosticLog(T...){}
 }
+PLAYING_SDR
 struct Choice {int output,method,label;};
 struct CDVPlaybackModes {
  static bool enabled;
@@ -70,6 +75,13 @@ int main(){
  for(auto type:{H::HDR_TYPE_HDR10,H::HDR_TYPE_HDR10PLUS,H::HDR_TYPE_DOLBYVISION,H::HDR_TYPE_HLG}){
   player->info={true,type,"mono"};assert(CDVPlaybackModes::ShowMenu());
  }
+ // Declared primary source overrides the decoder fallback when a real snapshot is present.
+ player->info={true,H::HDR_TYPE_HDR10,"mono"};
+ CServiceBroker::GetDataCacheCore().frame=std::make_shared<SourceFrame>(SourceFrame{H::HDR_TYPE_DOLBYVISION});
+ assert(CDVPlaybackModes::SourceType()==H::HDR_TYPE_DOLBYVISION);
+ CServiceBroker::GetDataCacheCore().frame.reset();
+ assert(CDVPlaybackModes::SourceType()==H::HDR_TYPE_HDR10);
+ // SDR opens from a valid SDR stream, independently of stale DV capabilities.
  // An SDR stream always opens its own menu. An old DV transaction must not
  // determine the source type or be revived by opening the menu.
  auto& old=DVBRIDGE::StreamTelemetry::value.transaction.capabilities;
@@ -89,7 +101,7 @@ int main(){
  // Global DV preferences stay available without a playing DV picture.
  player->active=false;player->info={};assert(CDVPlaybackModes::ShowMenu(true));
 }
-'''.replace('GATE', gate).replace('GETTER', getter)
+'''.replace('GATE', gate).replace('PLAYING_SDR',playing_sdr).replace('GETTER', getter)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
             (path / 'test.cpp').write_text(code)

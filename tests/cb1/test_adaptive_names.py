@@ -21,12 +21,15 @@ class AdaptiveNamesTests(unittest.TestCase):
 #define HAVE_DVBRIDGE
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
+#include <array>
 #include <cassert>
 #include <bit>
 #include <cmath>
 #include <cstdint>
 #include "utils/DVBridgePresentation.h"
 enum class OutputMode ENUMS
+using CurveChoices = std::array<uint64_t, 8>;
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 struct OutputPreferences PREFS
 int main() {
   OutputPreferences a; a.output=OutputMode::AdaptiveB; a.peak=2500; a.gamut=2;
@@ -58,13 +61,15 @@ int main() {
   for(int mode=0;mode<DVBRIDGE_MODE_COUNT;++mode){
     assert(a.L2TrimsDisabled(static_cast<dvbridge_mode>(mode))==
         (mode==DVBRIDGE_MODE_STANDARD || mode==DVBRIDGE_MODE_MASTER_REFERENCE ||
-         mode==DVBRIDGE_MODE_PLAYER_LED));
+         mode==DVBRIDGE_MODE_REFERENCE_COMPACT || mode==DVBRIDGE_MODE_PLAYER_LED));
     assert(!a.L2TrimsDisabled(static_cast<dvbridge_mode>(mode),true));
   }
+  a.output=OutputMode::Standard;assert(a.Policy().mode==DVBRIDGE_MODE_REFERENCE_COMPACT);
+  a.output=OutputMode::MasterReference;assert(a.Policy().mode==DVBRIDGE_MODE_MASTER_REFERENCE);
   auto b=a;b.disableL2Trims=false;assert(!a.SameValues(b));
 }
 '''.replace('ENUMS',enums).replace('PREFS',preferences).replace('@@PROBE@@',probe)
-        core = Path(__file__).resolve().parents[2]/'CB1/src'
+        core = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))/'src'
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary); (root/'test.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20','-I'+str(core),'-I'+str(tree/'xbmc'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
@@ -80,21 +85,21 @@ int main() {
 struct Output { int effective{}; unsigned flags{}; bool fallback{}; };
 int main() {
   Output saved{4,CDVPlaybackInfo::HDMI,false};
-  assert(std::string(CDVPlaybackInfo::RequestedPolicy(4)) == "Dolby Vision : Adaptive HDR Mapping");
-  assert(std::string(CDVPlaybackInfo::Policy(saved)) == "Dolby Vision : Adaptive HDR Mapping");
-  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision : Adaptive HDR Mapping");
+  assert(std::string(CDVPlaybackInfo::RequestedPolicy(4)) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
+  assert(std::string(CDVPlaybackInfo::Policy(saved)) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
+  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
   saved.effective=6;
-  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision : Adaptive HDR Mapping");
-  assert(std::string(CDVPlaybackInfo::RequestedPolicy(6)) == "Dolby Vision : Adaptive HDR Mapping");
+  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
+  assert(std::string(CDVPlaybackInfo::RequestedPolicy(6)) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
   saved.flags=0;
-  assert(CDVPlaybackInfo::Mode(saved) == "Kodi default");
+  assert(CDVPlaybackInfo::Mode(saved) == "Kodi Default");
   saved={3,CDVPlaybackInfo::HDR10,false};
-  assert(CDVPlaybackInfo::Mode(saved) == "HDR10 : LLDV Reference conversion");
+  assert(CDVPlaybackInfo::Mode(saved) == "HDR10 LLDV Reference");
   saved={1,CDVPlaybackInfo::HDMI,false};
-  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision : Reference");
-  assert(std::string(CDVPlaybackInfo::RequestedPolicy(1)) == "Dolby Vision : Reference");
-  assert(std::string(CDVPlaybackInfo::RequestedPolicy(1, true)) == "Dolby Vision : Rendering");
-  assert(std::string(CDVPlaybackInfo::RequestedPolicy(4, true)) == "Dolby Vision : Adaptive HDR Mapping");
+  assert(CDVPlaybackInfo::Mode(saved) == "Dolby Vision Reference");
+  assert(std::string(CDVPlaybackInfo::RequestedPolicy(1)) == "Dolby Vision Reference");
+  assert(std::string(CDVPlaybackInfo::RequestedPolicy(1, true)) == "Dolby Vision Rendering");
+  assert(std::string(CDVPlaybackInfo::RequestedPolicy(4, true)) == "Dolby Vision Adaptive HDR Mapping (Legacy)");
 }
 '''
         with tempfile.TemporaryDirectory() as temporary:
@@ -113,15 +118,15 @@ int main() {
         options = settings.findall(".//setting[@id='dvbridge.outputmode']/constraints/options/option")
         self.assertEqual([int(option.text) for option in options], [0, 4, 5, 2, 1, 6, 7])
         self.assertIsNone(settings.find(".//setting[@id='dvbridge.adaptivefp16']"))
-        menu = (tree / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        choices = re.search(r'dvChoices\[\]=\{(.*?)\};', menu, re.S).group(1)
-        self.assertEqual([int(value) for value in re.findall(r'\{(\d+),', choices)], [4, 0, 5, 2, 1, 1, 1, 6, 7])
+        registry = (tree / 'xbmc/cores/VideoPlayer/CB1ToneCurveChoices.h').read_text()
+        self.assertEqual([int(value) for value in re.findall(r'PlaybackChoice\{CurveSource::Dv, (\d+),', registry)], [4, 0, 5, 2, 1, 1, 1, 6, 7])
 
     def test_legacy_fast_values_cannot_change_output_policy(self):
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         header=(tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         header='\n'.join(line for line in header.splitlines() if not line.startswith('#include'))
         program=r"""
+#include <array>
 #include <atomic>
 #include <bit>
 #include <cmath>
@@ -133,6 +138,7 @@ int main() {
 #include <string>
 #include <cassert>
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 struct Settings {
@@ -143,8 +149,10 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component{auto GetSettings(){return stored;}} component;
-struct CServiceBroker{static auto GetSettingsComponent(){return &component;}};
+struct CServiceBroker{static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @HEADER@
 int main(){using namespace DVBRIDGE;
  // Obsolete fallback values cannot change requested output or frame revision.
@@ -174,10 +182,10 @@ int main(){using namespace DVBRIDGE;
  assert(!restored.disableL2Trims && restored.revision!=stripped.revision);
 }
 """.replace('@HEADER@',header)
-        repo=Path(__file__).resolve().parents[2]
+        engine=Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'test.cpp').write_text(program)
-            built=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
+            built=subprocess.run(['c++','-std=c++20','-I'+str(engine/'src'),'-I'+str(tree/'xbmc'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             run=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
@@ -187,7 +195,6 @@ int main(){using namespace DVBRIDGE;
         source = (tree/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
         requested = source.split('    SetProperty("DV.RequestedPolicy",',1)[1].split(';',1)[0]
         from test_native_video_source import body
-        policy_text = body(source, 'std::string PolicyText(')
         native = body((tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h').read_text(), 'struct Output')
         renderer = (tree/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         # Native telemetry omits AI fields when the AI feature is not compiled.
@@ -204,26 +211,25 @@ struct NativeOutput @@NATIVE@@;
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include <cassert>
 @@DECLARATIONS@@
-std::string PolicyText(std::string text) @@POLICY_TEXT@@
 struct VideoProcessingInfoGUI {static std::string LocalizeMode(std::string text) {return text;}};
 std::string label(VideoProcessingInfo data,bool transaction=true,bool active=true){return @@REQUESTED@@;}
 int main(){VideoProcessingInfo data;data.transaction.requested=1;
- assert(label(data)=="DV : Reference");
- data.transaction.hdr10AI=true;assert(label(data)=="DV : Rendering");
- data.transaction.requested=4;assert(label(data)=="DV : Adaptive");
- data.transaction.requested=3;assert(label(data)=="HDR10 : LLDV Reference conversion");
- data.transaction.requested=9;assert(label(data)=="DV : LLDV Reference");
- data.output.requested=9;assert(label(data,false)=="DV : LLDV Reference");
- data.output.requested=8;assert(label(data,false)=="SDR : Conversion");
+ assert(label(data)=="Dolby Vision Reference");
+ data.transaction.hdr10AI=true;assert(label(data)=="Dolby Vision Rendering");
+ data.transaction.requested=4;assert(label(data)=="Dolby Vision Adaptive HDR Mapping (Legacy)");
+ data.transaction.requested=3;assert(label(data)=="HDR10 LLDV Reference");
+ data.transaction.requested=9;assert(label(data)=="Dolby Vision LLDV Reference");
+ data.output.requested=9;assert(label(data,false)=="Dolby Vision LLDV Reference");
+ data.output.requested=8;assert(label(data,false)=="SDR Conversion");
  assert(label(data,false,false).empty());
  assert(!CDVPlaybackInfo::IsHDR10AI(data.output));data.output.hdr10AI=true;
  assert(CDVPlaybackInfo::IsHDR10AI(data.output));}
-'''.replace('@@REQUESTED@@', requested.rstrip()[:-1]).replace('@@DECLARATIONS@@', declarations).replace('@@POLICY_TEXT@@', policy_text)
-        repo = Path(__file__).resolve().parents[2]
+'''.replace('@@REQUESTED@@', requested.rstrip()[:-1]).replace('@@DECLARATIONS@@', declarations)
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root/'test.cpp').write_text(program)
-            built = subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),'-I'+str(repo/'CB1/src'),str(root/'test.cpp'),
+            built = subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),'-I'+str(engine/'src'),str(root/'test.cpp'),
                                     '-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             run = subprocess.run([str(root/'test')],capture_output=True,text=True)
@@ -271,6 +277,7 @@ struct CSettingsBase {inline static std::map<std::string,std::string> loaded;
   return loaded["dvbridge.outputmode"]!="3";}
 };
 struct CSettings:CSettingsBase {
+ static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*){return true;}
  bool Load(const TiXmlElement* root,bool& updated) @@LOAD@@
 };

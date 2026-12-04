@@ -6,10 +6,52 @@ import unittest
 from test_native_video_source import TREE, body
 
 
+NO_GENERATED_CURVE = r'''
+#include "cores/VideoPlayer/VideoRenderers/GeneratedCurveAdmission.h"
+#include <array>
+#include <tuple>
+struct GeneratedAdmissionState {
+  CB1::GeneratedCurveAdmission aiAdmission;
+  uint64_t aiAdmissionStream{}, aiAdmissionSelection{};
+  std::array<int,12> aiAdmissionFormat{};
+};
+std::array<int,12> AdmissionFormat(auto&&...) { std::terminate(); }
+uint64_t AdmissionNow() { std::terminate(); }
+bool HDR10AICurveSourceMatches(auto&&...) { std::terminate(); }
+enum { LOGWARNING };
+struct CLog { static void Log(auto&&...) { std::terminate(); } };
+struct dvbridge_curve_config { uint64_t revision{}, profile_id{}, profile_revision{}; double target_nits{}; };
+namespace CB1::Processing { struct Config : dvbridge_curve_config {}; }
+namespace CB1::ToneCurves {
+enum class CurveCircuit { Hdr10ToDv, Hdr10PlusToDv };
+std::optional<CurveCircuit> GeneratedDVCircuit(auto...) { return std::nullopt; }
+bool HasCurveChoice(auto...) { std::terminate(); }
+CB1::Processing::Config BaseCurveConfig(auto...) { std::terminate(); }
+struct RunningCurves {
+  static RunningCurves Get() { std::terminate(); }
+  std::optional<CB1::Processing::Config> ConfiguredCurve(auto&&...) { std::terminate(); }
+};
+}
+namespace DVBRIDGE {
+bool AwaitingCurveSwitch(auto...) { std::terminate(); }
+bool CurveSwitchMatches(auto...) { std::terminate(); }
+bool PermitInheritedCurveRefusal(auto...) { std::terminate(); }
+}
+enum { DVBRIDGE_MODE_STANDARD, geometry };
+bool dvbridge_reference_curve_geometry_supported(auto...) { std::terminate(); }
+bool cb1_hdr10_ai_curve_identity(auto...) { std::terminate(); }
+struct CServiceBroker { struct Strings { int Get(int) const { std::terminate(); } };
+  Strings GetLocalizeStrings() { std::terminate(); }
+  static CServiceBroker GetResourcesComponent() { std::terminate(); }
+};
+struct CGUIDialogKaiToast { enum { Warning }; static void QueueNotification(auto...) { std::terminate(); } };
+'''
+
+
 def execute(program):
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory);(root/'test.cpp').write_text(program)
-        built=subprocess.run(['c++','-std=c++20',str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
+        built=subprocess.run(['c++','-std=c++20','-I'+str(TREE/'xbmc'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
         if built.returncode:raise AssertionError(built.stderr)
         ran=subprocess.run([str(root/'test')],capture_output=True,text=True)
         if ran.returncode:raise AssertionError(ran.stderr)
@@ -34,6 +76,8 @@ struct Renderer{bool retained=true;bool Flush(bool){return retained;}
  bool HDR10AIQueueEligible(){return true;}bool HDR10AILookahead(){return true;}
  bool HDR10AIFramePending(){return true;}bool HDR10AIFrameCommitted(){return false;}};
 struct Resource{void Flush(){}void Set(){}};
+struct CaptureCache { void ClearPresentedTestImage() {} };
+struct CServiceBroker { static CaptureCache& GetDataCacheCore(){static CaptureCache cache;return cache;} };
 struct Slot{struct Data{void reset(){}}sourceSideData;};
 struct CRenderManager{
  Renderer renderer;Renderer* m_pRenderer=&renderer;
@@ -93,17 +137,20 @@ int main(){
 #include <chrono>
 #include <memory>
 #include <span>
-struct AVDynamicHDRPlus{};
+#include <optional>
+#include <string>
+struct AVDynamicHDRPlus{int num_windows=1;};
 struct cb1_ai_result{};struct cb1_hdr10plus_dovi_result{};
 enum {CB1_AI_READY,CB1_AI_PENDING,CB1_AI_INVALID,CB1_AI_INCOMPATIBLE};
 enum {CB1_HDR10PLUS_DOVI_OK,DVBRIDGE_DV_IDLE,DVBRIDGE_DV_BUSY,DVBRIDGE_DV_FAILED};
 struct Side {AVDynamicHDRPlus value;const auto* HDR10Plus()const{return &value;}};
 namespace DVBRIDGE {
-enum class HDR10SourceMode{Native,HDR10PlusDV,SDR};
-struct OutputPreferences{HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;};
+enum class HDR10SourceMode{Native,HDR10PlusDV,SDR,ReferenceDV};
+struct OutputPreferences{unsigned revision=1;uint64_t curveChoices[1]{};HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;};
 struct Binding{unsigned stream=1,revision=2,picture=3;};
 bool HDR10PlusDVSnapshotMatches(auto&&...){return true;}
 }
+NO_CURVE
 int cb1_hdr10plus_dovi_describe(auto*,auto*,void*){return CB1_HDR10PLUS_DOVI_OK;}
 void glDeleteSync(void*){}
 struct HDR10AISource {
@@ -116,16 +163,17 @@ struct HDR10AISource {
 };
 struct Context {
  struct Layer{double pts=40;DVBRIDGE::Binding binding;std::shared_ptr<Side> sourceSideData=std::make_shared<Side>();
- struct{unsigned informationGeneration=1;}sourceInfo;unsigned sourceSerial=1;};
+ struct{unsigned informationGeneration=1,profile=0;}sourceInfo;unsigned sourceSerial=1;bool hlg{},hdr10PlusSource{},sdrSource{},sdrInput{},generatedCurveSource{};};
  struct GL{void* gpu=this;};
- struct State{std::unique_ptr<::HDR10AISource> ai=std::make_unique<::HDR10AISource>();
+ struct State : GeneratedAdmissionState {std::unique_ptr<::HDR10AISource> ai=std::make_unique<::HDR10AISource>();
  GL graphics;GL* gl=&graphics;bool aiStopping=false,aiNextFailed=false;void* aiFence=nullptr;
- unsigned aiFencedSubmission=0;};
+ unsigned aiFencedSubmission=0;std::shared_ptr<void> aiCurveLease;std::optional<CB1::Processing::Config> aiCurve;std::string aiCurveName;uint64_t aiCurveGeneration{};std::optional<CB1::ToneCurves::CurveCircuit> aiCurveCircuit;};
  std::unique_ptr<State> m_state=std::make_unique<State>();unsigned fences=0,latency=1,busy=0;
  void ClearNextHDR10AI(){};bool Quarantined(){return false;}
  bool FenceLastUse(){++fences;busy=latency;return true;}
  int Poll(){if(busy){--busy;return DVBRIDGE_DV_BUSY;}return DVBRIDGE_DV_IDLE;}
  auto& HDR10AI() SOURCE
+ const CB1::Processing::Config* ActiveHDR10AICurve(){return m_state->aiCurve?&*m_state->aiCurve:nullptr;}
  int BeginHDR10AI(auto&&...){return CB1_AI_INVALID;}
  bool StopHDR10AI() STOP
  ::HDR10AISource::Decision Prepare(std::span<const Layer> queue,
@@ -146,7 +194,7 @@ int main(){for(unsigned latency : {0,1,3}) {
  assert(prepare()==HDR10AISource::Decision::Prepare && context.fences==1);
  }
 }
-'''.replace('STOP',stop).replace('BEGIN',begin).replace('SOURCE',source))
+'''.replace('NO_CURVE', NO_GENERATED_CURVE).replace('STOP',stop).replace('BEGIN',begin).replace('SOURCE',source))
 
     def test_rejected_guided_snapshot_signals_error_without_native_completion(self):
         window=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
@@ -157,14 +205,29 @@ int main(){for(unsigned latency : {0,1,3}) {
         execute(r'''
 #include <cassert>
 #include <mutex>
+
+namespace CB1::ToneCurves {
+constexpr int CUSTOM_SDR=6,CUSTOM_HDR10=7;
+inline bool IsManagedMode(int){return false;}
+struct RunningCurves {
+ static RunningCurves Get(){return {};}
+ int PreviewMode(bool,const char*) const{return 0;}
+ const char* PreviewFile() const{return "";}
+};
+}
+
 namespace DVBRIDGE{
 enum class HDR10SourceMode{Native,ReferenceDV,EnhancedDV,HDR10PlusDV,SDR};
 enum class OutputRoute{Vanilla,NativeDV};
-struct Preferences{unsigned revision=7;HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;};
+struct Preferences{unsigned revision=7;HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;
+ HDR10SourceMode HLGMode()const{return hdr10Source;}
+ HDR10SourceMode HDR10Mode(bool)const{return hdr10Source;}
+};
 enum class OutputReason{None,ProcessingPending,SourceIneligible,InsufficientAIMemory};
 struct Caps{bool sourceKnown=true,isHLG=false,isHDR10=true,hdr10PlusSource=true,nativeDV=true,eligible=false,stereoSource=false;};
 inline Preferences prefs;inline auto FrameOutputSettings(bool=false,bool=false){return prefs;}
 struct Selection{OutputRoute route;OutputReason reason=OutputReason::SourceIneligible;};
+using OutputSelection=Selection;
 // The real selector has separate source/admission controls; this fixture owns teardown only.
 auto SelectOutput(const Preferences&,const Caps& c){return Selection{c.eligible?OutputRoute::NativeDV:OutputRoute::Vanilla};}
 }
@@ -173,6 +236,8 @@ struct Window{
  Context context;Context* m_dvContext=&context;DVBRIDGE::Caps caps;
  bool m_aiActive=true,m_aiReady=true,m_aiFallback=false,m_dvFatalConsumed=false;
  DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
+ bool RejectGeneratedDVCurve(auto&&...){return false;}
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,auto){if(!m_dvFatalConsumed)m_dvFatalReason=reason;}
  struct Binding{unsigned stream{},revision{},picture{};}m_aiActivation{11,2,17};
  enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
  struct Picture{struct{int profile=0;}doviSourceInfo;Binding doviSourceBinding;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;}picture{{},{11,2,17}};
@@ -224,6 +289,9 @@ struct Preferences {HDR10SourceMode hdr10Source=HDR10SourceMode::HDR10PlusDV;};
 inline Preferences prefs;inline auto FrameOutputSettings(bool=false,bool=false){return prefs;}
 inline bool IsHDR10Family(StreamHdrType source) FAMILY
 inline bool IsHDR10AIInput(StreamHdrType source,bool guided) ELIGIBLE
+}
+namespace KODI::WINDOWING::GBM {
+struct CWinSystemGbmGLESContext { static bool ToneCurvePreviewActive(){return false;} };
 }
 struct VideoBuffer {virtual ~VideoBuffer()=default;};
 struct CVaapiRenderPicture:VideoBuffer {
@@ -298,23 +366,43 @@ int main(){
         execute(r'''
 #include <cassert>
 #include <mutex>
+
+namespace CB1::ToneCurves {
+constexpr int CUSTOM_SDR=6,CUSTOM_HDR10=7;
+inline bool IsManagedMode(int){return false;}
+struct RunningCurves {
+ static RunningCurves Get(){return {};}
+ int PreviewMode(bool,const char*) const{return 0;}
+ const char* PreviewFile() const{return "";}
+};
+}
+
 namespace DVBRIDGE {
 enum class OutputMode{Disabled,Standard,MasterReference};
 enum class OutputRoute{Vanilla,DV};enum class OutputReason{None,SourceIneligible,ProcessingPending,InsufficientAIMemory};
 struct PlaybackNotification{inline static unsigned reports=0;static void ReportAIMemoryFallback(){++reports;}};
 enum class HDR10SourceMode{Native,ReferenceDV};
 }
+enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10};
 struct Window {
  struct Preferences{DVBRIDGE::OutputMode output=DVBRIDGE::OutputMode::MasterReference;
-  bool allowMasterFallback=false,hdr10TransportFallback=false;
-  DVBRIDGE::HDR10SourceMode hdr10Source=DVBRIDGE::HDR10SourceMode::Native;}preferences;
- struct Caps{bool sourceKnown=true,isDV=false,isHDR10=true,isHLG=false,stereoSource=false,processingKnown=true;}capabilities;
- struct Picture{struct{int profile=0,compatibility=1;bool el=false;}doviSourceInfo;
-  bool doviEnhancement=false;}picture;
+  bool allowMasterFallback=false,hdr10TransportFallback=false;int sdrSource=0,revision=1;
+  DVBRIDGE::HDR10SourceMode hdr10Source=DVBRIDGE::HDR10SourceMode::Native;
+  auto HLGMode()const{return hdr10Source;}
+  auto HDR10Mode(bool)const{return hdr10Source;}
+ }preferences;
+ struct Caps{bool sourceKnown=true,isDV=false,isHDR10=true,isHLG=false,stereoSource=false,processingKnown=true,hdr10PlusSource=false;}capabilities;
+ struct Picture{struct{int profile=0,compatibility=1;bool el=false;unsigned informationGeneration=1;}doviSourceInfo;
+  bool doviEnhancement=false;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;}picture;
  struct{DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
   DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::SourceIneligible;}m_dvSelection;
  std::mutex m_dvCapabilityMutex;bool m_dvFatalConsumed=false;
  DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
+ bool RejectGeneratedDVCurve(auto&&...){return false;}
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,auto){if(!m_dvFatalConsumed)m_dvFatalReason=reason;}
+ bool AcceptsBaseToneCurve(const Picture&, const Caps&){return true;}
+ bool FinishOutputCurveSwitch(auto&&...){assert(false);return false;}
+ bool deferred(const char*){assert(false);return false;}
  bool Prepare(){SELECTION return true;}
 };
 int main(){
@@ -349,13 +437,15 @@ int main(){
         cancel=body(source,'void CDVBridgeGLES::Cancel()')
         execute(r'''
 #include <cassert>
+#include <cstdint>
 inline void ClearInheritedGLErrors() {}
 #include <optional>
 #include <vector>
+#include <string>
 #define CB1_HAS_HDR10_AI
 void cb1_hdr10plus_analysis_reset(int){}
 unsigned sceneClears=0;
-void cb1_hdr10plus_analysis_clear_scene(int){++sceneClears;}
+void cb1_hdr10plus_analysis_clear_scene(int handle){if(handle) ++sceneClears;}
 void dvbridge_render_dv_policy_cancel(int){}
 void dvbridge_render_policy_cancel(int){}
 void dvbridge_renderer_reset(int){}
@@ -364,13 +454,17 @@ struct Context{void ClearNextHDR10AI(){}};
 struct Renderer{
  struct {void reset(){}} m_playerLedCpu;
  Context context;Context*m_context=&context;
- int m_hdr10plusAnalysis=0,m_renderer=0,m_pendingInfo=1,m_pendingHDR10Fallback=1;
+ int m_hdr10plusGradedAnalysis=0;std::optional<int> m_hdr10plusCurveSource;bool m_hdr10plusGraded{};
+ int m_hdr10plusAnalysis=1,m_renderer=0,m_pendingInfo=1,m_pendingHDR10Fallback=1;
  std::optional<int>m_hdr10plusMetadata=1;std::vector<int>m_rawELCache{1};
  bool m_firstFrame=false,m_prepared=true,m_packed=true,m_direct=true;
- bool m_pending=true,m_asyncEligible=true,m_dvPolicyActive=true;
- unsigned long long m_sdrOverlayRefreshRevision=12;
+ bool m_pendingHDR10NativeProfile=true;
+ bool m_pending=true,m_asyncEligible=true,m_dvPolicyActive=true,m_committedDirectRegrade=true;
+ unsigned long long m_overlayRefreshRevision=12;
  bool m_aiFrame=true,m_aiOutputAccepted=true;
  std::optional<int> m_aiGuidance=1;
+ std::optional<bool> m_pendingCurveInputHdr=true;std::string m_pendingCurveName="pending";
+ uint64_t m_pendingCurveId=6,m_pendingCurveRevision=7;float m_pendingCurveTarget=1000;
  struct Submission{int sequence;}m_submission{12};
  void ClearFELPrefetch(){}void Summary(const char*){}
  void Reset() RESET
@@ -383,10 +477,13 @@ int main(){
   assert(sceneClears==previousSceneClears+1);
   assert(!r.m_pending && !r.m_prepared && !r.m_packed);
   assert(!r.m_asyncEligible && !r.m_submission.sequence);
-  assert(r.m_sdrOverlayRefreshRevision==0);
+  assert(!r.m_committedDirectRegrade && !r.m_pendingHDR10NativeProfile);
+  assert(r.m_overlayRefreshRevision==0);
   assert(r.m_dvPolicyActive==active);
   assert(!r.m_aiFrame && !r.m_aiOutputAccepted && r.m_rawELCache.empty());
   assert(!r.m_aiGuidance);
+  assert(!r.m_pendingCurveInputHdr && r.m_pendingCurveName.empty());
+  assert(!r.m_pendingCurveId && !r.m_pendingCurveRevision && !r.m_pendingCurveTarget);
  }
 }
 '''.replace('RESET',reset).replace('CANCEL',cancel))
@@ -406,6 +503,7 @@ int main(){
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #define CB1_HAS_HDR10_AI
 constexpr double DVD_TIME_BASE=1000000,DVD_NOPTS_VALUE=1e20;
 constexpr int64_t AV_NOPTS_VALUE=INT64_MIN;
@@ -431,7 +529,12 @@ struct Picture{StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;
  bool IsLimitedHLG8() const LIMITED_HLG};
 namespace DVBRIDGE {bool IsSDRExpansionSource(const Picture&){return false;}}
 struct Metadata{const void* Data(){return this;}::Binding Binding(){return {};}};
-struct Layer{int width,height,layout,scalingMethod,autoScalingMethod;double pts;::Binding binding;};
+namespace CB1::ToneCurves {
+struct SDRColor { int matrix, primaries, transfer; };
+std::optional<SDRColor> ResolveSDRSourceColor(int,int,int,bool){assert(false);return {};}
+}
+struct Layer{int width,height,layout,scalingMethod,autoScalingMethod;double pts;::Binding binding;
+ bool sdrSource{},fullRange{};int sourceMatrix{},sourcePrimaries{},sourceTransfer{};};
 struct Renderer{
  struct Slot{std::shared_ptr<Picture>doviSourcePicture=std::make_shared<Picture>();
   Metadata doviMetadata;double doviPts=1.25;}m_buffers[1];
@@ -522,7 +625,7 @@ int main(){
 #define HAVE_DVBRIDGE
 constexpr int LOGWARNING=1,LOGERROR=2,LOGDEBUG=3;
 struct VideoPicture{bool dv=false;int color_transfer=0;};
-namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10};}
+namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR};}
 struct WindowBase{virtual ~WindowBase()=default;
  virtual bool SetVideoOutput(const VideoPicture*)=0;
  virtual void SetColorimetry(const VideoPicture*, bool=false)=0;
@@ -538,7 +641,8 @@ struct CWinSystemGbmGLESContext:WindowBase{
  bool SetVideoOutput(const VideoPicture*)override{return output;}
  bool HasPendingDVBridgeRestore(){return restore;}
  void SetColorimetry(const VideoPicture*, bool)override{++colourUpdates;}
- struct Selection{DVBRIDGE::OutputRoute route;};
+ struct Selection{DVBRIDGE::OutputRoute route;bool curve=false;};
+ static bool ToneCurvePreviewActive(){return false;}
  Selection SelectedDVOutput(const VideoPicture*){return {route};}
  bool ConfigureHDR10Conversion(const VideoPicture&){return conversion;}
  bool SetHDR(const VideoPicture*)override{return true;}
@@ -719,13 +823,28 @@ int main(){
         execute(r'''
 #include <cassert>
 #include <mutex>
+
+namespace CB1::ToneCurves {
+constexpr int CUSTOM_SDR=6,CUSTOM_HDR10=7;
+inline bool IsManagedMode(int){return false;}
+struct RunningCurves {
+ static RunningCurves Get(){return {};}
+ int PreviewMode(bool,const char*) const{return 0;}
+ const char* PreviewFile() const{return "";}
+};
+}
+
 namespace DVBRIDGE {
 enum class HDR10SourceMode{Native,ReferenceDV,HDR10PlusDV,SDR};enum class OutputRoute {Vanilla,DV,NativeDV=DV};
-struct Preferences {int revision=1;HDR10SourceMode hdr10Source=HDR10SourceMode::ReferenceDV;};
+struct Preferences {int revision=1;HDR10SourceMode hdr10Source=HDR10SourceMode::ReferenceDV;
+ HDR10SourceMode HLGMode()const{return hdr10Source;}
+ HDR10SourceMode HDR10Mode(bool)const{return hdr10Source;}
+};
 inline Preferences prefs;inline auto FrameOutputSettings(bool=false,bool=false){return prefs;}
 enum class OutputReason{None,ProcessingPending,InsufficientAIMemory};
 struct Caps{bool sourceKnown=true,isHLG=false,isHDR10=true,hdr10PlusSource=false,nativeDV=true,stereoSource=false;};
 struct Selection{OutputRoute route;OutputReason reason=OutputReason::None;};
+using OutputSelection=Selection;
 inline Selection SelectOutput(Preferences p,Caps){return {p.hdr10Source==HDR10SourceMode::Native?OutputRoute::Vanilla:OutputRoute::DV};}
 }
 struct Context{int stops=0;bool ready=true;bool StopHDR10AI(){++stops;return ready;}};
@@ -733,6 +852,8 @@ struct Window{
  std::mutex m_dvCapabilityMutex;bool m_aiActive=true;int m_aiPolicy=17,m_aiSelectionPolicy=0;
  bool m_aiReady=true,m_aiFallback=false,m_dvFatalConsumed=false;
  DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
+ bool RejectGeneratedDVCurve(auto&&...){return false;}
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,auto){if(!m_dvFatalConsumed)m_dvFatalReason=reason;}
  struct Binding{int stream{},revision{},picture{};}m_aiActivation{7,17,1};
  enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
  struct Picture{struct{int profile=0;}doviSourceInfo;Binding doviSourceBinding;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;}picture{{},{7,17,1}};
@@ -811,7 +932,8 @@ int main(){
     def test_mode_reentry_reuses_existing_output_admission_without_reconfiguring_pool(self):
         source=body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp').read_text(),
                     'HDR10AIQueuePreparation CLinuxRendererGLES::CaptureHDR10AIQueue(')
-        selection=source[source.index('  const auto preferences ='):]
+        at=source.index('  const auto preferences =')
+        selection=source[at:source.index(';',at)+1]+source[source.index('  if (preferences.hdr10Source',at):]
         execute(r'''
 #include <cassert>
 #include <functional>

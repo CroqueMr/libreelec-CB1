@@ -40,6 +40,10 @@
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">FF65E18D</value>
     <value>FFC6CED2</value>
   </variable>
+  <variable name="DVPanelProfile">
+    <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ToneCurve))">$INFO[Window(playerprocessinfo).Property(DV.ToneCurve)]</value>
+    <value>$LOCALIZE[41691]</value>
+  </variable>
   <variable name="DVModeDetail">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))">$INFO[Window(playerprocessinfo).Property(DV.Engine)]$INFO[Window(playerprocessinfo).Property(DV.Circuit), · ]</value>
     <value>$LOCALIZE[41686]</value>
@@ -98,16 +102,30 @@
   </variable>
   <include name="DVColumnHeading">
     <param name="left"/><param name="title"/><param name="primary"/><param name="secondary"/>
+    <param name="primaryCaption" default=""/><param name="secondaryCaption" default=""/>
+    <param name="showCaptions" default="false"/><param name="valueLeft" default="0"/><param name="valueAlign" default="left"/><param name="secondaryColor" default="FF8C989E"/>
     <definition>
       <control type="group"><left>$PARAM[left]</left><top>28</top><width>548</width><height>112</height>
         <control type="label"><height>44</height><aligny>center</aligny>
           <font>CB1.InfoHero</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[title]</label>
         </control>
-        <control type="label"><top>46</top><height>30</height>
-          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FFEEF2F3</textcolor><label>$PARAM[primary]</label><scroll>false</scroll>
+        <control type="label"><top>46</top><width>166</width><height>30</height>
+          <visible>$PARAM[showCaptions]</visible>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[primaryCaption]</label>
+          <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
-        <control type="label"><top>76</top><height>30</height>
-          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondary]</label><scroll>false</scroll>
+        <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>46</top><height>30</height><align>$PARAM[valueAlign]</align>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FFEEF2F3</textcolor><label>$PARAM[primary]</label>
+          <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+        </control>
+        <control type="label"><top>76</top><width>166</width><height>30</height>
+          <visible>$PARAM[showCaptions]</visible>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
+          <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+        </control>
+        <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>76</top><height>30</height><align>$PARAM[valueAlign]</align>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>$PARAM[secondaryColor]</textcolor><label>$PARAM[secondary]</label>
+          <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="image"><top>111</top><height>1</height>
           <texture colordiffuse="FF2C3134">special://xbmc/media/cb1-white.png</texture>
@@ -268,6 +286,7 @@
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41305]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.VideoUpscaler)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.VideoUpscaler))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41629]"/><param name="value" value="$INFO[Player.Process(deintmethod)]"/><param name="visible" value="String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41620]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41701]"/><param name="value" value="$VAR[DVModeDetail]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41674]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"/></include>
       <!-- The upscaler is set only while the FEL is reconstructed, so it shares the FEL row. -->
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41636]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"/></include>
@@ -379,7 +398,12 @@
           <texture border="60">special://xbmc/media/cb1-glass.png</texture>
         </control>
         <include content="DVColumnHeading"><param name="left" value="40"/><param name="title" value="$LOCALIZE[41654]"/><param name="primary" value="$VAR[DVSourceFormat]"/><param name="secondary" value="$VAR[DVInputAudio]"/></include>
-        <include content="DVColumnHeading"><param name="left" value="654"/><param name="title" value="$LOCALIZE[41697]"/><param name="primary" value="$VAR[DVPanelMode]"/><param name="secondary" value="$VAR[DVModeDetail]"/></include>
+        <include content="DVColumnHeading">
+          <param name="left" value="654"/><param name="title" value="$LOCALIZE[41697]"/>
+          <param name="primary" value="$VAR[DVPanelMode]"/><param name="primaryCaption" value="$LOCALIZE[42608]"/>
+          <param name="secondary" value="$VAR[DVPanelProfile]"/><param name="secondaryCaption" value="$LOCALIZE[42747]"/>
+          <param name="showCaptions" value="true"/><param name="valueLeft" value="170"/><param name="valueAlign" value="right"/><param name="secondaryColor" value="FFEEF2F3"/>
+        </include>
         <include content="DVColumnHeading"><param name="left" value="1268"/><param name="title" value="$LOCALIZE[40879]"/><param name="primary" value="$VAR[DVOutputFormat]"/><param name="secondary" value="$VAR[DVOutputAudio]"/></include>
         <control type="grouplist" id="$PARAM[col1]"><left>40</left><top>108</top><width>548</width><height>1500</height><itemgap>0</itemgap><usecontrolcoords>true</usecontrolcoords>
           <include>DVColumnSpacer</include>
@@ -416,91 +440,128 @@
       <include content="DVProcessLayout"><param name="height" value="700"/><param name="background" value="740"/><param name="panel" value="9601"/><param name="surface" value="9611"/><param name="col1" value="9630"/><param name="col2" value="9631"/><param name="col3" value="9632"/><param name="dv" value="false"/><param name="gauge" value="9401"/><param name="memory" value="9403"/></include>
     </control>
   </include>
+  <include name="CB1PlaybackTab">
+    <param name="left"/><param name="width"/><param name="label"/><param name="active"/>
+    <definition>
+      <control type="group">
+        <left>$PARAM[left]</left><width>$PARAM[width]</width><height>34</height>
+        <control type="image">
+          <left>10</left><right>10</right><top>32</top><height>2</height>
+          <texture colordiffuse="FF65E18D">special://xbmc/media/cb1-white.png</texture>
+          <visible>$PARAM[active]</visible>
+        </control>
+        <control type="label">
+          <height>32</height><font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont>
+          <align>center</align><aligny>center</aligny><textcolor>FF65E18D</textcolor>
+          <label>$PARAM[label]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+          <visible>$PARAM[active]</visible>
+        </control>
+        <control type="label">
+          <height>32</height><font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont>
+          <align>center</align><aligny>center</aligny><textcolor>FFC2CCCF</textcolor>
+          <label>$PARAM[label]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+          <visible>![$PARAM[active]]</visible>
+        </control>
+      </control>
+    </definition>
+  </include>
   <include name="CB1PlaybackModeLayout">
     <control type="group" id="9100">
-      <right>42</right><bottom>66</bottom><width>608</width><height>470</height>
+      <right>42</right><bottom>66</bottom><width>608</width><height>510</height>
       <control type="image" id="9101">
-        <width>608</width><height>470</height>
+        <width>608</width><height>510</height>
         <texture border="30">special://xbmc/media/cb1-switch-panel.png</texture>
       </control>
       <control type="label" id="1">
-        <left>24</left><top>19</top><width>224</width><height>32</height>
+        <left>24</left><top>19</top><width>560</width><height>32</height>
         <font>CB1.SwitchTitle</font><fitfont>CB1.SwitchTitleCompact</fitfont><textcolor>FFF2F5F6</textcolor><aligny>center</aligny>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-      </control>
-      <control type="group">
-        <left>256</left><top>19</top><width>328</width><height>32</height>
-        <visible>String.IsEqual(Window.Property(CB1.SwitchTabs),true)</visible>
-        <control type="label">
-          <left>0</left><top>0</top><width>18</width><height>32</height>
-          <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
-          <label>&#8249;</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-        </control>
-        <control type="image">
-          <left>22</left><top>1</top><width>136</width><height>30</height>
-          <texture border="8" colordiffuse="FF435157">special://xbmc/media/cb1-chip.png</texture>
-          <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="label">
-          <left>22</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
-          <label>$LOCALIZE[41518]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-          <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="label">
-          <left>22</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
-          <label>$LOCALIZE[41518]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-          <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="image">
-          <left>170</left><top>1</top><width>136</width><height>30</height>
-          <texture border="8" colordiffuse="FF435157">special://xbmc/media/cb1-chip.png</texture>
-          <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="label">
-          <left>170</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FF65E18D</textcolor><align>center</align><aligny>center</aligny>
-          <label>$LOCALIZE[41519]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-          <visible>!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="label">
-          <left>170</left><top>0</top><width>136</width><height>32</height>
-          <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
-          <label>$LOCALIZE[41519]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-          <visible>String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)</visible>
-        </control>
-        <control type="label">
-          <left>310</left><top>0</top><width>18</width><height>32</height>
-          <font>CB1.SwitchBody</font><fitfont>CB1.SwitchBodyCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>center</align><aligny>center</aligny>
-          <label>&#8250;</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
-        </control>
       </control>
       <control type="label" id="2"><visible>false</visible></control>
       <control type="label">
         <left>24</left><top>61</top><width>196</width><height>26</height>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><aligny>center</aligny>
+        <visible>!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
         <label>$LOCALIZE[41654]  $INFO[Window.Property(CB1.SwitchInput)]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="label">
         <left>224</left><top>61</top><width>344</width><height>26</height>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFC2CCCF</textcolor><align>right</align><aligny>center</aligny>
+        <visible>!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
         <label>$LOCALIZE[40879]  $INFO[Window.Property(CB1.SwitchOutput)]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
+      <control type="label">
+        <left>24</left><top>61</top><width>169</width><height>26</height>
+        <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><aligny>center</aligny>
+        <visible>String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
+        <label>$LOCALIZE[42608]</label>
+        <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+      </control>
+      <control type="label">
+        <left>201</left><top>61</top><width>367</width><height>26</height>
+        <font>CB1.SwitchHelp</font><textcolor>FFC2CCCF</textcolor><align>right</align><aligny>center</aligny>
+        <visible>String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
+        <label>$INFO[Window.Property(CB1.SwitchCircuit)]</label>
+        <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+      </control>
+      <control type="group" id="9110">
+        <left>24</left><top>98</top><width>560</width><height>34</height>
+        <visible>String.IsEqual(Window.Property(CB1.SwitchTabs),true) + [String.IsEqual(Window.Property(CB1.SwitchProfiles),true) | String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)]</visible>
+        <control type="group">
+          <width>560</width><height>34</height>
+          <visible>String.IsEqual(Window.Property(CB1.SwitchProfiles),true) + String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)</visible>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="0"/><param name="width" value="187"/><param name="label" value="$LOCALIZE[41519]"/>
+            <param name="active" value="!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true) + !String.IsEqual(Window.Property(CB1.PlaybackCurves),true)"/>
+          </include>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="187"/><param name="width" value="186"/><param name="label" value="$LOCALIZE[42750]"/>
+            <param name="active" value="String.IsEqual(Window.Property(CB1.PlaybackCurves),true)"/>
+          </include>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="373"/><param name="width" value="187"/><param name="label" value="$LOCALIZE[41518]"/>
+            <param name="active" value="String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)"/>
+          </include>
+        </control>
+        <control type="group">
+          <width>560</width><height>34</height>
+          <visible>!String.IsEqual(Window.Property(CB1.SwitchProfiles),true) + String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)</visible>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="0"/><param name="width" value="280"/><param name="label" value="$LOCALIZE[41519]"/>
+            <param name="active" value="!String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)"/>
+          </include>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="280"/><param name="width" value="280"/><param name="label" value="$LOCALIZE[41518]"/>
+            <param name="active" value="String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)"/>
+          </include>
+        </control>
+        <control type="group">
+          <width>560</width><height>34</height>
+          <visible>String.IsEqual(Window.Property(CB1.SwitchProfiles),true) + !String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)</visible>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="0"/><param name="width" value="280"/><param name="label" value="$LOCALIZE[41519]"/>
+            <param name="active" value="!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)"/>
+          </include>
+          <include content="CB1PlaybackTab">
+            <param name="left" value="280"/><param name="width" value="280"/><param name="label" value="$LOCALIZE[42750]"/>
+            <param name="active" value="String.IsEqual(Window.Property(CB1.PlaybackCurves),true)"/>
+          </include>
+        </control>
+      </control>
       <control type="image">
-        <left>24</left><top>94</top><width>560</width><height>1</height>
+        <left>24</left><top>133</top><width>560</width><height>1</height>
         <texture colordiffuse="FF3A4448">special://xbmc/media/cb1-white.png</texture>
       </control>
       <control type="list" id="3">
-        <left>24</left><top>104</top><width>560</width><height>342</height>
+        <left>24</left><top>144</top><width>560</width><height>342</height>
         <orientation>vertical</orientation><scrolltime>0</scrolltime>
         <onup>3</onup><ondown>3</ondown><onleft>3</onleft><onright>3</onright>
         <include>CB1PlaybackModeRows</include>
       </control>
       <control type="list" id="6">
-        <left>24</left><top>104</top><width>560</width><height>342</height>
+        <left>24</left><top>144</top><width>560</width><height>342</height>
         <orientation>vertical</orientation><scrolltime>0</scrolltime>
         <onup>6</onup><ondown>6</ondown><onleft>6</onleft><onright>6</onright>
         <include>CB1PlaybackModeRows</include>

@@ -106,6 +106,7 @@ public:
  enum class FrameStatus {Failed,Pending,Busy,Ready,Reused,Unsupported};
  struct Layer {
   dvbridge_gl_layout layout{}; int width{64},height{48}; dvbridge_gl_plane planes[3]{};
+  int originalELWidth{},originalELHeight{};
   double pts{42}; DVBRIDGE::SourceBinding binding{7,1,3}; std::shared_ptr<void> lease;
   AVChromaLocation chromaLocation{AVCHROMA_LOC_UNSPECIFIED};
  };
@@ -132,13 +133,15 @@ public:
  Layer submitted{}; bool hasEL{},packed{},async{}; int filter{-1},submissions{};
  const dvbridge_policy* policy{}; FrameStatus renderStatus{FrameStatus::Ready};
  FrameStatus PrepareFrame(const Layer&,const Layer* el,const CDVMetadataBuffer&,dvbridge_geometry,
-     const DVBRIDGE::OutputPreferences& p,bool allowPacked,const dvbridge_policy* selected,bool allowAsync) {
+     const DVBRIDGE::OutputPreferences& p,bool allowPacked,const dvbridge_policy* selected,bool allowAsync,
+     const void* curve=nullptr,const std::string& curveName={}) {
   ++submissions; hasEL=el; submitted=el?*el:Layer{}; filter=p.felUpscaling;
   packed=allowPacked; async=allowAsync; policy=selected; return renderStatus;
  }
  FrameStatus PrepareHardwareFrame(const Layer& base,std::shared_ptr<AVFrame> enhancement,
      DVBRIDGE::SourceBinding enhancementBinding,const CDVMetadataBuffer& metadata,dvbridge_geometry geometry,
-     const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync) METHOD
+     const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync,
+     const void* curve=nullptr,const std::string& curveName={}) METHOD
 };
 int main() {
  using Status=CDVBridgeGLES::FrameStatus;
@@ -154,6 +157,7 @@ int main() {
   assert(run()==Status::Ready);
   assert(lastChroma==PL_CHROMA_TOP_LEFT);
   assert(r.hasEL && r.submitted.layout==DVBRIDGE_Y416 && r.submitted.width==64 && r.submitted.height==48);
+  assert(r.submitted.originalELWidth==32 && r.submitted.originalELHeight==24);
   assert(r.submitted.planes[0].texture==17 && r.submitted.binding==base.binding && r.submitted.pts==42);
   assert(r.filter==0 && r.packed && r.async && r.policy==&selected);
   assert(r.m_hardwareFELVpp);
@@ -169,6 +173,7 @@ int main() {
   assert(run()==Status::Pending); // Policy switch may not reuse a full-size VPP result.
   assert(r.hasEL && r.submitted.layout==DVBRIDGE_P010 && r.submitted.width==32 && r.submitted.height==24);
   assert(!r.m_hardwareFELVpp);
+  assert(r.submitted.originalELWidth==32 && r.submitted.originalELHeight==24);
   assert(r.submitted.planes[0].texture==17 && r.submitted.binding==base.binding && r.filter==1);
   assert(r.submitted.lease!=first && scaledImages==1); // Previous GPU owner still retains its VPP image.
   first.reset(); assert(scaledImages==0);

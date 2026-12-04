@@ -27,6 +27,39 @@ template<class...T>void DiagnosticFailureLog(const char* stage,bool,int level,fm
 
 
 class PlaybackStallDiagnostics(unittest.TestCase):
+    def test_beta_stop_witnesses_precede_blocking_operations(self):
+        close = runtime.function('xbmc/cores/VideoPlayer/VideoPlayer.cpp',
+                                 'bool CVideoPlayer::CloseFile(')
+        worker = runtime.function('xbmc/cores/VideoPlayer/VideoPlayer.cpp',
+                                  'void CVideoPlayer::OnExit()')
+        restore = runtime.function('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp',
+                                   'bool CWinSystemGbmGLESContext::EndDVBridge()')
+        ordinary = runtime.function('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp',
+                                    'void CWinSystemGbmGLESContext::PresentFrame(')
+        retire = runtime.function('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp',
+                                  'bool CWinSystemGbmGLESContext::SetVideoOutput(')
+        atomic = runtime.function('xbmc/windowing/gbm/drm/DRMAtomic.cpp',
+                                  'bool CDRMAtomic::DrmAtomicCommit(')
+        for source in (close, worker, restore, ordinary, retire, atomic):
+            self.assertIn('BetaExtensiveDiagnosticsEnabled()', source)
+        self.assertLess(close.index('phase=renderer-uninit'), close.index('m_renderManager.UnInit()'))
+        self.assertLess(close.index('phase=player-join'), close.index('StopThread();'))
+        self.assertGreater(close.index('phase=done'), close.rindex('StopThread();'))
+        self.assertLess(worker.index('phase=audio-close'), worker.index('CloseStream(m_CurrentAudio'))
+        self.assertLess(worker.index('phase=video-close'), worker.index('CloseStream(m_CurrentVideo'))
+        self.assertLess(restore.index('phase=prepare-home-frame'),
+                        restore.index('glFinish()', restore.index('phase=prepare-home-frame')))
+        self.assertLess(retire.index('phase=retire-output'),
+                        retire.index('FenceLastUse()', retire.index('phase=retire-output')))
+        home = ordinary.index('phase=ordinary-home-frame')
+        self.assertLess(home, ordinary.index('TrySwapBuffers()', home))
+        self.assertGreater(ordinary.index('phase=ordinary-home-restored'),
+                           ordinary.index('CompleteDVOutputSurface(true)', home))
+        self.assertLess(atomic.index('phase=atomic-test'), atomic.index('TestAtomicFrame('))
+        commit = atomic.index('ret = drmModeAtomicCommit(')
+        self.assertLess(atomic.index('phase=atomic-submit'), commit)
+        self.assertGreater(atomic.index('phase=atomic-return'), commit)
+
     def test_native_health_uses_current_worker_not_prior_cb1_flags(self):
         source = (runtime.TREE/'xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp').read_text()
         start = source.index('  if (DVBRIDGE::DetailedDiagnosticsEnabled()',

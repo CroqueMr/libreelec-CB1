@@ -13,6 +13,19 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/cb1-stage.py"
 
 
 class StagingTests(unittest.TestCase):
+    def test_v2_overlay_inventory_is_locked(self):
+        tree = SCRIPT.parents[1]
+        lock = json.loads((tree / 'config/cb1-source-lock.json').read_text())
+        engine = tree / 'packages/multimedia/cb1-engine'
+        revision = re.search(r'^PKG_VERSION="([0-9a-f]{40})"$',
+                             (engine / 'package.mk').read_text(), re.M).group(1)
+        paths = [*(tree / 'packages/mediacenter/kodi/cb1-v2').glob('*.patch'),
+                 *(engine / 'patches' / revision).glob('*.patch'),
+                 *(tree / 'projects/Generic/filesystem/usr/share/kodi/media/cb1').rglob('*')]
+        expected = {p.relative_to(tree).as_posix() for p in paths if p.is_file()}
+        self.assertFalse(expected - lock['integration_files'].keys(),
+                         sorted(expected - lock['integration_files'].keys()))
+
     def test_kodi_patch_inventory_matches_its_owners(self):
         tree = SCRIPT.parents[1]
         owners = json.loads((tree / 'config/cb1-patch-index.json').read_text())

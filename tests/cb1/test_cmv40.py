@@ -79,7 +79,9 @@ int main(){
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
-namespace DVBRIDGE { ENUMS struct OutputPreferences PREFERENCES }
+#include <array>
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
+namespace DVBRIDGE { ENUMS using CurveChoices=std::array<uint64_t,8>; struct OutputPreferences PREFERENCES }
 int main(){
  using namespace DVBRIDGE;
  OutputPreferences p;
@@ -104,7 +106,7 @@ int main(){
  p.output=OutputMode::AdaptiveB;p.peak=0;
  assert(prepareOptions(nullptr)==FrameStatus::Unsupported && preparations==2);
  p=authored;
- for(auto mode:{DVBRIDGE_MODE_STANDARD,DVBRIDGE_MODE_MASTER_REFERENCE}){
+ for(auto mode:{DVBRIDGE_MODE_STANDARD,DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
   auto o=p.CMv40Options(mode);
   assert(o.mode==CB1_CMV40_AUTO2 && o.headroom==20 && o.tv_peak==1234);
   assert(p.CMv40Options(mode,true).mode==CB1_CMV40_DISABLED);
@@ -121,7 +123,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);(root/'test.cpp').write_text(program)
             prefix=Path(os.environ['FFMPEG_TEST_PREFIX'])
-            cmd=['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(repo/'CB1/src'),'-I'+str(prefix/'include'),str(root/'test.cpp'),'-o',str(root/'test')]
+            cmd=['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE',str(repo/'CB1')))/'src'),'-I'+str(prefix/'include'),'-I'+str(tree/'xbmc'),str(root/'test.cpp'),'-o',str(root/'test')]
             built=subprocess.run(cmd,text=True,capture_output=True)
             self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(root/'test')],text=True,capture_output=True)

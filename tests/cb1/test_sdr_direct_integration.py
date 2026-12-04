@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import os
 import shlex
+import re
 from test_native_video_source import TREE, body
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,15 +16,20 @@ class SDRDirectIntegration(unittest.TestCase):
         renderer = (TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         header = (TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h').read_text()
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        settings = settings[:settings.index('inline std::mutex& OutputSettingsMutex()')]
+        recipe_enum = 'enum class CurveRecipe ' + body(settings,'enum class CurveRecipe') + ';'
+        recipe_function = 'inline CurveRecipe PreparedCurveRecipe(const dvbridge_policy& policy, bool generated) ' + body(settings,'inline CurveRecipe PreparedCurveRecipe(')
+        settings = settings[:settings.index('inline std::mutex& OutputSettingsMutex()')] + recipe_enum + '\n' + recipe_function
         settings = '\n'.join(line for line in settings.splitlines() if not line.startswith(('#include','#pragma')))+'\n}\n'
         snapshot = body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h').read_text(),'struct StreamSnapshot')
         # The real shipping build enables AI; retain its plain telemetry fields
         # while this deterministic external-boundary fixture disables model code.
         snapshot = snapshot.replace('#ifdef CB1_HAS_HDR10_AI', '#if 1')
-        cls = 'class CDVBridgeGLES\n'+body(header,'class CDVBridgeGLES\n').replace('private:', 'public:')+';'
+        cls = 'struct Picture;\nusing VideoPicture = Picture;\nclass CDVBridgeGLES\n'+body(header,'class CDVBridgeGLES\n').replace('private:', 'public:')+';'
         signatures = (
-            'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const Layer* enhancement,\n    const CDVMetadataBuffer& metadata, dvbridge_geometry geometry,\n    const DVBRIDGE::OutputPreferences& preferences, bool allowPacked, const dvbridge_policy* selected,\n    bool allowAsync)',
+            re.search(r'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame\([^)]*\)', renderer).group(),
+            'void CDVBridgeGLES::BeginStudioPeak(bool source)',
+            'std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> CDVBridgeGLES::StudioPeakAttempt() const',
+            'bool CDVBridgeGLES::PlayerLedCpuPending() const',
             'bool CDVBridgeGLES::ResolveHDR10(bool limited)',
             'bool CDVBridgeGLES::Presented(bool success, const Submission& submission)',
             'void CDVBridgeGLES::PreparedAudit(std::string_view sdr)')
@@ -43,7 +49,13 @@ class SDRDirectIntegration(unittest.TestCase):
             metadata_owner = decoded.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)\n  {', native_export)
             decoded = decoded[:native_export] + decoded[metadata_owner:]
         start = producer.index('  layer.lease=buffer.doviSourcePicture;')
-        layer_copy = producer[start:producer.index('  layer.sourceSerial=',start)]
+        layer_copy = '''
+        constexpr int index = 0;
+        auto ReferenceTestImage = [&](int slot) {
+          assert(slot == index);
+          return !source.doviSourceInfo.profile && source.hdrType == StreamHdrType::HDR_TYPE_HDR10 ? picture : nullptr;
+        };
+        ''' + producer[start:producer.index('  layer.sourceSerial=',start)]
         hints = (TREE/'xbmc/cores/VideoPlayer/DVDStreamInfo.cpp').read_text()
         provenance = Path(__file__).with_name('sdr_direct_provenance.cpp').read_text()
         for token,code in {'@ADMISSION@':admission,'@DEMUX_COPY@':demux_copy,
@@ -52,7 +64,8 @@ class SDRDirectIntegration(unittest.TestCase):
             '@FEL_IDENTITY@':body(decoder,'struct FELBaseIdentity'),
             '@LAYER_BINDING@':next(line for line in producer.splitlines() if 'layer.binding=plain ?' in line)}.items():
             provenance = provenance.replace(token,code)
-        program = (Path(__file__).with_name('sdr_direct_owners.cpp')).read_text()
+        program = '#include "cores/VideoPlayer/CB1StudioLiveEdit.h"\n' + (Path(__file__).with_name('sdr_direct_owners.cpp')).read_text()
+        settings += 'namespace CB1::ToneCurves { inline constexpr bool AdaptivePresetLab = false; inline bool HDR10PlusCurveLabEnabled() { return false; } }\n'
         program = program.replace('@SETTINGS@',settings).replace('@CLASS@',cls).replace('@SNAPSHOT@',snapshot).replace('@METHODS@',methods).replace('@PROVENANCE@',provenance)
         program = program.replace('@CHROMA@',body(renderer,'pl_chroma_location SourceChroma(')).replace('@IMPORT@',body(renderer,'bool ImportDVLayer('))
         context_signatures = (
@@ -118,10 +131,11 @@ bool query=true,drawOK=true,resolveOK=true;
 namespace DVBRIDGE {bool DetailedDiagnosticsEnabled(){return false;}}
 std::string SDRPreparationAudit(const Frame&,const Frame*,const Metadata&,Geometry,int,unsigned,bool,double,double,const std::array<int,7>&){return {};}
 template<class...T>bool dvbridge_render_sdr_policy_direct_eligible(T...){return query;}
-template<class...T>bool dvbridge_render_hdr10_policy_direct(T...){++directCalls;return drawOK;}
+template<class...T>bool dvbridge_render_hdr10_policy_direct_curve(T...){++directCalls;return drawOK;}
+template<class...T>bool dvbridge_render_sdr_policy_direct_curve(T...){++directCalls;return drawOK;}
 bool dvbridge_render_sdr_policy_rgb(int*,const dvbridge_policy*,Identity*,Frame*,const void*,size_t,double,double,Geometry){++stagedCalls;return true;}
-bool dvbridge_render_hdr10_policy_rgb(int*,const dvbridge_policy*,Identity*,Frame*,const void*,size_t,double,double,Geometry){++stagedCalls;return true;}
-template<class...T>bool dvbridge_render_sdr_policy_resolve(T...){++resolveCalls;return resolveOK;}
+bool dvbridge_render_hdr10_policy_rgb_curve(int*,const dvbridge_policy*,Identity*,Frame*,const void*,size_t,double,double,Geometry,const void* dtm){assert(!dtm);++stagedCalls;return true;}
+template<class...T>bool dvbridge_render_sdr_policy_resolve_curve(T...){++resolveCalls;return resolveOK;}
 void dvbridge_render_policy_cancel(int*){}
 void dvbridge_gl_frame_release(dvbridge_gl_frame*){++releases;}
 struct Renderer {
@@ -135,7 +149,7 @@ struct Renderer {
  FrameStatus prepare(Layer base,Metadata metadata,bool allowPacked=true){
   const Layer*enhancement=nullptr;Geometry geometry;dvbridge_policy policy{};policy.mode=DVBRIDGE_MODE_SDR;
   dvbridge_gl_frame bl{},el{};double elPts=base.pts;FrameStatus result=FrameStatus::Failed;
-  std::string sdrAudit;
+  std::string sdrAudit;const void* dtm=nullptr;
   { BRANCH
   return result;
  }

@@ -1,4 +1,5 @@
 """Run the shipped default/session, complete dialog and native action-label owners."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -23,7 +24,28 @@ class PlaybackDefaultsTests(unittest.TestCase):
         header = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         header = '\n'.join(line for line in header.splitlines() if not line.startswith('#include'))
         source = (TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        choices = re.search(r'struct Choice.*?dvChoices\[\].*?;', source, re.S).group()
+        choices = 'using CB1::ToneCurves::CurveSource;'
+        helpers = '\n'.join(
+            signature + " " + body(source, signature) for signature in (
+                "CurveSource CurveSourceFor(StreamHdrType source)",
+                "bool ManagedOnly(CurveCircuit circuit)",
+                "bool AdaptiveParent(CurveCircuit circuit)",
+                "bool PresetOnly(CurveCircuit circuit)",
+                "std::optional<CurveCircuit> MenuCurve(const CB1::ToneCurves::PlaybackChoice& choice)",
+            ))
+        runtime = (TREE/'xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h').read_text()
+        processing = runtime[runtime.index("inline Processing::Capabilities ProcessingCapabilities("):
+                             runtime.index("inline CB1::Processing::Config BaseCurveConfig(")]
+        target = (TREE/'xbmc/cores/VideoPlayer/CB1ProcessingTarget.h').read_text()
+        target = target[target.index("struct ProfileTarget"):target.index("// One readback")]
+        token = "inline std::array<uint64_t,3> LldvTargetToken(const ProfileTarget& target)"
+        helpers += "\nnamespace CB1::Processing {\n" + target + "\n" + token + body((TREE/'xbmc/cores/VideoPlayer/CB1ProcessingTarget.h').read_text(),"LldvTargetToken(") + "\n}\n"
+        signature = "bool FitsMenuProfile(CurveCircuit circuit, const CB1::ToneCurves::Curve& profile, const CB1::Processing::ProfileTarget& target)"
+        helpers += "\nnamespace CB1::ToneCurves {\n" + processing + "\n}\n" + signature + body(source, "FitsMenuProfile(")
+        selectors = source[source.index("std::shared_ptr<CSettingInt> PlaybackChoiceSetting("):
+                           source.index("bool CDVPlaybackModes::ShowMenu(")].rstrip()
+        # The helpers live in an anonymous namespace in Kodi.
+        selectors = selectors[:selectors.rindex("}")]
         menu = body(source, 'bool CDVPlaybackModes::ShowMenu(')
         label = ''
         if 'CDVPlaybackModes::DefaultPlaybackLabel(' in source:
@@ -39,6 +61,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -52,9 +75,16 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #ifndef CB1_TEST_NO_AI
 #define CB1_HAS_HDR10_AI
 #endif
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+#include "cores/VideoPlayer/CB1AdvancedTone.h"
+#include "cores/VideoPlayer/CB1ToneCurveRoute.h"
+#include "dialogs/DVPlaybackCurveMenu.h"
+using CB1::ToneCurves::CurveCircuit;
+using CB1::ToneCurves::QuickSwitchPage;
 struct Settings {
  std::map<std::string,int> ints;std::map<std::string,double> numbers;
  unsigned writes=0,saves=0;std::string fail;
@@ -87,21 +117,28 @@ struct Strings {std::string Get(int id)const{return std::to_string(id);}};
 struct Resources {const Strings& GetLocalizeStrings(){static Strings s;return s;}} resources;
 struct CFileItem {CFileItem(std::string){}void SetLabel2(std::string){}void SetProperty(std::string,CVariant){}
  void SetProperty(std::string,const char*){}bool HasProperty(const std::string& key){return key=="CB1.UpscalerMethod";}
- CVariant GetProperty(std::string key){return key=="CB1.UpscalerMethod" ? CVariant(19) : CVariant{};}};
+ CVariant GetProperty(std::string key){return key=="CB1.UpscalerMethod" ? CVariant(19) : CVariant{};}
+ void Select(bool v){selected=v;}bool IsSelected()const{return selected;}bool selected{};};
+struct CFileItemList {int Size()const{return 0;}CFileItem* Get(int){return nullptr;}};
 struct CGUIDialogSelect {
  int selected=0,current=-1,method=19,refreshes=0;
  bool confirmed=true,upscalers=false,stale=false;std::vector<CFileItem> items;
  std::function<void(int)> selectUpscaler;
  void Reset(){items.clear();selectUpscaler={};}template<class T>void SetHeading(T){}void SetUseDetails(bool){}
- void Add(const CFileItem& item){items.push_back(item);}void SetSelected(int i){current=i;}
+ int Add(const CFileItem& item){items.push_back(item);return items.size()-1;}void SetSelected(int i){current=i;}
  void SetProperty(const char*,CVariant){}
  void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;if(upscalers && selectUpscaler)selectUpscaler(method);}
+ void Close(bool){}
+ void SetPlaybackRefresh(std::function<bool(CFileItemList&)>){}
+ void SetPlaybackFocus(int i){current=i;}
+ int PlaybackFocus()const{return selected;}
+ QuickSwitchPage PlaybackPageRequested()const{return QuickSwitchPage::None;}
  bool IsPlaybackUpscalerPage(){return upscalers;}
  std::shared_ptr<CFileItem> GetSelectedFileItem(){return upscalers?std::make_shared<CFileItem>("FSR"):nullptr;}
  bool IsConfirmed(){return confirmed;}int GetSelectedItem(){return selected;}
 } dialog;
 constexpr int WINDOW_DIALOG_SELECT=1,LOGINFO=1,LOGERROR=2;
-struct CLog {template<class... T>static void Log(T...){}};
+struct CLog {template<class... T>static void Log(int level,T&&...){assert(level==LOGERROR);}};
 struct CGUIDialogKaiToast {
  enum { Error };
  static inline int errors=0;
@@ -120,10 +157,12 @@ struct AppComponents {template<class T>T* GetComponent(){return &player;}} appCo
 struct AppMessenger {void PostMsg(int,int){assert(false);}} appMessenger;
 enum class VideoOutputType {DolbyVision,HDR10,HDR10Plus,HLG,SDR};
 struct DataCacheCore {
- struct VideoInfo {std::optional<VideoOutputType> outputType;struct {unsigned flags;bool lldv, sdrExpanded;} output;};
+ struct VideoInfo {std::optional<VideoOutputType> outputType;struct {unsigned flags;bool lldv, sdrExpanded;double target;int nativeCurveCircuit,nativeCurveReason;} output;uint64_t informationGeneration;};
  static inline VideoInfo recording{};
  VideoInfo GetVideoProcessingInfo(){return recording;}
+ uint64_t GetVideoProcessingGeneration(){return 1;}
 };
+using VideoProcessingInfo=DataCacheCore::VideoInfo;
 void FillPlaybackUpscalers(CGUIDialogSelect& dialog,const CApplicationPlayer&,
                           const DataCacheCore::VideoInfo&,std::function<void(int)> action={}){
  if(action)dialog.selectUpscaler=std::move(action);else ++dialog.refreshes;
@@ -138,6 +177,7 @@ struct CServiceBroker {static auto& GetAppComponents(){return appComponents;}
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t revision=1;return ++revision;}
  template<class... T>void DiagnosticLog(T...){}
  struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities;} transaction;};static Snapshot Read(){return {};}};}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
@@ -159,8 +199,28 @@ struct CSettingConditions {
 };
 struct StringUtils {template<class... T>static std::string Format(std::string text,T...){return text;}};
 CHOICES
-bool ShowLldvFormatMenu(bool,bool){return false;}
+HELPERS
+// Default-selector tests do not have a renderer or open the curve sheet.
+struct CurveReference {uint64_t id{}, revision{}; bool adaptive{}; CB1::Processing::ProfileTarget target{};};
+bool PlayingSDR(){return false;}
+bool CurveCircuitAvailable(CurveCircuit){return false;}
+double CurveTarget(CurveCircuit,const DVBRIDGE::OutputPreferences&){assert(false);return 0;}
+CB1::Processing::ProfileTarget ReadCurveTarget(CurveCircuit,const DVBRIDGE::OutputPreferences&,bool=false){assert(false);return {};}
+bool CircuitPresented(CurveCircuit,const DataCacheCore::VideoInfo&){return false;}
+void NotifyCurveSwitchFailure(int=42627){}
+int ProfileFailureLabel(std::string_view){return 42627;}
+void ClearQuickSwitchProperties(CGUIDialogSelect&){}
+std::string PlaybackOutputName(const DataCacheCore::VideoInfo&){return {};}
+template<class F, class G> bool ShowCurveChoices(CGUIDialogSelect&,CurveCircuit,const std::string&,uint64_t,F,G){
+ assert(false);return false;
+}
+namespace CB1::ToneCurves {std::string ProfileFile(){assert(false);return {};}}
+struct LldvMenuChoice {int preference{};uint32_t connector{};uint64_t edid{};unsigned transportBit{};};
+std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int preference,bool,bool){return LldvMenuChoice{preference,1,1};}
+LIVE_CHOICE_FUNCTIONS
+constexpr int LOGDEBUG=0;
 struct CDVPlaybackModes {
+ static nlohmann::json HandleProcessingRequest(const nlohmann::json&,bool){assert(false);return {};}
  static inline StreamHdrType source=StreamHdrType::HDR_TYPE_DOLBYVISION;
  static bool MenuEnabled(){return true;}static StreamHdrType SourceType(){return source;}
  static bool ShowMenu(bool settingsMenu=false) MENU
@@ -176,51 +236,69 @@ std::string actionValue(const char* setting="dvbridge.playback"){std::string str
  switch(SettingType::Action){case SettingType::Action: ACTION}return strText;}
 bool choose(StreamHdrType type,int index,bool settings=false){CDVPlaybackModes::source=type;dialog.selected=index;return CDVPlaybackModes::ShowMenu(settings);}
 int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::string scenario=argv[1];
- stored->ints={{"dvbridge.outputmode",1},{"dvbridge.hdr10method",1},{"dvbridge.hdr10source",1},
+ stored->ints={{"dvbridge.legacycircuits",1},{"dvbridge.outputmode",1},{"dvbridge.hdr10method",1},{"dvbridge.hdr10source",1},
  {"dvbridge.hdr10plussource",3},{"dvbridge.hlgsource",1},{"dvbridge.tvgamut",2},{"dvbridge.expertgamut",2}};
  stored->numbers={{"dvbridge.tvpeak",1000},{"dvbridge.expertpeak",1000}};
  SelectOutputSettings();auto initial=FrameOutputSettings();auto saved=stored->ints;
  if(scenario=="default-edits"){
   stored->ints["dvbridge.outputmode"]=4;stored->ints["dvbridge.hdr10method"]=2;
   stored->ints["dvbridge.hdr10source"]=2;stored->ints["dvbridge.hdr10plussource"]=0;stored->ints["dvbridge.hlgsource"]=0;
+  const auto offline=DefaultOutputSettings();
+  assert(offline.output==OutputMode::MasterReference&&offline.method==2);
+  assert(offline.hdr10Source==HDR10SourceMode::EnhancedDV);
+  button.label="";assert(actionValue("dvbridge.circuitprofiles").empty());
   auto current=FrameOutputSettings();assert(current.SameValues(initial)&&current.revision==initial.revision);
   stored->numbers["dvbridge.tvpeak"]=2000;current=FrameOutputSettings();assert(current.peak==2000&&current.revision!=initial.revision);
   assert(current.output==initial.output&&current.method==initial.method&&current.hdr10Source==initial.hdr10Source);
   SelectOutputSettings();current=FrameOutputSettings();assert(current.output==OutputMode::MasterReference&&current.method==2);
   assert(current.hdr10Source==HDR10SourceMode::EnhancedDV&&current.hdr10PlusSource==HDR10SourceMode::Native&&current.hlgSource==HLGSourceMode::Native);
  }
+ if(scenario=="legacy-gating"){
+  assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,2));
+  assert(FrameOutputSettings().output==OutputMode::AdaptiveB);
+  stored->ints["dvbridge.outputmode"]=5;
+  stored->ints["dvbridge.hdr10source"]=2;
+  stored->ints["dvbridge.legacycircuits"]=0;
+  assert(FrameOutputSettings().output==OutputMode::AdaptiveB); // no mid-file interruption
+  auto next=DefaultOutputSettings();
+  assert(next.output==OutputMode::MasterReference && next.hdr10Source==HDR10SourceMode::Native);
+  assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,3)); // HDR10 rendering, NOT canonical row 3
+  assert(FrameOutputSettings().output==OutputMode::HDR10 && FrameOutputSettings().method==0);
+#ifdef CB1_HAS_HDR10_AI
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,1)); // native, NOT the hidden Adaptive row
+  assert(FrameOutputSettings().hdr10Source==HDR10SourceMode::Native);
+  stored->ints["dvbridge.legacycircuits"]=1;
+  assert(choose(StreamHdrType::HDR_TYPE_HDR10,1));
+  assert(FrameOutputSettings().hdr10Source==HDR10SourceMode::EnhancedDV);
+#endif
+  assert(stored->writes==0); // Quick Switch does not persist defaults.
+ }
  if(scenario=="upscaler"){
   using namespace KODI::VIDEO::UPSCALER;
   dialog.upscalers=true;dialog.confirmed=false;
   stored->ints[AT_LEAST_1080P]=23;stored->ints[BELOW_1080P]=16;
+  saved=stored->ints;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
   assert(selectedMethod==19 && FrameOutputSettings().SameValues(initial));
-  assert(stored->ints.at(BELOW_1080P)==19 && stored->ints.at(AT_LEAST_1080P)==23);
-  assert(stored->saves==1 && stored->writes==1 && dialog.refreshes==1);
+  assert(stored->ints==saved && stored->saves==0 && stored->writes==0 && dialog.refreshes==1);
   currentStream={1920,1080};dialog.method=24;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(selectedMethod==24 && stored->ints.at(AT_LEAST_1080P)==24);
-  assert(stored->ints.at(BELOW_1080P)==19);
-  assert(stored->saves==2 && stored->writes==2 && dialog.refreshes==2);
-  selectedMethod=-1;saved=stored->ints;dialog.stale=true;
+  assert(selectedMethod==24 && stored->ints==saved && dialog.refreshes==2);
+  selectedMethod=-1;dialog.stale=true;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
   assert(selectedMethod==-1);dialog.stale=false;unavailable=true;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(selectedMethod==-1 && stored->ints==saved && stored->writes==2 && stored->saves==2);
+  assert(selectedMethod==-1 && stored->ints==saved);
   unavailable=false;currentStream={1920,800};
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(stored->writes==2 && stored->saves==2);
+  assert(selectedMethod==24 && stored->writes==0 && stored->saves==0);
   dialog.method=25;stored->saveOk=false;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(stored->ints.at(AT_LEAST_1080P)==24 && CGUIDialogKaiToast::errors==1);
+  assert(selectedMethod==25 && stored->ints==saved && CGUIDialogKaiToast::errors==0);
   stored->saveOk=true;
+  currentStream={-1,0};dialog.method=-1;
   assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(stored->ints.at(AT_LEAST_1080P)==25 && stored->ints.at(BELOW_1080P)==19);
-  saved=stored->ints;currentStream={-1,0};dialog.method=-1;
-  assert(choose(StreamHdrType::HDR_TYPE_HDR10,0));
-  assert(stored->ints==saved);
-
-
+  assert(stored->ints==saved && stored->writes==0 && stored->saves==0);
  }
  if(scenario=="fallback-menu"){
   stored->ints["dvbridge.outputmode"]=int(OutputMode::PlayerLed);
@@ -380,13 +458,13 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   p.output=OutputMode::Disabled;assert(SelectOutput(p,caps).reason==OutputReason::None);
  }
 }
-'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('MENU',menu).replace('CHOICES',choices).replace('LABEL',label).replace('ACTION',action)
+'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('LABEL',label).replace('ACTION',action)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):
-                built=subprocess.run(['c++','-std=c++20',*flags,'-I'+str(ROOT/'CB1/src'),'-I'+str(TREE/'xbmc'),str(code),'-o',str(binary)],capture_output=True,text=True)
+                built=subprocess.run(['c++','-std=c++20',*flags,'-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(ROOT/'CB1')))/'src'),'-I'+str(TREE/'xbmc'),str(code),'-lpcre2-8', '-ltinyxml2','-o',str(binary)],capture_output=True,text=True)
                 self.assertEqual(built.returncode,0,built.stderr)
-                for scenario in ('upscaler','fallback-menu', 'default-edits','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
+                for scenario in ('upscaler','fallback-menu', 'default-edits','legacy-gating','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
                     with self.subTest(flags=flags,scenario=scenario):
                         ran=subprocess.run([str(binary),scenario],capture_output=True,text=True)
                         self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)

@@ -37,7 +37,7 @@ struct CServiceBroker {
 namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:WindowBase {
  std::shared_ptr<const VideoSourceSideData> m_videoSourceSideData;
- void StageVideoSource(std::shared_ptr<const VideoSourceSideData> source) @@NATIVE_STAGE@@
+ void StageVideoSource(std::shared_ptr<const VideoSourceSideData> source,double pts) @@NATIVE_STAGE@@
  void PublishVideoSource(bool accepted,const std::shared_ptr<const VideoSourceSideData>& source) @@NATIVE_PUBLISH@@
  void Commit(bool accepted){PublishVideoSource(accepted,m_videoSourceSideData);}
 };
@@ -47,7 +47,7 @@ WindowBase* CServiceBroker::GetWinSystem(){return &window;}
 struct Renderer {bool drawn=true; bool HasRenderedFrame() const{return drawn;}} renderer;
 struct CRenderManager {
  Renderer* m_pRenderer=&renderer;
- struct Slot{std::shared_ptr<const VideoSourceSideData> sourceSideData;}m_Queue[1];
+ struct Slot{std::shared_ptr<const VideoSourceSideData> sourceSideData;double pts{};}m_Queue[1];
  unsigned m_presentsource=0;
  void ServiceVideoCaptures(){}
  void Present(){ @@STAGE@@ }
@@ -88,6 +88,8 @@ int main(){
         self.assertTrue('virtual bool HasRenderedFrame()' in base,'native unknown-render receipt is missing')
         self.assertTrue('bool HasRenderedFrame()' in header,'native GLES success receipt is missing')
         base_receipt=body(base,'virtual bool HasRenderedFrame()')
+        snapshot=body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp').read_text(),
+                      'void CBaseRenderer::SnapshotProcessingTweaks()')
         receipt=body(header,'bool HasRenderedFrame()')
         program=r'''
 #include <cassert>
@@ -107,10 +109,11 @@ struct CPictureBuffer {struct Plane {unsigned id=1;}; Plane fields[3][1];};
 struct CBaseRenderer {
  virtual ~CBaseRenderer()=default;
  virtual bool HasRenderedFrame() const @@BASE@@
+ void SnapshotProcessingTweaks() @@SNAPSHOT@@
 };
 struct CLinuxRendererGLES:CBaseRenderer {
  bool m_bConfigured=true,m_frameRendered=false,gui=true,firstPass=false,upload=true;
- bool m_fullRange=true,m_reloadShaders=false;
+ bool m_fullRange=true,m_reloadShaders=false,beginFbo=true,finishFbo=true;
  static constexpr int VS_SCALINGMETHOD_MAX=99;
  int m_scalingMethodGui=VS_SCALINGMETHOD_MAX;
  int m_iYUVRenderBuffer=0,m_currentField=0,m_renderMethod=RENDER_GLSL,m_renderQuality=RQ_SINGLEPASS;
@@ -123,8 +126,8 @@ struct CLinuxRendererGLES:CBaseRenderer {
  void ClearBackBuffer(){++clears;} void DrawBlackBars(){} void UpdateActiveArea(int){} void ManageRenderArea(){}
  bool UploadTexture(int){++uploadCalls;return upload;}
  bool RenderHook(int){return false;} void UpdateVideoFilter(){}
- void RenderSinglePass(int,int){++draws;} void RenderToFBO(int,int){++draws;}
- void RenderFromFBO(){} void AfterRenderHook(int){++afterCalls;}
+ bool RenderSinglePass(int,int){++draws;return true;} bool RenderToFBO(int,int){++draws;return beginFbo;}
+ bool RenderFromFBO(){return finishFbo;} void AfterRenderHook(int){++afterCalls;}
  bool Render(unsigned,int);
  void RenderUpdate(int,int,bool,unsigned,unsigned);
  void RenderUpdateVideo(bool,unsigned,unsigned);
@@ -133,7 +136,8 @@ struct CLinuxRendererGLES:CBaseRenderer {
 namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:WindowBase {
  std::shared_ptr<int> staged=std::make_shared<int>(1),accepted=staged;
- void StageVideoSource(std::shared_ptr<int> source){staged=std::move(source);}
+ double stagedPts{};
+ void StageVideoSource(std::shared_ptr<int> source,double pts){staged=std::move(source);stagedPts=pts;}
  void GUICommit(){if(staged) accepted=staged;}
 };
 }
@@ -141,7 +145,7 @@ KODI::WINDOWING::GBM::CWinSystemGbmGLESContext window;
 WindowBase* CServiceBroker::GetWinSystem(){return &window;}
 struct CRenderManager {
  CBaseRenderer* m_pRenderer;
- struct Slot{std::shared_ptr<int> sourceSideData=std::make_shared<int>(2);}m_Queue[1];
+ struct Slot{std::shared_ptr<int> sourceSideData=std::make_shared<int>(2);double pts=10;}m_Queue[1];
  unsigned m_presentsource=0,captures=0;
  void ServiceVideoCaptures(){++captures;}
  void Stage(bool presented){if(presented) @@STAGE@@}
@@ -151,7 +155,7 @@ int main(){
  renderer.firstPass=true; renderer.RenderUpdate(0,0,true,0,255); manager.Stage(true); window.GUICommit();
  assert(*window.accepted==1 && !renderer.HasRenderedFrame() && renderer.clears==1);
  renderer.firstPass=false; renderer.RenderUpdate(0,0,false,0,255); manager.Stage(true); window.GUICommit();
- assert(*window.accepted==2 && renderer.HasRenderedFrame() && renderer.draws==1);
+ assert(window.stagedPts==10 && *window.accepted==2 && renderer.HasRenderedFrame() && renderer.draws==1);
  manager.m_Queue[0].sourceSideData=std::make_shared<int>(3);
  renderer.m_buffers[0].fields[0][0].id=0;
  renderer.RenderUpdate(0,0,false,0,255); manager.Stage(true); window.GUICommit();
@@ -174,8 +178,18 @@ int main(){
  assert(*window.accepted==3 && !unknown.HasRenderedFrame());
  // This observer must not change historical capture/control entry semantics.
  assert(manager.captures==9 && renderer.draws==2 && renderer.afterCalls==2);
+ manager.m_pRenderer=&renderer; renderer.m_bConfigured=true; renderer.gui=true;
+ renderer.m_renderQuality=RQ_MULTIPASS; renderer.beginFbo=false;
+ renderer.RenderUpdate(0,0,false,0,255); manager.Stage(true); window.GUICommit();
+ assert(*window.accepted==3 && !renderer.HasRenderedFrame() && renderer.afterCalls==3);
+ renderer.beginFbo=true; renderer.finishFbo=false;
+ renderer.RenderUpdate(0,0,false,0,255); manager.Stage(true); window.GUICommit();
+ assert(*window.accepted==3 && !renderer.HasRenderedFrame() && renderer.afterCalls==4);
+ renderer.finishFbo=true;
+ renderer.RenderUpdate(0,0,false,0,255); manager.Stage(true); window.GUICommit();
+ assert(*window.accepted==4 && renderer.HasRenderedFrame() && renderer.afterCalls==5);
 }
-'''.replace('@@BASE@@',base_receipt).replace('@@RECEIPT@@',receipt).replace('@@RENDER_METHODS@@',definitions).replace('@@STAGE@@',stage)
+'''.replace('@@BASE@@',base_receipt).replace('@@SNAPSHOT@@',snapshot).replace('@@RECEIPT@@',receipt).replace('@@RENDER_METHODS@@',definitions).replace('@@STAGE@@',stage)
         with tempfile.TemporaryDirectory(prefix='native-render-receipt-') as folder:
             root=Path(folder); (root/'test.cpp').write_text(program)
             build=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined',

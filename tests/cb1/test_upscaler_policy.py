@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: MIT
+"""The active upscaler rule owns the selection in Kodi and Studio."""
+from pathlib import Path
+import shlex
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+from test_ai_reentry import execute
+from test_native_video_source import TREE, body
+
+VIDEO = TREE / 'xbmc/cores/VideoPlayer/VideoRenderers'
+RULE = 'videoplayer.upscalingrule'
+
+
+class UpscalerPolicyTests(unittest.TestCase):
+    def test_native_group_and_visibility(self):
+        tree = ET.parse(TREE / 'system/settings/settings.xml')
+        group = next((node for node in tree.findall(".//group")
+                      if node.find(f"setting[@id='{RULE}']") is not None), None)
+        self.assertIsNotNone(group)
+        self.assertEqual(group.attrib['label'], '41518')
+        rows = {node.attrib['id'].removeprefix('videoplayer.'): node for node in group.findall('setting')}
+        self.assertEqual(rows['upscalingrule'].findtext('level'), '0')
+        options = rows['upscalingrule'].findall('constraints/options/option')
+        self.assertEqual([o.text for o in options], ['0', '1', '2', '3'])
+        for suffix, mode in {'upscaler1080pandabove': '1', 'upscalerbelow1080p': '1',
+                             'upscalerupto30fps': '2', 'upscalerabove30fps': '2',
+                             'upscalerfolderpath': '3', 'upscalerfoldermethod': '3'}.items():
+            dependency = rows[suffix].find(f"dependencies/dependency[@setting='{RULE}']")
+            self.assertEqual(dependency.get('type'), 'visible')
+            self.assertEqual(dependency.text, mode)
+        self.assertIsNone(rows['upscalerdefault'].find('dependencies'))
+        self.assertEqual(rows['upscalerfolderpath'].find('control').attrib['format'], 'path')
+
+    def test_one_active_rule_and_30fps_boundary(self):
+        header = (VIDEO / 'UpscalerPlaybackSelection.h').as_posix()
+        execute(f'#include "{header}"\n' + """
+#include <cassert>
+using namespace KODI::VIDEO::UPSCALER;
+
+int main()
+{
+  PlaybackSelection player;
+  const auto same = player.BeginPolicy({Rule::Same, 16, 21, 25});
+  assert(player.Fallback() == 16);
+  assert(!player.Preferred(false));
+  const auto resolution = player.BeginPolicy({Rule::Resolution, 16, 21, 25});
+  assert(!player.Set(same, 4));
+  assert(player.SetSourceRate(resolution, 60000, 1001));
+  assert(player.Preferred(false) == 21 && player.Preferred(true) == 25);
+  const auto rate = player.BeginPolicy({Rule::FrameRate, 16, 21, 25});
+  assert(!player.Preferred(true));
+  assert(!player.SetSourceRate(resolution, 60000, 1001));
+  assert(player.SetSourceRate(rate, 29970, 1000));
+  assert(player.Preferred(true) == 21);
+  assert(player.SetSourceRate(rate, 30, 1));
+  assert(player.Preferred(true) == 21);
+  assert(player.SetSourceRate(rate, 30001, 1000));
+  assert(player.Preferred(false) == 25);
+  assert(player.SetSourceRate(rate, 60000, 1001));
+  assert(player.Preferred(false) == 25);
+  assert(player.SetSourceRate(rate, 0, 0));
+  assert(!player.Preferred(true));
+  const auto folder = player.BeginPolicy({Rule::Folder, 16, -1, 25});
+  assert(player.Preferred(true) == -1);
+  assert(player.Set(folder, -1));
+  assert(!player.Preferred(false) && player.Fallback() == -1);
+  const auto outside = player.BeginPolicy({Rule::Folder, 16, std::nullopt, 25});
+  assert(!player.Preferred(false) && player.Fallback() == 16);
+  player.End(folder);
+  assert(player.Token() == outside);
+  player.End(outside);
+  assert(!player.Preferred(true));
+}
+""")
+
+
+    def test_existing_settings_migrate_once(self):
+        flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'tinyxml'],
+                               capture_output=True, text=True)
+        if flags.returncode:
+            self.skipTest('TinyXML development library required')
+        source = (TREE / 'xbmc/settings/Settings.cpp').read_text()
+        header = (VIDEO / 'UpscalerPlaybackSelection.h').as_posix()
+        program = f'#include "{header}"\n' + r"""
+#include <cassert>
+#include <charconv>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <tinyxml.h>
+
+namespace KODI::VIDEO::UPSCALER
+{
+constexpr int KODI_DEFAULT = -1;
+constexpr auto RULE = "videoplayer.upscalingrule";
+constexpr auto DEFAULT_FILTER = "videoplayer.upscalerdefault";
+constexpr auto AT_LEAST_1080P = "videoplayer.upscaler1080pandabove";
+constexpr auto BELOW_1080P = "videoplayer.upscalerbelow1080p";
+constexpr auto FOLDER_RULE = "videoplayer.upscalerfolderrule";
+constexpr auto FOLDER_PATH = "videoplayer.upscalerfolderpath";
+constexpr auto FOLDER_FILTER = "videoplayer.upscalerfoldermethod";
+constexpr auto UPSCALING_MIGRATED = "videoplayer.upscalingmigrated";
+std::optional<std::string> FolderPathForSettings(const std::string& path)
+{
+  if (path == "smb://user:pass@nas/anime") return "smb://nas/anime";
+  if (path.empty()) return std::string{};
+  return std::nullopt;
+}
+}
+using namespace KODI::VIDEO::UPSCALER;
+void MigrateUpscaling(const TiXmlElement& root, std::unique_ptr<TiXmlElement>& migrated)
+""" + body(source, "void MigrateUpscaling(") + r"""
+int main()
+{
+  const auto migrate = [](const char* body) {
+    TiXmlDocument doc;
+    doc.Parse((std::string{"<settings>"} + body + "</settings>").c_str());
+    assert(!doc.Error());
+    std::unique_ptr<TiXmlElement> result;
+    MigrateUpscaling(*doc.RootElement(),result);
+    return result;
+  };
+  const auto value = [](const TiXmlElement& tree, std::string_view id) -> std::string_view {
+    for (const auto* row=tree.FirstChildElement("setting");row;row=row->NextSiblingElement("setting"))
+      if (row->Attribute("id")==id && row->GetText()) return row->GetText();
+    return {};
+  };
+  const auto empty=migrate("");
+  assert(value(*empty,RULE).empty() && value(*empty,DEFAULT_FILTER).empty());
+  assert(value(*empty,UPSCALING_MIGRATED)=="true");
+  const auto resolution=migrate(R"(
+    <setting id="videoplayer.upscaler1080pandabove">25</setting>
+    <setting id="videoplayer.upscalerbelow1080p">21</setting>
+  )");
+  assert(value(*resolution,RULE)=="1" && value(*resolution,DEFAULT_FILTER)=="-1");
+  const auto same=migrate(R"(
+    <setting id="videoplayer.upscaler1080pandabove">25</setting>
+    <setting id="videoplayer.upscalerbelow1080p">25</setting>
+  )");
+  assert(value(*same,DEFAULT_FILTER)=="25");
+  auto folder=migrate(R"(
+    <setting id="videoplayer.upscalingrule" default="true">0</setting>
+    <setting id="videoplayer.upscalerfolderrule">25:smb://user:pass@nas/anime</setting>
+    <setting id="videoplayer.upscaler1080pandabove" default="true">-1</setting>
+  )");
+  assert(value(*folder,FOLDER_PATH)=="smb://nas/anime" && value(*folder,FOLDER_FILTER)=="25");
+  assert(value(*folder,RULE)=="3" && value(*folder,DEFAULT_FILTER).empty());
+  std::unique_ptr<TiXmlElement> second;
+  MigrateUpscaling(*folder,second);
+  assert(!second);
+  assert(!migrate(R"(
+    <setting id="videoplayer.upscalingmigrated">true</setting>
+    <setting id="videoplayer.upscalingrule" default="true">0</setting>
+    <setting id="videoplayer.upscalerfolderrule">25:smb://user:pass@nas/anime</setting>
+  )"));
+}
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            cpp = Path(temp) / 'migration.cpp'
+            binary = Path(temp) / 'migration'
+            cpp.write_text(program)
+            built = subprocess.run(['c++', '-std=c++20', str(cpp), '-o', str(binary),
+                                    *shlex.split(flags.stdout)], capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            ran = subprocess.run([binary], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)

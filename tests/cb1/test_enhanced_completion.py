@@ -36,6 +36,7 @@ Status run(bool authored,int mode,bool capturing,Status initial,int readyAfter,b
   auto* m_dvBridge=&bridge;
   auto prepare=[](){return Status::Pending;};
   polls=0;auto status=initial;
+  constexpr bool referenceRegrade=false;
   bool prefetchFEL=false;const int *successor=nullptr;int preferences=0;
   const auto preparationDeadline=TestClock::now()+std::chrono::milliseconds(expired?-1:8);
 '''+code[start:end].replace('std::chrono::steady_clock', 'TestClock').replace('std::this_thread::sleep_for', 'Sleep')+r'''

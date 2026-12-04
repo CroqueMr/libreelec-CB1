@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision өгөгдмөл тоглуулалт"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Лавлагаа"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Лавлагаа"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+ хувиргалт"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Өгөгдмөл"
+msgid "Kodi Default"
+msgstr "Kodi Өгөгдмөл"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 дүрслэл эхийн мета өгөгдлийг ашиглана. LLDV Reference : HDR10 гаралт нь тохируулсан дэлгэцийн дээд тодрол, хар түвшин, өнгөний хамрах хүрээнд зураглана. HDR10+ нь дүрсний статистик болон дүрслэх боломжтой тохируулгыг нийцтэй дэлгэцэд илгээнэ."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Дүрслэл"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Дүрслэл"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference хувиргалт"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10 өгөгдмөл тоглуулалт"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Өгөгдмөл"
+msgid "Kodi Default"
+msgstr "Kodi Өгөгдмөл"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Дүрслэл"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Дүрслэл"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Дасан зохицох HDR зураглал"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Дасан зохицох HDR зураглал"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "HDR зорилтот өнгөний хамрах хүрээ тохируулах"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Дүрслэлийн нөөц хүчин чадал удаан хугацаанд хүрэлцэхгүй үед шилжинэ. Унтраавал Master Reference хатуу хэвээр байна."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Хувиргалт"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Хувиргалт"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Зөвхөн растр хадмалыг нэгтгэхээс өмнө үүсгэсэн өнгөний оронд нь тохируулна. 100% анхны өнгийг хадгална. Өөрчлөлт түр зогсоосон үед ч үйлчилнэ. Текстэн хадмал, дискний цэс, киноны пиксел өөрчлөгдөхгүй."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Дүрслэл"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Дүрслэл"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "HDR10+ эхийн өгөгдмөл тоглуулах замыг сонгоно уу. Шинэ файл энэ тохиргоог ашиглана. Тоглуулах цэсний сонголт зөвхөн одоогийн файлд үйлчилнэ. Kodi өгөгдмөл нь Kodi-ийн эх тоглуулалтыг ашиглана."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Эх формат"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Эх формат"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Зөвхөн аль хэдийн тайрагдсан, тохирох мета өгөгдөлгүй файлын 5-р түвшний захыг үл тооно. Kodi-ийн томруулалт, байрлал үйлчилсээр байна. Унтраавал зохиогчийн тогтоосон идэвхтэй талбайг хадгална; талуудын харьцааг автоматаар засахгүй."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Хувиргалт"
+msgid "SDR Conversion"
+msgstr "SDR Хувиргалт"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Идэвхтэй · албадсан · туршилтын"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Эх формат"
+msgid "HDR10 Native"
+msgstr "HDR10 Эх формат"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Эх формат"
+msgid "HLG Native"
+msgstr "HLG Эх формат"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Хязгаарлагдмал"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Саарал өнгө"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Эх формат"

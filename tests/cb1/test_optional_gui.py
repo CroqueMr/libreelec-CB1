@@ -19,6 +19,9 @@ class OptionalGUITests(unittest.TestCase):
 #include <cmath>
 #include <cstdint>
 enum class OutputMode ENUMS
+#include <array>
+using CurveChoices=std::array<uint64_t,8>;
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 struct OutputPreferences PREFS
 #include <cassert>
 int main(){
@@ -31,7 +34,7 @@ int main(){
 '''.replace('ENUMS',enums).replace('PREFS',preferences)
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'check.cpp').write_text(program)
-            built=subprocess.run(['c++','-std=c++20',str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
+            built=subprocess.run(['c++','-std=c++20','-I'+str(TREE/'xbmc'),str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             ran=subprocess.run([str(root/'check')],capture_output=True,text=True)
             self.assertEqual(ran.returncode,0,ran.stderr)

@@ -29,6 +29,7 @@ class NvidiaBufferRestore(unittest.TestCase):
 #include <cstdint>
 #include <memory>
 #include <queue>
+#include "cores/VideoPlayer/CB1ToneCurveRoute.h"
 #include <string_view>
 #include <optional>
 #include <vector>
@@ -53,7 +54,9 @@ struct CDRMAtomic:DRM {
  bool HasQuirk(int)const{return false;}
  struct Connector {std::string_view GetType()const{return "HDMI-A";}
   bool strict=false;bool SupportsProperty(const char* name){return strict && std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR";}
-  std::optional<int> GetPropertyEnumValue(const char*,const char*)const{return {};}}connector;
+  std::optional<int> GetPropertyEnumValue(const char*,const char*)const{return {};}
+  unsigned GetId()const{return 0;}
+  std::optional<uint64_t> GetPropertyValue(const char*)const{return {};}}connector;
  struct Mode {unsigned hdisplay=3840,vdisplay=2160,flags=0,htotal=4400,vtotal=2250,clock=594000;}mode;
  bool stageOK=true,commitOK=true,active=false;unsigned accepted=0,missing=0;
  int stagedHDR=-1,stagedGuard=-1;
@@ -72,7 +75,8 @@ struct CDRMAtomic:DRM {
    if(!commitOK || attemptedHDR.size()==rejectAttempt)return false;
    ++accepted;acceptedBuffer=bo;return true;
  }
- void StageHDR10Plus(int,int){}
+ void StageHDR10Plus(int,int,bool required=false){assert(!required);}
+ bool LastCommitFellBack()const{assert(false);return false;}
  void SetCB1PresentationPts(double){}
  bool HDR10PlusActive(){return false;}
 };
@@ -100,7 +104,11 @@ struct Surface {
  void CompleteTransactionalBuffer(bool presented) @COMPLETE@
  void EndTransactionalMode() @END@
 };
-namespace DVBRIDGE {struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
+constexpr int LOGINFO=0;
+namespace DVBRIDGE {
+bool BetaExtensiveDiagnosticsEnabled(){return false;}
+template<class... T>bool DiagnosticLog(T...){return false;}
+struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
 struct Window {
  std::shared_ptr<const VideoPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
@@ -139,7 +147,10 @@ struct Window {
  void SetColorimetry(const VideoPicture* picture){assert(!picture);}
  void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>){assert(false);}
  double m_preparedRenderPts{};
- unsigned m_preparedSource{7},m_cb1PageSource{},m_cb1DisplayedSource{};
+ struct Source {unsigned stream{},picture{};operator unsigned() const{return stream;}};
+ Source m_preparedSource{7,1},m_hdr10plusCurveBinding{};
+ unsigned m_cb1PageSource{},m_cb1DisplayedSource{},m_hdr10plusCurvePort{};
+ uint64_t m_hdr10plusCurveEdid{};double m_preparedSourcePts{};
  void TrackCB1VideoPage(bool pending) @TRACK@
  std::optional<uint64_t>m_hdrDeepColorPrevious;
  enum class PascalHDRMode {None,Conversion,Native};
@@ -151,20 +162,24 @@ struct Window {
  AlternateScanout scanout;AlternateScanout* m_pascalHDRScanout=&scanout;
  struct EGL {bool TrySwapBuffers(){return true;}} m_eglContext;
  bool PrepareOrdinaryDVOutput(void*){return true;}
+ // No authored native curve is requested by this transport restoration fixture.
+ bool CanPresentNativeCurve(){return true;}
+ template<class Submit>bool SubmitNativeCurveRestore(CDRMAtomic&,Submit submit){return submit();}
  bool CompleteDVBridgePage(){return true;}bool SupportsDVOutputMode(){return true;}
  bool StageTransportPreferences() @TRANSPORT@
  bool StageCB1ConnectorPreferences(bool restore) @PREFERENCES@
  bool RequeueOutputProperties(){return true;}bool FloatOutputUsable(){return true;}
  void AnnounceCB1Mode(bool){}void CompleteCB1Mode(bool,bool){}
  @SIGNATURE@
- bool SameDrawableRestore(){@IMMEDIATE@ return restored;}
+ bool SameDrawableRestore(){const bool traceRestore=DVBRIDGE::BetaExtensiveDiagnosticsEnabled(); @IMMEDIATE@ return restored;}
  bool Ordinary(bool rendered){@ORDINARY@}
  bool HDR(std::shared_ptr<gbm_bo> carrier={}){bool presented=false,asynchronous=false;
-   constexpr bool signalChange=false;
+   // This fixture exercises the circuit without a curve.
+   constexpr bool signalChange=false,guardedCurve=false,authoredHDR10=false;
    constexpr int gamut=DVBRIDGE_GAMUT_BT709;
    std::optional<int> m_sdrSignal;
    [[maybe_unused]] bool signalRejected=false;
-   struct {int hdr10plus=0,informationGeneration=1;bool hdr10plusAccepted=false;}submitted;
+   struct {int hdr10plus=0,informationGeneration=1;bool hdr10plusAccepted=false,requireHDR10Plus=false;Source identity{};double hdr10plusSourcePts{};}submitted;
    @HDR@
    return presented;
  }
@@ -255,7 +270,7 @@ int main(){
         with tempfile.TemporaryDirectory(prefix='nvidia-restore-') as temporary:
             code, binary = Path(temporary)/'check.cpp', Path(temporary)/'check'
             code.write_text(program)
-            build = subprocess.run(['c++', '-std=c++20', '-fsanitize=address,undefined',
+            build = subprocess.run(['c++', '-std=c++20', '-fsanitize=address,undefined', '-I' + str(TREE / 'xbmc'),
                                     str(code), '-o', str(binary)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(binary)], capture_output=True, text=True)

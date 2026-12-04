@@ -1,0 +1,52 @@
+From 229e9a5e8a27e6d912f96330baa3d23624d91862 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 13:31:23 +0100
+Subject: [PATCH] kodi: show one Live Edit status in the editor
+
+---
+ system/cb1-studio/studio.css |  1 -
+ system/cb1-studio/studio.js  | 12 +++++-------
+ 2 files changed, 5 insertions(+), 8 deletions(-)
+
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index f06f891..334e3b5 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -883,7 +883,6 @@ dialog h2 { font-size:1.6rem; }
+ #profile-live-label { font-size:.8rem;color:#e4cec0; }
+ #profile-live-detail { font-size:.75rem; }
+ #profile-live-detail:empty { display:none; }
+-#profile-live-compatibility.live-active #profile-live-label { color:var(--green); }
+ #editor .title-row #live-trigger:has(#activate-live[hidden]) { display:none; }
+ #editor .editor-actions { gap:8px; }
+ #editor .editor-actions > button, #editor .editor-actions > button.primary {
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 3511810..bc8e704 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -2208,17 +2208,15 @@ function startStudio() {
+     const mismatch=activeRoute&&profileRoute!==activeRoute&&!circuitPending();
+     $('profile-route').textContent=profileRoute;
+     const compatibility=$('profile-live-compatibility');
+-    const liveLabel=live?'Live Edit active':why?'Live Edit unavailable':'';
+-    const detail=mismatch?t('Playback')+' '+activeRoute:why?t(why):'';
+-    compatibility.hidden=!liveLabel;
+-    compatibility.classList.toggle('live-active',Boolean(live));
+-    $('profile-live-label').textContent=t(liveLabel);
+-    $('profile-live-detail').textContent=live?'':detail;
++    const unavailable=!live&&Boolean(why);
++    compatibility.hidden=!unavailable;
++    $('profile-live-label').textContent=unavailable?t('Live Edit unavailable'):'';
++    $('profile-live-detail').textContent=unavailable?(mismatch?t('Playback')+' '+activeRoute:t(why)):'';
+     $('draft-badge').hidden=!live&&!isLegacy();
+     $('draft-badge').textContent=t(live?'Live draft':'Read only');
+     $('draft-badge').classList.toggle('good',Boolean(live));
+     $('activate-live').disabled=Boolean(selectedSlot||live||why||pending||liveBusy||saveBusy||openingEditor);
+-    $('activate-live').textContent=t(live?'Live Edit active':'Start live edit');$('activate-live').hidden=Boolean(live);$('activate-live').title=t(why);
++    $('activate-live').textContent=t('Start live edit');$('activate-live').hidden=Boolean(live);$('activate-live').title=t(why);
+     $('live-trigger').title=t(why);
+     $('live-trigger').tabIndex=why?0:-1;
+     $('live-trigger').setAttribute('aria-label',why?t('Live Edit unavailable')+'. '+t(why):t('Start live edit'));
+-- 
+2.43.0
+

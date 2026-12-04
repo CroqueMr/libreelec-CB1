@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Lecture Dolby Vision par défaut"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Référence"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Référence"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Conversion HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Par défaut"
+msgid "Kodi Default"
+msgstr "Kodi Par défaut"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "Le rendu HDR10 utilise les métadonnées de la source. LLDV Reference : sortie HDR10 adapte l'image au pic de luminance, au niveau de noir et au gamut configurés pour l'écran. HDR10+ transmet les statistiques de l'image et les corrections représentables à un écran compatible."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Rendu"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Rendu"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Conversion LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Lecture HDR10 par défaut"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Par défaut"
+msgid "Kodi Default"
+msgstr "Kodi Par défaut"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Rendu"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Rendu"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Mappage HDR adaptatif"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Mappage HDR adaptatif"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Définir le gamut HDR cible"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Bascule lorsque la marge de rendu reste insuffisante. Désactivé, Master Reference reste strict."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Conversion"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Conversion"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Ajuste uniquement les sous-titres bitmap dans leur domaine d'encodage avant composition. 100% conserve les couleurs d'origine. Les modifications s'appliquent également en pause. Les sous-titres texte, les menus de disque et les pixels du film restent inchangés."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Rendu"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Rendu"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Choisissez la chaîne de lecture par défaut pour les sources HDR10+. Les nouveaux fichiers utilisent ce choix. Les choix du menu de lecture ne s'appliquent qu'au fichier en cours. Le mode Kodi par défaut utilise la lecture native de Kodi."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Natif"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Natif"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Ignore les marges de niveau 5 uniquement pour les fichiers déjà recadrés sans métadonnées correspondantes. Le zoom et le placement de Kodi restent actifs. Désactivé, la zone active d'origine est conservée ; aucune correction automatique du rapport d'image n'est effectuée."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Conversion"
+msgid "SDR Conversion"
+msgstr "SDR Conversion"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Actif · forcé · expérimental"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -776,8 +776,12 @@ msgid "Enhanced"
 msgstr "Avancé"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Normal conserve les avertissements, les erreurs et les principaux événements de lecture et d'affichage de CB1. Avancé inclut les diagnostics détaillés de CB1. La journalisation de débogage Kodi est réglée séparément."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Normal conserve les principaux événements CB1. Avancé ajoute des diagnostics détaillés. Beta extensive journalise aussi l’état de la file de rendu quand l’attente d’un tampon expire, même sans le débogage Kodi."
+
+msgctxt "#41229"
+msgid "Beta extensive"
+msgstr "Beta extensive"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -948,12 +952,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Natif"
+msgid "HDR10 Native"
+msgstr "HDR10 Natif"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Natif"
+msgid "HLG Native"
+msgstr "HLG Natif"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1798,87 @@ msgstr "Limitée"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Niveaux de gris"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Natif"
+
+msgctxt "#41312"
+msgid "Folder-specific upscaler"
+msgstr "Mise à l’échelle spécifique pour un dossier"
+
+msgctxt "#41313"
+msgid "Applies to the selected Kodi folder and its subfolders. Useful for 2D anime."
+msgstr "S’applique au dossier Kodi sélectionné et à ses sous-dossiers. Utile pour les animés 2D."
+
+msgctxt "#41314"
+msgid "Anime4K"
+msgstr "Anime4K"
+
+msgctxt "#41315"
+msgid "Clear rule"
+msgstr "Retirer la règle"
+
+msgctxt "#41316"
+msgid "Upscaler"
+msgstr "Filtre de mise à l’échelle"
+
+msgctxt "#41317"
+msgid "Choose folder"
+msgstr "Choisir un dossier"
+
+msgctxt "#41346"
+msgid "Upscaling rule"
+msgstr "Règle de mise à l’échelle"
+
+msgctxt "#41347"
+msgid "Choose one rule for selecting the upscaler. Changes apply when the next video opens."
+msgstr "Choisissez la règle de sélection du filtre. La modification s’applique à la prochaine vidéo."
+
+msgctxt "#41348"
+msgid "Same filter"
+msgstr "Même filtre"
+
+msgctxt "#41349"
+msgid "By resolution"
+msgstr "Par résolution"
+
+msgctxt "#41350"
+msgid "By video frame rate"
+msgstr "Par cadence vidéo"
+
+msgctxt "#41351"
+msgid "By folder"
+msgstr "Par dossier"
+
+msgctxt "#41352"
+msgid "Default upscaler"
+msgstr "Filtre par défaut"
+
+msgctxt "#41353"
+msgid "Used with Same filter, or when the selected rule does not provide an available upscaler."
+msgstr "Utilisé en mode Même filtre ou si la règle choisie ne fournit aucun filtre disponible."
+
+msgctxt "#41354"
+msgid "30 fps or lower"
+msgstr "30 i/s ou moins"
+
+msgctxt "#41355"
+msgid "Above 30 fps"
+msgstr "Plus de 30 i/s"
+
+msgctxt "#41356"
+msgid "Uses the frame rate of the source video. The default upscaler is used if it is unknown."
+msgstr "Utilise la cadence de la vidéo source. Si elle est inconnue, le filtre par défaut s’applique."
+
+msgctxt "#41357"
+msgid "Folder upscaler"
+msgstr "Filtre du dossier"
+
+msgctxt "#43800"
+msgid "CB1 Playback"
+msgstr "Lecture CB1"
+
+msgctxt "#43801"
+msgid "CB1 Profiles & Studio"
+msgstr "Profils CB1 et Studio"

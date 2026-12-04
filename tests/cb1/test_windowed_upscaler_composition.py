@@ -92,7 +92,7 @@ int main() {
         for name in ("LinuxRendererGL.cpp", "LinuxRendererGLES.cpp"):
             with self.subTest(renderer=name), tempfile.TemporaryDirectory() as temp:
                 renderer = body((TREE/"xbmc/cores/VideoPlayer/VideoRenderers"/name).read_text(),
-                                "RenderShaderUpscaler(int index, int preset)")
+                                "::RenderShaderUpscaler(")
                 # Exercise the actual configuration used for rendering the GUI video rectangle.
                 params = re.findall(r"^\s*(?:auto params = pl_render_default_params;|params\.(?:border|upscaler|skip_caching_single_frame) = [^;]+;)", renderer, re.M)
                 self.assertTrue(params)

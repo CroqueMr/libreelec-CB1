@@ -1,5 +1,6 @@
 """Master is an appended DV-only policy, never an alias for AI or Adaptive."""
 import os
+from engine_fixture import native_reference_declaration
 import re
 from pathlib import Path
 import subprocess
@@ -21,17 +22,18 @@ class MasterReferenceTests(unittest.TestCase):
         program=r'''
 #include <cassert>
 enum {DVBRIDGE_MODE_DISABLED=0,DVBRIDGE_MODE_MASTER_REFERENCE=5};
+@@NATIVE_REFERENCE@@
 bool eligible(int mode,bool m_directUsable,bool lease=true){
  bool allowAsync=true,asyncSetting=true,fallback=false,m_fallback=false,m_pendingHDR10Fallback=false;
  bool m_hasCommitted=true,sameGeometry=true,asyncOverlayRefresh=false;struct{int mode;}policy{mode};int m_committedMode=mode;
  struct Binding{int stream=1,revision=1;};struct Layer{bool lease;Binding binding;};
- Layer base{lease,{}},*enhancement=nullptr;Binding m_committedBinding;int revision=1,m_committedRevision=1,m_sdrOverlayRefreshRevision=0;
+ Layer base{lease,{}},*enhancement=nullptr;Binding m_committedBinding;int revision=1,m_committedRevision=1,m_overlayRefreshRevision=0;
  return @@ELIGIBLE@@;
 }
 bool receipt(int m_effectiveMode,bool m_directUsable,bool m_asyncEligible=true){return @@RECEIPT@@;}
-int main(){assert(eligible(5,false) && receipt(5,false));assert(!eligible(1,false) && !receipt(1,false));
+int main(){assert(eligible(5,false) && receipt(5,false));assert(eligible(9,false) && receipt(9,false));assert(!eligible(1,false) && !receipt(1,false));
  assert(eligible(1,true) && receipt(1,true));assert(!eligible(5,false,false) && !receipt(5,false,false));}
-'''.replace('@@ELIGIBLE@@',eligible).replace('@@RECEIPT@@',receipt)
+'''.replace('@@NATIVE_REFERENCE@@',native_reference_declaration()).replace('@@ELIGIBLE@@',eligible).replace('@@RECEIPT@@',receipt)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20',str(root/'test.cpp'),'-o',str(root/'test')],text=True,capture_output=True)
@@ -84,6 +86,7 @@ int main(){EL el{AVCHROMA_LOC_LEFT};Picture p{AVCHROMA_LOC_LEFT,{7},&el};
         program=r'''
 #include <cassert>
 constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=5;
+@@NATIVE_REFERENCE@@
 struct CDVBridgeGLES {static bool CanComposeSDRGUI(bool enabled,bool hdr10,bool capture,int width,int height,unsigned pqDraws) @@COMPOSE@@;};
 bool gui(int mode,bool optimized,bool capturing=false,int width=3840,int height=2160) {
  bool m_guiWillRender=true,m_hdrConversion=false,mergedPQGUI=false,guiAvailable=true;int m_guiFboWidth=width,m_guiFboHeight=height;
@@ -104,14 +107,14 @@ bool failure(int m_effectiveMode) {
  return m_directUsable;
 }
 int main(){
- assert(gui(5,false) && gui(5,true));assert(!gui(1,false) && gui(1,true));assert(gui(5,false,true));
+ assert(gui(5,false) && gui(5,true));assert(gui(9,false) && gui(9,true));assert(!gui(1,false) && gui(1,true));assert(gui(5,false,true));
  assert(!gui(1,true,true));
  assert(gui(5,false,false,1920,1080) && gui(1,true,false,2560,1440));
  assert(!gui(5,true,false,0,0));
- assert(direct(5,false) && direct(5,true));assert(!direct(1,false) && direct(1,true));
+ assert(direct(5,false) && direct(5,true));assert(direct(9,false) && direct(9,true));assert(!direct(1,false) && direct(1,true));
  assert(failure(5));assert(!failure(1));
 }
-'''.replace('@@COMPOSE@@',compose).replace('@@GUI@@',gui).replace('@@MASTER_CAPTURE@@',master_capture).replace('@@CONDITION@@',condition).replace('@@FAILURE@@',failure)
+'''.replace('@@NATIVE_REFERENCE@@',native_reference_declaration()).replace('@@COMPOSE@@',compose).replace('@@GUI@@',gui).replace('@@MASTER_CAPTURE@@',master_capture).replace('@@CONDITION@@',condition).replace('@@FAILURE@@',failure)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20',str(root/'test.cpp'),'-o',str(root/'test')],text=True,capture_output=True)
@@ -139,6 +142,7 @@ int main(){
 #include <cassert>
 #define HAVE_DVBRIDGE
 extern "C" {
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 }
@@ -150,8 +154,10 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component{auto GetSettings(){return stored;}} component;
-struct CServiceBroker{static auto GetSettingsComponent(){return &component;}};
+struct CServiceBroker{static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @@SETTINGS@@
 @@SELECTION@@
 int main(){
@@ -239,7 +245,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),'-I'+str(headers),
-                '-I'+str(repo/'CB1/src'),str(root/'test.cpp'),'-o',str(root/'test')],text=True,capture_output=True)
+                '-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src'),str(root/'test.cpp'),'-o',str(root/'test')],text=True,capture_output=True)
             self.assertEqual(built.returncode,0,built.stderr)
             ran=subprocess.run([str(root/'test')],text=True,capture_output=True)
             self.assertEqual(ran.returncode,0,ran.stderr)

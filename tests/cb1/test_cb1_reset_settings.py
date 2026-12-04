@@ -15,8 +15,12 @@ TV_PROFILE = {
     'dvbridge.expertgamut', 'dvbridge.expertblack', 'dvbridge.expertblackcustom',
     'dvbridge.expertblackcustomset',
 }
+# Remote access is an independent user opt-in, not a playback tuning.
+PRESERVED_ACCESS = {'dvbridge.studio'}
 OWNED_EXTRAS = {
-    'videoplayer.upscaler1080pandabove', 'videoplayer.upscalerbelow1080p',
+    'videoplayer.upscalingrule', 'videoplayer.upscalerdefault', 'videoplayer.upscaler1080pandabove',
+    'videoplayer.upscalerbelow1080p', 'videoplayer.upscalerupto30fps', 'videoplayer.upscalerabove30fps',
+    'videoplayer.upscalerfolderpath', 'videoplayer.upscalerfoldermethod', 'videoplayer.upscalerfolderrule',
     'subtitles.bitmapauthoring', 'subtitles.bitmapplacement', 'subtitles.bitmapoffset',
     'subtitles.bitmapzoom', 'subtitles.bitmapsdrbrightness', 'subtitles.bitmapsdrsaturation',
     'subtitles.bitmaphdrbrightness', 'subtitles.bitmaphdrsaturation',
@@ -50,17 +54,17 @@ class CB1SettingsReset(unittest.TestCase):
             for node in ET.parse(TREE / 'system/settings' / name).findall('.//setting'):
                 if node.get('id') and node.get('type'):
                     definitions[node.get('id')] = node
-        self.assertTrue((OWNED_EXTRAS | TV_PROFILE) <= definitions.keys())
+        self.assertTrue((OWNED_EXTRAS | TV_PROFILE | PRESERVED_ACCESS) <= definitions.keys())
         cases = []
         for setting_id, node in sorted(definitions.items()):
             setting_type = node.get('type')
             reset = setting_type != 'action' and (
                 setting_id in OWNED_EXTRAS or
-                (setting_id.startswith('dvbridge.') and setting_id not in TV_PROFILE))
+                (setting_id.startswith('dvbridge.') and setting_id not in (TV_PROFILE | PRESERVED_ACCESS)))
             if reset:
                 self.assertIsNotNone(node.find('default'), setting_id)
             kind = {'integer': 'Integer', 'number': 'Number', 'boolean': 'Boolean',
-                    'string': 'String', 'action': 'Action'}.get(
+                    'string': 'String', 'path': 'String', 'action': 'Action'}.get(
                         setting_type, 'List' if setting_type.startswith('list[') else 'Unknown')
             default = node.findtext('default', '')
             cases.append(f'add({json.dumps(setting_id)}, {json.dumps(default)}, '

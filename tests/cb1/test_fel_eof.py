@@ -60,6 +60,13 @@ struct CWinSystemGbmGLESContext : CWinSystemGbm {
   std::shared_ptr<const int> m_deferredOrdinaryPicture;
   bool m_dvModeSwitchDeferred{};
   DVBRIDGE::SourceBinding m_preparedSource{}, m_cb1PageSource{}, m_cb1DisplayedSource{};
+  std::optional<int> m_pageCapture;
+  struct ManagedStudio {
+    unsigned completed{};
+    void CompletePage() {++completed;}
+    void Finish(bool success) {assert(success);}
+  } m_managedStudio;
+  void ConfirmCapture(int) {assert(false);}
   std::optional<PlayerLedPage> m_playerLedPage;
   double m_playerLedPagePts{};
   bool preparing{}, m_cb1SourcePreparing{}, m_dvFrame{}, m_dvActivating{};
@@ -109,9 +116,11 @@ int main() {
   assert(!window.CompleteDVBridgePage(0) && pending() && window.m_dvModeSwitchDeferred);
   window.driver.m_cb1Uncertain = true;
   assert(!window.CompleteDVBridgePage(0) && pending() && !window.m_dvModeSwitchDeferred);
+  assert(window.m_managedStudio.completed==0);
   window.driver.m_cb1Uncertain = false;
   window.retires = true;
   assert(window.CompleteDVBridgePage(0) && !pending());
+  assert(window.m_managedStudio.completed==1);
   window.driver.m_cb1Pending = true;
   window.TrackCB1VideoPage(true);
   window.preparing = window.m_cb1SourcePreparing = window.m_dvFrame = true;

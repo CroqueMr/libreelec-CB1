@@ -14,11 +14,14 @@ class AbandonedPreparationTests(unittest.TestCase):
 #include "cores/VideoPlayer/DVDCodecs/Video/HDR10AIActivation.h"
 #include <cassert>
 #include <optional>
+#include <vector>
+#include <algorithm>
 using Activation=DVBRIDGE::HDR10AIActivation;
 using Decision=Activation::Decision;
 struct Binding {uint64_t stream,picture,revision;};
 struct Result {cb1_ai_identity id;};
 struct Source {
+ std::vector<std::pair<uint64_t,uint64_t>> m_guidedSources;
  Activation m_activation;
  std::optional<Result> m_prepared,m_committed;
  Binding m_preparedBinding{};

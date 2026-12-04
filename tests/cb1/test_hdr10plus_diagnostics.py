@@ -63,8 +63,9 @@ struct DRMBase{virtual ~DRMBase()=default;};
 struct CDRMAtomic:DRMBase{
  Connector connector;
  std::optional<std::array<uint8_t,31>> packet;
+ bool HDR10PlusActive()const{return packet.has_value();}
  Connector* GetConnector(){return &connector;}
- void StageHDR10Plus(std::optional<std::array<uint8_t,31>> value,uint64_t generation){
+ void StageHDR10Plus(std::optional<std::array<uint8_t,31>> value,uint64_t generation,bool required=false){assert(!required);
   assert(generation==7);packet=std::move(value);
  }
 };
@@ -74,9 +75,15 @@ struct Source{
  const AVDynamicHDRPlus* HDR10Plus()const{return &metadata;}
 };
 struct Display{unsigned version=1;unsigned HDR10PlusVersion()const{return version;}};
+namespace CB1::ToneCurves { enum class CurveCircuit { Hdr10Native, Hdr10PlusNative }; }
 struct CWinSystemGbmGLESContext{
  std::shared_ptr<DRMBase> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<Source> m_videoSourceSideData=std::make_shared<Source>();
+ int m_plusUIReason{};bool HDR10PlusCurveLab() const {return false;}
+ int HDR10PlusCurveReason(unsigned) const {assert(false);return 0;}
+ struct {std::optional<std::array<uint8_t,31>> packet;} m_plusTap;
+ struct Draw {bool pixelsChanged{};CB1::ToneCurves::CurveCircuit circuit{};};std::optional<Draw> m_nativeCurveDraw;
+ bool m_nativeSourceStaged=true;int m_nativeKodiPQ{};
  std::string m_hdr10plusReason;
  Display display;
  const Display* GetDisplayInfo(){return &display;}

@@ -17,12 +17,14 @@ class OrdinaryOutputIsolationTests(unittest.TestCase):
         )
         methods = '\n'.join(signature + body(source, signature) for signature in signatures)
         program = r'''
+#include <cassert>
 #include <memory>
 #include <optional>
 #include <string>
 #include <iostream>
 #include <mutex>
 #include "windowing/gbm/ModeChangeHold.h"
+#include "cores/VideoPlayer/CB1ToneCurveRoute.h"
 using KODI::WINDOWING::GBM::CHeldModeAnnouncement;
 constexpr int DVBRIDGE_DV_IDLE=0,DVBRIDGE_DV_BUSY=1;
 constexpr int LOGWARNING=1,AVCOL_TRC_GAMMA22=4;
@@ -36,7 +38,16 @@ struct VideoPicture {
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_NONE; std::string strDVELType;
  bool doviEnhancement=false; int color_transfer=0;double pts=0;
 };
+namespace CB1::ToneCurves {
+struct RunningCurves {
+  static RunningCurves Get(){return {};}
+  int PreviewMode(bool,const std::string&) const{return 0;}
+  std::string PreviewFile() const{return {};}
+};
+}
+constexpr int LOGINFO=0;
 namespace DVBRIDGE {
+ bool BetaExtensiveDiagnosticsEnabled(){return false;}
  enum class OutputMode {Disabled=2,Standard=0,HDR10=1,MasterReference=4,SDR=6}; enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR,PlayerLed};
  enum class OutputReason {None,RestoreFailed,SourceIneligible,TVProfileRequired,ProcessingPending,InsufficientAIMemory};
  struct PlaybackNotification{static void ReportAIMemoryFallback(){}};
@@ -45,7 +56,9 @@ namespace DVBRIDGE {
  struct Policy {int mode=0;struct {int gamut=0;}sdr;};
  struct Preferences {OutputMode output=OutputMode::Standard; unsigned revision=1;bool allowMasterFallback=true,hdr10TransportFallback=false;
    double peak=1000;int panel=0,gamut=2;HDR10SourceMode hdr10Source=HDR10SourceMode::Native;SDRSourceMode sdrSource=SDRSourceMode::Native;
-   ::DVBRIDGE::Policy Policy()const{return {};}};
+   ::DVBRIDGE::Policy Policy()const{return {};}
+   HDR10SourceMode HLGMode()const{return hdr10Source;}
+   HDR10SourceMode HDR10Mode(bool)const{return hdr10Source;}};
  Preferences FrameOutputSettings(bool=false,bool=false){return {};}
  bool DiagnosticsEnabled(){return false;}
  std::string lastStage;
@@ -62,10 +75,16 @@ namespace DVBRIDGE {
   template<class... T> static void NativeSelection(T...){}
  };
 }
-struct Capabilities {bool isDV=false,isHDR10=false,isHLG=false,isSDR=false,stereoSource=false,processingKnown=true,sourceKnown=false,nativeDV=true;};
+struct Capabilities {bool isDV=false,isHDR10=false,isHLG=false,isSDR=false,stereoSource=false,processingKnown=true,sourceKnown=false,nativeDV=true,hdr10PlusSource=false;};
+bool AcceptsBaseToneCurve(const VideoPicture& picture, const Capabilities& caps) {
+  return !caps.isDV && !caps.isHLG && !caps.hdr10PlusSource && !picture.doviSourceInfo.profile &&
+      (picture.hdrType==StreamHdrType::HDR_TYPE_NONE || picture.hdrType==StreamHdrType::HDR_TYPE_HDR10);
+}
+bool FinishOutputCurveSwitch(uint64_t,uint64_t,bool){return false;}
 struct Selection {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
  DVBRIDGE::Policy policy;DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::None;
- uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+ uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};
+ struct Curve {uint64_t revision;};std::optional<Curve> curve;};
 struct CDVBridgeGLES {
  bool PlayerLed()const{return false;}
  struct Context {
@@ -110,7 +129,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  std::pair<uint64_t,std::string> m_sdrBT2020OutputKey,m_pendingSDRBT2020OutputKey;
  std::pair<uint64_t,std::string> SDRBT2020OutputKey()const{return {1,"mode"};}
  std::optional<int> m_sdrSignal;
- bool requested=false,m_dvStopPending=false,m_dvOrdinaryFrame=false;
+ bool requested=false,m_dvStopPending=false,m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false;
  bool m_dvActivating=false,m_dvOutputRetiring=false,m_hdrConversion=false,m_sdrConversion=false,m_dvPriorSDRConversion=false;
  bool m_convertedSDRYuv422=false;
  enum class PascalHDRMode {None,Conversion,Native};
@@ -125,6 +144,10 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool completeOK=true,pollOK=true,restoreOK=true,modeOK=true,recoveryOK=true;
  Capabilities capabilities;
  bool m_dvRecoveryPending=false,m_dvSuperseded=false,m_dvRollbackFailed=false,m_dvFatalConsumed=false,m_dvNativeFailed=false,m_dvFallbackActive=false;
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,uint64_t selectionRevision){
+  assert(reason==DVBRIDGE::OutputReason::RestoreFailed && selectionRevision==0);
+  if(!m_dvFatalConsumed)m_dvFatalReason=reason;
+ }
  DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None,m_dvActivationReason=DVBRIDGE::OutputReason::None;
  std::mutex m_dvCapabilityMutex;
  unsigned m_dvAttemptFailures=0,m_hdr10SessionStream=0;
@@ -145,8 +168,11 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<GBM> m_GBM=std::make_shared<GBM>();
  bool StopDVBridgePlayback(){return true;}
+ bool playerLedSwitchOK=true;
+ bool ValidatePlayerLedSwitch(const VideoPicture&){return playerLedSwitchOK;}
  bool SupportsDVOutputMode(){return modeOK;}
  bool SupportsSDRConversion(){return modeOK;}
+ static bool ToneCurvePreviewActive(){return false;}
  bool DVBridgeRequested(const VideoPicture*){return requested;}
  bool CompleteDVBridgePage(){return completeOK;}
  bool RecoverDVActivation(){return recoveryOK;}
@@ -217,6 +243,11 @@ int main(){
   expect(window.PrepareDVOutputFrame(picture) && window.native==1 && window.stages==0 &&
          !window.m_dvOrdinaryFrame && DVBRIDGE::lastStage=="output-tv-profile-required",
          "missing TV profile stays ordinary and identifies its prerequisite");
+ }
+ {
+  CWinSystemGbmGLESContext window;VideoPicture picture;window.playerLedSwitchOK=false;
+  expect(!window.PrepareDVOutputFrame(picture) && !window.stages && !window.hdrConfigurations,
+         "refused LLDV switch cannot replace the ordinary surface");
  }
  for(int kind=0;kind<3;++kind){
   CWinSystemGbmGLESContext window;VideoPicture picture;

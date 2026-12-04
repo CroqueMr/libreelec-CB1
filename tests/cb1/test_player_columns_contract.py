@@ -146,7 +146,7 @@ int main(){
   mode=panel.find('./variable[@name="DVPanelMode"]').findall('value')
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',mode[1].get('condition',''))
   self.assertEqual(mode[1].text,'$INFO[Window(playerprocessinfo).Property(DV.Mode)]')
-  self.assertEqual(mode[-1].text,'Kodi : Default')
+  self.assertEqual(mode[-1].text,'Kodi Default')
  def test_panel_has_no_translucent_surface_or_inherited_fade(self):
   panel=english_panel(PANEL, TREE)
   dialog=ET.parse(PANEL.with_name('DialogPlayerProcessInfo.xml'))

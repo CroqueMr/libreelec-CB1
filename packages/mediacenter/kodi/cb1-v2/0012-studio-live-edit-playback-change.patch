@@ -1,0 +1,96 @@
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -2248,21 +2248,27 @@
+   }
+   async function startLive(){
+     if(page!=='editor'||document.hidden||selectedSlot||live||liveBusy||saveBusy||openingEditor||presetPending()||toneBusy||circuitSwitching||admission())throw Error(admission()||'Wait for the current profile operation.');
+-    const p=state.playback,version=intentVersion,context={id:row.id,circuit:editCircuit};
++    const p=state.playback,version=intentVersion,context={id:row.id,circuit:editCircuit,serial:state.player?.serial};
+     liveBusy=true;renderLive();waitCapture('Pending','Waiting for Live Edit');
+     try{
+       const r=await api('liveStart',{generation:p.generation,revision:p.revision,circuit:editCircuit,profile:copy(draft)});
+       if(!r.token)throw Error('Native Live Edit token missing.');
++      if(!equalId(context.serial,state.player?.serial))return;
+       if(!canAttachLive(context,{page,id:row?.id,circuit:editCircuit,hidden:document.hidden})){
+         try{await api('liveRestore',{token:r.token,seq:nextSequence(r.seq??'0')});}
+         catch(e){notice('Live Edit could not be restored immediately; the native lease will expire.',true);}
+         return;
+       }
+-      live={token:r.token,seq:r.seq??'0',receipt:r,sentVersion:version};setReceipt(r);
++      live={token:r.token,seq:r.seq??'0',receipt:r,sentVersion:version,serial:context.serial};setReceipt(r);
+     }finally{liveBusy=false;renderLive();if(live&&live.sentVersion!==intentVersion&&live.rejectedVersion!==intentVersion)queueUpdate();}
+   }
+   bind('activate-live',startLive);
+   function queueUpdate(){clearTimeout(liveTimer);liveTimer=setTimeout(sendUpdate,110);}
++  async function livePlaybackChanged(token,error){
++    if(!['stale-token','stale-selection','no-active-circuit','native-owner-changed'].includes(error.message))return false;
++    await refreshState();
++    return stateBusy||live?.token!==token;
++  }
+   async function sendUpdate(){
+     if(document.hidden||page!=='editor'||circuitPending()||!live||liveBusy||saveBusy||live.receipt.restoring||live.sentVersion===intentVersion||live.rejectedVersion===intentVersion)return;
+     if(selectedSlot&&!referenceReady(selectedSlot-1)){invalidateReference(selectedSlot-1,'Reference levels unavailable.');return;}
+@@ -2273,7 +2279,11 @@
+     try{
+       const r=await api('liveUpdate',{token,seq,profile});
+       if(live?.token===token){live.sentVersion=version;setReceipt(r);}
+-    }catch(e){notice('Update refused: '+e.message+'. Browser draft retained.',true);if(live?.token===token)live.rejectedVersion=version;clearCapture('Unavailable','Live update refused');}
++    }catch(e){
++      if(live?.token!==token||await livePlaybackChanged(token,e))return;
++      notice('Update refused: '+e.message+'. Browser draft retained.',true);
++      live.rejectedVersion=version;clearCapture('Unavailable','Live update refused');
++    }
+     finally{liveBusy=false;renderLive();if(live&&live.sentVersion!==intentVersion&&live.rejectedVersion!==intentVersion)queueUpdate();}
+   }
+   async function heartbeat(){
+@@ -2281,7 +2291,11 @@
+     const token=live.token;liveBusy=true;
+     receiptWait=api('liveReceipt',{token});
+     try{const r=await receiptWait;if(live?.token===token)setReceipt(r);}
+-    catch(e){if(!ownerBusy(e)&&live?.token===token){live=null;notice('Live Edit connection lost. Browser draft retained; Kodi restores expired sessions.',true);clearCapture('Unavailable','Live receipt unavailable');}}
++    catch(e){
++      if(ownerBusy(e)||live?.token!==token||await livePlaybackChanged(token,e))return;
++      live=null;notice('Live Edit connection lost. Browser draft retained; Kodi restores expired sessions.',true);
++      clearCapture('Unavailable','Live receipt unavailable');
++    }
+     finally{receiptWait=null;liveBusy=false;renderLive();if(live&&live.sentVersion!==intentVersion&&live.rejectedVersion!==intentVersion)queueUpdate();}
+   }
+   async function compare(adjusted){
+@@ -2866,6 +2880,10 @@
+       const previous=state,refs=page==='editor'&&draft?currentRef():null;
+       state=await api('studioState');status('connection','Connected',true);
+       if(!equalId(previous.player?.serial,state.player?.serial)){circuitFeedback='';circuitReconciling=false;}
++      if(live&&!equalId(live.serial,state.player?.serial)){
++        live=null;clearTimeout(liveTimer);
++        notice(t('Playback changed. Browser draft retained.'));
++      }
+       $('enabled').disabled=typeof state.enabled!=='boolean';$('enabled').checked=Boolean(state.enabled);$('enabled-text').textContent=t(state.enabled===true?'Enabled':state.enabled===false?'Bypassed':'Unavailable');
+       if(page==='editor'){
+         const active=state.player?.playing?circuit(state.playback?.circuit):null;
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -57,3 +57,22 @@
+   for(const locale of locales)
+     Object.assign(studioTranslations[locale] ??= {}, {'Nothing playing':idle,'Waiting for Kodi\u2026':pending});
+ }
++
++for(const [locales,label] of [
++  [["fr_fr", "fr_ca"], "Lecture chang\u00e9e. Brouillon conserv\u00e9."],
++  [["de_de"], "Wiedergabe gewechselt. Entwurf beibehalten."],
++  [["es_es", "es_mx", "es_ar"], "Se cambi\u00f3 el v\u00eddeo. Se conserv\u00f3 el borrador."],
++  [["it_it"], "Riproduzione cambiata. Bozza conservata."],
++  [["nl_nl"], "Andere video. Concept behouden."],
++  [["pt_pt", "pt_br"], "Reprodu\u00e7\u00e3o alterada. Rascunho mantido."],
++  [["pl_pl"], "Zmieniono nagranie. Zachowano szkic."],
++  [["ru_ru"], "\u0412\u0438\u0434\u0435\u043e \u0441\u043c\u0435\u043d\u0438\u043b\u043e\u0441\u044c. \u0427\u0435\u0440\u043d\u043e\u0432\u0438\u043a \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d."],
++  [["zh_cn"], "\u5df2\u5207\u6362\u89c6\u9891\uff0c\u8349\u7a3f\u5df2\u4fdd\u7559\u3002"],
++  [["zh_tw"], "\u5df2\u5207\u63db\u5f71\u7247\uff0c\u8349\u7a3f\u5df2\u4fdd\u7559\u3002"],
++  [["ja_jp"], "\u518d\u751f\u5185\u5bb9\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002\u4e0b\u66f8\u304d\u306f\u4fdd\u6301\u3055\u308c\u307e\u3059\u3002"],
++  [["ko_kr"], "\uc7ac\uc0dd \uc601\uc0c1\uc774 \ubc14\ub00c\uc5c8\uc2b5\ub2c8\ub2e4. \uc2dc\uc548\uc740 \uc720\uc9c0\ub429\ub2c8\ub2e4."],
++  [["uk_ua"], "\u0412\u0456\u0434\u0435\u043e \u0437\u043c\u0456\u043d\u0435\u043d\u043e. \u0427\u0435\u0440\u043d\u0435\u0442\u043a\u0443 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e."],
++]){
++  for(const locale of locales)
++    (studioTranslations[locale] ??= {})['Playback changed. Browser draft retained.']=label;
++}

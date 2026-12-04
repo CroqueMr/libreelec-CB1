@@ -1,0 +1,50 @@
+From d3bb6ffe8aa56e396d1590eaa1a0452ce5baadfa Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 15:10:33 +0100
+Subject: [PATCH] LibreELEC-settings: keep the download dialog focused
+
+---
+ resources/lib/cb1_update.py |  2 +-
+ tests/test_cb1_update.py    | 13 +++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/resources/lib/cb1_update.py b/resources/lib/cb1_update.py
+index e74a97b..a717231 100644
+--- a/resources/lib/cb1_update.py
++++ b/resources/lib/cb1_update.py
+@@ -172,7 +172,7 @@ class SoftwareUpdate:
+                 self.dialog.ok(self.heading, unavailable(entry))
+                 return
+             size = entry["archive_bytes"] / 1024**2
+-            detail = f'{label(entry)}\n{size:.0f} MiB\n{oe._(32521)}\n\n{entry["notes"]}'
++            detail = f'{label(entry)}\n{size:.0f} MiB\n{oe._(32521)}'
+             state = self.run("status")
+             ready = state.get("ready")
+             if not ready or ready != {"id": entry["id"], "action": entry["action"]}:
+diff --git a/tests/test_cb1_update.py b/tests/test_cb1_update.py
+index fff8d94..fbc3f44 100644
+--- a/tests/test_cb1_update.py
++++ b/tests/test_cb1_update.py
+@@ -54,6 +54,19 @@ class SoftwareUpdateTests(unittest.TestCase):
+             self.update.run.assert_not_called()
+         finally: player.isPlaying.side_effect=None
+ 
++    def test_download_confirmation_omits_release_notes(self):
++        entry = {"id": "CB1-R2.0.0", "version": "R2.0.0", "sequence": 5,
++                 "preview": False, "action": "update", "reason": "",
++                 "archive_bytes": 64 * 1024**2,
++                 "notes": '# Release notes\n<img src="https://example.com/image.png">'}
++        self.update.run.side_effect = [{"entries": [entry]}, {"ready": None}]
++        self.update.dialog.select.return_value = 0
++        self.update.dialog.yesno.return_value = False
++        self.update.versions()
++        self.update.dialog.yesno.assert_called_once_with(
++            "CB1 Software Update", "R2.0.0 — Release\n64 MiB\n32521\n\n32522")
++        self.assertEqual(self.update.run.call_count, 2)
++
+     def test_manager_protocol_is_utf8_under_an_ascii_locale(self):
+         manager = [sys.executable, "-c", "import sys; sys.stdout.buffer.write(bytes.fromhex(sys.argv[1]))",
+                    '{"notes": "LibreELEC × CB1 · 你好"}\n'.encode("utf-8").hex()]
+-- 
+2.55.0.windows.5
+

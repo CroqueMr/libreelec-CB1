@@ -1,0 +1,43 @@
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -6,7 +6,7 @@
+ add_executable(luminance_curve luminance_curve.c)
+ target_link_libraries(luminance_curve PRIVATE dvbridge_core)
+ target_link_options(luminance_curve PRIVATE "-Wl,--wrap=eglGetProcAddress"
+-  "-Wl,--wrap=pl_render_image" "-Wl,--wrap=pl_render_image_cb1_curve")
++  "-Wl,--wrap=pl_render_image" "-Wl,--wrap=pl_render_image_cb1_curve_peak")
+ add_test(NAME luminance_curve COMMAND luminance_curve)
+ set_tests_properties(luminance_curve PROPERTIES ENVIRONMENT
+   "LIBGL_ALWAYS_SOFTWARE=1;GALLIUM_DRIVER=llvmpipe;EGL_PLATFORM=surfaceless")
+--- a/tests/luminance_curve.c
++++ b/tests/luminance_curve.c
+@@ -48,14 +48,16 @@
+     observed.info_callback=count_pass;
+     return __real_pl_render_image(rr,src,dst,&observed);
+ }
+-extern bool __real_pl_render_image_cb1_curve(pl_renderer,const struct pl_frame *,const struct pl_frame *,
+-                                             const struct pl_render_params *,const struct pl_cb1_luminance_curve *);
+-bool __wrap_pl_render_image_cb1_curve(pl_renderer rr,const struct pl_frame *src,const struct pl_frame *dst,
+-                                      const struct pl_render_params *params,const struct pl_cb1_luminance_curve *curve)
++extern bool __real_pl_render_image_cb1_curve_peak(pl_renderer,const struct pl_frame *,const struct pl_frame *,
++                                             const struct pl_render_params *,const struct pl_cb1_luminance_curve *,
++                                               pl_buf,const float[4]);
++bool __wrap_pl_render_image_cb1_curve_peak(pl_renderer rr,const struct pl_frame *src,const struct pl_frame *dst,
++                                      const struct pl_render_params *params,const struct pl_cb1_luminance_curve *curve,
++                                           pl_buf peak,const float rect[4])
+ {
+     struct pl_render_params observed=*params;
+     observed.info_callback=count_pass;
+-    return __real_pl_render_image_cb1_curve(rr,src,dst,&observed,curve);
++    return __real_pl_render_image_cb1_curve_peak(rr,src,dst,&observed,curve,peak,rect);
+ }
+ 
+ static double pq_code(double nits)
+@@ -459,6 +461,7 @@
+         assert(dvbridge_render_curve(r,&c,&id,&source,geo,output,false,false,16));
+         reference_read(g.gl->gpu,output,0,0,3,1,&native[0][0]);
+         unsigned baseline_passes=passes;
++        assert(baseline_passes > 0);
+         uploads=passes=readbacks=0;
+         c.num_points=3;
+         c.points[1]=(struct dvbridge_curve_point){50,10};

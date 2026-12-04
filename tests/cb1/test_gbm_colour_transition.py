@@ -51,6 +51,10 @@ class GbmColourTransition(unittest.TestCase):
                              'RestoredConnectorProperty'))
         program += r'''
 #include <iostream>
+namespace DVBRIDGE {
+bool BetaExtensiveDiagnosticsEnabled(){return false;}
+template<class... T>bool DiagnosticLog(T...){return false;}
+}
 inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 4;
 struct State{
  bool captured=false;std::map<std::string,uint64_t> before;
@@ -72,7 +76,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm{
  State m_cb1ConnectorState,m_dvState;
  static constexpr int DVBRIDGE_GAMUT_BT2020=3;
  struct{struct{struct{int gamut=1;}sdr;}policy;}m_dvSelection;
- bool m_cb1RestoringPreferences=false,m_dvOrdinaryFrame=false,m_dvStopPending=false;
+ bool m_cb1RestoringPreferences=false,m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false,m_dvStopPending=false;
  struct DeferredPicture{struct{unsigned informationGeneration=0;}doviSourceInfo;};
  std::shared_ptr<const DeferredPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
@@ -105,6 +109,8 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm{
  bool RequeueOutputProperties() @REQUEUE@
  void AnnounceCB1Mode(bool){}void CompleteCB1Mode(bool,bool){}
  bool FlipDVBridgePage(State&,bool,bool,bool,void*){assert(false);return false;}
+ bool CanPresentNativeCurve()const{return true;}
+ template<typename Submit> bool SubmitNativeCurveRestore(CDRMAtomic&, Submit submit){return submit();}
  bool Ordinary(bool rendered){@ORDINARY@}
 };
 @METHODS@
@@ -120,7 +126,7 @@ int main(){unsigned failed=0;
   w.m_cb1LimitedRange=yuv;w.m_cb1OrdinaryLimitedRange=!yuv;
   assert(w.UseLimitedColor()==yuv);
   VideoPicture picture;
-  assert(w.PrepareOrdinaryDVOutput(&picture));
+  assert(w.PrepareOrdinaryDVOutput(&picture) && w.m_dvOrdinaryHDR);
   const bool prepared=w.m_queuedColorspace==(yuv?2:1) && w.UseLimitedColor()==!yuv && w.guiLimited==!yuv;
   std::cout<<"prepared "<<(yuv?"saved-YUV":"saved-RGB")<<" color="<<*w.m_queuedColorspace
            <<" shader_limited="<<w.UseLimitedColor()<<" gui_limited="<<w.guiLimited<<std::endl;
@@ -286,8 +292,14 @@ int main(){
             if backend == "GL" and "CLinuxRendererGL::ConfigureVideoOutput(" not in renderer:
                 name = "Configure"
             configure = method(renderer, f"CLinuxRenderer{backend}::{name}")
-            output = "!m_ColorManager->IsEnabled()" if backend == "GL" else "true"
-            self.assertIn(f"SetColorimetry(&picture, {output})", configure)
+            if backend == "GL":
+                self.assertIn("const bool cmsEnabled = m_ColorManager->IsEnabled();", configure)
+                filters = method(renderer, "CLinuxRendererGL::UpdateVideoFilter")
+                self.assertIn("const bool cmsEnabled = m_ColorManager->IsEnabled();", filters)
+                self.assertIn("cmsEnabled && m_cmsOn && !m_ColorManager->CheckConfiguration", filters)
+                self.assertIn("SetColorimetry(&picture, !cmsEnabled)", configure)
+            else:
+                self.assertIn("SetColorimetry(&picture, true)", configure)
 
     def test_range_changing_rejection_keeps_the_previous_pixels(self):
         source = (self.root / "xbmc/windowing/gbm/drm/DRMAtomic.cpp").read_text()

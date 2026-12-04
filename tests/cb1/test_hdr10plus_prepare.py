@@ -1,5 +1,6 @@
 """DV HDR10+ reconstructs once; Basic mapping must not enter that path."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -112,7 +113,7 @@ Texture texture;Texture* dvbridge_render_texture(int){return &texture;}
 struct Metadata {const void* Data()const{return this;}size_t Size()const{return sizeof(*this);}};
 struct AVDOVIMetadata {bool scene_refresh_flag;};
 const AVDOVIMetadata* av_dovi_get_color(const AVDOVIMetadata* dovi){return dovi;}
-struct AVDynamicHDRPlus {int value{};};
+struct AVDynamicHDRPlus {int value{};struct {int num{},den{};} targeted_system_display_maximum_luminance;};
 struct cb1_hdr10plus_statistics {int value{};double maxscl[3]={100,200,300},average_maxrgb=12.3;
  uint64_t count=2304;uint32_t histogram[256]{};};
 void cb1_hdr10plus_analysis_stage_scene(int*,cb1_hdr10plus_statistics*,bool){}
@@ -133,11 +134,14 @@ int cb1_hdr10plus_analysis_poll(int*,Identity id,cb1_hdr10plus_statistics* resul
    return CB1_HDR10PLUS_ANALYSIS_INVALID;
  result->value=123;return state;}
 static unsigned preparedVersion;
+bool cb1_hdr10plus_describe_for_version(auto...){assert(false);return false;}
 bool cb1_dv_hdr10plus_metadata_for_version(AVDynamicHDRPlus* out,cb1_dv_hdr10plus_report*,const void*,size_t,
  const cb1_hdr10plus_statistics* stats,unsigned version){
  preparedVersion=version;out->value=stats->value;++buildCount;return true;}
 struct CDVBridgeGLES {
  enum class FrameStatus{Failed,Pending,Busy,Ready};
+ int* m_hdr10plusGradedAnalysis{};bool m_hdr10plusGraded{},m_hdr10plusCurveSource{};
+ FrameStatus PollHDR10PlusClassification(){assert(false);return FrameStatus::Failed;}
  int* m_hdr10plusAnalysis{};int m_log{},m_renderer=1,m_sourceGeometry{};
  struct GL{int gpu;}gl;GL* m_gl=&gl;
  Metadata m_pendingMetadata;Identity m_pendingIdentity;
@@ -242,7 +246,7 @@ struct dvbridge_geometry {int x{},y{},width=3840,height=2160,target_width=3840,t
 struct dvbridge_gl_frame {struct Frame {Frame* enhancement_layer{};}frame;};
 struct dvbridge_color {struct {bool nlq_active=true;}dovi;};
 struct GL {int gpu;};
-static int rawCalls,basicCalls,directCalls,standardCalls,masterCalls;
+static int rawCalls,basicCalls,directCalls,standardCalls,masterCalls,compactCalls;
 static int masterStatus=CB1_MASTER_READY,iptCalls;
 template<class... A>bool dvbridge_gl_frame_import(A...){return true;}
 template<class... A>bool ImportDVLayer(A... a){return dvbridge_gl_frame_import(a...);}
@@ -254,8 +258,9 @@ template<class... A>void dvbridge_renderer_set_optimized_dv(A...){}
 template<class... A>void dvbridge_renderer_set_processing_optimizations(A...){}
 template<class... A>void dvbridge_renderer_set_overlay_visible(A...){}
 template<class... A>void dvbridge_renderer_reset(A...){}
-template<class... A>bool dvbridge_render_hdr10_direct(A...){++directCalls;return true;}
-template<class... A>bool dvbridge_render_hdr10_rgb(A...){++basicCalls;return true;}
+template<class... A>bool dvbridge_render_hdr10_direct_curve(A...){++directCalls;return true;}
+template<class... A>bool dvbridge_render_hdr10plus_rgb_curve(A...){assert(false);return false;}
+template<class... A>bool dvbridge_render_hdr10_rgb_curve(A...){++basicCalls;return true;}
 template<class... A>bool dvbridge_render_rgb(A...){++rawCalls;return true;}
 template<class... A>bool dvbridge_render_packed(A...){++standardCalls;return true;}
 template<class... A>bool dvbridge_render_packed_overlay(A...){++standardCalls;return true;}
@@ -264,6 +269,8 @@ int dvbridge_render_master_reference(int,dvbridge_gl_frame::Frame*,const void*,s
     double,double,dvbridge_geometry,int,bool,const int*){++masterCalls;return masterStatus;}
 int dvbridge_render_master_reference_ipt(int,dvbridge_gl_frame::Frame*,const void*,size_t,
     double,double,dvbridge_geometry,int,bool,const int*){++iptCalls;return masterStatus;}
+int dvbridge_render_reference_compact(int,dvbridge_gl_frame::Frame*,const void*,size_t,
+    double,double,dvbridge_geometry,int,bool,const int*){++compactCalls;return masterStatus;}
 namespace DVBRIDGE {
 bool DiagnosticsEnabled(){return false;}
 uint64_t DiagnosticNowMs(){return 0;}
@@ -272,6 +279,7 @@ struct StreamTelemetry {template<class... A>static void Metadata(A...) {}};
 }
 struct CDVPlaybackInfo {enum {HDR10=1,HDMI=2,FEL=4,CM4=8};};
 struct CDVBridgeGLES {
+ bool m_hdr10plusGraded{};
  struct Layer {int layout{},width=32,height=32,chromaLocation=AVCHROMA_LOC_UNSPECIFIED;
  struct Plane {int width{},height{};unsigned texture{};} planes[3];
  double pts{};struct {int profile=7;}sourceInfo;};
@@ -285,7 +293,7 @@ struct CDVBridgeGLES {
  uint64_t m_prepares{},m_directFrames{},m_lastSummary{};
  bool Failure(const char*){return false;}
  bool Prepare(const Layer& base,const Layer* enhancement,const CDVMetadataBuffer& metadata,
-     dvbridge_geometry geometry,bool allowPacked) BODY
+     dvbridge_geometry geometry,bool allowPacked,const void* curve=nullptr) BODY
 };
 int main(){
  CDVBridgeGLES r;CDVBridgeGLES::Layer bl,el;CDVMetadataBuffer metadata;
@@ -299,7 +307,9 @@ int main(){
  rawCalls=basicCalls=directCalls=0;
  assert(r.Prepare(bl,nullptr,metadata,{},false));assert(basicCalls==1 && !rawCalls);
  assert(r.Prepare(bl,nullptr,metadata,{},true));assert(directCalls==1);
- r.m_hdr10=false;r.m_effectiveMode=DVBRIDGE_MODE_MASTER_REFERENCE;
+ r.m_hdr10=false;
+ for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+ r.m_effectiveMode=mode;
  for(bool ipt:{false,true}){
   r.m_requested.masterIPT=ipt;masterStatus=CB1_MASTER_READY;
   assert(r.Prepare(bl,&el,metadata,{},true));
@@ -308,15 +318,16 @@ int main(){
   assert(!r.Prepare(bl,&el,metadata,{},true));
   assert(!r.m_direct && !r.m_prepared && rawCalls==0); // Never RGB fallback.
  }
- assert(masterCalls==2 && iptCalls==2);
+ }
+ assert(masterCalls==2 && iptCalls==2 && compactCalls==4 && !standardCalls);
 }
 '''.replace('BODY',implementation)
-        repo=Path(__file__).resolve().parents[2]
+        engine=Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check'
             code.write_text(program)
             built=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined',
-                '-I'+str(repo/'CB1/src'),str(code),'-o',str(binary)],capture_output=True,text=True)
+                '-I'+str(engine/'src'),str(code),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)

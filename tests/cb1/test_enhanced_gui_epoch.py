@@ -4,43 +4,70 @@ import subprocess
 import tempfile
 import unittest
 from shipped_kodi import shipped_code
+from engine_fixture import native_reference_declaration
 
 class EnhancedGUIEpoch(unittest.TestCase):
     def test_gui_refresh_retains_async_fences_on_the_same_output(self):
         code=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp')
-        start=code.index('    asyncOverlayRefresh = sameGeometry')
-        expression=code[start:code.index(';',start)+1]
-        start=code.index('  const bool sdrOverlayRefresh =')
-        retained=code[start:code.index(';',start)+1]
+        # Test the shared rekey and retry block, not its old SDR-only variable name.
+        start=code.index('  const bool overlayRefresh =')
+        retained=code[start:code.index('  if (m_failedIdentity.stream',start)]
+        start=code.index('  const bool eligible =',start)
+        eligible=code[start:code.index(';',start)+1]
         program=r"""
 #include <cassert>
-constexpr int DVBRIDGE_MODE_STANDARD=1, DVBRIDGE_MODE_HDR10_BASIC=2, DVBRIDGE_MODE_HDR10_EXPERT=3, DVBRIDGE_MODE_ENHANCED_DV=4,
+#include <cstdint>
+constexpr int DVBRIDGE_MODE_DISABLED=0, DVBRIDGE_MODE_STANDARD=1, DVBRIDGE_MODE_HDR10_BASIC=2,
+              DVBRIDGE_MODE_HDR10_EXPERT=3, DVBRIDGE_MODE_ENHANCED_DV=4,
               DVBRIDGE_MODE_MASTER_REFERENCE=5, DVBRIDGE_MODE_SDR=7, DVBRIDGE_MODE_PLAYER_LED=8;
-bool refresh(int mode, bool allowPacked, bool m_committedPacked, bool sameGeometry=true, bool expansion=false, bool retained=false)
+@@NATIVE_REFERENCE@@
+namespace DVBRIDGE { uint64_t NextRevisionAfter(uint64_t revision) {return revision+1;} }
+enum class FrameStatus {Failed};
+struct Binding {int stream=1, picture=1, revision=1;bool operator==(const Binding&)const=default;};
+bool refresh(int mode, bool allowPacked, bool m_committedPacked, bool sameGeometry=true,
+             bool expansion=false, bool retry=false, bool overlayChanged=true,
+             bool sameBinding=true, bool allowAsync=true, bool curve=false)
 {
   struct { int mode; } policy{mode};
-  bool asyncOverlayRefresh=false, m_hasCommitted=true, allowAsync=true;
-  int m_committedMode=mode, m_committedBinding=1;
-  struct {int binding=1;} base;
-  int m_nativeOverlayRevision=0,m_committedOverlayRevision=0;
-"""+retained+expression+r"""
-  return retained ? sdrOverlayRefresh : asyncOverlayRefresh;
+  bool m_hasCommitted=true, m_pending=false, asyncSetting=true;
+  bool m_fallback=false, m_pendingHDR10Fallback=false, m_directUsable=true;
+  int m_committedMode=mode;
+  Binding m_committedBinding;
+  struct {Binding binding; bool lease=true;} base;
+  if (!sameBinding) ++base.binding.picture;
+  const decltype(base)* enhancement=nullptr;
+  int m_nativeOverlayRevision=overlayChanged?1:0,m_committedOverlayRevision=0;
+  uint64_t m_committedRevision=1,revision=retry?2:1,m_geometryRevision=revision;
+  uint64_t m_overlayRefreshRevision=retry?revision:0;
+"""+retained.replace("return FrameStatus::Failed;", "return false;")+eligible+r"""
+  return eligible && revision!=m_committedRevision;
 }
 int main()
 {
+  assert(refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,true));
   assert(refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,true,true));
+  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,false));
+  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,true,true,true));
   assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,false,true));
-  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,true,true,true,true));
-  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,true));
+  assert(refresh(DVBRIDGE_MODE_STANDARD,true,true,true,true));
+  assert(refresh(DVBRIDGE_MODE_STANDARD,true,true,true,true,true));
+  assert(!refresh(DVBRIDGE_MODE_STANDARD,true,true,true,false));
+  assert(refresh(DVBRIDGE_MODE_STANDARD,true,true,true,false,false,true,true,true,true));
   assert(refresh(DVBRIDGE_MODE_HDR10_EXPERT,true,false));
   assert(!refresh(DVBRIDGE_MODE_HDR10_EXPERT,false,false));
   assert(!refresh(DVBRIDGE_MODE_HDR10_EXPERT,true,false,false));
   assert(!refresh(DVBRIDGE_MODE_PLAYER_LED,true,false));
   assert(refresh(DVBRIDGE_MODE_MASTER_REFERENCE,true,true));
+  assert(refresh(DVBRIDGE_MODE_REFERENCE_COMPACT,true,true));
+  assert(refresh(DVBRIDGE_MODE_MASTER_REFERENCE,true,true,true,false,true));
+  assert(!refresh(DVBRIDGE_MODE_MASTER_REFERENCE,true,true,true,false,true,false));
   assert(!refresh(DVBRIDGE_MODE_MASTER_REFERENCE,true,false));
   assert(refresh(DVBRIDGE_MODE_SDR,true,false));
   assert(!refresh(DVBRIDGE_MODE_SDR,true,true));
   assert(!refresh(DVBRIDGE_MODE_ENHANCED_DV,true,true));
+  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,true,true,true,false));
+  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,true,true,true,true,true,false));
+  assert(!refresh(DVBRIDGE_MODE_HDR10_BASIC,true,false,false,true,true));
 }
 """
         self.run_program(program)
@@ -62,7 +89,7 @@ static bool dvbridge_render_dv_policy_update_overlay(void*,const void* overlay,b
 void run(int mode,bool visible,bool direct){
   bool rendered=direct,m_direct=direct,m_overlayVisible=visible;
   void *m_renderer=nullptr;int rendition=0,geometry=0;
-  struct {int frame=0;} imported;
+  int sourceFrame{};const auto* frame=&sourceFrame;
   struct {int mode;} policy{mode};
 '''+code[start:end]+r'''
   assert(updated==(mode==4 && visible && !direct));
@@ -143,8 +170,9 @@ assert(applied(8)==((1u<<1)|(1u<<8)));}
     def run_program(self,program):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d);source=path/'check.cpp';binary=path/'check'
-            source.write_text(program)
-            subprocess.run(['c++','-std=c++20',str(source),'-o',str(binary)],check=True,capture_output=True)
+            source.write_text(program.replace("@@NATIVE_REFERENCE@@",native_reference_declaration()) if "@@NATIVE_REFERENCE@@" in program else program)
+            built=subprocess.run(['c++','-std=c++20',str(source),'-o',str(binary)],text=True,capture_output=True)
+            self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(binary)],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stderr)
 
@@ -155,12 +183,15 @@ assert(applied(8)==((1u<<1)|(1u<<8)));}
         body=code[start:end]
         program=r'''
 #include <cassert>
-constexpr int DVBRIDGE_MODE_ENHANCED_DV=4;
+#include <initializer_list>
+constexpr int DVBRIDGE_MODE_ENHANCED_DV=4,DVBRIDGE_MODE_STANDARD=1,DVBRIDGE_MODE_MASTER_REFERENCE=5;
+@@NATIVE_REFERENCE@@
 enum class FrameStatus {Ready,Pending};
 static bool accepted;
 static int calls;
 static bool dvbridge_render_dv_policy_update_overlay(void*,const int*,bool){++calls;return accepted;}
-FrameStatus test(int mode,bool metadata,bool same,bool succeeds,bool visible,bool direct=true){
+FrameStatus test(int mode,bool metadata,bool same,bool succeeds,bool visible,bool direct=true,
+                 bool curve=false,unsigned m_pendingCurveRevision=0){
   calls=0;accepted=succeeds;
   struct {int binding=1;} base;
   int m_pendingBinding=same?1:2,revision=1;
@@ -181,15 +212,20 @@ int main(){
   assert(test(4,true,true,true,false)==FrameStatus::Ready && calls==1);
   assert(test(4,true,true,false,true)==FrameStatus::Pending && calls==1);
   assert(test(4,true,false,true,true)==FrameStatus::Pending && calls==0);
-  assert(test(0,true,true,true,true)==FrameStatus::Pending && calls==0);
+  for(int mode : {1,5,9}){
+    assert(test(mode,true,true,true,true)==FrameStatus::Pending && calls==0);
+    assert(test(mode,true,true,true,true,true,true,0)==FrameStatus::Pending && calls==0);
+    assert(test(mode,true,true,true,true,true,true,1)==FrameStatus::Ready && calls==1);
+  }
   assert(test(4,false,true,true,true)==FrameStatus::Pending && calls==0);
   assert(test(4,true,true,true,true,false)==FrameStatus::Pending && calls==0);
 }
 '''
         with tempfile.TemporaryDirectory() as d:
             path=Path(d);source=path/'check.cpp';binary=path/'check'
-            source.write_text(program)
-            subprocess.run(['c++','-std=c++20',str(source),'-o',str(binary)],check=True,capture_output=True)
+            source.write_text(program.replace("@@NATIVE_REFERENCE@@",native_reference_declaration()) if "@@NATIVE_REFERENCE@@" in program else program)
+            built=subprocess.run(['c++','-std=c++20',str(source),'-o',str(binary)],text=True,capture_output=True)
+            self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(binary)],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stderr)
 

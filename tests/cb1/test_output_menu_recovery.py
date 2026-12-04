@@ -18,6 +18,7 @@ class OutputMenuRecoveryTests(unittest.TestCase):
             end += 1
         program = r'''
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/CB1ToneCurveChoices.h"
 #include <cassert>
 #define CWinSystemGbmDVContext CWinSystemGbmGLESContext  // Kodi's GL/GLES context alias
 #include <algorithm>
@@ -33,8 +34,7 @@ struct StringUtils {
  }
 };
 #endif
-using dvbridge_mode=int;
-constexpr int DVBRIDGE_MODE_DISABLED=0, DVBRIDGE_MODE_STANDARD=1, DVBRIDGE_MODE_HDR10_BASIC=2, DVBRIDGE_MODE_MASTER_REFERENCE=5, DVBRIDGE_MODE_SDR=7, DVBRIDGE_MODE_PLAYER_LED=8;
+#include "dvbridge_policy.h"
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_DOLBYVISION,HDR_TYPE_HLG,HDR_TYPE_HDR10PLUS};
 struct CDVPlaybackModes {
  static inline StreamHdrType nativeSource=StreamHdrType::HDR_TYPE_NONE;
@@ -49,7 +49,9 @@ struct Preferences { OutputMode output{}; HDR10SourceMode hdr10Source{}; SDRSour
  bool ProfileValid(int=0) const { return peak>0 && gamut>0; } } preferences;
 struct Selection {OutputReason reason{};};
 Selection SelectSDRExpansionOutput(const Preferences&,const OutputCapabilities&){return {}; }
-Preferences FrameOutputSettings() {return preferences;}
+int frameReads=0, defaultReads=0;
+Preferences FrameOutputSettings() {++frameReads;return preferences;}
+Preferences DefaultOutputSettings() {++defaultReads;return preferences;}
 std::mutex& OutputSettingsMutex() {static std::mutex mutex;return mutex;}
 struct Selectors {OutputMode output;void Apply(Preferences& copy) const {copy.output=output;}};
 Selectors ReadDefaultOutputSelectors() {return {preferences.output};}
@@ -61,8 +63,12 @@ struct Window {virtual ~Window()=default;};
 namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext : Window {
  DVBRIDGE::OutputCapabilities available, current;
+ int explicitReads=0;
+ DVBRIDGE::OutputCapabilities GetDVOutputCapabilities(std::nullptr_t,
+          const DVBRIDGE::Preferences&, bool allowModeSwitch)
+ {++explicitReads;return allowModeSwitch ? available : current;}
  DVBRIDGE::OutputCapabilities GetDVOutputCapabilities(std::nullptr_t,bool allowModeSwitch)
- {return allowModeSwitch ? available : current;}
+ {assert(!allowModeSwitch);return current;}
  bool lldvPlaybackRateAllowed=true, lldvCurrentTimingAllowed=true;
  bool LldvSupportsPlaybackTiming(double, bool requireCurrentTiming=false) const {
    return lldvPlaybackRateAllowed && (!requireCurrentTiming || lldvCurrentTimingAllowed);
@@ -97,6 +103,9 @@ int main() {
  window.available.processingKnown=true;window.available.nativeDV=true;window.available.hdr10=true;
  window.available.hdr10plus=true;
  for(auto& mode:window.available.processing) mode={true,OutputReason::None};
+ const auto beforeFrames=frameReads, beforeDefaults=defaultReads, beforeCaps=window.explicitReads;
+ assert(!disabled(0,"dvbridge.outputmode"));
+ assert(frameReads==beforeFrames && defaultReads==beforeDefaults+1 && window.explicitReads==beforeCaps+1);
  auto& frame=StreamTelemetry::value.transaction;
  frame.identity.valid=true;frame.capabilities=window.available;
  frame.capabilities.sourceKnown=true;frame.capabilities.isDV=true;
@@ -169,6 +178,11 @@ int main() {
  for (const auto* id : {"dvbridge.playback", "dvbridge.playbackchoice"})
    assert(disabled(0,id) && !disabled(1,id));
  window.available.processing[DVBRIDGE_MODE_MASTER_REFERENCE]={true,OutputReason::None};
+ window.available.processing[DVBRIDGE_MODE_REFERENCE_COMPACT]={false,OutputReason::NoGPUProcessing};
+ frame.capabilities.processing=window.available.processing;
+ for (const auto* id : {"dvbridge.playback", "dvbridge.playbackchoice"})
+   assert(!disabled(0,id) && disabled(1,id));
+ window.available.processing[DVBRIDGE_MODE_REFERENCE_COMPACT]={true,OutputReason::None};
  frame.capabilities.processing=window.available.processing;
  assert(!disabled());
  // The current HDMI ceiling takes precedence over an earlier presented frame.
@@ -186,11 +200,11 @@ int main() {
  window.available.nativeDV=false;assert(disabled());window.available.nativeDV=true;
  frame.capabilities.isDV=false;frame.capabilities.isHDR10=true;assert(disabled());
  frame.capabilities.isDV=true;frame.capabilities.isHDR10=false;
- window.available.processing[1]={false,OutputReason::NoGPUProcessing};assert(disabled());
- window.available.processing[1]={true,OutputReason::None};
+ window.available.processing[DVBRIDGE_MODE_REFERENCE_COMPACT]={false,OutputReason::NoGPUProcessing};assert(disabled());
+ window.available.processing[DVBRIDGE_MODE_REFERENCE_COMPACT]={true,OutputReason::None};
  preferences.output=OutputMode::Standard;frame.capabilities=window.available;
  frame.capabilities.sourceKnown=true;frame.capabilities.isDV=true;
- frame.capabilities.processing[1]={false,OutputReason::SourceIneligible};
+ frame.capabilities.processing[DVBRIDGE_MODE_REFERENCE_COMPACT]={false,OutputReason::SourceIneligible};
  assert(disabled());
  // HLG SDR is available on an SDR sink and uses per-picture import admission.
  window.available.nativeDV=window.available.hdr10=false;
@@ -300,7 +314,7 @@ int main() {
             (root / 'test.cpp').write_text(program)
             for flags in ([], ['-DCB1_HAS_HDR10_AI']):
                 with self.subTest(flags=flags):
-                    built = subprocess.run(['c++', '-std=c++20',*(['-DTEST_LLDV_RATE_FALLBACK'] if 'LldvFrameRateTooHigh' in source else []), *flags, '-I' + str(tree / 'xbmc'),
+                    built = subprocess.run(['c++', '-std=c++20',*(['-DTEST_LLDV_RATE_FALLBACK'] if 'LldvFrameRateTooHigh' in source else []), *flags, '-I' + str(tree / 'xbmc'), '-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2] / 'CB1'))) / 'src'),
                                         str(root / 'test.cpp'), '-o', str(root / 'test')],
                                        capture_output=True, text=True)
                     self.assertEqual(built.returncode, 0, built.stderr)

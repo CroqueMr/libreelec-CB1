@@ -1,0 +1,963 @@
+From 0eff93d02f585a20f5a1a0e996c4442a55804d3b Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 09:19:32 +0100
+Subject: [PATCH] kodi: add a folder-specific upscaler and Anime4K HQ
+
+---
+ .../resources/strings.po                      |  24 +++
+ system/settings/settings.xml                  |  12 ++
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        |   2 +-
+ .../VideoRenderers/DVBridgeGLES.cpp           |  57 +++--
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.h |   9 +-
+ .../VideoRenderers/LinuxRendererGL.cpp        |  41 ++--
+ .../VideoRenderers/LinuxRendererGL.h          |   3 +-
+ .../VideoRenderers/LinuxRendererGLES.cpp      |  41 ++--
+ .../VideoRenderers/LinuxRendererGLES.h        |   3 +-
+ .../VideoRenderers/ShaderUpscalerPresets.h    |  11 +-
+ .../UpscalerPlaybackSelection.h               |  14 +-
+ .../VideoRenderers/UpscalerSettings.h         |  29 ++-
+ xbmc/cores/VideoSettings.h                    |   2 +
+ xbmc/settings/CB1SettingsReset.h              |   1 +
+ xbmc/settings/Settings.cpp                    | 195 +++++++++++++++++-
+ xbmc/settings/windows/GUIControlSettings.cpp  |   9 +-
+ 16 files changed, 396 insertions(+), 57 deletions(-)
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index ccb659e..f597e85 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -28976,3 +28976,27 @@ msgstr ""
+ msgctxt "#41756"
+ msgid "Grayscale"
+ msgstr ""
++
++msgctxt "#41312"
++msgid "Folder-specific upscaler"
++msgstr ""
++
++msgctxt "#41313"
++msgid "Useful for 2D anime. The selected upscaler overrides the resolution settings for this folder and its subfolders."
++msgstr ""
++
++msgctxt "#41314"
++msgid "Anime4K"
++msgstr ""
++
++msgctxt "#41315"
++msgid "Clear rule"
++msgstr ""
++
++msgctxt "#41316"
++msgid "Upscaler"
++msgstr ""
++
++msgctxt "#41317"
++msgid "Folder"
++msgstr ""
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index bc7a8a1..bdcd977 100755
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -464,6 +464,18 @@
+           <constraints><options>cb1upscalers</options></constraints>
+           <control type="list" format="string" />
+         </setting>
++        <setting id="videoplayer.upscalerbyfolder" type="action" label="41312" help="41313">
++          <requirement>HAVE_DVBRIDGE</requirement>
++          <level>0</level>
++          <control type="button" format="action" />
++        </setting>
++        <setting id="videoplayer.upscalerfolderrule" type="string" label="41312">
++          <requirement>HAVE_DVBRIDGE</requirement>
++          <level>4</level>
++          <default></default>
++          <constraints><allowempty>true</allowempty></constraints>
++          <control type="edit" format="string" />
++        </setting>
+         <setting id="videoplayer.usesuperresolution" type="boolean" label="13417" help="39194">
+           <requirement>HAS_DX</requirement>
+           <dependencies>
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 9902485..2f5deeb 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1653,7 +1653,7 @@ void CVideoPlayer::Prepare()
+ #ifdef HAVE_DVBRIDGE
+   m_isTestImage = m_item.GetProperty(CB1::ToneCurves::TEST_IMAGE_STILL).asBoolean();
+   m_testImageEOF = false;
+-  m_cb1UpscalerToken.store(KODI::VIDEO::UPSCALER::BeginPlayback());
++  m_cb1UpscalerToken.store(KODI::VIDEO::UPSCALER::BeginPlayback(m_item.GetDynPath()));
+   m_dvStartupPlaybackPending = true;
+   SelectDVStartupOutput(dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmDVContext*>(
+       CServiceBroker::GetWinSystem()));
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 6f84847..84a13a1 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -261,18 +261,24 @@ catch (...) { return {}; } // Observation cannot change preparation or fence/rel
+ 
+ namespace
+ {
+-ESCALINGMETHOD OutputScalingMethod(const CDVBridgeGLES::Layer& layer,
+-                                   const dvbridge_geometry& geometry)
++std::pair<ESCALINGMETHOD, ESCALINGMETHOD> OutputScalingMethod(
++    const CDVBridgeGLES::Layer& layer, const dvbridge_geometry& geometry)
+ {
+   using namespace KODI::VIDEO::UPSCALER;
+   if (!Enlarges(geometry.crop[2] - geometry.crop[0], geometry.crop[3] - geometry.crop[1],
+                 geometry.placement[2] - geometry.placement[0],
+                 geometry.placement[3] - geometry.placement[1]))
+-    return layer.scalingMethod;
+-  const int method = Get(geometry.source_width, geometry.source_height, layer.scalingMethod);
+-  if (method == VS_SCALINGMETHOD_AUTO)
+-    return layer.autoScalingMethod;
+-  return static_cast<ESCALINGMETHOD>(method);
++    return {layer.scalingMethod, VS_SCALINGMETHOD_MAX};
++  const auto resolve = [&](int method) {
++    return method == VS_SCALINGMETHOD_AUTO ? layer.autoScalingMethod :
++                                            static_cast<ESCALINGMETHOD>(method);
++  };
++  const auto tier = resolve(Get(geometry.source_width, geometry.source_height, layer.scalingMethod));
++  const auto folder = FolderMethod();
++  if (!folder)
++    return {tier, VS_SCALINGMETHOD_MAX};
++  const auto preferred = resolve(Select(*folder, layer.scalingMethod));
++  return {preferred, preferred == tier ? VS_SCALINGMETHOD_MAX : tier};
+ }
+ } // namespace
+ 
+@@ -305,9 +311,13 @@ public:
+     glDeleteVertexArrays(1, &m_vao);
+   }
+ 
+-  void SetMethod(ESCALINGMETHOD method, bool exact = true)
++  void SetMethod(ESCALINGMETHOD method, ESCALINGMETHOD fallback, bool exact, uint64_t stream)
+   {
++    if (m_method != method || m_fallback != fallback || m_exact != exact || m_stream != stream)
++      m_tryFallback = false;
++    m_stream = stream;
+     m_method = method;
++    m_fallback = fallback;
+     m_exact = exact;
+     m_upscaler = -1;
+   }
+@@ -316,7 +326,17 @@ public:
+   static bool Fit(void* priv, const pl_frame* image, const pl_frame* target, pl_frame* fitted,
+                   dvbridge_spatial_domain domain)
+   {
+-    return static_cast<DVNativeScaler*>(priv)->Fit(*image, *target, *fitted, domain);
++    auto& scaler = *static_cast<DVNativeScaler*>(priv);
++    const auto preferred = scaler.m_method;
++    if (!scaler.m_tryFallback && scaler.Fit(*image, *target, *fitted, domain))
++      return true;
++    if (scaler.m_fallback == VS_SCALINGMETHOD_MAX)
++      return false;
++    scaler.m_method = scaler.m_fallback;
++    const bool success = scaler.Fit(*image, *target, *fitted, domain);
++    scaler.m_method = preferred;
++    scaler.m_tryFallback = success;
++    return success;
+   }
+ 
+ private:
+@@ -705,6 +725,9 @@ private:
+     return true;
+   }
+ 
++  ESCALINGMETHOD m_fallback{VS_SCALINGMETHOD_MAX};
++  bool m_tryFallback{false};
++  uint64_t m_stream{};
+   int m_upscaler{-1};
+   bool m_exact{true};
+   pl_gpu m_gpu{};
+@@ -1025,9 +1048,13 @@ bool CDVBridgeGLES::Context::FELHardwareUpscaling(uint64_t stream)
+   }
+   return stream && m_state->felVppEnabled;
+ }
+-void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD method, bool exact)
++void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD method,
++                                            ESCALINGMETHOD fallback,
++                                            bool exact,
++                                            uint64_t stream)
+ {
+-  if (m_state->spatial) m_state->spatial->SetMethod(method, exact);
++  if (m_state->spatial)
++    m_state->spatial->SetMethod(method, fallback, exact, stream);
+ }
+ int CDVBridgeGLES::Context::Upscaler() const
+ {
+@@ -1971,7 +1998,8 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareHDR10AIFrame(const Layer& base,
+     return FrameStatus::Unsupported;
+   HDR10Color(imported.frame,base);
+   m_spatialMethod = scalingMethod;
+-  m_context->SetSpatialMethod(m_spatialMethod, dvbridge_mode_native_reference(policy.mode));
++  m_context->SetSpatialMethod(m_spatialMethod.first, m_spatialMethod.second,
++      dvbridge_mode_native_reference(policy.mode), base.binding.stream);
+   m_context->Retain(base.lease);
+   const auto* frame=m_context->CorrectHDR10AI(base,imported.frame);
+   if (!frame)
+@@ -3103,8 +3131,9 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   m_pendingOverlayVisible = m_overlayVisible;
+   m_requested = preferences;
+   m_spatialMethod = scalingMethod;
+-  m_context->SetSpatialMethod(m_spatialMethod, dvbridge_mode_native_reference(policy.mode) ||
+-      policy.mode == DVBRIDGE_MODE_PLAYER_LED);
++  m_context->SetSpatialMethod(m_spatialMethod.first, m_spatialMethod.second,
++      dvbridge_mode_native_reference(policy.mode) ||
++      policy.mode == DVBRIDGE_MODE_PLAYER_LED, base.binding.stream);
+   policy.revision = revision;
+   dvbridge_renderer_set_optimized_dv(m_renderer,preferences.optimizedDV);
+   dvbridge_renderer_set_fel_filter(m_renderer, preferences.felUpscaling == 2 ? DVBRIDGE_FEL_REFERENCE : preferences.felUpscaling == 1 || (enhancement && enhancement->layout != DVBRIDGE_Y416) ? DVBRIDGE_FEL_BILINEAR : DVBRIDGE_FEL_DEFAULT);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 9e45bc8..dcac139 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -1,5 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ #pragma once
++
++#include <utility>
+ #include "cores/VideoPlayer/CB1ProcessingConfig.h"
+ 
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
+@@ -89,7 +91,10 @@ public:
+     bool AsyncPreparation(uint64_t stream);
+     bool AsyncPreparationConfigured() const;
+     bool FELHardwareUpscaling(uint64_t stream);
+-    void SetSpatialMethod(ESCALINGMETHOD method, bool exact);
++    void SetSpatialMethod(ESCALINGMETHOD method,
++                          ESCALINGMETHOD fallback,
++                          bool exact,
++                          uint64_t stream);
+     int Upscaler() const;
+     pl_opengl GL() const;
+     pl_log Log() const;
+@@ -470,7 +475,7 @@ private:
+   bool m_guiComposed{};
+   uint64_t m_committedRevision{};
+   dvbridge_geometry m_sourceGeometry{};
+-  ESCALINGMETHOD m_spatialMethod{VS_SCALINGMETHOD_MAX};
++  std::pair<ESCALINGMETHOD, ESCALINGMETHOD> m_spatialMethod{VS_SCALINGMETHOD_MAX, VS_SCALINGMETHOD_MAX};
+   uint64_t m_geometryRevision{1};
+   uint64_t m_overlayRefreshRevision{};
+   dvbridge_gamut m_sdrGamut{DVBRIDGE_GAMUT_UNSET};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
+index 6ab7a72..b12dc42 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
+@@ -1136,7 +1136,10 @@ ESCALINGMETHOD CLinuxRendererGL::ResolveScalingMethod(ESCALINGMETHOD method) con
+ ESCALINGMETHOD CLinuxRendererGL::AutoUpscalingOverride() const
+ {
+   using namespace KODI::VIDEO::UPSCALER;
+-  if (Get(m_sourceWidth, m_sourceHeight, KODI_DEFAULT) == VS_SCALINGMETHOD_AUTO)
++  const auto folder = FolderMethod();
++  if (Get(m_sourceWidth, m_sourceHeight, KODI_DEFAULT) == VS_SCALINGMETHOD_AUTO ||
++      folder == VS_SCALINGMETHOD_AUTO ||
++      (folder == KODI_DEFAULT && EffectiveScalingMethod() == VS_SCALINGMETHOD_AUTO))
+     return ResolveScalingMethod(VS_SCALINGMETHOD_AUTO);
+   return VS_SCALINGMETHOD_LINEAR;
+ }
+@@ -1195,9 +1198,14 @@ void CLinuxRendererGL::UpdateVideoFilter()
+   if (!m_dvRequested && KODI::VIDEO::UPSCALER::Enlarges(
+           srcRect.Width(), srcRect.Height(), dstRect.Width(), dstRect.Height()))
+   {
++    using namespace KODI::VIDEO::UPSCALER;
++    const auto folder = FolderMethod();
++    const auto preferred = static_cast<ESCALINGMETHOD>(Select(folder.value_or(KODI_DEFAULT), requested));
+     const auto override = static_cast<ESCALINGMETHOD>(
+         KODI::VIDEO::UPSCALER::Get(m_sourceWidth, m_sourceHeight, requested));
+-    if (override == requested || Supports(override))
++    if (folder && !UsesShaderHooks(preferred) && (preferred == requested || Supports(preferred)))
++      requested = preferred;
++    else if (override == requested || Supports(override))
+       requested = override;
+   }
+ #endif
+@@ -1377,6 +1385,7 @@ void CLinuxRendererGL::UpdateVideoFilter()
+ 
+   case VS_SCALINGMETHOD_FSRCNNX:
+   case VS_SCALINGMETHOD_ANIME4K:
++  case VS_SCALINGMETHOD_ANIME4K_HQ:
+   case VS_SCALINGMETHOD_BICUBIC_SOFTWARE:
+   case VS_SCALINGMETHOD_LANCZOS_SOFTWARE:
+   case VS_SCALINGMETHOD_SINC_SOFTWARE:
+@@ -1515,6 +1524,7 @@ void CLinuxRendererGL::UnInit()
+           CServiceBroker::GetWinSystem()))
+     outputStopped = window->CancelDeferredOrdinaryVideo();
+   m_shaderUpscaler.reset();
++  m_folderShaderUpscaler.reset();
+   m_rcasShader.reset();
+   m_rcasInput.Cleanup();
+   if (m_dvRequested)
+@@ -1667,8 +1677,12 @@ bool CLinuxRendererGL::Render(unsigned int flags, int renderBuffer)
+   int upscaler = -1;
+   const int preset = KODI::VIDEO::UPSCALER::Get(
+       m_sourceWidth, m_sourceHeight, KODI::VIDEO::UPSCALER::KODI_DEFAULT);
+-  if (KODI::VIDEO::UPSCALER::UsesShaderHooks(preset) && RenderShaderUpscaler(renderBuffer, preset))
+-    upscaler = preset;
++  const int applied = KODI::VIDEO::UPSCALER::DrawPreferredShader(preset, KODI::VIDEO::UPSCALER::FolderMethod(),
++      EffectiveScalingMethod(),
++      [&](int method) { return Supports(static_cast<ESCALINGMETHOD>(method)); },
++      [&](int method, bool folder) { return RenderShaderUpscaler(renderBuffer, method, folder); });
++  if (applied != KODI::VIDEO::UPSCALER::KODI_DEFAULT)
++    upscaler = applied;
+   else
+ #endif
+   if (RenderHook(renderBuffer))
+@@ -2799,8 +2813,9 @@ dvbridge_geometry CLinuxRendererGL::DVBridgeGeometry()
+ #endif
+ 
+ #ifdef HAVE_DVBRIDGE
+-bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset)
++bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset, bool folder)
+ {
++  auto& cache = folder ? m_folderShaderUpscaler : m_shaderUpscaler;
+   const auto& buf = m_buffers[index];
+   using namespace KODI::VIDEO::UPSCALER;
+   const bool external = UsesExternalHooks(preset);
+@@ -2852,18 +2867,18 @@ bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset)
+     if (!request)
+       return false;
+   }
+-  if (!m_shaderUpscaler || m_shaderUpscaler->preset != preset ||
+-      (request && m_shaderUpscaler->externalKey != request->key))
++  if (!cache || cache->preset != preset ||
++      (request && cache->externalKey != request->key))
+   {
+-    m_shaderUpscaler = std::make_unique<ShaderUpscaler>();
+-    m_shaderUpscaler->ready = m_shaderUpscaler->Load(preset, request);
+-    if (!m_shaderUpscaler->ready)
++    cache = std::make_unique<ShaderUpscaler>();
++    cache->ready = cache->Load(preset, request);
++    if (!cache->ready)
+       CLog::Log(LOGWARNING, "Unable to initialize video upscaler {}", preset);
+   }
+-  if (!m_shaderUpscaler->ready)
++  if (!cache->ready)
+     return false;
+ 
+-  auto& scaler = *m_shaderUpscaler;
++  auto& scaler = *cache;
+   const pl_gpu gpu = scaler.gl->gpu;
+   struct pl_frame image{};
+   image.num_planes = sourceLayout.planes;
+@@ -2968,7 +2983,7 @@ bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset)
+     }
+     if (!rendered)
+     {
+-      m_shaderUpscaler->ready = false;
++      cache->ready = false;
+       if (external)
+         CLog::Log(LOGWARNING, "Video upscaler {} failed, using Kodi scaling "
+                   "(drawn={}, errors={:#x}, disabled={}, passes={}/{}, source={}x{}, target={}x{}, "
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+index 69ff1ca..b8a5fe1 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+@@ -196,7 +196,8 @@ protected:
+   bool m_dvRequested{false};
+   struct ShaderUpscaler;
+   std::unique_ptr<ShaderUpscaler> m_shaderUpscaler;
+-  bool RenderShaderUpscaler(int index, int preset);
++  std::unique_ptr<ShaderUpscaler> m_folderShaderUpscaler;
++  bool RenderShaderUpscaler(int index, int preset, bool folder);
+   virtual bool HasShaderUpscalerP010(int) const { return false; }
+ 
+   int m_reportedUpscaler{-2};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index c0c72eb..f840132 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -1140,7 +1140,10 @@ ESCALINGMETHOD CLinuxRendererGLES::ResolveScalingMethod(ESCALINGMETHOD method) c
+ ESCALINGMETHOD CLinuxRendererGLES::AutoUpscalingOverride() const
+ {
+   using namespace KODI::VIDEO::UPSCALER;
+-  if (Get(m_sourceWidth, m_sourceHeight, KODI_DEFAULT) == VS_SCALINGMETHOD_AUTO)
++  const auto folder = FolderMethod();
++  if (Get(m_sourceWidth, m_sourceHeight, KODI_DEFAULT) == VS_SCALINGMETHOD_AUTO ||
++      folder == VS_SCALINGMETHOD_AUTO ||
++      (folder == KODI_DEFAULT && EffectiveScalingMethod() == VS_SCALINGMETHOD_AUTO))
+     return ResolveScalingMethod(VS_SCALINGMETHOD_AUTO);
+   return VS_SCALINGMETHOD_LINEAR;
+ }
+@@ -1167,9 +1170,14 @@ void CLinuxRendererGLES::UpdateVideoFilter()
+   if (!m_dvRequested && KODI::VIDEO::UPSCALER::Enlarges(
+           srcRect.Width(), srcRect.Height(), dstRect.Width(), dstRect.Height()))
+   {
++    using namespace KODI::VIDEO::UPSCALER;
++    const auto folder = FolderMethod();
++    const auto preferred = static_cast<ESCALINGMETHOD>(Select(folder.value_or(KODI_DEFAULT), requested));
+     const auto override = static_cast<ESCALINGMETHOD>(
+         KODI::VIDEO::UPSCALER::Get(m_sourceWidth, m_sourceHeight, requested));
+-    if (override == requested || Supports(override))
++    if (folder && !UsesShaderHooks(preferred) && (preferred == requested || Supports(preferred)))
++      requested = preferred;
++    else if (override == requested || Supports(override))
+       requested = override;
+   }
+ #endif
+@@ -1346,6 +1354,7 @@ void CLinuxRendererGLES::UpdateVideoFilter()
+   }
+   case VS_SCALINGMETHOD_FSRCNNX:
+   case VS_SCALINGMETHOD_ANIME4K:
++  case VS_SCALINGMETHOD_ANIME4K_HQ:
+   case VS_SCALINGMETHOD_BICUBIC_SOFTWARE:
+   case VS_SCALINGMETHOD_LANCZOS_SOFTWARE:
+   case VS_SCALINGMETHOD_SINC_SOFTWARE:
+@@ -1547,6 +1556,7 @@ void CLinuxRendererGLES::UnInit()
+   m_acceptedNativeToneCurve.reset();
+   m_nativeCurveKey = m_acceptedNativeCurveKey = m_linkedNativeCurveKey = {};
+   m_shaderUpscaler.reset();
++  m_folderShaderUpscaler.reset();
+   m_rcasShader.reset();
+   m_rcasInput.Cleanup();
+   if (m_dvRequested)
+@@ -1912,8 +1922,9 @@ dvbridge_geometry CLinuxRendererGLES::DVBridgeGeometry()
+ #endif
+ 
+ #ifdef HAVE_DVBRIDGE
+-bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset)
++bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset, bool folder)
+ {
++  auto& cache = folder ? m_folderShaderUpscaler : m_shaderUpscaler;
+   const auto& buf = m_buffers[index];
+   using namespace KODI::VIDEO::UPSCALER;
+   const bool external = UsesExternalHooks(preset);
+@@ -1962,18 +1973,18 @@ bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset)
+     if (!request)
+       return false;
+   }
+-  if (!m_shaderUpscaler || m_shaderUpscaler->preset != preset ||
+-      (request && m_shaderUpscaler->externalKey != request->key))
++  if (!cache || cache->preset != preset ||
++      (request && cache->externalKey != request->key))
+   {
+-    m_shaderUpscaler = std::make_unique<ShaderUpscaler>();
+-    m_shaderUpscaler->ready = m_shaderUpscaler->Load(preset, request);
+-    if (!m_shaderUpscaler->ready)
++    cache = std::make_unique<ShaderUpscaler>();
++    cache->ready = cache->Load(preset, request);
++    if (!cache->ready)
+       CLog::Log(LOGWARNING, "Unable to initialize video upscaler {}", preset);
+   }
+-  if (!m_shaderUpscaler->ready)
++  if (!cache->ready)
+     return false;
+ 
+-  auto& scaler = *m_shaderUpscaler;
++  auto& scaler = *cache;
+   const pl_gpu gpu = scaler.gl->gpu;
+   struct pl_frame image{};
+   image.num_planes = sourceLayout.planes;
+@@ -2073,7 +2084,7 @@ bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset)
+     }
+     if (!rendered)
+     {
+-      m_shaderUpscaler->ready = false;
++      cache->ready = false;
+       if (external)
+         CLog::Log(LOGWARNING, "Video upscaler {} failed, using Kodi scaling "
+                   "(drawn={}, errors={:#x}, disabled={}, passes={}/{}, source={}x{}, target={}x{}, "
+@@ -2185,14 +2196,18 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
+   int upscaler = -1;
+   const int preset = KODI::VIDEO::UPSCALER::Get(
+       m_sourceWidth, m_sourceHeight, KODI::VIDEO::UPSCALER::KODI_DEFAULT);
+-  if (KODI::VIDEO::UPSCALER::UsesShaderHooks(preset) && RenderShaderUpscaler(index, preset))
++  const int applied = KODI::VIDEO::UPSCALER::DrawPreferredShader(preset, KODI::VIDEO::UPSCALER::FolderMethod(),
++      EffectiveScalingMethod(),
++      [&](int method) { return Supports(static_cast<ESCALINGMETHOD>(method)); },
++      [&](int method, bool folder) { return RenderShaderUpscaler(index, method, folder); });
++  if (applied != KODI::VIDEO::UPSCALER::KODI_DEFAULT)
+   {
+     if (auto draw = PrepareUnsupportedNativeCurve(m_buffers[index]))
+     {
+       if (draw->rejected) { AfterRenderHook(index); return false; }
+       StageNativeCurve(*draw, m_buffers[index]);
+     }
+-    upscaler = preset;
++    upscaler = applied;
+   }
+   else
+ #endif
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 05f9685..edf69db 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -193,7 +193,8 @@ protected:
+   bool m_dvRequested{false};
+   struct ShaderUpscaler;
+   std::unique_ptr<ShaderUpscaler> m_shaderUpscaler;
+-  bool RenderShaderUpscaler(int index, int preset);
++  std::unique_ptr<ShaderUpscaler> m_folderShaderUpscaler;
++  bool RenderShaderUpscaler(int index, int preset, bool folder);
+   virtual bool HasShaderUpscalerP010(int) const { return false; }
+ 
+   int m_reportedUpscaler{-2};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/ShaderUpscalerPresets.h b/xbmc/cores/VideoPlayer/VideoRenderers/ShaderUpscalerPresets.h
+index b1d7e17..1615148 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/ShaderUpscalerPresets.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/ShaderUpscalerPresets.h
+@@ -222,9 +222,14 @@ inline void ObserveExternalPasses(void* priv, const pl_render_info* info)
+ inline bool LoadHooks(pl_gpu gpu, int method, std::vector<const pl_hook*>& hooks, bool master = false)
+ {
+   constexpr std::array fsr{"FSRCNNX_x2_8-0-4-1.glsl"};
+-  constexpr std::array anime{"Anime4K_Clamp_Highlights.glsl", "Anime4K_Restore_CNN_M.glsl",
+-      "Anime4K_Upscale_CNN_x2_M.glsl", "Anime4K_AutoDownscalePre_x2.glsl",
+-      "Anime4K_AutoDownscalePre_x4.glsl", "Anime4K_Upscale_CNN_x2_S.glsl"};
++  constexpr auto clamp = "Anime4K_Clamp_Highlights.glsl";
++  constexpr auto down2 = "Anime4K_AutoDownscalePre_x2.glsl";
++  constexpr auto down4 = "Anime4K_AutoDownscalePre_x4.glsl";
++  constexpr std::array animeFast{clamp, "Anime4K_Restore_CNN_M.glsl",
++      "Anime4K_Upscale_CNN_x2_M.glsl", down2, down4, "Anime4K_Upscale_CNN_x2_S.glsl"};
++  constexpr std::array animeHQ{clamp, "Anime4K_Restore_CNN_VL.glsl",
++      "Anime4K_Upscale_CNN_x2_VL.glsl", down2, down4, "Anime4K_Upscale_CNN_x2_M.glsl"};
++  const auto& anime = method == VS_SCALINGMETHOD_ANIME4K_HQ ? animeHQ : animeFast;
+   const auto files = method == VS_SCALINGMETHOD_FSRCNNX ? std::span<const char* const>{fsr}
+                                                        : std::span<const char* const>{anime};
+   for (const std::string_view name : files)
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
+index d0ec8ac..dddfac2 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
+@@ -3,6 +3,7 @@
+ #include <atomic>
+ #include <cstdint>
+ #include <mutex>
++#include <optional>
+ 
+ namespace KODI::VIDEO::UPSCALER
+ {
+@@ -10,10 +11,11 @@ namespace KODI::VIDEO::UPSCALER
+ class PlaybackSelection
+ {
+ public:
+-  uint64_t Begin()
++  uint64_t Begin(std::optional<int> folder = std::nullopt)
+   {
+     std::lock_guard lock(m_mutex);
+     m_method.store(INHERIT, std::memory_order_relaxed);
++    m_folder.store(folder.value_or(INHERIT), std::memory_order_relaxed);
+     m_token = ++m_generation;
+     return m_token;
+   }
+@@ -23,6 +25,7 @@ public:
+     if (token && token == m_token)
+     {
+       m_method.store(INHERIT, std::memory_order_relaxed);
++      m_folder.store(INHERIT, std::memory_order_relaxed);
+       m_token = 0;
+     }
+   }
+@@ -39,6 +42,14 @@ public:
+     m_method.store(method, std::memory_order_relaxed);
+     return true;
+   }
++  std::optional<int> FolderMethod() const
++  {
++    if (m_method.load(std::memory_order_relaxed) != INHERIT)
++      return std::nullopt;
++    const int folder = m_folder.load(std::memory_order_relaxed);
++    return folder == INHERIT ? std::nullopt : std::optional{folder};
++  }
++
+   int Resolve(int preference) const
+   {
+     const int method = m_method.load(std::memory_order_relaxed);
+@@ -48,6 +59,7 @@ private:
+   static constexpr int INHERIT = -2;
+   mutable std::mutex m_mutex;
+   std::atomic<int> m_method{INHERIT};
++  std::atomic<int> m_folder{INHERIT};
+   uint64_t m_generation{};
+   uint64_t m_token{};
+ };
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
+index 24170d8..60b5858 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
+@@ -5,12 +5,14 @@
+ #include "cores/VideoSettings.h"
+ #include "settings/lib/SettingDefinitions.h"
+ 
++#include <optional>
+ #include <string>
+ 
+ namespace KODI::VIDEO::UPSCALER
+ {
+ inline constexpr auto AT_LEAST_1080P = "videoplayer.upscaler1080pandabove";
+ inline constexpr auto BELOW_1080P = "videoplayer.upscalerbelow1080p";
++inline constexpr auto BY_FOLDER = "videoplayer.upscalerbyfolder";
+ inline constexpr int KODI_DEFAULT = -1;
+ static_assert(VS_SCALINGMETHOD_EXTERNAL_1 == EXTERNAL_FIRST &&
+               VS_SCALINGMETHOD_EXTERNAL_2 == EXTERNAL_LAST);
+@@ -33,7 +35,9 @@ constexpr bool IsAtLeast1080p(unsigned int width, unsigned int height)
+ 
+ int Get(unsigned int sourceWidth, unsigned int sourceHeight, int kodi);
+ int Requested(unsigned int sourceWidth, unsigned int sourceHeight);
+-uint64_t BeginPlayback();
++uint64_t BeginPlayback(const std::string& path);
++std::optional<int> FolderMethod();
++std::string FolderSettingLabel();
+ void EndPlayback(uint64_t token);
+ uint64_t PlaybackToken();
+ bool SetPlaybackMethod(uint64_t token, int method);
+@@ -49,7 +53,27 @@ constexpr bool UsesFSR1(int method)
+ constexpr bool UsesShaderHooks(int method)
+ {
+   return method == VS_SCALINGMETHOD_FSRCNNX || method == VS_SCALINGMETHOD_ANIME4K ||
+-         UsesExternalHooks(method);
++         method == VS_SCALINGMETHOD_ANIME4K_HQ || UsesExternalHooks(method);
++}
++
++// The folder shader is tried before the resolution preset. Native scaler methods
++// are selected separately by the renderer's existing filter setup.
++template<typename Supports, typename Draw>
++int DrawPreferredShader(int tier, std::optional<int> folder, int kodi, Supports supports, Draw draw)
++{
++  if (folder)
++  {
++    if (UsesShaderHooks(*folder))
++    {
++      if (draw(*folder, true))
++        return *folder;
++      if (*folder == tier)
++        return KODI_DEFAULT;
++    }
++    else if (supports(Select(*folder, kodi)))
++      return KODI_DEFAULT;
++  }
++  return UsesShaderHooks(tier) && draw(tier, false) ? tier : KODI_DEFAULT;
+ }
+ 
+ struct ShaderSourceLayout
+@@ -99,6 +123,7 @@ constexpr int Label(int method)
+     case VS_SCALINGMETHOD_FSR1_RCAS: return 41309;
+     case VS_SCALINGMETHOD_FSRCNNX: return 41307;
+     case VS_SCALINGMETHOD_ANIME4K: return 41308;
++    case VS_SCALINGMETHOD_ANIME4K_HQ: return 41314;
+     default: return 0;
+   }
+ }
+diff --git a/xbmc/cores/VideoSettings.h b/xbmc/cores/VideoSettings.h
+index 26d92d0..260453d 100644
+--- a/xbmc/cores/VideoSettings.h
++++ b/xbmc/cores/VideoSettings.h
+@@ -109,6 +109,7 @@ enum ESCALINGMETHOD
+   VS_SCALINGMETHOD_FSR1_RCAS,
+   VS_SCALINGMETHOD_EXTERNAL_1,
+   VS_SCALINGMETHOD_EXTERNAL_2,
++  VS_SCALINGMETHOD_ANIME4K_HQ,
+   VS_SCALINGMETHOD_MAX // do not use and keep as last enum value.
+ };
+ 
+@@ -159,6 +160,7 @@ private:
+       {VS_SCALINGMETHOD_FSR1_RCAS, "FSR 1 EASU + RCAS"},
+       {VS_SCALINGMETHOD_EXTERNAL_1, "external 1"},
+       {VS_SCALINGMETHOD_EXTERNAL_2, "external 2"},
++      {VS_SCALINGMETHOD_ANIME4K_HQ, "Anime4K"},
+   });
+ 
+   static_assert(VS_SCALINGMETHOD_MAX == scalingMethodMap.size(),
+diff --git a/xbmc/settings/CB1SettingsReset.h b/xbmc/settings/CB1SettingsReset.h
+index 7dae998..55a8694 100644
+--- a/xbmc/settings/CB1SettingsReset.h
++++ b/xbmc/settings/CB1SettingsReset.h
+@@ -30,6 +30,7 @@ constexpr bool IsResettableSetting(std::string_view id, SettingType type)
+   // Explicit CB1 additions outside the dvbridge namespace; native Kodi settings are excluded.
+   constexpr std::string_view owned[] = {
+       "videoplayer.upscaler1080pandabove", "videoplayer.upscalerbelow1080p",
++      "videoplayer.upscalerfolderrule",
+       "subtitles.bitmapauthoring", "subtitles.bitmapplacement", "subtitles.bitmapoffset",
+       "subtitles.bitmapzoom", "subtitles.bitmapsdrbrightness", "subtitles.bitmapsdrsaturation",
+       "subtitles.bitmaphdrbrightness", "subtitles.bitmaphdrsaturation", "audiooutput.dolbydialnorm",
+diff --git a/xbmc/settings/Settings.cpp b/xbmc/settings/Settings.cpp
+index 67b34b1..ae365c1 100644
+--- a/xbmc/settings/Settings.cpp
++++ b/xbmc/settings/Settings.cpp
+@@ -8,13 +8,26 @@
+ 
+ #include "Settings.h"
+ #ifdef HAVE_DVBRIDGE
++#include <algorithm>
++#include <charconv>
+ #include <optional>
+ #endif
+ #ifdef HAVE_DVBRIDGE
+ #include "cores/VideoPlayer/VideoRenderers/UpscalerSettings.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h"
+ #include "cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h"
++#include "URL.h"
+ #include "dialogs/DVPlaybackModes.h"
++#include "dialogs/GUIDialogFileBrowser.h"
++#include "dialogs/GUIDialogSelect.h"
++#include "filesystem/MultiPathDirectory.h"
++#include "filesystem/SpecialProtocol.h"
++#include "filesystem/StackDirectory.h"
++#include "guilib/GUIComponent.h"
++#include "guilib/GUIWindowManager.h"
++#include "guilib/WindowIDs.h"
++#include "storage/MediaManager.h"
++#include "utils/URIUtils.h"
+ #include "resources/LocalizeStrings.h"
+ #include "resources/ResourcesComponent.h"
+ #endif
+@@ -660,6 +673,150 @@ void CSettings::UninitializeConditions()
+ #ifdef HAVE_DVBRIDGE
+ namespace
+ {
++using namespace KODI::VIDEO::UPSCALER;
++
++constexpr auto FOLDER_RULE = "videoplayer.upscalerfolderrule";
++
++struct FolderRule
++{
++  std::string folder;
++  int method{VS_SCALINGMETHOD_ANIME4K};
++};
++
++FolderRule ReadFolderRule(const CSettings& settings)
++{
++  const auto value = settings.GetString(FOLDER_RULE);
++  const auto split = value.find(':');
++  int method;
++  if (split != std::string::npos && split + 1 < value.size())
++  {
++    const auto end = value.data() + split;
++    const auto parsed = std::from_chars(value.data(), end, method);
++    if (parsed.ec == std::errc{} && parsed.ptr == end)
++      return {value.substr(split + 1), method};
++  }
++  return {};
++}
++
++std::string FolderComparablePath(const std::string& path)
++{
++  const auto translated = CSpecialProtocol::TranslatePath(path);
++  if (!URIUtils::IsURL(translated))
++    return URIUtils::GetRealPath(translated);
++
++  CURL url{translated};
++  url.SetOptions({});
++  url.SetProtocolOptions({});
++  return URIUtils::GetRealPath(url.GetWithoutUserDetails());
++}
++
++bool InUpscalerFolder(const std::string& file, const std::string& folder)
++{
++  if (file.empty() || folder.empty())
++    return false;
++  const auto path = FolderComparablePath(URIUtils::IsStack(file) ?
++      XFILE::CStackDirectory::GetFirstStackedFile(file) : file);
++  if (URIUtils::IsMultiPath(folder))
++  {
++    std::vector<std::string> paths;
++    XFILE::CMultiPathDirectory::GetPaths(folder, paths);
++    return std::ranges::any_of(paths, [&](const auto& member) {
++      return URIUtils::PathHasParent(path, FolderComparablePath(member));
++    });
++  }
++  return URIUtils::PathHasParent(path, FolderComparablePath(folder));
++}
++
++void EditFolderUpscaler(CSettings& settings)
++{
++  auto* dialog = CServiceBroker::GetGUI()->GetWindowManager()
++      .GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
++  if (!dialog)
++    return;
++
++  const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
++  const auto original = ReadFolderRule(settings);
++  auto draft = original;
++  int focus = 0;
++  while (true)
++  {
++    const auto name = Name(draft.method);
++    dialog->Reset();
++    dialog->SetHeading(strings.Get(41312));
++    dialog->Add(fmt::format("{}: {}", strings.Get(41317), draft.folder.empty() ?
++        strings.Get(231) : CURL{draft.folder}.GetWithoutUserDetails()));
++    dialog->Add(fmt::format("{}: {}", strings.Get(41316), name.empty() ? strings.Get(231) : name));
++    if (!original.folder.empty())
++      dialog->Add(strings.Get(41315));
++    dialog->EnableButton(!draft.folder.empty() && !name.empty(), 190);
++    dialog->SetSelected(focus);
++    dialog->Open();
++    if (dialog->IsButtonPressed())
++    {
++      if (settings.SetString(FOLDER_RULE, fmt::format("{}:{}", draft.method, draft.folder)))
++        settings.Save();
++      return;
++    }
++    focus = dialog->GetSelectedItem();
++    if (!dialog->IsConfirmed())
++      return;
++
++    if (focus == 0)
++    {
++      std::vector<CMediaSource> shares;
++      if (const auto* sources = CMediaSourceSettings::GetInstance().GetSources("video"))
++        shares = *sources;
++      auto& media = CServiceBroker::GetMediaManager();
++      media.GetLocalDrives(shares);
++      media.GetRemovableDrives(shares);
++      media.GetNetworkLocations(shares);
++      auto folder = draft.folder;
++      if (CGUIDialogFileBrowser::ShowAndGetDirectory(shares, strings.Get(41317), folder))
++      {
++        if (URIUtils::IsMultiPath(folder))
++        {
++          std::vector<std::string> paths;
++          XFILE::CMultiPathDirectory::GetPaths(folder, paths);
++          for (auto& path : paths)
++            path = FolderComparablePath(path);
++          folder = XFILE::CMultiPathDirectory::ConstructMultiPath(paths);
++        }
++        else
++          folder = FolderComparablePath(folder);
++        draft.folder = std::move(folder);
++      }
++    }
++    else if (focus == 1)
++    {
++      IntegerSettingOptions options;
++      int current = draft.method;
++      FillOptions({}, options, current);
++      dialog->Reset();
++      dialog->SetHeading(strings.Get(41316));
++      int selected = 0;
++      for (const auto& option : options)
++      {
++        const int row = dialog->Add(option.label);
++        if (option.value == current)
++          selected = row;
++      }
++      dialog->SetSelected(selected);
++      dialog->Open();
++      const int chosen = dialog->GetSelectedItem();
++      if (dialog->IsConfirmed() && chosen >= 0 && static_cast<size_t>(chosen) < options.size())
++        draft.method = options[chosen].value;
++    }
++    else if (focus == 2)
++    {
++      if (settings.SetString(FOLDER_RULE, {}))
++        settings.Save();
++      return;
++    }
++    else
++      return;
++  }
++}
++
+ class UpscalerPreferences final : public ISettingsHandler, public ISettingCallback
+ {
+ public:
+@@ -677,6 +834,12 @@ public:
+         std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
+   }
+ 
++  void OnSettingAction(const std::shared_ptr<const CSetting>& setting) override
++  {
++    if (setting->GetId() == BY_FOLDER)
++      EditFolderUpscaler(*CServiceBroker::GetSettingsComponent()->GetSettings());
++  }
++
+   int Requested(bool atLeast1080p) const
+   {
+     const int preference = (atLeast1080p ? atLeast1080pMethod : below1080pMethod).load(std::memory_order_relaxed);
+@@ -720,7 +883,7 @@ void KODI::VIDEO::UPSCALER::FillOptions(const std::shared_ptr<const CSetting>&,
+                              VS_SCALINGMETHOD_LANCZOS3, VS_SCALINGMETHOD_SPLINE36_FAST,
+                              VS_SCALINGMETHOD_SPLINE36, VS_SCALINGMETHOD_FSR1,
+                              VS_SCALINGMETHOD_FSR1_RCAS, VS_SCALINGMETHOD_FSRCNNX,
+-                             VS_SCALINGMETHOD_ANIME4K};
++                             VS_SCALINGMETHOD_ANIME4K, VS_SCALINGMETHOD_ANIME4K_HQ};
+   bool available = false;
+   for (const int method : methods)
+   {
+@@ -737,15 +900,36 @@ void KODI::VIDEO::UPSCALER::FillOptions(const std::shared_ptr<const CSetting>&,
+ 
+ int KODI::VIDEO::UPSCALER::Get(unsigned int sourceWidth, unsigned int sourceHeight, int kodi)
+ {
+-  return Select(Requested(sourceWidth, sourceHeight), kodi);
++  return Select(upscalerPreferences.Requested(IsAtLeast1080p(sourceWidth, sourceHeight)), kodi);
+ }
+ 
+ int KODI::VIDEO::UPSCALER::Requested(unsigned int sourceWidth, unsigned int sourceHeight)
+ {
+-  return upscalerPreferences.Requested(IsAtLeast1080p(sourceWidth, sourceHeight));
++  return FolderMethod().value_or(
++      upscalerPreferences.Requested(IsAtLeast1080p(sourceWidth, sourceHeight)));
++}
++
++uint64_t KODI::VIDEO::UPSCALER::BeginPlayback(const std::string& path)
++{
++  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
++  const auto rule = ReadFolderRule(*settings);
++  const bool active = InUpscalerFolder(path, rule.folder) && !Name(rule.method).empty();
++  return upscalerPreferences.playback.Begin(active ? std::optional{rule.method} : std::nullopt);
++}
++
++std::optional<int> KODI::VIDEO::UPSCALER::FolderMethod()
++{
++  return upscalerPreferences.playback.FolderMethod();
+ }
+ 
+-uint64_t KODI::VIDEO::UPSCALER::BeginPlayback() { return upscalerPreferences.playback.Begin(); }
++std::string KODI::VIDEO::UPSCALER::FolderSettingLabel()
++{
++  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
++  const auto rule = ReadFolderRule(*settings);
++  const auto name = rule.folder.empty() ? std::string{} : Name(rule.method);
++  return name.empty() ?
++      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13106) : name;
++}
+ void KODI::VIDEO::UPSCALER::EndPlayback(uint64_t token) { upscalerPreferences.playback.End(token); }
+ uint64_t KODI::VIDEO::UPSCALER::PlaybackToken() { return upscalerPreferences.playback.Token(); }
+ bool KODI::VIDEO::UPSCALER::SetPlaybackMethod(uint64_t token, int method)
+@@ -813,7 +997,8 @@ void CSettings::InitializeISettingCallbacks()
+ {
+ #ifdef HAVE_DVBRIDGE
+   GetSettingsManager()->RegisterCallback(&upscalerPreferences,
+-      {KODI::VIDEO::UPSCALER::AT_LEAST_1080P, KODI::VIDEO::UPSCALER::BELOW_1080P});
++      {KODI::VIDEO::UPSCALER::AT_LEAST_1080P, KODI::VIDEO::UPSCALER::BELOW_1080P,
++       KODI::VIDEO::UPSCALER::BY_FOLDER});
+   GetSettingsManager()->RegisterCallback(&CDVPlaybackModes::GetInstance(),
+       {"dvbridge.processingtweaks","dvbridge.configureprofile","dvbridge.expertblack","dvbridge.expertblackcustom",
+        "dvbridge.legacycircuits", "dvbridge.outputmode", "dvbridge.hdr10source",
+diff --git a/xbmc/settings/windows/GUIControlSettings.cpp b/xbmc/settings/windows/GUIControlSettings.cpp
+index 36e8471..acbfbd5 100644
+--- a/xbmc/settings/windows/GUIControlSettings.cpp
++++ b/xbmc/settings/windows/GUIControlSettings.cpp
+@@ -40,6 +40,7 @@
+ #include "settings/Settings.h"
+ #include "settings/SettingsComponent.h"
+ #include "settings/SettingConditions.h"
++#include "cores/VideoPlayer/VideoRenderers/UpscalerSettings.h"
+ #include "dialogs/DVPlaybackModes.h"
+ #ifdef HAS_WEB_SERVER
+ #include "network/Network.h"
+@@ -1032,6 +1033,10 @@ bool CGUIControlButtonSetting::OnClick()
+       // simply call the OnSettingAction callback and whoever knows what to
+       // do can do so (based on the setting's identification)
+       m_pSetting->OnSettingAction(m_pSetting);
++#ifdef HAVE_DVBRIDGE
++      if (m_pSetting->GetId() == KODI::VIDEO::UPSCALER::BY_FOLDER)
++        m_pButton->SetLabel2(KODI::VIDEO::UPSCALER::FolderSettingLabel());
++#endif
+       SetValid(true);
+     }
+   }
+@@ -1155,7 +1160,9 @@ void CGUIControlButtonSetting::Update(bool fromControl, bool updateDisplayOnly)
+           // Note: This can be removed once all settings use a proper control & format combination.
+           // CSettingAction is strictly speaking not designed to have a label2, it does not even have a value.
+ #ifdef HAVE_DVBRIDGE
+-          if (m_pSetting->GetId()=="dvbridge.playback")
++          if (m_pSetting->GetId() == KODI::VIDEO::UPSCALER::BY_FOLDER)
++            strText = KODI::VIDEO::UPSCALER::FolderSettingLabel();
++          else if (m_pSetting->GetId()=="dvbridge.playback")
+             strText=CDVPlaybackModes::DefaultPlaybackLabel();
+           else if (m_pSetting->GetId()=="dvbridge.lldvformat")
+             strText=CDVPlaybackModes::LldvPreferenceLabel();
+-- 
+2.43.0
+

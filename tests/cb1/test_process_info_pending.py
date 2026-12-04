@@ -3,7 +3,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from shipped_kodi import shipped_code
 from test_native_video_source import TREE
 from localization_helpers import english_cpp_lookup
 
@@ -12,11 +11,10 @@ ROOT=Path(__file__).resolve().parents[2]
 
 class PendingInfoTests(unittest.TestCase):
     def test_pending_transition_and_failure_are_distinct_from_next_frame(self):
-        code=shipped_code('xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp')
+        code=(TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
         block=code.split('    const bool transaction=',1)[1].split('    SetProperty("DV.ReferenceWarning"',1)[0]
-        additions=shipped_code('xbmc/cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h')
+        additions=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h').read_text()
         binding='struct SourceBinding'+additions.split('struct SourceBinding',1)[1].split('struct SourceInfo',1)[0]
-        policy=code[code.index('std::string PolicyText('):code.index('std::string TargetList(')]
         program=r'''
 #include <cassert>
 #include <map>
@@ -34,7 +32,6 @@ struct Output { unsigned flags{},stream{},revision{}; int requested{},effective{
 struct Data { Transaction transaction; Output output; int nativeHDR10PlusFallbackLabel{}; };
 struct CDVPlaybackInfo { static const char* RequestedPolicy(int,bool=false) {return "policy";} static const char* Policy(const Output&){return "policy";} };
 struct StringUtils { template<class... T> static std::string Format(const char*,T...) {return "error";} };
-POLICY_TEXT
 struct VideoProcessingInfoGUI { static std::string LocalizeMode(std::string text) { return text; } };
 std::map<std::string,std::string> properties;
 void SetProperty(const char* key,const std::string& value) {properties[key]=value;}
@@ -81,7 +78,7 @@ int main() {
   data={}; update(data); assert(properties["DV.OutputStage"].empty());
   assert(properties["DV.ProcessingVisible"]=="false");
 }
-'''.replace('BLOCK',block).replace('SOURCE_BINDING',binding).replace('POLICY_TEXT',policy)
+'''.replace('BLOCK',block).replace('SOURCE_BINDING',binding)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
             (root/'check.cpp').write_text(english_cpp_lookup(TREE) + program)

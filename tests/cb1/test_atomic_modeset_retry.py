@@ -29,6 +29,8 @@ struct CDRMUtils {static drm_fb* DrmFbGetFromBo(gbm_bo* bo) {
  static drm_fb fb;return bo && bo->usable ? &fb : nullptr;}};
 struct CDRMAtomic {
  bool m_need_modeset=true,m_lastPageAccepted=false,configured=false,m_commitFellBack=false;
+ bool m_colorRangeTransition=false;
+ void FinishRequest(bool accepted){assert(!accepted);m_colorRangeTransition=false;}
  bool permanent=false,rejectNext=true,fallbackNext=false;
  std::optional<int> m_hdr10plusPacket;
  std::vector<unsigned> attempts;
@@ -71,9 +73,10 @@ int main() {
  assert(fallback.configured && !fallback.m_need_modeset &&
   (fallback.attempts.back() & DRM_MODE_ATOMIC_ALLOW_MODESET));
  CDRMAtomic missing;
+ missing.m_colorRangeTransition=true;
  buffer.usable=false;
  missing.FlipPage(&buffer,true,false,true);
- assert(missing.m_need_modeset && missing.attempts.empty());
+ assert(missing.m_need_modeset && missing.attempts.empty() && !missing.m_colorRangeTransition);
 }
 '''.replace('BODY', body.group())
         with tempfile.TemporaryDirectory() as directory:

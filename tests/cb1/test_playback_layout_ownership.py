@@ -62,11 +62,11 @@ int main(){
   assert(native.group.h==9 && native.list.h==9 && native.footer.y==2);
   for(bool upscalers:{false,true}){
   Dialog d{true,{count,hasFooter}};d.m_cb1ShowingUpscalers=upscalers;d.apply();
-  const int displayed=std::clamp(count,1,upscalers?9:22);
+  const int displayed=std::clamp(count,1,upscalers?9:21);
   assert(d.list.h==38*displayed && d.group.x==1270);
   assert(d.group.y>=40 && d.group.y+d.group.h==(hasFooter?1014:1040));
   assert(d.image.h==d.group.h);
-  assert(d.group.h==104+d.list.h+24 && d.footer.y==2);
+  assert(d.group.h==144+d.list.h+24 && d.footer.y==2);
   }
  }
 }
@@ -84,7 +84,7 @@ int main(){
         self.assertEqual((group.findtext('right'),group.findtext('bottom'),group.findtext('width')),('42','66','608'))
         for ident in ('3', '6'):
             node=group.find("control[@id='"+ident+"']")
-            self.assertEqual(tuple(node.findtext(tag) for tag in ('left','top','width')), ('24','104','560'))
+            self.assertEqual(tuple(node.findtext(tag) for tag in ('left','top','width')), ('24','144','560'))
         rows=layout.find(".//include[@name='CB1PlaybackModeRows']")
         for kind in ('itemlayout','focusedlayout'):
             self.assertEqual(rows.find(kind).attrib, {'width':'560','height':'38'})
@@ -149,7 +149,13 @@ int main(){
                     def structure(node):
                         return (node.tag, node.attrib, (node.text or '').strip(),
                                 [structure(child) for child in node])
-                    self.assertEqual(structure(layout), structure(ET.fromstring(original)))
+                    reference = ET.fromstring(original)
+                    if reference.find("variable[@name='CB1SelectFontColor']") is not None:
+                        # The pinned R1.2 source already owns the LLDV extensions.
+                        # No V2 changes to ordinary or LLDV selection layout are allowed.
+                        self.assertEqual(actual, original)
+                    else:
+                        self.assertEqual(structure(layout), structure(reference))
 
     def test_master_settings_are_fixed_and_intrinsic_fast_has_no_saved_control(self):
         tree = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])

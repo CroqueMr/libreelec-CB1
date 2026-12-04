@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The two preferences preserve native defaults and report only real enlargement."""
 from pathlib import Path
+import os
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -38,6 +39,58 @@ int main()
 }
 """)
 
+    def test_native_kodi_video_settings_do_not_depend_on_profile_master_switch(self):
+        source = (VIDEO_RENDERERS / "BaseRenderer.cpp").read_text()
+        getters = "\n".join("auto " + signature + " " + body(source, signature)
+                            for signature in ("CBaseRenderer::EffectiveBrightness() const",
+                                              "CBaseRenderer::EffectiveContrast() const",
+                                              "CBaseRenderer::EffectiveScalingMethod() const"))
+        execute(r"""
+#include <cassert>
+#define HAVE_DVBRIDGE
+enum ESCALINGMETHOD {VS_SCALINGMETHOD_AUTO, VS_SCALINGMETHOD_LINEAR};
+struct CBaseRenderer {
+  struct {float m_Brightness=37.0f,m_Contrast=61.0f;ESCALINGMETHOD m_ScalingMethod=VS_SCALINGMETHOD_LINEAR;} m_videoSettings;
+  bool tweaks=true;
+  bool ProcessingTweaksActive() const {return tweaks;}
+  auto EffectiveBrightness() const;
+  auto EffectiveContrast() const;
+  auto EffectiveScalingMethod() const;
+};
+""" + getters + r"""
+int main()
+{
+  CBaseRenderer renderer;
+  for (int enabled=0; enabled<2; ++enabled) {
+    renderer.tweaks=enabled;
+    assert(renderer.EffectiveBrightness()==37.0f);
+    assert(renderer.EffectiveContrast()==61.0f);
+    assert(renderer.EffectiveScalingMethod()==VS_SCALINGMETHOD_LINEAR);
+  }
+}
+""")
+
+    def test_native_upscaler_dispatch_does_not_depend_on_profile_master_switch(self):
+        for backend, index in (("GL", "renderBuffer"), ("GLES", "index")):
+            with self.subTest(backend=backend):
+                renderer=(VIDEO_RENDERERS / f"LinuxRenderer{backend}.cpp").read_text()
+                filters=body(renderer, f"void CLinuxRenderer{backend}::UpdateVideoFilter()")
+                render=body(renderer, f"bool CLinuxRenderer{backend}::Render(")
+                # Both admission of the requested spatial filter, and the shader-hook
+                # dispatch must remain R1.3 native behavior while V2 profiles are bypassed.
+                self.assertIn("!m_dvRequested && KODI::VIDEO::UPSCALER::Enlarges(", filters)
+                self.assertIn("KODI::VIDEO::UPSCALER::Get(requested)", filters)
+                hook_start=render.index("const int preset =")
+                hook_end=render.index(f"RenderShaderUpscaler({index}, method, rule)", hook_start)
+                dispatch=render[hook_start:hook_end]
+                self.assertNotIn("ProcessingTweaksActive()", dispatch)
+                self.assertIn("KODI::VIDEO::UPSCALER::Get(", dispatch)
+                self.assertIn("KODI::VIDEO::UPSCALER::DrawPreferredShader(preset,", dispatch)
+                filter_start=filters.index("if (", filters.index("auto requested = EffectiveScalingMethod();"))
+                filter_override=body(filters,filters[filter_start:filters.index("{",filter_start)])
+                self.assertNotIn("ProcessingTweaksActive()", filters[filter_start:filters.index("{",filter_start)] + filter_override)
+                self.assertIn("Supports(override)", filter_override)
+
     def test_fsr1_is_opt_in_and_uses_kodi_multipass(self):
         self.assertIn("VS_SCALINGMETHOD_FSR1", self.option_filler())
         renderer = TREE / "xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp"
@@ -49,7 +102,7 @@ int main()
         for preset in ("VS_SCALINGMETHOD_FSRCNNX", "VS_SCALINGMETHOD_ANIME4K"):
             self.assertIn(preset, self.option_filler())
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp").read_text()
-        self.assertIn("RenderShaderUpscaler(index, preset)", renderer)
+        self.assertIn("RenderShaderUpscaler(index, method, rule)", renderer)
 
     def test_rcas_is_a_separate_preset(self):
         self.assertIn("VS_SCALINGMETHOD_FSR1_RCAS", self.option_filler())
@@ -69,8 +122,10 @@ int main()
         native = (TREE / "xbmc/settings/Settings.cpp").read_text()
         self.assertIn('RegisterSettingOptionsFiller("cb1upscalers", KODI::VIDEO::UPSCALER::FillOptions)', native)
         osd = (TREE / "xbmc/video/dialogs/GUIDialogVideoSettings.cpp").read_text()
-        for setting in ("AT_LEAST_1080P", "BELOW_1080P"):
-            self.assertIn(f"settings->GetInt({setting}), FillOptions)", osd)
+        for setting in ("AT_LEAST_1080P", "BELOW_1080P", "AT_MOST_30_FPS", "ABOVE_30_FPS",
+                        "FOLDER_FILTER", "DEFAULT_FILTER"):
+            self.assertIn(f"addUpscaler({setting},", osd)
+        self.assertIn("settings->GetInt(id), FillOptions)", osd)
 
     def test_dynamic_options_preserve_native_presets_and_missing_bundle_falls_back(self):
         video_settings = (TREE / "xbmc/cores/VideoSettings.h").read_text()
@@ -82,14 +137,14 @@ int main()
         name = "std::string Name(int method) " + body(settings, "std::string KODI::VIDEO::UPSCALER::Name(")
         external_label = "std::string ExternalLabel(int method) " + body(external, "std::string ExternalLabel(")
         signal = "bool ExternalSupportsSignal(int method, int signal) " + body(external, "bool ExternalSupportsSignal(")
-        set_preference = body(settings, "void Set(const std::string& id, int method)")
+        configured = body(settings, "std::optional<int> ConfiguredFilter(")
         # Manifest I/O is the external system-image boundary: simulate its absent
         # and populated results, then run the real label, availability and menu code.
         self.assertIn('if (!Trusted("/usr/share/cb1", true)', external)
         self.assertIn("if (fd < 0)\n    return {};", external)
         execute(f'#include "{(VIDEO_RENDERERS / "ExternalUpscaler.h").as_posix()}"\n' + """
 #include <cassert>
-#include <atomic>
+#include <optional>
 #include <memory>
 #include <utility>
 """ + enum + """
@@ -111,32 +166,31 @@ const auto& Manifest() { return slots; }
 """ + label + external_label + signal + name + """
 void FillOptions(const std::shared_ptr<const CSetting>&, IntegerSettingOptions& options, int& current)
 """ + self.option_filler() + """
-}
-struct Preferences {
-  std::atomic<int> atLeast1080pMethod{-1}, below1080pMethod{-1};
-  void Set(const std::string& id, int method)
-""" + set_preference + """
+struct CSettings {
+  int value{-1};
+  int GetInt(const char*) const { return value; }
 };
+std::optional<int> ConfiguredFilter(const CSettings& settings, const char* id)
+""" + configured + """
+}
 int main() {
   using namespace KODI::VIDEO::UPSCALER;
-  const std::array<int, 18> nativeIds{-1,16,0,1,2,3,4,5,6,7,8,9,17,18,19,22,20,21};
-  const std::array<int, 18> nativeLabels{41301,16316,16301,16302,16303,16314,16321,16326,
-      16330,16304,16315,16305,16323,16322,41306,41309,41307,41308};
+  const std::array<int, 19> nativeIds{-1,16,0,1,2,3,4,5,6,7,8,9,17,18,19,22,20,21,25};
+  const std::array<int, 19> nativeLabels{41301,16316,16301,16302,16303,16314,16321,16326,
+      16330,16304,16315,16305,16323,16322,41306,41309,41307,41308,41314};
   IntegerSettingOptions options;
   int stored=EXTERNAL_FIRST;
   FillOptions({}, options, stored);
-  assert(stored == KODI_DEFAULT && options.size() == nativeIds.size());
+  assert(stored == EXTERNAL_FIRST && options.size() == nativeIds.size());
   for (size_t i=0; i<options.size(); ++i) {
     assert(options[i].second == nativeIds[i]);
     assert(options[i].first == std::to_string(nativeLabels[i]));
   }
   assert(Name(EXTERNAL_FIRST).empty() && !ExternalSupportsSignal(EXTERNAL_FIRST, 0));
-  Preferences preferences;
-  preferences.Set(AT_LEAST_1080P, EXTERNAL_FIRST);
-  preferences.Set("videoplayer.upscalerbelow1080p", EXTERNAL_LAST);
-  assert(preferences.atLeast1080pMethod == KODI_DEFAULT && preferences.below1080pMethod == KODI_DEFAULT);
-  preferences.Set(AT_LEAST_1080P, VS_SCALINGMETHOD_FSR1);
-  assert(preferences.atLeast1080pMethod == VS_SCALINGMETHOD_FSR1);
+  assert(!ConfiguredFilter({EXTERNAL_FIRST}, AT_LEAST_1080P));
+  assert(!ConfiguredFilter({EXTERNAL_LAST}, AT_LEAST_1080P));
+  assert(ConfiguredFilter({KODI_DEFAULT}, AT_LEAST_1080P) == KODI_DEFAULT);
+  assert(ConfiguredFilter({VS_SCALINGMETHOD_FSR1}, AT_LEAST_1080P) == VS_SCALINGMETHOD_FSR1);
   const auto native = options;
   slots[0] = {"Example A", 1};
   stored = EXTERNAL_FIRST; options.clear(); FillOptions({}, options, stored);
@@ -151,35 +205,42 @@ int main() {
   assert(stored == EXTERNAL_LAST && options.size() == native.size()+2);
   assert((options[2] == std::pair<std::string,int>{"Example B", EXTERNAL_LAST}));
   assert(ExternalSupportsSignal(EXTERNAL_LAST,0) && ExternalSupportsSignal(EXTERNAL_LAST,1));
-  preferences.Set(AT_LEAST_1080P, EXTERNAL_FIRST);
-  preferences.Set("videoplayer.upscalerbelow1080p", EXTERNAL_LAST);
-  assert(preferences.atLeast1080pMethod == EXTERNAL_FIRST && preferences.below1080pMethod == EXTERNAL_LAST);
+  assert(ConfiguredFilter({EXTERNAL_FIRST}, AT_LEAST_1080P) == EXTERNAL_FIRST);
+  assert(ConfiguredFilter({EXTERNAL_LAST}, AT_LEAST_1080P) == EXTERNAL_LAST);
 }
 """)
 
     def test_all_routes_keep_requested_shader_filter(self):
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
-        start = renderer.index("ESCALINGMETHOD OutputScalingMethod(")
+        start = renderer.index("std::pair<ESCALINGMETHOD, ESCALINGMETHOD> OutputScalingMethod(")
         end = renderer.index("} // namespace", start)
         header = (VIDEO_RENDERERS / "UpscalerSettings.h").read_text()
         execute(f'#include "{(VIDEO_RENDERERS / "ExternalUpscaler.h").as_posix()}"\n' + """
 #include <cassert>
+#include <optional>
+#include <utility>
 
 enum ESCALINGMETHOD
 {
   VS_SCALINGMETHOD_AUTO, VS_SCALINGMETHOD_LINEAR, VS_SCALINGMETHOD_LANCZOS3,
-  VS_SCALINGMETHOD_FSRCNNX, VS_SCALINGMETHOD_ANIME4K, VS_SCALINGMETHOD_FSR1_RCAS
+  VS_SCALINGMETHOD_FSRCNNX, VS_SCALINGMETHOD_ANIME4K, VS_SCALINGMETHOD_FSR1_RCAS,
+  VS_SCALINGMETHOD_ANIME4K_HQ, VS_SCALINGMETHOD_MAX
 };
-enum dvbridge_mode { DVBRIDGE_MODE_SDR, DVBRIDGE_MODE_MASTER_REFERENCE };
+""" + f'#include "{(Path(os.environ.get("CB1_TEST_ENGINE", str(REPO / "CB1"))) / "src/dvbridge_policy.h").as_posix()}"\n' + """
 struct dvbridge_geometry { unsigned source_width,source_height; float crop[4]; float placement[4]; };
 struct CDVBridgeGLES { struct Layer { ESCALINGMETHOD scalingMethod, autoScalingMethod; }; };
 namespace KODI::VIDEO::UPSCALER
 {
-int selected, selectedBelow=VS_SCALINGMETHOD_FSR1_RCAS;
-int Get(unsigned width, unsigned height, ESCALINGMETHOD)
+int selected, selectedBelow=VS_SCALINGMETHOD_FSR1_RCAS, fallback=-1;
+bool byFolder=false;
+std::optional<int> folder;
+std::optional<int> RuleMethod(unsigned width, unsigned height)
 {
+  if (byFolder) return folder;
   return width >= 1920 || height >= 1080 ? selected : selectedBelow;
 }
+int Select(int method, int kodi) { return method == -1 ? kodi : method; }
+int Get(ESCALINGMETHOD kodi) { return Select(fallback, kodi); }
 bool Enlarges(float fromW, float fromH, float toW, float toH)
 {
   return toW > fromW || toH > fromH;
@@ -202,22 +263,36 @@ int main()
   for (const auto preset : presets)
   {
     selected = preset;
-    assert(OutputScalingMethod(layer, scaled) == preset);
-    assert(OutputScalingMethod(layer, unscaled) ==
+    assert(OutputScalingMethod(layer, scaled).first == preset);
+    assert(OutputScalingMethod(layer, unscaled).first ==
            VS_SCALINGMETHOD_LINEAR);
   }
   dvbridge_geometry below{1280,720,{0,0,1280,720}, {0,0,3840,2160}};
-  assert(OutputScalingMethod(layer, below) == VS_SCALINGMETHOD_FSR1_RCAS);
+  assert(OutputScalingMethod(layer, below).first == VS_SCALINGMETHOD_FSR1_RCAS);
   for (const int external : {EXTERNAL_FIRST, EXTERNAL_LAST})
   {
     selected=selectedBelow=external;
-    assert(OutputScalingMethod(layer, scaled) == external);
-    assert(OutputScalingMethod(layer, below) == external);
-    assert(OutputScalingMethod(layer, unscaled) == VS_SCALINGMETHOD_LINEAR);
+    assert(OutputScalingMethod(layer, scaled).first == external);
+    assert(OutputScalingMethod(layer, below).first == external);
+    assert(OutputScalingMethod(layer, unscaled).first == VS_SCALINGMETHOD_LINEAR);
   }
   selected = VS_SCALINGMETHOD_AUTO;
-  assert(OutputScalingMethod(layer, scaled) ==
+  assert(OutputScalingMethod(layer, scaled).first ==
          VS_SCALINGMETHOD_LANCZOS3);
+
+  byFolder = true;
+  folder = VS_SCALINGMETHOD_ANIME4K_HQ;
+  fallback = VS_SCALINGMETHOD_AUTO;
+  assert((OutputScalingMethod(layer, scaled) ==
+          std::pair{VS_SCALINGMETHOD_ANIME4K_HQ, VS_SCALINGMETHOD_LANCZOS3}));
+  assert((OutputScalingMethod(layer, below) ==
+          std::pair{VS_SCALINGMETHOD_ANIME4K_HQ, VS_SCALINGMETHOD_LANCZOS3}));
+  fallback = VS_SCALINGMETHOD_FSR1_RCAS;
+  assert((OutputScalingMethod(layer, unscaled) ==
+          std::pair{VS_SCALINGMETHOD_LINEAR, VS_SCALINGMETHOD_MAX}));
+  folder = -1;
+  assert((OutputScalingMethod(layer, below) ==
+          std::pair{VS_SCALINGMETHOD_LINEAR, VS_SCALINGMETHOD_FSR1_RCAS}));
 }
 """)
 

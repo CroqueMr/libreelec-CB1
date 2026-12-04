@@ -14,7 +14,7 @@ class NativeSDRFastPath(unittest.TestCase):
         # The old renderer always executed the complete preparation and selection.
         old = "{ if (!PrepareDVOutputFrame(picture)) return false; requested=DVBridgeRequested(&picture); return true; }"
         methods = [body(s, signature) if signature in s else old for s, signature in zip(sources, signatures)]
-        self.assertEqual(*methods)
+        self.assertEqual(methods[0],methods[1].replace("!ToneCurvePreviewActive() && ",""))
         code = r"""
 #include <cassert>
 #include <cstdint>
@@ -41,7 +41,8 @@ struct Window {
  bool m_dvOrdinaryFrame=false,m_dvEndPending=false,m_dvRecoveryPending=false,
       m_dvRejectedSurface=false,m_dvRollbackFailed=false,m_dvActivating=false,
       m_dvOutputRetiring=false,m_dvSuperseded=false,m_dvShutdownFence=false;
- bool restore=false,pending=false,prepareOK=true,m_dvBridge=false,switchDuringPrepare=false;
+ bool restore=false,pending=false,prepareOK=true,m_dvBridge=false,switchDuringPrepare=false,preview=false;
+ bool ToneCurvePreviewActive()const{return preview;}
  Context* m_dvContext=nullptr;
  struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;}m_dvSelection;
  struct {uint64_t generation=1;}m_dvCapabilities;
@@ -98,12 +99,16 @@ int main(){
  ++w.m_dvLldvStatus.edidGeneration;step();assert(w.prepares==15);
  ++w.m_dvLldvStatus.connectorId;step();assert(w.prepares==16);
  step();assert(w.prepares==16);
+ Window preview;preview.m_dvImportBinding=p.doviSourceBinding;
+ assert(preview.PrepareRendererFrame(p,requested)&&preview.prepares==1);
+ preview.preview=true;
+ assert(preview.PrepareRendererFrame(p,requested)&&preview.prepares==2);
  Window race;VideoPicture same;race.m_dvImportBinding=same.doviSourceBinding;
  race.switchDuringPrepare=true;
  assert(race.PrepareRendererFrame(same,requested)&&requested&&!race.m_nativeSDRAdmission);
 
 }
-""".replace("BODY", methods[0])
+""".replace("BODY", methods[1])
         with tempfile.TemporaryDirectory() as root:
             exe=Path(root)/"native"
             build=subprocess.run(["c++","-std=c++20","-x","c++","-","-o",str(exe)],input=code,text=True,capture_output=True)

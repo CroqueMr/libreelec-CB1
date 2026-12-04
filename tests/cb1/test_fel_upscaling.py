@@ -65,6 +65,7 @@ int main() {
 #include <string>
 #include <map>
 #include <cassert>
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "utils/DVBridgePresentation.h"
 struct Settings {
   std::map<std::string,int> ints;
@@ -74,8 +75,10 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component { auto GetSettings() { return stored; } } component;
-struct CServiceBroker { static auto GetSettingsComponent() { return &component; } };
+struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+ static auto GetSettingsComponent() { return &component; } };
 namespace DVBRIDGE { uint64_t NextRevision() { static uint64_t id=1;return ++id; } }
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 CODE
 int main() {
   auto old=DVBRIDGE::FrameOutputSettings();

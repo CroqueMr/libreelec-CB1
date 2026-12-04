@@ -1,0 +1,92 @@
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 344242ce2511ee3ff427556e59d867169b88ee2d..637a92f2a9a74ef91c51141d9f13631278bf87ba 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -444,6 +444,7 @@ static struct pl_hook_res reference_output(void *priv, const struct pl_hook_para
+                 args.dst.hdr.min_luma = h->creative_plan.policy.expert_black_nits;
+             else
+                 memcpy(args.cb1_tone_shape,h->expert_shape,sizeof(args.cb1_tone_shape));
++            pl_shader_cb1_sample_source_peak(p->sh,h->studio_peak,&args.src,args.prelinearized,h->rect);
+             pl_shader_color_map_cb1_curve(p->sh,&h->creative_mapper,&args,
+                                           authored.count || replace ? &authored : NULL);
+             if(h->cm4){
+@@ -1140,7 +1141,8 @@ static void dve_release_images(struct dvbridge_renderer *r)
+     glDeleteFramebuffers(1,&r->enhanced_packed_fbo);r->enhanced_packed_fbo=0;
+ }
+ 
+-void dvbridge_renderer_begin_studio_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id)
++void dvbridge_renderer_begin_studio_peak_for_domain(struct dvbridge_renderer *r,
++    const struct dvbridge_identity *id, bool source)
+ {
+     if (!r || (!id && !r->studio_peak) ||
+         (id && r->studio_peak && dvbridge_identity_equal(id,&r->studio_peak_id))) return;
+@@ -1152,20 +1154,28 @@ void dvbridge_renderer_begin_studio_peak(struct dvbridge_renderer *r, const stru
+     GLint blocks=0;
+     glGetIntegerv(GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS,&blocks);
+     if (blocks < 1) return;
+-    const uint32_t zero[512]={0};
+-    r->studio_peak=pl_buf_create(r->gpu,pl_buf_params(.size=sizeof(zero),
++    const uint32_t zero[768]={0};
++    const size_t size = source && r->gpu->limits.max_ssbo_size >= sizeof(zero) ?
++        sizeof(zero) : 512 * sizeof(uint32_t);
++    r->studio_peak=pl_buf_create(r->gpu,pl_buf_params(.size=size,
+         .storable=true,.host_readable=true,.initial_data=zero));
+     if (r->studio_peak) r->studio_peak_id=*id;
+ }
+ 
++void dvbridge_renderer_begin_studio_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id)
++{
++    dvbridge_renderer_begin_studio_peak_for_domain(r,id,false);
++}
++
+ static bool read_studio_peak(struct dvbridge_renderer *r,
+-    const struct dvbridge_identity *id, float *nits, bool output)
++    const struct dvbridge_identity *id, float *nits, unsigned bank)
+ {
+     uint32_t bins[256];
+     if (!r || !id || !nits || !r->studio_peak ||
++        r->studio_peak->params.size < (bank + 1) * sizeof(bins) ||
+         !dvbridge_identity_equal(id,&r->studio_peak_id) ||
+         pl_buf_poll(r->gpu,r->studio_peak,0) ||
+-        !pl_buf_read(r->gpu,r->studio_peak,output ? sizeof(bins) : 0,bins,sizeof(bins))) return false;
++        !pl_buf_read(r->gpu,r->studio_peak,bank * sizeof(bins),bins,sizeof(bins))) return false;
+     uint32_t peak=0;
+     for (unsigned i=0;i<256;i++) if (bins[i]>peak) peak=bins[i];
+     if (!peak) return false;
+@@ -1177,13 +1187,19 @@ static bool read_studio_peak(struct dvbridge_renderer *r,
+ bool dvbridge_renderer_read_studio_peak(struct dvbridge_renderer *r,
+     const struct dvbridge_identity *id, float *nits)
+ {
+-    return read_studio_peak(r,id,nits,false);
++    return read_studio_peak(r,id,nits,0);
++}
++
++bool dvbridge_renderer_read_studio_source_peak(struct dvbridge_renderer *r,
++    const struct dvbridge_identity *id, float *nits)
++{
++    return read_studio_peak(r,id,nits,2);
+ }
+ 
+ bool dvbridge_renderer_read_studio_output_peak(struct dvbridge_renderer *r,
+     const struct dvbridge_identity *id, float *nits)
+ {
+-    return read_studio_peak(r,id,nits,true);
++    return read_studio_peak(r,id,nits,1);
+ }
+ 
+ static void renderer_free(struct dvbridge_renderer *r)
+diff --git a/src/dvbridge_render.h b/src/dvbridge_render.h
+index ad18400c8eb4cc137ee6fe56a2b3e46b9240f941..618fa041c423368c035165361dedad0ab72cd666 100644
+--- a/src/dvbridge_render.h
++++ b/src/dvbridge_render.h
+@@ -213,7 +213,10 @@ struct dvbridge_hdr10_policy_output {
+ struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu);
+ void dvbridge_renderer_destroy(struct dvbridge_renderer *renderer);
+ void dvbridge_renderer_begin_studio_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id);
++void dvbridge_renderer_begin_studio_peak_for_domain(struct dvbridge_renderer *r,
++    const struct dvbridge_identity *id, bool source);
+ bool dvbridge_renderer_read_studio_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id, float *nits);
++bool dvbridge_renderer_read_studio_source_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id, float *nits);
+ bool dvbridge_renderer_read_studio_output_peak(struct dvbridge_renderer *r, const struct dvbridge_identity *id, float *nits);
+ void dvbridge_renderer_reset(struct dvbridge_renderer *renderer);
+ #define CB1_OPTIMIZED_DV_API 1

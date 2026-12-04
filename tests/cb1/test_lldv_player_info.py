@@ -22,6 +22,7 @@ class PlayerLedInfoTests(unittest.TestCase):
         trim_text = body(dialog, 'std::string LldvTrimText(') if 'LldvTrimText(' in dialog else '{}'
         program = r'''
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h"
+#include "cores/VideoPlayer/CB1ProcessingTarget.h"
 #include <cassert>
 
 extern "C" bool dvbridge_creative_cm4_coefficients(dvbridge_cm4_coefficients* out,
@@ -114,7 +115,7 @@ int main()
   assert(output->target==1000 && output->displayBlack==0.002 && output->lldv->cm4Appended);
   assert(output->lldv->scenePQ[0]==3300 && output->lldv->scenePQ[1]==1800);
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L2 · SOP");
-  assert(CDVPlaybackInfo::Mode(*output)=="Dolby Vision : LLDV Reference");
+  assert(CDVPlaybackInfo::Mode(*output)=="Dolby Vision LLDV Reference");
 
   StreamSnapshot source;
   source.profile=7; source.metadata=true; source.l1=true;
@@ -122,6 +123,38 @@ int main()
   source.output=*output;
   auto info=NativeProcessingInfo(source);
   assert(info.outputType==VideoOutputType::DolbyVision && info.output.lldv);
+  // Target is an atomic EDID/transport snapshot, not values read from different
+  // connectors or a stale presentation after EDID replacement.
+  connector.modeCommitted=true;
+  connector.display.peak=plan.policy.tv.peak_nits;
+  connector.display.black=plan.policy.expert_black_nits;
+  const auto target=CB1::Processing::LldvProfileTarget(connector, int(LldvFormat::Y422_10), false);
+  assert(target.peak==1000 && target.black==.002f && target.transport==packed);
+  assert(target.xy==CB1::Processing::LutCoordinates(connector.display.primaries));
+  assert(CB1::Processing::LldvTargetPresented(target,info.output));
+  auto replacement=connector;
+  ++replacement.edidGeneration;
+  assert(!CB1::Processing::LldvTargetPresented(
+      CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false),info.output));
+  replacement=connector;replacement.display.black=.7;
+  assert(!CB1::Processing::LldvTargetPresented(
+      CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false),info.output));
+  replacement=connector;replacement.display.peak=1000.125;
+  assert(CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false).peak==1000.125f);
+  replacement=connector;replacement.display.primaries[0]+=.001;
+  assert(!CB1::Processing::LldvTargetPresented(
+      CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false),info.output));
+  replacement=connector;replacement.timingCommitted=false; // ordinary queued page
+  assert(CB1::Processing::LldvTargetPresented(
+      CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false),info.output));
+  replacement.modeCommitted=false;
+  assert(!CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false).transport.connectorId);
+  replacement.modeCommitted=true;replacement.currentTiming=false;
+  assert(!CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false).transport.connectorId);
+  replacement=connector;replacement.currentRejected=LldvTransportBit(packed);
+  assert(!CB1::Processing::LldvProfileTarget(replacement,int(LldvFormat::Y422_10),false).transport.connectorId);
+
+
   assert(info.AppliedBlocks()[2] && info.AppliedBlocks()[5] && !info.AppliedBlocks()[8]);
   assert(info.TransmittedBlocks().none() && !info.cm4);
 
@@ -168,7 +201,7 @@ int main()
   source.output={}; source.output.flags=CDVPlaybackInfo::HDMI;
   info=NativeProcessingInfo(source);
   assert(!info.output.lldv && info.TransmittedBlocks()[2]);
-  assert(CDVPlaybackInfo::Mode(info.output)=="Dolby Vision : Reference");
+  assert(CDVPlaybackInfo::Mode(info.output)=="Dolby Vision Reference");
   source={}; info=NativeProcessingInfo(source);
   assert(!info.output.lldv && !info.outputType && info.AppliedBlocks().none());
 }
@@ -195,6 +228,7 @@ struct CDataCacheCore {
         run(self, {'test.cpp': r'''
 #include <cassert>
 #include <cstdint>
+#include <deque>
 #include <memory>
 struct Binding
 {
@@ -211,12 +245,15 @@ struct Cpu
 {
   Binding source;
   uint64_t generation=4, revision=8;
+  std::deque<unsigned> queue{0};
   bool Backpressured() const { return true; }
 };
 struct Renderer
 {
   std::unique_ptr<Cpu> m_playerLedCpu=std::make_unique<Cpu>();
   bool m_playerLedCpuDevice=true;
+  bool m_studioGpuSample{};
+  bool PlayerLedCpuPending() const PENDING
   FrameStatus Prepare(const Layer& base, uint64_t revision, bool allowPacked)
   {
     BLOCK
@@ -228,6 +265,11 @@ int main()
   Renderer r;
   Layer layer;
   assert(r.Prepare(layer,8,true)==FrameStatus::Reused);
+  r.m_studioGpuSample=true;
+  assert(r.Prepare(layer,8,true)==FrameStatus::Busy && r.m_playerLedCpu);
+  r.m_playerLedCpu->queue.clear();
+  assert(r.Prepare(layer,8,true)==FrameStatus::Reused);
+  r.m_studioGpuSample=false;
   assert(r.Prepare(layer,8,false)==FrameStatus::Busy);
   ++layer.binding.picture;
   assert(r.Prepare(layer,8,true)==FrameStatus::Busy);
@@ -237,7 +279,7 @@ int main()
   assert(r.Prepare(layer,9,true)==FrameStatus::Ready);
   assert(!r.m_playerLedCpu);
 }
-'''.replace('BLOCK', block)})
+'''.replace('BLOCK', block).replace('PENDING', body(renderer, 'bool CDVBridgeGLES::PlayerLedCpuPending() const'))})
 
     def test_cpu_carrier_wait_preserves_unready_and_failed_heads(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
@@ -441,7 +483,17 @@ int main()
         strings = (TREE / 'addons/resource.language.en_gb/resources/strings.po').read_text()
         self.assertIn('video.output.lldv ? strings.Get(41344)', menu)
         self.assertIn('msgctxt "#41344"\nmsgid "Dolby Vision Player-led"', strings)
-        self.assertIn('msgctxt "#41221"\nmsgid "Dolby Vision : LLDV Reference"', strings)
+        self.assertIn('msgctxt "#41221"\nmsgid "Dolby Vision LLDV Reference"', strings)
+        self.assertIn('msgctxt "#42670"\nmsgid "Peak exceeds display target"', strings)
+        self.assertIn('msgctxt "#42671"\nmsgid "Calibration LUT target mismatch"', strings)
+        self.assertIn('row.SetLabel2(strings.Get(42670))', menu)
+        self.assertIn('row.SetLabel2(strings.Get(42671))', menu)
+        # No new connector ioctls for the active-row receipt on every GUI frame.
+        sheet = body(menu, 'bool ShowCurveChoices(')
+        callback = sheet[sheet.index('dialog.SetPlaybackReceipt('):sheet.index('dialog.Open();')]
+        self.assertNotIn('ReadCurveTarget(', callback)
+        self.assertIn('!= rows[row].target', sheet)
+        self.assertIn('LldvTargetToken(curve->target)', menu)
         rows = panel.findall('./include[@name="DVRenderingFields"]//include[@content="DVInfoRow"]')
         self.assertTrue(any(row.find('./param[@name="value"]').get('value').endswith('Property(DV.LocalCM4)]')
                             for row in rows))

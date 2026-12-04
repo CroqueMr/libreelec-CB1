@@ -1,5 +1,6 @@
 """Persistent CB1 GUI: real native cache, dirty gates and presentation prefixes."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import tempfile
@@ -9,11 +10,11 @@ from test_native_video_source import body
 
 
 class GUICache(unittest.TestCase):
-    def run_cpp(self, program):
+    def run_cpp(self, program, includes=()):
         with tempfile.TemporaryDirectory() as directory:
             source, binary = Path(directory)/'check.cpp', Path(directory)/'check'
             source.write_text(program)
-            built = subprocess.run(['c++', '-std=c++20', str(source), '-o', str(binary)],
+            built = subprocess.run(['c++', '-std=c++20', *includes, str(source), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             run = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -38,9 +39,10 @@ class GUICache(unittest.TestCase):
 #include <cstdlib>
 #include <memory>
 #include <vector>
+#include "dvbridge_policy.h"
 using GLint=int;
 constexpr int GL_VIEWPORT=1,GL_FRAMEBUFFER_BINDING=2,GL_TEXTURE_2D=3,GL_RGBA=4,GL_COLOR_BUFFER_BIT=5;
-constexpr int LOGERROR=0,LOGDEBUG=1,LOGINFO=2,DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_ENHANCED_DV=4;
+constexpr int LOGERROR=0,LOGDEBUG=1,LOGINFO=2;
 constexpr int DIRTYREGION_SOLVER_FILL_VIEWPORT_ALWAYS=0,DIRTYREGION_SOLVER_FILL_VIEWPORT_ON_CHANGE=3;
 unsigned binds=0,clears=0;
 constexpr int GL_SCISSOR_TEST=7;
@@ -109,10 +111,11 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  bool BeginGuiComposite(bool guiWillRender) @BEGIN@
  void EndGuiComposite() @END@
  bool ComposeDVPQGUI(){return m_dvPQGuiComposed;}
- bool Visible(){bool capturing=false,masterCapture=false,m_dvOverlays=false;
- const bool m_dvOverlayRequiresFullRaster=false;
+ bool Visible(dvbridge_mode mode, bool fullRasterSubtitle=false){
+ bool capturing=false,masterCapture=false,m_dvOverlays=false;
+ const bool m_dvOverlayRequiresFullRaster=fullRasterSubtitle;
  struct{bool optimizedDV=true;}preferences;
- struct{struct{int mode=5;}policy;}m_dvSelection;
+ struct{struct{dvbridge_mode mode;}policy;}m_dvSelection{{mode}};
  struct{void*Data(){return this;}}metadata;
  @AVAILABLE@
  @OVERLAY@
@@ -142,8 +145,14 @@ int main(){
   assert(w.GetGUIElementCount()==5 && w.m_dvSubtitleDraws==0 && w.m_dvSubtitleContent==71);
   assert(w.m_dvSubtitleBounds.x1==10 && w.m_dvSubtitleBounds.y2==40);
   assert(w.m_dvGUIContentGeneration==generation && binds==draws && clears==clearCount);
-  assert(w.Visible()); // Cached controls still reserve L5 and use the native compositor.
+  for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT})
+   assert(w.Visible(mode)); // Cached controls still reserve L5 and use the native compositor.
  }
+ w.m_guiWillRender=true;
+ w.m_GUIElementCount=w.m_dvSubtitleDraws=1;
+ assert(!w.Visible(DVBRIDGE_MODE_MASTER_REFERENCE));
+ assert(w.Visible(DVBRIDGE_MODE_MASTER_REFERENCE,true));
+ w.m_guiWillRender=false;w.m_GUIElementCount=5;w.m_dvSubtitleDraws=0;
  for(unsigned bad=0;bad<10;bad++){
   CWinSystemGbmGLESContext invalid=w;
   if(bad==0)invalid.m_guiCompositing=false;
@@ -190,7 +199,8 @@ int main(){
                           'AVAILABLE':available[0] if available else '', 'OVERLAY':overlay,'ROUTE':route,
                           'TRANSFER':transfer}.items():
             program=program.replace('@'+key+'@',value)
-        self.run_cpp(program)
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2] / 'CB1')))
+        self.run_cpp(program, ['-I' + str(engine / 'src')])
 
     def test_real_dirty_gates_do_not_skip_dirty_or_animated_gui(self):
         application=shipped_code('xbmc/application/Application.cpp')
@@ -205,6 +215,7 @@ int main(){
         self.run_cpp(r'''
 #include <cassert>
 #include <initializer_list>
+#include <optional>
 using CDirtyRegionList=int;
 bool dirty=false,cache=true,layer=false,animated=false;
 struct Player{bool IsRenderingVideoLayer()const{return layer;}}player;
@@ -216,6 +227,8 @@ struct CServiceBroker{static auto*GetGUI(){return &services;}static auto*GetWinS
  static auto&GetAppComponents(){return services;}};
 struct CRenderSystemGLES{unsigned passes=0;bool BeginRender(){++passes;return true;}};
 struct CWinSystemGbmGLESContext:CRenderSystemGLES{
+ struct { void reset(){} } m_nativeCurveDraw;bool m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+ std::optional<int> m_nativeStudioPeak=1;
  bool m_cb1FramePending=true,m_dvFrame=true,held=true;bool&m_guiCacheValid=cache;unsigned commits=0;
  void PresentFrame(bool,bool){if(!held){++commits;m_cb1FramePending=m_dvFrame=false;}}
  void BeginDeferredOrdinaryVideo(){}
@@ -246,6 +259,7 @@ int main(){for(bool videoLayer:{false,true})for(bool reusable:{false,true})for(b
  // A one-shot dirty change must survive a held prepared film and the next clean Process.
  layer=false;cache=true;dirty=true;animated=false;
  CWinSystemGbmGLESContext held;assert(!held.BeginRender()&&!cache&&held.passes==0&&held.commits==0);
+ assert(!held.m_nativeStudioPeak);
  dirty=false;int regions=0;CGUIWindowFullScreen fullscreen;fullscreen.Process(2,regions);
  assert(dirty&&!skip()); // Invalid cache recreates full damage after tracker cleared the original event.
  held.held=false;assert(!held.BeginRender()&&held.commits==1&&held.passes==0);
@@ -282,6 +296,7 @@ void Sleep(std::chrono::milliseconds duration)
 }
 }
 void glFinish(){}
+namespace DVBRIDGE { bool AwaitingCurveSwitch(unsigned){return false;} }
 enum dvbridge_gamut { DVBRIDGE_GAMUT_BT709, DVBRIDGE_GAMUT_BT2020 };
 constexpr int PL_COLOR_PRIM_BT_2020=3;
 constexpr int LOGWARNING=1;
@@ -294,18 +309,21 @@ struct DRM{virtual~DRM()=default;Connector connector;Connector*GetConnector(){re
  bool HasQuirk(int)const{return false;}void RequestModeset(){}};
 struct CDRMAtomic:DRM{void DiscardPendingColorRequest(){}};
 struct CDVBridgeGLES{
- struct Submission{int sourceSideData=0;};
+ struct CaptureReceipt{int source{};std::shared_ptr<int> picture;};
+ struct Submission{int sourceSideData=0;unsigned selectionRevision{};bool requireHDR10Plus{};CaptureReceipt capture{};unsigned sequence{};};
+ bool HasPreparedToneCurve()const{return false;}
  struct Output{struct Container{int primaries=PL_COLOR_PRIM_BT_2020;}container;}output;
  const Output* HDR10Output()const{return &output;}
  unsigned resolves=0;bool ResolveHDR10(bool){++resolves;return true;}
  bool Pack(int,int,int,bool){++resolves;return true;}
- Submission CaptureSubmission(){return {};}bool Advanced(){return true;}
+ Submission CaptureSubmission(){Submission s;s.sequence=resolves;return s;}bool Advanced(){return true;}
 };
 struct Window{
  bool m_dvFrame=true,m_cb1FramePending=false;int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
- struct{struct{struct{int gamut=0;}sdr;}policy;}m_dvSelection;
+ struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;}m_dvSelection;
+ CDVBridgeGLES::CaptureReceipt m_preparedCapture;
  bool SDRBT2020DeepColorSupported() const{return false;}
  std::optional<uint64_t> SDRBT2020MaxBpc() const{return {};}
  void RejectDVOutputSurface(){assert(false);}
@@ -320,6 +338,10 @@ struct Window{
  PascalScanout* m_pascalHDRScanout=&scanout;
  std::shared_ptr<DRM>m_DRM=std::make_shared<CDRMAtomic>();
  CDVBridgeGLES bridge;CDVBridgeGLES*m_dvBridge=&bridge;unsigned swaps=0,swapped=0;
+ struct ManagedStudio {
+   unsigned begins{};
+   void Begin(Window&,CDVBridgeGLES& bridge,unsigned sequence){assert(sequence==bridge.resolves && sequence==++begins);}
+ } m_managedStudio;
  struct EGL{unsigned*counter;bool TrySwapBuffers(){++*counter;return true;}}m_eglContext{&swaps};
  bool StageCB1ConnectorPreferences(bool){return true;}
  bool UseLimitedColor(){return false;}bool CreateCB1GPUFence(CDVBridgeGLES::Submission&){return true;}
@@ -330,6 +352,7 @@ int main(){for(bool rendered:{false,true}){Window w;
  KODI::TIME::idleWaits=0;
  for(unsigned film=0;film<3;film++){w.HDR(rendered);w.DV(rendered);}
  assert(w.swaps==6&&w.swapped==6&&w.bridge.resolves==6&&KODI::TIME::idleWaits==0);
+ assert(w.m_managedStudio.begins==6);
  w.m_pascalHDRMode=Window::PascalHDRMode::Conversion;w.HDR(rendered);
  assert(w.scanout.blits==1&&w.swaps==6&&w.swapped==7);
  w.m_dvFrame=false;
@@ -340,6 +363,7 @@ int main(){for(bool rendered:{false,true}){Window w;
  w.m_cb1FramePending=false;
  w.DV(rendered);
  assert(w.swaps==6&&KODI::TIME::idleWaits==1);
+ assert(w.m_managedStudio.begins==7);
 }}
 '''.replace('@HDR@',prefixes[0]).replace('@DV@',prefixes[1]))
 

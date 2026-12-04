@@ -1,5 +1,6 @@
 """A synchronous native policy commit must not change the scheduler queue depth."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -16,7 +17,7 @@ class NativeDisplayLatencyTests(unittest.TestCase):
 #include <cmath>
 #include <cstdint>
 #include <memory>
-constexpr int DVBRIDGE_MODE_STANDARD=0,DVBRIDGE_MODE_MASTER_REFERENCE=4;
+#include "dvbridge_policy.h"
 struct Cache {float GetVideoFps(){return 30;}};
 struct CServiceBroker {static Cache& GetDataCacheCore(){static Cache c;return c;}};
 struct DRM {struct Mode{float fRefreshRate=60;}mode;Mode GetCurrentMode(){return mode;}};
@@ -34,7 +35,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext {
  DRM drm;DRM* m_DRM=&drm;
  std::shared_ptr<Bridge> m_dvBridge=std::make_shared<Bridge>();
  bool active=true,available=true,m_hdrConversion=false;
- struct Selection {struct Policy{int mode=0;}policy;}m_dvSelection;
+ struct Selection {struct Policy{int mode=DVBRIDGE_MODE_STANDARD;}policy;}m_dvSelection;
  bool CB1AsyncPlayback(){return active;}
  bool CB1AsyncAvailable(){return available;}
  float GetDisplayLatency() FUNCTION
@@ -46,7 +47,7 @@ int main(){
  assert(std::abs(active.GetDisplayLatency()-100.0f)<0.01f);
  active.m_dvBridge->reserve=false;
  assert(std::abs(active.GetDisplayLatency()-66.6667f)<0.01f);
- for(int mode:{0,4}){
+ for(auto mode:{DVBRIDGE_MODE_STANDARD,DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
    CWinSystemGbmGLESContext transition;transition.active=false;
    transition.m_dvSelection.policy.mode=mode;
    assert(transition.GetDisplayLatency()==50);
@@ -59,7 +60,7 @@ int main(){
    if(scenario==2)other.m_dvBridge->context->stream=0;
    if(scenario==3)other.m_dvBridge->advanced=true;
    if(scenario==4)other.m_hdrConversion=true;
-   if(scenario==5)other.m_dvSelection.policy.mode=3;
+   if(scenario==5)other.m_dvSelection.policy.mode=DVBRIDGE_MODE_HDR10_EXPERT;
    if(scenario==6)other.m_dvBridge->context.reset();
    if(scenario==7){other.available=false;other.m_dvBridge.reset();}
    assert(other.GetDisplayLatency()==-1);
@@ -69,7 +70,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)
-            build = subprocess.run(['c++', '-std=c++20', str(root/'test.cpp'), '-o', str(root/'test')],
+            build = subprocess.run(['c++', '-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2] / 'CB1'))) / 'src'), str(root/'test.cpp'), '-o', str(root/'test')],
                                    capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(root/'test')], capture_output=True, text=True)

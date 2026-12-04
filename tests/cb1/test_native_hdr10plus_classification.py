@@ -34,7 +34,10 @@ struct VideoSourceSideData {
  const void* HDR10Plus()const{return plus?this:nullptr;}
  bool HDR10PlusIsPrimary()const{return primary;}
 };
+struct VideoPicture;
 struct CDataCacheCore {
+ std::shared_ptr<const VideoPicture> m_presentedTestImage;
+ uint64_t m_presentedCaptureSerial{};
  std::mutex m_videoPlayerSection;uint64_t m_videoProcessingGeneration=7;
  bool m_hasAVInfoChanges=false;
  struct {uint64_t informationGeneration{};} m_videoProcessingInfo;

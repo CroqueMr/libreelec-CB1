@@ -5,6 +5,7 @@ The initial accepted boundary calls the real surface completion owner. Real
 Master-overlay and renderer-retirement guards defer the unpresented successor.
 """
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -22,7 +23,8 @@ class OutputSupersessionTests(unittest.TestCase):
   settings='\n'.join(line for line in settings.splitlines() if not line.startswith(('#include','#pragma')))+'\n}\n'
   selector=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(encoding='utf-8')
   selector='\n'.join(line for line in selector.splitlines() if not line.startswith(('#include','#pragma')))
-  status_header=(ROOT/'CB1/src/dvbridge_render.h').read_text(encoding='utf-8')
+  engine=Path(os.environ.get('CB1_TEST_ENGINE',str(ROOT/'CB1')))
+  status_header=(engine/'src/dvbridge_render.h').read_text(encoding='utf-8')
   status_start=status_header.index('enum dvbridge_dv_policy_status {')
   status_enum=status_header[status_start:status_header.index('};',status_start)+2]
   program=r'''
@@ -39,6 +41,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <vector>
 #include <utility>
 #include <cerrno>
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -47,14 +50,19 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <iostream>
 #include <mutex>
 #include "windowing/gbm/ModeChangeHold.h"
+#include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+#include "cores/VideoPlayer/CB1ProcessingConfig.h"
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 using KODI::WINDOWING::GBM::CHeldModeAnnouncement;
 ACTUAL_RETIREMENT_STATUS
 constexpr int LOGWARNING=1,LOGERROR=2,LOGINFO=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16,AVCOL_PRI_BT2020=9,AVCOL_SPC_BT2020_NCL=9,EGL_OPENGL_ES3_BIT=64;
 struct Services {Services& GetWindowManager(){return *this;}void MarkDirty(){}};
-struct Cache{unsigned GetVideoProcessingGeneration(){return 1;}};struct CServiceBroker {static Cache&GetDataCacheCore(){static Cache cache;return cache;}static Services* GetGUI(){static Services value;return &value;}};
+struct Cache{void ClearPresentedTestImage(){} unsigned GetVideoProcessingGeneration(){return 1;}};struct CServiceBroker {static Cache&GetDataCacheCore(){static Cache cache;return cache;}static Services* GetGUI(){static Services value;return &value;}};
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
 struct Binding {uint64_t stream=0,picture=0,revision=0; bool Valid() const {return stream!=0;} bool operator==(const Binding&)const=default;};
+constexpr unsigned DVP_FLAG_INTERLACED=1;
 struct VideoPicture {
+ unsigned iFlags{};
  Binding doviSourceBinding; struct {::Binding value;::Binding Binding() const {return value;} const void* Data()const{return this;} size_t Size()const{return 1;}} doviMetadata;
  struct {int profile=0,compatibility=0;bool el=false;unsigned informationGeneration=0;} doviSourceInfo;
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_NONE; std::string strDVELType;
@@ -66,6 +74,7 @@ struct VideoPicture {
 };
 __ACTUAL_BODY_0_END____ACTUAL_BODY_1_END__
 namespace DVBRIDGE {
+ bool BetaExtensiveDiagnosticsEnabled(){return false;}
  struct PlaybackNotification{static void ReportAIMemoryFallback(){}};
  bool IsSDRExpansionSource(const VideoPicture&){return false;}
  OutputPreferences current;
@@ -87,9 +96,26 @@ namespace DVBRIDGE {
   template<class...T>static void NativeSelection(T...){}
  };
 }
+namespace CB1::ToneCurves {
+bool HasCurveChoice(CurveCircuit, const DVBRIDGE::OutputPreferences&) { return false; }
+CB1::Processing::Config BaseCurveConfig(bool, bool, const DVBRIDGE::OutputPreferences&) { return {}; }
+struct RunningCurves {
+ static RunningCurves Get(){return {};}
+ std::optional<CB1::Processing::Config> ConfiguredCurve(
+     CurveCircuit, CB1::Processing::Config, const DVBRIDGE::OutputPreferences&, std::string&, bool) const
+ { return std::nullopt; }
+ int PreviewMode(bool,const std::string&)const{return 0;}
+ std::string PreviewFile()const{return {};}
+};
+CB1::Processing::Config CurveConfig(bool,bool,const DVBRIDGE::OutputPreferences&,const std::string&,std::string* = nullptr){return {};}
+}
+bool dvbridge_curve_validate(const dvbridge_curve_config*){assert(false);return false;}
+bool dvbridge_curve_controls_validate(const dvbridge_curve_config*){assert(false);return false;}
+ACTUAL_CURVE_ADMISSION
+bool FinishOutputCurveSwitch(uint64_t,uint64_t,bool){return false;}
 using Capabilities=DVBRIDGE::OutputCapabilities;
 using Selection=DVBRIDGE::OutputSelection;
-struct dvbridge_hdr10_session {struct {unsigned max_luminance=1000,min_luminance=50,max_cll=1000,max_fall=400;bool level6=true;}output;struct {struct {float max_luma=1000;}hdr;}target;};
+struct dvbridge_hdr10_session {struct {unsigned max_luminance=1000,min_luminance=50,max_cll=1000,max_fall=400;bool level6=true;}output;struct {struct {float max_luma=1000,min_luma=0;}hdr;}target;};
 decltype(dvbridge_hdr10_session::target) pl_color_space_hdr10{};
 bool dvbridge_hdr10_session_init(dvbridge_hdr10_session*,const void*,size_t){return true;}
 struct CModeChangeHold{enum class Kind{START,STOP};};
@@ -101,6 +127,16 @@ template<class...T>void dvbridge_renderer_set_cmv40(T...){}
 template<class...T>bool dvbridge_render_dv_policy_update_overlay(T...){return true;}
 template<class...T>int dvbridge_render_dv_policy_advance(T...){return DVBRIDGE_DV_IDLE;}
 template<class...T>int dvbridge_render_dv_policy_poll(T...){return DVBRIDGE_DV_IDLE;}
+// The supersession scenarios have no enhancement surfaces. Check that the
+// external renderer is explicitly given an empty EL configuration.
+enum dvbridge_gl_layout LAYOUT_ENUM;
+enum pl_cb1_dovi_el_filter {PL_CB1_DOVI_EL_MASTER, PL_CB1_DOVI_EL_BILINEAR, PL_CB1_DOVI_EL_PREFILTERED};
+struct cb1_master_el_source EL_SOURCE;
+enum {PL_CHROMA_TOP_LEFT};
+int SourceChroma(int,unsigned){assert(false);return PL_CHROMA_TOP_LEFT;}
+void dvbridge_renderer_set_reference_el_source(void*,const cb1_master_el_source* el){
+ assert(el->filter==PL_CB1_DOVI_EL_MASTER && !el->native_width && !el->native_height && !el->native_phase);
+}
 namespace DVBRIDGE{uint64_t NextRevisionAfter(uint64_t n){return n+1;}}
 // Deterministic external device ABI. The transaction methods inserted below
 // this adapter are copied verbatim from Kodi. No GPU/DRM success is claimed.
@@ -158,6 +194,8 @@ struct CDVBridgeGLES {
  };
  std::unique_ptr<CpuQueue> m_playerLedCpu;
  void* m_playerLedCpuDevice{};
+ bool m_studioGpuSample{};
+ bool PlayerLedCpuPending() const {assert(false);return false;}
  bool PlayerLed() const{return m_playerLed;}
  struct Context {
   static bool NewContextBlocked(){return false;}
@@ -170,7 +208,8 @@ struct CDVBridgeGLES {
   bool Close(){++closed;gl=false;return true;}
  };
  enum class FrameStatus {Ready,Pending,Busy,Failed,Reused,Unsupported};
- struct Layer {Binding binding;double pts=0;bool lease=true,sdrInput=false;int scalingMethod=0;struct {unsigned profile=8; uint64_t informationGeneration{}; }sourceInfo;};
+ struct Layer {Binding binding;double pts=0;bool lease=true,sdrInput=false;int scalingMethod=0;struct {unsigned profile=8; uint64_t informationGeneration{}; }sourceInfo;
+ dvbridge_gl_layout layout=DVBRIDGE_P010;int originalELWidth=0,originalELHeight=0,chromaLocation=0;};
  bool m_submissionAsync=false,m_asyncEligible=false,m_hdr10plusSubmits=false;
  struct {bool asyncEligible=false;}m_submission;
  pl_renderer m_renderer=&rendererToken;pl_opengl m_gl=nullptr;pl_log m_log=nullptr;void*m_packer=&packer;pl_tex m_scanout=nullptr;bool m_pending=false,m_prepared=false,m_live=true,m_hdr10=false;unsigned m_outputBits=0,m_scanoutFramebuffer=0;Binding m_failedIdentity{};
@@ -180,8 +219,13 @@ struct CDVBridgeGLES {
  bool m_direct=false,m_dvPolicyActive=false,m_pendingOverlayVisible=false,m_overlayVisible=false,m_nativeOverlayEnabled=false,m_directUsable=false,m_fallback=false;
  bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
- uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_sdrOverlayRefreshRevision=0;
+ uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
  Binding m_committedBinding{},m_pendingBinding{},m_pendingIdentity{};
+ std::optional<bool> m_pendingCurveInputHdr;
+ bool m_pendingHDR10NativeProfile{};
+ std::string m_pendingCurveName;
+ uint64_t m_pendingCurveId{},m_pendingCurveRevision{},m_pendingCurveSourceRevision{};
+ float m_pendingCurveTarget{};
  decltype(VideoPicture::doviMetadata)m_pendingMetadata;
  dvbridge_mode m_effectiveMode=DVBRIDGE_MODE_DISABLED,m_committedMode=DVBRIDGE_MODE_DISABLED;
  bool PollReady(){return true;}
@@ -190,7 +234,8 @@ struct CDVBridgeGLES {
  static int OutputScalingMethod(const Layer& layer, const dvbridge_geometry&)
  { return layer.scalingMethod; }
  FrameStatus PrepareFrame(const Layer& base,const Layer* enhancement,const decltype(VideoPicture::doviMetadata)& metadata,
-  dvbridge_geometry geometry,const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync) __ACTUAL_BODY_2_END__
+  dvbridge_geometry geometry,const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync,
+  const CB1::Processing::Config* curve=nullptr,std::string_view curveName={}) __ACTUAL_BODY_2_END__
  bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context,bool sdr,unsigned framebuffer=0) __ACTUAL_BODY_18_END__
  void SetHDR10PlusVersion(int){}
  bool sessionOK=true;bool SetHDR10Session(const dvbridge_hdr10_session&,unsigned,bool){return sessionOK;}
@@ -201,7 +246,7 @@ struct CDVBridgeGLES {
 struct State {bool CapturePlayerLed(...){captured=true;return true;}bool Capture(...){captured=true;return true;}const char* CaptureFailure(){return "none";}void Restored(){captured=false;}bool captured=false; bool Captured()const{return captured;}
  template<class T> bool Stage(T&,bool){return true;}};
 struct Mode {int hdisplay=3840,vdisplay=2160;unsigned clock=296703,htotal=4400,vtotal=2250;};
-struct Connector {unsigned guard=0;bool SupportsProperty(const char*){return true;}std::optional<unsigned>GetPropertyValue(const char*){return guard;}};
+struct Connector {unsigned guard=0;bool SupportsProperty(const char*){return true;}std::optional<unsigned>GetPropertyValue(const char*){return guard;}std::optional<unsigned>GetPropertyEnumValue(const char*,const char*){return guard;}};
 struct DRM {virtual ~DRM()=default;Mode mode;const Mode*GetSelectedMode(){return &mode;}};
 struct gbm_bo;
 struct CDRMAtomic : DRM {
@@ -261,7 +306,14 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  bool DestroyOutputSurface(){m_eglContext.DestroySurface();return true;}
 };
 struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
- bool requested=true,m_dvStopPending=false,m_dvOrdinaryFrame=false;
+ int m_preparedCapture{};
+ std::weak_ptr<int> m_nativeTestImage;
+ bool m_captureActive{};
+ bool requested=true,m_dvStopPending=false,m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false;
+ bool ValidatePlayerLedSwitch(const VideoPicture&) { return true; }
+ bool RecoverPlayerLedSwitch() { return false; }
+ bool m_dvResumePlayerLed{};
+ std::optional<int> m_confirmedPlayerLedTransport;
  bool m_dvActivating=false,m_dvOutputRetiring=false,m_hdrConversion=false,m_sdrConversion=false,m_dvPriorSDRConversion=false;
  enum class PascalHDRMode { None, Conversion, Native };
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None,m_priorPascalHDRMode=PascalHDRMode::None;
@@ -273,8 +325,19 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool m_cb1FramePending=false,m_cb1SourcePreparing=false,m_dvFrame=false,m_dvNativeGui=false;
  bool m_failedHDR10SetupRestore=false,m_dvShutdownFence=false,m_dvModeSwitchDeferred=false;
  bool completeOK=true,pollOK=true,restoreOK=true,modeOK=true,recoveryOK=true;
- Capabilities capabilities;
+ Capabilities capabilities,m_dvCapabilities;
+ Binding m_dvImportBinding;
+ uint64_t m_dvImportGeneration{};
+ bool m_dvImportUsable{};
+ std::atomic<bool> m_toneCurveGPU{};
+ std::optional<unsigned> m_queuedColorspace;
+ static bool ToneCurvePreviewActive(){return false;}
+ bool ToneCurveAvailable(bool)const{return false;}
  bool m_dvSuperseded=false,m_dvEndPending=false,m_dvRecoveryPending=false,m_dvRejectedSurface=false,m_dvRollbackFailed=false,m_dvFatalConsumed=false,m_dvNativeFailed=false,m_dvFallbackActive=false;
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,uint64_t selectionRevision){
+  assert(reason==DVBRIDGE::OutputReason::RestoreFailed && selectionRevision==0);
+  if(!m_dvFatalConsumed)m_dvFatalReason=reason;
+ }
  DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None,m_dvActivationReason=DVBRIDGE::OutputReason::None;
  mutable std::mutex m_dvCapabilityMutex;
  unsigned m_dvAttemptFailures=0,m_hdr10SessionStream=0;
@@ -398,16 +461,17 @@ int main(){
         native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==8,
         "a failed native deep GBM allocation recreates the original eight-bit drawable");
  }
+ for(auto referenceMode:{Mode::MasterReference,Mode::Standard}){
  for(int test=0;test<3;++test){
   CWinSystemGbmGLESContext w;setup(w);request(Mode::HDR10);
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==10,"HDR initial admission stages native10");
   check(w.CompleteDVOutputSurface(true),"HDR surface accepted boundary");w.m_dvActivating=false;
-  request(Mode::MasterReference);
+  request(referenceMode);
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==8&&w.HasPendingDVOutputSurface(),"Master stages pending8 without accepting it");
   CDVBridgeGLES::Layer layer;layer.binding=picture.doviSourceBinding;
   const auto status=w.m_dvBridge->PrepareFrame(layer,nullptr,picture.doviMetadata,{},DVBRIDGE::current,false,&w.m_dvSelection.policy,false);
   check(status==CDVBridgeGLES::FrameStatus::Busy&&DVBRIDGE::lastStage=="master-await-overlay","real Master entry defers before first presentation");
-  request(test==0?Mode::HDR10:test==1?Mode::SDR:Mode::MasterReference);
+  request(test==0?Mode::HDR10:test==1?Mode::SDR:referenceMode);
   const auto result=w.PrepareDVOutputFrame(picture);
   std::cout<<"TRACE case="<<test<<" ready="<<result<<" depth="<<w.GetOutputBitDepth()<<" pending="<<w.HasPendingDVOutputSurface()
     <<" route="<<int(w.m_dvSelection.route)<<" rebindHDR="<<w.m_dvBridge->m_hdr10
@@ -419,7 +483,7 @@ int main(){
  }
  // Inverse: the actual retirement Busy path keeps HDR unpresented before DV returns.
  {
-  CWinSystemGbmGLESContext w;setup(w);request(Mode::MasterReference);
+  CWinSystemGbmGLESContext w;setup(w);request(referenceMode);
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==8,"inverse initial Master stages8");
   check(w.CompleteDVOutputSurface(true),"inverse Master accepted boundary");w.m_dvActivating=false;
   request(Mode::HDR10);
@@ -427,10 +491,11 @@ int main(){
   w.m_dvContext->ready=false;
   CDVBridgeGLES::Layer layer;layer.binding=picture.doviSourceBinding;
   check(w.m_dvBridge->PrepareFrame(layer,nullptr,picture.doviMetadata,{},DVBRIDGE::current,true,&w.m_dvSelection.policy,false)==CDVBridgeGLES::FrameStatus::Busy,"actual HDR retirement Busy path defers first presentation");
-  w.m_dvContext->ready=true;request(Mode::MasterReference);
+  w.m_dvContext->ready=true;request(referenceMode);
   const auto result=w.PrepareDVOutputFrame(picture);
   std::cout<<"TRACE inverse ready="<<result<<" depth="<<w.GetOutputBitDepth()<<" recovery="<<w.m_dvRecoveryPending<<" rejected_route="<<int(w.m_dvRejectedRoute)<<'\n';
   check(result&&w.GetOutputBitDepth()==8,"inverse final Master must not fail on abandoned HDR10 surface");
+ }
  }
  auto pendingMaster=[&](CWinSystemGbmGLESContext& w){setup(w);request(Mode::HDR10);assert(w.PrepareDVOutputFrame(picture));assert(w.CompleteDVOutputSurface(true));w.m_dvActivating=false;request(Mode::MasterReference);assert(w.PrepareDVOutputFrame(picture));};
  {
@@ -533,8 +598,12 @@ int main(){
 }
 '''
   program=program.replace('ACTUAL_RETIREMENT_STATUS',status_enum)
+  program=program.replace('LAYOUT_ENUM',body((engine/'src/dvbridge_gl_frame.h').read_text(), 'enum dvbridge_gl_layout'))
+  program=program.replace('EL_SOURCE',body((engine/'src/cb1_master_reference.h').read_text(), 'struct cb1_master_el_source'))
   program=program.replace('__ACTUAL_BODY_0_END__',settings)
   program=program.replace('__ACTUAL_BODY_1_END__',selector)
+  gate = 'static bool AcceptsBaseToneCurve(const VideoPicture& picture,\n                                 const DVBRIDGE::OutputCapabilities& caps)'
+  program=program.replace('ACTUAL_CURVE_ADMISSION', gate + body(window, gate))
   program=program.replace('__ACTUAL_BODY_2_END__',body(render,'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(').split('  m_live = true;')[0]+'\nreturn FrameStatus::Ready;}')
   program=program.replace('__ACTUAL_BODY_3_END__',body(window,'int CWinSystemGbmGLESContext::VideoOutputBitDepth('))
   program=program.replace('__ACTUAL_BODY_4_END__',body(window,'bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)'))
@@ -563,7 +632,7 @@ int main(){
   with tempfile.TemporaryDirectory() as temporary:
    root=Path(temporary);code=root/'check.cpp';binary=root/'check'
    code.write_text(program,encoding='utf-8')
-   built=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(TREE/'xbmc'),'-I'+str(ROOT/'CB1/src'),str(code),'-o',str(binary)],capture_output=True,text=True)
+   built=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(TREE/'xbmc'),'-I'+str(engine/'src'),str(code),'-o',str(binary)],capture_output=True,text=True)
    self.assertEqual(built.returncode,0,built.stderr)
    ran=subprocess.run([str(binary)],capture_output=True,text=True)
    self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
