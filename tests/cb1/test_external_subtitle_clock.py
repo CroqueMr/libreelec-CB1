@@ -1,0 +1,115 @@
+"""Verify that subtitle files and disc graphics use their own presentation clocks."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from test_native_video_source import TREE, body
+
+
+class ExternalSubtitleClock(unittest.TestCase):
+    def test_external_cues_follow_the_title_when_the_disc_clock_has_an_offset(self):
+        player = TREE / 'xbmc/cores/VideoPlayer'
+        methods = {
+            'SUBTITLE_PROCESS': ('VideoPlayerSubtitle.cpp', 'void CVideoPlayerSubtitle::Process('),
+            'VIDEO_OVERLAYS': ('VideoPlayerVideo.cpp', 'void CVideoPlayerVideo::ProcessOverlays('),
+        }
+        code = r'''
+#include <cassert>
+#include <cmath>
+#include <mutex>
+#include <utility>
+#include "DVDCodecs/Overlay/DVDOverlay.h"
+#include "Interface/TimingConstants.h"
+
+struct Container : std::recursive_mutex
+{
+  VecOverlays overlays;
+  double offset{};
+  void SetSubtitleFileTimeOffset(double value) { offset = value; }
+  double GetSubtitleFileTimeOffset() const { return offset; }
+  void Clear(DVDOverlaySource source) {
+    std::erase_if(overlays, [source](const auto& overlay) { return overlay->GetSource() == source; });
+  }
+  size_t GetSize(DVDOverlaySource) const { return overlays.size(); }
+  void ProcessAndAddOverlayIfValid(std::shared_ptr<CDVDOverlay> overlay) {
+    overlays.push_back(std::move(overlay));
+  }
+  VecOverlays* GetOverlays() { return &overlays; }
+  void CleanUp(double) {}
+};
+struct Parser
+{
+  bool emitted{};
+  void Reset() { emitted = false; }
+  std::shared_ptr<CDVDOverlay> Parse(double) {
+    if (std::exchange(emitted, true))
+      return {};
+    auto overlay = std::make_shared<CDVDOverlay>(DVDOVERLAY_TYPE_TEXT);
+    overlay->iPTSStopTime = DVD_NOPTS_VALUE;
+    return overlay;
+  }
+};
+struct CVideoPlayerSubtitle
+{
+  Container* m_pOverlayContainer;
+  std::mutex m_section;
+  std::unique_ptr<Parser> m_pSubtitleFileParser{std::make_unique<Parser>()};
+  double m_lastPts{DVD_NOPTS_VALUE};
+  void Process(double pts, double offset) SUBTITLE_PROCESS
+};
+struct VideoPicture {};
+struct IDVDStreamPlayer { enum { SYNC_INSYNC }; };
+struct CVideoPlayerVideo
+{
+  Container* m_pOverlayContainer;
+  int m_syncState{IDVDStreamPlayer::SYNC_INSYNC};
+  double m_iSubtitleDelay{DVD_MSEC_TO_TIME(250)};
+  bool m_bRenderSubs{true};
+  struct RenderManager
+  {
+    std::vector<std::pair<DVDOverlaySource, double>> clocks;
+    void AddOverlay(const std::shared_ptr<CDVDOverlay>& overlay, double pts)
+    {
+      clocks.emplace_back(overlay->GetSource(), pts);
+    }
+  } m_renderManager;
+  void ProcessOverlays(const VideoPicture* pSource, double pts) VIDEO_OVERLAYS
+};
+int main()
+{
+  Container container;
+  CVideoPlayerSubtitle subtitles{&container};
+  CVideoPlayerVideo video{&container};
+  auto graphic = std::make_shared<CDVDOverlay>(DVDOVERLAY_TYPE_IMAGE);
+  graphic->bForced = true;
+  graphic->SetDiscMenu(true);
+  container.ProcessAndAddOverlayIfValid(graphic);
+
+  // The same timeline cue is rendered after a PlayItem clock change.
+  for (const double discTime : {605.25, 621.25, 5.25})
+  {
+    const double pts = DVD_SEC_TO_TIME(discTime);
+    const double titleTime = DVD_SEC_TO_TIME(5.0);
+    subtitles.Process(titleTime, titleTime - pts + video.m_iSubtitleDelay);
+    video.m_renderManager.clocks.clear();
+    video.ProcessOverlays(nullptr, pts);
+
+    const auto& clocks = video.m_renderManager.clocks;
+    assert(clocks.size() == 2);
+    assert(clocks[0].first == DVDOverlaySource::MENU && clocks[0].second == pts);
+    assert(clocks[1].first == DVDOverlaySource::SUBTITLE);
+    assert(clocks[1].second == titleTime && "libass must receive the title clock");
+  }
+}
+'''
+        for marker, (name, signature) in methods.items():
+            code = code.replace(marker, body((player / name).read_text(), signature))
+
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / 'subtitle_clock.cpp'
+            executable = Path(work) / 'subtitle_clock'
+            source.write_text(code)
+            subprocess.run(['g++', '-std=c++20', '-I', str(player), str(source),
+                            '-o', str(executable)], check=True)
+            subprocess.run([executable], check=True)

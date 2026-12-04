@@ -445,7 +445,7 @@
     "tests/cb1/test_bluray_el_preroll.py": "bfa210ab7b5d86e9ee4a4842f44a0a0121a9c663635cc6fc8788560c46547b8e",
     "tests/cb1/test_bluray_image_root.py": "f0a6a37b799d386cd28304a7b65adcc163f757ec7a44b4a6db5e3225af7e0dcb",
     "tests/cb1/test_bluray_menu_hdr.py": "4731dfbfd65029871bff11e33e70f9eba13135491b2208a3a5c34e4a37656c8e",
-    "tests/cb1/test_bluray_menu_source.py": "16fb9a5f8c6cfacc0a7a6d30c25ef1d78d4eafc1d1daf1d8ff4e910395fcc15a",
+    "tests/cb1/test_bluray_menu_source.py": "0459236256f13e62c632e81818120da3d14da9eb4c96644f436e5d35c9e61c96",
     "tests/cb1/test_bluray_navigation_drain.py": "5b2b6f19254f088ae59475c90f4b415a9938daed4eebc23f771c430de8ff270f",
     "tests/cb1/test_bluray_navigation_open.py": "47be9a4f06b98f5e8430cb44ce2e54e5c8e46c16f5b590945b718e909bd58e65",
     "tests/cb1/test_bluray_overlay_order.py": "538775e911baa402d135669964fb31e021a121bf66ee06d95e1068777a9bf27c",
@@ -850,7 +850,9 @@
     "packages/mediacenter/kodi/cb1-v2/0022-studio-changelog-image-policy.patch": "a762b5561f232a48952cbdefd2b6fa93e898741cbc73eaf7d6aa04961787306d",
     "packages/mediacenter/kodi/cb1-v2/0023-studio-rollback-version-badge.patch": "394e22c2879ad01491476e927f9fc1e90d4ac3d6fd8d92f097e3a5fbffea0110",
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0001-LibreELEC-settings-keep-the-download-dialog-focused.patch": "89b63f609af997e595ad837f31a59d5e6c11c64965483d4489ce4928df860904",
-    "packages/mediacenter/kodi/cb1-v2/0024-fixed-profile-wording.patch": "b87da08f4a9ec5b8efea04fa8e1178de94c129723b90769afaf0f1998ed741e9"
+    "packages/mediacenter/kodi/cb1-v2/0024-fixed-profile-wording.patch": "b87da08f4a9ec5b8efea04fa8e1178de94c129723b90769afaf0f1998ed741e9",
+    "tests/cb1/test_external_subtitle_clock.py": "0e2224729d1342335567ea6d942e659970641d78c817637ed3835a1a419cffb2",
+    "packages/mediacenter/kodi/cb1-v2/0025-external-subtitle-file-clock.patch": "c27b2956d42bf7ecd535c7ceb2387b6d691a72f77f84cfb0223980b466667920"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

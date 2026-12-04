@@ -415,6 +415,7 @@ struct IDVDStreamPlayer { enum {SYNC_INSYNC}; };
 struct Container : std::mutex {
   VecOverlays items;
   void CleanUp(double) {}
+  double GetSubtitleFileTimeOffset() const { return 0; }
   VecOverlays* GetOverlays() {return &items;}
 };
 struct Video {

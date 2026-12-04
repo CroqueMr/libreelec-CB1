@@ -1,0 +1,168 @@
+From fa62194d72cf63e397f2d4349c7e08870bc958f7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Fri, 4 Dec 2026 20:27:52 +0100
+Subject: [PATCH] kodi: render external subtitles on the file clock
+
+Disc navigation can keep an independent playback clock. Apply the title offset to external overlay visibility and libass rendering together, without changing disc graphics or embedded subtitles.
+---
+ .../VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h | 11 ++++++++++-
+ xbmc/cores/VideoPlayer/DVDOverlayContainer.cpp |  3 ++-
+ xbmc/cores/VideoPlayer/DVDOverlayContainer.h   |  5 +++++
+ xbmc/cores/VideoPlayer/VideoPlayerSubtitle.cpp |  7 ++++---
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp    | 18 ++++++++++++------
+ 5 files changed, 33 insertions(+), 11 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h b/xbmc/cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h
+index f54170c..1917ab4 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h
+@@ -68,6 +68,7 @@ public:
+     m_overlayContainerFlushable = src.m_overlayContainerFlushable;
+     m_setForcedMargins = src.m_setForcedMargins;
+     m_source = src.m_source;
++    m_fileTimeline = src.m_fileTimeline;
+     m_stereoView = src.m_stereoView;
+   }
+ 
+@@ -80,7 +81,7 @@ public:
+            std::abs(iPTSStopTime - other.iPTSStopTime) < epsilon && bForced == other.bForced &&
+            replace == other.replace &&
+            m_overlayContainerFlushable == other.m_overlayContainerFlushable &&
+-           m_source == other.m_source;
++           m_source == other.m_source && m_fileTimeline == other.m_fileTimeline;
+   }
+ 
+   bool IsOverlayType(DVDOverlayType type) const { return (m_type == type); }
+@@ -145,6 +146,13 @@ public:
+    */
+   bool IsDiscMenu() const { return m_source == DVDOverlaySource::MENU; }
+ 
++  void SetFileTimeline() { m_fileTimeline = true; }
++
++  double ToOverlayPts(double playerPts, double fileOffset) const
++  {
++    return m_fileTimeline ? playerPts + fileOffset : playerPts;
++  }
++
+   double iPTSStartTime;
+   double iPTSStopTime;
+   bool bForced; // display, no matter what
+@@ -158,6 +166,7 @@ protected:
+   bool m_overlayContainerFlushable;
+   bool m_setForcedMargins;
+   DVDOverlaySource m_source;
++  bool m_fileTimeline{false};
+ };
+ 
+ using VecOverlays = std::vector<std::shared_ptr<CDVDOverlay>>;
+diff --git a/xbmc/cores/VideoPlayer/DVDOverlayContainer.cpp b/xbmc/cores/VideoPlayer/DVDOverlayContainer.cpp
+index 2df463d..693f03d 100644
+--- a/xbmc/cores/VideoPlayer/DVDOverlayContainer.cpp
++++ b/xbmc/cores/VideoPlayer/DVDOverlayContainer.cpp
+@@ -82,7 +82,8 @@ void CDVDOverlayContainer::CleanUp(double pts)
+     // clear takes care of removing them
+     // also if stoptime = 0, it means the next subtitles will use its starttime as the stoptime
+     // which means we cannot delete overlays with stoptime 0
+-    if (!pOverlay->bForced && pOverlay->iPTSStopTime <= pts && pOverlay->iPTSStopTime != 0)
++    if (!pOverlay->bForced && pOverlay->iPTSStopTime != 0 &&
++        pOverlay->iPTSStopTime <= pOverlay->ToOverlayPts(pts, m_subtitleFileTimeOffset))
+     {
+       //CLog::Log(LOGDEBUG,"CDVDOverlay::CleanUp, removing {}", (int)(pts / 1000));
+       //CLog::Log(LOGDEBUG,"CDVDOverlay::CleanUp, remove, start : {}, stop : {}", (int)(pOverlay->iPTSStartTime / 1000), (int)(pOverlay->iPTSStopTime / 1000));
+diff --git a/xbmc/cores/VideoPlayer/DVDOverlayContainer.h b/xbmc/cores/VideoPlayer/DVDOverlayContainer.h
+index e64bb78..e61c4d1 100644
+--- a/xbmc/cores/VideoPlayer/DVDOverlayContainer.h
++++ b/xbmc/cores/VideoPlayer/DVDOverlayContainer.h
+@@ -55,6 +55,10 @@ public:
+    */
+   void Flush();
+ 
++  // Call with the overlay container locked, so cleanup and rendering use the same offset.
++  void SetSubtitleFileTimeOffset(double offset) { m_subtitleFileTimeOffset = offset; }
++  double GetSubtitleFileTimeOffset() const { return m_subtitleFileTimeOffset; }
++
+   void CleanUp(double pts); // validates all overlays against current pts
+   size_t GetSize();
+   size_t GetSize(DVDOverlaySource source);
+@@ -68,4 +72,5 @@ private:
+   VecOverlays::iterator Remove(VecOverlays::iterator itOverlay); // removes a specific overlay
+ 
+   VecOverlays m_overlays;
++  double m_subtitleFileTimeOffset{0.0};
+ };
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerSubtitle.cpp b/xbmc/cores/VideoPlayer/VideoPlayerSubtitle.cpp
+index a23bead..4d594c0 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerSubtitle.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerSubtitle.cpp
+@@ -210,6 +210,8 @@ void CVideoPlayerSubtitle::Process(double pts, double offset)
+     if(pts == DVD_NOPTS_VALUE)
+       return;
+ 
++    std::unique_lock overlayLock(*m_pOverlayContainer);
++    m_pOverlayContainer->SetSubtitleFileTimeOffset(offset);
+     if (pts + DVD_SEC_TO_TIME(1) < m_lastPts)
+     {
+       m_pOverlayContainer->Clear(DVDOverlaySource::SUBTITLE);
+@@ -223,9 +225,8 @@ void CVideoPlayerSubtitle::Process(double pts, double offset)
+     // add all overlays which fit the pts
+     while(pOverlay)
+     {
+-      pOverlay->iPTSStartTime -= offset;
+-      if(pOverlay->iPTSStopTime != 0.0)
+-        pOverlay->iPTSStopTime -= offset;
++      // libass owns the cue times. Keep the overlay in the file's clock too.
++      pOverlay->SetFileTimeline();
+ 
+       m_pOverlayContainer->ProcessAndAddOverlayIfValid(pOverlay);
+       pOverlay = m_pSubtitleFileParser->Parse(pts);
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index f0f24c7..e801270 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -1047,15 +1047,21 @@ void CVideoPlayerVideo::Flush(bool sync)
+ 
+ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
+ {
+-  // remove any overlays that are out of time
+-  if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+-    m_pOverlayContainer->CleanUp(pts - m_iSubtitleDelay);
+-
+   VecOverlays overlays;
+ 
+   {
+     std::unique_lock lock(*m_pOverlayContainer);
+ 
++    // Cleanup, visibility and rendering must agree on the subtitle clock.
++    const double subtitlePts = pts - m_iSubtitleDelay;
++    if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
++      m_pOverlayContainer->CleanUp(subtitlePts);
++
++    const double fileOffset = m_pOverlayContainer->GetSubtitleFileTimeOffset();
++    const auto overlayPts = [&](const CDVDOverlay& overlay) {
++      return overlay.ToOverlayPts(overlay.bForced ? pts : subtitlePts, fileOffset);
++    };
++
+     VecOverlays* pVecOverlays = m_pOverlayContainer->GetOverlays();
+     auto it = pVecOverlays->begin();
+ 
+@@ -1067,7 +1073,7 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
+       if(!pOverlay->bForced && !m_bRenderSubs)
+         continue;
+ 
+-      double pts2 = pOverlay->bForced ? pts : pts - m_iSubtitleDelay;
++      const double pts2 = overlayPts(*pOverlay);
+ 
+       if((pOverlay->iPTSStartTime <= pts2 && (pOverlay->iPTSStopTime > pts2 || pOverlay->iPTSStopTime == 0LL)))
+       {
+@@ -1082,7 +1088,7 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
+ 
+     for(it = overlays.begin(); it != overlays.end(); ++it)
+     {
+-      double pts2 = (*it)->bForced ? pts : pts - m_iSubtitleDelay;
++      const double pts2 = overlayPts(**it);
+       m_renderManager.AddOverlay(*it, pts2);
+     }
+   }
+-- 
+2.43.0
+
