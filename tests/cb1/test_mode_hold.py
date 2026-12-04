@@ -189,9 +189,11 @@ struct CServiceBroker {
 struct Timer {void Set(std::chrono::milliseconds){}};
 struct State {bool captured=false;bool Captured(){return captured;}};
 struct Window {
+ bool m_nativeCurveFrameAbandoned{};
  CModeChangeHold m_modeHold;CHeldModeAnnouncement m_modeAnnouncement;
  std::shared_ptr<CDRMAtomic> m_DRM=std::make_shared<CDRMAtomic>();
- State m_dvState;bool m_hdrConversion=false,m_dvFrame=false,pageReady=true,supported=true;
+ State m_dvState;bool m_hdrConversion=false,m_dvFrame=false,m_dvOrdinaryFrame=false,pageReady=true,supported=true;
+ struct Draw {int circuit{};}; std::shared_ptr<Draw> m_nativeCurveDraw; Draw m_nativeKodiPQ;
  bool m_dvNativeFailed=false,m_dvHDR10Failed=false,m_dvSDRFailed=false,m_dvPlayerLedFailed=false,m_dvFallbackActive=false;
  struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::NativeDV;}m_dvSelection;
  std::mutex m_dvCapabilityMutex;Timer m_dispResetTimer;
@@ -597,7 +599,7 @@ struct Capabilities {
 };
 struct Window:CWinSystemGbm,CRenderSystemGLES {
  CModeChangeHold m_modeHold;CHeldModeAnnouncement m_modeAnnouncement;
- std::shared_ptr<int> m_dvBridge,m_videoSourceSideData;
+ std::shared_ptr<int> m_dvBridge,m_videoSourceSideData,m_nativeKodiPQ;
  std::shared_ptr<Base> m_DRM=std::make_shared<CDRMAtomic>();
  EGL m_eglContext;int m_nWidth=3840,m_nHeight=2160;bool held=true;
  Capabilities hdr;

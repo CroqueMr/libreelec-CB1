@@ -1,0 +1,314 @@
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -125,6 +125,7 @@
+   enum class SDRBT2020Support { Available, Display, Driver };
+   SDRBT2020Support GetSDRBT2020Support(bool nativeFormat = false) const;
+   DVBRIDGE::LldvConnectorStatus GetLldvConnectorStatus(bool snapshot = false) const;
++  std::string GetStudioConnectorType() const;
+   std::string GetStudioDisplayModel(uint32_t connector, uint64_t generation) const;
+   struct StudioDisplayEdid
+   {
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -2264,6 +2264,15 @@
+   return SDRBT2020Support::Available;
+ }
+ 
++std::string CWinSystemGbm::GetStudioConnectorType() const
++{
++  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
++  if (!connector || !connector->IsConnected())
++    return {};
++  const auto type = connector->GetType();
++  return type.starts_with("HDMI") ? "HDMI" : type;
++}
++
+ std::string CWinSystemGbm::GetStudioDisplayModel(uint32_t connector, uint64_t generation) const
+ {
+   std::lock_guard lock(m_lldvEdidMutex);
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -17,6 +17,13 @@
+ #include "application/ApplicationPlayer.h"
+ #include "cores/VideoPlayer/Interface/StreamInfo.h"
+ #include "cores/DataCacheCore.h"
++#include "cores/VideoSourceSideData.h"
++#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
++#include "windowing/WinSystem.h"
++#include "windowing/GraphicContext.h"
++#ifdef HAVE_GBM
++#include "windowing/gbm/WinSystemGbm.h"
++#endif
+ #include "cores/VideoPlayer/CB1ToneCurveRuntime.h"
+ #include "cores/VideoPlayer/VideoRenderers/ExternalUpscaler.h"
+ #include "cb1_circuit.h"
+@@ -231,6 +238,124 @@
+     {"picture",output.picture},{"revision",output.selectionRevision},
+     {"effectiveId",0},{"effectiveProfileRevision",0}};
+ }
++const char* StudioGamut(int primaries)
++{
++  switch (primaries)
++  {
++    case AVCOL_PRI_BT709: return "BT.709";
++    case AVCOL_PRI_BT2020: return "BT.2020";
++    case AVCOL_PRI_SMPTE432: return "P3-D65";
++    default: return "";
++  }
++}
++
++Json StudioVideoInfo(const Json& player, const Json& observation)
++{
++  if (!player.value("playing", false) || observation.value("state", std::string{}) != "presented")
++    return nullptr;
++  const auto videoPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
++  auto& cache = CServiceBroker::GetDataCacheCore();
++  const auto info = cache.GetVideoProcessingInfo();
++  const auto& output = info.output;
++  const auto generation = observation.value("generation", uint64_t{});
++  if (!videoPlayer || !generation || generation != info.informationGeneration || !info.outputType ||
++      !output.stream || (observation.contains("stream") &&
++          output.stream != observation.value("stream", uint64_t{})) ||
++      output.selectionRevision != observation.value("revision", uint64_t{}))
++    return nullptr;
++
++  VideoStreamInfo stream;
++  videoPlayer->GetVideoStreamInfo(CURRENT_STREAM, stream);
++  if (!stream.valid)
++    return nullptr;
++  const auto sideData = cache.GetVideoSourceSideDataSnapshot();
++  const auto source = sideData && sideData->Generation() == generation ?
++      sideData->PrimaryType(stream.hdrType) : stream.hdrType;
++  const char* inputFormat = "";
++  switch (source)
++  {
++    case StreamHdrType::HDR_TYPE_DOLBYVISION: inputFormat = "Dolby Vision"; break;
++    case StreamHdrType::HDR_TYPE_HDR10: inputFormat = "HDR10"; break;
++    case StreamHdrType::HDR_TYPE_HDR10PLUS: inputFormat = "HDR10+"; break;
++    case StreamHdrType::HDR_TYPE_HLG: inputFormat = "HLG"; break;
++    case StreamHdrType::HDR_TYPE_NONE: inputFormat = "SDR"; break;
++    default: break;
++  }
++  const bool dv = source == StreamHdrType::HDR_TYPE_DOLBYVISION;
++  const bool iptSource = dv && (info.profile == 5 || (info.profile == 10 && !info.compatibility));
++  const auto sourceGamut = iptSource || info.tags.primariesGuessed ? "" : StudioGamut(info.tags.primaries);
++  const char* transfer = iptSource ? "IPT-PQc2" : info.tags.transfer == AVCOL_TRC_SMPTE2084 ? "PQ" :
++      info.tags.transfer == AVCOL_TRC_ARIB_STD_B67 ? "HLG" : "";
++  Json input = {{"format", inputFormat}, {"profile", dv ? info.profile : 0},
++      {"compatibility", info.compatibility},
++      {"enhancement", dv ? (info.fel ? "FEL" : info.tags.enhancement) : ""}, {"width", stream.width},
++      {"height", stream.height}, {"fps", stream.fpsRate && stream.fpsScale ?
++          double(stream.fpsRate) / stream.fpsScale : cache.GetVideoFps()},
++      {"codec", stream.codecName}, {"bits", info.sourceBits}, {"gamut", sourceGamut},
++      {"transfer", transfer}};
++
++  const char* outputFormat = "";
++  const char* outputGamut = "";
++  const char* tunnel = "";
++  switch (*info.outputType)
++  {
++    case VideoOutputType::DolbyVision:
++      outputFormat = output.lldv ? "Dolby Vision LLDV" :
++          (output.flags & CDVPlaybackInfo::HDMI) ? "Dolby Vision TV-Led" : "Dolby Vision";
++      if (!output.lldv && (output.flags & CDVPlaybackInfo::HDMI))
++        tunnel = output.iptTransport ? "IPT-PQc2" : "YCbCr";
++      break;
++    case VideoOutputType::HDR10: outputFormat = "HDR10"; outputGamut = "BT.2020"; break;
++    case VideoOutputType::HDR10Plus: outputFormat = "HDR10+"; outputGamut = "BT.2020"; break;
++    case VideoOutputType::HLG:
++      outputFormat = "HLG";
++      if (source == StreamHdrType::HDR_TYPE_HLG)
++        outputGamut = sourceGamut;
++      break;
++    case VideoOutputType::SDR:
++      outputFormat = "SDR";
++      if (output.gamut == DVBRIDGE_GAMUT_BT709) outputGamut = "BT.709";
++      else if (output.gamut == DVBRIDGE_GAMUT_BT2020) outputGamut = "BT.2020";
++      else if (source == StreamHdrType::HDR_TYPE_NONE) outputGamut = sourceGamut;
++      break;
++  }
++  Json signal = {{"format", outputFormat}, {"gamut", outputGamut}};
++  if (output.width && output.height && output.refresh > 0)
++  {
++    signal["width"] = output.width;
++    signal["height"] = output.height;
++    signal["hz"] = output.refresh;
++  }
++  else if (auto* window = CServiceBroker::GetWinSystem())
++  {
++    const auto resolution = window->GetGfxContext().GetResInfo();
++    signal["width"] = resolution.iScreenWidth;
++    signal["height"] = resolution.iScreenHeight;
++    signal["hz"] = resolution.fRefreshRate;
++  }
++#ifdef HAVE_GBM
++  if (const auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
++    signal["connector"] = window->GetStudioConnectorType();
++#endif
++  if (output.lldv)
++  {
++    const auto& lldv = *output.lldv;
++    using Encoding = VideoProcessingInfo::PlayerLed::Encoding;
++    signal["linkFormat"] = lldv.encoding == Encoding::RGB ? "RGB" :
++        lldv.encoding == Encoding::YCbCr444 ? "YCbCr 4:4:4" : "YCbCr 4:2:2";
++    signal["linkBits"] = output.minimumLinkBits;
++  }
++  if (*tunnel) signal["tunnel"] = tunnel;
++  signal["scanout"] = CDVPlaybackInfo::Transport(output.format);
++  // The snapshot and all player fields must still belong to this playback.
++  const auto latest = cache.GetVideoProcessingInfo();
++  if (cache.GetVideoProcessingGeneration() != generation || !videoPlayer->IsPlayingVideo() ||
++      videoPlayer->PlaybackOpenSerial() != player.value("serial", uint64_t{}) ||
++      latest.output.selectionRevision != output.selectionRevision || latest.output.stream != output.stream)
++    return nullptr;
++  return {{"input", std::move(input)}, {"output", std::move(signal)}};
++}
++
+ Json StudioState()
+ {
+   using namespace CB1::ToneCurves;
+@@ -246,8 +369,9 @@
+   put("HLG",PlaybackCurve(CurveSource::Hlg,int(s.hlgSource)));
+   const auto playback=CDVPlaybackModes::HandleProcessingRequest({{"op","state"},{"version",1}},true);
+   const auto player=PlayerState();
++  const auto observation=ObservationState(playback,player);
+   return {{"version",1},{"ok",true},{"enabled",s.processingTweaks},{"defaults",defaults},
+-          {"playback",playback},{"observation",ObservationState(playback,player)},
++          {"playback",playback},{"observation",observation},{"videoInfo",StudioVideoInfo(player,observation)},
+           {"player",player},{"display",CDVPlaybackModes::StudioDisplayState()},
+           {"target",CDVPlaybackModes::StudioTargetState()}};
+ }
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -134,6 +134,16 @@
+         </div>
+         <section class="panel onscreen" id="onscreen">
+           <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
++          <div id="onscreen-info" class="onscreen-info">
++            <div class="onscreen-info-side">
++              <span id="onscreen-input-label">Input</span><strong id="onscreen-input-format">Nothing playing</strong>
++              <span id="onscreen-input-mode"></span><span id="onscreen-input-detail"></span>
++            </div>
++            <div class="onscreen-info-side">
++              <span id="onscreen-output-label">Output</span><strong id="onscreen-output-format">&#8212;</strong>
++              <span id="onscreen-output-mode"></span><span id="onscreen-output-detail"></span>
++            </div>
++          </div>
+           <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden></div><div id="capture-placeholder">No capture available</div></div>
+           <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+           <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -237,7 +237,29 @@
+   const tv = output==='SDR' ? 'SDR' : output && (playerLed || hdr(output)) ? 'HDR' : '';
+   return input && tv ? input+' → '+tv : '';
+ }
+-if(typeof module==='object')module.exports={playbackRoute,portable,captureMatches,framePeakMarker,measuredFramePeak,liveCompatibleOption,mergeLog,createApi,nextSequence,canAttachLive,compatibleReference,intentPresented,unavailableReference,referenceSampleKey,currentReferenceSample,graphAxis,curvePointAt,studioFramePeakPoint,stepFilterValue,letterboxCrop,stableLetterbox,playbackSettingValue,playbackDefaultLabel,playbackSettingLabel,assignedProfileLabel,settingHelp,profileRulesPayload,ruleProfileIssue,ruleDraftChanged};
++function studioFormatSummary(format){
++  if(format==='Dolby Vision TV-Led')return 'Dolby Vision';
++  return ['SDR','Dolby Vision','HDR10','HDR10+','HLG','Dolby Vision LLDV'].includes(format)?format:'';
++}
++function studioSignalLabels(video,locale){
++  const {input,output}=video;
++  const unit=(number,label)=>number>0?new Intl.NumberFormat(locale,{maximumFractionDigits:3}).format(number)+' '+label:'';
++  const join=(...items)=>items.filter(Boolean).join(' \u00b7 ');
++  const resolution=s=>s.width>0&&s.height>0?`${s.width} \u00d7 ${s.height}`:'';
++  const bitDepth=bits=>bits>0?`${bits}-bit`:'';
++  const codec=input.codec?.toLowerCase();
++  const codecName=({h264:'H.264',mpeg2video:'MPEG-2'})[codec]||(codec??'').toUpperCase();
++  return [
++    [ [input.format,input.profile?'P'+input.profile+([8,10].includes(input.profile)?'.'+(input.compatibility??0):''):'',input.enhancement].filter(Boolean).join(' '),
++      join(resolution(input),unit(input.fps,'fps')),
++      join(codecName,bitDepth(input.bits),[input.gamut,input.transfer].filter(Boolean).join(' ')) ],
++    [ [output.format,output.gamut].filter(Boolean).join(' '),
++      join(resolution(output),unit(output.hz,'Hz')),
++      join(output.connector,output.tunnel,output.linkFormat,bitDepth(output.linkBits),
++        output.linkFormat?'':output.scanout?.replace(' / ',' \u00b7 ')) ]
++  ];
++}
++if(typeof module==='object')module.exports={studioFormatSummary,studioSignalLabels,playbackRoute,portable,captureMatches,framePeakMarker,measuredFramePeak,liveCompatibleOption,mergeLog,createApi,nextSequence,canAttachLive,compatibleReference,intentPresented,unavailableReference,referenceSampleKey,currentReferenceSample,graphAxis,curvePointAt,studioFramePeakPoint,stepFilterValue,letterboxCrop,stableLetterbox,playbackSettingValue,playbackDefaultLabel,playbackSettingLabel,assignedProfileLabel,settingHelp,profileRulesPayload,ruleProfileIssue,ruleDraftChanged};
+ if(typeof document!=='undefined')startStudio();
+ 
+ function startStudio() {
+@@ -1895,7 +1917,19 @@
+     const choices=$('playback-'+key+'-choices');
+     if(choices.dataset.markup!==html){choices.innerHTML=html;choices.dataset.markup=html;}
+   }
++  function renderOnscreenInfo(){
++    const put=(id,value)=>{const node=$(id);if(node.textContent!==value)node.textContent=value;};
++    put('onscreen-input-label',nativeText(41654,'Input'));
++    put('onscreen-output-label',nativeText(40879,'Output'));
++    const video=state.videoInfo,status=state.player?.playing?'Waiting for Kodi\u2026':'Nothing playing';
++    const details=video?.input&&video?.output?studioSignalLabels(video,languageTag):[[t(status),'',''],['\u2014','','']];
++    for(const [index,side] of ['input','output'].entries()){
++      ['format','mode','detail'].forEach((field,position)=>put(`onscreen-${side}-${field}`,details[index][position]));
++    }
++    $('onscreen-info').dataset.presented=String(Boolean(video));
++  }
+   function renderCircuits(){
++    renderOnscreenInfo();
+     const player=state.player,p=state.playback,observed=state.observation??p;
+     const data=circuitChoices,current=presentedChoice(data,player),c=circuit(p?.circuit);
+     const fresh=current&&!circuitPending()&&p?.state!=='pending'&&
+@@ -1908,7 +1942,7 @@
+       const profile=current.legacy?'':state.enabled===false?'Profiles off':
+         Number(id)?byId(id)?.name??'Profile applied':'No profile';
+       presentedPlayback={serial:player.serial,route,label:playbackLabel(current),profile,
+-        source:data.source==='Dolby Vision'?'DV':data.source,
++        source:data.source,
+         output:route?(current.lldv?'Dolby Vision LLDV':
+           data.output==='Dolby Vision · TV-Led'?'Dolby Vision TV-Led':data.output):''};
+     }
+@@ -1922,7 +1956,7 @@
+     $('playback-live').hidden=!liveConfirmed;
+     if(!shown){if(playbackOpen())playbackMenu.hidePopover();return;}
+     $('playback-input').textContent=shown.source||t('Unavailable');
+-    $('playback-output').textContent=shown.output||t('Output pending');
++    $('playback-output').textContent=studioFormatSummary(state.videoInfo?.output?.format||shown.output)||t('Output pending');
+     $('playback-route').textContent=shown.route;
+     $('playback-route').hidden=!shown.route;
+     $('playback-active').textContent=shown.label;
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -951,3 +951,9 @@
+ @container(min-width:775px){
+  #editor .editor-work .tonal-row{grid-template-columns:186px repeat(3,minmax(0,1fr)) 34px 22px;column-gap:8px}
+ }
++
++.onscreen-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;padding:8px 0 7px;flex-shrink:0}
++.onscreen-info-side{display:grid;align-content:start;grid-template-rows:auto auto minmax(1.3em,auto) minmax(1.3em,auto);gap:3px;min-width:0;font-size:.81rem;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
++.onscreen-info-side>strong{font-size:.98rem;color:var(--text);font-weight:650;margin-bottom:2px}
++.onscreen-info[data-presented="true"] #onscreen-output-format{color:var(--green)}
++@media(max-width:600px){.onscreen-info{column-gap:14px}}
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -38,3 +38,22 @@
+   for(const locale of locales)
+     Object.assign(studioTranslations[locale] ??= {}, Object.fromEntries(studioProfileLabels.map((key,i)=>[key,labels[i]])));
+ }
++
++for(const [locales,idle,pending] of [
++  [['fr_fr','fr_ca'],'Aucune lecture','En attente de Kodi\u2026'],
++  [['de_de'],'Keine Wiedergabe','Warten auf Kodi\u2026'],
++  [['es_es','es_mx','es_ar'],'Nada en reproducci\u00f3n','Esperando a Kodi\u2026'],
++  [['it_it'],'Nessuna riproduzione','In attesa di Kodi\u2026'],
++  [['nl_nl'],'Niets wordt afgespeeld','Wachten op Kodi\u2026'],
++  [['pt_pt','pt_br'],'Sem reprodu\u00e7\u00e3o','A aguardar pelo Kodi\u2026'],
++  [['pl_pl'],'Brak odtwarzania','Oczekiwanie na Kodi\u2026'],
++  [['ru_ru'],'Нет воспроизведения','Ожидание Kodi\u2026'],
++  [['zh_cn'],'未播放','正在等待 Kodi\u2026'],
++  [['zh_tw'],'未播放','正在等待 Kodi\u2026'],
++  [['ja_jp'],'再生していません','Kodi を待機中\u2026'],
++  [['ko_kr'],'재생 중인 영상 없음','Kodi 응답 대기 중\u2026'],
++  [['uk_ua'],'Нічого не відтворюється','Очікування Kodi\u2026'],
++]){
++  for(const locale of locales)
++    Object.assign(studioTranslations[locale] ??= {}, {'Nothing playing':idle,'Waiting for Kodi\u2026':pending});
++}

@@ -116,7 +116,7 @@ struct CLog {
 #include <tuple>
 #include <vector>
 unsigned resets=0,cancels=0,driverEpoch=0;
-void cb1_hdr10plus_analysis_reset(int*){++cancels;}
+void cb1_hdr10plus_analysis_reset(int* ctx){if(ctx) ++cancels;}
 void cb1_hdr10plus_analysis_clear_scene(int*p){assert(!p);}
 void cb1_hdr10plus_analysis_destroy(int**p){*p=nullptr;}
 void dvbridge_render_dv_policy_cancel(int*){++driverEpoch;}
@@ -133,11 +133,12 @@ struct CDVBridgeGLES {
  std::shared_ptr<Context>m_context=std::make_shared<Context>();
  struct GL{int gpu=1;}gl;GL*m_gl=&gl;
  struct{int texture=1,degamma=2,pq=3;}m_nativeOverlay;
+ bool m_hdr10plusGraded{};std::optional<int> m_hdr10plusCurveSource;int* m_hdr10plusGradedAnalysis=nullptr;
  int m_scanout=1,*m_renderer=nullptr,*m_packer=nullptr,*m_hdr10plusAnalysis=nullptr;
  int m_playerLedSource{},m_playerLedFitted{},m_playerLedCarrier{};
  unsigned m_playerLedTexture{};
  unsigned m_framebuffer=0,m_pendingInfo=8;bool m_live=true,m_advanced=true,m_dvPolicyActive=false;
- bool m_prepared=true,m_packed=true,m_pending=true,m_asyncEligible=true,m_direct=true;
+ bool m_prepared=true,m_packed=true,m_pending=true,m_asyncEligible=true,m_direct=true,m_committedDirectRegrade=true;
  bool m_aiOutputAccepted=true,m_aiFrame=true,m_firstFrame=false;
  std::optional<int>m_aiGuidance=1,m_hdr10plusMetadata=1;
  struct{unsigned sequence=0;}m_submission{99};
@@ -145,12 +146,17 @@ struct CDVBridgeGLES {
  uint64_t m_diagnosticStream=7,m_prepares=0,m_directFrames=0,m_presentations=120,m_failedPresentations=0;
  uint64_t m_lastSummary=0,m_lastReported=0,m_rawELImports=0,m_rawELHits=0;
  uint64_t m_lastPresentedSourcePicture=0,m_nonadvancingSource=0,m_sourceGaps=0;
- uint64_t m_sdrOverlayRefreshRevision=0;
+ uint64_t m_overlayRefreshRevision=0;
  struct Binding{uint64_t stream=7,picture=31,revision=11;}m_pendingBinding;
  struct{uint64_t revision=13;}m_requested;
  int m_effectiveMode=8;
  DVBRIDGE::DiagnosticFailures m_failures;
  int m_hdr10plusDiagnostics=0,m_hdr10plusAnalyzed=0,m_hdr10plusGenerated=0,m_hdr10plusAccepted=0;
+ std::optional<bool> m_pendingCurveInputHdr;
+ bool m_pendingHDR10NativeProfile=true;
+ std::string m_pendingCurveName;
+ uint64_t m_pendingCurveId{},m_pendingCurveRevision{};
+ float m_pendingCurveTarget{};
  unsigned m_hdr10plusSubmits=0,m_pendingHDR10Fallback=6;std::array<double,4>m_hdr10plusLight{};
  @MEMBER@
  void ClearFELPrefetch(){}
@@ -194,6 +200,7 @@ int main(){
    for(int i=0;i<1000;++i)r.Reset();
    assert(CLog::lines.size()==count && resets==calls+1000 && driverEpoch>epoch && r.m_context->epoch>contextEpoch);
    assert(!r.m_prepared&&!r.m_pending&&!r.m_packed&&!r.m_direct&&!r.m_aiFrame&&r.m_firstFrame);
+   assert(!r.m_committedDirectRegrade);
    assert(r.m_presentations==240 && r.m_submission.sequence==0 && r.m_rawELCache.empty());
    // Each persistent work/counter component independently permits a later reset.
    auto changed=[&]{r.Reset();assert(CLog::lines.size()==++count);r.Reset();assert(CLog::lines.size()==count);};
@@ -521,7 +528,7 @@ struct CLog {
                 setting = settings.find(f".//setting[@id='dvbridge.{name}']")
                 self.assertEqual(setting.findtext("default"), expected)
 
-    def test_logging_detail_is_in_system_logging_with_normal_default(self):
+    def test_logging_detail_defaults_to_beta_extensive(self):
         settings = ET.parse(TREE / "system/settings/settings.xml")
         group = settings.find("./section[@id='system']/category[@id='logging']/group[@id='1']")
         self.assertIsNotNone(group)
@@ -529,13 +536,13 @@ struct CLog {
         self.assertIsNotNone(setting)
         self.assertEqual(setting.attrib["type"], "integer")
         self.assertEqual(setting.findtext("level"), "1")
-        self.assertEqual(setting.findtext("default"), "0")
+        self.assertEqual(setting.findtext("default"), "2")
         self.assertEqual(setting.findtext("requirement"), "HAVE_DVBRIDGE")
         strings = (TREE / "addons/resource.language.en_gb/resources/strings.po").read_text()
         options = {option.text: option.attrib["label"] for option in
                    setting.findall("./constraints/options/option")}
-        self.assertEqual(set(options), {"0", "1"})
-        for value, label in (("0", "Normal"), ("1", "Enhanced")):
+        self.assertEqual(set(options), {"0", "1", "2"})
+        for value, label in (("0", "Normal"), ("1", "Enhanced"), ("2", "Beta extensive")):
             self.assertIn(f'msgctxt "#{options[value]}"\nmsgid "{label}"', strings)
         self.assertIsNotNone(group.find("./setting[@id='debug.showloginfo']"))
 
@@ -550,10 +557,11 @@ int main()
   using namespace DVBRIDGE;
   DiagnosticOpen();
   ObserveDiagnostic(1, 1, 1, 1, "prepare", true, false);
-  assert(!DetailedDiagnosticsEnabled());
+  assert(!DetailedDiagnosticsEnabled() && !BetaExtensiveDiagnosticsEnabled());
   assert(!DiagnosticLog(LOGINFO, "startup detail"));
   SetDetailedDiagnostics(true);
   assert(DiagnosticLog(LOGINFO, "enhanced detail"));
+  assert(!BetaExtensiveDiagnosticsEnabled());
   SetDetailedDiagnostics(false);
   assert(!DiagnosticLog(LOGINFO, "texture detail"));
   assert(!DiagnosticProgressLog(LOGINFO, "analysis counters"));
@@ -571,6 +579,10 @@ int main()
   assert(CLog::lines[5].starts_with("DVBridge playback end:"));
   SetDetailedDiagnostics(true);
   assert(DiagnosticLog(LOGINFO, "detail restored"));
+  SetDetailedDiagnostics(2);
+  assert(DetailedDiagnosticsEnabled() && BetaExtensiveDiagnosticsEnabled());
+  SetDetailedDiagnostics(0);
+  assert(!DetailedDiagnosticsEnabled() && !BetaExtensiveDiagnosticsEnabled());
 }
 ''', {'utils/log.h': r'''
 #pragma once
@@ -694,6 +706,9 @@ int main() {
 using namespace KODI::WINDOWING::GBM;
 #define HAVE_DVBRIDGE
 constexpr int EGL_NO_CONTEXT=0, EGL_OPENGL_ES3_BIT=3, LOGDEBUG=0, LOGERROR=1, LOGINFO=2;
+constexpr int GL_RENDERER=1;
+const char* glGetString(int) { return "test renderer"; }
+struct StringUtils { static void ToLower(std::string&) {} };
 constexpr int D3DPRESENTFLAG_MODE3DSBS=1,D3DPRESENTFLAG_MODE3DTB=2;
 enum class RenderStereoMode {MONO};
 enum dvbridge_mode {DVBRIDGE_MODE_DISABLED,DVBRIDGE_MODE_SDR=7};
@@ -719,6 +734,7 @@ inline int eglGetCurrentContext() {return currentEglContext;}
 inline bool pl_opengl_has_ext(int,const char*) {return true;}
 inline bool dvbridge_renderer_supports_mode(int*,dvbridge_mode) {return true;}
 inline bool dvbridge_renderer_supports_hdr10_ai(int*,dvbridge_mode) {return true;}
+inline bool dvbridge_renderer_supports_reference_curve(int*) {return true;}
 struct CLog {template<class... T> static void Log(T...) {}};
 struct CEGLUtils {template<class... T> static void Log(T...) {}};
 struct RESOLUTION_INFO {int iWidth=3840,iHeight=2160,dwFlags=0; double rate=60; std::string strId;};
@@ -740,6 +756,7 @@ struct CDVBridgeGLES {
   bool HasRenderer() const {return true;}
   bool SupportsMode(dvbridge_mode) const {return true;}
   bool SupportsHDR10AI(dvbridge_mode) const {return true;}
+  bool SupportsReferenceCurve() const {return true;}
   struct Context {bool Initialize(bool) {return true;} int* Attach() {return nullptr;}
     int GL() const {return 1;} void Detach(int*) {}};
 };
@@ -756,7 +773,9 @@ struct CWinSystemGbm {
 struct CRenderSystemGLES {static void ResetRenderSystem(int,int) {}};
 struct CWinSystemGbmGLESContext:CWinSystemGbm,CRenderSystemGLES {
   CModeChangeHold m_modeHold; CHeldModeAnnouncement m_modeAnnouncement;
+  std::atomic<bool> m_toneCurveGPU{},m_referenceCurveGPU{};
   std::optional<int> m_videoSourceSideData;
+  std::optional<int> m_nativeKodiPQ;
   bool IsHDRDisplay() const {return false;}
   struct HDRCapabilities {bool SupportsHLG() const {return false;}bool SupportsHDR10() const {return false;}};
   HDRCapabilities GetDisplayHDRCapabilities() const {return {};}

@@ -16,7 +16,7 @@ class HDR10FinalGUI(unittest.TestCase):
     def test_hdr_gui_keeps_direct_film_unless_capturing(self):
         source = shipped_code('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp')
         argument = re.search(r'return m_dvBridge->PrepareHardwareFrame\(layer, enhancement, enhancementBinding,\s*'
-                             r'metadata, geometry, preferences,\s*(.*?), &policy, allowAsync\);', source, re.S)
+                             r'metadata, geometry, preferences,\s*(.*?), &policy, allowAsync', source, re.S)
         self.assertIsNotNone(argument)
         program = ('#include <cassert>\n'
                    'bool direct(bool overlayFree,bool nativeSubtitles,bool m_hdrConversion,bool capturing,bool optimized=true)'

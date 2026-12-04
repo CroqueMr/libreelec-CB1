@@ -29,6 +29,7 @@ class FELFactsTests(unittest.TestCase):
 #include "cb1_cmv40.h"
 cb1_cmv40_status dvbridge_renderer_cmv40_status(int value){return static_cast<cb1_cmv40_status>(value);}
 struct VideoSourceSideData;
+struct VideoPicture;
 using pl_tex=void*;
 struct dvbridge_identity {uint64_t stream{},picture{},revision{};};
 struct Binding {uint64_t stream{},picture{},revision{};bool operator==(const Binding&) const=default;};
@@ -47,6 +48,7 @@ constexpr int DVBRIDGE_MODE_HDR10PLUS=6,CB1_HDR10PLUS_VSIF_BYTES=31,CB1_HDR10PLU
 struct AVDynamicHDRPlus {};
 int cb1_hdr10plus_vsif(uint8_t*,const AVDynamicHDRPlus*,bool,bool){assert(false);return 1;}
 namespace DVBRIDGE {
+enum class CurveRecipe {Unspecified};
 struct StreamTelemetry {template<class... T> static void Metadata(T&&...) {}};
 int reports{};bool admitted=true,applicable{};std::string request,executed,backend;
 bool DiagnosticLog(int,const char*,bool applies,const char* asked,const char* ran,const char* used) {
@@ -56,8 +58,12 @@ bool DiagnosticLog(int,const char*,bool applies,const char* asked,const char* ra
 }
 class CDVBridgeGLES {
 public:
+ struct CaptureReceipt @RECEIPT@;
  struct Submission SUBMISSION;
  Submission m_submission{};
+ DVBRIDGE::CurveRecipe m_pendingRecipe{};
+ bool m_hdr10plusCreativeRefused{},m_hdr10plusGraded{};double m_hdr10plusSourcePts{};
+ uint64_t m_pendingCurveId{},m_pendingCurveRevision{};
  int m_renderer=CB1_CMV40_APPEND;
  int m_effectiveMode=1;
  struct {uint64_t informationGeneration{9};} m_pendingSourceInfo;
@@ -72,7 +78,8 @@ public:
  uint64_t m_reportedFELStream{};
  void CaptureMetadata(const CDVMetadataBuffer& metadata,bool fel) CAPTURE
  struct Context { int Upscaler() const { return -1; } } context, *m_context=&context;
- Submission CaptureSubmission() const GETTER
+ uint64_t PendingSelectionRevision() const { return 0; }
+ Submission CaptureSubmission() GETTER
  void ObserveHDR10PlusSubmission(const Submission&) const {}
  void Accepted(const Submission& submission) {ACCEPTED}
  void NativePrepared(const CDVMetadataBuffer& metadata,bool enhancement) {const bool hdr10plus=false;NATIVE}
@@ -117,7 +124,7 @@ int main() {
  r.Accepted(master);assert(DVBRIDGE::executed=="reference" && DVBRIDGE::backend=="reference-gpu");
  r.m_effectiveMode=1;assert(r.CaptureSubmission().felBackend==1);
 }
-'''.replace('SUBMISSION',submission).replace('CAPTURE',capture).replace('GETTER',getter).replace('ACCEPTED',accepted).replace('NATIVE',native).replace('AI_RESET',ai_reset)
+'''.replace('@RECEIPT@',body(header,'struct CaptureReceipt')).replace('SUBMISSION',submission).replace('CAPTURE',capture).replace('GETTER',getter).replace('ACCEPTED',accepted).replace('NATIVE',native).replace('AI_RESET',ai_reset)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-fsanitize=address,undefined',

@@ -23,7 +23,7 @@ def english_panel(path, tree):
             match = re.fullmatch(r'\$LOCALIZE\[(\d+)\]', element.text)
             if match:
                 element.text = strings[int(match[1])]
-        if element.tag == 'param' and element.get('name') in ('label', 'title', 'value'):
+        if element.tag == 'param' and element.get('name') in ('label', 'title', 'value', 'primaryCaption', 'secondaryCaption'):
             match = re.fullmatch(r'\$LOCALIZE\[(\d+)\]', element.get('value', ''))
             if match:
                 element.set('value', strings[int(match[1])])

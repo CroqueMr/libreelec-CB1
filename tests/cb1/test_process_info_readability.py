@@ -65,6 +65,12 @@ class ProcessInfoReadability(unittest.TestCase):
         guard='!Window.IsVisible(playerprocessinfo)'
         added=[node for node in panel.findall('visible') if node.text==guard]
         self.assertEqual(len(added),1)
+        original_guard=[node for node in original.findall('visible') if node.text==guard]
+        if original_guard:
+            # The R1.2 archive already owns the guard; V2 must preserve that layout.
+            self.assertEqual(len(original_guard),1)
+            self.assertEqual(ET.tostring(panel),ET.tostring(original))
+            original.remove(original_guard[0])
         panel.remove(added[0])
         # Closing O restores the entire original window: timers, animations,
         # title/clock, actions and every native visibility condition unchanged.

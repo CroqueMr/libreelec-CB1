@@ -15,7 +15,7 @@ class MasterPanelSurface(unittest.TestCase):
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)
             repo = Path(__file__).resolve().parents[2]
-            built = subprocess.run(['c++', '-std=c++20', '-I' + str(repo / 'CB1/src'),
+            built = subprocess.run(['c++', '-std=c++20', '-I' + str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1'))) / 'src'),
                                     str(root / 'test.cpp'),
                                     '-o', str(root / 'test')], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
@@ -33,6 +33,8 @@ class MasterPanelSurface(unittest.TestCase):
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <optional>
+#include <string>
 #include "dvbridge_policy.h"
 namespace DVBRIDGE { uint64_t NextRevisionAfter(uint64_t value){return value+1;} }
 struct Binding {uint64_t stream=1,picture=42,revision=7;bool operator==(const Binding&)const=default;};
@@ -40,7 +42,14 @@ struct Layer {Binding binding;bool lease=true;int scalingMethod=0;};
 struct Geometry {int source_width=3840,source_height=2160,x=0,y=0,width=3840,height=2160;
  int target_width=3840,target_height=2160;float crop[4]{},placement[4]{};bool ignore_l5=false;};
 enum class FrameStatus {Failed,Ready,Pending};
+namespace CB1::Processing { struct Config : dvbridge_curve_config {}; }
 struct Admission {
+ const CB1::Processing::Config* curve=nullptr;
+ std::string curveName,m_pendingCurveName;
+ std::optional<bool> m_pendingCurveInputHdr;
+ bool m_pendingHDR10NativeProfile{};
+ uint64_t m_pendingCurveId{},m_pendingCurveRevision{},m_pendingCurveSourceRevision{};
+ float m_pendingCurveTarget{};
  Layer base;Layer* enhancement=nullptr;Geometry geometry,m_sourceGeometry;
  bool m_geometryKnown=true,m_pending=false,m_hasCommitted=true,allowPacked=true;
  bool m_committedPacked=true,m_direct=true,m_dvPolicyActive=false,expansion=false;
@@ -51,7 +60,7 @@ struct Admission {
  int m_spatialMethod=0;
  struct {uint64_t revision=3;} preferences;
  Binding m_committedBinding,m_pendingBinding,m_failedIdentity{0,0,0},m_pendingIdentity;
- uint64_t m_committedRevision=7,m_geometryRevision=0,m_lldvEdidGeneration=0,m_sdrOverlayRefreshRevision=0;
+ uint64_t m_committedRevision=7,m_geometryRevision=0,m_lldvEdidGeneration=0,m_overlayRefreshRevision=0;
  uint64_t m_nativeOverlayRevision=2,m_committedOverlayRevision=1,m_pendingOverlayRevision=2;
  bool allowAsync=true,asyncSetting=true,fallback=false,m_fallback=false;
  bool m_pendingHDR10Fallback=false,m_directUsable=false,m_pendingMetadata=false;
@@ -106,7 +115,7 @@ int main(){
 enum {LOGWARNING,LOGERROR,LOGDEBUG,AVCOL_TRC_SMPTE2084=16};
 struct VideoPicture {int color_transfer=16;};
 struct CLog {template<class...T>static void Log(T...) {}};
-namespace DVBRIDGE {enum class OutputRoute {NativeDV,HDR10,Vanilla};}
+namespace DVBRIDGE {enum class OutputRoute {NativeDV,HDR10,Vanilla,SDR};}
 struct WindowBase {virtual ~WindowBase()=default;
  virtual bool SetVideoOutput(const VideoPicture*)=0;
  virtual void SetColorimetry(const VideoPicture*, bool=false)=0;
@@ -123,7 +132,8 @@ struct CWinSystemGbmGLESContext:WindowBase {
  bool SetHDR(const VideoPicture*)override {return true;}
  bool SetGuiCompositing(int)override {return true;}
  bool HasPendingDVBridgeRestore(){return false;}
- struct Selection {DVBRIDGE::OutputRoute route;};
+ struct Selection {DVBRIDGE::OutputRoute route;bool curve=false;};
+ static bool ToneCurvePreviewActive(){return false;}
  Selection SelectedDVOutput(const VideoPicture*){return {route};}
  bool BeginDVBridge(){++initCalls;return ready && depth==8;}
  bool ConfigureHDR10Conversion(const VideoPicture&){++initCalls;return ready && depth>=10;}

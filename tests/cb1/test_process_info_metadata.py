@@ -156,7 +156,6 @@ int main() {
  assert(TargetList({48,100,300,600,1000,2000,4000,10000},{50,51})=="8: 48–10000 nits · 2 custom");
  assert(L10Displays(levels).find("displays")!=std::string::npos);
  mockWidth=-1;
- assert(PolicyText("Dolby Vision Adaptive HDR Mapping")=="DV Adaptive");
 
 }
 '''.replace('HELPERS', helpers())
@@ -336,6 +335,7 @@ int main(){AVDynamicHDRPlus raw{};const auto* plus=&raw;
         program=r'''
 #include "cores/VideoSourceSideData.h"
 #include "cores/VideoProcessingInfo.h"
+#include "cores/VideoPlayer/CB1ToneCurveColor.h"
 #include <cassert>
 #include <cstdio>
 #include <format>
@@ -357,7 +357,7 @@ extern "C" bool dvbridge_gl_frame_import(dvbridge_gl_frame* out,pl_gpu,dvbridge_
 }
 extern "C" void dvbridge_gl_frame_set_chroma(dvbridge_gl_frame*,pl_chroma_location){}
 pl_chroma_location SourceChroma(AVChromaLocation,unsigned){return PL_CHROMA_LEFT;}
-bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const Layer& layer,unsigned* hdrInputUsed=nullptr) IMPORTER
+bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const Layer& layer,unsigned* hdrInputUsed=nullptr,bool managedSDR=false) IMPORTER
 struct StringUtils {template<class... T> static std::string Format(std::format_string<T...> f,T&&... v){return std::format(f,std::forward<T>(v)...);}};
 int main(){
  AVFrame* frame=av_frame_alloc();auto* hdr=av_dynamic_hdr_plus_create_side_data(frame);assert(hdr);

@@ -10,7 +10,9 @@ class AIRefreshDelayTests(unittest.TestCase):
         prepare = body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
                        'bool CWinSystemGbmGLESContext::PrepareHDR10AIQueue(')
         start = prepare.index('  auto decision = HDR10AISource::Decision::Native;')
-        adapter = prepare[start:prepare.index('  if (decision == HDR10AISource::Decision::Prepare', start)]
+        # This fixture owns wait-clock propagation, not downstream cadence admission.
+        end = prepare.index('\n', prepare.index('  else m_dvContext->HDR10AI().RecordStatus(', start))
+        adapter = prepare[start:end]
         activation = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/HDR10AIActivation.h').read_text()
         core = Path(__file__).resolve().parents[2]/'CB1/src'
         activation = activation.replace('#include "cb1_l1l3_model.h"',
@@ -27,7 +29,7 @@ struct Context {
  Context(){activation.Begin(7,9,0);}
  bool Initialize(bool){return true;}
  HDR10AISource::Decision PrepareHDR10AIQueue(int,int,const char*,uint64_t now,bool,
-                                           cb1_ai_result*,bool paused,uint64_t){
+                                           cb1_ai_result*,bool paused,uint64_t,int){
   activation.SetPaused(paused,now);
   return activation.Observe(status,id,now);
  }
@@ -37,7 +39,7 @@ struct Context {
 constexpr const char* CB1_L1L3_BUNDLE_DIR="unused";
 enum class StreamHdrType {HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
 struct Window {
- Context context;Context* m_dvContext=&context;
+ int m_dvImportGeometry{};Context context;Context* m_dvContext=&context;
  bool m_dispReset=false;
  struct {StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;}picture;
  HDR10AISource::Decision Tick(uint64_t now,bool paused=false){

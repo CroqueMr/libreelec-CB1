@@ -29,7 +29,7 @@ class LocalizationTests(unittest.TestCase):
         source = catalog(TREE)
         fragments = sorted((ROOT / 'language').glob('resource.language.*/strings.po'))
         self.assertEqual(len(fragments), 74)
-        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or 40810 <= i <= 41999}
+        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656}
         for path in fragments:
             with self.subTest(locale=path.parent.name):
                 content = path.read_text(encoding='utf8')
@@ -38,9 +38,39 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(len(rows), len(ids))
                 self.assertEqual(len(rows), len(re.findall(r'^msgctxt "#\d+"$', content, re.M)))
                 native_fixes = {177, 178} if path.parent.name == "resource.language.my_mm" else set()
-                self.assertEqual(ids, inventory | native_fixes)
+                beta_logging = {41229} if path.parent.name == "resource.language.fr_fr" else set()
+                folder_upscaling = set(range(41312, 41318))
+                policy_labels = set(range(41346, 41358))
+                localized_folder = folder_upscaling if path.parent.name in {
+                    "resource.language.fr_fr", "resource.language.hu_hu"
+                } else set()
+                new_folder_labels = {41313, 41317}
+                languages = {f'resource.language.{lang}' for lang in
+                             ('fr_fr', 'fr_ca', 'hu_hu', 'de_de', 'es_es', 'es_ar', 'es_mx',
+                              'it_it', 'pt_br', 'pt_pt', 'pl_pl')}
+                localized_policy = policy_labels | new_folder_labels if path.parent.name in languages else set()
+                hungarian_v2 = {42815, 42819, 42868, 42880, 42914, 42926} if (
+                    path.parent.name == "resource.language.hu_hu"
+                ) else set()
+                playback_sections = {42729, 42730, 42734, 43800, 43801} if path.parent.name in languages | {
+                    'resource.language.ja_jp', 'resource.language.ko_kr',
+                    'resource.language.nl_nl', 'resource.language.ru_ru',
+                    'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',
+                } else set()
+                self.assertEqual(ids, (inventory - folder_upscaling - policy_labels) | native_fixes |
+                                 beta_logging | localized_folder | localized_policy | hungarian_v2 |
+                                 playback_sections)
                 for i, original, translated in rows:
-                    self.assertEqual(original, source[i], i)
+                    expected = source[i]
+                    if i == 41228 and not beta_logging:
+                        # These shipped translations predate the added Beta-only logging level.
+                        expected = ('Normal keeps CB1 warnings, errors and key playback and display '
+                                    'events. Enhanced includes detailed CB1 diagnostics. Kodi debug '
+                                    'logging is controlled separately.')
+                    self.assertEqual(
+                        original.replace('Kodi default', 'Kodi Default').replace('Dolby Vision : ', 'Dolby Vision '),
+                        expected.replace('Kodi default', 'Kodi Default').replace('Dolby Vision : ', 'Dolby Vision '),
+                        i)
                     self.assertTrue(translated.strip(), i)
                     self.assertNotIn('\ufffd', translated)
                     self.assertNotIn('\x00', translated)
@@ -53,6 +83,27 @@ class LocalizationTests(unittest.TestCase):
                 self.assertIn('Dolby Vision', caption)
                 if path.parent.name in ('resource.language.fr_fr', 'resource.language.fr_ca'):
                     self.assertEqual(caption, 'Le téléviseur ne déclare pas de Dolby Vision')
+
+    def test_hungarian_playback_terms_in_kodi_and_studio(self):
+        path = ROOT / 'language/resource.language.hu_hu/strings.po'
+        strings = {i: label for i, _, label in entries(path.read_text(encoding='utf8'))}
+        self.assertEqual(strings[40876], 'Lejátszási módok')
+        self.assertEqual(strings[41130], 'SDR Konverzió')
+        self.assertEqual(strings[40925], 'L2 trimek kikapcsolása')
+        self.assertEqual(strings[41344], 'Dolby Vision Player-Led (LLDV)')
+        self.assertEqual(strings[41646], 'HDMI formátum')
+        self.assertIn('Válaszd', strings[42815])
+        self.assertIn('LLDV Reference', strings[42926])
+        self.assertIn('válaszd', strings[41304])
+        self.assertEqual(strings[41312], 'Mappánkénti felskálázás')
+
+        studio = TREE / 'system/cb1-studio'
+        browser = (studio / 'studio.js').read_text(encoding='utf8')
+        language = (studio / 'studio-language.js').read_text(encoding='utf8')
+        self.assertIn("esc(t('HDMI format'))", browser)
+        self.assertIn("studioSignalLabels(video,languageTag,t)", browser)
+        self.assertIn("'Circuit Profiles':'Útvonalprofilok'", language)
+        self.assertIn("'Dolby Vision LLDV':'Dolby Vision Player-Led (LLDV)'", language)
 
     def test_localized_panel_ids_and_font_provenance(self):
         source = catalog(TREE)

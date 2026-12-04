@@ -1,5 +1,6 @@
 """Exercise mixed PQ subtitles, native Master admission and GUI ownership."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import tempfile
@@ -48,7 +49,7 @@ void glGetBooleanv(GLenum,GLboolean* p){std::fill_n(p,4,true);}
 void glGenBuffers(int,GLuint* p){*p=1;}void glGenVertexArrays(int,GLuint* p){*p=2;}
 void glDrawArrays(GLenum,int,int){++draws;if(failDraw)error=99;}
 @@BOUNDARY@@
-enum {DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_ENHANCED_DV=3};
+#include "dvbridge_policy.h"
 struct CDVBridgeGLES {static bool CanComposeSDRGUI(bool enabled,bool hdr10,bool capture,int width,int height,unsigned pqDraws) @@COMPOSE@@};
 struct CRect {};
 struct FBO{bool IsValid(){return true;}bool BeginRender(){return true;}GLuint Texture(){return 1;}};
@@ -60,7 +61,7 @@ struct Window {
  unsigned m_dvGUIContentGeneration=0,m_dvSubtitleDraws=0,m_dvPQSubtitleDraws=0,m_dvSubtitleContent=0,count=0;
  int m_guiFboWidth=8,m_guiFboHeight=6,m_nWidth=8,m_nHeight=6,m_dvPQSubtitleWidth=8,m_dvPQSubtitleHeight=6;
  FBO m_guiFbo,m_dvPQSubtitleFbo;Shader shader;Shader* m_compositeShader=&shader;CRect m_dvSubtitleBounds;
- struct{struct{int mode=1;}policy;}m_dvSelection;
+ struct{struct{int mode=DVBRIDGE_MODE_STANDARD;}policy;}m_dvSelection;
  struct{bool Captured(){return true;}}m_dvState;
  unsigned GetGUIElementCount(){return count;}
  void Redraw(){@@RESET@@}
@@ -75,30 +76,35 @@ struct Window {
   @@ROUTE@@
   (void)enhancedSubtitles;(void)pqSubtitles;
   // Valid native wrapping is the external boundary; retain the shipped direct/RGB selection.
-  bool allowPacked=fullGUI||subtitlesOnly,m_hdr10=false,m_directUsable=true,m_scanout=true,m_direct=false,m_prepared=false,hdr10plus=false;
+  bool m_hdr10plusGraded=false;bool allowPacked=fullGUI||subtitlesOnly,m_hdr10=false,m_directUsable=true,m_scanout=true,m_direct=false,m_prepared=false,hdr10plus=false;
   int m_effectiveMode=mode,m_renderer=0,hdrSession=0;int*m_hdr10Session=&hdrSession;
   struct{int frame=0;}bl;struct{double pts=0;}base;double elPts=0;
   struct{int x=0,y=0,width=8,height=6,target_width=8,target_height=6;}geometry;
-  auto dvbridge_render_hdr10_rgb=[](auto...){return true;};auto dvbridge_render_rgb=[](auto...){return true;};
+  const void* curve=nullptr;
+  auto dvbridge_render_hdr10plus_rgb_curve=[](auto...){assert(false);return false;};
+  auto dvbridge_render_hdr10_rgb_curve=[](auto...){return true;};auto dvbridge_render_rgb=[](auto...){return true;};
   @@DIRECT@@m_direct=true;}
   @@PREPARED@@
   return m_prepared;
  }
 };
 int main(){
- Window w;w.Redraw();assert(w.Ready(false,0,5));assert(w.Ready(false,3,5));assert(w.Ready(true,0,5));assert(w.Ready(true,3,1));
- w.Redraw();assert(w.Ready(true,3,5)&&"Master PGS+GUI must prepare");const auto once=draws;
- assert(!w.GUIIsClean()&&"merging must not mark the physically dirty SDR source clean");
- assert(once==1);assert(w.Ready(true,3,5)&&draws==once&&"same GUI generation must not blend twice");
- assert(w.shader.projection==nullptr&&"shared shader must not retain stack projection");
- w.Redraw();assert(w.Ready(true,3,5)&&draws==once+1&&"paused redraw must merge exactly once again");
- w.Redraw();assert(w.Ready(true,0,5)&&draws==once+1&&"menu close returns to PGS-only without stale GUI");
- w.Redraw();assert(w.Ready(true,3,1)&&draws==once+1);assert(w.Ready(true,3,5)&&draws==once+2&&"actual selected mode must admit first Master frame");
- assert(w.Ready(true,3,1)&&w.SDRConsumed()&&"same-generation Master-to-Standard must consume merged PQ once, not redraw SDR");
- w.Redraw();assert(w.Ready(true,3,1)&&!w.SDRConsumed()&&"ordinary Standard generation retains its two-layer compositor");
- w.Redraw();failDraw=true;assert(!w.Ready(true,3,5)&&!w.m_dvPQGuiComposed);const auto failed=draws;
- failDraw=false;assert(!w.Ready(true,3,5)&&draws==failed&&"failed generation cannot accumulate");
- w.Redraw();assert(w.Ready(true,3,5)&&draws==failed+1);
+ for(auto nativeMode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+   draws=0;failDraw=false;
+   Window w;w.Redraw();assert(w.Ready(false,0,nativeMode));assert(w.Ready(false,3,nativeMode));assert(w.Ready(true,0,nativeMode));assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD));
+   w.Redraw();assert(w.Ready(true,3,nativeMode)&&"Master PGS+GUI must prepare");const auto once=draws;
+   assert(!w.GUIIsClean()&&"merging must not mark the physically dirty SDR source clean");
+   assert(once==1);assert(w.Ready(true,3,nativeMode)&&draws==once&&"same GUI generation must not blend twice");
+   assert(w.shader.projection==nullptr&&"shared shader must not retain stack projection");
+   w.Redraw();assert(w.Ready(true,3,nativeMode)&&draws==once+1&&"paused redraw must merge exactly once again");
+   w.Redraw();assert(w.Ready(true,0,nativeMode)&&draws==once+1&&"menu close returns to PGS-only without stale GUI");
+   w.Redraw();assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD)&&draws==once+1);assert(w.Ready(true,3,nativeMode)&&draws==once+2&&"actual selected mode must admit first Master frame");
+   assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD)&&w.SDRConsumed()&&"same-generation Master-to-Standard must consume merged PQ once, not redraw SDR");
+   w.Redraw();assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD)&&!w.SDRConsumed()&&"ordinary Standard generation retains its two-layer compositor");
+   w.Redraw();failDraw=true;assert(!w.Ready(true,3,nativeMode)&&!w.m_dvPQGuiComposed);const auto failed=draws;
+   failDraw=false;assert(!w.Ready(true,3,nativeMode)&&draws==failed&&"failed generation cannot accumulate");
+   w.Redraw();assert(w.Ready(true,3,nativeMode)&&draws==failed+1);
+ }
 }
 '''
         for key, value in {'CONSTANTS': ','.join(constants), 'BOUNDARY': boundary,
@@ -109,7 +115,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             source, binary = Path(temporary)/'check.cpp', Path(temporary)/'check'
             source.write_text(program)
-            built = subprocess.run(['c++','-std=c++20',str(source),'-o',str(binary)],capture_output=True,text=True)
+            built = subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2] / 'CB1'))) / 'src'),str(source),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             ran = subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(ran.returncode,0,ran.stderr)

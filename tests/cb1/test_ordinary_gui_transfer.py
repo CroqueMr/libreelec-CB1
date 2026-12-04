@@ -25,7 +25,7 @@ struct CDRMAtomic : DRM {int GetConnector(){return 0;}
 struct State {bool Captured(){return false;} bool Stage(CDRMAtomic&,bool){return true;}};
 struct CWinSystemGbmGLESContext {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>(); State m_dvState;
- std::optional<int> m_hdrDeepColorPrevious; bool m_dvOrdinaryFrame=false,m_dvStopPending=false;
+ std::optional<int> m_hdrDeepColorPrevious; bool m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false,m_dvStopPending=false;
  bool m_cb1RestoringPreferences=false;
  int gui=-1,hdrCalls=0; bool hdrAvailable=true; const VideoPicture* color{}; const VideoPicture* hdr{};
  void SetColorimetry(const VideoPicture* p){color=p;}

@@ -24,6 +24,6 @@ Auto prefers native 10-bit routes before native 12-bit routes. Display Details a
 
 Native LLDV is limited to source rates up to 30 fps. At 59.94/60 fps it is unavailable in Quick Switch. If selected as the default, playback falls back to HDR10 Rendering when available and shows an informational notification after the first accepted picture.
 
-## HDR10 : LLDV Reference conversion
+## HDR10 LLDV Reference
 
 This separate circuit maps the reconstructed Dolby Vision image to manually configured peak luminance, black floor and gamut. The output is ordinary HDR10 with static HDR signaling and requires accepted output depth of at least 10 bits. [Tone mapping and creative controls](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/ALGORITHMS.md#dolby-vision-to-lldv-reference--hdr10-output)

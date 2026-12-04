@@ -22,7 +22,7 @@ class AIProducerAdmission(unittest.TestCase):
         capture=body(shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp'),
                      'HDR10AIQueuePreparation CLinuxRendererGLES::CaptureHDR10AIQueue(')
         at=capture.find('  const bool buffered =')
-        calculation=(capture[at:capture.index('  const auto preferences =',at)] if at>=0 else
+        calculation=(capture[at:capture.index('  if (preferences.hdr10Source',at)] if at>=0 else
                      'const bool buffered=false;')
         self.run_cpp(r'''
 #include <algorithm>

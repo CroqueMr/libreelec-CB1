@@ -27,7 +27,10 @@ class SDRRestoreTests(unittest.TestCase):
 #include <vector>
 constexpr int DVBRIDGE_DV_IDLE=0,DVBRIDGE_DV_FAILED=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16;
 constexpr int DVBRIDGE_MODE_PLAYER_LED=8;
+constexpr int LOGINFO=0;
 namespace DVBRIDGE {
+ bool BetaExtensiveDiagnosticsEnabled(){return false;}
+ template<class... T>bool DiagnosticLog(T...){return false;}
  enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};
  enum class OutputReason{None,ProcessingPending,RestoreFailed,ActivationFailed,TVLedModeRejected};
  struct StreamTelemetry{
@@ -38,7 +41,7 @@ namespace DVBRIDGE {
  };
  struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};
 }
-struct CServiceBroker{struct Cache{unsigned generation=1;unsigned GetVideoProcessingGeneration(){return generation;}
+struct CServiceBroker{struct Cache{unsigned generation=1;unsigned GetVideoProcessingGeneration(){return generation;} void ClearPresentedTestImage(){}
  Cache& GetWindowManager(){return *this;}void MarkDirty(){}};
  static Cache* GetGUI(){return &GetDataCacheCore();}
  static Cache& GetDataCacheCore(){static Cache c;return c;}};
@@ -69,8 +72,12 @@ struct Surface{Surface& GetDevice(){return *this;}Surface& GetSurface(){return *
  void EndTransactionalMode(){}};
 struct Picture{int color_transfer=16;struct{unsigned informationGeneration=1;}doviSourceInfo;};
 struct Window{
+ bool CanPresentNativeCurve(){return true;}
+ bool CompleteNativeCurveFrame(bool){return false;}
+ template<class F>bool SubmitNativeCurveRestore(CDRMAtomic&,F submit){return submit();}
+ bool RecoverPlayerLedSwitch(){return false;}
  bool m_cb1RestoringPreferences=false;
- bool m_dvOrdinaryFrame=true,m_dvStopPending=false,m_dvRollbackFailed=false;
+ bool m_dvOrdinaryFrame=true,m_dvOrdinaryHDR=false,m_dvStopPending=false,m_dvRollbackFailed=false;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
  OrdinaryDraw m_deferredOrdinaryDraw{OrdinaryDraw::Deferred};
  std::shared_ptr<const Picture> m_deferredOrdinaryPicture;
@@ -98,6 +105,10 @@ struct Window{
  unsigned m_dvActivationStream=1,m_dvActivationPolicy=1,m_hdr10SessionStream=1;
  float m_dvPriorGuiSDRGamma=2.4f;std::shared_ptr<int> m_videoSourceSideData;
  std::mutex m_dvCapabilityMutex;
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,uint64_t selectionRevision){
+  assert(reason==DVBRIDGE::OutputReason::RestoreFailed && selectionRevision==0);
+  if(!m_dvFatalConsumed)m_dvFatalReason=reason;
+ }
  DVBRIDGE::OutputReason m_dvActivationReason{},m_dvFatalReason{};
  DVBRIDGE::OutputRoute m_dvRejectedRoute{};
  struct{DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
@@ -270,10 +281,14 @@ struct VideoPicture{int color_transfer=16;};
 struct Services {unsigned dirty=0;Services& GetWindowManager(){return *this;}
  void MarkDirty(){++dirty;}};
 struct CServiceBroker {static Services* GetGUI(){static Services value;return &value;}
- struct Cache{unsigned GetVideoProcessingGeneration(){return 1;}};static Cache& GetDataCacheCore(){static Cache c;return c;}};
+ struct Cache{unsigned GetVideoProcessingGeneration(){return 1;}void ClearPresentedTestImage(){}};static Cache& GetDataCacheCore(){static Cache c;return c;}};
+constexpr int LOGINFO=0;
 namespace DVBRIDGE {
+ bool BetaExtensiveDiagnosticsEnabled(){return false;}
+ template<class... T>bool DiagnosticLog(T...){return false;}
  uint64_t DiagnosticNowMs(){return 0;}
  enum class OutputReason {None,ProcessingPending};
+ enum class OutputRoute {Vanilla,NativeDV,PlayerLed};
  struct PlaybackNotification{
   static inline unsigned accepted=0;
   static void OrdinaryOutputAccepted(bool ok){accepted+=ok;}
@@ -301,12 +316,17 @@ struct Surface{
  void EndTransactionalMode(){}
 };
 struct CWinSystemGbmEGLContext{
+ int m_preparedCapture{}; std::weak_ptr<int> m_nativeTestImage; bool m_captureActive{};
  bool destroyOK=true;bool DestroyWindow(){return destroyOK;}
 };
 struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
- struct {DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::None;}m_dvSelection;
+ bool CanPresentNativeCurve(){return true;}
+ bool CompleteNativeCurveFrame(bool){return false;}
+ template<class F>bool SubmitNativeCurveRestore(CDRMAtomic&,F submit){return submit();}
+ struct {DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::None;
+   DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;}m_dvSelection;
  bool m_cb1RestoringPreferences=false;
- bool m_dvOrdinaryFrame=true,m_dvStopPending=true,rollback=false;
+ bool m_dvOrdinaryFrame=true,m_dvOrdinaryHDR=false,m_dvStopPending=true,rollback=false;
  struct DeferredPicture{struct{unsigned informationGeneration=0;}doviSourceInfo;};
  std::shared_ptr<const DeferredPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
@@ -485,6 +505,8 @@ struct CLog {
  }
 };
 namespace DVBRIDGE {
+ bool BetaExtensiveDiagnosticsEnabled(){return false;}
+ template<class... T>bool DiagnosticLog(T...){return false;}
  bool DiagnosticsEnabled(){return false;}
  template<class... T>void DiagnosticEssentialLog(T...){}
  enum class OverlayStage {Commit};
@@ -527,7 +549,7 @@ struct CDRMPropertyBlob {
 struct Request {
  std::map<Object*,std::map<std::string,uint64_t>> values;
  std::optional<drmModeModeInfo> signalMode;std::optional<bool> hdr10plus;
- std::optional<uint64_t> requestedDV;bool sdrRestore=false;
+ std::optional<uint64_t> requestedDV;bool hdr10plusRequired{},sdrRestore=false;
  static inline bool rejectFramebuffer=false;
  Request* Get(){return this;}
  bool AddProperty(Object* object,const char* name,uint64_t value){

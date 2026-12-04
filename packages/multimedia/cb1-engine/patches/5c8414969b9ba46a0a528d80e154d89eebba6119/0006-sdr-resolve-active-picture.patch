@@ -1,0 +1,61 @@
+From 1d2752e55b828afae1dd1251dcef52d2f76db0fc Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 14:03:49 +0100
+Subject: [PATCH] cb1-engine: limit staged SDR profiles to the active picture
+
+---
+ src/dvbridge_render.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 381fe07..475e98a 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -155,6 +155,7 @@ struct dvbridge_renderer {
+     struct dvbridge_candidate *pending;
+     bool ready, direct_output, overlay_visible;
+     bool sdr_reconstruction; /* Call-scoped: no DV transport candidate for SDR. */
++    pl_rect2df sdr_picture; /* Active rectangle of the staged video surface. */
+     bool l2_trims_disabled;
+     struct cb1_cmv40_options cmv40;
+     enum cb1_cmv40_status cmv40_status;
+@@ -3473,10 +3474,18 @@ bool dvbridge_render_sdr_policy_rgb(struct dvbridge_renderer *r,
+        source->num_overlays || source->rotation || !isfinite(pts) || !isfinite(el_pts) ||
+        (source->enhancement_layer && (pts!=el_pts || source->enhancement_layer->num_overlays)))return false;
+     bool fel=false;
++    float picture[4];
++    if (!dvbridge_geometry_destination(geometry,picture)) return false;
+     if(metadata || bytes){
+         struct dvbridge_color mapped;
+         if(!metadata || !bytes || !dvbridge_map_color(&mapped,metadata,bytes,
+             source->enhancement_layer && pts==el_pts))return false;
++        unsigned margins[4];
++        int width,height;
++        if(!dvbridge_geometry_raster(geometry,&width,&height) ||
++           !dvbridge_frame_area(margins,metadata,bytes,geometry))return false;
++        picture[0]=margins[0];picture[1]=margins[2];
++        picture[2]=width-margins[1];picture[3]=height-margins[3];
+         fel=source->enhancement_layer && mapped.dovi.nlq_active;
+         r->sdr_reconstruction=true;
+         bool ok=dvbridge_render_rgb(r,source,metadata,bytes,pts,el_pts,geometry);
+@@ -3492,6 +3501,7 @@ bool dvbridge_render_sdr_policy_rgb(struct dvbridge_renderer *r,
+     struct pl_color_space target=sdr_container(&policy->sdr,peak,gamma,black);
+     r->policy_pending=(struct dvbridge_hdr10_policy_output){.identity=*id,.policy=*policy,
+         .nominal_target=target,.container=target,.geometry=geometry,.fel_reconstructed=fel};
++    r->sdr_picture=(pl_rect2df){picture[0],picture[1],picture[2],picture[3]};
+     r->policy_ready=r->ready=true;return true;
+ }
+ 
+@@ -3789,6 +3799,9 @@ static bool render_sdr_resolve(struct dvbridge_renderer *r,pl_tex output,
+     struct pl_frame source={.num_planes=1,
+         .planes={{.texture=r->rgb,.components=4,.component_mapping={0,1,2,3}}},
+         .repr=pl_color_repr_rgb,.color=r->reconstructed_color};
++    // Grade only the film rectangle. The target's border clear writes signal
++    // black in the negotiated range before Kodi adds its subtitle and GUI layers.
++    if(curve) source.crop=r->sdr_picture;
+     struct pl_frame target=source;target.planes[0].texture=output;target.planes[0].flipped=flip;
+     target.color=r->policy_pending.container;
+     target.repr.levels=limited?PL_COLOR_LEVELS_LIMITED:PL_COLOR_LEVELS_FULL;
+-- 
+2.43.0
+

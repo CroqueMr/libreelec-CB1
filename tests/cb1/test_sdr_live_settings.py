@@ -1,4 +1,5 @@
 """Execute the real SDR GUI owner fast paths, rollback and immutable source preference selection."""
+import os
 from pathlib import Path
 import subprocess,tempfile,unittest
 from test_native_video_source import TREE,body
@@ -7,8 +8,8 @@ ROOT=Path(__file__).resolve().parents[2]
 def compile_run(test,program,cases=('',),flags=()):
     with tempfile.TemporaryDirectory() as temporary:
         root=Path(temporary);(root/'check.cpp').write_text(program,encoding='utf-8')
-        build=subprocess.run(['c++','-std=c++20','-I'+str(ROOT/'CB1/src'),'-I'+str(TREE/'xbmc'),*flags,
-            str(root/'check.cpp'),str(ROOT/'CB1/src/dvbridge_policy.c'),'-o',str(root/'check')],capture_output=True,text=True)
+        build=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(ROOT/'CB1')))/'src'),'-I'+str(TREE/'xbmc'),*flags,
+            str(root/'check.cpp'),str(Path(os.environ.get('CB1_TEST_ENGINE', str(ROOT/'CB1')))/'src/dvbridge_policy.c'),'-o',str(root/'check')],capture_output=True,text=True)
         test.assertEqual(build.returncode,0,build.stderr)
         for case in cases:
             with test.subTest(case=case):
@@ -147,6 +148,7 @@ int main(int argc,char**argv){assert(argc==2);std::string test=argv[1];Window w;
 #include <cassert>
 #include <limits>
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -158,8 +160,10 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
-struct CServiceBroker {static auto GetSettingsComponent(){return &component;}};
+struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};

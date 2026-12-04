@@ -1,0 +1,362 @@
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index f1e1a4d550d502b3c4a621101632e5a3919bfdee..7b8c41bf8f08851be986db74365eab76255d9731 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -15,7 +15,7 @@
+     <div class="playback-summary">
+       <span id="playback-idle" role="status">Nothing playing</span>
+       <button id="playback-trigger" type="button" popovertarget="playback-menu" aria-label="Playback" hidden>
+-        <span class="playback-step playback-input"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 4.5 7 4.5-7 4.5z"/></svg><span id="playback-input"></span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-circuit-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h4l4 8h4M3 13h4l4-8h4m-2-2 2 2-2 2m0 4 2 2-2 2"/></svg><strong id="playback-active"></strong></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-profile-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3.5v11m6-11v11M3.75 7h4.5m1.5 4h4.5"/></svg><span id="playback-applied"></span><span id="playback-live" hidden>Live Edit</span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-tv"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9" rx="1"/></svg><span id="playback-output"></span></span>
++        <span class="playback-step playback-input"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 4.5 7 4.5-7 4.5z"/></svg><span id="playback-input"></span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-circuit-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h4l4 8h4M3 13h4l4-8h4m-2-2 2 2-2 2m0 4 2 2-2 2"/></svg><span id="playback-route" hidden></span><strong id="playback-active"></strong></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-profile-step"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3.5v11m6-11v11M3.75 7h4.5m1.5 4h4.5"/></svg><span id="playback-applied"></span><span id="playback-live" hidden>Live Edit</span></span><svg class="playback-chevron" viewBox="0 0 18 18" aria-hidden="true"><path d="m7 5.5 3.5 3.5L7 12.5"/></svg><span class="playback-step playback-tv"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4.5" width="13" height="9" rx="1"/></svg><span id="playback-output"></span></span>
+         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="m4 6 4 4 4-4"/></svg>
+       </button>
+     </div>
+@@ -69,7 +69,7 @@
+       <div class="panel library"><div class="panel-heading"><h2>Your profiles</h2><input id="profile-search" type="search" placeholder="Find a profile…" aria-label="Find a profile"></div><div id="profile-list" class="profile-list"><p class="muted">Loading profiles…</p></div></div>
+     </section>
+     <section id="editor" class="page" hidden>
+-      <div class="page-heading editor-heading"><div class="editor-identity"><button class="breadcrumb" id="back-profiles">‹ Profiles</button><div class="title-row"><h1 id="profile-name"></h1><span id="draft-badge" class="badge">Browser draft</span><span id="live-trigger"><button id="activate-live" class="primary" disabled>Start live edit</button></span></div><p id="profile-subtitle"></p><p id="profile-live-compatibility" hidden></p></div>
++      <div class="page-heading editor-heading"><div class="editor-identity"><button class="breadcrumb" id="back-profiles">‹ Profiles</button><div class="title-row"><h1 id="profile-name"></h1><span id="profile-route"></span><span id="draft-badge" class="badge" hidden></span><span id="live-trigger" aria-describedby="profile-live-compatibility"><button id="activate-live" class="primary" disabled>Start live edit</button></span><span id="profile-live-compatibility" role="status" hidden><strong id="profile-live-label"></strong><small id="profile-live-detail"></small></span></div></div>
+         <div class="actions editor-actions">
+           <button id="export-json">Export JSON</button>
+           <button id="remove-profile" class="danger">Delete profile</button>
+@@ -91,7 +91,7 @@
+             <label class="compact">Input zoom <select id="graph-input-zoom" aria-label="Input zoom"></select></label>
+             <label class="compact">Output zoom <select id="graph-output-zoom" aria-label="Output zoom"></select></label>
+             <button id="graph-near-black" aria-pressed="false" title="Set both axes to 10 nits">Near black</button>
+-            <div class="frame-peak-readout" id="frame-peak-readout" aria-hidden="true"><span>Peak</span><span>Nits in <strong id="frame-peak-in"></strong></span><span>Nits out <strong id="frame-peak-out"></strong></span></div>
++            <div class="frame-peak-readout" id="frame-peak-readout" aria-hidden="true"><span>Peak</span><span><span id="frame-peak-in-label">Nits in</span> <strong id="frame-peak-in"></strong></span><span><span id="frame-peak-out-label">Nits out</span> <strong id="frame-peak-out"></strong></span></div>
+           </div>
+         </section>
+           <div id="tone-controls" class="tone-controls">
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 951ed2bf4a3cf6e651feff017c512cd0581e89a2..2c96808601f7714b3a3356f5b95a3cecb8abcd5c 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -14,7 +14,27 @@ const studioFrenchAdjustments = {
+   'Live Edit unavailable. Profile and playback routes differ.':'Édition en direct indisponible. Les trajets du profil et de la lecture diffèrent.',
+   'This preset requires a compatible conversion circuit.':'Ce préréglage nécessite un circuit de conversion compatible.',
+   'Playback is using a fallback circuit. Profile switching is unavailable.':'La lecture utilise un circuit de repli. Le changement de profil est indisponible.',
+-  'TV output pending':'Sortie TV en attente'
++  'Output pending':'Sortie en attente'
+ };
+ for(const locale of ['fr_fr','fr_ca'])
+   Object.assign(studioTranslations[locale] ??= {}, studioFrenchAdjustments);
++
++const studioProfileLabels = ["Live Edit available", "Live Edit unavailable", "Live Edit active", "Mapped nits", "Curve out", "BT.2408 Direct Mapping", "BT.2446 A Inverse", "SDR Output Gamma", "Gamma Correction"];
++for(const [locales,labels] of [
++  [["fr_fr", "fr_ca"], ["Édition possible", "Édition en direct indisponible", "Édition en direct active", "Nits après conversion", "Sortie calculée", "BT.2408 conversion directe", "BT.2446 A inverse", "Gamma de sortie SDR", "Correction gamma"]],
++  [["de_de"], ["Live-Edit möglich", "Live-Edit nicht verfügbar", "Live-Edit aktiv", "Nits nach Umrechnung", "Kurvenausgabe", "BT.2408 Direktumrechnung", "BT.2446 A invers", "SDR-Ausgabegamma", "Gammakorrektur"]],
++  [["es_es", "es_mx", "es_ar"], ["Edición disponible", "Edición en vivo no disponible", "Edición en vivo activa", "Nits tras conversión", "Salida de la curva", "BT.2408 conversión directa", "BT.2446 A inversa", "Gamma de salida SDR", "Corrección gamma"]],
++  [["it_it"], ["Modifica disponibile", "Modifica in diretta non disponibile", "Modifica in diretta attiva", "Nit dopo conversione", "Uscita della curva", "BT.2408 conversione diretta", "BT.2446 A inversa", "Gamma di uscita SDR", "Correzione gamma"]],
++  [["nl_nl"], ["Live bewerken mogelijk", "Live bewerken niet beschikbaar", "Live bewerken actief", "Nits na conversie", "Curve-uitvoer", "BT.2408 directe omzetting", "BT.2446 A omgekeerd", "SDR-uitvoergamma", "Gammacorrectie"]],
++  [["pt_pt", "pt_br"], ["Edição disponível", "Edição em direto indisponível", "Edição em direto ativa", "Nits após conversão", "Saída da curva", "BT.2408 conversão direta", "BT.2446 A inversa", "Gama de saída SDR", "Correção de gama"]],
++  [["pl_pl"], ["Edycja dostępna", "Edycja na żywo niedostępna", "Edycja na żywo aktywna", "Nity po konwersji", "Wyjście krzywej", "BT.2408 konwersja bezpośrednia", "BT.2446 A odwrotna", "Gamma wyjścia SDR", "Korekcja gamma"]],
++  [["ru_ru"], ["Правка доступна", "Правка в реальном времени недоступна", "Правка в реальном времени активна", "Ниты после преобразования", "Выход кривой", "BT.2408 прямое преобразование", "BT.2446 A обратное", "Гамма выхода SDR", "Коррекция гаммы"]],
++  [["zh_cn"], ["可实时编辑", "无法实时编辑", "实时编辑中", "映射后亮度", "曲线输出", "BT.2408 直接映射", "BT.2446 A 逆映射", "SDR 输出伽马", "伽马校正"]],
++  [["zh_tw"], ["可即時編輯", "無法即時編輯", "即時編輯中", "映射後亮度", "曲線輸出", "BT.2408 直接映射", "BT.2446 A 反向映射", "SDR 輸出伽瑪", "伽瑪校正"]],
++  [["ja_jp"], ["ライブ編集可", "ライブ編集不可", "ライブ編集中", "変換後の輝度", "カーブ出力", "BT.2408 ダイレクトマッピング", "BT.2446 A 逆変換", "SDR 出力ガンマ", "ガンマ補正"]],
++  [["ko_kr"], ["실시간 편집 가능", "실시간 편집 불가", "실시간 편집 중", "변환 후 밝기", "곡선 출력", "BT.2408 직접 매핑", "BT.2446 A 역매핑", "SDR 출력 감마", "감마 보정"]],
++  [["uk_ua"], ["Редагування доступне", "Редагування наживо недоступне", "Редагування наживо активне", "Ніти після перетворення", "Вихід кривої", "BT.2408 пряме перетворення", "BT.2446 A зворотне", "Гама виходу SDR", "Корекція гами"]],
++]){
++  for(const locale of locales)
++    Object.assign(studioTranslations[locale] ??= {}, Object.fromEntries(studioProfileLabels.map((key,i)=>[key,labels[i]])));
++}
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 12488218732ab6f8d7782ae3275c8925ca8fb4cb..d7618317b439dc9cffdbab75e6616226b69c9d3b 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -807,6 +807,10 @@ dialog h2 { font-size:1.6rem; }
+ #build-status { margin-bottom:12px; }
+ 
+ .sidebar { display:flex; flex-direction:column; }
++@media(min-width:901px) {
++  .topbar { position:sticky; top:0; z-index:2; }
++  .sidebar { position:sticky; top:56px; align-self:start; height:calc(100dvh - 56px); overflow-y:auto; }
++}
+ .studio-language { margin-top:auto; padding-top:16px; font-size:.85rem; }
+ .studio-language select { width:100%; min-width:0; padding-inline:10px; text-overflow:ellipsis; }
+ .system-columns { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); align-items:start; gap:14px; }
+@@ -872,8 +876,23 @@ dialog h2 { font-size:1.6rem; }
+   #playback-menu { left:12px !important; right:12px !important; width:auto; }
+ }
+ 
+-#profile-live-compatibility{color:var(--muted);margin:3px 0 0}
+-#editor .editor-identity:has(#profile-live-compatibility:not([hidden])) > #profile-subtitle{display:none}
++#profile-route, #playback-route { color:var(--green);font-size:.84rem;font-weight:690;white-space:nowrap; }
++#playback-trigger #playback-route { font-size:.79rem;margin-inline-end:4px; }
++#playback-trigger .playback-circuit-step:has(#playback-route:not([hidden])) > svg { display:none; }
++#profile-live-compatibility:not([hidden]) { display:grid;gap:3px;color:var(--muted);line-height:1.15; }
++#profile-live-label { font-size:.8rem;color:#e4cec0; }
++#profile-live-detail { font-size:.75rem; }
++#profile-live-detail:empty { display:none; }
++#profile-live-compatibility.live-active #profile-live-label { color:var(--green); }
++#editor .title-row #live-trigger:has(#activate-live[hidden]) { display:none; }
++#editor .editor-actions { gap:8px; }
++#editor .editor-actions > button, #editor .editor-actions > button.primary {
++  min-height:32px;min-width:0;padding:5px 10px;font-size:.82rem;
++}
++@media (min-width:1201px) {
++  #editor .editor-actions { align-self:flex-end; }
++  #playback-menu { width:min(530px,calc(100vw - 24px)); }
++}
+ #editor .title-row :is(#draft-badge,#activate-live){display:inline-flex;align-items:center;
+   height:32px;min-height:32px;padding:0 10px;border-radius:6px;line-height:1;font-size:13px;font-weight:680}
+ #editor .title-row #activate-live:disabled{background:var(--bar);color:var(--muted);border-color:var(--line)}
+@@ -885,6 +904,14 @@ dialog h2 { font-size:1.6rem; }
+ #playback-menu .playback-choices button{display:grid;grid-template-columns:72px minmax(0,1fr);
+   gap:8px;align-items:start;padding:5px 8px;border-radius:4px}
+ #playback-menu .choice-route{font-size:.77rem;color:var(--muted);white-space:nowrap}
++#playback-menu .playback-choices button[data-live-compatible] {
++  grid-template-columns:78px minmax(0,1fr) minmax(auto,38%);
++}
++#playback-menu [data-live-compatible] .choice-route, #playback-menu .choice-live { color:var(--green); }
++#playback-menu .choice-live {
++  justify-self:end;align-self:center;text-align:end;line-height:1.15;
++  font-size:.77rem;padding:4px 7px;border:1px solid #3b5745;background:#263b30;border-radius:4px;
++}
+ #playback-menu .playback-choices button[aria-pressed=true]{background:#25342c}
+ #editor .editor-grid .editor-work{display:flex;flex-direction:column;min-width:0;min-height:0;
+   background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:0 12px 10px}
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 3bc26f110517f5f0619faaf0514c4391f7f07bcd..e49b57614a7782e73d75ab9d46132e26a770a881 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -116,6 +116,17 @@ function framePeakMarker(frame,receipt,max,field='frameInputPeakNits') {
+   if(!frame||!Number.isFinite(peak)||peak<0||!Number.isFinite(max)||max<=0||!captureMatches(frame,receipt))return null;
+   return {peak,position:Math.min(peak/max,1),outside:peak>max};
+ }
++function measuredFramePeak(frame,receipt,sourceDomain) {
++  if(!frame||!captureMatches(frame,receipt))return null;
++  const nits=key=>Number.isFinite(frame[key])&&frame[key]>=0?frame[key]:null;
++  const input=nits(sourceDomain?'frameSourcePeakNits':'frameInputPeakNits');
++  const mapped=sourceDomain&&input===null?nits('frameInputPeakNits'):null;
++  const output=nits('frameOutputPeakNits');
++  return input===null&&mapped===null&&output===null?null:{input,mapped,output};
++}
++function liveCompatibleOption(option,route) {
++  return option.enabled===true && option.profileSwitch===true && !option.legacy && option.route===route;
++}
+ function curvePointAt(points, input) {
+   if (!Number.isFinite(input) || !points.length || input < points[0][0]) return null;
+   const upper=points.findIndex(point=>point[0]>=input);
+@@ -226,7 +237,7 @@ function playbackRoute(source, output, playerLed = false){
+   const tv = output==='SDR' ? 'SDR' : output && (playerLed || hdr(output)) ? 'HDR' : '';
+   return input && tv ? input+' → '+tv : '';
+ }
+-if(typeof module==='object')module.exports={playbackRoute,portable,captureMatches,framePeakMarker,mergeLog,createApi,nextSequence,canAttachLive,compatibleReference,intentPresented,unavailableReference,referenceSampleKey,currentReferenceSample,graphAxis,curvePointAt,studioFramePeakPoint,stepFilterValue,letterboxCrop,stableLetterbox,playbackSettingValue,playbackDefaultLabel,playbackSettingLabel,assignedProfileLabel,settingHelp,profileRulesPayload,ruleProfileIssue,ruleDraftChanged};
++if(typeof module==='object')module.exports={playbackRoute,portable,captureMatches,framePeakMarker,measuredFramePeak,liveCompatibleOption,mergeLog,createApi,nextSequence,canAttachLive,compatibleReference,intentPresented,unavailableReference,referenceSampleKey,currentReferenceSample,graphAxis,curvePointAt,studioFramePeakPoint,stepFilterValue,letterboxCrop,stableLetterbox,playbackSettingValue,playbackDefaultLabel,playbackSettingLabel,assignedProfileLabel,settingHelp,profileRulesPayload,ruleProfileIssue,ruleDraftChanged};
+ if(typeof document!=='undefined')startStudio();
+ 
+ function startStudio() {
+@@ -283,7 +294,7 @@ function startStudio() {
+     }
+     if(epoch!==languageEpoch)return;
+     languageTag=bcp(locale);
+-    languageStrings=bundled[locale]||bundled[family]||bundled.en_gb;
++    languageStrings={...bundled[family],...bundled[locale]};
+     nativeStrings=new Map();localStrings=new Map();loadNativeLocale(native);
+     document.documentElement.lang=languageTag;
+     staticLabels.forEach(refresh=>refresh());
+@@ -616,12 +627,11 @@ function startStudio() {
+   }
+   function markDirty(sample){
+     draftVersion++;intentVersion++;dirty=JSON.stringify(draft)!==JSON.stringify(baseline);$('profile-name').textContent=draft.name;
+-    $('profile-subtitle').textContent=routes[draft.route];
+     if(live){waitCapture('Pending','Waiting for the revised picture');queueUpdate();}
+     queuePreview(false,sample);renderLive();
+   }
+   function renderEditor(){
+-    $('profile-name').textContent=draft.name;$('profile-subtitle').textContent=routes[draft.route];
++    $('profile-name').textContent=draft.name;
+     all('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+     $('graph-panel').hidden=tab!=='tone';$('tone-controls').hidden=tab!=='tone';$('tweak-panel').hidden=tab==='tone';
+     renderOutput();renderQuick();renderTweaks();renderLive();renderGraph();
+@@ -1566,7 +1576,7 @@ function startStudio() {
+   }
+   function attachGraphHover(graph,points,layout,max,outputMax,framePoint){
+     const group=graph.querySelector('.curve-hover'),peak=graph.querySelector('.frame-peak-dot');
+-    if(!group&&!peak){showFramePeak(false);return null;}
++    if(!group&&!peak)return null;
+     const guide=group?.querySelector('path'),dot=group?.querySelector('circle');
+     const [input,output]=group?.querySelectorAll('.curve-hover-value')??[];
+     const [inputText,outputText]=group?.querySelectorAll('text')??[];
+@@ -1575,7 +1585,6 @@ function startStudio() {
+     const bound=(value,min,max)=>Math.min(max,Math.max(min,value));
+     return ()=>{
+       group?.setAttribute('visibility','hidden');
+-      showFramePeak(false);
+       if(!group||!graphPointer)return;
+       const matrix=graph.getScreenCTM();
+       if(!matrix)return;
+@@ -1592,7 +1601,6 @@ function startStudio() {
+       const [nitsIn,nitsOut]=point;
+       const px=left+nitsIn/max*width,py=bottom-nitsOut/outputMax*height;
+       dot.setAttribute('visibility',onPeak?'hidden':'visible');
+-      if(onPeak)showFramePeak(true);
+       guide.setAttribute('d','M '+left+' '+py+' H '+px+' V '+bottom);
+       dot.setAttribute('cx',px);
+       dot.setAttribute('cy',py);
+@@ -1669,12 +1677,25 @@ function startStudio() {
+         '<text class="source-guide-label" x="'+(xx+(end?-6:6))+'" y="'+(top+14)+'" text-anchor="'+
+         (end?'end':'start')+'">'+(draft.route===0?'Threshold':'HDR threshold')+' · '+graphNits(threshold)+'</text>';
+     }
+-    const framePoint=studioFramePeakPoint(points,frame,receipt,max,outputMax,sourceAxis||sourceFilters);
++    const sourceDomain=sourceAxis||sourceFilters;
++    const measured=measuredFramePeak(frame,receipt,sourceDomain);
++    const peakCurve=live&&!receipt?.adjusted?[]:
++      selectedSlot?(graphSample(references[selectedSlot-1])??[]):points;
++    const framePoint=studioFramePeakPoint(peakCurve,frame,receipt,max,outputMax,sourceDomain);
++    showFramePeak(Boolean(measured));
++    if(measured){
++      const input=measured.input??measured.mapped;
++      const predicted=measured.input===null?null:curvePointAt(peakCurve,measured.input)?.[1];
++      const output=measured.output??predicted;
++      $('frame-peak-in-label').textContent=t(measured.mapped===null?'Nits in':'Mapped nits');
++      $('frame-peak-in').textContent=input==null?'—':num(input);
++      $('frame-peak-out-label').textContent=t(measured.output===null&&predicted!=null?'Curve out':
++        sourceFilters?'Display output (nits)':'Nits out');
++      $('frame-peak-out').textContent=output==null?'—':num(output);
++    }
+     if(framePoint){
+       const [input,output]=framePoint;
+       svg+='<circle class="frame-peak-dot" cx="'+x(input).toFixed(2)+'" cy="'+y(output).toFixed(2)+'" r="3.25"/>';
+-      $('frame-peak-in').textContent=num(input);
+-      $('frame-peak-out').textContent=num(output);
+     }
+     if(points.length){
+       const badge='<g class="curve-hover-value"><rect width="124" height="22" rx="5"/><text x="62" y="15" text-anchor="middle"/></g>';
+@@ -1864,10 +1885,12 @@ function startStudio() {
+   const presentedChoice=(data,player)=>equalId(data?.serial,player?.serial)?
+     data.options?.find(o=>equalId(o.value,data.current)):null;
+   const playbackLabel=o=>nativeText(o.value,o.label);
+-  const playbackOption=(key,id,label,selected,detail='',disabled=false,route='')=>
++  const playbackOption=(key,id,label,selected,detail='',disabled=false,route='',liveHint='')=>
+     '<button type="button" data-playback-'+key+'="'+esc(id)+'" aria-pressed="'+selected+'"'+
+-    (disabled?' disabled':'')+'><span class="choice-route">'+esc(route)+'</span><span class="choice-label">'+
+-    esc(label)+(detail?'<small>'+esc(detail)+'</small>':'')+'</span></button>';
++    (disabled?' disabled':'')+(liveHint?' data-live-compatible':'')+
++    '><span class="choice-route">'+esc(route)+'</span><span class="choice-label">'+
++    esc(label)+(detail?'<small>'+esc(detail)+'</small>':'')+'</span>'+
++    (liveHint?'<span class="choice-live">'+esc(t(liveHint))+'</span>':'')+'</button>';
+   function setPlaybackOptions(key,html){
+     const choices=$('playback-'+key+'-choices');
+     if(choices.dataset.markup!==html){choices.innerHTML=html;choices.dataset.markup=html;}
+@@ -1886,7 +1909,8 @@ function startStudio() {
+         Number(id)?byId(id)?.name??'Profile applied':'No profile';
+       presentedPlayback={serial:player.serial,route,label:playbackLabel(current),profile,
+         source:data.source==='Dolby Vision'?'DV':data.source,
+-        output:route?(current.lldv?'Dolby Vision LLDV':data.output):''};
++        output:route?(current.lldv?'Dolby Vision LLDV':
++          data.output==='Dolby Vision · TV-Led'?'Dolby Vision TV-Led':data.output):''};
+     }
+     const shown=presentedPlayback;
+     $('playback-idle').hidden=Boolean(shown);
+@@ -1898,7 +1922,9 @@ function startStudio() {
+     $('playback-live').hidden=!liveConfirmed;
+     if(!shown){if(playbackOpen())playbackMenu.hidePopover();return;}
+     $('playback-input').textContent=shown.source||t('Unavailable');
+-    $('playback-output').textContent=shown.output?t('TV')+' '+shown.output:t('TV output pending');
++    $('playback-output').textContent=shown.output||t('Output pending');
++    $('playback-route').textContent=shown.route;
++    $('playback-route').hidden=!shown.route;
+     $('playback-active').textContent=shown.label;
+     $('playback-applied').textContent=t(shown.profile);
+     $('playback-applied').hidden=liveConfirmed||!shown.profile;
+@@ -1907,9 +1933,14 @@ function startStudio() {
+     const busy=controlBusy()||!fresh;
+     const choices=current?data.options:[];
+     $('playback-circuit').disabled=busy||!choices.length;
+-    setPlaybackOptions('circuit',choices.map(o=>playbackOption('circuit',o.value,playbackLabel(o),o===current,
+-      o!==current&&!o.enabled&&o.reason?o.reason.replaceAll('-',' '):'',busy||!o.enabled,
+-      routes[o.route])).join(''));
++    const editorEligible=page==='editor'&&draft&&state.enabled&&!isLegacy()&&!selectedSlot;
++    setPlaybackOptions('circuit',choices.map(o=>{
++      const compatible=!busy&&editorEligible&&liveCompatibleOption(o,draft.route)&&
++        o.circuit&&presetFitsCircuit(draft,o.circuit);
++      const hint=compatible?(o!==current?'Profile matches':!admission()?'Live Edit available':''):'';
++      return playbackOption('circuit',o.value,playbackLabel(o),o===current,
++        o!==current&&!o.enabled&&o.reason?o.reason.replaceAll('-',' '):'',busy||!o.enabled,routes[o.route],hint);
++    }).join(''));
+     const reason=current?.legacy?'Profiles unavailable for Legacy circuits':
+       state.enabled===false?'Profiles are off':
+       current?.profileSwitch===false?'Change profiles for this circuit in Kodi.':
+@@ -2062,7 +2093,10 @@ function startStudio() {
+       throw Error('Playback changed.');
+     if(equalId(id,old.effectiveId)&&!live)return;
+     circuitSwitching=true;circuitFeedback='Applying profile…';clearTimeout(liveTimer);renderCircuits();
+-    if(page==='editor')renderLive();
++    if(page==='editor'){
++      waitCapture('Updating','Waiting for the playback profile');
++      renderLive();
++    }
+     try{
+       const restore=Boolean(live);
+       await restoreForCircuitSwitch();
+@@ -2137,18 +2171,22 @@ function startStudio() {
+     const profileRoute=routes[draft.route];
+     const activeRoute=presentedPlayback?.route;
+     const mismatch=activeRoute&&profileRoute!==activeRoute&&!circuitPending();
++    $('profile-route').textContent=profileRoute;
+     const compatibility=$('profile-live-compatibility');
+-    compatibility.hidden=Boolean(live);
+-    const message=mismatch?t('Live Edit unavailable. Profile and playback routes differ.'):
+-      why?t('Live Edit unavailable.')+' '+t(why):t('Live Edit available for this playback.');
+-    const summary=t('Profile')+' '+profileRoute+(mismatch?'  ·  '+t('Playback')+' '+activeRoute:'')+'  ·  '+message;
+-    if(compatibility.textContent!==summary)compatibility.textContent=summary;
+-    $('draft-badge').textContent=live?'Live draft':isLegacy()?'Read only':'Browser draft';$('draft-badge').classList.toggle('good',Boolean(live));
++    const liveLabel=live?'Live Edit active':why?'Live Edit unavailable':'';
++    const detail=mismatch?t('Playback')+' '+activeRoute:why?t(why):'';
++    compatibility.hidden=!liveLabel;
++    compatibility.classList.toggle('live-active',Boolean(live));
++    $('profile-live-label').textContent=t(liveLabel);
++    $('profile-live-detail').textContent=live?'':detail;
++    $('draft-badge').hidden=!live&&!isLegacy();
++    $('draft-badge').textContent=t(live?'Live draft':'Read only');
++    $('draft-badge').classList.toggle('good',Boolean(live));
+     $('activate-live').disabled=Boolean(selectedSlot||live||why||pending||liveBusy||saveBusy||openingEditor);
+-    $('activate-live').textContent=live?'Live Edit active':'Start live edit';$('activate-live').hidden=Boolean(live);$('activate-live').title=why;
+-    $('live-trigger').title=why;
++    $('activate-live').textContent=t(live?'Live Edit active':'Start live edit');$('activate-live').hidden=Boolean(live);$('activate-live').title=t(why);
++    $('live-trigger').title=t(why);
+     $('live-trigger').tabIndex=why?0:-1;
+-    $('live-trigger').setAttribute('aria-label',why?'Live Edit unavailable. '+why:'Start Live Edit');
++    $('live-trigger').setAttribute('aria-label',why?t('Live Edit unavailable')+'. '+t(why):t('Start live edit'));
+     $('restore').disabled=Boolean(liveBusy||saveBusy||openingEditor||(!live&&(selectedSlot||!dirty)));
+     $('original').disabled=Boolean(!present||liveBusy||live.receipt.restoring||saveBusy);
+     $('adjusted').disabled=$('original').disabled;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index feade4649d7ce9604ffab4d7603358a5e0f49ca6..dee33d791da483ea6df7a30f69d959dd93003f04 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -3132,8 +3132,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   m_pendingSDRHDRInputUsed = 0;
+   m_pendingSDRHDRInputValues = {};
+   m_pendingIdentity = {base.binding.stream,base.binding.picture,revision};
+-  BeginStudioPeak(base.sourceInfo.profile && !expansion &&
+-                  (policy.mode == DVBRIDGE_MODE_HDR10_BASIC || policy.mode == DVBRIDGE_MODE_HDR10_EXPERT));
++  BeginStudioPeak(true);
+   const auto requested = expansion ? preferences.SDRExpansionPolicy() :
+       !base.sourceInfo.profile && policy.mode == DVBRIDGE_MODE_SDR ?
+       preferences.HDR10Policy() : preferences.Policy();
+@@ -3475,7 +3474,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareCurveFrame(
+   m_pendingMetadata={};
+   m_hdr10plusMetadata.reset();
+   m_pendingIdentity={base.binding.stream,base.binding.picture,config.revision};
+-  BeginStudioPeak();
++  BeginStudioPeak(true);
+   m_prepared=m_packed=m_pending=m_direct=false;
+   dvbridge_gl_frame imported{};
+   if (!ImportDVLayer(&imported,m_gl->gpu,base,nullptr,true))
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index 5c7edc79b1ae822b66cb17320a8f6b82ea782d9f..fe2997b5b165105d916ca42d6b26c2d46ca6d008 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2426,6 +2426,7 @@ nlohmann::json CDVPlaybackModes::StudioCircuitRequest(const nlohmann::json& requ
+     response["options"].push_back({{"value",choice.label},{"label",strings.Get(choice.label)},
+         {"enabled",enabled},{"reason",reason},{"current",response["current"] == choice.label},
+         {"lldv",circuit == CurveCircuit::DvToLldv},{"route",static_cast<int>(route)},
++        {"circuit",signature ? signature->key : ""},
+         {"legacy",choice.adaptive},{"profileSwitch",managedProfile}});
+     if (apply && request["value"] == choice.label)
+     {

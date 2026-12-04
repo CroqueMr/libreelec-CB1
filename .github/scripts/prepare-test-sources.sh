@@ -71,12 +71,23 @@ fi
 python3 scripts/cb1-stage.py
 mkdir "$test_root/engine" "$test_root/kodi" "$test_root/ffmpeg" "$test_root/libplacebo" "$test_root/libbluray" "$test_root/linux"
 tar -xf "$test_root/engine.tar.gz" -C "$test_root/engine" --strip-components=1
+# The engine manifest describes the archive before LibreELEC applies overlays.
+python3 "$test_root/engine/tools/verify.py"
 for patch_file in packages/multimedia/cb1-engine/patches/"$engine_revision"/*.patch; do
   patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < "$patch_file"
 done
+patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < tests/cb1/engine-luminance-callback.patch
 tar -xf "$test_root/kodi-cb1.tar.gz" -C "$test_root/kodi" --strip-components=1
+for patch_file in packages/mediacenter/kodi/cb1-v2/*.patch; do
+  patch --batch --forward --fuzz=0 -p1 -d "$test_root/kodi" < "$patch_file"
+done
+test -f "$test_root/kodi/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h"
 tar -xf "$test_root/ffmpeg-cb1.tar.gz" -C "$test_root/ffmpeg" --strip-components=1
 tar -xf "$test_root/libplacebo.tar.gz" -C "$test_root/libplacebo" --strip-components=1
+cp -a "$test_root/libplacebo/src/include" "$test_root/libplacebo-legacy-include"
+for overlay in cb1-v2-r130.patch cb1-studio-source-peak.patch; do
+  patch --batch --forward --fuzz=0 -p1 -d "$test_root/libplacebo" < "${placebo_recipe%/*}/$overlay"
+done
 tar -xf "$test_root/libbluray.tar.gz" -C "$test_root/libbluray" --strip-components=1
 tar -xf "$linux_archive" -C "$test_root/linux" --strip-components="$linux_strip_components"
 
@@ -85,8 +96,6 @@ for patch_file in packages/linux/patches/default/*.patch projects/Generic/patche
   patch --batch --forward --fuzz=0 -p1 -d "$test_root/linux" < "$patch_file"
 done
 
-python3 "$test_root/engine/tools/verify.py" --ffmpeg-source "$test_root/ffmpeg" \
-  --libplacebo-source "$test_root/libplacebo"
 # Build the pinned OpenGL backend for CPU probes and the native EGL surface regression.
 meson setup "$test_root/placebo-build" "$test_root/libplacebo" --wrap-mode=nofallback \
   --prefix="$test_root/prefix" --libdir=lib \
@@ -108,6 +117,7 @@ meson install -C "$test_root/placebo-build"
 )
 printf '%s\n' \
   "CB1_TEST_ENGINE=$test_root/engine" \
+  "CB1_LP_LEGACY_INCLUDE=$test_root/libplacebo-legacy-include" \
   "KODI_NATIVE_SOURCE_TREE=$test_root/kodi" \
   "KODI_UPSTREAM_ARCHIVE=$test_root/kodi.tar.gz" \
   "CB1_DRM_STATE_SOURCE=$test_root/kodi" \

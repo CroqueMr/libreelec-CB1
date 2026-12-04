@@ -367,6 +367,16 @@ makeinstall_host() {
       -i ${SYSROOT_PREFIX}/usr/lib/kodi/cmake/KodiConfig.cmake
 }
 
+post_unpack() {
+  if [ "${PKG_SKIP_PATCHES}" = "yes" ]; then
+    local LC_ALL=C overlay
+    for overlay in "${PKG_DIR}"/cb1-v2/*.patch; do
+      patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${overlay}" ||
+        die "Kodi DTM overlay failed: ${overlay##*/}"
+    done
+  fi
+}
+
 pre_configure_target() {
   # Keep source-location diagnostics useful without embedding build-host paths.
   export CFLAGS+=" -ffile-prefix-map=${ROOT}=/usr/src/libreelec"

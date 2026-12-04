@@ -1,5 +1,6 @@
 """Master waits for the packed GUI route without inventing a render failure."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -32,12 +33,19 @@ class MasterStartupTests(unittest.TestCase):
 #include "utils/DVBridgeDiagnosticState.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
+#include "cb1_master_reference.h"
+#include "dvbridge_gl_frame.h"
+cb1_master_el_source capturedEL{};
+void dvbridge_renderer_set_reference_el_source(int,const cb1_master_el_source* el){capturedEL=*el;}
+pl_chroma_location SourceChroma(int source,unsigned profile){
+ assert(!source && profile==7);return PL_CHROMA_TOP_LEFT;
+}
 namespace DVBRIDGE {
 enum class OutputMode{Disabled,Standard,HDR10,MasterReference};
 struct Binding {uint64_t stream=1,picture=1,revision=1;bool Valid()const{return stream!=0;}
  bool operator==(const Binding&)const=default;};
 struct OutputPreferences {uint64_t revision=1;OutputMode output=OutputMode::MasterReference;
- bool valid=true;dvbridge_mode mode=DVBRIDGE_MODE_MASTER_REFERENCE;
+ bool valid=true;dvbridge_mode mode=DVBRIDGE_MODE_MASTER_REFERENCE;int felUpscaling=0;
  dvbridge_policy Policy()const{return {.revision=revision,.mode=mode};}
  bool ProfileValid(int=0)const{return valid;}};
 inline std::string stage;
@@ -56,7 +64,8 @@ struct dvbridge_geometry {};
 struct CDVBridgeGLES {
  bool m_playerLed{};
  enum class FrameStatus{Ready,Pending,Busy,Failed,Reused,Unsupported};
- struct Layer {DVBRIDGE::Binding binding;double pts=1;bool sdrInput=false;struct {int profile=7;}sourceInfo;};
+ struct Layer {DVBRIDGE::Binding binding;double pts=1;bool sdrInput=false;struct {int profile=7;}sourceInfo;
+ dvbridge_gl_layout layout=DVBRIDGE_P010;int originalELWidth=1920,originalELHeight=1080,chromaLocation=0;};
  struct Context {bool bad=false;bool Quarantined()const{return bad;}
  bool AsyncPreparation(uint64_t)const{return true;}}context;
  Context* m_context=&context;int m_renderer=1;
@@ -81,21 +90,25 @@ struct CDVBridgeGLES {
  FrameStatus PrepareFrame(const Layer& base,const Layer* enhancement,
  const CDVMetadataBuffer& metadata,dvbridge_geometry geometry,
  const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,
- const dvbridge_policy* selected,bool allowAsync) ENTRY
+ const dvbridge_policy* selected,bool allowAsync,const void* curve=nullptr) ENTRY
 };
 int main(){
+ for(auto modeUnderTest:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
+ DVBRIDGE::messages.clear();DVBRIDGE::stage.clear();
  CDVBridgeGLES renderer;CDVBridgeGLES::Layer layer;CDVMetadataBuffer metadata;
- DVBRIDGE::OutputPreferences preferences;
+ DVBRIDGE::OutputPreferences preferences;preferences.mode=modeUnderTest;
  CHECKS
+ }
 }
 '''.replace('BEGIN', begin).replace('ENTRY', entry).replace('CHECKS', checks).replace('SUMMARY',summary).replace('RESET_MEMBER',reset_member)
         repo = Path(__file__).resolve().parents[2]
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             code, binary = root / 'check.cpp', root / 'check'
             code.write_text(program)
             built = subprocess.run(['c++', '-std=c++20', '-fsanitize=address,undefined',
-                '-I'+str(TREE/'xbmc'), '-I'+str(repo/'CB1/src'), str(code), '-o', str(binary)],
+                '-I'+str(TREE/'xbmc'), '-I'+str(engine/'src'), str(code), '-o', str(binary)],
                 capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -112,12 +125,29 @@ int main(){
   preferences.mode=mode;
   assert(renderer.PrepareFrame(layer,nullptr,metadata,{},preferences,false,nullptr,true)==Status::Ready);
  }
- preferences.mode=DVBRIDGE_MODE_MASTER_REFERENCE;metadata.binding.picture=2;
+ preferences.mode=modeUnderTest;metadata.binding.picture=2;
  assert(renderer.PrepareFrame(layer,nullptr,metadata,{},preferences,false,nullptr,true)==Status::Failed);
  assert(renderer.errors==1);
  metadata.binding=layer.binding;renderer.context.bad=true;
  assert(renderer.PrepareFrame(layer,nullptr,metadata,{},preferences,false,nullptr,true)==Status::Failed);
  assert(renderer.errors==2);
+''')
+
+    def test_compact_reference_passes_el_filter_and_native_geometry(self):
+        self.run_entry(r'''
+ using Status=CDVBridgeGLES::FrameStatus;
+ auto el=layer;
+ for(auto filter:{PL_CB1_DOVI_EL_BILINEAR,PL_CB1_DOVI_EL_MASTER,PL_CB1_DOVI_EL_PREFILTERED}){
+  preferences.felUpscaling=filter==PL_CB1_DOVI_EL_MASTER?2:0;
+  el.layout=filter==PL_CB1_DOVI_EL_PREFILTERED?DVBRIDGE_Y416:DVBRIDGE_P010;
+  assert(renderer.PrepareFrame(layer,&el,metadata,{},preferences,true,nullptr,true)==Status::Ready);
+  if(modeUnderTest==DVBRIDGE_MODE_REFERENCE_COMPACT)
+   assert(capturedEL.filter==filter && capturedEL.native_width==1920 && capturedEL.native_height==1080 && capturedEL.native_phase);
+  else
+   assert(capturedEL.filter==PL_CB1_DOVI_EL_MASTER && !capturedEL.native_width && !capturedEL.native_height && !capturedEL.native_phase);
+ }
+ assert(renderer.PrepareFrame(layer,nullptr,metadata,{},preferences,true,nullptr,true)==Status::Ready);
+ assert(!capturedEL.native_width && !capturedEL.native_height && !capturedEL.native_phase);
 ''')
 
     def test_counters_belong_to_a_file_not_a_seek_or_policy_change(self):

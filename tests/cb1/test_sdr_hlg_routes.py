@@ -1,4 +1,5 @@
 """Execute native source admission for independent SDR and plain-HLG preferences."""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -28,6 +29,7 @@ class SDRHLGRoutes(unittest.TestCase):
 #include <cassert>
 #include <limits>
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -39,10 +41,12 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
-struct CServiceBroker {static auto GetSettingsComponent(){return &component;}};
+struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}
  bool HDR10PlusDVWholeSource(const float(&)[4],int width,int height){return width>0&&height>0;}
 }
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
@@ -176,8 +180,8 @@ int main(){
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'test.cpp').write_text(program)
-            build=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),
-                '-I'+str(TREE/'xbmc'),str(root/'test.cpp'),str(repo/'CB1/src/dvbridge_policy.c'),'-o',str(root/'test')],capture_output=True,text=True)
+            build=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src'),
+                '-I'+str(TREE/'xbmc'),str(root/'test.cpp'),str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src/dvbridge_policy.c'),'-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             run=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
@@ -193,13 +197,14 @@ int main(){
 #include <cassert>
 #include "dvbridge_policy.h"
 int calls=0;bool accept=true;
-bool dvbridge_render_sdr_policy_resolve(int*,int target,bool flip,bool limited,unsigned bits){
+bool dvbridge_render_sdr_policy_resolve_curve(int*,int target,bool flip,bool limited,unsigned bits,const void* dtm){
+ assert(!dtm);
  assert(target==42 && flip && !limited && bits==10);++calls;return accept;
 }
 struct Renderer {
  int renderer{},*m_renderer=&renderer,m_scanout=42;unsigned m_scanoutFramebuffer=17,m_outputBits=10;
  bool m_prepared=true,m_direct=false,m_hdr10Limited=false,m_hdr10=true,m_live=true,m_guiComposed=false;
- void prepare(){dvbridge_policy policy{};policy.mode=DVBRIDGE_MODE_SDR;RESOLVE}
+ void prepare(){dvbridge_policy policy{};policy.mode=DVBRIDGE_MODE_SDR;const void* dtm=nullptr;RESOLVE}
  bool target(unsigned& framebuffer,unsigned& bits) TARGET
 };
 int main(){
@@ -214,7 +219,7 @@ int main(){
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'test.cpp').write_text(program)
-            build=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
+            build=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             run=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)

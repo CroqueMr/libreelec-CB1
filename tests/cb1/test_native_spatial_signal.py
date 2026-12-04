@@ -19,7 +19,7 @@ class NativeSpatialSignal(unittest.TestCase):
         helper = source[start:stop]
         for name in ("LinuxRendererGL.cpp", "LinuxRendererGLES.cpp"):
             renderer = body((TREE / "xbmc/cores/VideoPlayer/VideoRenderers" / name).read_text(),
-                            "RenderShaderUpscaler(int index, int preset)")
+                            "::RenderShaderUpscaler(")
             self.assertIn("GetNativeSpatialSource(", renderer)
             self.assertIn("NativeSpatialTarget8(", renderer)
             self.assertIn("NativeSpatialOutput(", renderer)

@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Standardafspilning af Dolby Vision"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision: Reference"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Reference"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Konvertering HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi: Standard"
+msgid "Kodi Default"
+msgstr "Kodi Standard"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10-gengivelse bruger kildens metadata. LLDV Reference: HDR10-output tilpasser billedet til skærmens indstillede maksimale lysstyrke, sortniveau og farvespektrum. HDR10+ sender billedstatistik og de korrektioner, der kan repræsenteres, til en kompatibel skærm."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10: Gengivelse"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Gengivelse"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: LLDV Reference-konvertering"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Standardafspilning af HDR10"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi: Standard"
+msgid "Kodi Default"
+msgstr "Kodi Standard"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision: Gengivelse"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Gengivelse"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Adaptiv HDR-tilpasning"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Adaptiv HDR-tilpasning"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Angiv HDR-målfarvespektrum"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Skift ved vedvarende utilstrækkelig kapacitetsreserve til gengivelse. Fra fastholder Master Reference strengt."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+: Konvertering"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Konvertering"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Juster kun bitmapundertekster i deres oprindelige billeddomæne før komposition. 100% bevarer de oprindelige farver. Ændringer gælder også under pause. Tekstundertekster, diskmenuer og filmens pixel er uændrede."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision: Gengivelse"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Gengivelse"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Vælg standardafspilningskæden for HDR10+-kilder. Nye filer bruger denne standard. Valg i afspilningsmenuen gælder kun den aktuelle fil. Kodi-standarden bruger Kodis egen afspilning."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+: Oprindelig"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Oprindelig"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Ignorer kun margener på niveau 5 for allerede beskårne filer uden tilsvarende metadata. Kodis zoom og placering gælder stadig. Fra bevarer det oprindelige aktive område; der foretages ingen automatisk korrektion af billedformatet."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR: Konvertering"
+msgid "SDR Conversion"
+msgstr "SDR Konvertering"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Aktivt · tvunget · eksperimentelt"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10: Oprindelig"
+msgid "HDR10 Native"
+msgstr "HDR10 Oprindelig"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG: Oprindelig"
+msgid "HLG Native"
+msgstr "HLG Oprindelig"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Begrænset"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Gråtoner"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Oprindelig"

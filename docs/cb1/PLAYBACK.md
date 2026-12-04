@@ -1,16 +1,16 @@
 # Playback and settings
 
-Open **Kodi > Settings > Player > Videos > CB1 - Dolby Vision engine**.
+Open **Kodi > Settings > Player > CB1 Playback**.
 Only source-compatible rendering
 modes appear during playback. Unavailable modes show their blocking reason.
 
 | Source | Available processing |
 | --- | --- |
-| Dolby Vision | Reference, Master Reference, Adaptive HDR Mapping, HDR10 Rendering, HDR10 : LLDV Reference conversion, Dolby Vision : LLDV Reference, HDR10+ Rendering, SDR Rendering or Kodi default |
-| HDR10 | HDR10 Native, Dolby Vision Rendering, Dolby Vision : Adaptive HDR Mapping or SDR Conversion |
+| Dolby Vision | Dolby Vision Master Reference, Dolby Vision Reference, Dolby Vision Adaptive HDR Mapping (Legacy), HDR10 Rendering, HDR10 LLDV Reference, Dolby Vision LLDV Reference, HDR10+ Conversion, SDR Conversion or Kodi Default |
+| HDR10 | HDR10 Native, Dolby Vision Rendering, Dolby Vision Adaptive HDR Mapping or SDR Conversion |
 | HDR10+ | HDR10+ Native, Kodi default for ordinary HDR10, Dolby Vision Rendering or SDR Conversion |
 | HLG | HLG Native, Dolby Vision Rendering or SDR Conversion |
-| SDR | SDR Native (default), HDR10 Rendering or Dolby Vision Rendering |
+| SDR | SDR Native (default), SDR Rendering, HDR10 Conversion or Dolby Vision Rendering |
 | 3D | Native Kodi playback |
 
 The **Dolby Vision default playback**, **HDR10 default playback**, **HDR10+ default playback**,
@@ -25,6 +25,33 @@ retain that choice. These live choices never save over a default. Editing a defa
 during playback affects the next file; calibration and other tuning still apply live.
 **Kodi default** and the explicit native paths use Kodi playback. Unavailable circuits show their reason. If the default LLDV circuit is unavailable because the source frame rate exceeds its limit, the player uses HDR10 rendering and shows a notification after the first accepted picture; the saved default is unchanged.
 
+## Processing profiles
+
+Create and edit profiles in CB1 Studio. In Kodi, use **Circuit profiles** to
+assign saved profiles to circuits and Quick Switch to select them during playback.
+The earlier native curve editor is no longer included.
+Kodi and CB1 Studio use the same circuit assignments and rules. HDR10, HDR10+
+and Dolby Vision circuit assignments use **Fixed** by default.
+**By mastering peak** selects a saved profile, no profile, or the fixed assignment
+using inclusive upper thresholds for the declared source mastering peak. An explicit
+unknown-peak action applies when usable mastering metadata is not available during
+initial stream opening (including Dolby Vision L6 that arrives only after decoding).
+The mastering peak is not MaxCLL, measured content luminance, or the display peak.
+The selection is frozen for the playing title; seeking, decoder reopening, and editing
+rules do not reselect it. Quick Switch remains a manual session override. The static
+assignment is preserved when a circuit uses rules, including when rolling back to
+an older build. Interactive disc and realtime openings retain fixed assignments.
+
+## Legacy circuits
+
+**Enable legacy circuits** is Off by default, in Kodi and Studio Playback Settings.
+It restores the historical Dolby Vision Adaptive HDR Mapping choices for Dolby
+Vision and HDR10 sources, using their original calibration and dynamic processing.
+Custom processing profiles and Live Edit cannot be applied to either legacy circuit.
+Disabling the setting resets a saved Adaptive default to Master Reference (Dolby
+Vision) or HDR10 Native (HDR10); a currently playing file is not interrupted.
+Other circuit defaults and assignments are unchanged.
+
 ## TV profile
 
 Configure the display characteristics for **Adaptive HDR Mapping**, including
@@ -37,25 +64,28 @@ P3-D65 is the default gamut. Keep it unless the display profile calls for anothe
 gamut. The configured peak is a processing reference, not a measurement made by
 the player.
 
-**HDR10 : LLDV Reference conversion** uses separate display calibration settings:
+**HDR10 LLDV Reference** uses separate display calibration settings:
 manual peak brightness (50–10000 nits), OLED/LCD/projector black-level presets or
 a custom black level, and target gamut. Zero peak means not configured.
 The black presets are estimates, not measurements of the display.
 Disable the TV's dynamic tone mapping for this HDR10 output to avoid a second
 dynamic mapping stage.
 
-**Dolby Vision : LLDV Reference** reads the peak, black level and primaries from the
+**Dolby Vision LLDV Reference** reads the peak, black level and primaries from the
 active display's Dolby Vision EDID and sends a low-latency Dolby Vision signal.
 The LLDV format selector shows the available HDMI transport and explains any
 display or driver limitation.
 
-[Compare FEL upscalers: VAAPI, Bilinear, Reference and former Nearest neighbour](FEL-UPSCALING.md).
+[Compare FEL upscalers: VAAPI, Bilinear, Master and former Nearest neighbour](FEL-UPSCALING.md).
 
 ## Rendering and Master diagnostics
 
-Each mode uses one fixed rendering recipe. Reference and conversions retain
-their qualified performance optimizations. Master Reference keeps its exact
-reconstruction and dedicated filters. There is no quality On/Off/Auto selector.
+Reference and Master Reference share the Master reconstruction. Master Reference
+retains its dedicated FEL filter and 32-bit floating-point film storage after an
+active custom processing profile. Reference offers a choice of FEL filters and
+16-bit normalized PQ storage after a profile, with FP32 fallback if unsupported.
+Both use the same profile controls; neither reduces quality in response to load.
+See [processing and metadata](PROCESSING.md#reference-and-master-reference).
 
 Master Reference retains its requested circuit when rendering headroom is low.
 Presentation-margin diagnostics remain available. GUI, capture, pause and
@@ -67,7 +97,7 @@ discontinuous pictures are excluded from those measurements.
 
 At Expert level:
 
-- **FEL upscaling**: VAAPI, Bilinear (GPU) or Reference (GPU). VAAPI falls back to
+- **FEL upscaling**: VAAPI, Bilinear (GPU) or Master (GPU). VAAPI falls back to
   GPU bilinear when unavailable. The enhancement layer is not discarded.
 Eligible CB1 modes prepare the next frame asynchronously when needed. Native
 Kodi retains its own scheduling.
@@ -137,20 +167,25 @@ their existing capability and safety checks. Movie pixels and metadata are uncha
 ## Geometry, scaling and display modes
 
 Kodi owns the output resolution, refresh-rate whitelist, aspect ratio, zoom and
-video rectangle. **Upscaler – 1080p and above** and **Upscaler – below 1080p**
-select a spatial filter by source resolution, including for HDR and Dolby Vision.
-The first setting applies from 1920 pixels wide or 1080 pixels high, so it also
-covers cropped 1080p films. On a new profile with the verified NScale runtime
-included in the official image, both settings default to **CB1 NScale Fast**.
-Existing explicitly saved choices are preserved. Public-source builds without
-the bundle default to **Kodi default**, which follows Kodi's normal video
-scaling preference, including per-title settings. The separate **Auto**
-choice uses Kodi's automatic filter selection.
+video rectangle. Under **Settings → Player → Videos → Upscalers**, choose one
+rule for the next playback. **Same filter** uses the default upscaler for every
+video. **By resolution** splits at 1920 pixels wide or 1080 pixels high,
+including cropped 1080p films. **By video frame rate** splits at 30 fps using the
+source video cadence. **By folder** matches a Kodi folder and its subfolders,
+which can be useful for 2D animation. The default upscaler covers files outside
+that folder, sources with unknown frame rates and unavailable filters. You can
+edit the same settings in **CB1 Studio → Playback Settings → Upscalers**.
 
-Both settings offer the same filters, and NScale and NScale Fast appear just
-after Kodi default when the bundle is available. The final spatial filter is
-independent of the selected playback circuit: native SDR, HDR10, HDR10+, HLG,
-and CB1 conversions including Dolby Vision Master Reference and LLDV. Native
+With the verified NScale runtime included in the official image, a new profile
+defaults to **CB1 NScale Fast**. Public-source builds without the bundle default
+to **Kodi default**, which follows Kodi's normal video scaling preference,
+including per-title settings. The separate **Auto** choice uses Kodi's automatic
+filter selection. Quick Switch overrides the upscaler for the current video.
+
+Every rule offers the same filters. NScale and NScale Fast appear just after
+Kodi default when the bundle is available. The final spatial filter is
+independent of the selected playback circuit across SDR, HDR10, HDR10+, HLG,
+Dolby Vision Master Reference and LLDV. Native
 BT.601 and 8-bit HLG sources are supported by the shader path. Geometry,
 decoder texture format and GPU capabilities still determine whether a filter
 can run; when unavailable or unsuccessful, Kodi uses its supported scaler
@@ -237,7 +272,7 @@ P8.4/P10.4 with RPU remains Dolby Vision and retains full reconstruction.
 
 ### Dolby Vision LLDV format selection
 
-Open **Dolby Vision default playback** and select **Dolby Vision : LLDV Reference**.
+Open **Dolby Vision default playback** and select **Dolby Vision LLDV Reference**.
 The format selector lists HDMI formats and a reason for unavailable choices.
 Automatic keeps the driver and TV compatibility checks. Player Information
 reports the format actually committed, including the experimental indicator
@@ -253,4 +288,4 @@ commit. The Ryzen 5 7430U path at UHD 23.976/24 Hz carries 10 useful bits in a
 
 ## SDR default playback
 
-Native SDR is unchanged and selected by default. For eligible progressive SDR sources, SDR to HDR10 Rendering uses a fixed 1000-nit container, and Dolby Vision Rendering uses a fixed 600-nit TV-led target. The original CB1 GPU expansion retains SDR blacks, follows a shared diffuse response and expands highlights; the peak is a ceiling, not the brightness of every white pixel. The Dolby Vision L1 statistics describe the expanded picture and L3 is neutral. No Dolby Vision metadata is attributed to SDR input. Quick Switch changes only the current playback; availability follows the actual source import, GPU and HDMI sink. Native SDR and its selected video upscaler remain available. 24 fps conversions were qualified on N100 and Ryzen 5 7430U; 4K60 conversion can exceed the N100’s GPU headroom, particularly with on-screen controls.
+Native SDR is unchanged and selected by default. For eligible progressive SDR sources, HDR10 Conversion uses the configured HDR10 target (1,000 nits by default), and Dolby Vision Rendering uses a fixed 600-nit TV-led target. A saved SDR-to-HDR expansion profile can optionally shape HDR10 Conversion. Dolby Vision Rendering uses CB1 GPU expansion. The Dolby Vision L1 statistics describe the expanded picture and L3 is neutral. No Dolby Vision metadata is attributed to SDR input. Quick Switch changes only the current playback; availability follows the actual source import, GPU and HDMI sink. Native SDR and its selected video upscaler remain available. 24 fps conversions were qualified on N100 and Ryzen 5 7430U; 4K60 conversion can exceed the N100’s GPU headroom, particularly with on-screen controls.

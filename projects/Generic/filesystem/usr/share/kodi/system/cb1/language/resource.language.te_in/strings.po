@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision అప్రమేయ ప్లేబ్యాక్"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : సూచన"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision సూచన"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+ మార్పిడి"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : అప్రమేయం"
+msgid "Kodi Default"
+msgstr "Kodi అప్రమేయం"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 రెండరింగ్ మూల మెటాడేటాను ఉపయోగిస్తుంది. LLDV Reference : HDR10 అవుట్‌పుట్ కాన్ఫిగర్ చేసిన డిస్‌ప్లే గరిష్ఠ ప్రకాశం, నలుపు స్థాయి, రంగు వ్యాప్తికి మ్యాప్ చేస్తుంది. HDR10+ చిత్ర గణాంకాలు, ప్రాతినిధ్యం వహించగల సర్దుబాట్లను అనుకూల డిస్‌ప్లేకు పంపుతుంది."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : రెండరింగ్"
+msgid "HDR10 Rendering"
+msgstr "HDR10 రెండరింగ్"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference మార్పిడి"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10 అప్రమేయ ప్లేబ్యాక్"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : అప్రమేయం"
+msgid "Kodi Default"
+msgstr "Kodi అప్రమేయం"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : రెండరింగ్"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision రెండరింగ్"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision అనుకూల HDR మ్యాపింగ్"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "HDR లక్ష్య రంగు వ్యాప్తిని సెట్ చేయి"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "రెండరింగ్ అదనపు సామర్థ్యం నిరంతరం సరిపోనప్పుడు మారండి. నిలిపివేస్తే Master Reference కచ్చితంగా కొనసాగుతుంది."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : మార్పిడి"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ మార్పిడి"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "చిత్రంతో కలపడానికి ముందు బిట్‌మ్యాప్ ఉపశీర్షికలను మాత్రమే వాటి సృష్టి రంగు స్థలంలో సర్దుబాటు చేయండి. 100% అసలు రంగులను ఉంచుతుంది. పాజ్‌లో ఉన్నప్పుడూ మార్పులు వర్తిస్తాయి. టెక్స్ట్ ఉపశీర్షికలు, డిస్క్ మెనూలు, సినిమా పిక్సెల్‌లు మారవు."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : రెండరింగ్"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision రెండరింగ్"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "HDR10+ మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : మూల రూపం"
+msgid "HDR10+ Native"
+msgstr "HDR10+ మూల రూపం"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "సరిపోలే మెటాడేటా లేకుండా ఇప్పటికే కత్తిరించిన ఫైల్‌లకు మాత్రమే స్థాయి 5 అంచులను విస్మరించండి. Kodi జూమ్, స్థానం ఇప్పటికీ వర్తిస్తాయి. నిలిపివేస్తే సృష్టికర్త నిర్ణయించిన సక్రియ ప్రాంతం ఉంటుంది; స్వయంచాలక కారక నిష్పత్తి సవరణ జరగదు."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : మార్పిడి"
+msgid "SDR Conversion"
+msgstr "SDR మార్పిడి"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "సక్రియం · బలవంతం · ప్రయోగాత్మకం"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : మూల రూపం"
+msgid "HDR10 Native"
+msgstr "HDR10 మూల రూపం"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : మూల రూపం"
+msgid "HLG Native"
+msgstr "HLG మూల రూపం"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "పరిమిత"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "బూడిద స్థాయి"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR మూల రూపం"

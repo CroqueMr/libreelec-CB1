@@ -15,6 +15,7 @@ class PreparedGUI(unittest.TestCase):
         program = r'''
 #include <cassert>
 #include <iostream>
+#include <optional>
 struct CServiceBroker {
  struct GUI {GUI&GetWindowManager(){return *this;}bool HasDirtyRegions(){return false;}};
  static GUI*GetGUI(){static GUI value;return &value;}
@@ -24,7 +25,9 @@ struct CRenderSystemGLES {
   bool BeginRender() { ++guiPasses; return true; }
 };
 struct CWinSystemGbmGLESContext : CRenderSystemGLES {
-  bool m_cb1FramePending=true,m_dvFrame=true,kmsPending=true;
+  struct { void reset(){} } m_nativeCurveDraw;bool m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+  std::optional<int> m_nativeStudioPeak=1;
+ bool m_cb1FramePending=true,m_dvFrame=true,kmsPending=true;
   bool m_guiCacheValid=true;
   unsigned submitted=0,ordinaryPasses=0;
   void BeginDeferredOrdinaryVideo() { ++ordinaryPasses; }
@@ -42,6 +45,7 @@ int main() {
   CWinSystemGbmGLESContext window;
   // The old KMS page still holds the queue; the next prepared picture owns its GUI.
   assert(!window.BeginRender());
+  assert(!window.m_nativeStudioPeak);
   assert(window.guiPasses==0 && window.submitted==0 && window.ordinaryPasses==0);
   window.kmsPending=false;
   const bool draw=window.BeginRender();

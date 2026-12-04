@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "ነባሪ የDolby Vision ማጫወት"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : ማጣቀሻ"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision ማጣቀሻ"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "ወደ HDR10 / HDR10+ መቀየር"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : ነባሪ"
+msgid "Kodi Default"
+msgstr "Kodi ነባሪ"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "የHDR10 ምስል አቀራረብ የምንጩን ዲበ ውሂብ ይጠቀማል። LLDV Reference : HDR10 ውጤት ከተዘጋጁት የማሳያ ብሩህነት ጫፍ፣ የጥቁር ደረጃ እና የቀለም ክልል ጋር ያዛምዳል። HDR10+ የምስል ስታቲስቲክስንና ሊወከሉ የሚችሉ ማስተካከያዎችን ወደ ተኳሃኝ ማሳያ ይልካል።"
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : ምስል አቀራረብ"
+msgid "HDR10 Rendering"
+msgstr "HDR10 ምስል አቀራረብ"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : በLLDV Reference መቀየር"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "ነባሪ የHDR10 ማጫወት"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : ነባሪ"
+msgid "Kodi Default"
+msgstr "Kodi ነባሪ"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : ምስል አቀራረብ"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision ምስል አቀራረብ"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision ተለዋዋጭ HDR ማመሳሰል"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "የHDR ዒላማ ቀለም ክልልን አስተካክል"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "የምስል አቀራረብ ትርፍ አቅም ያለማቋረጥ በቂ ካልሆነ ቀይር። ሲጠፋ Master Reference ጥብቅ ሆኖ ይቀራል።"
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : መቀየር"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ መቀየር"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "ከማዋሃድ በፊት የምስል ንዑስ ርዕሶችን ብቻ በተፈጠሩበት የቀለም ጎራ አስተካክል። 100% የመጀመሪያ ቀለሞችን ይጠብቃል። ለውጦቹ ማጫወት ባለበት ሲቆምም ይተገበራሉ። የጽሑፍ ንዑስ ርዕሶች፣ የዲስክ ምናሌዎችና የፊልም ፒክስሎች አይቀየሩም።"
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : ምስል አቀራረብ"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision ምስል አቀራረብ"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "ለHDR10+ ምንጮች ነባሪውን የማጫወቻ ዑደት ምረጥ። አዲስ ፋይሎች ይህን ነባሪ ይጠቀማሉ። የማጫወቻ ምናሌ ምርጫዎች ለአሁኑ ፋይል ብቻ ይተገበራሉ። የKodi ነባሪ የKodi መደበኛ ማጫወቻን ይጠቀማል።"
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : በተፈጥሮው"
+msgid "HDR10+ Native"
+msgstr "HDR10+ በተፈጥሮው"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "ደረጃ 5 ዳርቻዎችን የሚዛመድ ዲበ ውሂብ ሳይኖር ቀድሞ ለተቆረጡ ፋይሎች ብቻ ችላ በል። የKodi ማጉላትና አቀማመጥ አሁንም ይተገበራሉ። ሲጠፋ የተፈጠረውን ንቁ ቦታ ይጠብቃል፤ የምጥጥነ ገጽታ ራስ-ሰር ማስተካከያ አይደረግም።"
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : መቀየር"
+msgid "SDR Conversion"
+msgstr "SDR መቀየር"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "ንቁ · በግድ · ሙከራዊ"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : በተፈጥሮው"
+msgid "HDR10 Native"
+msgstr "HDR10 በተፈጥሮው"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : በተፈጥሮው"
+msgid "HLG Native"
+msgstr "HLG በተፈጥሮው"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "የተገደበ"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "የግራጫ ደረጃዎች"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR በተፈጥሮው"

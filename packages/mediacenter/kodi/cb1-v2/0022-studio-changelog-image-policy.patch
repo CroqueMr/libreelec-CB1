@@ -1,0 +1,25 @@
+From 9186217890364a928eb1f2298920fd1f53d629e2 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Fri, 4 Dec 2026 14:15:05 +0100
+Subject: [PATCH] kodi: allow GitHub changelog images in Studio
+
+---
+ xbmc/network/httprequesthandler/HTTPStudioHandler.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 3708459..e964fa5 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -565,7 +565,7 @@ MHD_RESULT CHTTPStudioHandler::Reply(std::string response,const char* type,int s
+   m_data=std::move(response);m_range.SetData(m_data.data(),m_data.size());
+   m_response.type=HTTPMemoryDownloadNoFreeCopy;m_response.status=status;m_response.contentType=type;m_response.totalLength=m_data.size();
+   m_response.headers.emplace("Cache-Control","no-store");m_response.headers.emplace("X-Content-Type-Options","nosniff");
+-  m_response.headers.emplace("Content-Security-Policy","default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
++  m_response.headers.emplace("Content-Security-Policy","default-src 'self'; img-src 'self' data: https://github.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com https://release-assets.githubusercontent.com https://opengraph.githubassets.com; style-src 'self'; script-src 'self'; frame-ancestors 'none'");
+   return MHD_YES;
+ }
+ HttpResponseRanges CHTTPStudioHandler::GetResponseData() const { return {m_range}; }
+-- 
+2.43.0
+

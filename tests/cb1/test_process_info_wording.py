@@ -42,9 +42,9 @@ class ProcessInfoWordingTests(unittest.TestCase):
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         repo=Path(__file__).resolve().parents[2]
         strings=(tree/'addons/resource.language.en_gb/resources/strings.po').read_text()
-        for number,label in {40866:'Kodi : Default',40867:'Dolby Vision : Rendering',
-                             40970:'Dolby Vision : Rendering',41014:'HDR10+ : Native',
-                             41310:'HDR10 : Native',41311:'HLG : Native'}.items():
+        for number,label in {40866:'Kodi Default',40867:'Dolby Vision Rendering',
+                             40970:'Dolby Vision Rendering',41014:'HDR10+ Native',
+                             41310:'HDR10 Native',41311:'HLG Native'}.items():
             entry=re.search(r'msgctxt "#'+str(number)+r'"\nmsgid "([^"\n]*)"',strings)
             self.assertIsNotNone(entry,number)
             self.assertEqual(entry.group(1),label)
@@ -101,7 +101,7 @@ int main(){
  assert(p["DV.AIL1"]=="15 | 3100 | 1100");
  output={};refresh();
  for(const auto* key:{"DV.AIModel","DV.BeforeAI","DV.AIL1","DV.AIL3","DV.OutputL1","DV.Reconstruction"})assert(p[key].empty());
- assert(p["DV.Mode"]=="Kodi : Default" && p["DV.ActivePolicy"]==p["DV.Mode"]);
+ assert(p["DV.Mode"]=="Kodi Default" && p["DV.ActivePolicy"]==p["DV.Mode"]);
  data.outputType=VideoOutputType::HDR10;refresh();
  assert(p["DV.Mode"]=="41310" && p["DV.ActivePolicy"]==p["DV.Mode"]);
  CServiceBroker::GetDataCacheCore().hdr10Plus=true;refresh();
@@ -145,18 +145,23 @@ int main() {
  CAPTURE
  // Commit releases the pending plan; later settings must not leak into telemetry.
  rendered={};
- struct {int panel=1,gamut=1,sdrPreset=0;double peak=9999,sdrGamma=2.4;} m_requested;
+ struct {int panel=1,gamut=1,sdrPreset=0;double peak=9999,sdrGamma=2.4;unsigned revision=99;} m_requested;
  struct {unsigned revision=17;} m_pendingIdentity;
+ struct {uint64_t selectionRevision=31;} submission;
  VideoProcessingInfo::Output output;
  const float peak=1234.5;
  auto publish=[&](dvbridge_mode m_effectiveMode,int displayGamut) { PUBLICATION };
  publish(DVBRIDGE_MODE_HDR10_EXPERT,displayGamut);
  assert(output.gamut==2 && output.manualPeak==1234.5 && output.displayBlack==0.0042);
- assert(output.revision==17);
+ assert(output.revision==17 && output.selectionRevision==31);
+ ++m_requested.revision;
  publish(DVBRIDGE_MODE_ENHANCED_DV,displayGamut);
  assert(output.gamut==1 && output.manualPeak==9999 && output.displayBlack==0);
+ assert(output.selectionRevision==31);
+ submission.selectionRevision=32;
  m_effectiveMode=DVBRIDGE_MODE_SDR;rendered.container.primaries=PL_COLOR_PRIM_BT_2020;
- { CAPTURE publish(DVBRIDGE_MODE_SDR,displayGamut); assert(output.gamut==DVBRIDGE_GAMUT_BT2020); }
+ { CAPTURE publish(DVBRIDGE_MODE_SDR,displayGamut); assert(output.gamut==DVBRIDGE_GAMUT_BT2020);
+   assert(output.selectionRevision==32 && output.revision==17); }
 }
 '''.replace('CAPTURE',capture).replace('PUBLICATION',publication)
         with tempfile.TemporaryDirectory(prefix='cb1-accepted-mapping-') as temp:
@@ -308,7 +313,7 @@ int main() {
         panel=english_panel(PANEL, TREE)
         rows=(panel.findall('.//include[@content="DVInfoRow"]')+
               panel.findall('.//include[@content="DVStackedRow"]'))
-        self.assertEqual(len(rows),77)
+        self.assertEqual(len(rows),78)
         self.assertEqual(sum('Property(DV.DisplayBlack)' in r.find('./param[@name="value"]').get('value')
                              for r in rows), 1)
         self.assertIsNone(panel.find('./variable[@name="DVAudioOutput"]'))
@@ -317,9 +322,13 @@ int main() {
         def row_for(prop):
             return next(r for r in rows if r.find('./param[@name="value"]').get('value')==
                         '$INFO[Window(playerprocessinfo).Property('+prop+')]')
-        expected={'DV.Fallback':'Fallback'}
-        for prop,label in expected.items():
-            self.assertEqual(row_for(prop).find('./param[@name="label"]').get('value'),label)
+        self.assertEqual(row_for('DV.Fallback').find('./param[@name="label"]').get('value'),
+                         'Fallback')
+        headings = panel.findall('./include[@name="DVProcessLayout"]//include[@content="DVColumnHeading"]')
+        processing = next(h for h in headings if h.find('./param[@name="title"]').get('value') == 'Processing')
+        self.assertEqual(processing.find('./param[@name="secondary"]').get('value'), '$VAR[DVPanelProfile]')
+        profile = panel.find('./variable[@name="DVPanelProfile"]/value')
+        self.assertIn('Property(DV.ToneCurve)', profile.text)
         # Each list of levels is a row of chips under its own caption.
         sections={s.find('./param[@name="label"]').get('value'):s.find('./param[@name="visible"]').get('value')
                   for s in panel.findall('.//include[@content="DVSection"]')

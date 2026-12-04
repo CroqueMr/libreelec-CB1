@@ -80,7 +80,7 @@ struct CWinSystemGbm {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<DisplayInfo> m_info=std::make_shared<DisplayInfo>();
  std::optional<uint64_t> m_queuedHdrMetadata;
- CDRMPropertyBlob m_hdrBlob;
+ CDRMPropertyBlob m_hdrBlob;std::optional<hdr_output_metadata> m_hdrWire;
  KODI::UTILS::Eotf m_eotf=KODI::UTILS::Eotf::TRADITIONAL_SDR;
  bool SetHDR(const VideoPicture* videoPicture) BODY
 };

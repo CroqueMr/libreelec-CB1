@@ -33,11 +33,14 @@ class TelemetryLifecycleTests(unittest.TestCase):
 #include "cores/VideoProcessingInfo.h"
 #include <mutex>
 #include <memory>
+struct VideoPicture;
 class CDataCacheCore {
 public:
  uint64_t ResetVideoProcessingInfo(); uint64_t GetVideoProcessingGeneration();
  bool SetVideoProcessingInfo(uint64_t generation,const VideoProcessingInfo& info);
  VideoProcessingInfo GetVideoProcessingInfo();
+ std::shared_ptr<const VideoPicture> m_presentedTestImage;
+ uint64_t m_presentedCaptureSerial{};
  std::mutex m_videoPlayerSection; VideoProcessingInfo m_videoProcessingInfo;
  std::shared_ptr<void> m_videoSourceSideData;
  uint64_t m_videoProcessingGeneration{}; bool m_hasAVInfoChanges{};
@@ -67,6 +70,11 @@ std::shared_ptr<DRMBase> m_DRM=std::make_shared<CDRMAtomic>();
 bool m_dvRollbackFailed=true,m_dvFatalConsumed=false;
 DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
 std::mutex m_dvCapabilityMutex;
+unsigned recordedFailures{};
+void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,int error){
+ ++recordedFailures;
+ assert(reason==DVBRIDGE::OutputReason::RestoreFailed && error==0);
+}
 bool RecoverDVActivation() {return false;}
 struct VideoPicture {DVBRIDGE::SourceInfo doviSourceInfo;};
 namespace DVBRIDGE {void DiagnosticStage(const char*){}}
@@ -109,6 +117,7 @@ int main() {
  assert(cache.GetVideoProcessingInfo().transaction.stage=="Failed commit");
  assert(cache.GetVideoProcessingInfo().output.flags==CDVPlaybackInfo::HDMI);
  assert(!failedRestore({dv}));
+ assert(recordedFailures==1);
  assert(cache.GetVideoProcessingInfo().transaction.reason==VideoProcessingReason::RestoreFailed);
  assert(cache.GetVideoProcessingInfo().output.flags==CDVPlaybackInfo::HDMI);
  // Admitted Basic is usable for rendering while still explaining HDR10+ compatibility.

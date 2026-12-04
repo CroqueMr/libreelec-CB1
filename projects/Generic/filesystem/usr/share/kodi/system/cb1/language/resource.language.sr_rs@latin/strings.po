@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Podrazumevana reprodukcija Dolby Vision"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Referentno"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Referentno"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Konverzija HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Podrazumevano"
+msgid "Kodi Default"
+msgstr "Kodi Podrazumevano"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 iscrtavanje koristi metapodatke izvora. LLDV Reference : HDR10 izlaz mapira sliku prema podešenoj vršnoj luminanciji, nivou crne i rasponu boja ekrana. HDR10+ šalje statistiku slike i korekcije koje se mogu predstaviti kompatibilnom ekranu."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Iscrtavanje"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Iscrtavanje"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Konverzija LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Podrazumevana reprodukcija HDR10"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Podrazumevano"
+msgid "Kodi Default"
+msgstr "Kodi Podrazumevano"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Iscrtavanje"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Iscrtavanje"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Prilagodljivo HDR mapiranje"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Prilagodljivo HDR mapiranje"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Podesi ciljni raspon boja HDR"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Prebaci kada je rezerva za iscrtavanje duže vreme nedovoljna. Isključeno zadržava strogi Master Reference."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Konverzija"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Konverzija"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Prilagođava samo rasterske titlove u njihovom izvornom domenu pre komponovanja. 100% zadržava izvorne boje. Promene važe i tokom pauze. Tekstualni titlovi, meniji diskova i pikseli filma ostaju nepromenjeni."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Iscrtavanje"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Iscrtavanje"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Izaberite podrazumevanu putanju reprodukcije HDR10+ izvora. Nove datoteke koriste ovo podešavanje. Izbori u meniju reprodukcije važe samo za trenutnu datoteku. Podrazumevani režim Kodi koristi izvornu reprodukciju Kodi."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Izvorno"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Izvorno"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Zanemaruje margine Level 5 samo za datoteke koje su već isečene bez odgovarajućih metapodataka. Zumiranje i položaj Kodi i dalje se primenjuju. Isključeno zadržava aktivnu oblast koju je zadao autor; ne vrši se automatska korekcija odnosa stranica."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Konverzija"
+msgid "SDR Conversion"
+msgstr "SDR Konverzija"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Aktivno · prinudno · eksperimentalno"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Izvorno"
+msgid "HDR10 Native"
+msgstr "HDR10 Izvorno"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Izvorno"
+msgid "HLG Native"
+msgstr "HLG Izvorno"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Ograničeni"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Nijanse sive"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Izvorno"

@@ -23,6 +23,7 @@ extern "C" {
 #define PL_LIBAV_IMPLEMENTATION 0
 #include <libplacebo/utils/libav.h>
 }
+#include "cores/VideoPlayer/CB1ToneCurveColor.h"
 struct Side {
  AVDynamicHDRPlus metadata{};
  unsigned Serial()const{return 7;}unsigned Generation()const{return 9;}
@@ -42,7 +43,7 @@ extern "C" bool dvbridge_gl_frame_import(dvbridge_gl_frame* out,pl_gpu,dvbridge_
 }
 extern "C" void dvbridge_gl_frame_set_chroma(dvbridge_gl_frame*,pl_chroma_location){}
 pl_chroma_location SourceChroma(AVChromaLocation,unsigned){return PL_CHROMA_LEFT;}
-bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const Layer& layer,unsigned* hdrInputUsed=nullptr) HELPER
+bool ImportDVLayer(dvbridge_gl_frame* frame,pl_gpu gpu,const Layer& layer,unsigned* hdrInputUsed=nullptr,bool managedSDR=false) HELPER
 int main(){
  Layer layer;layer.hdr.max_luma=1000;
  auto& metadata=layer.sourceSideData->metadata;
@@ -112,7 +113,7 @@ int main(){
             build=subprocess.run(['cc','-std=c11','-I'+str(repo/'CB1/src'),*flags,
                 '-c',str(repo/'CB1/src/cb1_hdr10plus_dovi.c'),'-o',str(root/'adapter.o')],env=env,capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
-            build=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),str(root/'test.cpp'),
+            build=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),'-I'+str(TREE/'xbmc'),str(root/'test.cpp'),
                 str(root/'adapter.o'),*flags,'-lm','-o',str(root/'test')],env=env,capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             symbols=subprocess.check_output(['nm','-u',str(root/'test')],text=True)
@@ -184,13 +185,19 @@ int main(){for(int c:{0,1,2,3}){Frame f{c};int expected=c?c+10:PL_CHROMA_TOP_LEF
         policy = policy[start:policy.index('  const double elPts', start)]
         helper = ''
         if 'bool ImportDVLayer(' in text:
-            helper = 'bool ImportDVLayer(dvbridge_gl_frame* frame, int gpu, const Layer& layer,unsigned* hdrInputUsed=nullptr) ' + body(text, 'bool ImportDVLayer(')
+            helper = 'bool ImportDVLayer(dvbridge_gl_frame* frame, int gpu, const Layer& layer,unsigned* hdrInputUsed=nullptr,bool managedSDR=false) ' + body(text, 'bool ImportDVLayer(')
         if 'SourceChroma(' in text:
             helper = 'int SourceChroma(int source,unsigned profile) ' + body(text, 'SourceChroma(') + helper
         program = r'''
 #include <cassert>
 #include <limits>
 #include <array>
+#include <optional>
+namespace CB1::ToneCurves {
+struct SDRColor {int matrix,primaries,transfer;};
+// Managed SDR color resolution is outside this chroma-siting fixture.
+std::optional<SDRColor> ResolveSDRSourceColor(int,int,int,bool){assert(false);return {};}
+}
 constexpr int AVCHROMA_LOC_UNSPECIFIED=0,AVCHROMA_LOC_LEFT=1,AVCHROMA_LOC_CENTER=2,AVCHROMA_LOC_TOPLEFT=3,
        PL_CHROMA_UNKNOWN=10,PL_CHROMA_LEFT=11,PL_CHROMA_CENTER=12,PL_CHROMA_TOP_LEFT=13;
 constexpr int PL_COLOR_SYSTEM_BT_2020_NC=1,PL_COLOR_PRIM_BT_2020=2,

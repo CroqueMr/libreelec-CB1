@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Luajtja e parazgjedhur Dolby Vision"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Referencë"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Referencë"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Konvertimi HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Parazgjedhur"
+msgid "Kodi Default"
+msgstr "Kodi Parazgjedhur"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "Renderimi HDR10 përdor metatëdhënat e burimit. LLDV Reference : dalja HDR10 hartëzon figurën sipas luminancës kulmore, nivelit të së zezës dhe gamës së konfiguruar të ekranit. HDR10+ dërgon statistikat e figurës dhe rregullimet që mund të përfaqësohen te një ekran i përputhshëm."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Renderim"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Renderim"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : Konvertim LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Luajtja e parazgjedhur HDR10"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Parazgjedhur"
+msgid "Kodi Default"
+msgstr "Kodi Parazgjedhur"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Renderim"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Renderim"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Hartëzim përshtatës HDR"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Hartëzim përshtatës HDR"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Cakto gamën e synuar HDR"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Kalo kur rezerva e renderimit mbetet e pamjaftueshme për një kohë të gjatë. Çaktivizimi e mban Master Reference të rreptë."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Konvertim"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Konvertim"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Rregullo vetëm titrat bitmap në domenin ku janë krijuar, para kompozimit. 100% ruan ngjyrat origjinale. Ndryshimet zbatohen edhe gjatë pauzës. Titrat tekstualë, menytë e disqeve dhe pikselët e filmit nuk ndryshojnë."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Renderim"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Renderim"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Zgjidh rrugën e parazgjedhur të luajtjes për burimet HDR10+. Skedarët e rinj përdorin këtë cilësim. Zgjedhjet në menynë e luajtjes vlejnë vetëm për skedarin aktual. Mënyra e parazgjedhur e Kodi përdor luajtjen origjinale të Kodi."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Origjinal"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Origjinal"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Shpërfill kufijtë e nivelit 5 vetëm për skedarët e prerë më parë pa metatëdhëna përkatëse. Zmadhimi dhe pozicionimi i Kodi vazhdojnë të zbatohen. Çaktivizimi ruan zonën aktive të përcaktuar nga autori; nuk kryhet korrigjim automatik i raportit të pamjes."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Konvertim"
+msgid "SDR Conversion"
+msgstr "SDR Konvertim"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Aktive · e detyruar · eksperimentale"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Origjinal"
+msgid "HDR10 Native"
+msgstr "HDR10 Origjinal"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Origjinal"
+msgid "HLG Native"
+msgstr "HLG Origjinal"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "I kufizuar"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Shkallë gri"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Origjinal"

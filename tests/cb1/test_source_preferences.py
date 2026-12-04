@@ -14,10 +14,13 @@ class SourcePreferencesTests(unittest.TestCase):
     def test_settings_offer_independent_source_appropriate_choices(self):
         settings = ET.parse(TREE / 'system/settings/settings.xml')
         plain = settings.find(".//setting[@id='dvbridge.hdr10source']")
+        sdr = settings.find(".//setting[@id='dvbridge.sdrsource']")
         plus = settings.find(".//setting[@id='dvbridge.hdr10plussource']")
         self.assertIsNotNone(plus, 'HDR10+ requires its own saved preference')
         self.assertEqual([x.text for x in plain.findall('constraints/options/option')], ['1','2','0','4'])
         self.assertEqual([x.text for x in plus.findall('constraints/options/option')], ['3','5','0','4'])
+        self.assertEqual({x.text: x.get('label') for x in sdr.findall('constraints/options/option')},
+                         {'0': '42656', '2': '40867', '6': '42602', '7': '42629'})
         self.assertEqual(plain.findtext('default'), '0')
         self.assertEqual(plus.findtext('default'), '0')
 
@@ -28,11 +31,18 @@ class SourcePreferencesTests(unittest.TestCase):
                         'inline OutputSelection SelectOutput(')
         source=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         menu = body(source, 'bool CDVPlaybackModes::ShowMenu(')
-        definitions=re.search(r'struct Choice.*?dvChoices\[\].*?;',source,re.S).group()
-        choices = definitions+menu[menu.index('  const auto nativeSource='):
-                                   menu.index('  const auto choiceSetting=')]
-        writes = menu[menu.index('    const auto& choice=choices[selected];'):menu.index('    if (settingsMenu) settings->Save();')]
+        signature = 'CurveSource CurveSourceFor(StreamHdrType source)'
+        definitions = 'using CB1::ToneCurves::CurveCircuit; using CB1::ToneCurves::CurveSource;\n' + signature + " " + body(source, signature)
+        for helper in ('bool AdaptiveParent(CurveCircuit circuit)', 'bool PresetOnly(CurveCircuit circuit)'):
+            definitions += '\n' + helper + ' ' + body(source, helper)
+        choices = menu[menu.index('  const auto nativeSource='):
+                       menu.index('  const auto choiceSetting=')]
+        apply = body(menu, "auto applyChoice =")
+        selection = apply[:apply.index('      const auto currentSource =')].lstrip('{')
+        writes = apply[apply.index('      bool reprime = false;'):apply.index('      if (settingsMenu) settings->Save();')]
+        shared = source[source.index('bool ApplyLivePlaybackChoice('):source.index('void ReprimePlaybackChoice()')]
         program = r'''
+#include <array>
 #include <atomic>
 #include <bit>
 #include <cmath>
@@ -45,9 +55,13 @@ class SourcePreferencesTests(unittest.TestCase):
 #include <cassert>
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+#include "cores/VideoPlayer/CB1ToneCurveRoute.h"
+#include "dialogs/DVPlaybackCurveMenu.h"
 struct Settings {
  std::map<std::string,int> ints;
  int GetInt(const char* id){return ints[id];}
@@ -57,8 +71,10 @@ struct Settings {
 };
 auto stored=std::make_shared<Settings>();
 struct Component {auto GetSettings(){return stored;}} component;
-struct CServiceBroker {static auto GetSettingsComponent(){return &component;}};
+struct Cache {uint64_t GetVideoProcessingGeneration()const{return 1;}};
+struct CServiceBroker {static auto GetSettingsComponent(){return &component;}static Cache& GetDataCacheCore(){static Cache c;return c;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
@@ -69,15 +85,31 @@ struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities
  static inline Snapshot current; static Snapshot Read(){return current;}};
 }
 enum class StreamHdrType {HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_DOLBYVISION,HDR_TYPE_NONE,HDR_TYPE_HLG};
+SOURCE_FOR
+struct CurveReference {uint64_t id{},revision{};bool adaptive{};};
+struct LldvMenuChoice {int preference{};uint32_t connector{};uint64_t edid{};unsigned transportBit{};};
+namespace CB1::Processing {struct ProfileTarget {DVBRIDGE::LldvTransport transport;};}
+LIVE_CHOICE_FUNCTIONS
 bool choose(StreamHdrType type,int selected,bool settingsMenu=false){
- auto settings=stored;auto SourceType=[&]{return type;};
+ auto settings=stored;auto SourceType=[&]{return type;};auto PlayingSDR=[&]{return type==StreamHdrType::HDR_TYPE_NONE;};
  CHOICES
  assert(selected>=0 && selected<count);(void)source;
+ const auto& choice=choices[selected];
+ [[maybe_unused]] int failureLabel=42627; [[maybe_unused]] bool cancelled=false;
+ constexpr uint64_t generation=1;
+ using CB1::ToneCurves::CurveCircuit;
+ const std::optional<CurveCircuit> circuit;
+ const struct { uint64_t GetVideoProcessingGeneration()const{return 1;} } cache;
+ const std::optional<CurveReference> curve;
+ const std::optional<LldvMenuChoice> lldvFormat;
+ const CB1::Processing::ProfileTarget selectedTarget{};
+ SELECTION
  WRITES
  return true;
 }
 int main(){
  using namespace DVBRIDGE;
+ stored->ints["dvbridge.legacycircuits"]=1;
  stored->ints["dvbridge.hdr10source"]=1;
  stored->ints["dvbridge.hdr10plussource"]=3;
  stored->ints["dvbridge.outputmode"]=1;
@@ -98,6 +130,7 @@ int main(){
  OutputCapabilities caps;caps.sourceKnown=caps.isHDR10=caps.processingKnown=caps.nativeDV=true;
  for(auto& mode:caps.processing)mode={true,OutputReason::None};
  assert(SelectOutput(initial,caps).route==OutputRoute::NativeDV);
+ assert(SelectOutput(initial,caps).policy.mode==DVBRIDGE_MODE_STANDARD);
  caps.hdr10PlusSource=true;caps.isHDR10Plus=true;
  assert(SelectOutput(initial,caps).route==OutputRoute::NativeDV);
  caps.nativeDV=false;
@@ -149,6 +182,11 @@ int main(){
  assert(stored->ints["dvbridge.hdr10source"]==2 && stored->ints["dvbridge.hdr10plussource"]==0);
  assert(FrameOutputSettings().output==OutputMode::MasterReference);
  assert(FrameOutputSettings().hdr10Source==HDR10SourceMode::EnhancedDV);
+ assert(SelectOutput(FrameOutputSettings(),caps).policy.mode==DVBRIDGE_MODE_MASTER_REFERENCE);
+ assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,1));
+ assert(SelectOutput(FrameOutputSettings(),caps).policy.mode==DVBRIDGE_MODE_REFERENCE_COMPACT);
+ assert(stored->ints["dvbridge.outputmode"]==1 && stored->ints["dvbridge.hdr10method"]==1);
+ assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,0));
  // Settings edit the next-file default, preserving this file's live Master choice.
  assert(choose(StreamHdrType::HDR_TYPE_NONE,5,true));
  assert(FrameOutputSettings().output==OutputMode::MasterReference);
@@ -179,31 +217,65 @@ int main(){
  sdrCaps.sourceKnown=sdrCaps.isSDR=sdrCaps.processingKnown=sdrCaps.nativeDV=sdrCaps.hdr10=true;
  sdrCaps.sdrExpansion={ModeAdmission{true,OutputReason::None},ModeAdmission{true,OutputReason::None}};
  auto menuReason=[](OutputCapabilities caps,OutputPreferences preferences,bool sdrMenu,int value){
-  struct {int value;} option{value};auto reason=OutputReason::None;
-  SDR_MENU
+  struct {int value;} options[]={{value}};
+  auto reason=OutputReason::None;
+  for (auto& option : options) {
+    SDR_MENU
+  }
   return reason;
  };
  OutputCapabilities menuCaps=sdrCaps;
  menuCaps.sourceKnown=menuCaps.isSDR=false;
  assert(menuReason(menuCaps,sdrDefault,true,0)==OutputReason::None);
  assert(menuReason(menuCaps,sdrDefault,true,1)==OutputReason::ProcessingPending);
- assert(menuReason(menuCaps,sdrDefault,true,2)==OutputReason::ProcessingPending);
  menuCaps.sourceKnown=true;
  assert(menuReason(menuCaps,sdrDefault,true,1)==OutputReason::SourceIneligible);
- assert(menuReason(menuCaps,sdrDefault,true,2)==OutputReason::SourceIneligible);
  assert(menuReason(sdrCaps,sdrDefault,true,1)==OutputReason::None);
- assert(menuReason(sdrCaps,sdrDefault,true,2)==OutputReason::None);
 
  assert(SelectOutput(sdrDefault,sdrCaps).route==OutputRoute::Vanilla);
+ auto custom=sdrDefault;
+ for(auto mode:{SDRSourceMode::CurveSDR,SDRSourceMode::CurveHDR10}) {
+  custom.sdrSource=mode;
+  assert(SelectSDRExpansionOutput(custom,sdrCaps).reason==OutputReason::NoGPUProcessing);
+ }
+ activeOutputSelectors=ReadDefaultOutputSelectors();
+ const auto sdrSlot=static_cast<size_t>(CB1::ToneCurves::CurveCircuit::SdrDefault);
+ assert(NativeSDRFramePreferences(sdrSlot)->revision==sdrDefault.revision);
+ activeOutputSelectors->curveChoices[0]=9; // Different circuit must not affect raw SDR.
+ assert(NativeSDRFramePreferences(sdrSlot));
+ activeOutputSelectors->curveChoices[sdrSlot]=7;
+ assert(!NativeSDRFramePreferences(sdrSlot));
+ activeOutputSelectors->curveChoices[sdrSlot]=7;
+ const auto on=FrameOutputSettings();
+ assert(on.curveChoices[sdrSlot]==7);
+ const auto expansionHdr=static_cast<size_t>(CB1::ToneCurves::CurveCircuit::SdrExpansionHdr10);
+ const auto expansionDv=static_cast<size_t>(CB1::ToneCurves::CurveCircuit::SdrExpansionDv);
+ activeOutputSelectors->curveChoices[expansionHdr]=13;
+ activeOutputSelectors->curveChoices[expansionDv]=14;
+ SetProcessingTweaksEnabled(false);
+ auto off=FrameOutputSettings();
+ assert(!off.processingTweaks && !off.curveChoices[sdrSlot] && off.revision!=on.revision);
+ assert(activeOutputSelectors->curveChoices[sdrSlot]==7 && NativeSDRFramePreferences(sdrSlot));
+ assert(!off.curveChoices[expansionHdr] && !off.curveChoices[expansionDv]);
+ assert(activeOutputSelectors->curveChoices[expansionHdr]==13 && activeOutputSelectors->curveChoices[expansionDv]==14);
+ assert(EffectiveProcessingValue(2.0f,1.0f)==1.0f);
+ activeOutputSelectors->curveChoices[sdrSlot]=8; // Edited while bypassed, never mutate stored association.
+ assert(!FrameOutputSettings().curveChoices[sdrSlot]);
+ SetProcessingTweaksEnabled(true);
+ auto restored=FrameOutputSettings();
+ assert(restored.processingTweaks && restored.curveChoices[sdrSlot]==8 && restored.revision!=off.revision);
+ assert(restored.curveChoices[expansionHdr]==13 && restored.curveChoices[expansionDv]==14);
+ assert(EffectiveProcessingValue(2.0f,1.0f)==2.0f);
+ activeOutputSelectors->curveChoices={};
  StreamTelemetry::current.transaction.capabilities=sdrCaps;
- assert(choose(StreamHdrType::HDR_TYPE_NONE,1));
+ assert(choose(StreamHdrType::HDR_TYPE_NONE,3));
  auto hdr=FrameOutputSettings();
- assert(hdr.sdrSource==SDRSourceMode::HDR10 && stored->ints["dvbridge.sdrsource"]==0);
- assert(SelectOutput(hdr,sdrCaps).route==OutputRoute::HDR10);
- sdrCaps.hdr10MaxBpc=8;
- assert(SelectOutput(hdr,sdrCaps).reason==OutputReason::HDR10LinkDepthTooLow);
- sdrCaps.hdr10MaxBpc=10;
- assert(choose(StreamHdrType::HDR_TYPE_NONE,2));
+ assert(hdr.sdrSource==SDRSourceMode::CurveHDR10 && stored->ints["dvbridge.sdrsource"]==0);
+ assert(CB1::ToneCurves::SelectCurveRoute(int(hdr.sdrSource),false,false,true,true,true).output==
+        CB1::ToneCurves::Output::HDR10);
+ assert(!CB1::ToneCurves::ConfirmCurveHDR10(8,true));
+ assert(CB1::ToneCurves::ConfirmCurveHDR10(10,true));
+ assert(choose(StreamHdrType::HDR_TYPE_NONE,1));
  auto dvExpanded=FrameOutputSettings();
  assert(dvExpanded.sdrSource==SDRSourceMode::DolbyVision);
  assert(SelectOutput(dvExpanded,sdrCaps).route==OutputRoute::NativeDV);
@@ -218,12 +290,12 @@ int main(){
  activeOutputSelectors.reset();
  assert(FrameOutputSettings().sdrSource==SDRSourceMode::Native);
 }
-'''.replace('HEADER', header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
+'''.replace('HEADER', header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'test.cpp').write_text(program)
-            built = subprocess.run(['c++', '-std=c++20', '-I'+str(root_repo/'CB1/src'),
+            built = subprocess.run(['c++', '-std=c++20', '-I'+str(Path(os.environ.get('CB1_TEST_ENGINE',str(root_repo/'CB1')))/'src'),
                 '-I'+str(TREE/'xbmc'), str(root/'test.cpp'), '-o', str(root/'test')],
                 capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
@@ -252,27 +324,42 @@ struct CSettingsBase {
  }
 };
 struct CSettings:CSettingsBase {
+ static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*) {return true;}
  bool Load(const TiXmlElement* root,bool& updated) IMPLEMENTATION
 };
 int main(){
- for(int old:{0,1,2,3})for(int explicitPlus:{-1,0,3,4,5})for(bool plusFirst:{false,true}){
+ for(int old:{0,1,2,3})for(int explicitPlus:{-1,0,3,4,5})for(bool plusFirst:{false,true})for(int explicitTweaks:{-1,0,1}){
   const auto plain="<setting id='dvbridge.hdr10source' default='true'>"+std::to_string(old)+"</setting>";
   const auto plus=explicitPlus<0 ? std::string{} :
    "<setting id='dvbridge.hdr10plussource'>"+std::to_string(explicitPlus)+"</setting>";
   const auto xml="<settings>"+(plusFirst?plus+plain:plain+plus)+
-   "<setting id='dvbridge.outputmode'>4</setting><setting id='dvbridge.hdr10method'>1</setting></settings>";
+   "<setting id='dvbridge.outputmode'>4</setting><setting id='dvbridge.hdr10method'>1</setting>"+
+   (explicitTweaks<0 ? std::string{} : "<setting id='dvbridge.processingtweaks'>"+std::string(explicitTweaks ? "true" : "false")+"</setting>")+"</settings>";
   TiXmlDocument doc;doc.Parse(xml.c_str());assert(!doc.Error());
   CSettings settings;bool updated=false;assert(settings.Load(doc.RootElement(),updated));
   assert(settings.loaded["dvbridge.hdr10source"]==std::to_string(old==3?0:old));
   if(explicitPlus>=0 || old==3)
    assert(settings.loaded["dvbridge.hdr10plussource"]==std::to_string(explicitPlus>=0?explicitPlus:3));
   else assert(!settings.loaded.contains("dvbridge.hdr10plussource"));
-  assert(updated==(old==3));
+  assert(updated==(old==3 || explicitTweaks<0));
+  assert(settings.loaded["dvbridge.processingtweaks"]==(explicitTweaks==0 ? "false" : "true"));
   assert(settings.loaded["dvbridge.outputmode"]=="4" && settings.loaded["dvbridge.hdr10method"]=="1");
   assert(std::string(doc.RootElement()->FirstChildElement("setting")->Attribute("id"))==
    (plusFirst && explicitPlus>=0 ? "dvbridge.hdr10plussource" : "dvbridge.hdr10source"));
  }
+ {
+  TiXmlDocument retired;
+  retired.Parse("<settings><setting id='dvbridge.hdr10source'>7</setting>"
+                "<setting id='dvbridge.sdrsource'>1</setting></settings>");
+  CSettings settings;bool updated=false;
+  assert(settings.Load(retired.RootElement(),updated) && updated);
+  assert(settings.loaded["dvbridge.hdr10source"]=="0");
+  assert(settings.loaded["dvbridge.sdrsource"]=="7");
+ }
+ TiXmlDocument fresh;fresh.Parse("<settings/>");
+ CSettings settings;bool updated=false;assert(settings.Load(fresh.RootElement(),updated));
+ assert(!updated && !settings.loaded.contains("dvbridge.processingtweaks"));
 }
 '''.replace('IMPLEMENTATION', implementation)
         # Use the pinned TinyXML implementation, not an XML-shaped mock.

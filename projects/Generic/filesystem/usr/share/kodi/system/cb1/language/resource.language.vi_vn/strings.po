@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Phát Dolby Vision mặc định"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : Tham chiếu"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision Tham chiếu"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "Chuyển đổi HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : Mặc định"
+msgid "Kodi Default"
+msgstr "Kodi Mặc định"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "Kết xuất HDR10 sử dụng siêu dữ liệu nguồn. LLDV Reference : Đầu ra HDR10 ánh xạ theo độ sáng đỉnh, mức đen và gam màu màn hình đã cấu hình. HDR10+ gửi số liệu thống kê hình ảnh và các tinh chỉnh có thể biểu diễn đến màn hình tương thích."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : Kết xuất"
+msgid "HDR10 Rendering"
+msgstr "HDR10 Kết xuất"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "Chuyển đổi HDR10 : LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "Phát HDR10 mặc định"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : Mặc định"
+msgid "Kodi Default"
+msgstr "Kodi Mặc định"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Kết xuất"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Kết xuất"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : Ánh xạ HDR thích ứng"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision Ánh xạ HDR thích ứng"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "Đặt gam màu đích HDR"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "Chuyển khi dư địa kết xuất liên tục không đủ. Tắt để giữ Master Reference nghiêm ngặt."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : Chuyển đổi"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ Chuyển đổi"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "Chỉ điều chỉnh phụ đề bitmap trong miền tạo của chúng trước khi tổng hợp. 100% giữ màu sắc ban đầu. Các thay đổi cũng áp dụng khi tạm dừng. Phụ đề văn bản, menu đĩa và điểm ảnh phim không thay đổi."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : Kết xuất"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision Kết xuất"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "Chọn đường xử lý phát mặc định cho nguồn HDR10+. Tệp mới dùng mặc định này. Lựa chọn trong menu phát chỉ áp dụng cho tệp hiện tại. Mặc định Kodi dùng cơ chế phát nguyên bản của Kodi."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : Nguyên bản"
+msgid "HDR10+ Native"
+msgstr "HDR10+ Nguyên bản"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "Chỉ bỏ qua lề Cấp 5 cho tệp đã cắt mà không có siêu dữ liệu tương ứng. Thu phóng và định vị Kodi vẫn áp dụng. Tắt để giữ vùng hoạt động do tác giả thiết lập; không tự động sửa tỷ lệ khung hình."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : Chuyển đổi"
+msgid "SDR Conversion"
+msgstr "SDR Chuyển đổi"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "Hoạt động · ép buộc · thử nghiệm"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : Nguyên bản"
+msgid "HDR10 Native"
+msgstr "HDR10 Nguyên bản"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : Nguyên bản"
+msgid "HLG Native"
+msgstr "HLG Nguyên bản"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "Giới hạn"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Thang xám"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR Nguyên bản"

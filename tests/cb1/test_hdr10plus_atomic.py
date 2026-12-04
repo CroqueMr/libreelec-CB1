@@ -21,6 +21,8 @@ struct CLog {template<class... A>static void LogF(A...) {}};
 struct gbm_bo{};struct drm_fb{int fb_id=42;};
 struct CDRMUtils {static drm_fb* DrmFbGetFromBo(gbm_bo*){return nullptr;}static void DestroyDrm(){}};
 struct CDRMAtomic {
+ bool m_colorRangeTransition=true;
+ void FinishRequest(bool accepted){assert(!accepted);m_colorRangeTransition=false;}
  bool m_commitFellBack=false;
  bool m_lastPageAccepted=true,m_need_modeset=false,m_hdr10plusActive=true,m_hdr10plusClearRequired=true;
  bool pending=true;void SetSDRRestorePending(bool value){pending=value;}
@@ -34,7 +36,7 @@ struct CDRMAtomic {
 };
 int main(){
  CDRMAtomic d;gbm_bo bo;d.FlipPage(&bo,true,false,false);
- assert(!d.m_lastPageAccepted && !d.m_hdr10plusPacket);
+ assert(!d.m_lastPageAccepted && !d.m_hdr10plusPacket && !d.m_colorRangeTransition);
  d.m_hdr10plusPacket=std::array<uint8_t,31>{};d.DestroyDrm();
  assert(!d.m_hdr10plusPacket && !d.m_hdr10plusActive);
  assert(!d.m_hdr10plusClearRequired);
@@ -50,6 +52,99 @@ int main(){
             self.assertEqual(built.returncode,0,built.stderr)
             run=subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)
+
+    def test_confirmed_clear_requires_idle_driver_receipt(self):
+        source = (TREE/'xbmc/windowing/gbm/drm/DRMAtomic.cpp').read_text()
+        accepted = body(source, 'void CDRMAtomic::AcceptHDR10Plus(')
+        cleared = body(source, 'CDRMAtomic::HDR10PlusClear CDRMAtomic::GetHDR10PlusClear() const')
+        header = (TREE/'xbmc/windowing/gbm/drm/DRMAtomic.h').read_text()
+        idle = body(header, 'bool StaticHDR10PlusIdle() const')
+        pending = body(header, 'bool HasHDR10PlusTransport() const') if 'bool HasHDR10PlusTransport() const' in header else '{return false;}'
+        renderer = (TREE/'xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp').read_text()
+        guard = 'if (draw.pixelsChanged && circuit!=CurveCircuit::Hdr10PlusNative && window->NativeHDR10PlusTransport())'
+        # Compile the actual pre-draw guard. Previously the draw proceeded directly.
+        render_guard = guard + body(renderer,guard) if guard in renderer else ''
+        from test_ai_reentry import execute
+        execute(r'''
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+enum { LOGWARNING };
+struct CLog { template<class... T> static void Log(T...) {} };
+struct Connector {
+  bool supported{true};
+  std::optional<uint64_t> liveBlob{0}, cachedBlob{0};
+  std::optional<uint64_t> status{0};
+  bool SupportsProperty(std::string_view) const { return supported; }
+  std::optional<uint64_t> ReadPropertyValue(std::string_view key) const {
+    return key=="CB1_HDR10PLUS_STATUS" ? status : key=="HDR10PLUS_METADATA" ? liveBlob : std::optional<uint64_t>{10};
+  }
+  std::optional<uint64_t> GetPropertyValue(std::string_view key) const { return key=="HDR10PLUS_METADATA" ? cachedBlob : std::optional<uint64_t>{3}; }
+};
+struct Request { std::optional<bool> hdr10plus; };
+struct CDRMAtomic {
+  Connector conn,*m_connector{&conn};
+  Request req,*m_req{&req};
+  bool m_lastPageAccepted{true},m_commitFellBack{},m_need_modeset{},m_hdr10plusActive{},m_hdr10plusClearRequired{},m_cb1Pending{};
+  uint64_t m_hdr10plusGeneration{7},m_hdr10plusRejectedGeneration{},m_hdr10plusRejectedEdid{};
+  std::optional<std::array<uint8_t,31>> m_hdr10plusPacket;
+  enum class HDR10PlusClear { Unconfirmed, Atomic, Driver };
+  bool HasHDR10PlusTransport()const TRANSPORT
+  bool StaticHDR10PlusIdle() const IDLE
+  HDR10PlusClear GetHDR10PlusClear() const CLEAR
+  void AcceptHDR10Plus(bool enabled) ACCEPT
+};
+enum class CurveCircuit{Hdr10Native,Hdr10PlusNative};
+struct Draw{bool pixelsChanged,available=true,refused=false;};
+struct Renderer {
+  CDRMAtomic& drm;
+  bool NativeHDR10PlusTransport()const{return drm.HasHDR10PlusTransport();}
+  void RefuseNativeCurve(Draw& draw,int,int){draw.refused=true;draw.pixelsChanged=false;}
+  Draw Render(bool changed){
+    const auto circuit=CurveCircuit::Hdr10Native; Draw draw{changed};auto* window=this;int buffer=1,requested=42;
+    RENDER_GUARD
+    return draw;
+  }
+};
+int main() {
+  CDRMAtomic d;
+  Renderer renderer{d};
+  const auto canCorrect=[&]{auto draw=renderer.Render(true);return draw.pixelsChanged && draw.available && !draw.refused;};
+  const auto plain=[&]{auto draw=renderer.Render(false);return !draw.pixelsChanged && draw.available && !draw.refused;};
+  d.conn.supported=false;d.conn.cachedBlob={};assert(canCorrect() && plain());
+  d.conn.cachedBlob=17;assert(!canCorrect() && plain());d.conn.cachedBlob=0;
+  d.m_hdr10plusPacket.emplace();assert(!canCorrect() && plain());d.m_hdr10plusPacket.reset();
+  d.conn.supported=true;d.conn.status=1;d.AcceptHDR10Plus(true);assert(!canCorrect() && plain());
+  d.AcceptHDR10Plus(false);assert(!d.m_hdr10plusActive && !canCorrect() && plain());
+  d.conn.status=0;assert(!canCorrect());d.AcceptHDR10Plus(false);assert(canCorrect() && plain());
+  using Proof=CDRMAtomic::HDR10PlusClear;
+  d.m_connector=nullptr;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);d.m_connector=&d.conn;
+  d.conn.supported=false;
+  d.conn.cachedBlob=9;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.conn.cachedBlob=0;d.conn.liveBlob=9;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.conn.liveBlob.reset();assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.conn.liveBlob=0;assert(d.GetHDR10PlusClear()==Proof::Atomic);
+  d.m_lastPageAccepted=false;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);d.m_lastPageAccepted=true;
+  d.m_commitFellBack=true;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);d.m_commitFellBack=false;
+  d.m_need_modeset=true;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);d.m_need_modeset=false;
+  d.conn.supported=true;
+  d.conn.status={};assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.conn.status=2;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed); // inactive head or hardware fault
+  d.conn.status=1;d.AcceptHDR10Plus(true);assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.AcceptHDR10Plus(false);
+  assert(!d.m_hdr10plusActive && d.m_hdr10plusClearRequired && d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.conn.status=0;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed); // clear still awaiting commit
+  d.AcceptHDR10Plus(false);assert(d.GetHDR10PlusClear()==Proof::Driver);
+  d.req.hdr10plus=true;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.req.hdr10plus.reset();d.m_hdr10plusPacket.emplace();assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.m_hdr10plusPacket.reset();d.m_cb1Pending=true;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed);
+  d.m_cb1Pending=false;assert(d.GetHDR10PlusClear()==Proof::Driver);
+  d.conn.status=1;assert(d.GetHDR10PlusClear()==Proof::Unconfirmed); // change since the accepted clear
+}
+'''.replace('CLEAR',cleared).replace('ACCEPT',accepted).replace(' IDLE',' '+idle).replace(' TRANSPORT',' '+pending).replace('RENDER_GUARD',render_guard))
 
     def test_packet_lifetime_rejected_stream_and_explicit_clear(self):
         source=(TREE/'xbmc/windowing/gbm/drm/DRMAtomic.cpp').read_text()
@@ -90,7 +185,7 @@ struct CDRMPropertyBlob {
  void Reset(){if(id)--alive;id=0;}
  bool IsValid()const{return id!=0;} unsigned Get()const{return id;}
 };
-struct Request {CDRMPropertyBlob hdr10plusBlob;std::optional<bool> hdr10plus;
+struct Request {bool hdr10plusRequired{};CDRMPropertyBlob hdr10plusBlob;std::optional<bool> hdr10plus;
  unsigned framebuffer=42,packetId{};Request* Get(){return this;}};
 unsigned calls{};bool rejectPacket=false,rejectAll=false;
 Request* tested{};
@@ -107,7 +202,7 @@ struct CDRMAtomic {
  std::optional<std::array<uint8_t,31>> m_hdr10plusPacket;
  unsigned queued=0;bool accept=true;
  bool AddProperty(Connector*,const char*,uint64_t id){queued=id;request.packetId=id;return accept;}
- void StageHDR10Plus(std::optional<std::array<uint8_t,31>>,uint64_t);
+ void StageHDR10Plus(std::optional<std::array<uint8_t,31>>,uint64_t,bool required=false);
  bool PrepareHDR10Plus(int&,bool&);
  bool RemoveRejectedHDR10Plus(int&);
  int TestAtomicFrame(int&,bool);

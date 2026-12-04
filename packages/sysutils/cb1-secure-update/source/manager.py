@@ -240,6 +240,21 @@ class Manager:
     def current(self):
         return read_json(self.build)
 
+    def restarting(self):
+        try:
+            return (self.base/"restart-boot-id").read_text() == self.boot_id()
+        except FileNotFoundError:
+            return False
+
+    @staticmethod
+    def boot_id():
+        return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+
+    def require_idle_transaction(self):
+        require(not self.restarting(), "Device restart is already scheduled")
+        require(not (self.base/"intent.json").exists() and not (self.base/"pending").exists(),
+                "An update transaction is already scheduled")
+
     def refresh(self):
         with self.locked(), tempfile.TemporaryDirectory(dir=self.base) as tmp:
             try:
@@ -305,8 +320,19 @@ class Manager:
                 return entry
         raise ValueError("Release is not currently authorized")
 
+    @staticmethod
+    def requires_recovery(pending):
+        # Match the initramfs guard for a potentially partial KERNEL/SYSTEM write.
+        return (pending/"installing.json").is_file() and (pending/"status").is_file()
+
     def status(self):
         result = {"current": self.current(), "ready": None, "pending": None}
+        try:
+            result["pending"] = {"state": "request", **read_json(self.base/"intent.json")}
+        except FileNotFoundError:
+            pass
+        if self.restarting():
+            result["restarting"] = True
         ready = self.base/"ready"
         if (ready/"request.json").is_file():
             result["ready"] = read_json(ready/"request.json")
@@ -319,9 +345,23 @@ class Manager:
             if (pending/"status").is_file():
                 result["pending"] = result["pending"] or {}
                 result["pending"]["detail"] = (pending/"status").read_text()[:200]
+        if self.requires_recovery(pending):
+            result["recovery_required"] = True
         if (self.base/"last-healthy.json").is_file():
             result["last_healthy"] = read_json(self.base/"last-healthy.json")
         return result
+
+    def restart(self):
+        with self.locked():
+            self.require_idle_transaction()
+            marker = self.base/"restart-boot-id"
+            marker.write_text(self.boot_id())
+            try:
+                self.service("--no-block", "reboot")
+            except BaseException:
+                marker.unlink(missing_ok=True)
+                raise
+        return {"restarting": True}
 
     def backup_size(self):
         # Account for the tar header and block padding for every profile entry.
@@ -339,6 +379,7 @@ class Manager:
 
     def download(self, selected, action):
         with self.locked(), tempfile.TemporaryDirectory(dir=self.base) as tmp:
+            self.require_idle_transaction()
             entry = self.entry(selected, action)
             folder = Path(tmp)/"ready"
             folder.mkdir()
@@ -446,8 +487,8 @@ class Manager:
 
     def confirm(self, selected, action):
         with self.locked():
+            self.require_idle_transaction()
             self.entry(selected, action)
-            require(not (self.base/"pending").exists(), "Resolve the previous update before installing another")
             ready = self.base/"ready"
             require(read_json(ready/"request.json") == {"id": selected, "action": action},
                     "Selected release differs from the verified download")
@@ -621,7 +662,10 @@ class Manager:
 
     def discard(self):
         with self.locked():
+            require(not self.restarting() and not (self.base/"intent.json").exists(),
+                    "An update or restart is already scheduled")
             pending = self.base/"pending"
+            require(not self.requires_recovery(pending), "Use the trusted CB1 recovery image")
             require(pending.is_dir() and not (pending/"request.json").exists()
                     and not (pending/"installed.json").exists(), "No discardable failed update")
             os.replace(pending, self.base/"failed"/str(time.time_ns()))
@@ -632,7 +676,7 @@ class Manager:
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "refresh", "catalogue", "install", "postboot", "healthy", "discard", "clean"):
+    for name in ("status", "refresh", "catalogue", "install", "postboot", "healthy", "discard", "clean", "restart"):
         commands.add_parser(name)
     for name in ("download", "confirm"):
         command = commands.add_parser(name)

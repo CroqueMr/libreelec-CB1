@@ -47,6 +47,15 @@ else
   PKG_MESON_OPTS_TARGET+=" -Dopengl=disabled -Dgl-proc-addr=disabled"
 fi
 
+post_unpack() {
+  if [ "${PKG_SKIP_PATCHES}" = "yes" ]; then
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-v2-r130.patch" ||
+      die "libplacebo V2 R1.3.0 overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-studio-source-peak.patch" ||
+      die "libplacebo Studio source peak overlay failed"
+  fi
+}
+
 pre_configure_target() {
   # Normalize __FILE__ and debug paths; do not change rendering or optimization flags.
   export TARGET_CFLAGS+=" -I$(get_build_dir vulkan-headers)/include -ffile-prefix-map=${ROOT}=/usr/src/libreelec"

@@ -1,5 +1,6 @@
 """SDR upconversion is opt in, source-aware, and has separate transport admission."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import tempfile
@@ -15,7 +16,7 @@ class SDRUpconversionTests(unittest.TestCase):
         row = settings.find(".//setting[@id='dvbridge.sdrsource']")
         self.assertIsNotNone(row)
         self.assertEqual(row.findtext("default"), "0")
-        self.assertEqual([o.text for o in row.findall("constraints/options/option")], ["0", "1", "2"])
+        self.assertEqual([o.text for o in row.findall("constraints/options/option")], ["0", "2", "6", "7"])
         selectors = (VIDEO / "DVOutputSettings.h").read_text()
         self.assertIn("SDRSourceMode::Native", selectors)
         self.assertIn('GetInt("dvbridge.sdrsource")', selectors)
@@ -41,7 +42,6 @@ int main() {
   assert(!valid(AVCOL_TRC_BT709, AVCOL_SPC_BT2020_CL, AVCOL_PRI_BT2020));
 }
 """.replace("BODY", fn)
-        import os
         prefix = Path(os.environ["FFMPEG_TEST_PREFIX"])
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "test"
@@ -66,11 +66,79 @@ int main() {
             self.assertIn("sdrInput", ctx)
             self.assertIn("m_dvBridge->PlayerLed() || layer.sdrInput", ctx)
         renderer=(TREE/"xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
-        self.assertIn("dvbridge_prepare_sdr_expansion(", renderer)
-        self.assertIn("dvbridge_render_sdr_hdr10(", renderer)
+        self.assertIn("dvbridge_prepare_sdr_expansion_curve(", renderer)
+        self.assertIn("dvbridge_render_sdr_hdr10_curve(", renderer)
         menu=(TREE/"xbmc/dialogs/DVPlaybackModes.cpp").read_text()
         self.assertIn("dvbridge.sdrplaybackchoice", menu)
         self.assertIn("active.sdrSource", menu)
+        managed = body(renderer, "CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareCurveFrame(")
+        self.assertLess(managed.index("m_pendingExpansion = false"), managed.index("ImportDVLayer("))
+        self.assertIn("ImportDVLayer(&imported,m_gl->gpu,base,nullptr,true)", managed)
+
+    def test_expansion_profiles_reach_the_same_surface_and_keep_raw_wrappers(self):
+        engine = Path(os.environ["CB1_TEST_ENGINE"]) / "src"
+        window = (TREE / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
+        expansion = body(window, "if (layer.sdrInput && !m_dvSelection.curve")
+        self.assertIn("dv ? CurveCircuit::SdrExpansionDv : CurveCircuit::SdrExpansionHdr10", expansion)
+        self.assertIn("HasCurveChoice(circuit, preferences)", expansion)
+        self.assertIn("BaseCurveConfig(false, true, preferences)", expansion)
+        self.assertIn("config.target_nits = dv ? 600 : 1000;", expansion)
+        self.assertIn("config.gamut = DVBRIDGE_GAMUT_BT2020;", expansion)
+        self.assertIn("circuit, config, preferences, authoredCurveName", expansion)
+        prepare = body(window[window.index("if (layer.sdrInput && !m_dvSelection.curve"):], "const auto prepare =")
+        self.assertIn("PrepareHardwareFrame(", prepare)
+        self.assertIn("authoredCurve ? &*authoredCurve : nullptr, authoredCurveName", prepare)
+
+        renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
+        hardware = body(renderer, "CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareHardwareFrame(")
+        self.assertIn("return PrepareFrame(base,nullptr,metadata,geometry,preferences,allowPacked,selected,allowAsync,", hardware)
+        self.assertIn("curve,curveName);", hardware)
+        hardware = body(renderer, "CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(")
+        expansion = body(hardware, "if (expansion)")
+        self.assertIn("dvbridge_render_sdr_hdr10_curve(", expansion)
+        self.assertIn("&bl.frame,base.pts,geometry,dtm", expansion)
+        self.assertIn("dvbridge_prepare_sdr_expansion_curve(", expansion)
+        self.assertIn("&bl.frame,base.pts,true,&pq,&description,dtm", expansion)
+        self.assertIn("activeCurve->revision = revision;", hardware)
+        self.assertIn("m_pendingCurveId = activeCurve->profile_id;", hardware)
+        self.assertIn("m_pendingCurveRevision = activeCurve->profile_revision;", hardware)
+        self.assertIn("m_pendingIdentity = {base.binding.stream,base.binding.picture,revision};", hardware)
+        self.assertIn("m_pendingExpansionL1L3={raw.l1_min,raw.l1_max,raw.l1_avg", expansion)
+
+        bridge = (engine / "dvbridge_render.c").read_text()
+        raw_dv = body(bridge, "enum cb1_ai_status dvbridge_prepare_sdr_expansion(")
+        self.assertIn("dvbridge_prepare_sdr_expansion_curve(r,id,source,pts,dv,pq,description,NULL)", raw_dv)
+        raw_hdr = body(bridge, "bool dvbridge_render_sdr_hdr10(")
+        self.assertIn("dvbridge_render_sdr_hdr10_curve(r,policy,id,source,pts,geometry,NULL)", raw_hdr)
+        adjusted_dv = body(bridge, "enum cb1_ai_status dvbridge_prepare_sdr_expansion_curve(")
+        self.assertIn("cb1_sdr_expansion_prepare_peak(&r->sdr_expansion,r->gpu,r->renderer,id,", adjusted_dv)
+        self.assertIn("source,pts,dv,pq,description,profile,r->studio_peak", adjusted_dv)
+        self.assertIn("if(status==CB1_AI_INCOMPATIBLE && retire_failed_studio_peak(r))", adjusted_dv)
+        self.assertIn("cb1_sdr_expansion_prepare_curve(&r->sdr_expansion,r->gpu,r->renderer,id,", adjusted_dv)
+        self.assertIn("source,pts,dv,pq,description,profile);", adjusted_dv)
+        adjusted_hdr = body(bridge, "bool dvbridge_render_sdr_hdr10_curve(")
+        self.assertIn("(profile && profile->revision!=id->revision)", adjusted_hdr)
+        self.assertIn("dvbridge_prepare_sdr_expansion_curve(r,id,source,pts,false,&pq,NULL,profile)", adjusted_hdr)
+        self.assertIn("cb1_sdr_expansion_hdr10_into_peak(&r->sdr_expansion,r->gpu,r->renderer,source,r->rgb,&pq,", adjusted_hdr)
+        self.assertIn("if(!ok && retire_failed_studio_peak(r))", adjusted_hdr)
+        self.assertIn("cb1_sdr_expansion_hdr10_into_curve(&r->sdr_expansion,r->gpu,r->renderer,source,r->rgb,&pq,profile)", adjusted_hdr)
+
+        gpu = (engine / "cb1_sdr_expansion.c").read_text()
+        wrapper = body(gpu, "enum cb1_ai_status cb1_sdr_expansion_prepare_curve(")
+        self.assertIn("cb1_sdr_expansion_prepare_peak(ptr,gpu,renderer,id,source,pts,dv,pq,description,profile,NULL)", wrapper)
+        prepared = body(gpu, "enum cb1_ai_status cb1_sdr_expansion_prepare_peak(")
+        self.assertLess(prepared.index("convert(renderer,source,dv,s->image,&s->frame,profile"),
+                        prepared.index("(dv && !measure(s))"))
+        self.assertIn("pl_tex input=s->image;", body(gpu, "static bool measure("))
+        self.assertIn("s->profile_revision!=profile->profile_revision", prepared)
+
+        menu = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
+        target = body(menu, "double CurveTarget(")
+        self.assertRegex(target, r"SdrExpansionHdr10\)\s+return 1000;")
+        self.assertRegex(target, r"SdrExpansionDv\)\s+return 600;")
+        presented = body(menu, "bool CircuitPresented(CurveCircuit circuit, const VideoProcessingInfo& video)\n{")
+        self.assertIn("video.output.sdrExpanded && video.outputType ==", presented)
+        self.assertIn("circuit == CurveCircuit::SdrExpansionDv ? VideoOutputType::DolbyVision : VideoOutputType::HDR10", presented)
 
     def test_postprocessed_sdr_presentation_identity_and_mixed_cadence(self):
         source = (VIDEO / "SDRSourceType.h").read_text()

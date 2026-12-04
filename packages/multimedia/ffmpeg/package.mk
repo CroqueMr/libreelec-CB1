@@ -154,6 +154,10 @@ else
 fi
 
 configure_target() {
+  local cb1_capture=""
+  if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
+    cb1_capture="--enable-encoder=ffv1 --enable-muxer=matroska"
+  fi
   ./configure --prefix="/usr" \
               --cpu="${TARGET_CPU}${TARGET_CPU_FLAGS}" \
               --arch="${TARGET_ARCH}" \
@@ -216,6 +220,7 @@ configure_target() {
               --enable-muxer=asf \
               --enable-muxer=ipod \
               --enable-muxer=mpegts \
+              ${cb1_capture} \
               --enable-demuxers \
               --enable-parsers \
               --enable-bsfs \

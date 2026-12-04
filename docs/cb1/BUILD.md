@@ -1,25 +1,25 @@
 # CB1 builds
 
-## CB1-R1.4.1 x86-64 image
+## CB1-R2.0.0 x86-64 image
 
-Use the [source revision corresponding to the release](https://github.com/CroqueMr/libreelec-CB1/tree/R1.4.1) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 1.3, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
+Use the [source revision corresponding to the release](https://github.com/CroqueMr/libreelec-CB1/tree/R2.0.0) on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 engine, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
 ```sh
 python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R1.4.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R1.4.1.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R1.4.1` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R2.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.0.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R2.0.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
 ## Public secure-update inputs
 
-The official R1.4.1 build enables the secure updater. To reproduce that configuration,
-copy the two public inputs into a clean R1.4.1 release checkout before building:
+The official R2.0.0 build enables the secure updater. To reproduce that configuration,
+copy the two public inputs into a clean R2.0.0 release checkout before building:
 
-    cp config/cb1-release/R1.4.1/cb1-update-root.pub config/
-    cp config/cb1-release/R1.4.1/cb1-update-build.json config/
+    cp config/cb1-release/R2.0.0/cb1-update-root.pub config/
+    cp config/cb1-release/R2.0.0/cb1-update-build.json config/
     python3 packages/sysutils/cb1-secure-update/source/validate_build.py \
-      config/cb1-update-root.pub config/cb1-update-build.json CB1-R1.4.1
+      config/cb1-update-root.pub config/cb1-update-build.json CB1-R2.0.0
 
 Ordinary development checkouts omit this preparation. [Software update](SOFTWARE-UPDATE.md).
 
@@ -27,7 +27,7 @@ Ordinary development checkouts omit this preparation. [Software update](SOFTWARE
 
 The public source build includes the generic external-upscaler interface, not
 the separately licensed CB1 NScale runtime, shaders or model assets. The
-official R1.4.1 distribution images include the verified NScale bundle staged
+official R2.0.0 distribution images include the verified NScale bundle staged
 outside Git. With the bundle installed, NScale Fast is the default for new
 profiles. Source-only builds without it retain Kodi Default and the other
 open-source upscalers. The bundle is not a dependency of the public build.

@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#include <assert.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <EGL/egl.h>
+#include <GLES3/gl31.h>
+#include <libplacebo/opengl.h>
+#include <libplacebo/dispatch.h>
+#include <libplacebo/shaders/colorspace.h>
+#include <libplacebo/shaders/sampling.h>
+#include <libplacebo/cb1_processing.h>
+
+static void run(pl_gpu gpu, pl_dispatch dp, float red, float green, float blue, float expected, const float rect[4])
+{
+    const uint32_t zero[256]={0};
+    pl_buf buf=pl_buf_create(gpu,pl_buf_params(.size=sizeof(zero),.host_readable=true,.storable=true,.initial_data=zero));
+    assert(buf);
+    pl_fmt fmt=pl_find_fmt(gpu,PL_FMT_FLOAT,4,32,32,PL_FMT_CAP_SAMPLEABLE|PL_FMT_CAP_RENDERABLE);
+    assert(fmt);
+    float data[16*16*4];
+    for (unsigned i=0;i<16*16;i++) {
+        const bool margin=rect && i%16<8;
+        data[i*4]=(margin?4000:red)/203;data[i*4+1]=(margin?4000:green)/203;data[i*4+2]=(margin?4000:blue)/203;data[i*4+3]=1;
+    }
+    pl_tex in=pl_tex_create(gpu,pl_tex_params(.w=16,.h=16,.format=fmt,.sampleable=true,.initial_data=data));
+    pl_tex out=pl_tex_create(gpu,pl_tex_params(.w=16,.h=16,.format=fmt,.renderable=true,.host_readable=true));
+    assert(in && out);
+    pl_dispatch_reset_frame(dp);
+    pl_shader sh=pl_dispatch_begin(dp);
+    assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+    pl_shader_cb1_sample_peak(sh,buf,pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020),rect);
+    assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+    float result[16*16*4];
+    assert(pl_tex_download(gpu,pl_tex_transfer_params(.tex=out,.ptr=result)));
+    for (unsigned i=0;i<16*16*4;i++)assert(fabsf(result[i]-data[i])<0.00001f);
+    uint32_t bins[256],max=0;
+    assert(pl_buf_read(gpu,buf,0,bins,sizeof(bins)));
+    for(unsigned i=0;i<256;i++)if(bins[i]>max)max=bins[i];
+    assert(max);max--;
+    float peak;memcpy(&peak,&max,sizeof(peak));
+    printf("Expected %.3f, measured %.3f nits\n",expected,peak);
+    assert(fabsf(peak-expected)<.1f);
+    pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
+}
+static void profile_case(pl_gpu gpu, pl_dispatch dp, bool quick)
+{
+    const uint32_t zero[768]={0};
+    pl_buf buf=pl_buf_create(gpu,pl_buf_params(.size=sizeof(zero),.host_readable=true,.storable=true,.initial_data=zero));
+    assert(buf);
+    pl_fmt fmt=pl_find_fmt(gpu,PL_FMT_FLOAT,4,32,32,PL_FMT_CAP_SAMPLEABLE|PL_FMT_CAP_RENDERABLE);
+    float data[16*16*4];
+    for (unsigned i=0;i<16*16;i++) {
+        data[i*4]=data[i*4+1]=data[i*4+2]=3200.f/203.f;data[i*4+3]=1;
+    }
+    pl_tex in=pl_tex_create(gpu,pl_tex_params(.w=16,.h=16,.format=fmt,.sampleable=true,.initial_data=data));
+    pl_tex out=pl_tex_create(gpu,pl_tex_params(.w=16,.h=16,.format=fmt,.renderable=true,.host_readable=true));
+    assert(in && out);
+    struct pl_cb1_processing proc={.profile_id=1,.profile_revision=1,
+        .quick={.black_nits=.01f,.white_nits=203,.peak_nits=4000,.shadow_end_nits=80,
+                .shadow_strength=.75f,.highlight_start_nits=500,.highlight_strength=1.f,.domain_nits=10000}};
+    if (!quick) {
+        memset(&proc.quick,0,sizeof(proc.quick));
+        proc.mask=PL_CB1_TWEAK_BIT(PL_CB1_TWEAK_EXPOSURE);
+        proc.values[PL_CB1_TWEAK_EXPOSURE]=-1.f;
+    }
+    struct pl_cb1_luminance_curve curve={.processing=&proc};
+    struct pl_color_space c={.primaries=PL_COLOR_PRIM_BT_2020,.transfer=PL_COLOR_TRC_LINEAR,
+        .hdr={.max_luma=10000,.min_luma=0.01}};
+    pl_shader_obj state=NULL;
+    float before[16*16*4],after[16*16*4];
+    for (unsigned sampled=0;sampled<2;sampled++) {
+        pl_dispatch_reset_frame(dp);
+        pl_shader sh=pl_dispatch_begin(dp);
+        assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+        pl_shader_color_map_cb1_curve_peak(sh,&pl_color_map_default_params,
+            pl_color_map_args(.src=c,.dst=c,.prelinearized=true,.state=&state),&curve,sampled?buf:NULL,NULL);
+        assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+        assert(pl_tex_download(gpu,pl_tex_transfer_params(.tex=out,.ptr=sampled?after:before)));
+    }
+    assert(fabsf(before[0]-data[0])>0.1f); // profile really changes this frame
+    for (unsigned i=0;i<16*16*4;i++)assert(fabsf(before[i]-after[i])<0.00001f);
+    uint32_t bins[256],max=0;
+    assert(pl_buf_read(gpu,buf,0,bins,sizeof(bins)));
+    for(unsigned i=0;i<256;i++)if(bins[i]>max)max=bins[i];
+    assert(max);max--;
+    float peak;memcpy(&peak,&max,sizeof(peak));
+    assert(fabsf(peak-3200)<.1f);
+    for (unsigned bank=1;bank<=2;bank++) {
+        max=0;
+        assert(pl_buf_read(gpu,buf,bank*sizeof(bins),bins,sizeof(bins)));
+        for (unsigned i=0;i<256;i++)if(bins[i]>max)max=bins[i];
+        assert(max);max--;
+        memcpy(&peak,&max,sizeof(peak));
+        if (bank==1) assert(peak>0 && fabsf(peak-3200)>.1f);
+        else assert(fabsf(peak-3200)<.1f);
+    }
+    printf("Managed profile unchanged, three banks read, measured source %.3f nits\n",peak);
+    pl_shader_obj_destroy(&state);pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
+}
+int main(void)
+{
+    EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);assert(eglInitialize(d,NULL,NULL)&&eglBindAPI(EGL_OPENGL_ES_API));
+    EGLConfig cfg;EGLint n;
+    const EGLint attr[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,0x40,EGL_NONE};
+    const EGLint sa[]={EGL_WIDTH,1,EGL_HEIGHT,1,EGL_NONE},ca[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
+    assert(eglChooseConfig(d,attr,&cfg,1,&n)&&n);
+    EGLSurface surf=eglCreatePbufferSurface(d,cfg,sa);EGLContext ctx=eglCreateContext(d,cfg,EGL_NO_CONTEXT,ca);
+    assert(eglMakeCurrent(d,surf,surf,ctx));
+    pl_log log=pl_log_create(PL_API_VER,pl_log_params(.log_level=PL_LOG_ERR));
+    pl_opengl gl=pl_opengl_create(log,pl_opengl_params(.get_proc_addr=(pl_voidfunc_t (*)(const char*))eglGetProcAddress,
+        .egl_display=d,.egl_context=ctx,.allow_software=true));assert(gl);
+    pl_dispatch dp=pl_dispatch_create(log,gl->gpu);
+    run(gl->gpu,dp,3200,3200,3200,3200,NULL);
+    run(gl->gpu,dp,0,0,0,0,NULL);
+    run(gl->gpu,dp,-0.0f,-0.0f,-0.0f,0,NULL);
+    run(gl->gpu,dp,1000,0,0,262.7f,NULL);
+    run(gl->gpu,dp,100,100,100,100,(float[4]){8,0,16,16});
+    profile_case(gl->gpu,dp,true);
+    profile_case(gl->gpu,dp,false);
+    pl_dispatch_destroy(&dp);pl_opengl_destroy(&gl);pl_log_destroy(&log);
+    eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);
+    return 0;
+}

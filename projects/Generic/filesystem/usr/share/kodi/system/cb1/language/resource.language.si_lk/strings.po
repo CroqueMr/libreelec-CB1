@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Vision පෙරනිමි ධාවනය"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : යොමු"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision යොමු"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+ පරිවර්තනය"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : පෙරනිමි"
+msgid "Kodi Default"
+msgstr "Kodi පෙරනිමි"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10 විදැහුම්කරණය මූලාශ්‍ර පාරදත්ත භාවිතා කරයි. LLDV Reference : HDR10 ප්‍රතිදානය වින්‍යාස කළ සංදර්ශක උපරිම දීප්තිය, කළු මට්ටම සහ වර්ණ ආවරණ පරාසය වෙත සිතියම්ගත කරයි. HDR10+ රූප සංඛ්‍යාලේඛන සහ නිරූපණය කළ හැකි ගැළපීම් අනුකූල සංදර්ශකයකට යවයි."
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : විදැහුම්කරණය"
+msgid "HDR10 Rendering"
+msgstr "HDR10 විදැහුම්කරණය"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference පරිවර්තනය"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10 පෙරනිමි ධාවනය"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : පෙරනිමි"
+msgid "Kodi Default"
+msgstr "Kodi පෙරනිමි"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : විදැහුම්කරණය"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision විදැහුම්කරණය"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : අනුවර්තී HDR සිතියම්කරණය"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision අනුවර්තී HDR සිතියම්කරණය"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "HDR ඉලක්ක වර්ණ ආවරණ පරාසය සකසන්න"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "විදැහුම් අමතර ධාරිතාව අඛණ්ඩව ප්‍රමාණවත් නොවන විට මාරු වන්න. අක්‍රිය කිරීම Master Reference දැඩිව පවත්වා ගනී."
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : පරිවර්තනය"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ පරිවර්තනය"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "සංයෝජනයට පෙර බිට්මැප් උපසිරැසි පමණක් ඒවා නිර්මාණය කළ වර්ණ අවකාශය තුළ සකසන්න. 100% මුල් වර්ණ පවත්වා ගනී. විරාමයේදීද වෙනස්කම් අදාළ වේ. පෙළ උපසිරැසි, තැටි මෙනු සහ චිත්‍රපට පික්සල වෙනස් නොවේ."
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : විදැහුම්කරණය"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision විදැහුම්කරණය"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "HDR10+ මූලාශ්‍ර සඳහා පෙරනිමි ධාවන මාර්ගය තෝරන්න. නව ගොනු මෙම පෙරනිමිය භාවිතා කරයි. ධාවන මෙනු තේරීම් අදාළ වන්නේ වත්මන් ගොනුවට පමණි. Kodi පෙරනිමිය Kodi හි මුල් ධාවනය භාවිතා කරයි."
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : මුල්"
+msgid "HDR10+ Native"
+msgstr "HDR10+ මුල්"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "ගැළපෙන පාරදත්ත නොමැතිව කලින් කපා ඇති ගොනු සඳහා පමණක් 5 මට්ටමේ මායිම් නොසලකන්න. Kodi විශාලනය සහ පිහිටුවීම තවමත් අදාළ වේ. අක්‍රිය කිරීම නිර්මාණකරු නියම කළ සක්‍රිය ප්‍රදේශය පවත්වා ගනී; ස්වයංක්‍රීය දර්ශන අනුපාත නිවැරදි කිරීමක් සිදු නොවේ."
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : පරිවර්තනය"
+msgid "SDR Conversion"
+msgstr "SDR පරිවර්තනය"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "සක්‍රියයි · බල කළ · පර්යේෂණාත්මක"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : මුල්"
+msgid "HDR10 Native"
+msgstr "HDR10 මුල්"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : මුල්"
+msgid "HLG Native"
+msgstr "HLG මුල්"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "සීමිත"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "අළු පරිමාණය"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR මුල්"

@@ -1,0 +1,452 @@
+diff --git a/config/owned-sources.json b/config/owned-sources.json
+index 9f27ed21e80678b78ad1d921ac0e083e8e993e0b..dd184b32b632f763a1745a81b997eba4c52b21db 100644
+--- a/config/owned-sources.json
++++ b/config/owned-sources.json
+@@ -28,7 +28,7 @@
+   "src/CMakeLists.txt": "87bf0b98f036bd34b6a13671359853236f872e39fe7800fc79eaedd19b37ad3d",
+   "src/dvbridge_core.c": "0ed8f7b8b552cceb2a8be4345097dc933ee4d0b5269a6b78be08138b857354cf",
+   "src/dvbridge_core.h": "615c7a8ad2a60211525c81b6df5b8cc2818fe2a05f45ef0f2d339834ec6a3895",
+-  "src/dvbridge_creative.c": "8ad588a625c98a8cf2d18337b6205237c69302c6fb1db27176c7090f923126cd",
++  "src/dvbridge_creative.c": "712a139a26fc54526eb6929aaa4684980a345dc8a968c6afd16670d5999faffe",
+   "src/dvbridge_creative.h": "168c3675421f05c311b7afa826ed56ba710a23fd1cc884f576ccd57c897bda8b",
+   "src/dvbridge_metadata.h": "c5ea1baabb5adff815565036a58d47d06bae6e06b62243763dae60af8646ac80",
+   "src/dvbridge_pack_sources.h.in": "167f03c10669f5ce95eb96373bab80fafaca165a13a5f1478c620d01158a907a",
+@@ -36,10 +36,10 @@
+   "src/dvbridge_placebo.h": "c74c44053744a540d0d793594c2a09377d29578a654b5eb77980a5e55b57d7fa",
+   "src/dvbridge_policy.c": "155c359e67320b1784d8e6f822e09e14ac3b55d37b6da0fbda74866fa74c7b59",
+   "src/dvbridge_policy.h": "ef33ff05ef35e267e544ec4cefc8720e963b594d3d960584f444edbe3a4d235f",
+-  "src/dvbridge_render.c": "085a7ae0ad80d6272a954d7f47e1a55cbdd597619c09a49f529eb0cc99c8d331",
++  "src/dvbridge_render.c": "0e1fdd21524807e3b3cfaffc33ffd5e6934b66e53dd30a9d4a1d3723b4648c2c",
+   "src/dvbridge_fel_seek.h": "4ded1a641f1127dd14c1d92c2c6fe105953f001cb433ecc7e76ab3688c9e1e61",
+   "src/dvbridge_mel_packet.h": "8fd7c54051009c6f3d7598da2ed79516c74934f7bb137019d02d105c52e7f5c3",
+-  "src/dvbridge_render.h": "22becda0d82ab35038bedb59509ff379763add4ecacc94cdb0a2859866822f75",
++  "src/dvbridge_render.h": "9fb734c24a9f66830c27ae2cc21d0fa17c91767fa0c622b7a0d742456602b4df",
+   "src/dvbridge_gl_frame.c": "6cbcb4b4c0427ca8196dbd4821aa6a771594fe6388c7adfcacd937e45da27c66",
+   "src/dvbridge_gl_frame.h": "598e01022a7a5f683b00ef3c05bec8d575608f342c6698290f9870d64e99a090",
+   "src/dvbridge_fel_vpp.c": "1be216aaa39b3c62e8ba5cce15739f9ecbdb3f08c2ef2fff76f2e1e3719caf01",
+@@ -47,7 +47,7 @@
+   "src/cb1_processing.c": "6e0237796ae0ab3709f9075a777c0ee6101e5fba80bccc42bff868ac7579b0d2",
+   "src/cb1_processing.h": "102b344d7b08667d4944bac884423f68513beaaf31a4d303d09b9e6a30617a7d",
+   "src/cb1_dv_enhanced.c": "465742fd573acc47b7a276b06d0df79b75ff6bcf026006e94b02d54701912432",
+-  "src/cb1_dv_enhanced.h": "bc6003f5a31252f77b1f61190d759aa658606e2184dd1d40cbc5a398be97f691",
++  "src/cb1_dv_enhanced.h": "35e00eabe941431af4e8ad9b365fdb633d4a7c0dd8d73e7ab4caee0ea72e361d",
+   "src/cb1_dv_enhanced_shader.h": "d3daee32f355b2d8a5db402c97dae2f0a081580df9462c68fecbb63da74f4f79",
+   "src/dvbridge_dmabuf.c": "0a46205e384177c09aafd47c73c69c4240c5bcd5778f5cb1604d25ad235f7440",
+   "src/dvbridge_cache.c": "f615f36a3c1c8a5727904043c6e5438a713038501e22e0d5414611858f2c9b6b",
+diff --git a/src/cb1_dv_enhanced.h b/src/cb1_dv_enhanced.h
+index 9562e17119f32e295a0376c9e68fe005feef82dc..7748fa21c1ed238d14e2dc2c7021a939e8810529 100644
+--- a/src/cb1_dv_enhanced.h
++++ b/src/cb1_dv_enhanced.h
+@@ -34,6 +34,8 @@ bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *,
+     const void *, size_t, const struct dvbridge_policy *);
+ bool dvbridge_creative_enhanced_source_b(struct cb1_dv_enhanced_source *,
+     const void *, size_t, const struct dvbridge_policy *);
++bool dvbridge_creative_prepare_enhanced(struct dvbridge_creative_plan *, struct cb1_dv_enhanced_source *,
++    const void *, size_t, const struct dvbridge_policy *);
+ enum cb1_dv_enhanced_status cb1_dv_enhanced_build(struct cb1_dv_enhanced_plan *,
+     const struct cb1_dv_enhanced_source *, const struct dvbridge_policy *);
+ /* AI guidance has effective L1 but no authored creative anchors. */
+diff --git a/src/dvbridge_creative.c b/src/dvbridge_creative.c
+index 65332a032ba6f3eafa472768e3dd909b54ebe208..1468f0d7c98d2741550cfefa5dcef6b03d64ea72 100644
+--- a/src/dvbridge_creative.c
++++ b/src/dvbridge_creative.c
+@@ -798,20 +798,14 @@ double dvbridge_creative_scene_weight(const struct dvbridge_creative_plan *p)
+     return 1-.5*t*t*(3-2*t);
+ }
+ 
+-bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *out,
+-    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++static bool enhanced_source_from_plan(struct cb1_dv_enhanced_source *out,
++    const AVDOVIMetadata *m,const struct dvbridge_creative_plan *p,enum dvbridge_gamut target_gamut)
+ {
+-    if(!out)return false;
+-    *out=(struct cb1_dv_enhanced_source){0};
+-    struct dvbridge_creative_plan p;
+-    if(!policy || policy->mode!=DVBRIDGE_MODE_ENHANCED_DV ||
+-       dvbridge_creative_resolve(&p,metadata,bytes,policy)==DVBRIDGE_CREATIVE_INVALID)return false;
+-    out->master=cm4_eotf(p.master_pq/4095);out->l1_present=p.l1_present;
+-    memcpy(out->analysis,p.analysis,sizeof(out->analysis));
+-    const AVDOVIMetadata *m=metadata;
++    *out=(struct cb1_dv_enhanced_source){.master=cm4_eotf(p->master_pq/4095),.l1_present=p->l1_present};
++    memcpy(out->analysis,p->analysis,sizeof(out->analysis));
+     struct dvbridge_cm4_anchor lower={0},upper={0};
+-    enum pl_color_primaries gamut=policy->tv.gamut==DVBRIDGE_GAMUT_BT709?PL_COLOR_PRIM_BT_709:
+-        policy->tv.gamut==DVBRIDGE_GAMUT_P3_D65?PL_COLOR_PRIM_DISPLAY_P3:PL_COLOR_PRIM_BT_2020;
++    enum pl_color_primaries gamut=target_gamut==DVBRIDGE_GAMUT_BT709?PL_COLOR_PRIM_BT_709:
++        target_gamut==DVBRIDGE_GAMUT_P3_D65?PL_COLOR_PRIM_DISPLAY_P3:PL_COLOR_PRIM_BT_2020;
+     /* Resolve L8 independently: an unknown extra does not erase usable anchors. */
+     for(int family=8;family>=2;family-=6){
+         for(int i=0;i<m->num_ext_blocks;i++){
+@@ -841,11 +835,11 @@ bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *out,
+             if((a.target.transfer!=PL_COLOR_TRC_UNKNOWN && a.target.transfer!=PL_COLOR_TRC_PQ) ||
+                cm4_eotf(a.target.max_pq/4095.0)<=100 ||
+                (family==8 && !cm4_same_gamut(&a.target.primaries,pl_raw_primaries_get(gamut))))continue;
+-            if(a.target.max_pq<=p.target_pq){
++            if(a.target.max_pq<=p->target_pq){
+                 if(lower.present && a.target.max_pq==lower.target.max_pq)return false;
+                 if(!lower.present || a.target.max_pq>lower.target.max_pq)lower=a;
+             }
+-            if(a.target.max_pq>=p.target_pq){
++            if(a.target.max_pq>=p->target_pq){
+                 if(upper.present && a.target.max_pq==upper.target.max_pq)return false;
+                 if(!upper.present || a.target.max_pq<upper.target.max_pq)upper=a;
+             }
+@@ -855,7 +849,7 @@ bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *out,
+         out->anchors[0]=lower.present?lower:upper;out->count=1;out->weights[0]=1;
+         if(lower.present && upper.present && lower.target.max_pq!=upper.target.max_pq){
+             out->count=2;out->anchors[1]=upper;
+-            out->weights[1]=bound((p.target_pq-lower.target.max_pq)/(upper.target.max_pq-lower.target.max_pq));
++            out->weights[1]=bound((p->target_pq-lower.target.max_pq)/(upper.target.max_pq-lower.target.max_pq));
+             out->weights[0]=1-out->weights[1];
+         }
+         break;
+@@ -863,23 +857,46 @@ bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *out,
+     return true;
+ }
+ 
+-bool dvbridge_creative_enhanced_source_b(struct cb1_dv_enhanced_source *out,
+-    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++static bool prepare_enhanced(struct dvbridge_creative_plan *plan,struct cb1_dv_enhanced_source *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy,bool guided)
+ {
+-    if(!dvbridge_creative_enhanced_source(out,metadata,bytes,policy))return false;
+-    if(out->family==8)return true;
++    if(!out)return false;
++    *out=(struct cb1_dv_enhanced_source){0};
++    if(!policy || policy->mode!=DVBRIDGE_MODE_ENHANCED_DV ||
++       dvbridge_creative_resolve(plan,metadata,bytes,policy)==DVBRIDGE_CREATIVE_INVALID ||
++       !enhanced_source_from_plan(out,metadata,plan,policy->tv.gamut))return false;
++    if(!guided || out->family==8 || !(plan->preserved_levels&(1u<<8)))return true;
+     /* Resolve a trim in its declared gamut; do not reinterpret its coefficients. */
+     const enum dvbridge_gamut gamuts[]={DVBRIDGE_GAMUT_P3_D65,DVBRIDGE_GAMUT_BT2020,DVBRIDGE_GAMUT_BT709};
+     for(unsigned i=0;i<3;i++){
+         if(gamuts[i]==policy->tv.gamut)continue;
+-        struct dvbridge_policy alternate=*policy;alternate.tv.gamut=gamuts[i];
+         struct cb1_dv_enhanced_source candidate;
+-        if(!dvbridge_creative_enhanced_source(&candidate,metadata,bytes,&alternate))return false;
++        if(!enhanced_source_from_plan(&candidate,metadata,plan,gamuts[i]))return false;
+         if(candidate.family==8){*out=candidate;break;}
+     }
+     return true;
+ }
+ 
++bool dvbridge_creative_enhanced_source(struct cb1_dv_enhanced_source *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++{
++    struct dvbridge_creative_plan plan;
++    return prepare_enhanced(&plan,out,metadata,bytes,policy,false);
++}
++
++bool dvbridge_creative_enhanced_source_b(struct cb1_dv_enhanced_source *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++{
++    struct dvbridge_creative_plan plan;
++    return prepare_enhanced(&plan,out,metadata,bytes,policy,true);
++}
++
++bool dvbridge_creative_prepare_enhanced(struct dvbridge_creative_plan *plan,struct cb1_dv_enhanced_source *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++{
++    return prepare_enhanced(plan,out,metadata,bytes,policy,policy && policy->adaptive!=DVBRIDGE_ADAPTIVE_A);
++}
++
+ enum dvbridge_creative_status dvbridge_creative_edit(void **output,size_t *output_bytes,
+     const void *metadata,size_t bytes,const struct dvbridge_creative_plan *p,
+     struct dvbridge_creative_edit_report *report)
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 9ba2d0adb21bfc767ccfb466f705be8bb8c19d7b..51543492ea6c1de6bbec3b41cc8cb52ca2cfbbeb 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -165,7 +165,7 @@ struct dvbridge_renderer {
+     bool enhanced_analytic_pq, enhanced_authored, enhanced_skip_aux, enhanced_authored_curve;
+     bool enhanced_prepack, ai_enhanced_fused, ai_fusion_failed;
+     int enhanced_placed_y;
+-    unsigned enhanced_program_key;
++    unsigned enhanced_program_key, enhanced_previous_program_key;
+     bool ai_enhanced_prepack;
+     GLuint ai_enhanced_stats_texture;
+     pl_tex ai_enhanced_stats;
+@@ -187,7 +187,7 @@ struct dvbridge_renderer {
+     bool authored_fel_lookup;
+     bool master_ipt_compact;
+     GLuint dv_analysis_program;
+-    GLuint enhanced_program, enhanced_texture;
++    GLuint enhanced_program, enhanced_previous_program, enhanced_texture;
+     GLuint enhanced_packed_texture, enhanced_packed_fbo;
+     bool enhanced_pq_lookup;
+     struct dvbridge_gl_packer *dv_transport_packer;
+@@ -1220,6 +1220,7 @@ static void renderer_free(struct dvbridge_renderer *r)
+     cb1_processing_reset(&r->processing,r->gpu);
+     glDeleteProgram(r->dv_analysis_program);
+     glDeleteProgram(r->enhanced_program);
++    glDeleteProgram(r->enhanced_previous_program);
+     dvbridge_gl_packer_destroy(r->dv_transport_packer);
+     dvbridge_candidate_destroy(r->pending);
+     dvbridge_destroy(r->context);
+@@ -4300,31 +4301,40 @@ static bool dve_program(struct dvbridge_renderer *r,bool pq_lookup)
+         (unsigned)r->ai_enhanced_fused<<4 | (unsigned)quad<<5 |
+         (unsigned)r->enhanced_authored<<6 | (unsigned)r->enhanced_skip_aux<<7 |
+         (unsigned)r->enhanced_authored_curve<<8;
+-    if(r->enhanced_program && r->enhanced_program_key!=key){
+-        glDeleteProgram(r->enhanced_program);r->enhanced_program=0;
+-    }
+-    if(!r->enhanced_program){
+-        GLuint shader=glCreateShader(GL_COMPUTE_SHADER);
+-        const char *text[]={"#version 310 es\n",pq_lookup?"#define CB1_DVE_PQ_LOOKUP 1\n":"",
+-            r->enhanced_analytic_pq?"#define CB1_DVE_ANALYTIC_PQ 1\n":"",
+-            r->enhanced_linear?"#define CB1_DVE_LINEAR_INPUT 1\n":"",
+-            r->enhanced_prepack?"#define CB1_DVE_PREPACK 1\n":"",
+-            r->ai_enhanced_fused?"#define CB1_DVE_STATS_ONLY 1\n":"",
+-            quad?"#define CB1_DVE_QUAD_STATS 1\n":"",
+-            r->enhanced_authored?"#define CB1_DVE_AUTHORED 1\n":"",
+-            r->enhanced_skip_aux?"#define CB1_DVE_SKIP_AUX 1\n":"",
+-            r->enhanced_authored_curve?"#define CB1_DVE_AUTHORED_CURVE 1\n":"",
+-            dve_shader_uniforms,dve_math,dve_shader};
+-        glShaderSource(shader,sizeof(text)/sizeof(*text),text,NULL);glCompileShader(shader);GLint ok;
+-        glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
+-        if(!ok){char log[4096];glGetShaderInfoLog(shader,sizeof(log),NULL,log);fprintf(stderr,"CB1 Enhanced: %s\n",log);glDeleteShader(shader);return false;}
+-        r->enhanced_program=glCreateProgram();glAttachShader(r->enhanced_program,shader);
+-        glLinkProgram(r->enhanced_program);glDeleteShader(shader);
+-        glGetProgramiv(r->enhanced_program,GL_LINK_STATUS,&ok);
+-        if(!ok){glDeleteProgram(r->enhanced_program);r->enhanced_program=0;return false;}
+-        r->enhanced_pq_lookup=pq_lookup;
++    if(!r->enhanced_program || r->enhanced_program_key!=key){
++        GLuint program=r->enhanced_previous_program_key==key?r->enhanced_previous_program:0;
++        if(!program){
++            GLuint shader=glCreateShader(GL_COMPUTE_SHADER);
++            if(!shader)return false;
++            const char *text[]={"#version 310 es\n",pq_lookup?"#define CB1_DVE_PQ_LOOKUP 1\n":"",
++                r->enhanced_analytic_pq?"#define CB1_DVE_ANALYTIC_PQ 1\n":"",
++                r->enhanced_linear?"#define CB1_DVE_LINEAR_INPUT 1\n":"",
++                r->enhanced_prepack?"#define CB1_DVE_PREPACK 1\n":"",
++                r->ai_enhanced_fused?"#define CB1_DVE_STATS_ONLY 1\n":"",
++                quad?"#define CB1_DVE_QUAD_STATS 1\n":"",
++                r->enhanced_authored?"#define CB1_DVE_AUTHORED 1\n":"",
++                r->enhanced_skip_aux?"#define CB1_DVE_SKIP_AUX 1\n":"",
++                r->enhanced_authored_curve?"#define CB1_DVE_AUTHORED_CURVE 1\n":"",
++                dve_shader_uniforms,dve_math,dve_shader};
++            glShaderSource(shader,sizeof(text)/sizeof(*text),text,NULL);glCompileShader(shader);GLint ok=GL_FALSE;
++            glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
++            if(!ok){char log[4096];glGetShaderInfoLog(shader,sizeof(log),NULL,log);fprintf(stderr,"CB1 Enhanced: %s\n",log);glDeleteShader(shader);return false;}
++            program=glCreateProgram();
++            if(!program){glDeleteShader(shader);return false;}
++            glAttachShader(program,shader);
++            glLinkProgram(program);glDeleteShader(shader);
++            ok=GL_FALSE;
++            glGetProgramiv(program,GL_LINK_STATUS,&ok);
++            if(!ok){glDeleteProgram(program);return false;}
++            glDeleteProgram(r->enhanced_previous_program);
++        }
++        /* GUI or subtitle changes can alternate two variants during playback. */
++        r->enhanced_previous_program=r->enhanced_program;
++        r->enhanced_previous_program_key=r->enhanced_program_key;
++        r->enhanced_program=program;
+         r->enhanced_program_key=key;
+     }
++    r->enhanced_pq_lookup=pq_lookup;
+     r->dv.program=r->enhanced_program;
+     return true;
+ }
+@@ -4345,13 +4355,29 @@ static bool dve_immutable(struct dvbridge_renderer *r,pl_tex *texture,GLuint *na
+     }
+     return *texture!=NULL;
+ }
++static unsigned dve_group_lanes(bool analytic_pq)
++{
++    return analytic_pq?64:128;
++}
++
+ static bool dve_allocate(struct dvbridge_renderer *r,unsigned width,unsigned height,
+     bool ai_fused,bool analytic_pq,int placed_y)
+ {
+     if(r->enhanced_authored){GLint shared;glGetIntegerv(GL_MAX_COMPUTE_SHARED_MEMORY_SIZE,&shared);if(shared<3584)return false;}
+     if(!width || !height || width>3840 || height>2160 || !dve_requirements(r->gpu))return false;
+     r->enhanced_analytic_pq=analytic_pq;
+-    size_t scratch_bytes=analytic_pq?1036800:((width*height+127)/128)*16;
++    /* Reserve the full reconstruction grid, including a retry without AI fusion. */
++    size_t pixels=width*height;
++    size_t raster=(size_t)r->target_width*r->target_height;
++    size_t scratch_bytes;
++    if(raster>3840u*2160u){
++        /* Keep the legacy capacity for output rasters larger than UHD. */
++        scratch_bytes=analytic_pq?1036800:((pixels+127)/128)*16;
++    }else{
++        unsigned group_pixels=8*dve_group_lanes(analytic_pq);
++        size_t groups=(pixels+group_pixels-1)/group_pixels;
++        scratch_bytes=groups*(r->enhanced_authored?32u:16u);
++    }
+     if(!dv_allocate(r,scratch_bytes,r->enhanced_authored && r->reuse_authored_storage))return false;
+     bool pq_lookup=!analytic_pq && cb1_processing_pq_encoder(&r->processing,r->gpu)!=NULL;
+     GLint images;glGetIntegerv(GL_MAX_COMPUTE_IMAGE_UNIFORMS,&images);
+@@ -4529,7 +4555,8 @@ static bool dve_run(struct dvbridge_renderer *r,const struct cb1_dv_enhanced_pla
+     {
+         unsigned count=w*(end-first),pass=0,input=1,output=0;
+         while(count){
+-            unsigned tile=pass?(r->enhanced_analytic_pq?64:128):(r->enhanced_analytic_pq?512:1024),dispatch=(count+tile-1)/tile;
++            unsigned tile=dve_group_lanes(r->enhanced_analytic_pq)*(pass?1:8);
++            unsigned dispatch=(count+tile-1)/tile;
+             glBindBufferBase(GL_SHADER_STORAGE_BUFFER,0,s->buffers[input]);
+             glBindBufferBase(GL_SHADER_STORAGE_BUFFER,1,s->buffers[output]);
+             glBindBufferBase(GL_SHADER_STORAGE_BUFFER,2,s->buffers[2]);
+@@ -4693,14 +4720,13 @@ static enum dvbridge_dv_policy_status dv_policy_prepare(struct dvbridge_renderer
+        (source->enhancement_layer && source->enhancement_layer->num_overlays))return DVBRIDGE_DV_FAILED;
+     unsigned margins[4];struct dvbridge_color color;struct pl_color_space nominal;
+     struct dvbridge_creative_plan creative;
++    struct cb1_dv_enhanced_source guidance;
+     if(!dvbridge_frame_area(margins,metadata,bytes,geometry) ||
+        !dvbridge_map_color(&color,metadata,bytes,source->enhancement_layer && pts==el_pts) ||
+-       dvbridge_creative_resolve(&creative,metadata,bytes,policy)==DVBRIDGE_CREATIVE_INVALID)return DVBRIDGE_DV_FAILED;
++       !dvbridge_creative_prepare_enhanced(&creative,&guidance,metadata,bytes,policy))return DVBRIDGE_DV_FAILED;
+     if(!configure_target(r,geometry))return DVBRIDGE_DV_FAILED;
+-    struct cb1_dv_enhanced_source guidance;struct cb1_dv_enhanced_plan plan;
++    struct cb1_dv_enhanced_plan plan;
+     bool guided=policy->adaptive!=DVBRIDGE_ADAPTIVE_A;
+-    if(!(guided?dvbridge_creative_enhanced_source_b(&guidance,metadata,bytes,policy):
+-         dvbridge_creative_enhanced_source(&guidance,metadata,bytes,policy)))return DVBRIDGE_DV_FAILED;
+     enum cb1_dv_enhanced_status status=cb1_dv_enhanced_build(&plan,&guidance,policy);
+     if(status==CB1_DVE_INVALID)return DVBRIDGE_DV_FAILED;
+     bool reset=!r->enhanced_has_committed || r->enhanced_stream!=id->stream ||
+diff --git a/tests/enhanced_pixel_source.c b/tests/enhanced_pixel_source.c
+index d76e4c6c51253beef296ad4a775b5e802c3b5321..ef3722cc98b680bd7a80470f3fbeb54b2a1d8bd8 100644
+--- a/tests/enhanced_pixel_source.c
++++ b/tests/enhanced_pixel_source.c
+@@ -42,11 +42,28 @@ int main(void)
+     }
+     av_dovi_get_ext(m,2)->l8.trim_power++;
+     assert(!dvbridge_creative_enhanced_source(&source,m,bytes,&p));
++    struct dvbridge_creative_plan plan;
++    struct dvbridge_policy adaptive=p;adaptive.adaptive=DVBRIDGE_ADAPTIVE_B_FP16;
++    assert(!dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&adaptive));
+     *av_dovi_get_ext(m,2)=trim(10,27); /* Known P3 target cannot masquerade as BT.2020. */
+     assert(dvbridge_creative_enhanced_source(&source,m,bytes,&p) && source.count==0);
+     struct cb1_dv_enhanced_source guided;
+     assert(dvbridge_creative_enhanced_source_b(&guided,m,bytes,&p) && guided.count==1 && guided.family==8);
+     assert(guided.analysis[1]==3064 && "L3 is applied once in B too");
++    assert(dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&adaptive));
++    assert(plan.policy.tv.gamut==DVBRIDGE_GAMUT_BT2020 && plan.l3_present);
++    assert(source.family==8 && source.count==1 && source.analysis[1]==3064);
++    assert(source.anchors[0].target.max_pq==guided.anchors[0].target.max_pq);
++    assert(dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&p) && source.count==0);
++    *av_dovi_get_ext(m,3)=trim(10,28);
++    adaptive.tv.gamut=DVBRIDGE_GAMUT_BT709;
++    assert(dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&adaptive));
++    assert(plan.policy.tv.gamut==DVBRIDGE_GAMUT_BT709);
++    assert(source.family==8 && source.count==1 && source.anchors[0].target.display_index==27);
++    adaptive.tv.gamut=DVBRIDGE_GAMUT_BT2020;
++    assert(dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&adaptive));
++    assert(source.family==8 && source.anchors[0].target.display_index==28);
++    *av_dovi_get_ext(m,3)=trim(10,250);
+     p.tv.gamut=DVBRIDGE_GAMUT_P3_D65;
+     assert(dvbridge_creative_enhanced_source(&source,m,bytes,&p) && source.count==1);
+     *av_dovi_get_ext(m,2)=trim(10,20);
+@@ -62,6 +79,9 @@ int main(void)
+         .trim_saturation_gain=2048,.ms_weight=-1}};
+     assert(dvbridge_creative_enhanced_source(&source,m,bytes,&p) && source.count==1 && source.family==2);
+     struct cb1_dv_enhanced_source l2=source;
++    assert(dvbridge_creative_prepare_enhanced(&plan,&source,m,bytes,&adaptive));
++    assert(source.family==2 && source.count==1 && source.analysis[1]==3000);
++    assert(!(plan.preserved_levels&(1u<<8)) && plan.policy.tv.gamut==DVBRIDGE_GAMUT_BT2020);
+     const enum dvbridge_gamut gamuts[]={DVBRIDGE_GAMUT_P3_D65,DVBRIDGE_GAMUT_BT709};
+     for(unsigned i=0;i<2;i++){
+         p.tv.gamut=gamuts[i];
+diff --git a/tests/render_state.c b/tests/render_state.c
+index 8a4697b33601d7290368f5377c7375dc688d5d0c..828f6af8ac6058598913a4d45e20948158c2bcca 100644
+--- a/tests/render_state.c
++++ b/tests/render_state.c
+@@ -1,6 +1,16 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
++#include <time.h>
+ #include "reference_test.h"
++static unsigned program_creations;
++static bool fail_program_creation;
++static GLuint counted_program(void)
++{
++    program_creations++;
++    return fail_program_creation?0:glCreateProgram();
++}
++#define glCreateProgram counted_program
+ #include "../src/dvbridge_render.c"
++#undef glCreateProgram
+ 
+ /* A stale specialization silently selects a different analysis or transport. */
+ static void check_program(struct dvbridge_renderer *r,bool lookup,const char *prefix,
+@@ -27,10 +37,63 @@ static void check_program(struct dvbridge_renderer *r,bool lookup,const char *pr
+     assert(glGetError()==GL_NO_ERROR);
+ }
+ 
+-int main(void)
++static void check_scratch(struct dvbridge_renderer *r,bool authored,bool analytic,
++                          unsigned width,unsigned height,GLint expected)
++{
++    r->enhanced_authored=authored;
++    assert(dve_allocate(r,width,height,false,analytic,-1));
++    for(unsigned i=0;i<2;i++){
++        GLint bytes=0;
++        glBindBuffer(GL_SHADER_STORAGE_BUFFER,r->dv.buffers[i]);
++        glGetBufferParameteriv(GL_SHADER_STORAGE_BUFFER,GL_BUFFER_SIZE,&bytes);
++        assert(bytes==expected);
++    }
++    glBindBuffer(GL_SHADER_STORAGE_BUFFER,0);
++    dv_release(r);
++    assert(glGetError()==GL_NO_ERROR);
++}
++
++int main(int argc,char **argv)
+ {
+     struct reference_gpu g=reference_gpu_create();
+     struct dvbridge_renderer *r=dvbridge_renderer_create(g.gl->gpu);assert(r);
++    bool benchmark=argc==2 && !strcmp(argv[1],"--bench");
++    r->enhanced_authored=r->enhanced_authored_curve=true;
++    r->enhanced_linear=r->enhanced_prepack=true;
++    assert(dve_program(r,false));
++    GLuint full=r->enhanced_program;
++    r->enhanced_skip_aux=true;
++    assert(dve_program(r,false));
++    GLuint reduced=r->enhanced_program;
++    program_creations=0;
++    struct timespec start,end;
++    clock_gettime(CLOCK_MONOTONIC,&start);
++    for(unsigned i=0;i<60;i++){
++        r->enhanced_skip_aux=i%2;
++        assert(dve_program(r,false) && r->dv.program==r->enhanced_program);
++    }
++    clock_gettime(CLOCK_MONOTONIC,&end);
++    printf("Adaptive: %u program creations for 60 switches in %.3f ms\n",program_creations,
++        (end.tv_sec-start.tv_sec)*1e3+(end.tv_nsec-start.tv_nsec)/1e6);
++    if(benchmark){
++        dvbridge_renderer_destroy(r);
++        reference_gpu_destroy(&g);
++        return 0;
++    }
++    assert(program_creations==0 && full!=reduced && glIsProgram(full) && glIsProgram(reduced));
++    fail_program_creation=true;
++    assert(!dve_program(r,true));
++    fail_program_creation=false;
++    assert(glIsProgram(full) && glIsProgram(reduced));
++    assert(r->enhanced_program==reduced && r->dv.program==reduced && !r->enhanced_pq_lookup);
++    assert(dve_program(r,true) && r->enhanced_pq_lookup);
++    GLuint lookup=r->enhanced_program;
++    assert(!glIsProgram(full) && glIsProgram(reduced));
++    assert(dve_program(r,false) && !r->enhanced_pq_lookup && r->enhanced_program==reduced);
++    dvbridge_renderer_destroy(r);
++    assert(!glIsProgram(reduced) && !glIsProgram(lookup));
++    r=dvbridge_renderer_create(g.gl->gpu);assert(r);
++
+     const char *base="#version 310 es\nprecision highp float;";
+     check_program(r,false,base,128);
+     check_program(r,true,"#version 310 es\n#define CB1_DVE_PQ_LOOKUP 1\nprecision",128);
+@@ -52,6 +115,14 @@ int main(void)
+         if(cases[i].value==&r->ai_enhanced_prepack)r->ai_enhanced_fused=false;
+         *cases[i].value=false;check_program(r,false,base,128);
+     }
++    check_scratch(r,false,false,3840,2160,129600);
++    check_scratch(r,true,false,3840,2160,259200);
++    check_scratch(r,true,true,3840,2160,518400);
++    check_scratch(r,true,true,1921,801,96192);
++    r->target_width=3840;r->target_height=2160;
++    check_scratch(r,true,true,1921,801,96192);
++    r->target_width=4096;
++    check_scratch(r,true,true,3840,2160,1036800);
+     dvbridge_renderer_destroy(r);reference_gpu_destroy(&g);
+     puts("PASS shader specialization transitions and cache reuse");
+ }

@@ -29,7 +29,12 @@ struct CWinSystemGbmEGLContext {
  bool DestroyWindow(){assert(!pending && retired); ++destroyed; return true;}
 };
 struct VideoPicture {};
+struct Cache {void ClearPresentedTestImage(){}};
+struct CServiceBroker {static Cache& GetDataCacheCore(){static Cache c;return c;}};
 struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
+ int m_preparedCapture{};
+ std::weak_ptr<int> m_nativeTestImage;
+ bool m_captureActive{};
  std::shared_ptr<const VideoPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
  OrdinaryDraw m_deferredOrdinaryDraw=OrdinaryDraw::Deferred;

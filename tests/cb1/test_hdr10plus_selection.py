@@ -1,4 +1,5 @@
 """HDR10+ requires a dynamic transport, not just static PQ support."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -30,7 +31,7 @@ int main(){
 '''.replace('BODY',profile).replace('#include <cassert>','#include <cassert>\n#include <initializer_list>')
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
-            built=subprocess.run(['c++','-std=c++20','-I'+str(repo/'CB1/src'),str(code),'-o',str(binary)],capture_output=True,text=True)
+            built=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src'),str(code),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
@@ -55,7 +56,7 @@ int main(){
 namespace DVBRIDGE {
 NATIVE_ENUMS
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
-struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};bool curve=false;};
 struct OutputPreferences {
  HLGSourceMode hlgSource=HLGSourceMode::Native;
  SDRSourceMode sdrSource=SDRSourceMode::Native;
@@ -94,6 +95,7 @@ struct CWinSystemGbmGLESContext:Window {
  auto GetDVOutputCapabilities(const ::VideoPicture*,bool){return DVBRIDGE::capabilities;}
  static bool DVBridgeRequested(const ::VideoPicture* p){return DVBRIDGE::WantsNativeOutput(p);}
  bool HasPendingDVBridgeRestore(){return false;}
+ static bool ToneCurvePreviewActive(){return false;}
  bool SetVideoOutput(const ::VideoPicture*){return true;}
  void SetColorimetry(const ::VideoPicture*, bool=false){}
  bool SetHDR(const ::VideoPicture*){++hdrSignals;return true;}
@@ -150,7 +152,7 @@ int main(){
             root=Path(temporary);code=root/'check.cpp';binary=root/'check'
             code.write_text(program)
             built=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined',
-                '-I'+str(TREE/'xbmc'),'-I'+str(repo/'CB1/src'),str(code),'-o',str(binary)],
+                '-I'+str(TREE/'xbmc'),'-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo/'CB1')))/'src'),str(code),'-o',str(binary)],
                 capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True)

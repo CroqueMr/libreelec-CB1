@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "การเล่น Dolby Vision เริ่มต้น"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : อ้างอิง"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision อ้างอิง"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "แปลง HDR10 / HDR10+"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : ค่าเริ่มต้น"
+msgid "Kodi Default"
+msgstr "Kodi ค่าเริ่มต้น"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "การเรนเดอร์ HDR10 ใช้เมทาดาทาต้นทาง LLDV Reference : เอาต์พุต HDR10 แมปตามความสว่างสูงสุด ระดับดำ และขอบเขตสีของจอที่กำหนดไว้ HDR10+ ส่งสถิติภาพและค่าปรับที่สามารถแสดงแทนได้ไปยังจอที่รองรับ"
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : เรนเดอร์"
+msgid "HDR10 Rendering"
+msgstr "HDR10 เรนเดอร์"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "แปลง HDR10 : LLDV Reference"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "การเล่น HDR10 เริ่มต้น"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : ค่าเริ่มต้น"
+msgid "Kodi Default"
+msgstr "Kodi ค่าเริ่มต้น"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : เรนเดอร์"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision เรนเดอร์"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision การแมป HDR แบบปรับตามภาพ"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "ตั้งขอบเขตสีเป้าหมาย HDR"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "เปลี่ยนเมื่อกำลังเรนเดอร์สำรองไม่เพียงพออย่างต่อเนื่อง การปิดจะคง Master Reference อย่างเคร่งครัด"
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : แปลง"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ แปลง"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "ปรับเฉพาะคำบรรยายบิตแมปในโดเมนที่ใช้สร้างก่อนผสมภาพ 100% คงสีเดิม การเปลี่ยนแปลงมีผลขณะหยุดชั่วคราวด้วย คำบรรยายข้อความ เมนูแผ่นดิสก์ และพิกเซลภาพยนตร์ไม่เปลี่ยนแปลง"
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : เรนเดอร์"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision เรนเดอร์"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง HDR10+ ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : ดั้งเดิม"
+msgid "HDR10+ Native"
+msgstr "HDR10+ ดั้งเดิม"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "ไม่ใช้ขอบ Level 5 เฉพาะไฟล์ที่ถูกครอบตัดแล้วโดยไม่มีเมทาดาทาที่ตรงกัน การซูมและจัดวางของ Kodi ยังมีผล การปิดจะคงพื้นที่แสดงผลตามที่ผู้สร้างกำหนด ไม่มีการแก้ไขอัตราส่วนภาพอัตโนมัติ"
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : แปลง"
+msgid "SDR Conversion"
+msgstr "SDR แปลง"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "ทำงาน · บังคับ · ทดลอง"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : ดั้งเดิม"
+msgid "HDR10 Native"
+msgstr "HDR10 ดั้งเดิม"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : ดั้งเดิม"
+msgid "HLG Native"
+msgstr "HLG ดั้งเดิม"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,7 @@ msgstr "จำกัด"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "ระดับสีเทา"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR ดั้งเดิม"

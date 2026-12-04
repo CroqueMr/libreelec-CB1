@@ -1,5 +1,6 @@
 """HDR10 conversion requires an HDMI link that can carry at least 10 bpc."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ class HDR10LinkDepthTests(unittest.TestCase):
         settings = (headers / 'DVOutputSettings.h').read_text()
         selection = (headers / 'DVOutputSelection.h').read_text()
         repo = Path(__file__).resolve().parents[2]
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', str(repo / 'CB1')))
         program = r'''
 #include <array>
 #include <atomic>
@@ -36,21 +38,26 @@ class HDR10LinkDepthTests(unittest.TestCase):
 #include <string>
 #define HAVE_DVBRIDGE
 extern "C" {
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 }
 #include "utils/DVBridgePresentation.h"
+// Link-depth scenarios never attach a custom curve.
+namespace CB1::Processing { struct Config : dvbridge_curve_config {}; }
 struct Settings {
   int GetInt(const char*) { return 0; }
   double GetNumber(const char*) { return 0; }
   bool GetBool(const char*) { return false; }
   Settings* GetSettings() { return this; }
 };
-struct CServiceBroker {
+struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
+
   static Settings* GetSettingsComponent() { static Settings settings; return &settings; }
 };
 namespace DVBRIDGE { uint64_t NextRevision() { return 1; } }
 @INFO@
+#include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @SETTINGS@
 @SELECTION@
 int main()
@@ -78,8 +85,12 @@ int main()
     }
   }
   caps.hdr10MaxBpc = 8;
-  prefs.output = OutputMode::Standard;
-  assert(SelectOutput(prefs, caps).route == OutputRoute::NativeDV);
+  for (auto mode : {OutputMode::Standard, OutputMode::MasterReference})
+  {
+    prefs.output = mode;
+    const auto result = SelectOutput(prefs, caps);
+    assert(result.route == OutputRoute::NativeDV && dvbridge_mode_native_reference(result.policy.mode));
+  }
 }
 '''
         program = program.replace('@INFO@', info).replace('@SETTINGS@', '\n'.join(
@@ -89,7 +100,7 @@ int main()
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'test'
             built = subprocess.run(['c++', '-std=c++20', '-I' + str(TREE / 'xbmc'),
-                '-I' + str(repo / 'CB1/src'), '-x', 'c++', '-', '-o', str(binary)],
+                '-I' + str(engine / 'src'), '-x', 'c++', '-', '-o', str(binary)],
                 input=program, capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             run = subprocess.run([str(binary)], capture_output=True, text=True)

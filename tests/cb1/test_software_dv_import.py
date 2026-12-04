@@ -104,12 +104,19 @@ int main()
 #include <cassert>
 #include <cmath>
 #include <memory>
+#include <optional>
 #define HAVE_DVBRIDGE
 constexpr int AV_PIX_FMT_YUV420P10LE=1,AV_PIX_FMT_YUV444P10LE=2,
  AV_PIX_FMT_NV12=3,AV_PIX_FMT_YUYV422=4,AV_PIX_FMT_UYVY422=5,
- GL_TEXTURE_2D=6,FIELD_FULL=0,DVBRIDGE_YUV420P10=7,DVBRIDGE_YUV444P10=8;
+ GL_TEXTURE_2D=6,FIELD_FULL=0,DVBRIDGE_YUV420P10=7,DVBRIDGE_YUV444P10=8,
+ AV_PIX_FMT_YUV420P=9,DVBRIDGE_YUV420P8=10,DVBRIDGE_P010=11,
+ AVCOL_PRI_BT2020=9,AVCOL_SPC_BT2020_NCL=9,AVCOL_TRC_SMPTE2084=16,AVCOL_TRC_ARIB_STD_B67=18;
 constexpr double DVD_NOPTS_VALUE=-1,DVD_TIME_BASE=1000000,AV_NOPTS_VALUE=-2;
-enum class StreamHdrType {HDR_TYPE_DOLBYVISION,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
+enum class StreamHdrType {HDR_TYPE_DOLBYVISION,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG,HDR_TYPE_NONE};
+namespace CB1::ToneCurves {
+struct SDRColor { int matrix, primaries, transfer; };
+std::optional<SDRColor> ResolveSDRSourceColor(int,int,int,bool) { assert(false); return {}; }
+}
 SOURCE_TYPE
 double av_q2d(double value){return value;}
 struct SourceInfo{int profile=8;};
@@ -128,10 +135,10 @@ struct YuvImage{int plane[3]{},stride[3]{};};
 struct VideoBuffer{void GetPlanes(int*){} void GetStrides(int*){}};
 struct Buffer{std::shared_ptr<Picture>doviSourcePicture=std::make_shared<Picture>();
  std::shared_ptr<VideoBuffer>videoBuffer=std::make_shared<VideoBuffer>();
- Metadata doviMetadata;double doviPts=100;bool loaded=false;YuvImage image;
+ Metadata doviMetadata;double doviPts=100;bool loaded=false,cb1PlanarRed=false;YuvImage image;
  Plane fields[1][3]={{{11,3840,1920},{12,1920,960},{13,1920,960}}};};
 struct CDVBridgeGLES{struct Layer{int layout{},scalingMethod{},autoScalingMethod{},width{},height{};
- double pts{};::Binding binding{};std::shared_ptr<void>lease;SourceInfo sourceInfo;std::shared_ptr<Side> sourceSideData;unsigned sourceSerial{};int chromaLocation{};bool fullRange{},hdr10PlusSource{},hlg{},sdrInput{};int sdrMatrix{},sdrPrimaries{},sdrTransfer{};HDR hdr;
+ double pts{};::Binding binding{};std::shared_ptr<void>lease;std::weak_ptr<const Picture>testImage;bool generatedCurveSource{};SourceInfo sourceInfo;std::shared_ptr<Side> sourceSideData;unsigned sourceSerial{};int chromaLocation{};bool fullRange{},hdr10PlusSource{},hlg{},sdrInput{};int sdrMatrix{},sdrPrimaries{},sdrTransfer{};HDR hdr;
  struct{unsigned texture;int width,height;}planes[3]{};};};
 struct WindowBase{virtual ~WindowBase()=default;};
 namespace KODI::WINDOWING::GBM{struct CWinSystemGbmGLESContext:WindowBase{
@@ -143,6 +150,11 @@ struct CLinuxRendererGLES{
  int m_format=AV_PIX_FMT_YUV420P10LE,m_textureTarget=GL_TEXTURE_2D;
  int m_sourceWidth=3840,m_sourceHeight=1920,m_renderOrientation{};
  Buffer m_buffers[1];int uploads{};
+ std::shared_ptr<const Picture> ReferenceTestImage(int index) const {
+   return m_renderOrientation == 0 && !m_buffers[index].doviSourcePicture->doviSourceInfo.profile &&
+          m_buffers[index].doviSourcePicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ?
+          m_buffers[index].doviSourcePicture : nullptr;
+ }
  bool UploadNV12Texture(int){return false;} bool UploadPackedYUVTexture(int){return false;}
  bool UploadPlanarYUVTexture(int){uploads++;return true;}
  void CalculateTextureSourceRects(int,int){} int SelectScalingMethod(){return 9;}
@@ -178,16 +190,18 @@ int main(){CLinuxRendererGLES r;
  assert(!r.BuildDVBridgeLayer(0,layer));
  auto& source=*r.m_buffers[0].doviSourcePicture;
  source.doviSourceInfo.profile=0;source.hdrType=StreamHdrType::HDR_TYPE_HDR10;
+ source.color_space=AVCOL_SPC_BT2020_NCL;source.color_primaries=AVCOL_PRI_BT2020;source.color_transfer=AVCOL_TRC_SMPTE2084;
  source.hasDisplayMetadata=true;source.displayMetadata.has_luminance=true;source.displayMetadata.max_luminance=1000;
  assert(r.BuildDVBridgeLayer(0,layer) && layer.pts==1 && layer.hdr.max_luma==1000 && !layer.hdr10PlusSource);
  source.hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
- assert(r.BuildDVBridgeLayer(0,layer) && layer.hdr10PlusSource);
+ assert(r.BuildDVBridgeLayer(0,layer) && layer.hdr10PlusSource && layer.generatedCurveSource);
  source.hdrType=StreamHdrType::HDR_TYPE_HDR10;
  assert(r.BuildDVBridgeLayer(0,layer) && !layer.hdr10PlusSource);
- source.hdrType=StreamHdrType::HDR_TYPE_HLG;
- assert(r.BuildDVBridgeLayer(0,layer) && layer.hlg && layer.pts==1 && !layer.hdr10PlusSource);
- source.hdrType=StreamHdrType::HDR_TYPE_HDR10;
- assert(r.BuildDVBridgeLayer(0,layer) && !layer.hlg);
+ source.hdrType=StreamHdrType::HDR_TYPE_HLG;source.color_transfer=AVCOL_TRC_ARIB_STD_B67;
+ assert(r.BuildDVBridgeLayer(0,layer) && layer.hlg && layer.pts==1 && !layer.hdr10PlusSource && layer.generatedCurveSource);
+ source.color_range=1;assert(r.BuildDVBridgeLayer(0,layer) && !layer.generatedCurveSource);source.color_range=0;
+ source.hdrType=StreamHdrType::HDR_TYPE_HDR10;source.color_transfer=AVCOL_TRC_SMPTE2084;
+ assert(r.BuildDVBridgeLayer(0,layer) && !layer.hlg && layer.generatedCurveSource);
  source.doviSourcePts=AV_NOPTS_VALUE;assert(!r.BuildDVBridgeLayer(0,layer));}
 '''.replace('BUILD',build).replace('UPLOAD',upload).replace('SOURCE_TYPE',source_type)
         with tempfile.TemporaryDirectory() as temporary:

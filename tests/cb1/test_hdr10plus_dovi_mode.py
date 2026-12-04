@@ -14,12 +14,17 @@ EXPECTED_ENGINE = 'CB1 ' + (json.loads((REPO/'config/cb1-versions.json').read_te
                             if os.environ.get('CB1_TEST_ENGINE') else '1.1')
 
 
+def curve_preferences(settings):
+    choices = settings[settings.index("inline constexpr size_t CURVE_CIRCUIT_COUNT"):settings.index("struct OutputPreferences")]
+    return choices + 'struct OutputPreferences ' + body(settings, 'struct OutputPreferences') + ';'
+
+
 class HDR10PlusDVModeTests(unittest.TestCase):
     def test_primed_guided_picture_reaches_render_with_its_source_preferences(self):
         native = TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         source = (native/'HDR10AISource.cpp').read_text()
         render = body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
                       'bool CWinSystemGbmGLESContext::RenderDVBridge(')
@@ -80,6 +85,7 @@ struct Bridge {
 };
 struct Window {
  Context context;Context* m_dvContext=&context;Bridge bridge{&context};Bridge* m_dvBridge=&bridge;
+ struct { bool curve{}; } m_dvSelection;
  bool Render(bool authored=false,bool plus=false){
   dvbridge_policy policy{};policy.mode=DVBRIDGE_MODE_STANDARD;
   struct {bool authored;bool Data()const{return authored;}}metadata{authored};
@@ -117,10 +123,11 @@ int main(){
         headers=TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings=(headers/'DVOutputSettings.h').read_text()
         enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
-        preferences='struct OutputPreferences '+body(settings,'struct OutputPreferences')+';'
+        preferences=curve_preferences(settings)
         selector=body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectOutput(')
-        preparation=body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
-            'bool CWinSystemGbmGLESContext::PrepareHDR10AIQueue(')
+        window=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
+        preparation=body(window,'bool CWinSystemGbmGLESContext::PrepareHDR10AIQueue(')
+        record=body(window,'void CWinSystemGbmGLESContext::RecordDVPlaybackFailure(')
         ingress=preparation[:preparation.index('  // The ordinary commit')]+ '(void)binding;return false;\n}'
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
@@ -141,6 +148,14 @@ OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCa
 OutputPreferences prefs;
 OutputPreferences FrameOutputSettings(bool plus=false,bool=false){auto value=prefs;if(plus)value.hdr10Source=value.hdr10PlusSource;return value;}
 }
+namespace CB1::ToneCurves {
+constexpr int CUSTOM_SDR=6,CUSTOM_HDR10=7;
+struct RunningCurves {
+ static RunningCurves Get(){return {};}
+ int PreviewMode(bool,const char*) const{return 0;}
+ const char* PreviewFile() const{return "";}
+};
+}
 enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
 struct Picture {struct{int profile=0;}doviSourceInfo;DVBRIDGE::SourceBinding doviSourceBinding;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;};
 struct Context {unsigned stops{};bool ready=true;bool StopHDR10AI(){++stops;return ready;}};
@@ -152,6 +167,11 @@ struct Window {
  bool m_dvFatalConsumed{};DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
  std::mutex m_dvCapabilityMutex;std::shared_ptr<Context> m_dvContext=std::make_shared<Context>();
  auto GetDVOutputCapabilities(const Picture*,const DVBRIDGE::OutputPreferences&){return caps;}
+ uint64_t m_dvFatalPolicy{};
+ bool RejectGeneratedDVCurve(const Picture&,const DVBRIDGE::OutputPreferences& preferences,const char*) {
+  assert((preferences.curveChoices == DVBRIDGE::CurveChoices{}));return false;
+ }
+ void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,uint64_t selectionRevision) RECORD
  bool prepare(const Picture& picture) INGRESS
 };
 int main(){
@@ -161,7 +181,7 @@ int main(){
  w.m_aiActivation=p.doviSourceBinding;w.m_aiPolicy=prefs.revision;
  w.m_aiActive=w.m_aiReady=true;
  assert(!w.prepare(p) && !w.m_aiFallback && !w.m_aiReady && !w.m_aiActive);
- assert(w.m_dvFatalReason==OutputReason::SourceIneligible);
+ assert(w.m_dvFatalReason==OutputReason::SourceIneligible && w.m_dvFatalPolicy==prefs.revision);
  assert(w.m_aiSelectionPolicy==prefs.revision && w.m_aiActivation==p.doviSourceBinding);
  assert(!w.prepare(p) && w.m_dvFatalReason==OutputReason::SourceIneligible);
  assert(w.m_aiActivation==p.doviSourceBinding); // Repeated refusal cannot become native completion.
@@ -183,13 +203,13 @@ int main(){
  assert(native.m_dvContext->stops==2 && !native.m_aiReady && !native.m_aiActive);
  assert(native.m_aiSelectionPolicy==prefs.revision && native.m_dvFatalReason==OutputReason::None);
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('INGRESS',ingress))
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('RECORD',record).replace('INGRESS',ingress))
 
     def test_direct_metadata_uses_accepted_scene_without_ai_or_stale_reuse(self):
         renderer=TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         settings=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
-        preferences='struct OutputPreferences '+body(settings,'struct OutputPreferences')+';'
+        preferences=curve_preferences(settings)
         declaration='class HDR10AISource '+body((renderer/'HDR10AISource.h').read_text(),'class HDR10AISource')+';'
         source=(renderer/'HDR10AISource.cpp').read_text()
         methods=source[source.index('HDR10AISource::~HDR10AISource()'):]
@@ -222,6 +242,7 @@ void cb1_hdr10_ai_destroy(cb1_hdr10_ai** p){*p=nullptr;}
 void cb1_hdr10_ai_reset(cb1_hdr10_ai*,uint64_t,uint64_t){}
 bool cb1_hdr10_ai_set_coalesced_bounds(cb1_hdr10_ai*,bool){return true;}
 cb1_ai_status cb1_hdr10_ai_submit(cb1_hdr10_ai*,const pl_frame*,cb1_ai_identity,double){assert(false);return CB1_AI_INVALID;}
+cb1_ai_status cb1_hdr10_ai_submit_guided(cb1_hdr10_ai*,const pl_frame*,cb1_ai_identity,double,bool){assert(false);return CB1_AI_INVALID;}
 cb1_ai_status cb1_hdr10_ai_advance(cb1_hdr10_ai*,double){assert(false);return CB1_AI_INVALID;}
 void cb1_hdr10_ai_end(cb1_hdr10_ai*){assert(false);}
 cb1_ai_status cb1_hdr10_ai_poll(cb1_hdr10_ai*,cb1_ai_identity id,cb1_ai_result* p){*p={};p->id=id;p->raw={0,3000,predictedAverage,2048,2048,2048};return CB1_AI_READY;}
@@ -243,10 +264,10 @@ int main(){
  assert(s.DescribeHDR10Plus(b,hdr,0,0,&result)==D::Prepare);
  assert(result.source_flags==7 && result.raw.l1_min==0 && result.raw.l1_avg==2081);
  assert(s.Describes(b,result) && result.id.revision!=b.revision);
- assert(s.Presented(b,true));
+ assert(s.Presented(b,result.id,true));
  ++b.picture;
  assert(s.DescribeHDR10Plus(b,hdr,1./60,10,&result)==D::Prepare);
- assert(result.source_flags==5 && s.Presented(b,true));
+ assert(result.source_flags==5 && s.Presented(b,result.id,true));
  auto next=std::make_shared<AVDynamicHDRPlus>(*hdr);
  for(unsigned i=0;i<3;i++){next->params[0].maxscl[i]={1,50};next->params[0].distribution_maxrgb[i].percentile={1,50};}
  next->params[0].average_maxrgb={1,50};++b.picture;
@@ -254,9 +275,9 @@ int main(){
  assert(result.source_flags==7 && result.raw.l1_avg>2081);
  ++b.picture;s.DiscardBefore(b,25);
  assert(s.DescribeHDR10Plus(b,next,3./60,30,&result)==D::Prepare);
- assert(result.source_flags==7 && s.Presented(b,true));
+ assert(result.source_flags==7 && s.Presented(b,result.id,true));
  ++b.picture;assert(s.DescribeHDR10Plus(b,next,4./60,40,&result)==D::Prepare);
- assert(result.source_flags==5 && s.Presented(b,true));
+ assert(result.source_flags==5 && s.Presented(b,result.id,true));
  // A contradictory distribution must not latch native output when peak/mean
  // still permit a metadata-only estimate; subsequent valid statistics recover.
  auto contradictory=std::make_shared<AVDynamicHDRPlus>(*next);
@@ -264,10 +285,10 @@ int main(){
  ++b.picture;
  assert(s.DescribeHDR10Plus(b,contradictory,5./60,45,&result)==D::Prepare);
  assert(result.raw.l1_avg==614 && result.raw.l1_min==0 && result.source_flags==3);
- assert(s.Presented(b,true) && !creates && !s.Metrics().gpu_submissions);
+ assert(s.Presented(b,result.id,true) && !creates && !s.Metrics().gpu_submissions);
  ++b.picture;
  assert(s.DescribeHDR10Plus(b,next,6./60,48,&result)==D::Prepare);
- assert(result.raw.l1_avg>2081 && result.source_flags==7 && s.Presented(b,true));
+ assert(result.raw.l1_avg>2081 && result.source_flags==7 && s.Presented(b,result.id,true));
  auto bad=std::make_shared<AVDynamicHDRPlus>(*next);bad->params[0].maxscl[0].den=0;
  ++b.picture;assert(s.DescribeHDR10Plus(b,bad,7./60,50,&result)==D::Native);
  assert(s.Committed()->id.picture==7);
@@ -287,18 +308,18 @@ int main(){
  assert(s.Begin(reinterpret_cast<pl_gpu>(1),"unused",p,b,0,90)==CB1_AI_READY);
  assert(s.Prediction(b,p,90,&result)==D::Prepare);
  assert(s.DescribeHDR10Plus(b,sparse,0,90,&result)==D::Prepare);
- assert(result.raw.l1_avg==1000 && s.Presented(b,true));
+ assert(result.raw.l1_avg==1000 && s.Presented(b,result.id,true));
  ++b.picture;predictedAverage=1500;
  assert(s.Prediction(b,p,100,&result)==D::Prepare);
  assert(s.DescribeHDR10Plus(b,sparse,1./60,100,&result)==D::Prepare);
- assert(result.raw.l1_avg==1500 && result.source_flags==1 && s.Presented(b,true));
+ assert(result.raw.l1_avg==1500 && result.source_flags==1 && s.Presented(b,result.id,true));
 }
 '''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('CLASS',declaration).replace('METHODS',methods),
-            sources=(REPO/'CB1/src/cb1_hdr10plus_dovi.c',))
+            sources=(ENGINE/'src/cb1_hdr10plus_dovi.c',))
 
     def snapshot_sources(self):
         native = Path(os.environ.get('KODI_TEST_SUPPORT_TREE', str(TREE)))
-        return (REPO/'CB1/src/cb1_hdr10plus_dovi.c', TREE/'xbmc/cores/VideoSourceSideData.cpp',
+        return (ENGINE/'src/cb1_hdr10plus_dovi.c', TREE/'xbmc/cores/VideoSourceSideData.cpp',
                 native/'xbmc/utils/Base64.cpp', native/'xbmc/utils/Variant.cpp',
                 native/'xbmc/utils/JSONVariantWriter.cpp')
 
@@ -307,7 +328,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             code, binary = root/'check.cpp', root/'check'
-            code.write_text('#include "cb1_cmv40.h"\n'+program.replace("EXPECTED_ENGINE", EXPECTED_ENGINE))
+            code.write_text('#include <array>\n#include "cb1_cmv40.h"\n#include "cores/VideoPlayer/CB1StudioLiveEdit.h"\n'+program.replace("EXPECTED_ENGINE", EXPECTED_ENGINE))
             objects = []
             for index, source in enumerate(sources):
                 if source.suffix != '.c':
@@ -316,7 +337,7 @@ int main(){
                 obj = root/f'unit{index}.o'
                 compiled = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     '-Wno-sign-compare',
-                    '-fsanitize=address,undefined', '-I'+str(REPO/'CB1/src'),
+                    '-fsanitize=address,undefined', '-I'+str(ENGINE/'src'),
                     '-I'+str(prefix/'include'), '-c', str(source), '-o', str(obj)],
                     capture_output=True, text=True)
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
@@ -336,7 +357,7 @@ int main(){
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         budget = 'struct HDR10AIBuffers '+body((headers/'HDR10AIBuffers.h').read_text(), 'struct HDR10AIBuffers')+';'
         program = r'''
@@ -427,16 +448,17 @@ int main(){
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         renderer = TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         source = (renderer/'HDR10AISource.cpp').read_text()
         header = (renderer/'HDR10AISource.h').read_text()
         matches = body(source, 'bool HDR10AISource::Matches(')
         identity = body(source, 'cb1_ai_identity HDR10AISource::Identity(')
         current = body(header, 'bool Current(')
+        owns = body(header, 'bool OwnsPrediction(')
         describes = body(header, 'bool Describes(')
         result_type = re.search(r'struct cb1_ai_result\s*\{[^}]+};',
-            (REPO/'CB1/src/cb1_hdr10_ai.h').read_text()).group()
+            (ENGINE/'src/cb1_hdr10_ai.h').read_text()).group()
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
 #include "dvbridge_policy.h"
@@ -456,6 +478,7 @@ struct Source {
  bool Matches(DVBRIDGE::SourceBinding binding)const MATCHES
  cb1_ai_identity Identity(DVBRIDGE::SourceBinding binding)const IDENTITY
  bool Current(DVBRIDGE::SourceBinding binding,const DVBRIDGE::OutputPreferences& preferences)const CURRENT
+ bool OwnsPrediction(DVBRIDGE::SourceBinding binding,const cb1_ai_identity& presented)const OWNS
  bool Describes(DVBRIDGE::SourceBinding binding,const cb1_ai_result& prediction)const DESCRIBES
 };
 int main(){
@@ -469,13 +492,13 @@ int main(){
 }
 '''.replace('RESULT_TYPE',result_type).replace('ENUMS',enums).replace('PREFERENCES',preferences)
             .replace('MATCHES',matches).replace('IDENTITY',identity).replace('CURRENT',current)
-            .replace('DESCRIBES',describes))
+            .replace('OWNS',owns).replace('DESCRIBES',describes))
 
     def test_guided_rejection_reason_survives_the_native_activation_gate(self):
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         window = (TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         selection = body(window,'DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const VideoPicture* picture,')
@@ -526,7 +549,7 @@ int main(){
     def test_quick_menu_refuses_native_hdr10plus_without_hdmi_transport(self):
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         options = body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(),
                        'void CSettingConditions::DVOutputOptions(')
         # External service lookups precede this native per-option admission loop.
@@ -540,6 +563,7 @@ int main(){
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/CB1ToneCurveChoices.h"
 #include <cassert>
 #include <cmath>
 #include <bit>
@@ -746,7 +770,7 @@ int main(){
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
         enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
-        preferences = 'struct OutputPreferences '+body(settings, 'struct OutputPreferences')+';'
+        preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         budget = 'struct HDR10AIBuffers '+body((headers/'HDR10AIBuffers.h').read_text(), 'struct HDR10AIBuffers')+';'
         decoder = (headers/'DVDVideoCodecFFmpeg.cpp').read_text()
@@ -769,6 +793,7 @@ int main(){
         program = r'''
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
+#include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/HDR10SourceType.h"
@@ -778,6 +803,7 @@ int main(){
 #include <cassert>
 #include <atomic>
 #include "dvbridge_core.h"
+#include "cores/VideoPlayer/CB1ToneCurveColor.h"
 extern "C" {
 #include <libavcodec/avcodec.h>
 }
@@ -808,6 +834,10 @@ struct Picture {
  bool IsLimitedHLG8() const {return false;}
  int64_t doviSourcePts=1000;unsigned iFlags=0;std::string stereoMode;
  std::shared_ptr<const VideoSourceSideData> sourceSideData;
+ AVColorSpace color_space{AVCOL_SPC_UNSPECIFIED};
+ AVColorPrimaries color_primaries{AVCOL_PRI_UNSPECIFIED};
+ AVColorTransferCharacteristic color_transfer{AVCOL_TRC_UNSPECIFIED};
+ int color_range{};
 };
 namespace DVBRIDGE { bool IsSDRExpansionSource(const Picture&){return false;} }
 struct Window {
@@ -827,12 +857,14 @@ struct Window {
 bool DVBridgeOrientationSupported(unsigned orientation){return orientation==0;}
 bool LayerEligible(const Picture& source){
  bool hdr10=false;
+ struct {bool sdrSource{},fullRange{};int sourceMatrix{},sourcePrimaries{},sourceTransfer{};} layer;
  LAYER_GATE
  return hdr10;
 }
 void Import(Window* window,const Picture& picture){
  struct Metadata{DVBRIDGE::SourceBinding Binding()const{return {};}} metadata;
  struct Buffer{const Picture* doviSourcePicture;decltype(metadata) doviMetadata;} buf{&picture,{}};
+ constexpr int m_sourceHeight=16;
  unsigned m_vaapiFourcc=VA_FOURCC_P010,m_textureTarget=GL_TEXTURE_2D,m_renderOrientation=0;
  auto DVBridgeGeometry=[] {dvbridge_geometry geometry{};geometry.source_width=16;geometry.source_height=16;return geometry;};
  PUBLICATION
@@ -968,7 +1000,7 @@ int main(){
  assert(result.output.untranslatedCurve && result.output.untranslatedSaturation);
  assert(result.output.circuit=="CB1-HDR10PDVR.1.0" && result.output.engine=="EXPECTED_ENGINE");
  assert(result.output.emittedL1[1]==3079);
- assert(CDVPlaybackInfo::Mode(result.output)=="Dolby Vision : Rendering");
+ assert(CDVPlaybackInfo::Mode(result.output)=="Dolby Vision Rendering");
  // Display mapping is a committed-frame fact, independent of later preferences.
  o.flags=CDVPlaybackInfo::HDR10;o.effective=3;o.gamut=2;
  o.manualPeak=1234.5;o.target=1234.5;o.displayBlack=0.0042;
@@ -998,7 +1030,7 @@ int main(){
 #include <cassert>
 struct Localizer {std::string Get(int id)const {
  if(id==40867)return "localized Reference AI";
- if(id==40868)return "localized Adaptive AI";
+ if(id==42868)return "localized Adaptive AI";
  return std::to_string(id);
 }};
 struct Resources {Localizer GetLocalizeStrings()const{return {};}};
@@ -1014,21 +1046,21 @@ int main(){
  VideoProcessingInfo info;auto& output=info.output;
  output.flags=CDVPlaybackInfo::HDMI;output.requested=output.effective=1;
  output.hdr10AI=true;output.hdr10PlusDV=true;
- assert(VideoProcessingInfoGUI::Mode(info)=="Dolby Vision : Rendering");
- assert(Requested(output)=="Dolby Vision : Rendering");
- assert(Effective(output)=="Dolby Vision : Rendering");
+ assert(VideoProcessingInfoGUI::Mode(info)=="Dolby Vision Rendering");
+ assert(Requested(output)=="Dolby Vision Rendering");
+ assert(Effective(output)=="Dolby Vision Rendering");
  assert(Origin(output)=="source-HDR10+-and-estimates");
  output.guidedSourceFields=CB1_HDR10PLUS_DOVI_MAX|CB1_HDR10PLUS_DOVI_AVG;
  assert(Origin(output)=="source-HDR10+-statistics");
  output.hdr10PlusDV=false;
  assert(VideoProcessingInfoGUI::Mode(info)=="localized Reference AI");
- assert(Requested(output)=="Dolby Vision : Rendering");
+ assert(Requested(output)=="Dolby Vision Rendering");
  output.requested=output.effective=4;
  assert(VideoProcessingInfoGUI::Mode(info)=="localized Adaptive AI");
- assert(Effective(output)=="Dolby Vision : Adaptive HDR Mapping");
+ assert(Effective(output)=="Dolby Vision Adaptive HDR Mapping (Legacy)");
  output.hdr10AI=false;output.requested=output.effective=1;
- assert(VideoProcessingInfoGUI::Mode(info)=="Dolby Vision : Reference");
- assert(Requested(output)=="Dolby Vision : Reference");assert(Origin(output)=="source-RPU");
+ assert(VideoProcessingInfoGUI::Mode(info)=="Dolby Vision Reference");
+ assert(Requested(output)=="Dolby Vision Reference");assert(Origin(output)=="source-RPU");
  output.flags=0;assert(VideoProcessingInfoGUI::Mode(info).empty());
  info.outputType=VideoOutputType::HDR10Plus;
  assert(VideoProcessingInfoGUI::Mode(info,true)=="41014");
@@ -1038,7 +1070,7 @@ int main(){
  info.outputType=VideoOutputType::HLG;
  assert(VideoProcessingInfoGUI::Mode(info)=="41311");
  output.flags=CDVPlaybackInfo::HDR10;output.requested=output.effective=2;
- assert(VideoProcessingInfoGUI::Mode(info)=="HDR10 : Rendering");
+ assert(VideoProcessingInfoGUI::Mode(info)=="HDR10 Rendering");
  assert(Origin(output)=="reference-default");
  output.level6=true;assert(Origin(output)=="source-L6");
  output.requested=output.effective=3;assert(Origin(output)=="manual-tv-profile");
@@ -1048,7 +1080,7 @@ int main(){
 
     def test_low_source_peak_survives_actual_output_metadata_and_wire_serializer(self):
         native = Path(os.environ.get('KODI_TEST_SUPPORT_TREE', str(TREE)))
-        source = (REPO/'CB1/src/dvbridge_render.c').read_text()
+        source = (ENGINE/'src/dvbridge_render.c').read_text()
         functions = '\n'.join(signature+body(source,signature) for signature in (
             'static uint16_t dv_wire_code(double pq)', 'static double dv_ideal_pq(double nits)\n',
             'static AVDOVIMetadata *ai_output_metadata('))
@@ -1058,9 +1090,9 @@ int main(){
         signature = source[original:source.index('{',original)]
         functions = functions[:start]+signature+body(source,'static AVDOVIMetadata *ai_output_metadata(')
         ipt_constants = '\n'.join(re.findall(r'^const int16_t cb1_ipt_output_\w+\[9\]=[^;]+;',
-            (REPO/'CB1/src/cb1_master_ipt.c').read_text(), re.M))
+            (ENGINE/'src/cb1_master_ipt.c').read_text(), re.M))
         result_type = re.search(r'struct cb1_ai_result\s*\{[^}]+};',
-            (REPO/'CB1/src/cb1_hdr10_ai.h').read_text()).group()
+            (ENGINE/'src/cb1_hdr10_ai.h').read_text()).group()
         self.compile_run(r'''
 #include <libplacebo/colorspace.h>
 #include "cores/VideoPlayer/VideoRenderers/HDR10PlusDVSource.h"
@@ -1111,7 +1143,7 @@ int main(){
  dvbridge_candidate_destroy(candidate);dvbridge_destroy(context);av_free(metadata);av_frame_free(&frame);
 }
 '''.replace('RESULT_TYPE',result_type).replace('FUNCTIONS',functions).replace('IPT_CONSTANTS',ipt_constants),
-            sources=(*self.snapshot_sources(),REPO/'CB1/src/dvbridge_core.c'),
+            sources=(*self.snapshot_sources(),ENGINE/'src/dvbridge_core.c'),
             includes=(native/'xbmc',Path(os.environ.get('CB1_PLACEBO_INCLUDE',
                 '/home/dvbuild/resolution-contract-20261022/prefix/include'))))
 

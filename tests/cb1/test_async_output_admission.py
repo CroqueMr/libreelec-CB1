@@ -1,5 +1,6 @@
 """Compatibility explanations must not serialize an already admitted CB1 output."""
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -50,13 +51,14 @@ int main(){
     def test_sdr_gui_redraw_keeps_async_scanout(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         prepare = body(source, 'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
-        begin = prepare.index(chr(10), prepare.index('uint64_t revision =')) + 1
+        begin = prepare.index(';', prepare.index('uint64_t revision =')) + 1
         refresh = prepare[begin:prepare.index('  if (m_failedIdentity', begin)]
         begin = prepare.index('  const bool eligible', begin)
         admission = prepare[begin:prepare.index('  if (m_dvPolicyActive)', begin)]
         program = r"""
 #include <cassert>
 #include <cstdint>
+#include <initializer_list>
 #include "dvbridge_policy.h"
 
 struct Binding
@@ -78,12 +80,13 @@ struct State
   bool m_fallback = false, m_pendingHDR10Fallback = false, m_directUsable = true;
   bool expansion = false;
   int m_nativeOverlayRevision = 0, m_committedOverlayRevision = 0;
-  uint64_t m_committedRevision = 10, m_geometryRevision = 10, m_sdrOverlayRefreshRevision = 0;
+  uint64_t m_committedRevision = 10, m_geometryRevision = 10, m_overlayRefreshRevision = 0;
   Binding m_committedBinding;
   enum dvbridge_mode m_committedMode = DVBRIDGE_MODE_SDR, mode = DVBRIDGE_MODE_SDR;
   struct { Binding binding; bool lease = true; } base;
   struct Layer { bool lease; };
   const Layer* enhancement = nullptr;
+  const dvbridge_curve_config* curve = nullptr;
 
   bool prepare(uint64_t revision = 10)
   {
@@ -124,7 +127,7 @@ int main()
   expandedHdr.mode = expandedHdr.m_committedMode = DVBRIDGE_MODE_HDR10_BASIC;
   expandedHdr.expansion = true;
   assert(expandedHdr.prepare() && expandedHdr.m_geometryRevision == 11);
-  assert(expandedHdr.prepare(11) && expandedHdr.m_sdrOverlayRefreshRevision == 11);
+  assert(expandedHdr.prepare(11) && expandedHdr.m_overlayRefreshRevision == 11);
   assert(expandedHdr.prepare(11));
   State hdrNewSource = expandedHdr;
   ++hdrNewSource.base.binding.picture;
@@ -159,11 +162,11 @@ int main()
   expandedDV.m_committedPacked = true;
   expandedDV.m_nativeOverlayRevision = 1;
   assert(expandedDV.prepare() && expandedDV.m_geometryRevision == 11);
-  assert(expandedDV.m_sdrOverlayRefreshRevision == 11);
+  assert(expandedDV.m_overlayRefreshRevision == 11);
   // Re-enter the exact rekey after retirement and again after L1 Busy.
   assert(expandedDV.prepare(11) && expandedDV.m_geometryRevision == 11);
   assert(expandedDV.prepare(11) && expandedDV.m_geometryRevision == 11);
-  assert(expandedDV.m_sdrOverlayRefreshRevision == 11);
+  assert(expandedDV.m_overlayRefreshRevision == 11);
   // A scaled/placed SDR frame uses the external RGB GUI pass even when the
   // native overlay is available. Its real overlay revision still owns a rekey.
   State rgb;
@@ -171,7 +174,7 @@ int main()
   rgb.expansion = true;
   rgb.m_committedPacked = false;
   rgb.m_nativeOverlayRevision = 1;
-  assert(rgb.prepare() && rgb.m_sdrOverlayRefreshRevision == 11);
+  assert(rgb.prepare() && rgb.m_overlayRefreshRevision == 11);
   assert(rgb.prepare(11));
   State rgbUnchanged;
   rgbUnchanged.mode = rgbUnchanged.m_committedMode = DVBRIDGE_MODE_STANDARD;
@@ -188,43 +191,95 @@ int main()
   State superseded = expandedDV;
   superseded.base.binding.picture++;
   assert(!superseded.prepare(11));
-  assert(superseded.m_sdrOverlayRefreshRevision == 0);
+  assert(superseded.m_overlayRefreshRevision == 0);
   State settings = expandedDV;
   assert(!settings.prepare(12));
-  assert(settings.m_sdrOverlayRefreshRevision == 0);
+  assert(settings.m_overlayRefreshRevision == 0);
   State resized = expandedDV;
   resized.sameGeometry = false;
   assert(!resized.prepare(11));
-  assert(resized.m_sdrOverlayRefreshRevision == 0);
+  assert(resized.m_overlayRefreshRevision == 0);
   State capturing = expandedDV;
   capturing.allowPacked = false;
   assert(!capturing.prepare(11));
-  assert(capturing.m_sdrOverlayRefreshRevision == 0);
+  assert(capturing.m_overlayRefreshRevision == 0);
   State unleased = expandedDV;
   unleased.base.lease = false;
   assert(!unleased.prepare(11));
   State notExpanded = expandedDV;
   notExpanded.expansion = false;
   assert(!notExpanded.prepare(11));
-  assert(notExpanded.m_sdrOverlayRefreshRevision == 0);
+  assert(notExpanded.m_overlayRefreshRevision == 0);
   State fallback = expandedDV;
   fallback.m_fallback = true;
   assert(!fallback.prepare(11));
   State ordinary;
   ordinary.mode = ordinary.m_committedMode = DVBRIDGE_MODE_STANDARD;
   assert(!ordinary.prepare());
-  State master;
-  master.mode = master.m_committedMode = DVBRIDGE_MODE_MASTER_REFERENCE;
-  master.m_committedPacked = true;
-  master.m_nativeOverlayRevision = 1;
-  assert(master.prepare() && master.m_geometryRevision == 11);
+  for (auto nativeMode : {DVBRIDGE_MODE_MASTER_REFERENCE, DVBRIDGE_MODE_REFERENCE_COMPACT})
+  {
+    State master;
+    master.mode = master.m_committedMode = nativeMode;
+    master.m_committedPacked = true;
+    master.m_nativeOverlayRevision = 1;
+    assert(master.prepare() && master.m_geometryRevision == 11);
+    // The native overlay refresh was admitted before the old GPU work retired.
+    // Retrying it must retain that admission and not allocate another revision.
+    assert(master.prepare(11) && master.m_geometryRevision == 11);
+    assert(master.prepare(11) && master.m_geometryRevision == 11);
+    assert(master.m_overlayRefreshRevision == 11);
+    State masterUnchanged;
+    masterUnchanged.mode = masterUnchanged.m_committedMode = nativeMode;
+    masterUnchanged.m_committedPacked = true;
+    assert(masterUnchanged.prepare() && masterUnchanged.m_geometryRevision == 10);
+    assert(masterUnchanged.m_overlayRefreshRevision == 0);
+    State masterExternal = masterUnchanged;
+    masterExternal.m_committedPacked = false;
+    masterExternal.m_nativeOverlayRevision = 1;
+    assert(!masterExternal.prepare() && masterExternal.m_overlayRefreshRevision == 0);
+    for (int guard = 0; guard < 8; ++guard)
+    {
+      State retry = master;
+      uint64_t revision = 11;
+      if (guard == 0) ++retry.base.binding.picture;
+      if (guard == 1) revision = 12;
+      if (guard == 2) retry.sameGeometry = false;
+      if (guard == 3) retry.allowAsync = false;
+      if (guard == 4) retry.allowPacked = false;
+      if (guard == 5) retry.base.lease = false;
+      if (guard == 6) retry.m_fallback = true;
+      if (guard == 7) retry.asyncSetting = false;
+      assert(!retry.prepare(revision));
+    }
+    // A later overlay update has a distinct identity, including its disappearance.
+    master.m_committedRevision = master.m_geometryRevision;
+    master.m_committedOverlayRevision = 1;
+    master.m_overlayRefreshRevision = 0;
+    master.m_nativeOverlayRevision = 2;
+    assert(master.prepare(11) && master.m_geometryRevision == 12);
+    assert(master.prepare(12) && master.m_geometryRevision == 12);
+  }
+  // STANDARD retains the separate generated/regraded path. Without a curve
+  // it must not admit this native packed-overlay rekey.
+  State standard;
+  standard.mode = standard.m_committedMode = DVBRIDGE_MODE_STANDARD;
+  standard.m_committedPacked = true;
+  standard.m_nativeOverlayRevision = 1;
+  assert(!standard.prepare());
+  dvbridge_curve_config curve{};
+  State graded;
+  graded.mode = graded.m_committedMode = DVBRIDGE_MODE_STANDARD;
+  graded.m_committedPacked = true;
+  graded.m_nativeOverlayRevision = 1;
+  graded.curve = &curve;
+  assert(graded.prepare() && graded.m_overlayRefreshRevision == 11);
 }
 """.replace('REFRESH', refresh).replace('ADMISSION', admission)
         repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'check.cpp').write_text(program)
-            built = subprocess.run(['c++', '-std=c++20', '-I' + str(repo / 'CB1/src'),
+            built = subprocess.run(['c++', '-std=c++20', '-I' + str(Path(os.environ.get('CB1_TEST_ENGINE', str(repo / 'CB1'))) / 'src'),
                                     str(root / 'check.cpp'), '-o', str(root / 'check')],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)

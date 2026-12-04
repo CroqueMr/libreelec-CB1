@@ -1,5 +1,8 @@
 # LibreELEC × CB1 documentation
 
+[CB1 Studio guide](STUDIO.md) covers setup, picture profiles and Live Edit in CB1-R2.0.0.
+
+[R2.0.0 release notes](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R2.0.0).
 See the [project README](../../README.md) for rendering circuits by source, HDMI compatibility and hardware recommendations. [Versions and source repositories](VERSIONS.md) identify the exact build sources.
 
 ## Playback

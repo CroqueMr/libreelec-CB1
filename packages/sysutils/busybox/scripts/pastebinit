@@ -6,4 +6,11 @@
 
 token=$(echo "@DISTRONAME@-@OS_VERSION@" | sha256sum | cut -d ' ' -f 1)
 
-cat "$@" | curl https://paste.libreelec.tv -F 'file=@-' -H "Authorization: Bearer ${token}"
+response=$(cat "$@" | curl -q --fail --silent --show-error --max-time 15 --max-filesize 4096 \
+  https://paste.libreelec.tv -F 'file=@-' -H "Authorization: Bearer ${token}" --write-out '\n%{http_code}') || exit 1
+newline='
+'
+case "${response##*${newline}}" in
+  2[0-9][0-9]) printf '%s\n' "${response%${newline}*}" ;;
+  *) exit 1 ;;
+esac

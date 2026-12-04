@@ -1,0 +1,26 @@
+From 78eee310dc0f1ad3e4d27c8f79db469f513bee55 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 3 Dec 2026 14:21:36 +0100
+Subject: [PATCH] kodi: report HDR10 transport fallback to Studio
+
+Report the effective Dolby Vision to HDR10 circuit when playback uses the transport fallback. Keep the existing presented-frame checks for Studio.
+---
+ xbmc/dialogs/DVPlaybackModes.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index 56ffdc8..6eb4201 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -143,8 +143,9 @@ std::optional<CurveCircuit> ActiveCurveCircuit(StreamHdrType source,
+     case StreamHdrType::HDR_TYPE_HDR10PLUS: return PlaybackCurve(CurveSource::Hdr10Plus, int(prefs.hdr10PlusSource));
+     case StreamHdrType::HDR_TYPE_HLG: return PlaybackCurve(CurveSource::Hlg, int(prefs.hlgSource));
+     case StreamHdrType::HDR_TYPE_DOLBYVISION:
+-      return prefs.hdr10TransportFallback ? std::nullopt :
+-          PlaybackCurve(CurveSource::Dv, int(prefs.output), prefs.method);
++      if (prefs.hdr10TransportFallback)
++        return CurveCircuit::DvToHdr10;
++      return PlaybackCurve(CurveSource::Dv, int(prefs.output), prefs.method);
+     default: return {};
+   }
+ }

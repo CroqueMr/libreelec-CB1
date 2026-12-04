@@ -1,0 +1,192 @@
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index f9d7902a69782e2fd5d77e3b43133f1f7b3dca6a..6e288f62cb90726a4b50fd73bdee7b9c74e64770 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -914,6 +914,10 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
+ bool CVideoPlayer::CloseFile(bool reopen)
+ {
+ #ifdef HAVE_DVBRIDGE
++  const bool traceStop = DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++  const uint64_t stopStart = traceStop ? DVBRIDGE::DiagnosticNowMs() : 0;
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=request reopen={}", reopen);
+   ++m_requestedOpen;
+   {
+     std::lock_guard lock(DVBRIDGE::OutputSettingsMutex());
+@@ -942,8 +946,18 @@ bool CVideoPlayer::CloseFile(bool reopen)
+ 
+   m_renderManager.SetDiscMenuOnly(false);
+   m_renderManager.SetDiscMenuPage({});
++#ifdef HAVE_DVBRIDGE
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=renderer-uninit elapsed_ms={}",
++              DVBRIDGE::DiagnosticNowMs() - stopStart);
++#endif
+   m_renderManager.UnInit();
+ 
++#ifdef HAVE_DVBRIDGE
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=player-join elapsed_ms={}",
++              DVBRIDGE::DiagnosticNowMs() - stopStart);
++#endif
+   CLog::Log(LOGINFO, "VideoPlayer: waiting for threads to exit");
+ 
+   // wait for the main thread to finish up
+@@ -976,6 +990,11 @@ bool CVideoPlayer::CloseFile(bool reopen)
+   m_HasVideo = false;
+   m_HasAudio = false;
+ 
++#ifdef HAVE_DVBRIDGE
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=done elapsed_ms={}",
++              DVBRIDGE::DiagnosticNowMs() - stopStart);
++#endif
+   CLog::Log(LOGINFO, "VideoPlayer: finished waiting");
+   return true;
+ }
+@@ -3470,8 +3489,24 @@ void CVideoPlayer::OnExit()
+       break;
+   }
+ 
++#ifdef HAVE_DVBRIDGE
++  const bool traceStop = DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++  const uint64_t streamCloseStart = traceStop ? DVBRIDGE::DiagnosticNowMs() : 0;
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=audio-close");
++#endif
+   CloseStream(m_CurrentAudio, !m_bAbortRequest);
++#ifdef HAVE_DVBRIDGE
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=video-close elapsed_ms={}",
++              DVBRIDGE::DiagnosticNowMs() - streamCloseStart);
++#endif
+   CloseStream(m_CurrentVideo, !m_bAbortRequest);
++#ifdef HAVE_DVBRIDGE
++  if (traceStop)
++    CLog::Log(LOGINFO, "CB1 playback stop: phase=audio-video-closed elapsed_ms={}",
++              DVBRIDGE::DiagnosticNowMs() - streamCloseStart);
++#endif
+   CloseStream(m_CurrentTeletext,!m_bAbortRequest);
+   CloseStream(m_CurrentRadioRDS, !m_bAbortRequest);
+   CloseStream(m_CurrentAudioID3, !m_bAbortRequest);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index bf74870c44067af36832ae240d741dd0a12ba676..f0f968281d27e5311d473f7246fc740cbe651218 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -1104,6 +1104,9 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+     if (!CanPresentNativeCurve()) return;
+     const bool pascal = m_pascalHDRMode == PascalHDRMode::Native;
+     auto carrier = BlitNativePascalHDRFrame();
++    const bool traceStopRestore = m_dvStopPending && DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++    if (traceStopRestore)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=ordinary-home-frame");
+     if (pascal ? !carrier : !m_eglContext.TrySwapBuffers()) return;
+     if (m_dvStopPending && !PrepareOrdinaryDVOutput(nullptr)) return;
+     auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+@@ -1149,6 +1152,8 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+     m_deferredOrdinaryPicture.reset();
+     m_deferredOrdinaryDraw = OrdinaryDraw::Deferred;
+     m_dvStopPending = false;
++    if (traceStopRestore)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=ordinary-home-restored");
+     m_hdr10Session.reset(); m_hdr10BasicSignal.reset(); m_hdr10Signal.reset();
+     m_hdr10SessionStream=0;
+     if (m_dvBridge) m_dvBridge->Reset();
+@@ -4667,6 +4672,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+       m_pendingSDRBT2020OutputKey = m_sdrBT2020OutputKey;
+       if (m_dvBridge)
+       {
++        if (!picture && m_dvState.Captured() && DVBRIDGE::BetaExtensiveDiagnosticsEnabled())
++          DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=retire-output");
+         m_dvBridge->Cancel();
+         // Cancelled readiness cannot cross an output-format transaction.
+         m_cb1FramePending = m_cb1SourcePreparing = m_dvFrame = m_dvNativeGui = false;
+@@ -6136,6 +6143,11 @@ bool CWinSystemGbmGLESContext::StopDVBridgePlayback()
+ #ifdef CB1_HAS_HDR10_AI
+   m_pilotSource.reset();
+ #endif
++  if (!m_dvStopPending && DVBRIDGE::BetaExtensiveDiagnosticsEnabled())
++    DVBRIDGE::DiagnosticLog(LOGINFO,
++        "CB1 display restore: phase=stop-request tv_led={} player_led={} transport_owned={}",
++        m_dvSelection.route == DVBRIDGE::OutputRoute::NativeDV,
++        m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed, m_dvState.Captured());
+   if (!m_dvStopPending && HoldCB1Stop())
+   {
+     m_dvStopPending=true;
+@@ -6173,6 +6185,9 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
+ #ifdef CB1_HAS_HDR10_AI
+   m_pilotSource.reset();
+ #endif
++  const bool traceRestore = m_dvState.Captured() && DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++  if (traceRestore && !m_dvEndPending)
++    DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=drain-scanout");
+   if (!CompleteDVBridgePage())
+   {
+     m_dvEndPending = true;
+@@ -6226,6 +6241,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
+   }
+   if (m_dvState.Captured())
+   {
++    if (traceRestore)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=prepare-home-frame");
+     // Restore signaling with a clean ordinary framebuffer, never tunnel pixels.
+     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+     glDisable(GL_SCISSOR_TEST);
+@@ -6236,7 +6253,10 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
+     AnnounceCB1Mode(false);
+     if (!StageCB1ConnectorPreferences(true)) return false;
+     SetColorimetry(nullptr);
+-    const bool restored=m_eglContext.TrySwapBuffers() && FlipDVBridgePage(m_dvState, true);
++    const bool swapped = m_eglContext.TrySwapBuffers();
++    if (traceRestore)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=home-buffer-swap result={}", swapped);
++    const bool restored = swapped && FlipDVBridgePage(m_dvState, true);
+     CompleteCB1Mode(restored,false);
+     if (!restored)
+     {
+@@ -6271,6 +6291,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
+   SetGuiCompositing(0);
+   m_dvSuperseded = false;
+   m_dvEndPending = false;
++  if (traceRestore)
++    DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 display restore: phase=home-restored");
+   return true;
+ }
+ 
+diff --git a/xbmc/windowing/gbm/drm/DRMAtomic.cpp b/xbmc/windowing/gbm/drm/DRMAtomic.cpp
+index a84eee3a1811b6dc4bb9a0fa0cbc365db697cba4..582c2ea0cf5282d806e9a88a3fde9eecb8e5df45 100644
+--- a/xbmc/windowing/gbm/drm/DRMAtomic.cpp
++++ b/xbmc/windowing/gbm/drm/DRMAtomic.cpp
+@@ -470,6 +470,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
+ 
+   const bool auditCommit = strict && DVBRIDGE::DiagnosticsEnabled() &&
+       (!m_dvCommitReported || m_dvLastCommitRestore != m_dvRestoring);
++  const bool traceRestore = auditCommit && m_dvRestoring && DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++  if (traceRestore)
++    DVBRIDGE::DiagnosticLog(LOGINFO,
++        "CB1 DRM restore: phase=atomic-test connector={} mode={}x{} clock_khz={} flags={:#x}",
++        m_connector->GetId(), mode->hdisplay, mode->vdisplay, mode->clock, flags);
++  const uint64_t testStart = traceRestore ? DVNowMs() : 0;
+   auto ret = TestAtomicFrame(flags, frameMetadata);
+   if (ret < 0)
+   {
+@@ -507,12 +513,19 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
+ 
+   if (auditCommit)
+     ReportDVCommit("atomic-test");
++  if (traceRestore)
++    DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 DRM restore: phase=atomic-submit test_ms={}",
++                           DVNowMs() - testStart);
+   if (strict && m_cb1TimingInput >= 0) m_cb1SubmittedNs = DVNowNs();
+   {
++    const uint64_t commitStart = traceRestore ? DVNowMs() : 0;
+     DVBRIDGE::OverlayTimer timing(DVBRIDGE::OverlayStage::Commit);
+     ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
+     const int error = errno;
+     timing.Finish();
++    if (traceRestore)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 DRM restore: phase=atomic-return result={} errno={} commit_ms={}",
++                             ret, ret < 0 ? error : 0, DVNowMs() - commitStart);
+     errno = error;
+   }
+   if (ret < 0)

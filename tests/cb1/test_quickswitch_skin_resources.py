@@ -27,55 +27,74 @@ class QuickSwitchResources(unittest.TestCase):
                              f"Missing Quick Switch label #{label[1]}")
         self.assertEqual(label[1], title[1])
 
-    def test_tabs_are_optional_and_highlight_exactly_the_current_page(self):
-        panel = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml').find(
-            "./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
-        gate = 'String.IsEqual(Window.Property(CB1.SwitchTabs),true)'
-        page = 'String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)'
-        tabs = panel.find("control[@type='group'][visible='" + gate + "']")
-        self.assertIsNotNone(tabs, 'The two-page switch needs a conditional tab header')
-        labels = tabs.findall("control[@type='label']")
-        for name, active in (('$LOCALIZE[41518]', page), ('$LOCALIZE[41519]', '!' + page)):
-            with self.subTest(name=name):
-                choices = [label for label in labels if label.findtext('label') == name]
-                self.assertEqual({label.findtext('visible'): label.findtext('textcolor')
-                                  for label in choices},
-                                 {active: 'FF65E18D',
-                                  page if active.startswith('!') else '!' + page: 'FFC2CCCF'})
-                self.assertEqual(len(choices), 2)
-                self.assertEqual([choices[0].findtext(tag) for tag in ('left', 'top', 'width', 'height')],
-                                 [choices[1].findtext(tag) for tag in ('left', 'top', 'width', 'height')])
-                for label in choices:
-                    self.assertEqual(label.findtext('wrapmultiline'), 'false')
-                    self.assertEqual(label.findtext('scroll'), 'false')
-        self.assertEqual({label.findtext('label') for label in labels if label.find('visible') is None},
-                         {'\u2039', '\u203a'})
-        self.assertFalse(tabs.findall(".//control[@type='button']"), 'Navigation belongs to the list')
-
-    def test_tab_header_stays_inside_title_line_and_panel_padding(self):
-        panel = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml').find(
-            "./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
-        tabs = panel.find("control[@type='group'][visible='String.IsEqual(Window.Property(CB1.SwitchTabs),true)']")
+    def test_underline_tabs_share_the_full_width_below_input_and_output(self):
+        layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
+        panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
+        tabs = panel.find("control[@id='9110']")
         self.assertIsNotNone(tabs)
-        def size(node, tag):
-            return int(node.findtext(tag, '0'))
-        title = panel.find("control[@id='1']")
-        self.assertGreaterEqual(size(tabs, 'left'), size(title, 'left') + size(title, 'width'))
-        self.assertEqual(size(tabs, 'top'), size(title, 'top'))
-        self.assertEqual(size(tabs, 'height'), size(title, 'height'))
-        self.assertEqual(size(tabs, 'left') + size(tabs, 'width'), size(panel, 'width') - 24)
-        for child in tabs.findall('control'):
-            self.assertGreaterEqual(size(child, 'left'), 0)
-            self.assertLessEqual(size(child, 'left') + size(child, 'width'), size(tabs, 'width'))
-            self.assertGreaterEqual(size(child, 'top'), 0)
-            self.assertLessEqual(size(child, 'top') + size(child, 'height'), size(tabs, 'height'))
-        upscalers = tabs.find("control[label='$LOCALIZE[41518]']")
-        circuits = tabs.find("control[label='$LOCALIZE[41519]']")
-        self.assertLessEqual(size(upscalers, 'left') + size(upscalers, 'width'), size(circuits, 'left'))
+        self.assertEqual(tabs.findtext('visible'),
+                         'String.IsEqual(Window.Property(CB1.SwitchTabs),true) + [String.IsEqual(Window.Property(CB1.SwitchProfiles),true) | String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)]')
+        tabs_left = int(tabs.findtext('left'))
+        tabs_width = int(tabs.findtext('width'))
+        self.assertEqual(2 * tabs_left + tabs_width, int(panel.findtext('width')))
+        self.assertGreater(int(tabs.findtext('top')), 61 + 26)
+        self.assertLess(int(tabs.findtext('top')) + int(tabs.findtext('height')), 144)
+
+        enabled = 'String.IsEqual(Window.Property(CB1.SwitchProfiles),true)'
+        upscale = 'String.IsEqual(Window.Property(CB1.SwitchUpscalers),true)'
+        profile = 'String.IsEqual(Window.Property(CB1.PlaybackCurves),true)'
+        has_upscalers = 'String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)'
+        cases = [
+            (enabled + ' + ' + has_upscalers, ['$LOCALIZE[41519]', '$LOCALIZE[42750]', '$LOCALIZE[41518]'],
+             ['!' + upscale + ' + !' + profile, profile, upscale]),
+            ('!' + enabled + ' + ' + has_upscalers, ['$LOCALIZE[41519]', '$LOCALIZE[41518]'],
+             ['!' + upscale, upscale]),
+            (enabled + ' + !' + has_upscalers, ['$LOCALIZE[41519]', '$LOCALIZE[42750]'],
+             ['!' + profile, profile]),
+        ]
+        for gate, expected, focus in cases:
+            calls = tabs.findall(f"control[visible='{gate}']/include[@content='CB1PlaybackTab']")
+            params = [{p.attrib['name']: p.attrib['value'] for p in call.findall('param')} for call in calls]
+            self.assertEqual([p['label'] for p in params], expected)
+            self.assertEqual([p['active'] for p in params], focus)
+            spans = [(int(p['left']), int(p['width'])) for p in params]
+            self.assertLessEqual(max(w for _, w in spans) - min(w for _, w in spans), 1)
+            edge = 0
+            for x, width in spans:
+                self.assertEqual(x, edge)
+                edge += width
+            self.assertEqual(edge, tabs_width)
+        entry = layout.find("./include[@name='CB1PlaybackTab']/definition/control")
+        underline = entry.find("control[@type='image']")
+        self.assertEqual(underline.findtext('height'), '2')
+        self.assertEqual(underline.findtext('visible'), '$PARAM[active]')
+        self.assertEqual(underline.find('texture').get('colordiffuse'), 'FF65E18D')
+        labels = entry.findall("control[@type='label']")
+        self.assertEqual([label.findtext('visible') for label in labels],
+                         ['$PARAM[active]', '![$PARAM[active]]'])
+        for label in labels:
+            self.assertEqual((label.findtext('align'), label.findtext('aligny')), ('center', 'center'))
+            self.assertEqual((label.findtext('wrapmultiline'), label.findtext('scroll')), ('false', 'false'))
         for ident in ('3', '6'):
-            rows = panel.find("control[@id='" + ident + "']")
-            self.assertEqual([size(rows, tag) for tag in ('left', 'top', 'width', 'height')],
-                             [24, 104, 560, 342])
+            row = panel.find(f"control[@id='{ident}']")
+            self.assertEqual((row.findtext('left'), row.findtext('top'), row.findtext('width')),
+                             ('24', '144', '560'))
+
+    def test_player_info_uses_the_presented_circuit_and_profile_in_the_header(self):
+        layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
+        headings = layout.findall("./include[@name='DVProcessLayout']/definition/control/include[@content='DVColumnHeading']")
+        values = {p.attrib['name']: p.attrib['value'] for p in headings[1].findall('param')}
+        self.assertEqual(values['title'], '$LOCALIZE[41697]')
+        self.assertEqual(values['primaryCaption'], '$LOCALIZE[42608]')
+        self.assertEqual(values['primary'], '$VAR[DVPanelMode]')
+        self.assertEqual(values['secondaryCaption'], '$LOCALIZE[42747]')
+        self.assertEqual(values['secondary'], '$VAR[DVPanelProfile]')
+        self.assertEqual(values['valueAlign'], 'right')
+        profile = layout.find("./variable[@name='DVPanelProfile']")
+        self.assertIn('Property(DV.ToneCurve)', profile.find('value').text)
+        self.assertEqual(profile.findall('value')[-1].text, '$LOCALIZE[41691]')
+        for field in layout.findall("./include[@name='DVRenderingFields']//param[@name='value']"):
+            self.assertNotIn('Property(DV.ToneCurve)', field.attrib['value'])
 
     def test_footer_is_a_separate_single_line_below_the_panel(self):
         definitions = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
@@ -217,11 +236,12 @@ int main(){
         import resource
         from test_native_video_source import body
         source = (Path(os.environ['KODI_NATIVE_SOURCE_TREE']) / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        owner = body(body(source, 'bool CDVPlaybackModes::ShowMenu('), 'for(const auto& option : options)')
+        owner = body(body(source, 'bool CDVPlaybackModes::ShowMenu('), 'const auto makeRow =')
         code = r'''
 #include <algorithm>
 #include <cassert>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 constexpr int LOGINFO=1;
@@ -236,7 +256,7 @@ struct Value {
 struct CFileItem {
  explicit CFileItem(const std::string&){}
  std::map<std::string,Value> properties;
- void SetLabel2(const std::string&){}
+ void SetLabel2(const std::string&){}void Select(bool){}
  void SetProperty(const std::string& n,bool v){properties[n].flag=v;}
  void SetProperty(const std::string& n,const Value& v){properties[n]=v;}
  void SetProperty(const std::string& n,const char* v){properties[n].text=v;}
@@ -244,15 +264,37 @@ struct CFileItem {
  Value GetProperty(const std::string& n)const{auto i=properties.find(n);return i==properties.end()?Value{}:i->second;}
 };
 struct Option {int value;std::string label,label2;std::vector<std::pair<std::string,Value>> properties;};
-struct Dialog {std::vector<CFileItem> items;void Add(const CFileItem& i){items.push_back(i);}};
+struct Dialog {
+ std::vector<CFileItem> items;
+ int Add(const CFileItem& i){items.push_back(i);return items.size()-1;}
+ void SetSelected(int){}
+};
+enum class CurveCircuit { DvToLldv, DvToHdr10, Hdr10PlusKodiDefault, DvKodiDefault, Hdr10PlusNative, DvToHdr10Plus };
+auto MenuCurve(const auto& choice){return choice.circuit;}
+bool adaptiveAvailable(CurveCircuit){return false;}
+bool CurveCircuitAvailable(CurveCircuit){return false;}
+bool ManagedOnly(CurveCircuit){return false;}
+bool CircuitPresented(CurveCircuit,const auto&){return false;}
+double CurveTarget(CurveCircuit,int){assert(false);return 0;}
+namespace CB1::ToneCurves {
+constexpr bool AdaptivePresetLab=false;
+bool IsKodiDefaultPQ(CurveCircuit c){return c==CurveCircuit::Hdr10PlusKodiDefault||c==CurveCircuit::DvKodiDefault;}
+struct Description {int route;};
+const Description* Describe(CurveCircuit){assert(false);return nullptr;}
+bool ValidTarget(int,double){assert(false);return false;}
+}
 int main(){
  Dialog d;auto* dialog=&d;
- const bool settingsMenu=false, cb1Active=true, recommendMaster=false, recommendLldv=false;
- const int current=2;
- struct {int label,output;} choices[]{{10,0},{11,0},{12,0}};
+ const bool settingsMenu=false, cb1Active=true, recommendMaster=false, recommendLldv=false, sdrSource=false;
+ const int current=2,nativeSource=0,video=0,preferences=0;
+ struct {int label,output;std::optional<CurveCircuit> circuit{};bool adaptive{};} choices[]{{10,0},{11,0},{12,0}};
  struct Strings {std::string Get(int id){return std::to_string(id);}} strings;
  std::vector<Option> options{{0,"A","",{}},{1,"B","",{{"disabled",true}}},{2,"C","",{{"disabled",false}}}};
- for(const auto& option:options) OWNER
+ const std::string pendingReason="pending";
+ enum class VideoOutputType { SDR, HDR10, DolbyVision };
+ struct {struct {double target{};unsigned flags{1}; int nativeCurveCircuit{-1},nativeCurveReason{}; bool sdrExpanded{};} output; VideoOutputType outputType{};} presented;
+ const auto makeRow = [&](const Option& option,const auto& presented) OWNER;
+ for(const auto& option:options) d.Add(makeRow(option,presented));
  assert(d.items.size()==3);
  assert(d.items[0].GetProperty("CB1.TextColor").text=="FFF2F5F6");
  assert(d.items[1].GetProperty("CB1.TextColor").text=="FFBEC7CB");

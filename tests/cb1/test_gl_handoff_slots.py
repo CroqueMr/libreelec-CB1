@@ -19,6 +19,7 @@ def function(source, signature):
 
 STUBS = r"""
 #include <cstdio>
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -26,6 +27,7 @@ STUBS = r"""
 #include <vector>
 
 #define HAVE_DVBRIDGE 1
+namespace DVBRIDGE { PROCESSING_STATE }
 constexpr int GL_BLEND=1, GL_SRC_ALPHA=2, GL_ONE_MINUS_SRC_ALPHA=3, VS_SCALINGMETHOD_MAX=4;
 void glEnable(int) {}
 void glDisable(int) {}
@@ -69,12 +71,14 @@ struct Renderer {
   int m_iYUVRenderBuffer=0, m_scalingMethodGui=0;
   bool m_frameRendered=false, m_hdrFboActive=false, m_dvRequested=false;
   bool m_fullRange=true, m_reloadShaders=false, requestNative=false;
+  bool m_processingTweaksFrame=true;
   std::optional<bool> m_pendingHdrFbo;
   Shader shader;
   Shader* m_pYUVShader=&shader;
   Shader* m_pVideoFilterShader=nullptr;
   std::vector<Sample> attempts, pixels;
   void RenderUpdate(int,int,bool,unsigned int,unsigned int);
+  void SnapshotProcessingTweaks();
   bool ValidateRenderer() { return true; }
   void UpdateActiveArea(int) {}
   void ManageRenderArea() {}
@@ -185,7 +189,14 @@ class GLHandoffSlots(unittest.TestCase):
         context = (TREE / (graphics + ".cpp")).read_text()
         header = (TREE / (graphics + ".h")).read_text()
         receipt = "bool HasDeferredOrdinaryVideo() const"
+        base = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp").read_text()
+        settings = (TREE / "xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h").read_text()
+        processing = settings[settings.index("inline std::atomic_bool processingTweaksEnabled"):
+                              settings.index("inline std::atomic<OutputMode> playbackMode")]
         code = STUBS.replace("HAS_RECEIPT", function(header, receipt) if receipt in header else "")
+        code = code.replace("PROCESSING_STATE", processing)
+        code += "\n" + function(base, "void CBaseRenderer::SnapshotProcessingTweaks(").replace(
+            "CBaseRenderer::", "Renderer::")
         for method in ("DeferOrdinaryVideo", "MarkDeferredOrdinaryVideoAttempted",
                        "MarkDeferredOrdinaryVideoDrawn"):
             signature = "void CWinSystemGbmGLContext::" + method + "("

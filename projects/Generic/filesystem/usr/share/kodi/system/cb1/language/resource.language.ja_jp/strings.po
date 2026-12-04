@@ -84,16 +84,16 @@ msgid "Dolby Vision default playback"
 msgstr "Dolby Visionの既定の再生方式"
 
 msgctxt "#40812"
-msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision : リファレンス"
+msgid "Dolby Vision Reference"
+msgstr "Dolby Vision リファレンス"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
 msgstr "HDR10 / HDR10+変換"
 
 msgctxt "#40814"
-msgid "Kodi : Default"
-msgstr "Kodi : 既定"
+msgid "Kodi Default"
+msgstr "Kodi 既定"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
@@ -124,12 +124,12 @@ msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps 
 msgstr "HDR10レンダリングはソースのメタデータを使用します。LLDV Reference : HDR10出力は、設定したディスプレイのピーク輝度、黒レベル、色域に映像をマッピングします。HDR10+は映像の統計情報と表現可能な調整値を対応ディスプレイに送信します。"
 
 msgctxt "#40822"
-msgid "HDR10 : Rendering"
-msgstr "HDR10 : レンダリング"
+msgid "HDR10 Rendering"
+msgstr "HDR10 レンダリング"
 
 msgctxt "#40823"
-msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10 : LLDV Reference変換"
+msgid "HDR10 LLDV Reference"
+msgstr "HDR10 LLDV Reference"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -256,16 +256,16 @@ msgid "HDR10 default playback"
 msgstr "HDR10の既定の再生方式"
 
 msgctxt "#40866"
-msgid "Kodi : Default"
-msgstr "Kodi : 既定"
+msgid "Kodi Default"
+msgstr "Kodi 既定"
 
 msgctxt "#40867"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : レンダリング"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision レンダリング"
 
 msgctxt "#40868"
-msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision : 適応型HDRマッピング"
+msgid "Dolby Vision Adaptive HDR Mapping"
+msgstr "Dolby Vision 適応型HDRマッピング"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
@@ -328,8 +328,8 @@ msgid "Set HDR target gamut"
 msgstr "HDRの目標色域を設定"
 
 msgctxt "#40913"
-msgid "Dolby Vision : Master Reference"
-msgstr "Dolby Vision : Master Reference"
+msgid "Dolby Vision Master Reference"
+msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
@@ -364,8 +364,8 @@ msgid "Switch when sustained rendering headroom is insufficient. Off keeps Maste
 msgstr "レンダリング性能の余裕が継続的に不足する場合に切り替えます。無効にすると厳密なMaster Referenceを維持します。"
 
 msgctxt "#40922"
-msgid "HDR10+ : Conversion"
-msgstr "HDR10+ : 変換"
+msgid "HDR10+ Conversion"
+msgstr "HDR10+ 変換"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -472,8 +472,8 @@ msgid "Adjust only bitmap subtitles in their authoring domain before composition
 msgstr "合成前にビットマップ字幕のみを元の符号化領域で調整します。100%で元の色を維持します。一時停止中も変更が反映されます。テキスト字幕、ディスクメニュー、映画の画素は変更されません。"
 
 msgctxt "#40970"
-msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision : レンダリング"
+msgid "Dolby Vision Rendering"
+msgstr "Dolby Vision レンダリング"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -552,8 +552,8 @@ msgid "Choose the default playback circuit for HDR10+ sources. New files use thi
 msgstr "HDR10+ソースの既定の再生経路を選択します。新しいファイルにはこの既定値が使われます。再生メニューでの選択は現在のファイルにのみ適用されます。Kodiの既定モードではKodi本来の再生方式を使用します。"
 
 msgctxt "#41014"
-msgid "HDR10+ : Native"
-msgstr "HDR10+ : ネイティブ"
+msgid "HDR10+ Native"
+msgstr "HDR10+ ネイティブ"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -620,8 +620,8 @@ msgid "Ignore Level 5 margins only for files already cropped without matching me
 msgstr "既にクロップされ、対応するメタデータがないファイルでのみレベル5の余白を無視します。Kodiのズームと配置は引き続き適用されます。無効にすると元の有効領域を維持し、アスペクト比の自動補正は行いません。"
 
 msgctxt "#41130"
-msgid "SDR : Conversion"
-msgstr "SDR : 変換"
+msgid "SDR Conversion"
+msgstr "SDR 変換"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -748,8 +748,8 @@ msgid "Active · forced · experimental"
 msgstr "有効 · 強制 · 試験的"
 
 msgctxt "#41221"
-msgid "Dolby Vision : LLDV Reference"
-msgstr "Dolby Vision : LLDV Reference"
+msgid "Dolby Vision LLDV Reference"
+msgstr "Dolby Vision LLDV Reference"
 
 msgctxt "#41222"
 msgid "No compatible LLDV output at this timing"
@@ -948,12 +948,12 @@ msgid "FSR 1 (EASU + RCAS)"
 msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
-msgid "HDR10 : Native"
-msgstr "HDR10 : ネイティブ"
+msgid "HDR10 Native"
+msgstr "HDR10 ネイティブ"
 
 msgctxt "#41311"
-msgid "HLG : Native"
-msgstr "HLG : ネイティブ"
+msgid "HLG Native"
+msgstr "HLG ネイティブ"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1794,3 +1794,27 @@ msgstr "リミテッド"
 msgctxt "#41756"
 msgid "Grayscale"
 msgstr "グレースケール"
+
+msgctxt "#42656"
+msgid "SDR Native"
+msgstr "SDR ネイティブ"
+
+msgctxt "#43800"
+msgid "CB1 Playback"
+msgstr "CB1 再生"
+
+msgctxt "#43801"
+msgid "CB1 Profiles & Studio"
+msgstr "CB1 プロファイルと Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "固定"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "マスタリングピーク別"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "固定プロファイルを使用"

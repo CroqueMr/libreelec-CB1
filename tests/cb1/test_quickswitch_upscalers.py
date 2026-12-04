@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Quick Switch applies and saves the upscaler for the active source resolution."""
+"""Quick Switch applies an upscaler for the active playback only."""
 import unittest
 from test_ai_reentry import execute
 from test_native_video_source import TREE, body
@@ -10,25 +10,25 @@ class QuickSwitchUpscalers(unittest.TestCase):
         header = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h").read_text()
         execute(header.replace("#pragma once", "") + r"""
 #include <cassert>
-using KODI::VIDEO::UPSCALER::PlaybackSelection;
+using namespace KODI::VIDEO::UPSCALER;
 int main()
 {
   PlaybackSelection selection;
-  assert(!selection.Token() && selection.Resolve(20) == 20);
+  assert(!selection.Token() && selection.Fallback() == -1);
   assert(!selection.Set(0, 23));
-  auto first = selection.Begin();
+  auto first = selection.BeginPolicy({Rule::Same, 21, {}, {}});
   assert(selection.Set(first, 23));
-  assert(selection.Resolve(20) == 23 && selection.Resolve(21) == 23);
-  assert(selection.Set(first, -1) && selection.Resolve(20) == -1);
+  assert(selection.Fallback() == 23);
+  assert(selection.Set(first, -1) && selection.Fallback() == -1);
   assert(!selection.Set(first, -2));
-  auto second = selection.Begin();
-  assert(first != second && selection.Resolve(21) == 21);
+  auto second = selection.BeginPolicy({Rule::Same, 21, {}, {}});
+  assert(first != second && selection.Fallback() == 21);
   assert(!selection.Set(first, 24));
   selection.End(first);
   assert(selection.Token() == second && selection.Set(second, 24));
-  assert(selection.Resolve(21) == 24);
+  assert(selection.Fallback() == 24);
   selection.End(second);
-  assert(!selection.Token() && selection.Resolve(21) == 21);
+  assert(!selection.Token() && selection.Fallback() == -1);
   assert(!selection.Set(second, 23));
 }
 """)
@@ -37,8 +37,16 @@ int main()
         source = (TREE / "xbmc/dialogs/GUIDialogSelect.cpp").read_text()
         action = body(source, "bool CGUIDialogSelect::OnAction(")
         page = body(source, "void CGUIDialogSelect::SwitchPlaybackPage(")
-        self.assertIn("ACTION_MOVE_LEFT || action.GetID() == ACTION_MOVE_RIGHT", action)
-        self.assertIn("SwitchPlaybackPage(action.GetID() == ACTION_MOVE_LEFT)", action)
+        self.assertIn("NavigatePlaybackModes(action.GetID())", action)
+        profiles = body(source, "bool CGUIDialogSelect::CanSwitchPlaybackProfiles()")
+        self.assertIn("!DVBRIDGE::ProcessingTweaksEnabled()", profiles)
+        self.assertIn("m_cb1ShowingUpscalers ? m_cb1OtherFocus : m_viewControl.GetSelectedItem()", profiles)
+        navigation = body(source, "bool CGUIDialogSelect::NavigatePlaybackModes(")
+        self.assertIn("QuickSwitchNavigation(page, CanSwitchPlaybackProfiles(),", navigation)
+        self.assertIn("if (!inProfiles && (next == Circuits || next == Upscalers))", navigation)
+        self.assertLess(navigation.index("SwitchPlaybackPage(next == Upscalers)"),
+                        navigation.index("Close(true)"))
+        self.assertIn("if (m_cb1ShowingUpscalers ||", body(source, "void CGUIDialogSelect::FrameMove()"))
         self.assertIn("m_vecList.swap(m_cb1OtherItems)", page)
         self.assertIn("m_viewControl.GetSelectedItem()", page)
         self.assertIn("m_viewControl.SetSelectedItem(", page)
@@ -62,7 +70,7 @@ int main()
         self.assertNotIn("m_cb1SelectUpscaler =", refresh)
         self.assertNotIn("Close(", refresh)
 
-    def test_selection_saves_after_current_playback_admission(self):
+    def test_selection_is_temporary_after_current_playback_admission(self):
         source = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
         fill = body(source, "void FillPlaybackUpscalers(")
         self.assertIn("FillOptions({}, options, selectedMethod)", fill)
@@ -72,11 +80,9 @@ int main()
         self.assertIn("SourceType() != nativeSource", apply)
         self.assertIn("UpscalerUnavailable(method", apply)
         self.assertIn("SetPlaybackMethod(upscalerToken, method)", apply)
-        self.assertIn("IsAtLeast1080p(stream.width, stream.height)", apply)
-        self.assertIn("AT_LEAST_1080P : BELOW_1080P", apply)
-        self.assertLess(apply.index("SetPlaybackMethod("), apply.index("settings->SetInt("))
-        self.assertIn("settings->SetInt(setting, method)", apply)
-        self.assertIn("settings->Save()", apply)
+        self.assertNotIn("SetInt(", apply)
+        self.assertNotIn("Save()", apply)
+        self.assertNotIn("IsAtLeast1080p", fill)
         self.assertNotIn("41520", fill)
         admission = body(source, "int UpscalerUnavailable(")
         self.assertIn("!Enlarges(", admission)

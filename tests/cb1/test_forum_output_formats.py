@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from test_native_curve_receipt import native_telemetry_declarations
 from test_native_video_source import TREE, body
 from test_process_info_metadata import run, statement
 
@@ -23,6 +24,7 @@ using KODI::UTILS::Eotf;
 Eotf eotf; Eotf GetEotf(){return eotf;}
 bool IsNativeSDRVideo(){return false;}
 bool NativeSDRBT2020Committed(){return false;}
+NATIVE_TELEMETRY
 struct Cache {
  uint64_t generation=0; VideoProcessingInfo info;
  uint64_t GetVideoProcessingGeneration(){return generation;}
@@ -36,6 +38,7 @@ VideoProcessingInfo NativeProcessingInfo(int){VideoProcessingInfo info;return in
 }
 struct Drm {bool plus=false;bool HDR10PlusActive(){return plus;}};
 int nativeHDR10PlusFallback{};
+bool m_studioCapturePending=false;
 void accepted(Drm* drm) BODY
 int main(){
  Drm drm;
@@ -52,10 +55,10 @@ int main(){
  drm.plus=true;accepted(&drm);assert(cache.info.nativeHDR10PlusFallbackLabel==0);
  assert(!cache.info.output.flags);
 }
-'''.replace('BODY', code)
+'''.replace('NATIVE_TELEMETRY', native_telemetry_declarations()).replace('BODY', code)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); (root / 'test.cpp').write_text(program)
-            policy = Path(__file__).resolve().parents[2]/'CB1/src'
+            policy = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))/'src'
             build = subprocess.run(['c++', '-std=c++20', '-I' + str(TREE/'xbmc/cores'),
                                     '-I' + str(policy), str(root/'test.cpp'), '-o', str(root/'test')], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
@@ -119,13 +122,16 @@ int main()
         prefix = Path(os.environ['FFMPEG_TEST_PREFIX'])
         run(self, {'test.cpp': program}, ('-I' + str(prefix/'include'),))
 
-    def test_settings_category_has_requested_engine_name(self):
-        import re
-        settings=ET.parse(TREE/'system/settings/settings.xml')
-        self.assertIsNotNone(settings.find(".//group[@label='40810']"))
-        strings=(TREE/'addons/resource.language.en_gb/resources/strings.po').read_text()
-        match=re.search(r'msgctxt "#40810"\s+msgid "([^"]+)"',strings)
-        self.assertEqual(match.group(1),'CB1 - Dolby Vision engine')
+    def test_playback_and_studio_categories_have_their_own_names(self):
+        settings = ET.parse(TREE / 'system/settings/settings.xml')
+        player = settings.find("./section[@id='player']")
+        strings = (TREE / 'addons/resource.language.en_gb/resources/strings.po').read_text()
+        categories = (('cb1playback', '43800', 'CB1 Playback'),
+                      ('cb1profiles', '43801', 'CB1 Profiles & Studio'))
+        for category, label, title in categories:
+            with self.subTest(category=category):
+                self.assertIsNotNone(player.find(f"category[@id='{category}'][@label='{label}']"))
+                self.assertIn(f'msgctxt "#{label}"\nmsgid "{title}"', strings)
 
 
 if __name__ == '__main__':

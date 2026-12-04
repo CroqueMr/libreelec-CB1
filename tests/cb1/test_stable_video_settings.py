@@ -2,30 +2,38 @@
 import xml.etree.ElementTree as ET
 import unittest
 
-from test_native_video_source import TREE
+from test_native_video_source import TREE, body
 
 
 class StableVideoSettings(unittest.TestCase):
     def setUp(self):
         self.settings = ET.parse(TREE / "system/settings/settings.xml")
-        self.video = self.settings.find(".//section[@id='player']/category[@id='videoplayer']")
+        player = self.settings.find(".//section[@id='player']")
+        self.video = player.find("category[@id='videoplayer']")
+        self.playback = player.find("category[@id='cb1playback']")
+        self.profiles = player.find("category[@id='cb1profiles']")
 
     def test_playback_controls_and_sdr_dependencies(self):
-        group = self.video.find("group[@id='99']")
-        ids = [setting.get("id") for setting in group]
-        self.assertEqual(ids[:9], [f"dvbridge.{name}" for name in
-                         ("playback", "masteroutput", "hdr10source", "hdr10plussource", "hybridsource", "hlgsource",
-                          "sdrsource", "sdrpreset", "sdrgamut")])
-        gamut = group.find("setting[@id='dvbridge.sdrgamut']")
-        self.assertIsNone(gamut.find("dependencies/dependency[@type='visible']"))
-        for name in ("sdrpreset", "sdrpeak", "sdrgamma", "sdrblack"):
+        group = self.playback.find("group[@id='1']")
+        ids = [setting.get("id") for setting in group.findall("setting")]
+        self.assertEqual(ids[:12], [f"dvbridge.{name}" for name in
+                         ("playback", "masteroutput", "lldvformat", "hdr10source", "hdr10plussource",
+                          "hlgsource", "sdrsource", "curvehdrpeak", "hybridsource", "legacycircuits",
+                          "sdrpreset", "sdrgamut")])
+        profiles = self.profiles.find("group[@id='1']")
+        self.assertEqual([setting.get("id") for setting in profiles.findall("setting")], [f"dvbridge.{name}" for name in
+                         ("processingtweaks", "circuitprofiles", "studio", "studiourl", "studiopassword")])
+        bypass = profiles.find("setting[@id='dvbridge.processingtweaks']")
+        self.assertEqual(bypass.findtext("default"), "false")
+        self.assertEqual(bypass.get("type"), "boolean")
+        for name in ("sdrpreset", "sdrgamut", "sdrpeak", "sdrgamma", "sdrblack"):
             conditions = group.findall(f"setting[@id='dvbridge.{name}']/dependencies/dependency/or/condition")
             self.assertEqual({(c.get("setting"), c.text) for c in conditions},
-                             {("dvbridge.outputmode", "6"), ("dvbridge.hdr10source", "4"),
+                             {("dvbridge.outputmode", "6"), ("dvbridge.sdrsource", "6"), ("dvbridge.hdr10source", "4"),
                               ("dvbridge.hdr10plussource", "4"), ("dvbridge.hlgsource", "2")})
 
     def test_master_reference_output_is_expert_and_defaults_to_ycbcr(self):
-        master = self.video.find(".//setting[@id='dvbridge.masteroutput']")
+        master = self.playback.find(".//setting[@id='dvbridge.masteroutput']")
         self.assertEqual(master.findtext("level"), "3")
         default = master.findtext("default")
         option = master.find("constraints/options/option[@label='40918']")
@@ -35,20 +43,19 @@ class StableVideoSettings(unittest.TestCase):
         self.assertEqual(visible.text, "4")
 
     def test_tv_peak_visibility_excludes_cm4_auto2(self):
-        visible = self.video.find(".//setting[@id='dvbridge.tvpeak']/dependencies/dependency[@type='visible']")
+        visible = self.playback.find(".//setting[@id='dvbridge.tvpeak']/dependencies/dependency[@type='visible']")
         self.assertEqual([condition.text for condition in visible.findall(".//condition[@setting='dvbridge.cmv40']")],
                          ["3"])
         self.assertEqual(visible.findtext(".//condition[@setting='dvbridge.cmv40trigger']"), "0")
-        self.assertEqual({(condition.get("setting"), condition.text) for condition in visible.findall("or/condition")},
-                         {("dvbridge.outputmode", "3"), ("dvbridge.outputmode", "5"),
-                          ("dvbridge.hdr10source", "2")})
+        self.assertEqual({(c.get("on"), c.get("name"), c.get("setting")) for c in visible.findall("or/condition")},
+                         {("property", "cb1usesadaptiveprofile", "dvbridge.outputmode"),
+                          ("property", "cb1usesadaptiveprofile", "dvbridge.hdr10source")})
 
-    def test_upscalers_live_with_kodi_processing(self):
-        group = self.video.find("group[@id='3']")
-        ids = [setting.get("id") for setting in group]
-        scaler = ids.index("videoplayer.hqscalerprecision")
-        self.assertEqual(ids[scaler + 1:scaler + 3],
-                         ["videoplayer.upscaler1080pandabove", "videoplayer.upscalerbelow1080p"])
+    def test_upscalers_have_their_own_native_group(self):
+        group = self.video.find("group[@id='40']")
+        self.assertEqual(group.attrib["label"], "41518")
+        self.assertEqual(group.find("setting").get("id"), "videoplayer.upscalingrule")
+        self.assertIsNone(self.playback.find(".//setting[@id='videoplayer.upscalingrule']"))
 
     def test_async_is_not_a_setting(self):
         self.assertIsNone(self.settings.find(".//setting[@id='dvbridge.asyncpreparation']"))
@@ -64,7 +71,7 @@ class StableVideoSettings(unittest.TestCase):
         self.assertNotIn("reportedPrimaries[j]", info)
         self.assertIn('SetProperty("DV.HdmiFormat"', info)
         source = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text(encoding="utf-8")
-        menu = source[source.index("bool ShowLldvFormatMenu(bool forCircuit, bool inPlayback)\n"):source.index("std::string CDVPlaybackModes::LldvPreferenceLabel()")]
+        menu = body(source, "std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n")
         self.assertNotIn("firstFormat", menu)
         self.assertIn("CB1.LldvStatus", menu)
         self.assertEqual(menu.count("dialog->Add(item)"), 1)
@@ -73,7 +80,7 @@ class StableVideoSettings(unittest.TestCase):
 
     def test_lldv_selector_uses_one_page_with_a_short_status_in_estuary(self):
         source = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text(encoding="utf-8")
-        menu = source[source.index("bool ShowLldvFormatMenu(bool forCircuit, bool inPlayback)\n"):source.index("std::string CDVPlaybackModes::LldvPreferenceLabel()")]
+        menu = body(source, "std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n")
         self.assertIn('dialog->SetUseDetails(!estuary);', menu)
         self.assertIn("summary && LldvCanChooseFormat(status, allowModeSwitch)", menu)
         self.assertNotIn("strings.Get(41296)", menu)
@@ -107,8 +114,7 @@ class StableVideoSettings(unittest.TestCase):
 
     def test_lldv_display_details_use_a_nested_native_viewer(self):
         menu = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text(encoding="utf-8")
-        menu = menu[menu.index("bool ShowLldvFormatMenu(bool forCircuit, bool inPlayback)\n"):
-                    menu.index("std::string CDVPlaybackModes::LldvPreferenceLabel()")]
+        menu = body(menu, "std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n")
         self.assertNotIn("41297", menu)
         self.assertIn('dialog->EnableButton(!estuary, 41320);', menu)
         for field in ("LldvDetails", "LldvDetailLabels", "LldvDetailValues"):

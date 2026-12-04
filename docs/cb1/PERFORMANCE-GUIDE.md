@@ -8,7 +8,7 @@ On the Ryzen 5 7430U with **Beta5 Debug**, the circuit then named **Standard** r
 
 ## Video upscalers
 
-The video upscaler has independent settings for 1080p and above and below 1080p. Both offer the same filters across SDR, HDR, HLG and Dolby Vision, independently of the selected playback circuit. With the verified NScale bundle installed, a new profile defaults to **CB1 NScale Fast** for both resolution ranges; without it, **Kodi default** remains the default. Existing explicit settings are preserved. Scaling is applied only when enlargement is needed, and Player Information reports the filter actually used.
+Choose one upscaling rule by resolution, source frame rate or folder, or use the same filter for all videos. The same filters are offered across SDR, HDR, HLG and Dolby Vision. New profiles use **CB1 NScale Fast** as the default upscaler when the verified bundle is installed and **Kodi default** otherwise. Scaling runs only when enlargement is needed, and Player Information reports the filter actually used. [Upscaling settings](PLAYBACK.md#geometry-scaling-and-display-modes)
 
 | Filter | What it does | Median GPU time, film / animation |
 | --- | --- | --- |

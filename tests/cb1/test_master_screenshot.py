@@ -3,7 +3,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from shipped_kodi import shipped_code
+from shipped_kodi import ROOT, shipped_code
+from engine_fixture import native_reference_declaration
 
 
 class MasterScreenshot(unittest.TestCase):
@@ -11,12 +12,19 @@ class MasterScreenshot(unittest.TestCase):
         from test_native_video_source import body
         renderer=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp')
         implementation=body(renderer,'bool CDVBridgeGLES::ReadScreenshot(')
+        policy_carrier=body(renderer,'bool CDVBridgeGLES::ResolvedPolicyDVScreenshot() const')
+        standard=body(shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h'), 'bool StandardDVScreenshot()')
         player_led=body(renderer,'bool CDVBridgeGLES::ReadPlayerLedScreenshot(')
         diagnostics=body(shipped_code('xbmc/utils/DVBridgeDiagnosticState.h'),'class DiagnosticFailures')
+        matrix_declarations = (ROOT/'CB1/src/dvbridge_metadata.h').read_text().splitlines()
+        carrier_matrices = '\n'.join(line for line in matrix_declarations if line.startswith(
+            ('static const int16_t dvbridge_output_ycc[', 'static const uint16_t dvbridge_output_lms[')))
         program=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeScreenshot.h')+r'''
+#include <array>
 #include <cassert>
 #include <memory>
 #include <utility>
+#include <cstring>
 #include <string>
 constexpr int LOGWARNING=1;
 struct CLog { static void Log(int,const char*){} };
@@ -27,11 +35,13 @@ bool DiagnosticsEnabled(){return enabled;}uint64_t DiagnosticNowMs(){return now;
 template<class... T>void DiagnosticLog(int,const char*,const char* stage,T...){++logs;lastStage=stage;}
 }
 constexpr int DVBRIDGE_MODE_STANDARD=1,DVBRIDGE_MODE_HDR10_BASIC=2,DVBRIDGE_MODE_ENHANCED_DV=4,DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_SDR=7,AV_PIX_FMT_RGBA=1,AV_PIX_FMT_RGBA64LE=2,AV_PIX_FMT_BGRA=3,AV_PIX_FMT_X2BGR10LE=4;
+@@NATIVE_REFERENCE@@
 constexpr int GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
 constexpr int GL_DRAW_FRAMEBUFFER_BINDING=3,GL_DRAW_FRAMEBUFFER=4;
 using GLint=int;
 using GLuint=unsigned;
-int bound=99,draw=98,depth=0,readFormat=AV_PIX_FMT_RGBA;bool flip=false,readOK=true,mapOK=true;
+int bound=99,draw=98,readTarget=-1,depth=0,readFormat=AV_PIX_FMT_RGBA;
+bool flip=false,readOK=true,mapOK=true;
 uint8_t carrierPixels[8]{};
 void glGetIntegerv(int target,int* out){*out=target==GL_READ_FRAMEBUFFER_BINDING?bound:draw;}
 void glBindFramebuffer(int target,unsigned value){(target==GL_READ_FRAMEBUFFER?bound:draw)=value;}
@@ -56,16 +66,22 @@ bool dvbridge_resolve_player_led_rgb10(int,const dvbridge_policy* policy,pl_tex 
 }
 void pl_opengl_unwrap(int,pl_tex,void*,void*,GLuint* fbo){*fbo=78;}
 namespace KODI::RENDERING::CAPTURE {
+struct StudioReferenceCarrier {std::array<float,12> decode{};std::array<float,9> linear{};bool pending{};};
 struct ReadbackBuffer {std::unique_ptr<uint8_t[]> pixels; unsigned width=0,height=0;int stride=0,format=0;
  bool colorEncodingVerified=true;};
 bool ReadFramebufferRegion(int,int,int w,int h,int bits,bool upsideDown,ReadbackBuffer& out){
- assert(w==3840 && h==2160);depth=bits;flip=upsideDown;
+ assert(w==3840 && h==2160);depth=bits;flip=upsideDown;readTarget=bound;
  if(allocated!=destroyed)assert(bound==78);
  if(!readOK)return false;
  out.width=2;out.height=1;out.stride=8;out.format=readFormat;
  out.pixels=std::make_unique<uint8_t[]>(8);
  std::copy_n(carrierPixels,8,out.pixels.get());
  return true;
+}
+bool ReadScaledFramebufferRegion(int x,int y,int w,int h,unsigned mw,unsigned mh,int bits,bool flip,
+                                 ReadbackBuffer& out,bool pairs){
+ assert(mw==640 && mh==360 && (pairs ? bits==8 && flip : bits==16 && !flip));
+ return ReadFramebufferRegion(x,y,w,h,bits,flip,out);
 }}
 struct pl_matrix3x3 {float m[3][3];};
 constexpr int PL_COLOR_PRIM_BT_2020=3,PL_COLOR_PRIM_BT_709=1,PL_INTENT_RELATIVE_COLORIMETRIC=0;
@@ -74,9 +90,22 @@ int pl_raw_primaries_get(int p){return p;}
 pl_matrix3x3 pl_get_color_mapping_matrix(int,int,int){return pl_matrix3x3_identity;}
 constexpr int16_t cb1_ipt_output_ycc[9]={8194,799,1681,8194,-933,1091,8194,267,-5545};
 constexpr int16_t cb1_ipt_output_lms[9]={17080,-348,-348,-348,17080,-348,-348,-348,17080};
-struct dvbridge_color {struct {pl_matrix3x3 nonlinear,linear;float nonlinear_offset[3];}dovi;};
-bool dvbridge_map_color(dvbridge_color* out,const void*,size_t,bool paired){
- assert(paired);out->dovi.nonlinear=out->dovi.linear=pl_matrix3x3_identity;return mapOK;
+CARRIER_MATRICES
+struct dvbridge_carrier_color {float nonlinear[3][3], offset[3], linear[3][3];};
+enum class Carrier { Source, IPT, YCC };
+static Carrier domain=Carrier::Source;
+const Carrier* dvbridge_render_candidate(int){return &domain;}
+bool dvbridge_candidate_color(const Carrier* candidate,dvbridge_carrier_color* out){
+ if(!candidate || !mapOK)return false;
+ for(int i=0;i<9;i++){
+   out->nonlinear[i/3][i%3]=*candidate==Carrier::IPT?cb1_ipt_output_ycc[i]/8192.f:
+       *candidate==Carrier::YCC?dvbridge_output_ycc[i]/8192.f:float(i%4==0);
+   out->linear[i/3][i%3]=*candidate==Carrier::IPT?cb1_ipt_output_lms[i]/16384.f:
+       *candidate==Carrier::YCC?dvbridge_output_lms[i]/16384.f:float(i%4==0);
+ }
+ out->offset[0]=*candidate==Carrier::YCC?1.f/16:0.f;
+ out->offset[1]=out->offset[2]=*candidate==Carrier::Source?0.f:.5f;
+ return true;
 }
 void pl_matrix3x3_mul(pl_matrix3x3* left,const pl_matrix3x3* right){
  pl_matrix3x3 product{};
@@ -84,17 +113,29 @@ void pl_matrix3x3_mul(pl_matrix3x3* left,const pl_matrix3x3* right){
    product.m[i][j]+=left->m[i][k]*right->m[k][j];
  *left=product;
 }
+struct FixtureIdentity {uint64_t stream=3,picture=4,revision=5;bool operator==(const FixtureIdentity&) const=default;};
+struct {const Carrier* candidate=&domain;uint64_t resolve_serial{};struct {bool resolved=true;FixtureIdentity identity;
+  Texture* final_target{};unsigned final_framebuffer{};
+  struct {int mode=DVBRIDGE_MODE_MASTER_REFERENCE;bool master_ipt=true;} policy;}value;} receipt;
+const auto* dvbridge_render_dv_policy_output(int){return &receipt;}
+bool dvbridge_identity_equal(const FixtureIdentity* a,const FixtureIdentity* b){return *a==*b;}
 struct CDVPlaybackInfo {enum {FEL=2};};
 namespace DVBRIDGE {enum class OutputMode{MasterReference};}
 struct CDVBridgeGLES {
  struct {DVBRIDGE::OutputMode output=DVBRIDGE::OutputMode::MasterReference;int sdrPreset=0;double sdrGamma=2.4;}m_requested;
  DVBRIDGE::DiagnosticFailures m_captureFailures;
- struct{uint64_t stream=3,picture=4,revision=5;}m_pendingIdentity;
+ FixtureIdentity m_pendingIdentity;
+ bool regraded=false,m_advanced=false,m_dvPolicyActive=false,m_packed=false;
+ bool StandardDVScreenshot() const @@STANDARD@@
+ bool RegradedNativeDV() const{return regraded;}
+ bool ResolvedPolicyDVScreenshot() const @@POLICY_CARRIER@@
+ bool Pack(unsigned f,int w,int h,bool flip){assert(regraded && f==m_scanoutFramebuffer && w==m_scanout->params.w && h==m_scanout->params.h && flip);return true;}
  int m_effectiveMode=5;bool m_prepared=true,m_direct=true,m_hdr10Limited=false;unsigned m_outputBits=10;
  bool m_hdr10=true,m_playerLed=false,sourceCarrier=true,m_pendingExpansion=false;
  bool UsesMasterSourceCarrier() const {return sourceCarrier;}
  Texture texture, picture;
  Texture* m_scanout=&texture;
+ struct {FixtureIdentity identity;Texture* target{};uint64_t resolveSerial{};}m_submission;
  pl_tex m_playerLedPicture=&picture;
  dvbridge_policy m_playerLedPolicy;
  struct {int gpu=1;} context,*m_gl=&context;
@@ -107,10 +148,15 @@ struct CDVBridgeGLES {
  bool ReadPlayerLedScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer& out) @@PLAYER_LED@@
  struct {struct {int primaries=PL_COLOR_PRIM_BT_709;} container;} sdrOutput;
  auto HDR10Output() const {return &sdrOutput;}
- bool ReadScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer& out, bool videoOnly=false) @@BODY@@
+ bool ReadScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer& out, bool videoOnly=false, unsigned maxWidth=0, unsigned maxHeight=0, KODI::RENDERING::CAPTURE::StudioReferenceCarrier* deferred=nullptr) @@BODY@@
 };
 int main(){
  CDVBridgeGLES bridge;KODI::RENDERING::CAPTURE::ReadbackBuffer out;
+ KODI::RENDERING::CAPTURE::StudioReferenceCarrier deferred;
+ assert(bridge.ReadScreenshot(out,false,640,360,&deferred));
+ assert(deferred.pending && !out.colorEncodingVerified && out.format==AV_PIX_FMT_RGBA);
+ assert(std::memcmp(out.pixels.get(),carrierPixels,8)==0);
+ assert(bridge.ReadScreenshot(out, false, 640, 360));
  assert(bridge.ReadScreenshot(out));assert(bound==99 && depth==8 && flip);
  assert(out.format==AV_PIX_FMT_RGBA64LE && out.stride==-16 && bridge.pqCalls==0);
  assert(out.colorEncodingVerified);
@@ -123,14 +169,19 @@ int main(){
  accepted=out.pixels.get();
  assert(!bridge.ReadScreenshot(out,true) && out.pixels.get()==accepted);
  assert(bridge.ReadScreenshot(out,false));
- bridge.sourceCarrier=false;
+ domain=Carrier::IPT;
  // Packed converted IPT from the rendered Y=2223, Cb=1530, Cr=1522 test patch.
  const uint8_t iptPair[]={95,138,175,255,95,138,47,255};
  std::copy_n(iptPair,8,carrierPixels);
  assert(bridge.ReadScreenshot(out,false) && out.colorEncodingVerified);
  const auto* ipt=reinterpret_cast<const uint16_t*>(out.pixels.get());
  assert(ipt[0]==23221 && ipt[1]==35492 && ipt[2]==41290 && ipt[3]==65535);
- bridge.sourceCarrier=true;
+ bridge.regraded=bridge.m_advanced=bridge.m_dvPolicyActive=true;
+ assert(bridge.ReadScreenshot(out) && out.colorEncodingVerified);
+ accepted=out.pixels.get();++receipt.value.identity.picture;
+ assert(!bridge.ReadScreenshot(out) && out.pixels.get()==accepted);
+ bridge.regraded=bridge.m_advanced=bridge.m_dvPolicyActive=false;
+ --receipt.value.identity.picture;domain=Carrier::Source;
  bridge.m_pendingOverlayVisible=bridge.m_overlayVisible=bridge.m_nativeOverlayEnabled=false;
  bridge.m_guiComposed=true;
  assert(!bridge.ReadScreenshot(out,true));
@@ -168,7 +219,7 @@ int main(){
  // The expanded SDR source produces a real BT.2020 PQ texture before DV packing.
  // A standard capture must be eligible for sRGB conversion even in TV-led output.
  bridge.m_effectiveMode=DVBRIDGE_MODE_STANDARD;bridge.m_hdr10=false;
- bridge.m_pendingExpansion=true;bridge.m_guiComposed=false;
+ bridge.m_pendingExpansion=bridge.m_advanced=bridge.m_dvPolicyActive=true;bridge.m_guiComposed=false;
  readFormat=AV_PIX_FMT_RGBA64LE;
  assert(bridge.ReadScreenshot(out,false) && out.colorEncodingVerified);
  assert(depth==16 && !flip && bound==99 && out.format==AV_PIX_FMT_RGBA64LE);
@@ -178,12 +229,46 @@ int main(){
  readOK=true;bridge.pqFramebuffer=0;
  assert(!bridge.ReadScreenshot(out,false) && out.pixels.get()==accepted && bound==99);
  bridge.pqFramebuffer=77;
- // A genuine authored-DV Standard frame is not an SDR expansion.
- bridge.m_pendingExpansion=false;
- assert(bridge.ReadScreenshot(out,false) && !out.colorEncodingVerified);
+ // Native expansion may have already rendered the only output onto the default carrier.
+ bridge.m_direct=true;bridge.m_scanoutFramebuffer=0;domain=Carrier::YCC;readFormat=AV_PIX_FMT_RGBA;mapOK=true;
+ assert(bridge.ReadScreenshot(out,false,640,360) && out.colorEncodingVerified && depth==8 && flip && readTarget==0);
+ const auto* ycc=reinterpret_cast<const uint16_t*>(out.pixels.get());
+ const uint16_t expanded[]={ycc[0],ycc[1],ycc[2]};
+ ++receipt.value.identity.picture;
+ assert(!bridge.ReadScreenshot(out,false,640,360));
+ --receipt.value.identity.picture;
+ // A Standard reference picture can carry an authored IPT matrix with the same input bytes.
+ bridge.m_pendingExpansion=bridge.m_advanced=bridge.m_dvPolicyActive=false;domain=Carrier::IPT;
+ assert(bridge.ReadScreenshot(out,false,640,360) && out.colorEncodingVerified && depth==8);
+ const auto* standard=reinterpret_cast<const uint16_t*>(out.pixels.get());
+ assert(standard[0]==23221 && standard[1]==35492 && standard[2]==41290);
+ assert(!std::equal(expanded,expanded+3,standard));
+ bridge.m_direct=false;readFormat=AV_PIX_FMT_RGBA64LE;
+ assert(bridge.ReadScreenshot(out,false,640,360) && out.colorEncodingVerified && depth==16 && !flip && !bridge.m_guiComposed);
  // An old expansion flag is not sufficient for another output policy.
  bridge.m_pendingExpansion=true;bridge.m_effectiveMode=DVBRIDGE_MODE_ENHANCED_DV;
  assert(bridge.ReadScreenshot(out,false) && !out.colorEncodingVerified);
+ // A genuine packed generated/adaptive receipt carries the candidate's actual
+ // YCbCr matrices. Stale or foreign resolve/page/identity never qualifies.
+ bridge.m_pendingExpansion=false;bridge.m_advanced=bridge.m_dvPolicyActive=bridge.m_packed=true;
+ receipt.resolve_serial=bridge.m_submission.resolveSerial=7;
+ receipt.value.final_target=bridge.m_submission.target=bridge.m_scanout;
+ receipt.value.final_framebuffer=bridge.m_scanoutFramebuffer;
+ receipt.value.identity=bridge.m_submission.identity=bridge.m_pendingIdentity;
+ domain=Carrier::YCC;readFormat=AV_PIX_FMT_RGBA;
+ for(int mode:{DVBRIDGE_MODE_STANDARD,DVBRIDGE_MODE_ENHANCED_DV}){
+  bridge.m_effectiveMode=mode;assert(bridge.ResolvedPolicyDVScreenshot());
+  assert(bridge.ReadScreenshot(out,false,640,360)&&out.colorEncodingVerified&&depth==8&&flip);
+  const auto* packed=reinterpret_cast<const uint16_t*>(out.pixels.get());
+  assert(std::equal(expanded,expanded+3,packed));
+ }
+ ++receipt.resolve_serial;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.resolve_serial;
+ ++receipt.value.final_framebuffer;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.value.final_framebuffer;
+ receipt.value.final_target=&bridge.picture;assert(!bridge.ResolvedPolicyDVScreenshot());receipt.value.final_target=bridge.m_scanout;
+ ++receipt.value.identity.picture;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.value.identity.picture;
+ ++bridge.m_submission.identity.revision;assert(!bridge.ResolvedPolicyDVScreenshot());--bridge.m_submission.identity.revision;
+ bridge.m_packed=false;assert(!bridge.ResolvedPolicyDVScreenshot());
+ bridge.m_advanced=bridge.m_dvPolicyActive=false;
  bridge.m_pendingExpansion=false;readFormat=AV_PIX_FMT_RGBA;
  bridge.m_effectiveMode=DVBRIDGE_MODE_SDR;bridge.m_direct=true;mapOK=false;
  const int priorPQ=bridge.pqCalls;
@@ -212,10 +297,10 @@ int main(){
  assert(!bridge.ReadScreenshot(out));assert(DVBRIDGE::lastStage=="decode");
  assert(out.pixels.get()==accepted && bound==99);
 }
-'''.replace('@@BODY@@',implementation).replace('@@PLAYER_LED@@',player_led).replace('DIAGNOSTICS',diagnostics)
+'''.replace('@@BODY@@',implementation).replace('@@POLICY_CARRIER@@',policy_carrier).replace('@@STANDARD@@',standard).replace('@@PLAYER_LED@@',player_led).replace('DIAGNOSTICS',diagnostics).replace('CARRIER_MATRICES',carrier_matrices)
         with tempfile.TemporaryDirectory() as directory:
             source,binary=Path(directory)/'read.cpp',Path(directory)/'read'
-            source.write_text(program)
+            source.write_text(program.replace("@@NATIVE_REFERENCE@@", native_reference_declaration()))
             result=subprocess.run(['c++','-std=c++20','-O2',str(source),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True)
@@ -224,6 +309,7 @@ int main(){
     def test_final_sdr_readback_expands_range_and_normalizes_gamma(self):
         header=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeScreenshot.h').replace('#pragma once','')
         program=header+r'''
+#include <array>
 #include <cassert>
 #include <array>
 int main(){
@@ -275,6 +361,7 @@ int main(){
     def test_quantized_sdr_transfer_matches_scalar_for_every_code(self):
         header=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeScreenshot.h').replace('#pragma once','')
         program=header+r'''
+#include <array>
 #include <cassert>
 #include <vector>
 uint16_t scalar(unsigned code,unsigned maximum,unsigned bits,bool limited,double gamma){
@@ -331,6 +418,7 @@ double CountedPow(double x,double y){++powers;return std::pow(x,y);}
 long CountedRound(double x){++rounds;return std::lround(x);}
 '''
         program=counted+header.replace('std::pow','CountedPow').replace('std::lround','CountedRound')+r'''
+#include <array>
 #include <cassert>
 #include <vector>
 int main(){
@@ -355,6 +443,7 @@ int main(){
         header = shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeScreenshot.h')
         self.assertTrue(header, 'Master screenshot decoder is missing')
         program = header + r'''
+#include <array>
 #include <cassert>
 #include <cstring>
 int main() {

@@ -1,0 +1,198 @@
+diff --git a/config/owned-sources.json b/config/owned-sources.json
+index 925add831df526ae73b4137eff0446148e1a70bc..e3b58497291b1d02df48175b4678e67859469fd7 100644
+--- a/config/owned-sources.json
++++ b/config/owned-sources.json
+@@ -34,9 +34,9 @@
+   "src/dvbridge_pack_sources.h.in": "167f03c10669f5ce95eb96373bab80fafaca165a13a5f1478c620d01158a907a",
+   "src/dvbridge_placebo.c": "2bf00941a30e2620a911c2873b25a6dd2ce672708e959d93efa9edf1908c2bd4",
+   "src/dvbridge_placebo.h": "c74c44053744a540d0d793594c2a09377d29578a654b5eb77980a5e55b57d7fa",
+-  "src/dvbridge_policy.c": "155c359e67320b1784d8e6f822e09e14ac3b55d37b6da0fbda74866fa74c7b59",
++  "src/dvbridge_policy.c": "2ee68a55b853f58561d29b03d5d79b77213d5dde7a5eeb16d7e0707c56765e17",
+   "src/dvbridge_policy.h": "ef33ff05ef35e267e544ec4cefc8720e963b594d3d960584f444edbe3a4d235f",
+-  "src/dvbridge_render.c": "0e1fdd21524807e3b3cfaffc33ffd5e6934b66e53dd30a9d4a1d3723b4648c2c",
++  "src/dvbridge_render.c": "84e327d208d2e583ac2112053995e4acfb82600f04f318a0fc86f14ced4f2d2e",
+   "src/dvbridge_fel_seek.h": "4ded1a641f1127dd14c1d92c2c6fe105953f001cb433ecc7e76ab3688c9e1e61",
+   "src/dvbridge_mel_packet.h": "8fd7c54051009c6f3d7598da2ed79516c74934f7bb137019d02d105c52e7f5c3",
+   "src/dvbridge_render.h": "9fb734c24a9f66830c27ae2cc21d0fa17c91767fa0c622b7a0d742456602b4df",
+@@ -83,7 +83,7 @@
+   "src/cb1_hdr10_expert.c": "94b6090ccacec4439333405133f27fd723496cbe768b0441dbe9a9ab6c0a3997",
+   "src/cb1_hdr10_expert.h": "084f9898574888a2748891533e2603f37d2998219e632c65df45e55adba6ff76",
+   "src/cb1_sdr_expansion.h": "100550c314f519237ecb0339ac6d7a7e26e674e2a4fd79439c6c6558341d81ea",
+-  "src/cb1_sdr_expansion.c": "25af268f53f2bc87ec742d5074fb4b95538c118682f1678e091d311b12acbbf8",
+-  "src/cb1_hdr10_curve_surface.h": "5bf4ca2118f0eeae234a50f1ccf8fa189ea9b69e8c4fd63f90db9dac5edf6278",
++  "src/cb1_sdr_expansion.c": "f65bc0d001f4ce7ddbadaf8395923eb93d92563d359f8eb4f46d807f7a188ed7",
++  "src/cb1_hdr10_curve_surface.h": "dc91ba41f9e8967ce5d962a5c21f0d91acadd21031a32498a9748449615c657a",
+   "src/dvbridge_gl_api.h": "5af6593cce78f514b1a45de0b2d7293ecb84f450719a8cde079e0517f0257dc1"
+ }
+diff --git a/src/cb1_hdr10_curve_surface.h b/src/cb1_hdr10_curve_surface.h
+index daebf879b6e2e3f25be3d3b4901dec2d2d1f82a7..e6fe4b7059267122f1e12fc121023306a3e60d85 100644
+--- a/src/cb1_hdr10_curve_surface.h
++++ b/src/cb1_hdr10_curve_surface.h
+@@ -133,7 +133,7 @@ static inline bool cb1_ai_curve_render_source(pl_gpu gpu, pl_renderer renderer,
+   curve.count=c->num_points;
+   curve.processing=&c->processing;
+   curve.hdr_mapping=c->hdr_mapping;
+-  if (curve.hdr_mapping.expansion_start) {
++  if (pl_cb1_hdr_peak_expansion(curve.hdr_mapping)) {
+     if (original->max_luma > 0 && original->max_luma <= 10000)
+       curve.hdr_mapping.source_peak=original->max_luma;
+     else if (original->max_cll > 0 && original->max_cll <= 10000)
+diff --git a/src/cb1_sdr_expansion.c b/src/cb1_sdr_expansion.c
+index 13c6afb28dc11a2007a1cc3bd11b8da8ac9915a4..bd369f08765379ec416e1de177bfcef9d2075d6d 100644
+--- a/src/cb1_sdr_expansion.c
++++ b/src/cb1_sdr_expansion.c
+@@ -104,6 +104,7 @@ static struct pl_hook_res apply_curve(void *priv, const struct pl_hook_params *p
+     const bool identity = identity_base(curve->profile);
+     const struct pl_raw_primaries *primaries = pl_raw_primaries_get(curve->target.primaries);
+     pl_shader_linearize(p->sh, &curve->source);
++    pl_shader_cb1_sample_source_peak(p->sh,curve->studio_peak,&curve->source,true,NULL);
+     float peak = curve->target.hdr.max_luma / PL_COLOR_SDR_WHITE;
+     struct pl_shader_var vars[] = {
+         {.var=pl_var_mat3("to2020"), .data=curve->matrix},
+@@ -123,6 +124,11 @@ static struct pl_hook_res apply_curve(void *priv, const struct pl_hook_params *p
+             .variables=identity_vars, .num_variables=2,
+             .body="color.rgb=max(to2020*color.rgb,0.0)*sdr_white;",
+         });
++    } else if (curve->profile && pl_cb1_standard_sdr_expansion(curve->profile->hdr_mapping.mode)) {
++        ok = pl_shader_custom(p->sh, &(struct pl_custom_shader){
++            .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
++            .variables=vars, .num_variables=1, .body="color.rgb=to2020*color.rgb;",
++        }) && pl_shader_cb1_sdr_preset(p->sh, curve->processing_state, curve->profile->hdr_mapping.mode);
+     } else if (curve->profile && curve->profile->num_points) {
+         /* A user-authored SDR curve owns the original-light to output-light
+          * mapping. Interpolating the original 0..100-nit authoring domain
+diff --git a/src/dvbridge_policy.c b/src/dvbridge_policy.c
+index a29e267bbf1dc2dccb3ad0cad19c2ee42036b0ec..4ae9737032c533cc86a021c2512d83172fdea356 100644
+--- a/src/dvbridge_policy.c
++++ b/src/dvbridge_policy.c
+@@ -41,12 +41,15 @@ bool dvbridge_curve_controls_validate(const struct dvbridge_curve_config *c)
+           (c->hdr_mapping.mode == PL_CB1_BASE_IDENTITY &&
+            (!c->conversion_preset || c->source_hdr == c->output_hdr10 ||
+             (c->processing.quick.domain_nits && c->processing.quick.domain_nits < c->target_nits))) ||
+-          (c->hdr_mapping.mode == PL_CB1_BASE_SDR_EXPANSION &&
++          ((c->hdr_mapping.mode == PL_CB1_BASE_SDR_EXPANSION ||
++            pl_cb1_standard_sdr_expansion(c->hdr_mapping.mode)) &&
+            (!c->conversion_preset || c->source_hdr || !c->output_hdr10)) ||
+-          c->compressor.threshold_nits || c->num_points ||
++          (c->hdr_mapping.mode == PL_CB1_BASE_BT2446A &&
++           (!c->conversion_preset || !c->source_hdr || c->output_hdr10)) ||
++          c->compressor.ratio || c->num_points ||
+           pl_cb1_processing_value(&c->processing, PL_CB1_TWEAK_MAPPING))) ||
+         !pl_cb1_compressor_valid(c->compressor) ||
+-        (c->compressor.threshold_nits && (!c->conversion_preset || !c->source_hdr || c->output_hdr10)) ||
++        (c->compressor.ratio && (!c->conversion_preset || !c->source_hdr || c->output_hdr10)) ||
+         c->num_points == 1 || c->num_points > DVBRIDGE_CURVE_MAX_POINTS)
+         return false;
+     if (!c->num_points)
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 51543492ea6c1de6bbec3b41cc8cb52ca2cfbbeb..381fe074197baffffc087a85b16207c5c9c1f6a7 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -222,7 +222,7 @@ static float authored_mastering_peak(const AVDOVIMetadata *metadata);
+ static void resolve_hdr_base(struct pl_cb1_luminance_curve *curve, const struct pl_frame *frame,
+                              const void *metadata, size_t bytes)
+ {
+-    if (!curve->hdr_mapping.expansion_start ||
++    if (!pl_cb1_hdr_peak_expansion(curve->hdr_mapping) ||
+         (frame && frame->color.transfer != PL_COLOR_TRC_PQ && !metadata))
+         return;
+     float peak = dvbridge_metadata_bounds(metadata, bytes) ? authored_mastering_peak(metadata) : 0;
+@@ -277,7 +277,7 @@ static bool raw_processing_supported(const struct dvbridge_curve_config *c,
+ 
+ static bool local_curve_active(const struct pl_cb1_luminance_curve *curve)
+ {
+-    return curve->compressor.threshold_nits || curve->hdr_mapping.target_peak ||
++    return curve->compressor.ratio || curve->hdr_mapping.target_peak ||
+         curve->count || pl_cb1_processing_active(curve->processing);
+ }
+ static enum dvbridge_dv_policy_status dv_retire(struct dvbridge_renderer *r);
+@@ -1424,6 +1424,10 @@ static struct pl_hook_res raw_studio_peak(void *priv,const struct pl_hook_params
+         .header="vec4 cb1_peak_signal;\n",.body="cb1_peak_signal=color;\n"});
+     if(!saved || !decode_master_codes(p->sh,mask->peak_dovi,mask->peak_depth))
+         return (struct pl_hook_res){.failed=true};
++    const struct pl_color_space source_light = {
++        .primaries = PL_COLOR_PRIM_BT_2020, .transfer = PL_COLOR_TRC_LINEAR,
++    };
++    pl_shader_cb1_sample_source_peak(p->sh,mask->studio_peak,&source_light,true,mask->peak_rect);
+     pl_shader_cb1_sample_peak(p->sh,mask->studio_peak,pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020),mask->peak_rect);
+     return (struct pl_hook_res){.output=PL_HOOK_SIG_NONE,
+         .failed=!pl_shader_custom(p->sh,&(struct pl_custom_shader){
+@@ -1638,7 +1642,7 @@ static bool render_picture(struct dvbridge_renderer *r, const struct pl_frame *s
+     params.frame_mixer = NULL;
+     params.skip_caching_single_frame = true;
+     struct pl_cb1_luminance_curve resolved;
+-    if (curve && curve->hdr_mapping.expansion_start) {
++    if (curve && pl_cb1_hdr_peak_expansion(curve->hdr_mapping)) {
+         resolved = *curve;
+         resolve_hdr_base(&resolved,source,metadata,bytes);
+         curve = &resolved;
+@@ -2367,6 +2371,7 @@ static struct pl_hook_res player_led_map(void *priv,const struct pl_hook_params
+     const struct cb1_hdr10_expert_plan *plan=&render->plan;
+     if(!decode_master_codes(p->sh,&plan->source.dovi,render->depth))
+         return (struct pl_hook_res){.failed=true};
++    pl_shader_cb1_sample_source_peak(p->sh,render->studio_peak,&plan->source.color,true,NULL);
+     const bool preserve_black=!plan->tone.output_min;
+     const struct pl_cb1_processing *processing = render->curve ? render->curve->processing : NULL;
+     float adjusted_black[3]={0};
+diff --git a/tests/luminance_curve.c b/tests/luminance_curve.c
+index b82da7e115a8b0c7ebdf9993da936b5c9707a74b..add1e8159c5e7be784d971cb47c18d7b004dc1bd 100644
+--- a/tests/luminance_curve.c
++++ b/tests/luminance_curve.c
+@@ -155,6 +155,17 @@ static void check_editor_hdr_preview(pl_gpu gpu, struct dvbridge_renderer *rende
+     assert(current && current->container.hdr.max_luma==200 &&
+            current->container.primaries==PL_COLOR_PRIM_BT_709 &&
+            current->container.transfer==PL_COLOR_TRC_GAMMA22);
++    c.target_nits=100;
++    c.sdr_gamma=2.4f;
++    c.gamut=DVBRIDGE_GAMUT_BT2020;
++    c.conversion_preset=true;
++    c.hdr_mapping=(struct pl_cb1_hdr_mapping){.mode=PL_CB1_BASE_BT2446A,.target_peak=100};
++    assert(dvbridge_render_circuit_curve(renderer,&base,&c,&id,&source,0,geo,output,false,false,16));
++    reference_read(gpu,output,0,0,3,1,&b[0][0]);
++    for (unsigned i=1;i<3;i++) {
++        const float expected=pl_cb1_standard_mapping_sample(PL_CB1_BASE_BT2446A,in_nits[i]);
++        assert(fabsf(b[i][0]-powf(expected/100,1/2.4f))<.004f);
++    }
+     pl_tex_destroy(gpu,&output);pl_tex_destroy(gpu,&input);
+ }
+ 
+diff --git a/tests/sdr_expansion.c b/tests/sdr_expansion.c
+index db4d5733d64755166a876fc6df38a174ffa7581b..532b6c031f2b298cc7ea0b01a9e61aa1c5096b99 100644
+--- a/tests/sdr_expansion.c
++++ b/tests/sdr_expansion.c
+@@ -433,6 +433,35 @@ int main(void)
+         }
+     }
+     assert(fabs(mids[0]-mids[1]) < .0005);
++    const enum pl_cb1_base_mode presets[] = {PL_CB1_BASE_BT2408, PL_CB1_BASE_BT2446A_INVERSE};
++    for (unsigned p=0; p<2; ++p) {
++        const float peak = p ? 1000 : 203;
++        for (unsigned dv=0; dv<2; ++dv) {
++            ++id.picture;
++            struct dvbridge_curve_config profile={.revision=id.revision,.output_hdr10=true,
++                .target_nits=peak,.sdr_white_nits=peak,.conversion_preset=true,
++                .hdr_mapping={.mode=presets[p],.target_peak=peak}};
++            struct cb1_ai_result description={0};
++            enum cb1_ai_status status=dvbridge_prepare_sdr_expansion_curve(renderer,&id,&source,
++                id.picture,dv,&output,&description,&profile);
++            glFinish();
++            if (status==CB1_AI_PENDING)
++                status=dvbridge_prepare_sdr_expansion_curve(renderer,&id,NULL,id.picture,
++                    dv,&output,&description,&profile);
++            assert(status==CB1_AI_READY && output.color.hdr.max_luma==peak);
++            uint16_t wire[20*4*4];
++            read_pq(gpu.gl->gpu,output.planes[0].texture,w,h,wire);
++            assert(wire[0]==0);
++            for (int x=1; x<w; ++x) {
++                const float source_nits=100*powf(x/(float)(w-1),2.4f);
++                const float expected=pl_cb1_standard_mapping_sample(presets[p],source_nits);
++                assert(fabs(wire[4*x]/65535.f-encode_pq(expected))<.0007);
++                assert(wire[4*x]>=wire[4*(x-1)]);
++            }
++            if (dv)
++                assert(description.raw.l1_max+1>=lround(wire[4*(w-1)]/65535.f*4095));
++        }
++    }
+     ++id.picture;
+     float black[20*4*4]={0};
+     pl_tex black_input=reference_texture(gpu.gl->gpu,w,h,black);

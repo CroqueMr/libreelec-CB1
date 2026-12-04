@@ -6,6 +6,69 @@ from test_native_video_source import TREE, body
 
 
 class NativeHDR10FrameHandoff(unittest.TestCase):
+    def test_changed_handoff_commits_unknown_cll_and_restores(self):
+        source = (TREE / "xbmc/windowing/gbm/WinSystemGbm.cpp").read_text()
+        handoff = body(source, "bool CWinSystemGbm::PresentHDR10Handoff(")
+        execute(r'''
+#include <cassert>
+#include <cstdint>
+#include <memory>
+#include <utility>
+struct hdr_output_metadata { struct {unsigned max_cll{}, max_fall{}, max_display_mastering_luminance{4000};}hdmi_metadata_type1; };
+struct Mastering {bool has_luminance{true}; double max_luminance{4000}, min_luminance{.005};};
+struct VideoPicture {bool hasDisplayMetadata{true}; Mastering displayMetadata;};
+namespace KODI::UTILS {
+enum class Eotf { PQ };
+const Mastering* GetMasteringDisplayMetadata(const VideoPicture& p){return p.hasDisplayMetadata?&p.displayMetadata:nullptr;}
+}
+hdr_output_metadata MakeHDRMetadata(const VideoPicture& p, KODI::UTILS::Eotf){
+ return {{1200,250,p.hasDisplayMetadata?static_cast<unsigned>(p.displayMetadata.max_luminance):0}};
+}
+struct CDRMPropertyBlob {
+ static inline unsigned next=10; static inline bool fail=false; unsigned id=9;
+ CDRMPropertyBlob()=default;
+ CDRMPropertyBlob(int,const void*,size_t){id=fail?0:++next;}
+ bool IsValid()const{return id!=0;}
+ unsigned Get()const{return id;}
+};
+struct CDRMAtomic {
+ bool commitOK=true;unsigned onWire=9;
+ int GetFileDescriptor(){return 1;}
+ bool FlipPageWithHDR10Metadata(int*,unsigned id){if(commitOK)onWire=id;return commitOK;}
+};
+struct Surface { int buffer=1;bool lockOK=true,accepted=false,ended=false;
+ int* LockTransactionalBuffer(){return lockOK?&buffer:nullptr;}
+ void CompleteTransactionalBuffer(bool ok){accepted=ok;}
+ void EndTransactionalMode(){ended=true;}
+} surface;
+struct GBM { GBM& GetDevice(){return *this;} Surface& GetSurface(){return surface;} };
+constexpr int LOGDEBUG=0;struct CLog{static void Log(auto...){}};
+struct W {
+ std::shared_ptr<CDRMAtomic> m_DRM=std::make_shared<CDRMAtomic>();
+ std::shared_ptr<GBM> m_GBM=std::make_shared<GBM>();
+ bool keep=true;
+ KODI::UTILS::Eotf m_eotf=KODI::UTILS::Eotf::PQ;
+ hdr_output_metadata m_hdrWire; CDRMPropertyBlob m_hdrBlob;unsigned m_queuedHdrMetadata=9;
+ bool CanKeepHDR10Signal(const VideoPicture&)const{return keep;}
+ bool Handoff(const VideoPicture& picture,bool pixelsChanged=false) BODY
+};
+int main(){
+ W w;VideoPicture picture;
+ w.m_DRM->commitOK=false;
+ assert(!w.Handoff(picture,true));
+ assert(w.m_hdrBlob.Get()==9&&w.m_queuedHdrMetadata==9);
+ w.m_DRM->commitOK=true;assert(w.Handoff(picture,true));
+ assert(w.m_hdrWire.hdmi_metadata_type1.max_display_mastering_luminance==4000);
+ assert(w.m_hdrWire.hdmi_metadata_type1.max_cll==0&&w.m_hdrWire.hdmi_metadata_type1.max_fall==0);
+ const auto changed=w.m_hdrBlob.Get();
+ w.m_DRM->commitOK=false;assert(!w.Handoff(picture,false));
+ assert(w.m_hdrBlob.Get()==changed&&w.m_DRM->onWire==changed);
+ w.m_DRM->commitOK=true;assert(w.Handoff(picture,false));
+ assert(w.m_hdrWire.hdmi_metadata_type1.max_display_mastering_luminance==4000);
+ assert(w.m_hdrWire.hdmi_metadata_type1.max_cll==1200&&w.m_hdrWire.hdmi_metadata_type1.max_fall==250);
+}
+'''.replace(' BODY', ' '+handoff))
+
     def test_handoff_reuses_the_last_scanout_until_the_new_frame_is_ready(self):
         gles = (TREE / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
         render = body(gles, "void CWinSystemGbmGLESContext::PresentFrame(")
@@ -21,8 +84,10 @@ class NativeHDR10FrameHandoff(unittest.TestCase):
         self.assertIn("CompleteTransactionalBuffer(accepted)", handoff)
         drm = (TREE / "xbmc/windowing/gbm/drm/DRMAtomic.cpp").read_text()
         commit = body(drm, "bool CDRMAtomic::FlipPageWithHDR10Metadata(")
-        self.assertLess(commit.index("HDR_OUTPUT_METADATA"), commit.index("DrmAtomicCommit("))
-        self.assertIn("m_colorRangeTransition = true", commit)
+        stage = body(drm, "bool CDRMAtomic::StageFrameHDRMetadata(")
+        self.assertLess(commit.index("StageFrameHDRMetadata"), commit.index("DrmAtomicCommit("))
+        self.assertIn("HDR_OUTPUT_METADATA", stage)
+        self.assertIn("m_colorRangeTransition = true", stage)
         self.assertIn("DrmAtomicCommit(fb->fb_id, 0", commit)
         atomic = body(drm, "bool CDRMAtomic::DrmAtomicCommit(")
         self.assertIn("(strict || m_req->sdrRestore || m_colorRangeTransition)", atomic)
@@ -68,6 +133,7 @@ struct DRM {
     FinishRequest(commitOK);
     return commitOK;
   }
+  bool StageFrameHDRMetadata(uint32_t blob) STAGE
   bool Flip(gbm_bo* bo, uint32_t blob) COMMIT
 };
 int main() {
@@ -84,7 +150,7 @@ int main() {
   drm.commitOK = true;
   assert(drm.Flip(&next, 200) && drm.committedFB == 20 && drm.committedBlob == 200);
 }
-'''.replace("COMMIT", commit))
+'''.replace("COMMIT", commit).replace("STAGE", body(drm, 'bool CDRMAtomic::StageFrameHDRMetadata(')))
 
     def test_retention_checks_the_actual_static_pq_output(self):
         source = (TREE / 'xbmc/windowing/gbm/WinSystemGbm.cpp').read_text()

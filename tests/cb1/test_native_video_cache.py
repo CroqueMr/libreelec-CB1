@@ -20,7 +20,10 @@ class CacheTests(unittest.TestCase):
 #include <cassert>
 #include <mutex>
 #include <memory>
+struct VideoPicture;
 struct CDataCacheCore {
+ std::shared_ptr<const VideoPicture> m_presentedTestImage;
+ uint64_t m_presentedCaptureSerial{};
  std::mutex m_videoPlayerSection; VideoProcessingInfo m_videoProcessingInfo;
  std::shared_ptr<void> m_videoSourceSideData;
  uint64_t m_videoProcessingGeneration{}; bool m_hasAVInfoChanges{};
