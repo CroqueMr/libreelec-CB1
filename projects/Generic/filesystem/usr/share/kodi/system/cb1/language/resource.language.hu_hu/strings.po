@@ -25,7 +25,7 @@ msgstr "Korlátozott (16-235)"
 
 msgctxt "#36925"
 msgid "Colour range of the video output. \"Auto\" hands the choice back to the graphics driver. \"Full\" and \"Limited\" tell the driver to output that range and signal it to the display, where the driver supports it. Without driver support, Kodi converts to limited range itself when Limited is selected. Choose the range your display expects: limited for a regular HDMI TV, full for a PC monitor or a display with a full range mode."
-msgstr "A videokimenet színtartománya. Az „Automatikus” a grafikus illesztőprogramra bízza a választást. A „Teljes” és a „Korlátozott” arra utasítja az illesztőprogramot, hogy a megadott tartományban adja ki a jelet, és ezt jelezze a kijelzőnek, ha ezt támogatja. Illesztőprogram-támogatás nélkül a Kodi maga alakítja át a jelet korlátozott tartományra a Korlátozott kiválasztásakor. Válassza a kijelző által várt tartományt: korlátozottat egy hagyományos HDMI TV-hez, teljeset PC-monitorhoz vagy teljes tartományú módot kínáló kijelzőhöz."
+msgstr "A videokimenet színtartománya. Az „Automatikus” a grafikus illesztőprogramra bízza a választást. A „Teljes” és a „Korlátozott” arra utasítja az illesztőprogramot, hogy a megadott tartományban adja ki a jelet, és ezt jelezze a kijelzőnek, ha ezt támogatja. Illesztőprogram-támogatás nélkül a Kodi maga alakítja át a jelet korlátozott tartományra a Korlátozott kiválasztásakor. Válaszd a kijelző által várt tartományt: korlátozottat egy hagyományos HDMI TV-hez, teljeset PC-monitorhoz vagy teljes tartományú módot kínáló kijelzőhöz."
 
 msgctxt "#36926"
 msgid "Colour format"
@@ -61,7 +61,7 @@ msgstr "Maximális bitmélység"
 
 msgctxt "#36934"
 msgid "Most bits per colour component that the graphics driver may use for the display. \"Auto\" leaves the driver default, which some drivers keep at 8 bit. Choose at least 10 bit to show 10 bit video without reducing it to 8 bit. The driver lowers the depth by itself when the display or the video mode cannot carry it, and with \"Adaptive\" colour format a limit of 8 bit turns the switch to YCbCr off."
-msgstr "Színkomponensenkénti maximális bitszám, amelyet a grafikus illesztőprogram a kijelzőhöz használhat. Az „Automatikus” az illesztőprogram alapértékét hagyja meg, amely egyes illesztőprogramoknál 8 bit. Válasszon legalább 10 bitet a 10 bites videók 8 bitre csökkentés nélküli megjelenítéséhez. Az illesztőprogram maga csökkenti a mélységet, ha a kijelző vagy videomód azt nem támogatja. „Adaptív” színformátum mellett a 8 bites korlát kikapcsolja a YCbCr-re váltást."
+msgstr "Színkomponensenkénti maximális bitszám, amelyet a grafikus illesztőprogram a kijelzőhöz használhat. Az „Automatikus” az illesztőprogram alapértékét hagyja meg, amely egyes illesztőprogramoknál 8 bit. Válassz legalább 10 bitet a 10 bites videók 8 bitre csökkentés nélküli megjelenítéséhez. Az illesztőprogram maga csökkenti a mélységet, ha a kijelző vagy videomód azt nem támogatja. „Adaptív” színformátum mellett a 8 bites korlát kikapcsolja a YCbCr-re váltást."
 
 msgctxt "#36935"
 msgid "8 bit"
@@ -85,19 +85,19 @@ msgstr "Alapértelmezett Dolby Vision-lejátszás"
 
 msgctxt "#40812"
 msgid "Dolby Vision : Reference"
-msgstr "Dolby Vision: Referencia"
+msgstr "Dolby Vision : Referencia"
 
 msgctxt "#40813"
 msgid "HDR10 / HDR10+ conversion"
-msgstr "HDR10 / HDR10+ átalakítás"
+msgstr "HDR10 / HDR10+ konverzió"
 
 msgctxt "#40814"
 msgid "Kodi : Default"
-msgstr "Kodi: Alapértelmezett"
+msgstr "Kodi : Alapértelmezett"
 
 msgctxt "#40815"
 msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
-msgstr "Válassza ki a Dolby Vision-források alapértelmezett lejátszási láncát, beleértve a HLG-alapú Dolby Visiont. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
+msgstr "Válaszd ki a Dolby Vision-források alapértelmezett lejátszási láncát, beleértve a HLG-alapú Dolby Visiont. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#40816"
 msgid "Enhanced player information"
@@ -113,23 +113,23 @@ msgstr "Lejátszási információk"
 
 msgctxt "#40819"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Adaptív HDR-leképezés"
+msgstr "Dolby Vision : Adaptív HDR-leképezés"
 
 msgctxt "#40820"
 msgid " - HDR10 conversion method"
-msgstr " - HDR10 átalakítási mód"
+msgstr " - HDR10 konverziós mód"
 
 msgctxt "#40821"
 msgid "HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display."
-msgstr "A HDR10-megjelenítés a forrás metaadatait használja. Az LLDV Reference: HDR10-kimenet a képet a kijelző beállított csúcsfényességéhez, feketeszintjéhez és színgamutjához igazítja. A HDR10+ képstatisztikát és ábrázolható korrekciókat küld a kompatibilis kijelzőnek."
+msgstr "A HDR10-megjelenítés a forrás metaadatait használja. Az LLDV Reference : HDR10-kimenet a képet a kijelző beállított csúcsfényességéhez, feketeszintjéhez és színgamutjához igazítja. A HDR10+ képstatisztikát és ábrázolható korrekciókat küld a kompatibilis kijelzőnek."
 
 msgctxt "#40822"
 msgid "HDR10 : Rendering"
-msgstr "HDR10: Megjelenítés"
+msgstr "HDR10 : Renderelés"
 
 msgctxt "#40823"
 msgid "HDR10 : LLDV Reference conversion"
-msgstr "HDR10: Átalakítás LLDV Reference módba"
+msgstr "HDR10 : Konverzió LLDV Reference módba"
 
 msgctxt "#40829"
 msgid " - TV peak luminance (nits)"
@@ -137,7 +137,7 @@ msgstr " - TV csúcsfényessége (nits)"
 
 msgctxt "#40830"
 msgid "Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings."
-msgstr "Adja meg a TV ismert csúcsfényességét 1 és 10000 nits között. Ez feldolgozási referenciaérték, nem a TV mért fénykibocsátása. Az LLDV Reference: HDR10-kimenet saját kijelzőkalibrációs beállításokkal rendelkezik."
+msgstr "Add meg a TV ismert csúcsfényességét 1 és 10000 nits között. Ez feldolgozási referenciaérték, nem a TV mért fénykibocsátása. Az LLDV Reference : HDR10-kimenet saját kijelzőkalibrációs beállításokkal rendelkezik."
 
 msgctxt "#40831"
 msgid " - TV panel type"
@@ -165,7 +165,7 @@ msgstr " - TV színgamutja"
 
 msgctxt "#40837"
 msgid "Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration."
-msgstr "A legtöbb HDR TV-hez használja a P3-D65 értéket; szükség esetén válasszon ismert alternatívát. Ez a színgamutot választja ki, nem külön fehérpontot vagy mért kalibrációt."
+msgstr "A legtöbb HDR TV-hez használd a P3-D65 értéket; szükség esetén válassz ismert alternatívát. Ez a színgamutot választja ki, nem külön fehérpontot vagy mért kalibrációt."
 
 msgctxt "#40838"
 msgid "BT709"
@@ -233,7 +233,7 @@ msgstr " - TV-profil beállítása"
 
 msgctxt "#40854"
 msgid "Set peak and gamut for Expert or Adaptive HDR Mapping."
-msgstr "Állítsa be a csúcsfényességet és a színgamutot a Szakértői vagy Adaptív HDR-leképezés módhoz."
+msgstr "Állítsd be a csúcsfényességet és a színgamutot a Szakértői vagy Adaptív HDR-leképezés módhoz."
 
 msgctxt "#40857"
 msgid "Show playback mode at start"
@@ -257,23 +257,23 @@ msgstr "Alapértelmezett HDR10-lejátszás"
 
 msgctxt "#40866"
 msgid "Kodi : Default"
-msgstr "Kodi: Alapértelmezett"
+msgstr "Kodi : Alapértelmezett"
 
 msgctxt "#40867"
 msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision: Megjelenítés"
+msgstr "Dolby Vision : Renderelés"
 
 msgctxt "#40868"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Adaptív HDR-leképezés"
+msgstr "Dolby Vision : Adaptív HDR-leképezés"
 
 msgctxt "#40870"
 msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
-msgstr "Válassza ki a HDR10-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. Az adaptív mód TV-profilt igényel. A Kodi alapértelmezése a Kodi natív lejátszását használja."
+msgstr "Válaszd ki a HDR10-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. Az adaptív mód TV-profilt igényel. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#40876"
 msgid "Quick Switch"
-msgstr "Gyorsváltás"
+msgstr "Lejátszási módok"
 
 msgctxt "#40877"
 msgid "Pending"
@@ -333,7 +333,7 @@ msgstr "Dolby Vision : Master Reference"
 
 msgctxt "#40914"
 msgid "Dolby Vision : Adaptive HDR Mapping"
-msgstr "Dolby Vision: Adaptív HDR-leképezés"
+msgstr "Dolby Vision : Adaptív HDR-leképezés"
 
 msgctxt "#40915"
 msgid "Insufficient rendering headroom. Switching to Dolby Vision Reference."
@@ -365,7 +365,7 @@ msgstr "Váltás tartósan elégtelen megjelenítési teljesítménytartalék es
 
 msgctxt "#40922"
 msgid "HDR10+ : Conversion"
-msgstr "HDR10+: Átalakítás"
+msgstr "HDR10+ : Konverzió"
 
 msgctxt "#40923"
 msgid "No HDR10+ via HDMI"
@@ -373,11 +373,11 @@ msgstr "Nincs HDR10+ HDMI-n"
 
 msgctxt "#40925"
 msgid "Disable L2 trims"
-msgstr "L2-korrekciók kikapcsolása"
+msgstr "L2 trimek kikapcsolása"
 
 msgctxt "#40926"
 msgid "Reference and Master Reference only. L8 trims remain active."
-msgstr "Csak Referencia és Master Reference esetén. Az L8-korrekciók aktívak maradnak."
+msgstr "Csak Referencia és Master Reference esetén. Az L8 trimek aktívak maradnak."
 
 msgctxt "#40940"
 msgid "Bitmap subtitles (PGS/DVB)"
@@ -389,7 +389,7 @@ msgstr "Bitképes feliratok eredeti formátuma"
 
 msgctxt "#40942"
 msgid "Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded."
-msgstr "Az Automatikus megtartja a natív értelmezést. Szükség esetén válassza az SDR vagy PQ módot. A beállítás alkalmazásához válassza ki újra a feliratsávot, vagy indítsa újra a lejátszást. A lemezmenük kivételt képeznek."
+msgstr "Az Automatikus megtartja a natív értelmezést. Szükség esetén válaszd az SDR vagy PQ módot. A beállítás alkalmazásához válaszd ki újra a feliratsávot, vagy indítsd újra a lejátszást. A lemezmenük kivételt képeznek."
 
 msgctxt "#40943"
 msgid "Auto (native interpretation)"
@@ -473,7 +473,7 @@ msgstr "Csak a bitképes feliratokat módosítja az eredeti képi tartományukba
 
 msgctxt "#40970"
 msgid "Dolby Vision : Rendering"
-msgstr "Dolby Vision: Megjelenítés"
+msgstr "Dolby Vision : Renderelés"
 
 msgctxt "#40971"
 msgid "Pixels unchanged. No HDR10+ curve or saturation."
@@ -485,11 +485,11 @@ msgstr "CM4.0-metaadatok hozzáadása"
 
 msgctxt "#40981"
 msgid "Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only."
-msgstr "CM4-metaadatokat ad hozzá a videó képpontjainak módosítása és az L2-korrekciók eltávolítása nélkül. A TV megjelenítése megváltozhat. Csak Referencia és Master Reference esetén."
+msgstr "CM4-metaadatokat ad hozzá a videó képpontjainak módosítása és az L2 trimek eltávolítása nélkül. A TV megjelenítése megváltozhat. Csak Referencia és Master Reference esetén."
 
 msgctxt "#40982"
 msgid "Only if source has no L2 trims"
-msgstr "Csak ha a forrásban nincs L2-korrekció"
+msgstr "Csak ha a forrásban nincs L2 trim"
 
 msgctxt "#40983"
 msgid "Always"
@@ -509,7 +509,7 @@ msgstr " - CM4.0 Automatikus küszöbértéke"
 
 msgctxt "#40987"
 msgid "Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify."
-msgstr "Forrás: hozzáadás, ha a TV csúcsfényessége lefedi a masterelési csúcsot. A többi választás rögzített masterelési határértéket használ. Az L2 nélküli források mindig megfelelnek."
+msgstr "Forrás: hozzáadás, ha a TV csúcsfényessége lefedi a masterelési csúcsot. A többi választás rögzített masterelési határértéket használ. Az L2 trim nélküli források mindig megfelelnek."
 
 msgctxt "#40988"
 msgid "Source"
@@ -537,7 +537,7 @@ msgstr "CM4.0 Automatikus 2 tartaléka (%)"
 
 msgctxt "#40994"
 msgid "Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify."
-msgstr "Hozzáadás, ha az L1-csúcs nem haladja meg a TV csúcsfényességét ezzel a tartalékkal növelve. A TV csúcsfényessége szükséges. Az L2 nélküli források mindig megfelelnek."
+msgstr "Hozzáadás, ha az L1-csúcs nem haladja meg a TV csúcsfényességét ezzel a tartalékkal növelve. A TV csúcsfényessége szükséges. Az L2 trim nélküli források mindig megfelelnek."
 
 msgctxt "#40995"
 msgid "Reference (GPU)"
@@ -549,11 +549,11 @@ msgstr "Alapértelmezett HDR10+-lejátszás"
 
 msgctxt "#41013"
 msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
-msgstr "Válassza ki a HDR10+-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
+msgstr "Válaszd ki a HDR10+-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#41014"
 msgid "HDR10+ : Native"
-msgstr "HDR10+: Natív"
+msgstr "HDR10+ : Natív"
 
 msgctxt "#41030"
 msgid " - HDR10 rendering peak brightness"
@@ -561,7 +561,7 @@ msgstr " - HDR10-megjelenítés csúcsfényessége"
 
 msgctxt "#41031"
 msgid "Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping."
-msgstr "Adja meg kézzel a mért csúcsfényességet: 50–10000 nits, 0.1 nit lépésekben. A nulla azt jelenti, hogy nincs beállítva. A lejátszó által végzett leképezés összehasonlításakor kapcsolja ki a kijelző további tónusleképezését."
+msgstr "Add meg kézzel a mért csúcsfényességet: 50–10000 nits, 0.1 nit lépésekben. A nulla azt jelenti, hogy nincs beállítva. A lejátszó által végzett leképezés összehasonlításakor kapcsold ki a kijelző további tónusleképezését."
 
 msgctxt "#41032"
 msgid " - HDR10 rendering display black level"
@@ -605,7 +605,7 @@ msgstr "Névleges megjelenítési színtérfogat. A HDMI-kimenet BT.2020 PQ mara
 
 msgctxt "#41100"
 msgid "Optimized GUI rendering"
-msgstr "Optimalizált GUI-megjelenítés"
+msgstr "Optimalizált GUI-renderelés"
 
 msgctxt "#41101"
 msgid "Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path."
@@ -621,7 +621,7 @@ msgstr "Az 5. szint margóit csak olyan, már körbevágott fájloknál hagyja f
 
 msgctxt "#41130"
 msgid "SDR : Conversion"
-msgstr "SDR: Átalakítás"
+msgstr "SDR : Konverzió"
 
 msgctxt "#41131"
 msgid "HLG default playback"
@@ -629,7 +629,7 @@ msgstr "Alapértelmezett HLG-lejátszás"
 
 msgctxt "#41132"
 msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
-msgstr "Válassza ki az eredeti HLG-videók alapértelmezett lejátszási láncát. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése natív HLG-lejátszást használ. Az SDR-megjelenítés a beállított HDR/DV–SDR célt használja."
+msgstr "Válaszd ki az eredeti HLG-videók alapértelmezett lejátszási láncát. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése natív HLG-lejátszást használ. Az SDR-megjelenítés a beállított HDR/DV–SDR célt használja."
 
 msgctxt "#41133"
 msgid " - HDR/DV to SDR target"
@@ -665,7 +665,7 @@ msgstr " - SDR célfeketeszint (nits)"
 
 msgctxt "#41141"
 msgid "Check SDR target settings"
-msgstr "Ellenőrizze az SDR célbeállításait"
+msgstr "Ellenőrizd az SDR célbeállításait"
 
 msgctxt "#41142"
 msgid "Checking rendering support"
@@ -677,7 +677,7 @@ msgstr "LLDV-kimeneti formátum"
 
 msgctxt "#41201"
 msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
-msgstr "Válassza ki a Dolby Vision: LLDV Reference előnyben részesített formátumát. Az elérhetőség a kijelzőtől, az illesztőprogramtól és az aktuális HDMI-időzítéstől függ."
+msgstr "Válaszd ki a Dolby Vision : LLDV Reference előnyben részesített formátumát. Az elérhetőség a kijelzőtől, az illesztőprogramtól és az aktuális HDMI-időzítéstől függ."
 
 msgctxt "#41202"
 msgid "Automatic"
@@ -809,7 +809,7 @@ msgstr "SDR-kimenet színgamutja"
 
 msgctxt "#41271"
 msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Válassza ki az SDR-videók lejátszásához használt színgamutot. Az Automatikus megőrzi a támogatott natív SDR-t, és BT.709-et használ SDR-átalakításhoz."
+msgstr "Válaszd ki az SDR-videók lejátszásához használt színgamutot. Az Automatikus megőrzi a támogatott natív SDR-t, és BT.709-et használ SDR-átalakításhoz."
 
 msgctxt "#41272"
 msgid "BT.709"
@@ -881,11 +881,11 @@ msgstr "Csak LLDV"
 
 msgctxt "#41292"
 msgid "TV-led + LLDV"
-msgstr "TV-feldolgozás + LLDV"
+msgstr "TV-led + LLDV"
 
 msgctxt "#41293"
 msgid "TV-led only"
-msgstr "Csak TV-feldolgozás"
+msgstr "Csak TV-led"
 
 msgctxt "#41294"
 msgid "Peak / black"
@@ -925,7 +925,7 @@ msgstr "Felskálázó – 1080p alatt"
 
 msgctxt "#41304"
 msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
-msgstr "A forrásvideó felbontása alapján válassza ki a szűrőt. A Kodi alapértelmezése megőrzi a meglévő videóméretezési beállításokat."
+msgstr "A forrásvideó felbontása alapján válaszd ki a szűrőt. A Kodi alapértelmezése megőrzi a meglévő videóméretezési beállításokat."
 
 msgctxt "#41305"
 msgid "Upscaler"
@@ -949,11 +949,11 @@ msgstr "FSR 1 (EASU + RCAS)"
 
 msgctxt "#41310"
 msgid "HDR10 : Native"
-msgstr "HDR10: Natív"
+msgstr "HDR10 : Natív"
 
 msgctxt "#41311"
 msgid "HLG : Native"
-msgstr "HLG: Natív"
+msgstr "HLG : Natív"
 
 msgctxt "#41320"
 msgid "Display details"
@@ -1033,7 +1033,7 @@ msgstr "4:2:2 · Kényszerített, kísérleti"
 
 msgctxt "#41340"
 msgid "Choose a compatible HDMI format"
-msgstr "Válasszon kompatibilis HDMI-formátumot"
+msgstr "Válassz kompatibilis HDMI-formátumot"
 
 msgctxt "#41341"
 msgid "EDID RGB / YCbCr 4:4:4"
@@ -1049,7 +1049,7 @@ msgstr "EDID-alapszínek a BT.2020 gamuthoz igazítva."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
-msgstr "Lejátszó által feldolgozott Dolby Vision"
+msgstr "Dolby Vision Player-Led (LLDV)"
 
 msgctxt "#41345"
 msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
@@ -1061,7 +1061,7 @@ msgstr "Dolby Vision + HDR10+ kezelése mint"
 
 msgctxt "#41501"
 msgid "Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video."
-msgstr "Válassza ki az ellenőrzött HDR10+-metaadatokat tartalmazó 7-es és 8.1-es profilú HEVC Dolby Vision-videók alapértelmezett bemeneti formátumát. A beállítás a videó megnyitásakor érvényesül."
+msgstr "Válaszd ki az ellenőrzött HDR10+-metaadatokat tartalmazó 7-es és 8.1-es profilú HEVC Dolby Vision-videók alapértelmezett bemeneti formátumát. A beállítás a videó megnyitásakor érvényesül."
 
 msgctxt "#41502"
 msgid "Dolby Vision"
@@ -1081,7 +1081,7 @@ msgstr "{} fps túl magas az LLDV-hez. HDR10"
 
 msgctxt "#41506"
 msgid "This display requires LLDV. Select LLDV Reference."
-msgstr "Ez a kijelző LLDV-t igényel. Válassza az LLDV Reference módot."
+msgstr "Ez a kijelző LLDV-t igényel. Válaszd az LLDV Reference módot."
 
 msgctxt "#41510"
 msgid "SDR default playback"
@@ -1089,11 +1089,11 @@ msgstr "Alapértelmezett SDR-lejátszás"
 
 msgctxt "#41511"
 msgid "SDR : Native"
-msgstr "SDR: Natív"
+msgstr "SDR : Natív"
 
 msgctxt "#41512"
 msgid "Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits)."
-msgstr "Válassza a natív SDR-t, vagy bővítse az SDR-t HDR10-re (1000 nits) vagy Dolby Visionre (600 nits)."
+msgstr "Válaszd a natív SDR-t, vagy az SDR konvertálását HDR10-re (1000 nits) vagy Dolby Visionre (600 nits)."
 
 msgctxt "#41513"
 msgid "Reset CB1 settings to defaults"
@@ -1105,11 +1105,11 @@ msgstr "Visszaállítja a CB1 alapértelmezett beállításait a TV-profil megta
 
 msgctxt "#41515"
 msgid "Reset all CB1 settings to their defaults? Your TV profile will be kept."
-msgstr "Visszaállítja a CB1 összes beállítását az alapértékekre? A TV-profil megmarad."
+msgstr "Visszaállítod a CB1 összes beállítását az alapértékekre? A TV-profil megmarad."
 
 msgctxt "#41516"
 msgid "Stop playback before resetting CB1 settings."
-msgstr "A CB1-beállítások visszaállítása előtt állítsa le a lejátszást."
+msgstr "A CB1-beállítások visszaállítása előtt állítsd le a lejátszást."
 
 msgctxt "#41517"
 msgid "CB1 settings could not be reset."
@@ -1121,7 +1121,7 @@ msgstr "Felskálázás"
 
 msgctxt "#41519"
 msgid "Circuits"
-msgstr "Áramkörök"
+msgstr "Útvonalak"
 
 msgctxt "#41520"
 msgid "Applies to this video only."
@@ -1185,7 +1185,7 @@ msgstr "AI által generált L1/L3"
 
 msgctxt "#41604"
 msgid "As authored in the file"
-msgstr "A fájlban megadottak szerint"
+msgstr "A fájlban eredeti"
 
 msgctxt "#41605"
 msgid "Aspect ratio"
@@ -1201,7 +1201,7 @@ msgstr "Átlagos MaxRGB"
 
 msgctxt "#41608"
 msgid "Before AI min/max/avg"
-msgstr "AI előtt min/max/átlag"
+msgstr "AI előtt min/max/átl"
 
 msgctxt "#41609"
 msgid "Bezier curve"
@@ -1221,7 +1221,7 @@ msgstr "Kék xy"
 
 msgctxt "#41613"
 msgid "Buffers V / A"
-msgstr "Pufferek V / A"
+msgstr "Pufferek K / H"
 
 msgctxt "#41614"
 msgid "Cinema"
@@ -1241,15 +1241,15 @@ msgstr "Szín"
 
 msgctxt "#41618"
 msgid "Committed source"
-msgstr "Jóváhagyott forrás"
+msgstr "Véglegesített forrás"
 
 msgctxt "#41619"
 msgid "Consider Reference"
-msgstr "Mérlegelje: Referencia"
+msgstr "Fontold meg: Referencia"
 
 msgctxt "#41620"
 msgid "Creative trims"
-msgstr "Alkotói korrekciók"
+msgstr "Kreatív trimmek"
 
 msgctxt "#41621"
 msgid "Curve reference"
@@ -1257,19 +1257,19 @@ msgstr "Görbereferencia"
 
 msgctxt "#41622"
 msgid "DV L1 min/max/avg"
-msgstr "DV L1 min/max/avg"
+msgstr "DV L1 min/max/átl"
 
 msgctxt "#41623"
 msgid "DV L3 min/max/avg"
-msgstr "DV L3 min/max/avg"
+msgstr "DV L3 min/max/átl"
 
 msgctxt "#41624"
 msgid "DV metadata generation"
-msgstr "DV-metaadatok előállítása"
+msgstr "DV metaadat-generálás"
 
 msgctxt "#41625"
 msgid "Data"
-msgstr "Adatok"
+msgstr "Adat"
 
 msgctxt "#41626"
 msgid "Decoded surface"
@@ -1285,11 +1285,11 @@ msgstr "Alapértelmezett"
 
 msgctxt "#41629"
 msgid "Deinterlacing"
-msgstr "Váltottsorosság megszüntetése"
+msgstr "Deinterlace"
 
 msgctxt "#41630"
 msgid "Display mapping"
-msgstr "Kijelzőleképezés"
+msgstr "Kijelző-leképezés"
 
 msgctxt "#41631"
 msgid "Display output"
@@ -1297,15 +1297,15 @@ msgstr "Kijelzőkimenet"
 
 msgctxt "#41632"
 msgid "Dolby Vision · TV-Led"
-msgstr "Dolby Vision · TV-Led"
+msgstr "Dolby Vision · TV-led"
 
 msgctxt "#41633"
 msgid "Drop / skip"
-msgstr "Eldobott / kihagyott"
+msgstr "Dobott / átugrott"
 
 msgctxt "#41634"
 msgid "Error / retry / restored"
-msgstr "Hiba / újrapróbálás / visszaállítva"
+msgstr "Hiba / újrapróba / helyreállítva"
 
 msgctxt "#41635"
 msgid "Expansion target"
@@ -1321,7 +1321,7 @@ msgstr "Tartalék mód"
 
 msgctxt "#41638"
 msgid "File metadata"
-msgstr "Fájlmetaadatok"
+msgstr "Fájl metaadatai"
 
 msgctxt "#41639"
 msgid "Format"
@@ -1329,11 +1329,11 @@ msgstr "Formátum"
 
 msgctxt "#41640"
 msgid "Framebuffer"
-msgstr "Képpuffer"
+msgstr "Framebuffer"
 
 msgctxt "#41641"
 msgid "Framebuffer / link min"
-msgstr "Képpuffer / kapcsolat min."
+msgstr "Framebuffer / link min"
 
 msgctxt "#41642"
 msgid "Full FEL"
@@ -1345,7 +1345,7 @@ msgstr "Játék"
 
 msgctxt "#41644"
 msgid "Gamut / peak / gamma"
-msgstr "Színgamut / csúcs / gamma"
+msgstr "Gamut / csúcs / gamma"
 
 msgctxt "#41645"
 msgid "Green xy"
@@ -1353,7 +1353,7 @@ msgstr "Zöld xy"
 
 msgctxt "#41646"
 msgid "HDMI format"
-msgstr "HDMI-formátum"
+msgstr "HDMI formátum"
 
 msgctxt "#41647"
 msgid "HDR10+ max · min/avg AI"
@@ -1389,23 +1389,23 @@ msgstr "Bemenet"
 
 msgctxt "#41655"
 msgid "Kodi output"
-msgstr "Kodi-kimenet"
+msgstr "Kodi kimenet"
 
 msgctxt "#41656"
 msgid "L1 PQ max/avg"
-msgstr "L1 PQ max/avg"
+msgstr "L1 PQ max/átl"
 
 msgctxt "#41657"
 msgid "L1 PQ min/max/avg"
-msgstr "L1 PQ min/max/avg"
+msgstr "L1 PQ min/max/átl"
 
 msgctxt "#41658"
 msgid "L1 nits max/avg"
-msgstr "L1 nits max/avg"
+msgstr "L1 nit max/átl"
 
 msgctxt "#41659"
 msgid "L1 nits min/max/avg"
-msgstr "L1 nits min/max/avg"
+msgstr "L1 nit min/max/átl"
 
 msgctxt "#41660"
 msgid "L10 target displays"
@@ -1417,27 +1417,27 @@ msgstr "L11 tartalomtípus"
 
 msgctxt "#41662"
 msgid "L2 trim targets"
-msgstr "L2-korrekciók célértékei"
+msgstr "L2 trim célok"
 
 msgctxt "#41663"
 msgid "L254 DM mode / version"
-msgstr "L254 DM-mód / verzió"
+msgstr "L254 DM mód / verzió"
 
 msgctxt "#41664"
 msgid "L255 run mode / version"
-msgstr "L255 futási mód / verzió"
+msgstr "L255 futtatási mód / verzió"
 
 msgctxt "#41665"
 msgid "L3 offset max/avg"
-msgstr "L3-eltolás max/átlag"
+msgstr "L3 eltolás max/átl"
 
 msgctxt "#41666"
 msgid "L3 offset min/max/avg"
-msgstr "L3-eltolás min/max/átlag"
+msgstr "L3 eltolás min/max/átl"
 
 msgctxt "#41667"
 msgid "L4 anchor PQ / power"
-msgstr "L4 PQ-horgonypont / hatvány"
+msgstr "L4 horgony PQ / hatvány"
 
 msgctxt "#41668"
 msgid "L6 max"
@@ -1445,15 +1445,15 @@ msgstr "L6 max"
 
 msgctxt "#41669"
 msgid "L6 max / min"
-msgstr "L6 max. / min."
+msgstr "L6 max / min"
 
 msgctxt "#41670"
 msgid "L8 trim targets"
-msgstr "L8-korrekciók célértékei"
+msgstr "L8 trim célok"
 
 msgctxt "#41671"
 msgid "L9 source primaries"
-msgstr "L9 forrás-alapszínek"
+msgstr "L9 forrás alapszínei"
 
 msgctxt "#41672"
 msgid "Layers"
@@ -1465,7 +1465,7 @@ msgstr "Szintek"
 
 msgctxt "#41674"
 msgid "Mapping metadata"
-msgstr "Leképezési metaadatok"
+msgstr "Leképezési metaadat"
 
 msgctxt "#41675"
 msgid "Mapping target"
@@ -1473,15 +1473,15 @@ msgstr "Leképezési cél"
 
 msgctxt "#41676"
 msgid "Mastering max"
-msgstr "Masterelés max."
+msgstr "Masterelés max"
 
 msgctxt "#41677"
 msgid "Mastering max / min"
-msgstr "Masterelés max. / min."
+msgstr "Masterelés max / min"
 
 msgctxt "#41678"
 msgid "Mastering min"
-msgstr "Masterelés min."
+msgstr "Masterelés min"
 
 msgctxt "#41679"
 msgid "Measured L1 / neutral L3"
@@ -1493,7 +1493,7 @@ msgstr "Memória"
 
 msgctxt "#41681"
 msgid "Metadata"
-msgstr "Metaadatok"
+msgstr "Metaadat"
 
 msgctxt "#41682"
 msgid "Mid"
@@ -1513,7 +1513,7 @@ msgstr "Módváltás"
 
 msgctxt "#41686"
 msgid "Native Kodi rendering"
-msgstr "Natív Kodi-renderelés"
+msgstr "Natív Kodi renderelés"
 
 msgctxt "#41687"
 msgid "No"
@@ -1537,11 +1537,11 @@ msgstr "Nincs"
 
 msgctxt "#41692"
 msgid "Not active"
-msgstr "Inaktív"
+msgstr "Nem aktív"
 
 msgctxt "#41693"
 msgid "Out L1 min/max/avg"
-msgstr "Kimeneti L1 min/max/átlag"
+msgstr "Kimenet L1 min/max/átl"
 
 msgctxt "#41694"
 msgid "Output channels"
@@ -1549,11 +1549,11 @@ msgstr "Kimeneti csatornák"
 
 msgctxt "#41695"
 msgid "Pixel format"
-msgstr "Képpontformátum"
+msgstr "Pixelformátum"
 
 msgctxt "#41696"
 msgid "Player cache"
-msgstr "Lejátszó gyorsítótára"
+msgstr "Lejátszó gyorsítótár"
 
 msgctxt "#41697"
 msgid "Processing"
@@ -1573,31 +1573,31 @@ msgstr "Referencia-GPU"
 
 msgctxt "#41701"
 msgid "Render engine"
-msgstr "Megjelenítőmotor"
+msgstr "Renderelő motor"
 
 msgctxt "#41702"
 msgid "Render warning"
-msgstr "Megjelenítési figyelmeztetés"
+msgstr "Renderelési figyelmeztetés"
 
 msgctxt "#41703"
 msgid "Rendering"
-msgstr "Megjelenítés"
+msgstr "Renderelés"
 
 msgctxt "#41704"
 msgid "Saturation mapping"
-msgstr "Telítettségleképezés"
+msgstr "Telítettség-leképezés"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Scanout-tároló"
+msgstr "Kimeneti konténer"
 
 msgctxt "#41706"
 msgid "Sent codec"
-msgstr "Továbbított kodek"
+msgstr "Küldött kodek"
 
 msgctxt "#41707"
 msgid "Sent to TV"
-msgstr "TV-nek elküldve"
+msgstr "TV-nek küldve"
 
 msgctxt "#41708"
 msgid "Signal"
@@ -1605,15 +1605,15 @@ msgstr "Jel"
 
 msgctxt "#41709"
 msgid "Source HDR metadata"
-msgstr "Forrás HDR-metaadatai"
+msgstr "Forrás HDR metaadat"
 
 msgctxt "#41710"
 msgid "Source HDR10+ metadata"
-msgstr "Forrás HDR10+-metaadatai"
+msgstr "Forrás HDR10+ metaadat"
 
 msgctxt "#41711"
 msgid "Source metadata"
-msgstr "Forrásmetaadatok"
+msgstr "Forrás metaadat"
 
 msgctxt "#41712"
 msgid "Source reference"
@@ -1645,7 +1645,7 @@ msgstr "{} típus"
 
 msgctxt "#41719"
 msgid "Used by CB1"
-msgstr "CB1 használja"
+msgstr "CB1 által használt"
 
 msgctxt "#41720"
 msgid "Useful / HDMI bits"
@@ -1717,7 +1717,7 @@ msgstr "Helyben alkalmazva"
 
 msgctxt "#41737"
 msgid "No compatible trims"
-msgstr "Nincs kompatibilis korrekció"
+msgstr "Nincs kompatibilis trim"
 
 msgctxt "#41738"
 msgid "Metadata-guided expansion"
@@ -1773,11 +1773,11 @@ msgstr "Kompatibilitási tartalék mód"
 
 msgctxt "#41751"
 msgid "TV-Led / IPT-PQc2 tunnel"
-msgstr "TV-Led / IPT-PQc2-alagút"
+msgstr "TV-led / IPT-PQc2 tunnel"
 
 msgctxt "#41752"
 msgid "TV-Led / YCbCr tunnel"
-msgstr "TV-Led / YCbCr-alagút"
+msgstr "TV-led / YCbCr tunnel"
 
 msgctxt "#41753"
 msgid "Assumed"
