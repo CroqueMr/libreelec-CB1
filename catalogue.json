@@ -2,26 +2,10 @@
   "schema": 1,
   "repo": 1388186965,
   "key_epoch": 1,
-  "sequence": 3,
-  "issued": 1796343819,
+  "sequence": 4,
+  "issued": 1796344040,
   "key_id": "cb1-release-20261202",
   "entries": [
-    {
-      "id": "CB1-R1.4.0",
-      "version": "CB1-R1.4.0",
-      "sequence": 1,
-      "security_epoch": 1,
-      "protocol": 1,
-      "data_epoch": 1,
-      "preview": false,
-      "date": 1796327435,
-      "github_release_id": 466478293,
-      "manifest_asset_id": 828646124,
-      "manifest_sig_asset_id": 828646200,
-      "archive_bytes": 818042880,
-      "manifest_sha256": "bcaaeac68165573a651525ea4e1384b627ade7416a34f55385c9dd5c44763bf4",
-      "notes": "R1.4.0 introduced signed software updates from Kodi and translated CB1 menus."
-    },
     {
       "id": "CB1-R1.4.1",
       "version": "CB1-R1.4.1",
