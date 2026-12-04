@@ -25,7 +25,7 @@ The playback header shows the source, effective circuit, applied profile and out
 
 ## Assign profiles
 
-Open **Circuit Profiles** in Studio or **Circuit profiles** under **CB1 Profiles & Studio** in Kodi. Both edit the same assignments. **Static** assigns a profile for that circuit. **By mastering peak** selects a profile using the declared mastering peak when the movie opens. The chosen profile stays active for that title. Quick Switch can select a compatible profile for the current video.
+Open **Circuit Profiles** in Studio or **Circuit profiles** under **CB1 Profiles & Studio** in Kodi. Both edit the same assignments. **Fixed** assigns a profile for that circuit. **By mastering peak** selects a profile using the declared mastering peak when the movie opens. The chosen profile stays active for that title. Quick Switch can select a compatible profile for the current video.
 
 Choose **None** to clear an assignment. The **Processing profiles** toggle bypasses assigned profiles while keeping saved assignments. Adaptive HDR legacy circuits apply their existing processing and do not accept profiles. Profiles are currently unavailable on the HDR10, HDR10+ and HLG conversions that produce Dolby Vision.
 

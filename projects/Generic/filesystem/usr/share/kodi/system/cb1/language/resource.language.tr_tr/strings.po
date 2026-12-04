@@ -1806,3 +1806,15 @@ msgstr "CB1 oynatma"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "CB1 profilleri ve Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Sabit"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "Mastering tepesine göre"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Sabit profili kullan"

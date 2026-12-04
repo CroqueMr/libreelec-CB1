@@ -1806,3 +1806,15 @@ msgstr "CB1 재생"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "CB1 프로필 및 Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "고정"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "마스터링 피크 기준"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "고정 프로필 사용"

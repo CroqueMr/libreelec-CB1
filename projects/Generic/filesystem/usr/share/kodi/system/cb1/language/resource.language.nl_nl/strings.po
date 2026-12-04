@@ -1806,3 +1806,15 @@ msgstr "CB1-weergave"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "CB1-profielen en Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Vast"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "Op masteringpiek"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Vast profiel gebruiken"

@@ -52,7 +52,7 @@ class LocalizationTests(unittest.TestCase):
                 hungarian_v2 = {42815, 42819, 42868, 42880, 42914, 42926} if (
                     path.parent.name == "resource.language.hu_hu"
                 ) else set()
-                playback_sections = {43800, 43801} if path.parent.name in languages | {
+                playback_sections = {42729, 42730, 42734, 43800, 43801} if path.parent.name in languages | {
                     'resource.language.ja_jp', 'resource.language.ko_kr',
                     'resource.language.nl_nl', 'resource.language.ru_ru',
                     'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',

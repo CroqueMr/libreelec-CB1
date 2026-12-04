@@ -1862,3 +1862,15 @@ msgstr "Riproduzione CB1"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "Profili CB1 e Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Fisso"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "Per picco di mastering"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Usa il profilo fisso"

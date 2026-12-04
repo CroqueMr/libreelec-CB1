@@ -1882,3 +1882,15 @@ msgstr "Lecture CB1"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "Profils CB1 et Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Fixe"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "Par pic de mastering"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Utiliser le profil fixe"

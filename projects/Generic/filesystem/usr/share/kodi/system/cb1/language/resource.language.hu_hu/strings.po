@@ -1902,3 +1902,15 @@ msgstr "CB1 lejátszás"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "CB1 profilok és Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Fix"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "Mastering csúcsérték alapján"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Fix profil használata"

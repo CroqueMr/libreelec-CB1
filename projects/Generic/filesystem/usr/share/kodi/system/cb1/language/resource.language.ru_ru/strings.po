@@ -1806,3 +1806,15 @@ msgstr "Воспроизведение CB1"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "Профили CB1 и Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "Фиксированный"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "По пику мастеринга"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "Использовать фиксированный профиль"

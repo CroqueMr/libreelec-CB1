@@ -1806,3 +1806,15 @@ msgstr "CB1 再生"
 msgctxt "#43801"
 msgid "CB1 Profiles & Studio"
 msgstr "CB1 プロファイルと Studio"
+
+msgctxt "#42729"
+msgid "Fixed"
+msgstr "固定"
+
+msgctxt "#42730"
+msgid "By mastering peak"
+msgstr "マスタリングピーク別"
+
+msgctxt "#42734"
+msgid "Use fixed profile"
+msgstr "固定プロファイルを使用"

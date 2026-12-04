@@ -31,8 +31,8 @@ Create and edit profiles in CB1 Studio. In Kodi, use **Circuit profiles** to
 assign saved profiles to circuits and Quick Switch to select them during playback.
 The earlier native curve editor is no longer included.
 Kodi and CB1 Studio use the same circuit assignments and rules. HDR10, HDR10+
-and Dolby Vision circuit assignments use **Static** by default.
-**By mastering peak** selects a saved profile, no profile, or the static assignment
+and Dolby Vision circuit assignments use **Fixed** by default.
+**By mastering peak** selects a saved profile, no profile, or the fixed assignment
 using inclusive upper thresholds for the declared source mastering peak. An explicit
 unknown-peak action applies when usable mastering metadata is not available during
 initial stream opening (including Dolby Vision L6 that arrives only after decoding).
@@ -40,7 +40,7 @@ The mastering peak is not MaxCLL, measured content luminance, or the display pea
 The selection is frozen for the playing title; seeking, decoder reopening, and editing
 rules do not reselect it. Quick Switch remains a manual session override. The static
 assignment is preserved when a circuit uses rules, including when rolling back to
-an older build. Interactive disc and realtime openings retain static assignments.
+an older build. Interactive disc and realtime openings retain fixed assignments.
 
 ## Legacy circuits
 
