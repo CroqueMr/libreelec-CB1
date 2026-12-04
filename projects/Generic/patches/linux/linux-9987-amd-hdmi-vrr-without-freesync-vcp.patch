@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chris <meischris39@hotmail.com>
+Date: Fri, 4 Dec 2026 16:21:34 +0000
+Subject: [PATCH 2/2] drm/amd/display: keep HDMI 2.1 VRR without a FreeSync VCP
+ code
+
+The HF-VSDB fallback takes the VRR range from the HDMI 2.1 block, but a
+later check drops FreeSync for every HDMI sink without the AMD VCP code,
+so vrr_capable stays 0 on an HDMI 2.1 VRR sink without a FreeSync block
+(LG G4 through a Denon AVR, 40-120 Hz). HDMI 2.1 VRR is signalled with
+VTEM, not the FreeSync VSIF.
+---
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c   | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 61f1b3e..e6ea3d2 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -4093,6 +4093,7 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 	struct amdgpu_hdmi_vsdb_info vsdb_info = {0};
+ 	const struct edid *edid;
+ 	bool freesync_capable = false;
++	bool hdmi_vrr = false;
+ 	enum adaptive_sync_type as_type = ADAPTIVE_SYNC_TYPE_NONE;
+ 
+ 	if (!connector->state) {
+@@ -4228,7 +4229,7 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 
+ 			if (amdgpu_dm_connector->max_vfreq -
+ 			    amdgpu_dm_connector->min_vfreq > 10)
+-				freesync_capable = true;
++				freesync_capable = hdmi_vrr = true;
+ 
+ 			connector->display_info.monitor_range.min_vfreq =
+ 				amdgpu_dm_connector->min_vfreq;
+@@ -4264,10 +4265,14 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
+ 			amdgpu_dm_connector->min_vfreq;
+ 	}
+ 
+-	/* HDMI/PCON without an EDID FreeSync VCP code is not FreeSync-capable. */
++	/*
++	 * HDMI/PCON without an EDID FreeSync VCP code is not FreeSync-capable,
++	 * unless the range came from the HDMI 2.1 VRR capability, which is
++	 * signalled with VTEM rather than the FreeSync VSIF.
++	 */
+ 	if ((sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A ||
+ 	     as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) &&
+-	    !sink->edid_caps.freesync_vcp_code)
++	    !sink->edid_caps.freesync_vcp_code && !hdmi_vrr)
+ 		freesync_capable = false;
+ 
+ 	/* Handle MCCS */
