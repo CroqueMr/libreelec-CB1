@@ -16,7 +16,7 @@
     ".github/workflows/cb1-source-checks.yml": "96c741e1ab6069993b682bec2fbf9ecb637b313ef21e846f50294970010cb53c",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "7817ec07d4e347f24cba6cbf67eee9b2d04a5bbecf67c74b6ca67eabeac9cb9e",
-    "README.md": "c5a6ba85e1a78a545b1f83944d46aec65c43ba1c306abb06517304b4c11eb22b",
+    "README.md": "2a51a648f66637dad44d4652da50e0fbe2fa526526e5679b802867710778085e",
     "config/cb1-patch-index.json": "3717361508d428c3e3f7fa91afb21cbbf5a6d8db54e29cfdcdae3a0af8c5628e",
     "config/cb1-versions.json": "f2ae995b0be77b76784b52f78f2349f20b14ef710f5266c1729e97e42dc23ed7",
     "docs/cb1/AUDIO-INFORMATION.md": "6fdc265aade47661b518154e497b82d7d29e6a7c8ae97c0fae32131878b1b116",

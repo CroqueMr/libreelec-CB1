@@ -159,10 +159,7 @@ Both tiers require native HDMI. [Performance details](docs/cb1/PERFORMANCE-GUIDE
 ## Dolby Vision output accuracy
 
 <a href="https://www.youtube.com/watch?v=-9wbVaEgMX8">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/dolby-vision-grayscale-comparison-dark-green.png">
-    <img src="docs/cb1/images/dolby-vision-grayscale-comparison-light-green.png" alt="Independent grayscale comparison of Dolby Vision Master Reference, Oppo/M9201, AM6B+ and Dune">
-  </picture>
+  <img src="docs/cb1/images/dolby-vision-grayscale-comparison-studio.svg" alt="Independent grayscale comparison of Dolby Vision Master Reference, AM6B+ and Dune" width="100%">
 </a>
 
 *DMDreview’s synthetic grayscale test on LibreELEC R1.0.0 Beta5. Lower is better. Master Reference had the fewest samples differ from the reference in each of the three measured components.* [Watch the analysis](https://www.youtube.com/watch?v=-9wbVaEgMX8)
