@@ -11,7 +11,7 @@
   "integration_files": {
     ".github/CONTRIBUTING.md": "94c35236c737ec7a4ca16b061d523887c66608bf679d4d94aa93ecee1a61db89",
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
-    ".github/scripts/prepare-test-sources.sh": "3368f1dc39689d701a95fdb06bae5c7794cb49ced69b9be5683d831af6510b97",
+    ".github/scripts/prepare-test-sources.sh": "96df7f692a8f01c40d1eb5c76da22037f9d9ad7314426ddf66f2b97bf64812a1",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
     ".github/workflows/cb1-source-checks.yml": "96c741e1ab6069993b682bec2fbf9ecb637b313ef21e846f50294970010cb53c",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
@@ -55,7 +55,7 @@
     "licenses/LicenseRef-NVIDIA-Driver-License-Agreement.txt": "c692fb14ad4f499c6aee1b9e144e6905148c420e6225b17cb2937366c1e507ad",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-v2-r130.patch": "3d1677d5fc268f9f802e0f1411c55188853e8a85700bf9bff9805578f3bc07b4",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-source-peak.patch": "be30e83a1e74ca51b9f6b534ec9c44473b361a9239d27ad342b15e7271e5ced2",
-    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "a003301c101d617989dbf9c827f0f64fecc160cca8c3e2623bdd3c91f20a1f61",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "c6cc56caf21d7ba6d93f00be04879c6119dfc1150549ccf306a97c3482994437",
     "packages/addons/tools/jre.zulu/package.mk": "fb12aa9f046378d8e2026a2a6c27445c0b2883731937343b7f7029512b3c6378",
     "packages/graphics/mesa/package.mk": "017eb4290807642e41fb854bf211b40005f5c68c19d407a723afda9a439b001a",
     "packages/graphics/nvidia-open-kernel-modules/package.mk": "ddca32440dba462c4a839f1950a7f5703365a7a55ca4c4bc22e3af7c3d0ac764",
@@ -886,7 +886,9 @@
     "tests/cb1/test_dolby_vision_output.py": "054e0a6cba9ecf499d862d7423391c07c201137e6f7c3a58d9547f5467f0aa6a",
     "packages/mediacenter/kodi/cb1-v2/0047-studio-scale-and-compression-defaults.patch": "3d3bd11ecb01aaa8e17d1b206b52a7a098058fd793a07bdfbba78238f233f856",
     "packages/mediacenter/kodi/cb1-v2/0048-studio-restore-neutral-reference.patch": "08383e4de331832620e4965ca4f4bbbb556fe1485f84d505642aa13f40fe4647",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0010-honor-player-led-creative-trim-targets.patch": "609620a27694991a38139dbab0684f37bc25c47fca436bdd5e58ea98662fc8e4"
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0010-honor-player-led-creative-trim-targets.patch": "609620a27694991a38139dbab0684f37bc25c47fca436bdd5e58ea98662fc8e4",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-lldv-source-black-offset.patch": "9de4797b2ec40a9dbb0e23519ae01d117768615191d7f1c91278fc10f0e10027",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0011-render-lldv-shadow-and-highlight-detail.patch": "49195a9613cd94db7f34ab55435bbd44e9a2d6bc7d0602e07da3a79b9df956c8"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
