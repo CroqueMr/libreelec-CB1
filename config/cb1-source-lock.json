@@ -555,7 +555,7 @@
     "tests/cb1/test_master_nlq_bound.py": "72db6453bb4b97ca2eb1497bc8c89ff548fd6b46f2722cab3ed5c26759b4f3e9",
     "tests/cb1/test_master_panel_surface.py": "41d3ad59d0f630032aaa7d19356c82592d56eaaad14921e206b979a162887579",
     "tests/cb1/test_master_recovery.py": "87fea95fafb075971757a78332ed406ba56c5e050813d8f2eb73a2b58cf85420",
-    "tests/cb1/test_master_reference.py": "d2a7589eed1c3dc6d2eb0bcad83813874d39ab72e230980e6a4eb9a5300d7ba7",
+    "tests/cb1/test_master_reference.py": "8e0be64547b74276c04a66cc32046a6d27e88c9272aa4eb9e3ab9cd6d4ee930b",
     "tests/cb1/test_master_scaling.py": "a86e9ac29f52767ac703c67bd576cd85c8f50218bd5a16eddf448a270298926e",
     "tests/cb1/test_master_screenshot.py": "c2d13b283aae452aa37aefbcb7845fadac7c99a8bc07dfe821ab4ca1a2c6f084",
     "tests/cb1/test_master_startup.py": "4590041a6b8a830ed044e24a7711661209ce10d71d946942321c36cd1aa90b90",
@@ -866,7 +866,8 @@
     "packages/mediacenter/kodi/cb1-v2/0036-kodi-renegotiate-VAAPI-pools-when-decoded-depth-chan.patch": "ccfa112df8e78c7f40dd6440536af26b7c1f7bf6c61949e77d1b6f43a895aa5c",
     "tests/cb1/test_drm_live_property.py": "240c08a8c4e49734cdaca112d6c7511ab359ec9e050ff9429fe6e821f7b60f09",
     "packages/mediacenter/kodi/cb1-v2/0037-kodi-keep-sidecar-subtitles-across-bluray-seeks.patch": "0a2bc81c623df4b68c4c79a9fdeab42379d34948d5f28f5908e32825c7ed8d16",
-    "packages/mediacenter/kodi/cb1-v2/0038-kodi-renumber-streams-after-partial-removal.patch": "fda7b387b609e03cf8187ed5bb4bfa9a433ba868faad93770821d75c40142680"
+    "packages/mediacenter/kodi/cb1-v2/0038-kodi-renumber-streams-after-partial-removal.patch": "fda7b387b609e03cf8187ed5bb4bfa9a433ba868faad93770821d75c40142680",
+    "packages/mediacenter/kodi/cb1-v2/0039-kodi-preserve-subtitles-in-Master-Reference-bars.patch": "9892aeb94d7f56bf1a06147eca38ce51acbedc3fcecfefb9e3c21bf551edcb18"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

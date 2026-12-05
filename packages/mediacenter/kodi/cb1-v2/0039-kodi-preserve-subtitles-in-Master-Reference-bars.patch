@@ -1,0 +1,56 @@
+From d331008c1d3f7dce23dc4ce8eb6f93aee2865832 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 17:45:32 +0100
+Subject: [PATCH] kodi: preserve subtitles in Master Reference bars
+
+Keep the full transport raster active while subtitles are enabled on
+a letterboxed or pillarboxed video. A display that clips outside Dolby
+Vision L5 can then show the overlay between OSD transitions without
+changing the active area on every subtitle cue.
+---
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp | 22 ++++++++++++-------
+ 1 file changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index f0f9682..fb633d1 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -5478,11 +5478,17 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+           dvbridge_mode_native_reference(m_dvSelection.policy.mode),m_hdrConversion,capturing && !masterCapture,
+           m_guiFboWidth,m_guiFboHeight,m_dvPQSubtitleDraws));
+   const bool overlayVisible = (guiAvailable && GetGUIElementCount()) || m_dvOverlays;
+-  // A Master Reference subtitle cue must not change the TV's video mapping.
+-  const bool requiresFullRaster = m_dvSelection.policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE
+-                                      ? m_dvOverlayRequiresFullRaster ||
+-                                            (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
+-                                      : overlayVisible;
++  // Reserve generated bars while subtitles are enabled. Changing the Dolby
++  // Vision active area for each cue can change the TV's video mapping.
++  const bool generatedBars = geometry.x > 0 || geometry.y > 0 ||
++                             geometry.width < geometry.target_width ||
++                             geometry.height < geometry.target_height;
++  const bool requiresFullRaster =
++      m_dvSelection.policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE
++          ? (generatedBars && player && player->GetSubtitleVisible()) ||
++                m_dvOverlayRequiresFullRaster ||
++                (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
++          : overlayVisible;
+   m_dvBridge->SetOverlayVisibility(overlayVisible, requiresFullRaster);
+   // Prime the subtitle shader once; empty frames retain the lean native shader.
+   // Captures and PQ subtitles still use the separate composition pass.
+@@ -5505,12 +5511,12 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+   {
+     static unsigned prior = ~0u;
+     const unsigned route = (overlayFree ? 1 : 0) | (nativeSubtitles ? 2 : 0) |
+-        (pqSubtitles ? 4 : 0) | (GetGUIElementCount() << 4) | (m_dvSubtitleDraws << 16);
++        (pqSubtitles ? 4 : 0) | (requiresFullRaster ? 8 : 0) | (GetGUIElementCount() << 4) | (m_dvSubtitleDraws << 16);
+     if (route != prior)
+     {
+       prior = route;
+-      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 subtitle route: gui={} subtitle_draws={} pq_draws={} gui_render={} free={} native={} bounds={},{},{},{}",
+-          GetGUIElementCount(), m_dvSubtitleDraws, m_dvPQSubtitleDraws, m_guiWillRender, overlayFree, nativeSubtitles,
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 subtitle route: gui={} subtitle_draws={} pq_draws={} gui_render={} free={} native={} full_raster={} bounds={},{},{},{}",
++          GetGUIElementCount(), m_dvSubtitleDraws, m_dvPQSubtitleDraws, m_guiWillRender, overlayFree, nativeSubtitles, requiresFullRaster,
+           m_dvSubtitleBounds.x1, m_dvSubtitleBounds.y1, m_dvSubtitleBounds.x2, m_dvSubtitleBounds.y2);
+     }
+   }
