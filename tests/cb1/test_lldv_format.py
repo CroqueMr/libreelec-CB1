@@ -256,7 +256,7 @@ struct Mode
   unsigned flags;
 };
 using drmModeModeInfo = Mode;
-int LldvTimingIndex(const drmModeModeInfo* mode, bool cta93FractionalOnly = false) TIMING
+int LldvTimingIndex(const drmModeModeInfo* mode, bool cta93FractionalOnly = false, bool nvidia = false) TIMING
 struct Connector
 {
   uint32_t id=17;
@@ -281,7 +281,7 @@ struct Connector
   std::string_view GetType() const { return "HDMI-A"; }
   bool SupportsProperty(std::string_view key) const
   {
-    return key=="CB1_LLDV_FORMAT" || (nativeFormats && key=="CB1_NATIVE_LLDV_FORMATS") ||
+    return ((r615 || r580) && key=="NV_HDMI_VSIF_METADATA") || key=="CB1_LLDV_FORMAT" || (nativeFormats && key=="CB1_NATIVE_LLDV_FORMATS") ||
         (r615 && key=="CB1_NATIVE_LLDV_ACTIVE") ||
         (r580 && (key=="CB1_NATIVE_LLDV_422" || key=="CB1_NATIVE_LLDV_ACTIVE"));
   }
@@ -406,6 +406,24 @@ int main()
   };
   assert(supported(&integer));
   assert(supported(&fractional));
+  Mode rounded = fractional;
+  rounded.clock = 296700;
+  assert(!supported(&rounded));
+  drm.connector.r615 = true;
+  assert(supported(&rounded));
+  assert(LldvTimingIndex(&rounded, false, true) == LldvTimingIndex(&fractional));
+  Mode rounded30 = fractional30;
+  rounded30.clock = 296700;
+  assert(supported(&rounded30));
+  Mode rounded25 = integer25;
+  rounded25.clock = 296700;
+  assert(!supported(&rounded25));
+  ++rounded.hsync_start;
+  assert(!supported(&rounded));
+  rounded = fractional;
+  rounded.clock = 296701;
+  assert(!supported(&rounded));
+  drm.connector.r615 = false;
   assert(supported(&fractional30));
   assert(supported(&integer30));
   assert(supported(&integer25));

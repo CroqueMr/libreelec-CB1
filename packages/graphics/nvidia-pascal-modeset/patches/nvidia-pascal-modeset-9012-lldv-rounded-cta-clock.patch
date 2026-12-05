@@ -1,0 +1,48 @@
+From ccc00f3985905fc33f2fe5c48a1ac08b1f8b3240 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 22:49:42 +0100
+Subject: [PATCH] drm: accept the rounded fractional CTA clock for LLDV
+
+---
+ kernel-open/nvidia-drm/nvidia-drm-connector.c | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index ed53e44..aa977f6 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -555,6 +555,16 @@ static bool nv_drm_lldv_enabled;
+ module_param_named(enable_lldv_lab, nv_drm_lldv_enabled, bool, 0444);
+ MODULE_PARM_DESC(enable_lldv_lab, "Legacy CB1 parameter; LLDV is selected per HDMI connector");
+ 
++static bool nv_drm_lldv_cta_timing(const struct drm_display_mode *mode)
++{
++    const unsigned int vic = drm_match_cea_mode(mode);
++    /* A detailed timing can round the fractional CTA clock to 10 kHz. */
++    const bool fractional = mode->clock == 296703 || mode->clock == 296700;
++
++    return vic >= 93 && vic <= 95 &&
++           (mode->clock == 297000 || (fractional && vic != 94));
++}
++
+ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+                                   const struct drm_connector_state *conn,
+                                   struct drm_crtc *crtc,
+@@ -564,7 +574,6 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+     const struct nv_drm_connector *nv_connector = to_nv_connector(connector);
+     const struct drm_edid *edid = nv_connector->edid;
+     const struct drm_display_mode *mode = &state->mode;
+-    const unsigned int vic = drm_match_cea_mode(mode);
+     struct dvbridge_sink_caps caps;
+     const bool native = nv_cb1_state((struct drm_connector_state *)conn)->lldv_format == 2;
+     const struct drm_plane_state *plane =
+@@ -583,8 +592,7 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+         conn->hdr_output_metadata || conn->hdr10plus_metadata ||
+         conn->max_requested_bpc != (native ? 10 : 8) ||
+         conn->colorspace != DRM_MODE_COLORIMETRY_DEFAULT ||
+-        vic < 93 || vic > 95 ||
+-        (mode->clock != 297000 && (mode->clock != 296703 || vic == 94)) ||
++        !nv_drm_lldv_cta_timing(mode) ||
+         !plane || !plane->fb || plane->crtc != crtc ||
+         (native ?
+             (plane->fb->format->format != DRM_FORMAT_XBGR2101010 &&

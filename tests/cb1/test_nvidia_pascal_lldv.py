@@ -89,7 +89,8 @@ int main(void){
 ''')
 
     def test_drm_native_surface_contract_and_forced_carrier_are_distinct(self):
-        native = self.native('kernel-open/nvidia-drm/nvidia-drm-connector.c', 'nv_drm_lldv_supported')
+        path = 'kernel-open/nvidia-drm/nvidia-drm-connector.c'
+        native = self.native(path, 'nv_drm_lldv_cta_timing') + '\n' + self.native(path, 'nv_drm_lldv_supported')
         self.run_c(r'''
 #include <assert.h>
 #include <stdbool.h>
@@ -146,6 +147,9 @@ int main(void){
  s.base.colorspace=9;assert(!CHECK());s.base.colorspace=0;
  native_cap=0;assert(!CHECK());native_cap=1;edid_422=0;assert(!CHECK());edid_422=1;
  cs.base.mode.clock=594000;assert(!CHECK());cs.base.mode.clock=296703;assert(CHECK());
+ cs.base.mode.clock=296700;assert(CHECK());mode_vic=95;assert(CHECK());
+ mode_vic=94;assert(!CHECK());mode_vic=93;
+ cs.base.mode.clock=296701;assert(!CHECK());cs.base.mode.clock=296703;
  cs.base.gamma_lut=&edid;assert(!CHECK());cs.base.gamma_lut=0;
  p.hdr_output_metadata=&edid;assert(!CHECK());p.hdr_output_metadata=0;
  p.input_colorspace=1;assert(!CHECK());p.input_colorspace=0;

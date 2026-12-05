@@ -1,0 +1,48 @@
+From e639ddfe4e11493452f38783101502e5d3ac987c Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 22:49:42 +0100
+Subject: [PATCH] drm: accept the rounded fractional CTA clock for LLDV
+
+---
+ kernel-open/nvidia-drm/nvidia-drm-connector.c | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index b6e9f42..4a08b08 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -809,6 +809,16 @@ static bool nv_drm_lldv_enabled;
+ module_param_named(enable_lldv_lab, nv_drm_lldv_enabled, bool, 0444);
+ MODULE_PARM_DESC(enable_lldv_lab, "Legacy CB1 parameter; LLDV is selected per HDMI connector");
+ 
++static bool nv_drm_lldv_cta_timing(const struct drm_display_mode *mode)
++{
++    const unsigned int vic = drm_match_cea_mode(mode);
++    /* A detailed timing can round the fractional CTA clock to 10 kHz. */
++    const bool fractional = mode->clock == 296703 || mode->clock == 296700;
++
++    return vic >= 93 && vic <= 95 &&
++           (mode->clock == 297000 || (fractional && vic != 94));
++}
++
+ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+                                   const struct drm_connector_state *conn,
+                                   struct drm_crtc *crtc,
+@@ -821,7 +831,6 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+     const unsigned bpc = nvLldvNativeBpc(format);
+     const bool native = bpc != 0;
+     const struct drm_display_mode *mode = &state->mode;
+-    const unsigned int vic = drm_match_cea_mode(mode);
+     struct dvbridge_sink_caps caps;
+     const struct drm_plane_state *plane =
+         drm_atomic_get_new_plane_state(commit, crtc->primary);
+@@ -839,8 +848,7 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+         conn->hdr_output_metadata || conn->hdr10plus_metadata ||
+         conn->max_requested_bpc != (native ? bpc : 8) || conn->colorspace ||
+         (native && !(nv_drm_native_lldv_formats(connector) & (1U << format))) ||
+-        vic < 93 || vic > 95 ||
+-        (mode->clock != 297000 && (mode->clock != 296703 || vic == 94)) ||
++        !nv_drm_lldv_cta_timing(mode) ||
+         !plane || !plane->fb || plane->crtc != crtc ||
+         (native ? (bpc == 12 ? plane->fb->format->format != DRM_FORMAT_ABGR16161616 :
+           (plane->fb->format->format != DRM_FORMAT_XBGR2101010 &&

@@ -896,7 +896,10 @@
     "packages/mediacenter/kodi/cb1-v2/0051-lldv-source-conversions.patch": "8895d240abd40fde83577e94d843d59edad55ba4ca98a54e219ed62dddadd83a",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-adaptation-speed.patch": "3aeeb1fc40dfc8cf8d937bade9bc64d5c05329c255490c51c0e5b72f69ddba05",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0013-dynamic-adaptation-speed.patch": "7ec3e40d4d5ac1ed8c9e449736979375ca3c575ab42c1f651b42de635fefcff5",
-    "packages/mediacenter/kodi/cb1-v2/0052-studio-dynamic-adaptation-speed.patch": "dc46183a1a5c73e08f6e2410f10bb6586a3ef9953a687ff56c8e10e12ec10339"
+    "packages/mediacenter/kodi/cb1-v2/0052-studio-dynamic-adaptation-speed.patch": "dc46183a1a5c73e08f6e2410f10bb6586a3ef9953a687ff56c8e10e12ec10339",
+    "packages/mediacenter/kodi/cb1-v2/0054-nvidia-lldv-edid-clock.patch": "457ac1b49071b228bcfbb839d45d676af4d3678d4a7b2c1167c85ca555874ef5",
+    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9014-lldv-rounded-cta-clock.patch": "12a9252185287548cdc21b3dcd200a2bed1df3bbe5024442ce27821a993a3712",
+    "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9012-lldv-rounded-cta-clock.patch": "8b7006bb6b373fc25ac82fc694931ca5c3a6193c738d6c845bd95183b5d8da63"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
