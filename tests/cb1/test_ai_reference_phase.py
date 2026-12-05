@@ -18,6 +18,7 @@ class AIReferencePhaseTests(unittest.TestCase):
 #define CB1_HAS_HDR10_AI 1
 #include <atomic>
 #include <cassert>
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #define CWinSystemGbmDVContext CWinSystemGbmGLESContext  // Kodi's GL/GLES context alias
 #include <cmath>
 #include <deque>
@@ -184,7 +185,7 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)
-            build = subprocess.run(['c++', '-std=c++20', str(root / 'test.cpp'), '-o',
+            build = subprocess.run(['c++', '-std=c++20', '-I'+str(TREE/'xbmc'), str(root / 'test.cpp'), '-o',
                                     str(root / 'test')], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(root / 'test')], capture_output=True, text=True)

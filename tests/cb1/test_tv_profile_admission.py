@@ -46,6 +46,7 @@ Option annotate(DVBRIDGE::OutputReason reason,bool menu,bool hdr10Menu,double pe
  const auto& processing=caps.processing;
  constexpr int DVBRIDGE_MODE_PLAYER_LED=8;
  constexpr double lldvUnsupportedRate=0.0;
+ const bool convertedLldv=false;
  int reasonId=CDVPlaybackInfo::ReasonLabel(reason);
  SECTION
  return option;

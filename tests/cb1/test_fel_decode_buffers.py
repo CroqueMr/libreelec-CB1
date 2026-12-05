@@ -176,6 +176,7 @@ int main(){
 #include <vector>
 #define HAVE_DVBRIDGE 1
 AI_DEFINE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #define NUM_RENDER_PICS 7
 namespace DVBRIDGE {
  HDR10_SOURCE_MODE
@@ -291,7 +292,7 @@ int main() {
                 with self.subTest(ai_enabled=ai_enabled):
                     (root/'test.cpp').write_text(program.replace('AI_DEFINE',
                         '#define CB1_HAS_HDR10_AI 1' if ai_enabled else ''))
-                    built = subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra',
+                    built = subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-I'+str(TREE/'xbmc'),
                         str(root/'test.cpp'), '-o', str(root/'test')], capture_output=True, text=True)
                     self.assertEqual(built.returncode, 0, built.stderr)
                     ran = subprocess.run([str(root/'test')], capture_output=True, text=True)

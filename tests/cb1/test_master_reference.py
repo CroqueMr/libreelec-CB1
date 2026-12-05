@@ -188,7 +188,7 @@ int main(){
         headers=tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings=(headers/'DVOutputSettings.h').read_text()
         settings='\n'.join(line for line in settings.splitlines() if not line.startswith('#include'))
-        selection=(headers/'DVOutputSelection.h').read_text().replace('#include "DVOutputSettings.h"','')
+        selection=(headers/'DVOutputSelection.h').read_text().replace('#include "DVOutputSettings.h"','').replace('#include "DVDVideoCodec.h"','')
         program=r'''
 #include <atomic>
 #include <array>
@@ -222,6 +222,12 @@ namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
 #include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @@SETTINGS@@
+enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,
+                          HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
+struct VideoPicture {
+  struct {unsigned profile{};} doviSourceInfo;
+  StreamHdrType hdrType{};
+};
 @@SELECTION@@
 int main(){
  using namespace DVBRIDGE;

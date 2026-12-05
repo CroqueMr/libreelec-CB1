@@ -14,6 +14,7 @@ class ProducerTests(unittest.TestCase):
         snapshot=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h').read_text()
         snapshot=snapshot.split('struct StreamSnapshot',1)[1].split('class StreamTelemetry',1)[0]
         program=r'''
+#define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
 #include "VideoProcessingInfo.h"
 #include "cb1_circuit.h"
@@ -22,10 +23,8 @@ class ProducerTests(unittest.TestCase):
 #include <bitset>
 enum AVPixelFormat { AV_PIX_FMT_NONE=-1 };
 struct SourceBinding { uint64_t stream{}, picture{}, revision{}; bool Valid() const {return stream && picture && revision;} };
-struct OutputCapabilities { bool isHDR10{},isDV{},isHLG{},isSDR{}; };
-using OutputReason=VideoProcessingReason;
-struct CDVPlaybackInfo { enum {HDMI=1,FEL=2,CM4=4,HDR10=8,HDR10PLUS=16,SDR=32}; };
-namespace DVBRIDGE { using ::SourceBinding; using ::OutputCapabilities; using ::OutputReason; struct StreamSnapshot SNAPSHOT }
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+namespace DVBRIDGE { using ::SourceBinding; struct StreamSnapshot SNAPSHOT }
 #include "DVProcessingInfo.h"
 int main() {
  DVBRIDGE::StreamSnapshot::Output basic{1,8,1000,false};

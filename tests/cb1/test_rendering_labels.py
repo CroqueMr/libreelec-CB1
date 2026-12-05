@@ -76,10 +76,13 @@ class RenderingLabelsTests(unittest.TestCase):
         settings=ET.parse(TREE/'system/settings/settings.xml')
         for key,expected in {
             'dvbridge.hdr10source': [('1','Dolby Vision Rendering'), ('2','Dolby Vision Adaptive HDR Mapping (Legacy)'),
-                                     ('0','HDR10 Native'), ('4','SDR Conversion')],
+                                     ('0','HDR10 Native'), ('4','SDR Conversion'),
+                                     ('9','HDR10 to Dolby Vision LLDV')],
             'dvbridge.hdr10plussource': [('3','Dolby Vision Rendering'), ('5','HDR10+ Native'),
-                                         ('0','Kodi Default'), ('4','SDR Conversion')],
-            'dvbridge.hlgsource': [('1','Dolby Vision Rendering'), ('0','HLG Native'), ('2','SDR Conversion')],
+                                         ('0','Kodi Default'), ('4','SDR Conversion'),
+                                         ('10','HDR10+ to Dolby Vision LLDV')],
+            'dvbridge.hlgsource': [('1','Dolby Vision Rendering'), ('0','HLG Native'), ('2','SDR Conversion'),
+                                   ('11','HLG to Dolby Vision LLDV')],
         }.items():
             node=settings.find(f".//setting[@id='{key}']")
             actual=[(option.text,labels[option.get('label')]) for option in node.findall('constraints/options/option')]
