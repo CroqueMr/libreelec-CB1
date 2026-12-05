@@ -1,0 +1,1191 @@
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 070247d..e105e1d 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -106,6 +106,7 @@
+               </div>
+               <div class="recipe-fields">
+                 <div id="compressor-controls" class="compressor-fields" hidden></div>
++                <div id="dynamic-compression-controls" class="compressor-fields" hidden></div>
+                 <div class="output-peak-fields">
+                   <label class="compact" for="output-peak-nits">Target peak</label>
+                   <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="output-peak-nits" min="20" max="10000" step="any" aria-label="Target peak in nits" aria-describedby="output-peak-source output-peak-status"><span>nits</span></span></div>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 8330482..9c05bc5 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -101,3 +101,21 @@ for(const [locales,label] of [
+   for(const locale of locales)
+     (studioTranslations[locale] ??= {})['Playback changed. Browser draft retained.']=label;
+ }
++
++const studioDynamicLabels = ["Dynamic Highlight Compression", "Compression start", "Scene adaptation",
++  "Scene analysis unavailable. Fixed compression is active."];
++for (const [locales, labels] of [
++  [["fr_fr", "fr_ca"], ["Compression dynamique des hautes lumières", "Début de compression", "Adaptation à la scène",
++    "Analyse de scène indisponible. Compression fixe active."]],
++  [["de_de"], ["Dynamische Spitzlichtkompression", "Kompressionsbeginn", "Szenenanpassung",
++    "Szenenanalyse nicht verfügbar. Feste Kompression aktiv."]],
++  [["es_es", "es_mx", "es_ar"], ["Compresión dinámica de altas luces", "Inicio de compresión", "Adaptación a la escena",
++    "Análisis de escena no disponible. Compresión fija activa."]],
++  [["it_it"], ["Compressione dinamica delle alte luci", "Inizio compressione", "Adattamento alla scena",
++    "Analisi della scena non disponibile. Compressione fissa attiva."]],
++  [["pt_br", "pt_pt"], ["Compressão dinâmica de altas luzes", "Início da compressão", "Adaptação à cena",
++    "Análise de cena indisponível. Compressão fixa ativa."]]
++]) {
++  const values = Object.fromEntries(studioDynamicLabels.map((key, index) => [key, labels[index]]));
++  for (const locale of locales) Object.assign(studioTranslations[locale] ??= {}, values);
++}
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 11a7666..7b11800 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -5,19 +5,25 @@ const equalId = (a,b) => a != null && b != null && String(a) === String(b);
+ const nextSequence = seq => String(BigInt(seq) + 1n);
+ const hdrExpansion = 'hdr-peak-expansion';
+ const hdrCompressor = 'hdr-compressor';
++const dynamicCompression = 'dynamic-compression';
++const dynamicBase = [dynamicCompression,'Dynamic Highlight Compression'];
+ const conversionIdentity = 'conversion-identity';
+ const none = ['','None'];
+ const profileBases = [
+-  [none,[hdrCompressor,'Highlight Compression'],[hdrExpansion,'Highlight Expansion']],
++  [none,[hdrCompressor,'Highlight Compression'],[hdrExpansion,'Highlight Expansion'],dynamicBase],
+   [['bt2408','BT.2408 Direct Mapping',203],['sdr-soft-expansion','CB1 Soft Expansion',600],
+     ['bt2446-a-inverse','BT.2446 A Inverse',1000],['sdr-extended-expansion','CB1 Extended Expansion',1000],
+     ['sdr-to-hdr','CB1 Custom Expansion'],[conversionIdentity,'None']],
+   [['bt2446-a','BT.2446 A',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
+     ['sdr-bright-room','CB1 SDR Bright Room',200,2.2],['hdr-to-sdr','CB1 Custom SDR Conversion'],
+-    [conversionIdentity,'None']],
+-  [none,[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'Highlight Compression']]
++    [conversionIdentity,'None'],dynamicBase],
++  [none,[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'Highlight Compression'],dynamicBase]
+ ];
+ const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
++const dynamicFields = [
++  ['thresholdNits','Compression start','nits',0,10000,1],
++  ['strength','Scene adaptation','%',0,100,5]
++];
+ const compressorFields = [
+   ['thresholdNits','HDR threshold','nits',0,10000,1],
+   ['ratio','Ratio',':1',1,16,.1],
+@@ -26,7 +32,7 @@ const compressorFields = [
+ const sameDestination = route => route===0||route===3;
+ const hasHighlightExpansion = p => sameDestination(p?.route)&&p.advanced?.baseCurve===hdrExpansion&&p.advanced.conversionPreset===true;
+ const usesNativeBase = p => sameDestination(p?.route)&&p.advanced?.conversionPreset===true&&
+-  [hdrExpansion,hdrCompressor].includes(p.advanced.baseCurve);
++  [hdrExpansion,hdrCompressor,dynamicCompression].includes(p.advanced.baseCurve);
+ const filtersUseSource = p => p?.advanced?.baseCurve===conversionIdentity&&p.advanced.conversionPreset===true;
+ const sdrExpansionSourcePeak = 122.976959;
+ const sourceFilterDomain = (route,peak) => route===1?Math.max(sdrExpansionSourcePeak,peak):10000;
+@@ -54,7 +60,7 @@ function graphAxis(max,pixelWidth=620,pixelHeight=0,outputMax=max,locale='en-US'
+   return {max,width,height,left,top,plotWidth:width-left-right,plotHeight:height-top-bottom,labels,inputLabels};
+ }
+ function referenceSampleKey(profile,levels) {
+-  return JSON.stringify([profile.route,profile.targetNits,levels.black,levels.white,levels.domain??profile.targetNits,levels.source,levels.circuit]);
++  return JSON.stringify([profile.route,profile.targetNits,levels.black,levels.white,levels.domain??profile.targetNits,levels.source,levels.circuit,levels.dynamicPeak]);
+ }
+ function stepFilterValue(key,value,direction) {
+   const magnitude=Math.abs(value);
+@@ -757,7 +763,10 @@ function startStudio() {
+     const black=profile.blackNits>=0?profile.blackNits:native?.black??0;
+     const white=profile.advanced?.referenceWhiteNits||
+       Math.min(native?.white??([1,3].includes(profile.route)?203:100),peak);
+-    return {black,white,peak,domain,source:native?.sourcePeak,circuit:native?.circuit,native,inheritedPeak,displayTarget};
++    const dynamicPeak=profile===draft&&a?.baseCurve===dynamicCompression&&native&&captureFresh&&
++      captureMatches(captureFrame,expectedFrame())&&Array.isArray(captureFrame.dynamicPeakNits)?
++        captureFrame.dynamicPeakNits:undefined;
++    return {black,white,peak,domain,source:native?.sourcePeak,circuit:native?.circuit,native,inheritedPeak,displayTarget,dynamicPeak};
+   }
+   function nextNits(value,direction){
+     const data=new Float32Array([value]),bits=new Uint32Array(data.buffer);
+@@ -929,11 +938,23 @@ function startStudio() {
+       : Number.isFinite(source)&&peak<=source?'Raise the target above the source peak to expand highlights.':'';
+     status('expansion-status',expansion?(expansionFeedback||expansionStatus):'');
+     const compressor=hasTonal()&&a?.baseCurve===hdrCompressor;
++    const dynamic=hasTonal()&&a?.baseCurve===dynamicCompression;
+     const controls=$('compressor-controls');
++    $('dynamic-compression-controls').hidden=!dynamic;
++    for(const [field,label] of dynamicFields){
++      const input=$('dynamic-compression-'+field),percent=field==='strength';
++      input.max=percent?100:Math.max(0,Math.floor(nextNits(draft.targetNits,-1)*100)/100);
++      const value=a?.dynamicCompression?.[field];
++      if(input!==document.activeElement)
++        input.value=Number.isFinite(value)?decimalValue(percent?value*100:value):'';
++      input.disabled=toneLocked()||!dynamic;
++      input.labels[0].textContent=t(label);
++      syncBaseSteps(input);
++    }
+     controls.hidden=!compressor;
+     const icon=$('base-compressor-icon');
+     const conversionBase=a?.conversionPreset&&key!==conversionIdentity;
+-    const glyph=compressor||draft.route===2&&conversionBase?filters.compressor[1]:
++    const glyph=compressor||dynamic||draft.route===2&&conversionBase?filters.compressor[1]:
+       expansion||draft.route===1&&conversionBase?filters.expansion[1]:'M3 19 21 5';
+     if(icon.dataset.glyph!==glyph){icon.innerHTML=filterIcon(glyph);icon.dataset.glyph=glyph;}
+     icon.hidden=!hasTonal();
+@@ -966,7 +987,7 @@ function startStudio() {
+     $('base-curve-control').hidden=!hasTonal();
+     const options=choices.map(([id,label,target])=>{
+       const supported=baseOptions.find(b=>b?.key===id);
+-      const blocked=id&&(!supported||supported.enabled===false||blockedOnLive||nativeClf||
++      const blocked=id&&(!supported||supported.enabled===false||blockedOnLive||nativeClf||id===dynamicCompression&&clf||
+         clf&&target!==undefined&&target!==draft.targetNits);
+       return option(id,label,selected===id,blocked);
+     }).join('')+(legacy?option('preview',base?.[1]?base[1]+' · preview only':'Circuit mapping · saved',true,true):
+@@ -976,6 +997,7 @@ function startStudio() {
+     select.value=selected;
+     select.disabled=toneLocked()||!hasTonal();
+     status('base-curve-status',hasTonal()?(nativeClf?'Remove the CLF to change the base mapping.':
++      dynamic&&ref.dynamicPeak?.[0]<0?'Scene analysis unavailable. Fixed compression is active.':
+       baseOptions.find(b=>b?.reason)?.reason||''):'');
+   }
+   async function changeTone(edit){
+@@ -1005,7 +1027,7 @@ function startStudio() {
+       button.disabled=input.disabled||!Number.isFinite(value)||
+         (button.dataset.baseStep==='1'?value>=Number(input.max):value<=Number(input.min));
+   }
+-  function bindBaseSteps(id,key,label,readValue){
++  function bindBaseSteps(id,key,label,readValue,step){
+     const input=$(id),value=input.closest('.recipe-value');
+     for(const [direction,text,action] of [[-1,'−','Decrease'],[1,'+','Increase']]){
+       const button=document.createElement('button');
+@@ -1016,7 +1038,7 @@ function startStudio() {
+       button.addEventListener('click',()=>{
+         const current=readValue?readValue():input.valueAsNumber;
+         if(input.disabled||!Number.isFinite(current))return;
+-        const stepped=stepFilterValue(key,current,direction);
++        const stepped=step===undefined?stepFilterValue(key,current,direction):current+step*direction;
+         input.value=Math.max(Number(input.min),Math.min(Number(input.max),stepped));
+         input.dispatchEvent(new Event('change',{bubbles:true}));
+       });
+@@ -1042,7 +1064,13 @@ function startStudio() {
+     }
+     const value=t.valueAsNumber;
+     expansionFeedback='';
+-    await changeTone(candidate=>{candidate.targetNits=value;candidate.advanced.autoPeak=false;});
++    await changeTone(candidate=>{
++      candidate.targetNits=value;
++      candidate.advanced.autoPeak=false;
++      const dynamic=candidate.advanced.dynamicCompression;
++      if(dynamic)dynamic.thresholdNits=Math.min(dynamic.thresholdNits,
++        Math.max(0,Math.floor(nextNits(value,-1)*100)/100));
++    });
+     if(page==='editor')restore();
+   },'change');
+   bind('sdr-output-gamma',async e=>{
+@@ -1099,6 +1127,22 @@ function startStudio() {
+     number.addEventListener('change',()=>update(number,false));
+     slider.addEventListener('input',()=>update(slider,true));
+   }
++  $('dynamic-compression-controls').innerHTML=dynamicFields.map(([key,label,unit,min,max,step])=>
++    '<div class="compressor-field"><label for="dynamic-compression-'+key+'">'+label+'</label>'+
++    '<div class="recipe-adjust"><span class="recipe-value"><input type="number" id="dynamic-compression-'+key+
++    '" min="'+min+'" max="'+max+'" step="any"><span>'+unit+'</span></span></div></div>').join('');
++  for(const [key,label,,min,,step] of dynamicFields){
++    const id='dynamic-compression-'+key, input=$(id);
++    bindBaseSteps(id,key==='thresholdNits'?'anchorNits':'strength',label.toLowerCase(),undefined,step);
++    bind(id,e=>{
++      if(e.target.disabled||toneLocked()||draft?.advanced?.baseCurve!==dynamicCompression)return;
++      const raw=e.target.valueAsNumber,percent=key==='strength';
++      const current=draft.advanced.dynamicCompression[key];
++      const value=Number.isFinite(raw)?Math.max(min,Math.min(Number(input.max),raw))/(percent?100:1):current;
++      input.value=decimalValue(value*(percent?100:1));
++      return changeTone(candidate=>{candidate.advanced.dynamicCompression[key]=value;});
++    },'change');
++  }
+   bind('base-curve',e=>{
+     const value=e.target.value;
+     const choice=profileBases[draft.route].find(([id])=>id===value);
+@@ -1108,11 +1152,17 @@ function startStudio() {
+     return changeTone(candidate=>{
+       const a=candidate.advanced;
+       if(value!==hdrCompressor)delete a.compressor;
++      if(value!==dynamicCompression)delete a.dynamicCompression;
+       if(value!==hdrExpansion)delete a.expansionStartNits;
+       if(value){
+         a.baseCurve=value;
+         a.conversionPreset=true;
+-        if(sameDestination(candidate.route)){
++        if(value===dynamicCompression){
++          if(a.autoPeak)candidate.targetNits=peak<10000?peak:candidate.targetNits<10000?candidate.targetNits:1000;
++          a.autoPeak=false;
++          delete a.peakRollOffNits;
++          a.dynamicCompression={thresholdNits:Math.round(candidate.targetNits*.55),strength:.75};
++        }else if(sameDestination(candidate.route)){
+           if(a.autoPeak)candidate.targetNits=peak<10000?peak:candidate.targetNits<10000?candidate.targetNits:1000;
+           a.autoPeak=false;
+           delete a.peakRollOffNits;
+@@ -1539,7 +1589,9 @@ function startStudio() {
+   function sampleProfile(profile,levels){
+     const args={profile:copy(profile),blackNits:levels.black,inheritedWhiteNits:levels.white,domainNits:levels.domain,samples:256};
+     if(levels.circuit)args.circuit=levels.circuit;
+-    if((profile.route===2||profile.route===3)&&Number.isFinite(levels.source)&&levels.source>0&&levels.source<=10000)
++    if(profile.advanced?.baseCurve===dynamicCompression){
++      if(levels.dynamicPeak)args.dynamicPeakNits=levels.dynamicPeak;
++    }else if((profile.route===2||profile.route===3)&&Number.isFinite(levels.source)&&levels.source>0&&levels.source<=10000)
+       args.sourcePeakNits=levels.source;
+     return api('previewQuick',args);
+   }
+@@ -2519,12 +2571,17 @@ function startStudio() {
+       await decoded.decode();
+       if(!current()||!captureMatches(f,expectedFrame()))return;
+       decoded.id='video-frame';decoded.alt=videoFrame.alt;
++      const previousDynamic=JSON.stringify(captureFrame?.dynamicPeakNits);
+       captureFrame=f;captureSerial=serial;captureFresh=true;
+       videoFrame.replaceWith(decoded);videoFrame=decoded;
+       $('capture-placeholder').hidden=true;
+       $('frame-badge').hidden=!live;$('frame-badge').textContent=live?.receipt.adjusted?'ADJUSTED ON TV':'ORIGINAL ON TV';
+       $('capture-status').hidden=true;
+       readFrameCrop();
++      if(draft?.advanced?.baseCurve===dynamicCompression&&previousDynamic!==JSON.stringify(f.dynamicPeakNits)){
++        queuePreview();
++        renderOutput();
++      }
+     }catch(e){if(current())waitCapture('Updating',e.message);}
+     finally{captureBusy=false;}
+   }
+diff --git a/system/shaders/GLES/2.0/gles_native_display_curve.frag b/system/shaders/GLES/2.0/gles_native_display_curve.frag
+index 8d30864..0319ab5 100644
+--- a/system/shaders/GLES/2.0/gles_native_display_curve.frag
++++ b/system/shaders/GLES/2.0/gles_native_display_curve.frag
+@@ -5,7 +5,7 @@ uniform highp sampler2D cb1Gain;
+ uniform highp vec3 cb1Luma;
+ uniform highp vec2 cb1Peaks;
+ #ifdef CB1_NATIVE_PROCESSING
+-uniform highp float cb1HasCurve;
++uniform highp float cb1HasCurve, cb1DynamicCap;
+ uniform highp vec4 cb1Stages;
+ uniform highp sampler2D cb1Scalar;
+ uniform highp vec4 cb1Values[4];
+@@ -103,6 +103,8 @@ highp vec4 cb1NativeCorrect(highp vec4 color, highp vec2 rangeCode)
+ #ifdef CB1_NATIVE_PROCESSING
+     if (any(greaterThan(cb1Stages,vec4(0.5))))
+         rgb=cb1NativeProfile(rgb);
++    if (cb1DynamicCap > 0.0)
++        rgb *= min(1.0, cb1DynamicCap / max(max(rgb.r,rgb.g),max(rgb.b,1e-8)));
+ #endif
+ #ifdef CB1_NATIVE_PQ
+         rgb = max(rgb,0.0) * (1.0/49.261085510253906);
+diff --git a/xbmc/application/Application.cpp b/xbmc/application/Application.cpp
+index 8c7aadf..2aa1f0c 100644
+--- a/xbmc/application/Application.cpp
++++ b/xbmc/application/Application.cpp
+@@ -939,6 +939,7 @@ void ServiceCaptureTaps(CApplicationPlayer& player, StudioCaptureDelivery& studi
+       result.frameInputPeakNits = KODI::WINDOWING::GBM::StudioInputPeak(*winSystem,result.identity);
+       result.frameSourcePeakNits = KODI::WINDOWING::GBM::StudioSourcePeak(*winSystem,result.identity);
+       result.frameOutputPeakNits = KODI::WINDOWING::GBM::StudioOutputPeak(*winSystem,result.identity);
++      result.dynamicPeak = KODI::WINDOWING::GBM::StudioDynamicPeak(*winSystem,result.identity);
+     }
+ #endif
+     if (!result.identity.Valid())
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index 34f9f5b..a37d29f 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -391,7 +391,9 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+       return {};
+     const bool hdrExpansion = HasPeakExpansion(draft);
+     const bool nativeBase = UsesNativeBaseMapping(draft);
+-    domain = nativeBase && !circuit ? 10000 : ConversionOutputPeak(draft, domain);
++    domain = nativeBase && !circuit ?
++        (HasDynamicCompression(draft) && draft.route == Route::SdrToSdr ? 100.0f : 10000.0f) :
++        ConversionOutputPeak(draft, domain);
+     if (nativeBase && (circuit == CurveCircuit::Hdr10Rendering || circuit == CurveCircuit::DvToHdr10))
+       domain = draft.targetNits;
+     QuickPreview preview;
+@@ -413,6 +415,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const bool hdrSource = hdrToSdr || hdrToHdr;
+     const auto standardBase = StandardConversionBase(draft);
+     const bool standard = standardBase.mode != PL_CB1_BASE_HDR;
++    const bool dynamic = HasDynamicCompression(draft);
+     const bool expansion = HasSdrExpansionBase(draft) || (!identity &&
+         (circuit == CurveCircuit::SdrExpansionHdr10 || circuit == CurveCircuit::SdrExpansionDv));
+     const bool nativeHdr = hdrToHdr && circuit &&
+@@ -424,7 +427,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const float sourcePeak = hdrSource ? (standard ? 1000 : ResolveExpansionSource(advanced.sourcePeakNits)) :
+         (standard ? 100 : sdrReferencePeak);
+     const float sourceDomain = hdrSource ? SourcePeak(draft.route) : sdrReferencePeak;
+-    const auto hdrMapping = standard ? standardBase : HdrBase(draft, preview.resolvedPeak, sourcePeak);
++    const auto hdrMapping = standard ? standardBase : HdrBase(draft, preview.resolvedPeak,
++        dynamic ? advanced.sourcePeakNits : sourcePeak);
+     if (!pl_cb1_hdr_mapping_valid(hdrMapping))
+       return {};
+     const bool mapped = pl_cb1_hdr_mapping_active(hdrMapping);
+@@ -446,7 +450,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+       }
+     }
+     preview.sourcePeak = sourcePeak;
+-    preview.representative = hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
++    preview.representative = dynamic ? !advanced.sourcePeakNits :
++        hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+         !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+     const bool filters = pl_cb1_processing_quick_active(&processing) || processing.mask;
+     const auto outputFilter = [&](float nits) {
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index bc22563..0665fa6 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -344,7 +344,7 @@ private:
+     if (op == "previewQuick")
+     {
+       if (!Fields(request, {"op","version","profile","blackNits","inheritedWhiteNits","samples"},
+-                         {"domainNits", "circuit", "sourcePeakNits"}) ||
++                         {"domainNits", "circuit", "sourcePeakNits", "dynamicPeakNits"}) ||
+           (request.contains("domainNits") && !request["domainNits"].is_number()) ||
+           (request.contains("circuit") && !request["circuit"].is_string()) ||
+           (request.contains("sourcePeakNits") && !request["sourcePeakNits"].is_number()) ||
+@@ -370,7 +370,21 @@ private:
+           return Error("target-mismatch");
+         circuit = signature->circuit;
+       }
+-      if (request.contains("sourcePeakNits") &&
++      if (request.contains("dynamicPeakNits"))
++      {
++        const auto& peaks = request["dynamicPeakNits"];
++        if (!ToneCurves::HasDynamicCompression(draft) || !peaks.is_array() || peaks.size() != 2 ||
++            !peaks[0].is_number() || !peaks[1].is_number())
++          return Error("invalid-source-peak");
++        const auto scene = peaks[0].get<float>();
++        const auto fallback = peaks[1].get<float>();
++        if (!std::isfinite(scene) || scene < -1 || scene > 10000 ||
++            !std::isfinite(fallback) || fallback <= 0 || fallback > 10000)
++          return Error("invalid-source-peak");
++        draft.advanced->sourcePeakNits = std::clamp(scene, 0.0f, ToneCurves::SourcePeak(draft.route));
++        draft.advanced->previewDynamicFallbackNits = fallback;
++      }
++      else if (request.contains("sourcePeakNits") && !ToneCurves::HasDynamicCompression(draft) &&
+           (draft.route == ToneCurves::Route::HdrToSdr || draft.route == ToneCurves::Route::HdrToHdr10))
+       {
+         const auto nits = request["sourcePeakNits"].get<float>();
+@@ -419,6 +433,8 @@ private:
+           response["bases"].push_back({{"key", "hdr-compressor"}, {"label", "Highlight Compression"},
+               {"enabled", supported}, {"reason", reason}});
+         }
++        if (draft.route != ToneCurves::Route::SdrToHdr10)
++          addBase("dynamic-compression", "Dynamic Highlight Compression");
+         if (!preview->sourcePoints.empty())
+         {
+           if (draft.advanced->baseCurve != ToneCurves::BaseCurve::Neutral)
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index 39f5b90..0af15b6 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -147,9 +147,9 @@ enum class BaseCurve
+ {
+   Neutral, HdrToSdr, SdrToHdr, HdrPeakExpansion, HdrCompressor,
+   ConversionIdentity, SdrReference, SdrBrightRoom, SdrSoftExpansion, SdrExtendedExpansion,
+-  Bt2408, Bt2446A, Bt2446AInverse,
++  Bt2408, Bt2446A, Bt2446AInverse, DynamicCompression,
+ };
+-constexpr unsigned PROFILE_SCHEMA_MAX = 13;
++constexpr unsigned PROFILE_SCHEMA_MAX = 14;
+ inline constexpr size_t MAX_TONAL_RANGES = 4;
+ struct TonalRange
+ {
+@@ -266,6 +266,8 @@ struct AdvancedSettings
+   bool conversionPreset{};
+   float peakRollOffNits{}, expansionStartNits{};
+   SourceCompressor compressor{};
++  float dynamicThresholdNits{}, dynamicStrength{};
++  float previewDynamicFallbackNits{}; // Request-local playback evidence, never serialised.
+ 
+   bool Active() const
+   {
+@@ -385,9 +387,15 @@ inline bool HasHdrPeakCompressor(const Curve& curve)
+       curve.advanced->baseCurve == BaseCurve::HdrCompressor;
+ }
+ 
++inline bool HasDynamicCompression(const Curve& curve)
++{
++  return HasConversionPreset(curve) && curve.advanced->baseCurve == BaseCurve::DynamicCompression;
++}
++
+ inline bool UsesNativeBaseMapping(const Curve& curve)
+ {
+-  return HasPeakExpansion(curve) || HasHdrPeakCompressor(curve);
++  return HasPeakExpansion(curve) || HasHdrPeakCompressor(curve) ||
++      (HasDynamicCompression(curve) && curve.route != Route::HdrToSdr);
+ }
+ 
+ inline bool SupportsHdrBaseMapping(CurveCircuit circuit)
+@@ -407,6 +415,14 @@ inline float HdrBaseTarget(const Curve& curve, std::optional<CurveCircuit> circu
+ 
+ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source = 0)
+ {
++  if (HasDynamicCompression(curve))
++  {
++    const auto& a = *curve.advanced;
++    const float fallback = a.previewDynamicFallbackNits > 0 ? a.previewDynamicFallbackNits :
++        curve.route == Route::SdrToSdr ? 100.0f : 1000.0f;
++    return {source, target, 0, {}, PL_CB1_BASE_DYNAMIC_COMPRESSION,
++        {std::min(a.dynamicThresholdNits, target * .99f), a.dynamicStrength, fallback}};
++  }
+   if (HasPeakExpansion(curve))
+   {
+     if (curve.route == Route::SdrToSdr)
+@@ -491,6 +507,8 @@ inline unsigned AdvancedSchema(const Curve& curve)
+ {
+   if (!curve.advanced || !curve.advanced->tonalRanges)
+     return 4;
++  if (HasDynamicCompression(curve))
++    return 14;
+   if (curve.advanced->baseCurve >= BaseCurve::ConversionIdentity ||
+       (curve.route == Route::SdrToSdr &&
+        (curve.advanced->baseCurve == BaseCurve::HdrCompressor || curve.advanced->baseCurve == BaseCurve::HdrPeakExpansion)))
+@@ -534,7 +552,12 @@ inline bool ValidAdvanced(const Curve& curve)
+     const bool sdrFixed = a.baseCurve == BaseCurve::SdrReference ||
+         a.baseCurve == BaseCurve::SdrBrightRoom || a.baseCurve == BaseCurve::Bt2446A;
+     const bool sameDomain = curve.route == Route::HdrToHdr10 || curve.route == Route::SdrToSdr;
++    const bool dynamic = a.baseCurve == BaseCurve::DynamicCompression;
+     const bool correctBase = a.baseCurve == BaseCurve::Neutral ||
++        (dynamic && curve.route != Route::SdrToHdr10 && a.conversionPreset &&
++         !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
++         bounded(a.dynamicThresholdNits, 0, std::nextafter(curve.targetNits, 0.0f)) &&
++         bounded(a.dynamicStrength, 0, 1)) ||
+         (a.baseCurve == BaseCurve::ConversionIdentity && a.conversionPreset && !a.autoPeak &&
+          (curve.route == Route::SdrToHdr10 || curve.route == Route::HdrToSdr)) ||
+         (fixed && a.conversionPreset && !a.autoPeak && curve.targetNits == fixed &&
+@@ -548,7 +571,8 @@ inline bool ValidAdvanced(const Curve& curve)
+         (a.baseCurve == BaseCurve::HdrPeakExpansion && sameDomain &&
+          a.conversionPreset && !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
+          a.expansionStartNits >= 0 && a.expansionStartNits < curve.targetNits);
+-    if (!correctBase || !pl_cb1_compressor_valid(a.compressor) ||
++    if (!correctBase || (!dynamic && (a.dynamicThresholdNits || a.dynamicStrength)) ||
++        !pl_cb1_compressor_valid(a.compressor) ||
+         (a.baseCurve != BaseCurve::HdrCompressor && a.compressor.ratio != 0) ||
+         (a.baseCurve != BaseCurve::HdrPeakExpansion && a.expansionStartNits != 0) ||
+         (a.conversionPreset && a.baseCurve == BaseCurve::Neutral) || a.shadowStrength != 0 || a.highlightStrength != 0 ||
+@@ -588,7 +612,8 @@ inline bool ValidAdvanced(const Curve& curve)
+       return false;
+   }
+   else if (a.autoPeak || a.baseCurve != BaseCurve::Neutral || a.conversionPreset ||
+-           a.peakRollOffNits != 0 || a.expansionStartNits != 0 || a.compressor != SourceCompressor{})
++           a.peakRollOffNits != 0 || a.expansionStartNits != 0 || a.compressor != SourceCompressor{} ||
++           a.dynamicThresholdNits || a.dynamicStrength)
+     return false;
+ 
+   return !curve.curveEnabled && curve.points.empty() &&
+@@ -863,7 +888,7 @@ inline constexpr std::array RANGE_SHAPES{"standard", "progressive", "late"};
+ inline constexpr std::array BASE_CURVES{"neutral", "hdr-to-sdr", "sdr-to-hdr",
+     "hdr-peak-expansion", "hdr-compressor", "conversion-identity", "sdr-reference",
+     "sdr-bright-room", "sdr-soft-expansion", "sdr-extended-expansion",
+-    "bt2408", "bt2446-a", "bt2446-a-inverse"};
++    "bt2408", "bt2446-a", "bt2446-a-inverse", "dynamic-compression"};
+ 
+ inline Json EncodeAdvanced(const AdvancedSettings& a)
+ {
+@@ -907,6 +932,9 @@ inline Json EncodeAdvanced(const AdvancedSettings& a)
+       out["peakRollOffNits"] = a.peakRollOffNits;
+     if (a.baseCurve == BaseCurve::HdrPeakExpansion)
+       out["expansionStartNits"] = a.expansionStartNits;
++    if (a.baseCurve == BaseCurve::DynamicCompression)
++      out["dynamicCompression"] = {{"thresholdNits", a.dynamicThresholdNits},
++                                   {"strength", a.dynamicStrength}};
+     if (a.compressor.ratio)
+       out["compressor"] = {{"thresholdNits", a.compressor.threshold_nits},
+           {"ratio", a.compressor.ratio}, {"kneeStops", a.compressor.knee_stops}};
+@@ -925,8 +953,9 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+   const bool rollOff = value.contains("peakRollOffNits");
+   const bool expansionStart = value.contains("expansionStartNits");
+   const bool compressor = value.contains("compressor");
+-  if (value.size() != 10u + ranges + peak + base + preset + rollOff + expansionStart + compressor ||
+-      (!ranges && (peak || base || preset || rollOff || expansionStart || compressor)) ||
++  const bool dynamic = value.contains("dynamicCompression");
++  if (value.size() != 10u + ranges + peak + base + preset + rollOff + expansionStart + compressor + dynamic ||
++      (!ranges && (peak || base || preset || rollOff || expansionStart || compressor || dynamic)) ||
+       (rollOff && !value["peakRollOffNits"].is_number()) ||
+       (expansionStart && (!value["expansionStartNits"].is_number() ||
+                          value["expansionStartNits"].get<float>() < 0)) ||
+@@ -978,6 +1007,17 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+     if (!pl_cb1_compressor_valid(result.compressor) || !result.compressor.ratio)
+       return {};
+   }
++  if ((result.baseCurve == BaseCurve::DynamicCompression) != dynamic)
++    return {};
++  if (dynamic)
++  {
++    const auto& d = value["dynamicCompression"];
++    if (!d.is_object() || d.size() != 2 || !d.contains("thresholdNits") ||
++        !d["thresholdNits"].is_number() || !d.contains("strength") || !d["strength"].is_number())
++      return {};
++    result.dynamicThresholdNits = d["thresholdNits"].get<float>();
++    result.dynamicStrength = d["strength"].get<float>();
++  }
+   result.tonalRanges.emplace();
+   for (const auto& row : rows)
+   {
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index e28827a..6a65159 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -167,7 +167,8 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+       config.sdr_white_nits = std::min(config.sdr_white_nits, config.target_nits);
+     }
+     const float target = HdrBaseTarget(curve, selected, config.target_nits);
+-    config.hdr_mapping = HdrBase(curve, target, curve.advanced->sourcePeakNits);
++    config.hdr_mapping = HdrBase(curve, target,
++        HasDynamicCompression(curve) ? 0 : curve.advanced->sourcePeakNits);
+     if (!pl_cb1_hdr_mapping_valid(config.hdr_mapping))
+       return false;
+   }
+@@ -188,6 +189,8 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_IDENTITY};
+     else if (HasSdrExpansionBase(curve) && (*selected == CurveCircuit::SdrToHdr10))
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_SDR_EXPANSION};
++    else if (HasDynamicCompression(curve))
++      config.hdr_mapping = HdrBase(curve, peak);
+     else
+       config.hdr_mapping = StandardConversionBase(curve);
+   }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 3e81658..2dcec03 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -3811,6 +3811,14 @@ float CDVBridgeGLES::StudioSourcePeak() const
+   return dvbridge_renderer_read_studio_source_peak(m_renderer, &m_pendingIdentity, &peak) ? peak : -1.0f;
+ }
+ 
++std::array<float, 2> CDVBridgeGLES::StudioDynamicPeak() const
++{
++  std::array<float, 2> result{};
++  if (m_pendingCurveRevision)
++    dvbridge_renderer_studio_dynamic_peak(m_renderer,&result[0],&result[1]);
++  return result;
++}
++
+ float CDVBridgeGLES::StudioOutputPeak() const
+ {
+   // Dolby TV-led presentation can apply another mapping after this output.
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 6060266..d2dcaa6 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -64,6 +64,7 @@ public:
+   float StudioInputPeak() const;
+   float StudioSourcePeak() const;
+   float StudioOutputPeak() const;
++  std::array<float, 2> StudioDynamicPeak() const;
+   std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> StudioPeakAttempt() const;
+   bool RegradedNativeDV() const
+   {
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 382b000..52b7232 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -1553,6 +1553,7 @@ void CLinuxRendererGLES::UnInit()
+     outputStopped = window->CancelDeferredOrdinaryVideo();
+   m_nativeCurveDomain = 0;
+   m_nativeToneCurve.reset();
++  m_nativeDynamicPeak.reset();
+   m_acceptedNativeToneCurve.reset();
+   m_nativeCurveKey = m_acceptedNativeCurveKey = m_linkedNativeCurveKey = {};
+   m_shaderUpscaler.reset();
+@@ -2451,7 +2452,8 @@ bool CLinuxRendererGLES::NativeStudioPeakRequested() const
+ 
+ void CLinuxRendererGLES::SampleNativeStudioPeak(const NativeCurveDraw& draw,
+                                                const CPictureBuffer& buffer,
+-                                               const std::function<bool(const float*)>& replay)
++                                               const std::function<bool(const float*)>& replay,
++                                               bool studio)
+ {
+   using namespace CB1::ToneCurves;
+   using KODI::UTILS::Eotf;
+@@ -2509,14 +2511,18 @@ void CLinuxRendererGLES::SampleNativeStudioPeak(const NativeCurveDraw& draw,
+   const auto [span, black] = KODI::WINDOWING::GBM::SDROutputRange(
+       !m_fullRange, sdrGamutConversion ? window->GetOutputBitDepth() : 10);
+   const NativePeakSignal signal{domain, wide, black, span};
+-  const float input = ReadNativeStudioPeak(region, signal, replay);
++  const float input = ReadNativeStudioPeak(region, signal, replay,
++      m_nativeDynamicPeak.get(), studio);
++  if (!studio)
++    return;
+   // A corrected draw is already in the film framebuffer. Its input replay
+   // excludes the profile, while this bounded read measures its actual output.
+   const bool isolated = !glIsEnabled(GL_BLEND) && !glIsEnabled(GL_DEPTH_TEST) &&
+                         !glIsEnabled(GL_STENCIL_TEST);
+   const float output = !replay ? input : isolated ? ReadNativeStudioPeak(region, signal) : -1.0f;
+   window->StageNativeStudioPeak({buffer.informationGeneration, buffer.informationGeneration,
+-      buffer.sourceSerial, draw.selectionRevision, draw.curveId, draw.profileRevision}, input, output);
++      buffer.sourceSerial, draw.selectionRevision, draw.curveId, draw.profileRevision}, input, output,
++      draw.dynamicPeak);
+ }
+ 
+ void CLinuxRendererGLES::StageNativeCurve(const NativeCurveDraw& draw, const CPictureBuffer& buffer,
+@@ -2623,7 +2629,10 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+     }
+   }
+   if (!HasCurveChoice(circuit, preferences))
++  {
++    m_nativeDynamicPeak.reset();
+     return draw;
++  }
+   if (!draw.available)
+   {
+     RefuseNativeCurve(draw, buffer, requested);
+@@ -2652,8 +2661,30 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+     base.source_peak = ResolveExpansionSource(sourcePeak > 0 && sourcePeak <= 10000 ?
+         sourcePeak : base.source_peak);
+   }
++  if (base.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION && hdr && buffer.hasDisplayMetadata &&
++      buffer.displayMetadata.has_luminance)
++  {
++    const auto peak = av_q2d(buffer.displayMetadata.max_luminance);
++    if (peak > 0 && peak <= 10000)
++      base.dynamic.fallback_peak = peak;
++  }
++  if (base.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION && base.dynamic.strength)
++  {
++    if (!m_nativeDynamicPeak)
++      m_nativeDynamicPeak = std::make_unique<NativeDynamicPeak>();
++    base.source_peak = m_nativeDynamicPeak->Begin(buffer.informationGeneration,
++        resolved->revision,buffer.sourceSerial,buffer.hdr10PlusCurvePts);
++    draw.dynamicSample = m_nativeDynamicPeak->WantsSample();
++  }
++  else
++    m_nativeDynamicPeak.reset();
++  if (base.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION)
++    draw.dynamicPeak = {m_nativeDynamicPeak && m_nativeDynamicPeak->Unavailable() ? -1 : base.source_peak,
++        base.dynamic.fallback_peak};
++  const auto peakKey = std::hash<float>{}(base.source_peak) ^
++      (std::hash<float>{}(base.dynamic.fallback_peak) << 1);
+   const NativeCurveKey key{circuit, resolved->profile_id, resolved->profile_revision,
+-                           resolved->revision, std::hash<float>{}(base.source_peak)};
++                           resolved->revision, peakKey};
+   if (m_nativeToneCurve)
+   {
+     if (window->NativeToneCurveWasAccepted(buffer.informationGeneration, std::get<0>(m_nativeCurveKey),
+@@ -2681,7 +2712,16 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+         profile.source[i] = resolved->points[i].source_nits;
+         profile.output[i] = resolved->points[i].output_nits;
+       }
+-      auto candidate = std::make_unique<NativeToneCurve>(DVBRIDGE::NextRevision());
++      // Scene updates only replace the video LUT contents. Keep the accepted
++      // profile transaction and normal async presentation for the same profile.
++      const auto* accepted = m_acceptedNativeToneCurve.get();
++      const uint64_t revision = base.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION && accepted &&
++          std::get<0>(m_acceptedNativeCurveKey) == circuit &&
++          std::get<1>(m_acceptedNativeCurveKey) == resolved->profile_id &&
++          std::get<2>(m_acceptedNativeCurveKey) == resolved->profile_revision &&
++          std::get<3>(m_acceptedNativeCurveKey) == resolved->revision
++          ? accepted->ResourceRevision() : DVBRIDGE::NextRevision();
++      auto candidate = std::make_unique<NativeToneCurve>(revision);
+       if (!candidate->Prepare(format, profile, base))
+       {
+         draw.available = false;
+@@ -2899,7 +2939,8 @@ bool CLinuxRendererGLES::RenderSinglePass(int index, int field)
+       }
+     }
+     StageNativeCurve(*curveDraw, buf);
+-    if (curveDraw->pixelsChanged && NativeStudioPeakRequested())
++    const bool studio = curveDraw->pixelsChanged && NativeStudioPeakRequested();
++    if (curveDraw->dynamicSample || studio)
+     {
+       // The admitted profile path has no tone mapping, crop mismatch or
+       // shader scaler. Replay its ordinary YUV pass, not the applied curve,
+@@ -2973,7 +3014,7 @@ bool CLinuxRendererGLES::RenderSinglePass(int index, int field)
+         glBindTexture(GL_TEXTURE_2D, oldDither);
+         glActiveTexture(GL_TEXTURE0);
+         return ok;
+-      });
++      }, studio);
+     }
+   }
+ #endif
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 587b601..87f66c4 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -18,6 +18,7 @@
+ #ifdef HAVE_DVBRIDGE
+ #include "DVBridgeGLES.h"
+ #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
++namespace CB1::ToneCurves { class NativeDynamicPeak; }
+ class NativeToneCurve;
+ #endif
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+@@ -292,8 +293,9 @@ protected:
+     CB1::ToneCurves::CurveCircuit circuit;
+     uint64_t selectionRevision{}, curveId{}, profileRevision{}, configRevision{}, resourceRevision{};
+     std::string name;
+-    bool pixelsChanged{}, rejected{}, available{};
++    bool pixelsChanged{}, rejected{}, available{}, dynamicSample{};
+     NativeToneCurve* lut{};
++    std::array<float, 2> dynamicPeak{};
+   };
+   std::optional<NativeCurveDraw> PrepareNativeCurve(const CPictureBuffer& buffer, int field);
+   void RefuseNativeCurve(NativeCurveDraw& draw, const CPictureBuffer& buffer, uint64_t requested, bool canPresentNone = true);
+@@ -301,10 +303,12 @@ protected:
+   void StageNativeCurve(const NativeCurveDraw& draw, const CPictureBuffer& buffer, bool sample = true);
+   bool NativeStudioPeakRequested() const;
+   void SampleNativeStudioPeak(const NativeCurveDraw& draw, const CPictureBuffer& buffer,
+-                              const std::function<bool(const float*)>& replay = {});
++                              const std::function<bool(const float*)>& replay = {},
++                              bool studio = true);
+   void AbandonNativeCurveFrame();
+   bool EnsureNativeCurveShader(int domain);
+   std::unique_ptr<NativeToneCurve> m_nativeToneCurve, m_acceptedNativeToneCurve;
++  std::unique_ptr<CB1::ToneCurves::NativeDynamicPeak> m_nativeDynamicPeak;
+   std::unique_ptr<Shaders::GLES::BaseYUV2RGBGLSLShader> m_nativeCurveShader;
+   int m_nativeCurveDomain{}, m_nativeCurveCompiledDomain{};
+   using NativeCurveKey = std::tuple<CB1::ToneCurves::CurveCircuit,uint64_t,uint64_t,uint64_t,uint64_t>;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index cb39615..d148b3a 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -8,7 +8,8 @@
+ namespace CB1::ToneCurves
+ {
+ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signal,
+-                           const std::function<bool(const float*)>& replay)
++                           const std::function<bool(const float*)>& replay,
++                           NativeDynamicPeak* dynamic, bool studio)
+ {
+   using namespace KODI::RENDERING::CAPTURE;
+   if (region[2] <= 0 || region[3] <= 0)
+@@ -57,7 +58,8 @@ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signa
+     glActiveTexture(GL_TEXTURE0);
+     glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+ 
+-    const double scale = std::min({1.0, 640.0 / region[2], 360.0 / region[3]});
++    const double scale = !dynamic ? std::min({1.0, 640.0 / region[2], 360.0 / region[3]}) :
++        std::min({1.0, 128.0 / region[2], 72.0 / region[3]});
+     const int width = std::max(1, static_cast<int>(region[2] * scale));
+     const int height = std::max(1, static_cast<int>(region[3] * scale));
+     GLuint framebuffer{}, target{};
+@@ -90,8 +92,13 @@ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signa
+       glViewport(0, 0, width, height);
+       const GLfloat clear[4]{};
+       glClearBufferfv(GL_COLOR, 0, clear);
+-      ok = replay(projection) && glGetError() == GL_NO_ERROR &&
+-           ReadFramebufferRegion(0, 0, width, height, std::min(bits, 10), false, pixels);
++      if (replay(projection) && glGetError() == GL_NO_ERROR)
++      {
++        if (studio)
++          ok = ReadFramebufferRegion(0, 0, width, height, std::min(bits, 10), false, pixels);
++        if (dynamic)
++          dynamic->Queue(width, height, bits, signal);
++      }
+     }
+     glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
+     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
+@@ -117,4 +124,108 @@ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signa
+   const bool clean = glGetError() == GL_NO_ERROR;
+   return ok && clean ? DecodeNativeStudioPeak(pixels, signal) : -1.0f;
+ }
++NativeDynamicPeak::~NativeDynamicPeak()
++{
++  Reset();
++}
++
++void NativeDynamicPeak::Reset()
++{
++  if (m_fence)
++    glDeleteSync(m_fence);
++  if (m_buffer)
++    glDeleteBuffers(1, &m_buffer);
++  m_fence = nullptr;
++  m_buffer = 0;
++  m_scene = {};
++  m_generation = m_revision = m_serial = 0;
++  m_cadence = m_width = m_height = 0;
++  m_sample = m_unavailable = false;
++}
++
++float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, uint64_t serial, double pts)
++{
++  if (generation != m_generation || revision != m_revision || pts < m_pts)
++    Reset();
++  m_generation = generation;
++  m_revision = revision;
++  m_pts = pts;
++  m_sample = m_serial != serial && m_cadence++ % 3 == 0;
++  m_serial = serial;
++  if (!m_fence || m_unavailable)
++    return m_unavailable ? 0 : m_scene.mapped_nits;
++  const auto status = glClientWaitSync(m_fence, 0, 0);
++  if (status == GL_TIMEOUT_EXPIRED)
++    return m_scene.mapped_nits;
++  glDeleteSync(m_fence);
++  m_fence = nullptr;
++  if (status == GL_WAIT_FAILED)
++  {
++    m_unavailable = true;
++    glGetError();
++    return 0;
++  }
++  GLint previous{};
++  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous);
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, m_buffer);
++  const size_t size = m_width * m_height * 4;
++  if (const auto* data = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, size, GL_MAP_READ_BIT))
++  {
++    KODI::RENDERING::CAPTURE::ReadbackBuffer pixels;
++    pixels.pixels = std::make_unique<uint8_t[]>(size);
++    std::memcpy(pixels.pixels.get(), data, size);
++    pixels.width = m_width;
++    pixels.height = m_height;
++    pixels.stride = m_width * 4;
++    pixels.format = m_format;
++    if (glUnmapBuffer(GL_PIXEL_PACK_BUFFER))
++      DecodeNativeStudioPeak(pixels, m_signal, &m_scene);
++    else
++      m_unavailable = true;
++  }
++  else
++    m_unavailable = true;
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, previous);
++  if (glGetError() != GL_NO_ERROR)
++    m_unavailable = true;
++  return m_unavailable ? 0 : m_scene.mapped_nits;
++}
++
++void NativeDynamicPeak::Queue(unsigned width, unsigned height, int bits, const NativePeakSignal& signal)
++{
++  if (!WantsSample())
++    return;
++  GLint type = GL_UNSIGNED_BYTE;
++  if (bits > 8)
++  {
++    GLint format{};
++    glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_FORMAT, &format);
++    glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_TYPE, &type);
++    if (format != GL_RGBA || type != GL_UNSIGNED_INT_2_10_10_10_REV)
++    {
++      m_unavailable = true;
++      return;
++    }
++  }
++  if (!m_buffer)
++    glGenBuffers(1, &m_buffer);
++  if (!m_buffer)
++  {
++    m_unavailable = true;
++    return;
++  }
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, m_buffer);
++  if (m_width != width || m_height != height)
++    glBufferData(GL_PIXEL_PACK_BUFFER, width * height * 4, nullptr, GL_STREAM_READ);
++  m_width = width;
++  m_height = height;
++  m_signal = signal;
++  m_format = bits > 8 ? AV_PIX_FMT_X2BGR10LE : AV_PIX_FMT_RGBA;
++  glReadPixels(0, 0, width, height, GL_RGBA, type, nullptr);
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
++  if (glGetError() == GL_NO_ERROR)
++    m_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
++  if (!m_fence)
++    m_unavailable = true;
++}
+ } // namespace CB1::ToneCurves
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index 27ce882..b57ea54 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -4,7 +4,11 @@
+ #include "VideoShaders/NativeCurveDomain.h"
+ #include "rendering/capture/CaptureReadback.h"
+ 
++#include <libplacebo/cb1_processing.h>
++#include <GLES3/gl3.h>
++
+ #include <algorithm>
++#include <array>
+ #include <cmath>
+ #include <cstdint>
+ #include <cstring>
+@@ -23,7 +27,7 @@ struct NativePeakSignal
+ 
+ // Decode actual sampled RGB into the native curve's display-referred nits.
+ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuffer& pixels,
+-                                    const NativePeakSignal& signal)
++                                    const NativePeakSignal& signal, pl_cb1_scene_peak* scene = nullptr)
+ {
+   using Shaders::GLES::NativeCurveDomain;
+   if (!pixels.pixels || !pixels.width || !pixels.height || signal.span <= 0 ||
+@@ -64,6 +68,7 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+   const float kb = signal.wide ? 0.0593f : 0.0722f;
+   const float kg = 1.0f - kr - kb;
+   float peak = 0.0f;
++  std::array<uint32_t, PL_CB1_DYNAMIC_BINS> bins{};
+   for (unsigned y = 0; y < pixels.height; ++y)
+   {
+     const auto* row = pixels.pixels.get() + size_t(y) * pixels.stride;
+@@ -89,9 +94,21 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+         g = p[1];
+         b = p[2];
+       }
+-      peak = std::max(peak, kr * linear[r] + kg * linear[g] + kb * linear[b]);
++      const float y = kr * linear[r] + kg * linear[g] + kb * linear[b];
++      peak = std::max(peak, y);
++      if (scene)
++      {
++        const float nits = signal.domain == NativeCurveDomain::Pq2020 ? y * 10000.0f :
++            signal.domain == NativeCurveDomain::Hlg2020 ? 1000.0f * std::pow(y, 1.2f) :
++            y * 100.0f;
++        if (nits > .001f)
++          ++bins[1 + static_cast<unsigned>(std::clamp(std::floor(8 * std::log2(nits)) +
++              80.0f, 0.0f, float(PL_CB1_DYNAMIC_BINS - 2)))];
++      }
+     }
+   }
++  if (scene)
++    return pl_cb1_update_scene_peak(scene, bins.data());
+   if (signal.domain == NativeCurveDomain::Pq2020)
+     return peak * 10000.0f;
+   if (signal.domain == NativeCurveDomain::Hlg2020)
+@@ -99,8 +116,31 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+   return peak * 100.0f;
+ }
+ 
++class NativeDynamicPeak
++{
++public:
++  ~NativeDynamicPeak();
++  void Reset();
++  float Begin(uint64_t generation, uint64_t revision, uint64_t serial, double pts);
++  bool WantsSample() const { return m_sample && !m_fence && !m_unavailable; }
++  bool Unavailable() const { return m_unavailable; }
++  void Queue(unsigned width, unsigned height, int bits, const NativePeakSignal& signal);
++
++private:
++  GLuint m_buffer{};
++  GLsync m_fence{};
++  unsigned m_width{}, m_height{}, m_cadence{};
++  uint64_t m_generation{}, m_revision{}, m_serial{};
++  double m_pts{};
++  NativePeakSignal m_signal{};
++  AVPixelFormat m_format{AV_PIX_FMT_NONE};
++  pl_cb1_scene_peak m_scene{};
++  bool m_sample{}, m_unavailable{};
++};
++
+ // Region is in framebuffer coordinates. The optional replay projects the exact
+ // visible video rect into a bounded private target, with no profile or GUI.
+ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signal,
+-                           const std::function<bool(const float*)>& replay = {});
++                           const std::function<bool(const float*)>& replay = {},
++                           NativeDynamicPeak* dynamic = nullptr, bool studio = true);
+ } // namespace CB1::ToneCurves
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.cpp
+index dfd6a9c..df826f7 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.cpp
+@@ -147,6 +147,7 @@ bool NativeToneCurve::Prepare(Shaders::GLES::NativeCurveDomain domain,
+     std::copy_n(next.m_importedMin,3,m_importedMin);
+     std::copy_n(next.m_importedMax,3,m_importedMax);
+     m_importedSize=next.m_importedSize;
++    m_dynamicCap=base.mode==PL_CB1_BASE_DYNAMIC_COMPRESSION ? base.target_peak / PL_COLOR_SDR_WHITE : 0;
+     m_peakNorm=next.m_peakNorm;
+     m_inversePeakPQ=next.m_inversePeakPQ;
+     std::copy_n(next.m_luma,3,m_luma);
+@@ -179,6 +180,7 @@ bool NativeToneCurve::Link(unsigned program, bool limited) const
+     const GLint minimum=glGetUniformLocation(program,"cb1ImportedMin");
+     const GLint maximum=glGetUniformLocation(program,"cb1ImportedMax");
+     const GLint size=glGetUniformLocation(program,"cb1ImportedSize");
++    const GLint cap=glGetUniformLocation(program,"cb1DynamicCap");
+     if (lut < 0 || luma < 0 || peaks < 0 || range < 0 || hasCurve < 0 ||
+         stages < 0 || scalar < 0 || colors < 0 || gain < 0 || offset < 0 || levels < 0 || imported < 0 ||
+         minimum < 0 || maximum < 0 || size < 0)
+@@ -201,6 +203,8 @@ bool NativeToneCurve::Link(unsigned program, bool limited) const
+     glUniform3fv(minimum,1,m_importedMin);
+     glUniform3fv(maximum,1,m_importedMax);
+     glUniform1f(size,m_importedSize);
++    if (cap >= 0)
++        glUniform1f(cap,m_dynamicCap);
+     // A previous program can have been deleted while still current during a
+     // domain change; its name ceases to exist as soon as we bind this one.
+     glUseProgram(prior && glIsProgram(prior) ? prior : 0);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.h
+index 9235169..8dbebc0 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeToneCurve.h
+@@ -28,6 +28,6 @@ private:
+     float m_stages[4]{}, m_values[16]{};
+     float m_calibration[9]{};
+     float m_importedMin[3]{}, m_importedMax[3]{}, m_importedSize{};
+-    float m_peakNorm{}, m_inversePeakPQ{};
++    float m_peakNorm{}, m_inversePeakPQ{}, m_dynamicCap{};
+     float m_luma[3]{};
+ };
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index e964fa5..17fd224 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -138,6 +138,8 @@ Json Capture(bool framePeak)
+     response["frameInputPeakNits"]=result.frameInputPeakNits;
+   if(framePeak && std::isfinite(result.frameOutputPeakNits) && result.frameOutputPeakNits>=0)
+     response["frameOutputPeakNits"]=result.frameOutputPeakNits;
++  if (framePeak && result.dynamicPeak[1] > 0)
++    response["dynamicPeakNits"] = result.dynamicPeak;
+   return response;
+ }
+ Json PlayerState()
+diff --git a/xbmc/rendering/capture/CaptureService.cpp b/xbmc/rendering/capture/CaptureService.cpp
+index 67683c5..1cfe01c 100644
+--- a/xbmc/rendering/capture/CaptureService.cpp
++++ b/xbmc/rendering/capture/CaptureService.cpp
+@@ -96,6 +96,8 @@ StudioCaptureStatus CCaptureService::CaptureStudio(CaptureResult& sdr, bool fram
+   sdr.frameInputPeakNits = framePeak ? result.frameInputPeakNits : -1.0f;
+   sdr.frameSourcePeakNits = framePeak ? result.frameSourcePeakNits : -1.0f;
+   sdr.frameOutputPeakNits = framePeak ? result.frameOutputPeakNits : -1.0f;
++  if (framePeak)
++    sdr.dynamicPeak = result.dynamicPeak;
+   return StudioCaptureStatus::OK;
+ }
+ 
+diff --git a/xbmc/rendering/capture/CaptureTypes.h b/xbmc/rendering/capture/CaptureTypes.h
+index 3a3537c..acd6900 100644
+--- a/xbmc/rendering/capture/CaptureTypes.h
++++ b/xbmc/rendering/capture/CaptureTypes.h
+@@ -116,6 +116,7 @@ struct CaptureResult
+   float frameSourcePeakNits{-1.0f}; // Before the native circuit mapping, negative if unavailable.
+   float frameInputPeakNits{-1.0f}; // Same picture, post-circuit input, negative if unavailable.
+   float frameOutputPeakNits{-1.0f}; // Sampled film luminance after display processing, before overlays.
++  std::array<float, 2> dynamicPeak{}; // Applied scene and fallback mastering peaks.
+   StudioReferenceCarrier referenceCarrier;
+ };
+ 
+diff --git a/xbmc/windowing/gbm/DVBridgeCapture.h b/xbmc/windowing/gbm/DVBridgeCapture.h
+index bf0f15f..6c08659 100644
+--- a/xbmc/windowing/gbm/DVBridgeCapture.h
++++ b/xbmc/windowing/gbm/DVBridgeCapture.h
+@@ -1,6 +1,8 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ #pragma once
+ 
++#include <array>
++
+ class CWinSystemBase;
+ namespace KODI::RENDERING::CAPTURE { struct ReadbackBuffer; struct StudioFrameIdentity; }
+ 
+@@ -14,6 +16,7 @@ KODI::RENDERING::CAPTURE::StudioFrameIdentity StudioScreenshotIdentity(CWinSyste
+ bool StudioScreenshotConfirmed(CWinSystemBase& window);
+ float StudioInputPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id);
+ float StudioSourcePeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id);
++std::array<float, 2> StudioDynamicPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id);
+ float StudioOutputPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id);
+ bool ReadDVBridgeScreenshot(CWinSystemBase& window, KODI::RENDERING::CAPTURE::ReadbackBuffer& out,
+                             bool videoOnly = false);
+diff --git a/xbmc/windowing/gbm/StudioManagedCapture.h b/xbmc/windowing/gbm/StudioManagedCapture.h
+index 05789a4..c0b61dc 100644
+--- a/xbmc/windowing/gbm/StudioManagedCapture.h
++++ b/xbmc/windowing/gbm/StudioManagedCapture.h
+@@ -63,6 +63,7 @@ public:
+       m_result.frameInputPeakNits = bridge.StudioInputPeak();
+       m_result.frameSourcePeakNits = bridge.StudioSourcePeak();
+       m_result.frameOutputPeakNits = bridge.StudioOutputPeak();
++      m_result.dynamicPeak = bridge.StudioDynamicPeak();
+     }
+     m_sequence = sequence;
+   }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index f218f89..93d232d 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -3890,6 +3890,13 @@ float KODI::WINDOWING::GBM::StudioSourcePeak(CWinSystemBase& window, const KODI:
+   auto* gbm = dynamic_cast<CWinSystemGbmGLContext*>(&window);
+   return gbm ? gbm->StudioSourcePeak(id) : -1.0f;
+ }
++std::array<float, 2> KODI::WINDOWING::GBM::StudioDynamicPeak(CWinSystemBase& window,
++    const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
++{
++  auto* gbm = dynamic_cast<CWinSystemGbmGLContext*>(&window);
++  return gbm ? gbm->StudioDynamicPeak(id) : std::array<float, 2>{};
++}
++
+ float KODI::WINDOWING::GBM::StudioOutputPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
+ {
+   auto* gbm = dynamic_cast<CWinSystemGbmGLContext*>(&window);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.h b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+index 3a1eeae..6ad1b81 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+@@ -189,6 +189,9 @@ public:
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ? m_dvBridge->StudioInputPeak() : -1.0f; }
+   float StudioSourcePeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ? m_dvBridge->StudioSourcePeak() : -1.0f; }
++  std::array<float, 2> StudioDynamicPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
++  { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ?
++      m_dvBridge->StudioDynamicPeak() : std::array<float, 2>{}; }
+   float StudioOutputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ? m_dvBridge->StudioOutputPeak() : -1.0f; }
+   bool IsDVBridgeScreenshotSDR() const
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index f0f9682..7b2b454 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -5237,7 +5237,8 @@ KODI::RENDERING::CAPTURE::StudioFrameIdentity KODI::WINDOWING::GBM::StudioScreen
+   return gbm ? gbm->StudioScreenshotIdentity() : KODI::RENDERING::CAPTURE::StudioFrameIdentity{};
+ }
+ 
+-void CWinSystemGbmGLESContext::StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id, float inputNits, float outputNits)
++void CWinSystemGbmGLESContext::StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id,
++    float inputNits, float outputNits, std::array<float, 2> dynamic)
+ {
+   m_nativeStudioPeak.reset();
+   if (!m_nativeCurveDraw || !id.Valid())
+@@ -5246,7 +5247,7 @@ void CWinSystemGbmGLESContext::StageNativeStudioPeak(const KODI::RENDERING::CAPT
+   const KODI::RENDERING::CAPTURE::StudioFrameIdentity actual{draw.generation,draw.generation,
+       draw.serial,draw.selectionRevision,draw.curveId,draw.profileRevision};
+   if (id==actual)
+-    m_nativeStudioPeak = NativeStudioPeaks{id,inputNits,outputNits};
++    m_nativeStudioPeak = NativeStudioPeaks{id,inputNits,outputNits,dynamic};
+ }
+ 
+ float CWinSystemGbmGLESContext::StudioInputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+@@ -5271,6 +5272,17 @@ float CWinSystemGbmGLESContext::StudioSourcePeak(const KODI::RENDERING::CAPTURE:
+   return -1.0f;
+ }
+ 
++std::array<float, 2> CWinSystemGbmGLESContext::StudioDynamicPeak(
++    const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
++{
++  if (!id.Valid())
++    return {};
++  if (HasDVBridgeScreenshot() && m_dvFrame && m_dvBridge && m_dvBridge->StudioScreenshotIdentity() == id)
++    return m_dvBridge->StudioDynamicPeak();
++  return m_nativeStudioPeak && m_nativeStudioPeak->identity == id ?
++      m_nativeStudioPeak->dynamic : std::array<float, 2>{};
++}
++
+ float CWinSystemGbmGLESContext::StudioOutputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+ {
+   if (!id.Valid())
+@@ -5293,6 +5305,13 @@ float KODI::WINDOWING::GBM::StudioSourcePeak(CWinSystemBase& window, const KODI:
+   auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(&window);
+   return gbm ? gbm->StudioSourcePeak(id) : -1.0f;
+ }
++std::array<float, 2> KODI::WINDOWING::GBM::StudioDynamicPeak(CWinSystemBase& window,
++    const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
++{
++  auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(&window);
++  return gbm ? gbm->StudioDynamicPeak(id) : std::array<float, 2>{};
++}
++
+ float KODI::WINDOWING::GBM::StudioOutputPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
+ {
+   auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(&window);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index e79df5f..af33c4c 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -251,7 +251,9 @@ public:
+   float StudioInputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
+   float StudioSourcePeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
+   float StudioOutputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
+-  void StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id, float inputNits, float outputNits);
++  std::array<float, 2> StudioDynamicPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
++  void StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id,
++                            float inputNits, float outputNits, std::array<float, 2> dynamic);
+   bool IsDVBridgeScreenshotSDR() const
+   {
+     return HasDVBridgeScreenshot() && m_sdrConversion;
+@@ -415,6 +417,7 @@ private:
+   {
+     KODI::RENDERING::CAPTURE::StudioFrameIdentity identity;
+     float input, output;
++    std::array<float, 2> dynamic;
+   };
+   std::optional<NativeStudioPeaks> m_nativeStudioPeak;
+   std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;

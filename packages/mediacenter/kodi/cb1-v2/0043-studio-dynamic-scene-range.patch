@@ -1,0 +1,633 @@
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index ded7bdd..ac72651 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -83,19 +83,23 @@
+         <div class="editor-work">
+         <section class="panel graph" id="graph-panel">
+           <div class="panel-heading"><h2>Tone curve</h2><div class="segmented graph-views" role="group" aria-label="Tone curve view"><button id="graph-source" aria-pressed="false">Source to display</button><button id="graph-output" aria-pressed="true">Adjustments only</button></div></div>
+-          <div class="graph-readout">
+-            <div id="scene-stats" class="scene-stats" hidden>
+-              <span><span>Scene peak</span> <strong id="scene-peak"></strong></span>
+-              <span><span>Scene average</span> <strong id="scene-average"></strong></span>
++          <div class="graph-readout" aria-label="Curve legend">
++            <span class="graph-key legend-editable" id="legend-editable">Editable</span>
++            <div class="scene-stats" id="scene-stats" hidden>
++              <span class="scene-units">Peak / Avg (nits)</span>
++              <span class="graph-key scene-live"><span>Live</span> <strong id="scene-live-values">—</strong></span>
++              <span class="graph-key scene-range-0"><span>Dark</span> <strong id="scene-dark-values"></strong></span>
++              <span class="graph-key scene-range-1"><span>Bright</span> <strong id="scene-bright-values"></strong></span>
+             </div>
+-            <div class="legend" aria-label="Curve legend"><span class="legend-editable">Editable</span><button id="legend-base" class="legend-base" aria-pressed="true" hidden>Base mapping</button><button id="graph-neutral" aria-pressed="true" class="legend-original">Neutral</button><button id="legend-ref-1" aria-pressed="true" class="legend-ref-1" hidden disabled>Ref 1</button><button id="legend-ref-2" aria-pressed="true" class="legend-ref-2" hidden disabled>Ref 2</button></div>
++            <button id="graph-neutral" aria-pressed="true" class="graph-key legend-original">Neutral</button>
++            <button id="legend-ref-1" aria-pressed="true" class="graph-key legend-ref-1" hidden disabled>Ref 1</button>
++            <button id="legend-ref-2" aria-pressed="true" class="graph-key legend-ref-2" hidden disabled>Ref 2</button>
+           </div>
+           <svg id="curve-graph" viewBox="0 0 620 360" role="img" aria-label="Input and output luminance in nits"></svg>
+           <div class="graph-controls graph-zoom">
+             <label class="compact">Input zoom <select id="graph-input-zoom" aria-label="Input zoom"></select></label>
+             <label class="compact">Output zoom <select id="graph-output-zoom" aria-label="Output zoom"></select></label>
+             <button id="graph-near-black" aria-pressed="false" title="Set both axes to 10 nits">Near black</button>
+-            <div class="frame-peak-readout" id="frame-peak-readout" aria-hidden="true"><span>Peak brightness</span><span><span id="frame-peak-in-label">Nits in</span> <strong id="frame-peak-in"></strong></span><span><span id="frame-peak-out-label">Nits out</span> <strong id="frame-peak-out"></strong></span></div>
+           </div>
+         </section>
+           <div id="tone-controls" class="tone-controls">
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index d88eaf7..b77771e 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -121,15 +121,71 @@ for (const [locales, labels] of [
+ }
+ 
+ for (const [locale, labels] of Object.entries({
+-  fr_fr:['Dynamique','Pic de scène','Moyenne de scène','Compression CB1 fixe'],
+-  fr_ca:['Dynamique','Pic de scène','Moyenne de scène','Compression CB1 fixe'],
+-  de_de:['Dynamisch','Szenenspitze','Szenenmittel','Feste CB1-Kompression'],
+-  es_es:['Dinámica','Pico de escena','Media de escena','Compresión fija CB1'],
+-  it_it:['Dinamica','Picco scena','Media scena','Compressione fissa CB1'],
+-  pt_br:['Dinâmica','Pico da cena','Média da cena','Compressão fixa CB1'],
+-  zh_cn:['动态','场景峰值','场景平均值','CB1 固定压缩'],
+-  ru_ru:['Динамическое','Пик сцены','Среднее по сцене','Фиксированное сжатие CB1'],
++  fr_fr:['Dynamique','Pic de scène','Moyenne de scène'],
++  fr_ca:['Dynamique','Pic de scène','Moyenne de scène'],
++  de_de:['Dynamisch','Szenenspitze','Szenenmittel'],
++  es_es:['Dinámica','Pico de escena','Media de escena'],
++  it_it:['Dinamica','Picco scena','Media scena'],
++  pt_br:['Dinâmica','Pico da cena','Média da cena'],
++  zh_cn:['动态','场景峰值','场景平均值'],
++  ru_ru:['Динамическое','Пик сцены','Среднее по сцене'],
+ })) {
+   const keys=['Dynamic','Scene peak','Scene average','CB1 Fixed Compression'];
+   keys.forEach((key,i)=>{ (studioTranslations[locale]??={})[key]=labels[i]; });
+ }
++
++for (const [locales, labels] of [
++  [['fr_fr','fr_ca'], ['Pic / Moy. (nits)','Direct','Sombre','Claire']],
++  [['de_de'], ['Spitze / Ø (nits)','Live','Dunkel','Hell']],
++  [['es_es','es_ar','es_mx'], ['Pico / Media (nits)','En vivo','Oscura','Clara']],
++  [['it_it'], ['Picco / Media (nits)','Live','Scura','Chiara']],
++  [['pt_br','pt_pt'], ['Pico / Média (nits)','Ao vivo','Escura','Clara']],
++  [['ru_ru'], ['Пик / Среднее (нит)','Текущая','Тёмная','Яркая']],
++  [['zh_cn'], ['峰值 / 平均（尼特）','实时','暗场','亮场']],
++  [['zh_tw'], ['峰值 / 平均（尼特）','即時','暗場','亮場']],
++  [['ja_jp'], ['ピーク / 平均 (nits)','ライブ','暗部','明部']],
++  [['ko_kr'], ['최고 / 평균 (nits)','실시간','어두움','밝음']],
++]) {
++  const keys=['Peak / Avg (nits)','Live','Dark','Bright'];
++  for(const locale of locales)keys.forEach((key,i)=>{(studioTranslations[locale]??={})[key]=labels[i];});
++}
++
++for (const [locale, labels] of Object.entries({
++  fr_fr:['Centre','Seuil','Ombres jusqu’à','Intensité','Relèvement du noir','Gain','Largeur','Ratio','Courbure','Début','Amplitude','Coude','Douceur','Décalage'],
++  de_de:['Mittelpunkt','Schwellenwert','Schatten bis','Stärke','Schwarzwertanhebung','Verstärkung','Breite','Verhältnis','Kurvenform','Beginn','Ausmaß','Knick','Weichheit','Versatz'],
++})) {
++  const keys=['Center','Threshold','Shadows up to','Strength','Black Lift','Gain','Width','Ratio',
++    'Curvature','Start at','Amount','Knee','Softness','Offset'];
++  keys.forEach((key,i)=>{ (studioTranslations[locale]??={})[key]=labels[i]; });
++}
++
++for (const [locale, label] of Object.entries({
++  fr_fr:'Pic de luminosité', fr_ca:'Pic de luminosité', de_de:'Spitzenhelligkeit', nl_nl:'Piekhelderheid',
++  es_es:'Brillo máximo', es_mx:'Brillo máximo', es_ar:'Brillo máximo', it_it:'Luminosità di picco',
++  pt_pt:'Pico de brilho', pt_br:'Pico de brilho', ru_ru:'Пиковая яркость', uk_ua:'Пікова яскравість',
++  pl_pl:'Jasność szczytowa', hu_hu:'Csúcsfényerő', tr_tr:'Tepe parlaklığı',
++  zh_cn:'峰值亮度', zh_tw:'峰值亮度', ja_jp:'ピーク輝度', ko_kr:'최대 밝기',
++})) {
++  (studioTranslations[locale]??={})['Peak brightness']=label;
++}
++
++for (const [locales, labels] of [
++  [['fr_fr','fr_ca'], ['Expansion CB1 ajustable','Compression CB1 ajustable','Expansion tons clairs']],
++  [['de_de'], ['Eigene CB1-Expansion','Eigene CB1-Kompression','Spitzlichterweiterung']],
++  [['es_es','es_ar','es_mx'], ['Expansión CB1 a medida','Compresión CB1 a medida','Expandir altas luces']],
++  [['it_it'], ['Espansione CB1 libera','Compressione CB1 libera','Espandi alte luci']],
++  [['pt_pt','pt_br'], ['Expansão CB1 ajustável','Compressão CB1 ajustável','Expandir altas luzes']],
++  [['nl_nl'], ['Eigen CB1-expansie','Eigen CB1-compressie','Hooglichten rekken']],
++  [['pl_pl'], ['Własna ekspansja CB1','Własna kompresja CB1','Ekspansja świateł']],
++  [['ru_ru'], ['Своя экспансия CB1','Своё сжатие CB1','Расширение светов']],
++  [['uk_ua'], ['Власне розширення CB1','Власне стиснення CB1','Розтягнути світла']],
++  [['hu_hu'], ['Egyéni CB1-bővítés','Egyéni CB1-tömörítés','Csúcsfények bővítése']],
++  [['tr_tr'], ['Özel CB1 genişletme','Özel CB1 sıkıştırma','Parlakları genişlet']],
++  [['zh_cn'], ['CB1 自定义扩展','CB1 自定义压缩','高光扩展']],
++  [['zh_tw'], ['CB1 自訂擴展','CB1 自訂壓縮','亮部擴展']],
++  [['ja_jp'], ['CB1 カスタム拡張','CB1 カスタム圧縮','ハイライト拡張']],
++  [['ko_kr'], ['CB1 사용자 지정 확장','CB1 사용자 지정 압축','하이라이트 확장']],
++]) {
++  const keys=['CB1 Custom Expansion','CB1 Custom Compression','Highlight Expansion'];
++  for(const locale of locales)keys.forEach((key,i)=>{(studioTranslations[locale]??={})[key]=labels[i];});
++}
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index c55db65..4ffc9c6 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -80,16 +80,8 @@ main { min-width:0; padding:32px 26px 40px 24px; }
+ .tabs button[aria-selected=true] { border-bottom-color:var(--green); color:var(--green); font-weight:700; }
+ .editor-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:16px; }
+ .graph, .onscreen { padding:11px 15px 9px; display:flex; flex-direction:column; }
+-.legend { display:flex; flex-wrap:wrap; gap:6px; font-size:.8rem; color:var(--muted); align-items:center; }
+-.legend :is(button,span)::before { content:""; display:inline-block; width:15px; height:2px; vertical-align:3px; margin-right:6px; background:currentColor; }
+-.legend .legend-editable { color:var(--green); font-weight:700; margin-right:4px; }
+-.legend .legend-base { color:#b7a3d8; }
+-.legend button, .graph-controls button { min-height:30px; padding:4px 8px; font-size:.83rem; }
+-.legend button[aria-pressed=false]::before { opacity:.4; }
+-.legend .legend-ref-1 { color:#83c5cc; }
+-.legend .legend-ref-2 { color:#d5b379; }
+ .graph-controls { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; }
+-.graph-controls select { max-width:100%; min-height:30px; }
++.graph-controls :is(select,button) { inline-size:7.25rem; min-height:34px; padding:4px 8px; font-size:.84rem; }
+ #output-peak-status:empty, #expansion-status:empty, #base-curve-status:empty, #circuit-status:empty { display:none; }
+ .graph-zoom { border-top:1px solid var(--line); padding-top:7px; }
+ .graph-zoom button[aria-pressed=true] { border-color:var(--green); color:var(--green); background:var(--active); }
+@@ -287,7 +279,6 @@ dialog h2 { font-size:1.6rem; }
+   .log-actions { grid-template-columns:minmax(160px,1fr) auto auto auto; }
+   .log-actions #log-search { grid-column:1/4; grid-row:2; }
+   .log-actions #share-log { grid-column:4; grid-row:2; }
+-  .legend { gap:10px; }
+ 
+   .player-actions { flex-wrap:wrap; }
+   .defaults { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@@ -320,8 +311,6 @@ dialog h2 { font-size:1.6rem; }
+   .player-actions #more-player { display:block; }
+   .graph { min-height:290px; padding:10px 13px; }
+   #curve-graph { min-height:180px; }
+-  .legend { gap:6px; font-size:.74rem; }
+-  .legend :is(button,span)::before { width:13px; margin-right:4px; }
+   .quick-grid { grid-template-columns:1fr; gap:12px; }
+   .page-heading .actions { justify-content:flex-end; }
+   .page-heading .actions button { padding:9px 10px; }
+@@ -504,33 +493,41 @@ dialog h2 { font-size:1.6rem; }
+   nav { flex-wrap:wrap; justify-content:flex-start; }
+ }
+ 
+-#curve-graph .frame-peak-dot { fill:#e8f0ed; cursor:pointer; }
+-.frame-peak-readout {
+-  visibility:hidden; margin-inline-start:auto; display:flex; flex-wrap:wrap; align-items:center;
+-  gap:2px 11px; color:var(--muted); font-size:.8rem; font-variant-numeric:tabular-nums;
+-}
+-.frame-peak-readout[data-visible="true"] { visibility:visible; }
+-.frame-peak-readout > :first-child { color:#b2ccbf; font-weight:650; }
+-.frame-peak-readout > span, .frame-peak-readout strong { white-space:nowrap; }
+-.frame-peak-readout strong { color:var(--text); font-weight:650; margin-inline-start:2px; }
++#curve-graph .frame-peak-dot { fill:#e8f0ed; }
++#curve-graph .frame-peak-tag { pointer-events:none; }
++#curve-graph .frame-peak-tag rect { fill:#202824; stroke:#52645a; }
++#curve-graph .frame-peak-tag text { fill:#e9eeeb; font-size:11.5px; font-weight:650; font-variant-numeric:tabular-nums; }
++#curve-graph .frame-peak-tag .frame-peak-label { fill:#b8c5c6; font-weight:500; }
+ #curve-graph .curve-hover { pointer-events:none; }
+ #curve-graph .curve-hover path { fill:none; stroke:#9cc5aa; stroke-dasharray:4 4; opacity:.82; }
+ #curve-graph .curve-hover circle { fill:#17221b; stroke:var(--green); stroke-width:2; }
+ #curve-graph .curve-hover rect { fill:#202824; stroke:#3e5148; }
+ #curve-graph .curve-hover text { fill:#e9eeeb; font-size:11.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+ #curve-graph .curve-hover-value:nth-of-type(2) text { fill:#a1edb6; }
+-#editor .graph-readout { min-height:27px; display:flex; align-items:center; justify-content:space-between; gap:0 12px; }
+-#editor .graph-readout .legend { margin-inline-start:auto; }
+ #editor { --dynamic-blue:#a9d7f3; }
+-.scene-stats { display:flex; gap:4px 14px; align-items:center; flex-wrap:wrap; color:var(--muted); font-size:.78rem; }
+-.scene-stats strong { color:var(--text); font-weight:600; white-space:nowrap; }
+-.scene-stats > span::before { content:''; display:inline-block; width:5px; height:5px; border-radius:50%;
+-  margin-inline-end:6px; vertical-align:2px; background:var(--dynamic-blue); }
+-.scene-stats > span:first-child::before { background:var(--text); }
+-#editor .dynamic-graph .legend-editable { color:var(--dynamic-blue); }
+-#editor .dynamic-graph .legend-editable::before { background:var(--dynamic-blue); }
+-#editor .dynamic-graph #curve-graph .curve-line { stroke:var(--dynamic-blue); }
++.graph-readout, .scene-stats { display:flex; align-items:center; gap:10px; white-space:nowrap; }
++.graph-readout { height:31px; min-width:0; overflow-x:auto; color:var(--muted); font-size:.8rem; }
++.graph-key { display:inline-flex; flex:none; align-items:center; gap:5px; font-weight:650; }
++.graph-key::before { content:""; flex:none; width:14px; height:2px; background:currentColor; }
++button.graph-key { min-height:24px; padding:0; border:0; background:transparent; }
++button.graph-key:hover:not(:disabled) { background:transparent; text-decoration:underline; text-underline-offset:3px; }
++button.graph-key:focus-visible { outline-offset:0; }
++button.graph-key[aria-pressed=false]::before { opacity:.35; }
++.scene-stats strong { color:var(--text); font-weight:inherit; }
++.legend-editable { color:var(--green); }
++.scene-live { color:var(--dynamic-blue); }
++.legend-ref-1 { color:#83c5cc; }
++.legend-ref-2 { color:#d5b379; }
++.dynamic-graph #graph-neutral { order:1; }
++#editor .scene-range-0 { color:#80aec6; }
++#editor .scene-range-1 { color:#9daedb; }
++.scene-stats .scene-range-0::before { background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px); }
++.scene-stats .scene-range-1::before { background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px); }
+ #curve-graph .outside-scene { stroke-dasharray:6 6; }
++#editor .dynamic-graph #curve-graph .curve-line { stroke:var(--dynamic-blue); stroke-width:3; }
++#curve-graph .scene-range-line { fill:none; stroke:currentColor; stroke-width:1.35; vector-effect:non-scaling-stroke; }
++#curve-graph .scene-range-0 { stroke-dasharray:1.5 3.5; }
++#curve-graph .scene-range-1 { stroke-dasharray:5 3.5; }
+ #curve-graph .scene-peak-guide { stroke:var(--dynamic-blue); stroke-dasharray:3 5; opacity:.46; }
+ #dynamic-base-label { margin-inline-start:9px; color:var(--dynamic-blue); font-size:.76rem; font-weight:600; }
+ .dynamic-base #base-compressor-icon svg,
+@@ -540,21 +537,10 @@ dialog h2 { font-size:1.6rem; }
+ #base-curve-options .dynamic-base-group { margin:5px 3px 1px; padding:7px 7px 3px; border-top:1px solid var(--line);
+   color:var(--dynamic-blue); font-size:.83rem; font-weight:600; }
+ #base-curve-options small { margin-inline-start:auto; color:var(--muted); font-size:.76rem; font-weight:500; }
+-@media(max-width:1840px) {
+-  #editor .graph-readout { display:grid; grid-template-rows:19px minmax(30px,auto); gap:3px; align-content:start; }
+-  #editor .graph-readout .scene-stats { grid-row:1; }
+-  #editor .graph-readout .legend { grid-row:2; }
+-}
+-@media(max-width:570px) {
+-  #editor .graph-readout { grid-template-rows:32px minmax(68px,auto); }
+-}
+ #editor .graph-views {
+   display:grid; grid-auto-flow:column; grid-auto-columns:1fr; flex:none; height:auto; max-width:100%;
+ }
+ #editor .graph-views button { min-width:max-content; min-height:24px; padding:3px 8px; }
+-#editor .graph-readout .legend { justify-content:flex-end; }
+-#editor .legend-base { color:#b4bec3; }
+-#editor #curve-graph .built-in-line { stroke:#a0a9ae; stroke-width:1.35; stroke-dasharray:none; }
+ #curve-graph .source-guide { stroke:#89b59b; stroke-dasharray:4 4; opacity:.72; }
+ #curve-graph .source-guide-label { fill:#c3dfce; }
+ #quick-output-slot:empty { display:none; }
+@@ -625,9 +611,7 @@ dialog h2 { font-size:1.6rem; }
+   .recipe-line { gap:8px; }
+   .recipe-line:has(#base-fields[popover]) .base-mapping-group { flex:1; }
+   .recipe-fields, .compressor-fields { gap:6px; }
+-  .compressor-field:has(input[type=range]) { grid-template-columns:auto; }
+-  .compressor-field input[type=range] { display:none; }
+-  .recipe-fields[popover] .compressor-field:has(input[type=range]) { grid-template-columns:minmax(22px,1fr) auto; }
++
+ }
+ .tonal-panel { container-type:inline-size; }
+ .tonal-row {
+@@ -971,3 +955,9 @@ dialog h2 { font-size:1.6rem; }
+ .onscreen-info-side>strong{font-size:.98rem;color:var(--text);font-weight:650;margin-bottom:2px}
+ .onscreen-info[data-presented="true"] #onscreen-output-format{color:var(--green)}
+ @media(max-width:600px){.onscreen-info{column-gap:14px}}
++
++#editor .compact-sliders :is(.tonal-slider,.compressor-field) input[type=range] { display:none; }
++#editor .tonal-panel .compact-sliders .tonal-slider { grid-template-columns:1fr; }
++#editor .tonal-slider .tonal-number, #editor .compressor-field .recipe-adjust { justify-self:start; width:max-content; }
++#editor .compact-sliders .compressor-field:has(input[type=range]) { grid-template-columns:1fr; }
++#editor .compact-sliders .compressor-field label { white-space:normal; overflow-wrap:anywhere; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 4118e8a..f2eab22 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -12,14 +12,14 @@ const dynamicBases = [[libplaceboCompression,'Libplacebo Compression'],[dynamicC
+ const conversionIdentity = 'conversion-identity';
+ const none = ['','None'];
+ const profileBases = [
+-  [none,[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'CB1 Fixed Compression'],...dynamicBases],
++  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],...dynamicBases],
+   [['bt2408','BT.2408 Direct Mapping',203],['sdr-soft-expansion','CB1 Soft Expansion',600],
+     ['bt2446-a-inverse','BT.2446 A Inverse',1000],['sdr-extended-expansion','CB1 Extended Expansion',1000],
+     ['sdr-to-hdr','CB1 Custom Expansion'],[conversionIdentity,'None']],
+   [['bt2446-a','BT.2446 A',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
+     ['sdr-bright-room','CB1 SDR Bright Room',200,2.2],['hdr-to-sdr','CB1 Custom SDR'],
+     [conversionIdentity,'None'],...dynamicBases],
+-  [none,[hdrExpansion,'Highlight Expansion'],[hdrCompressor,'CB1 Fixed Compression'],...dynamicBases]
++  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],...dynamicBases]
+ ];
+ const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
+ const dynamicFields = [
+@@ -742,6 +742,7 @@ function startStudio() {
+     tab=next;
+     setFrameFit(true);
+     renderEditor();
++    if(tab==='tone')queuePreview();
+   });
+   function presetFitsCircuit(profile,key){
+     if(!profile.advanced?.conversionPreset)return true;
+@@ -883,9 +884,9 @@ function startStudio() {
+   bind('compare-view-2',()=>chooseView(2));
+   const isLegacy=()=>draft?.curveEnabled===true;
+   const filters={
+-    compressor:['Highlight Compressor','M3 19 L9 13 C12 10 15 9 21 7','Compress bright highlights above a soft knee'],
++    compressor:['Highlight Compressor','M3 20 C6 16 7 11 11 8 S18 6 21 6','Compress bright highlights above a soft knee'],
+     shadowLift:['Shadow Lift','M3 20 C5 14 8 11 13 9 L21 3','Lift shadows below a threshold with optional black lift'],
+-    expansion:['Exponential Expansion','M3 18 C10 18 17 13 21 4','Increase highlight separation progressively'],
++    expansion:['Highlight Expansion','M3 20 C6 20 9 21 13 18 S18 10 21 6','Increase highlight separation progressively'],
+     lowShelf:['Low Shelf','M3 7 H8 C12 7 12.5 16 16.5 16 H21','Raise or lower shadows with a smooth transition'],
+     highShelf:['High Shelf','M3 16 H8 C12 16 12.5 7 16.5 7 H21','Raise or lower the bright range by a fixed gain'],
+     around:['Midtone Band','M3 16 C8 16 8.5 7 12 7 C15.5 7 16 16 21 16','Adjust a local range around a center'],
+@@ -912,13 +913,41 @@ function startStudio() {
+     else baseFields.removeAttribute('popover');
+     baseFieldsToggle.hidden=!compact;
+   }
+-  new ResizeObserver(layoutBaseFields).observe($('output-controls'));
++  let sliderLayoutFrame=0;
++  function queueSliderLayout(){
++    if(sliderLayoutFrame)return;
++    sliderLayoutFrame=requestAnimationFrame(()=>{
++      sliderLayoutFrame=0;
++      for(const row of document.querySelectorAll('.tonal-row,#compressor-controls')){
++        if(!row.getClientRects().length)continue;
++        const fields=[...row.querySelectorAll('.tonal-slider,.compressor-field:has(input[type=range])')];
++        const compact=fields.some(field=>{
++          const number=field.querySelector('.tonal-number,.recipe-adjust');
++          const label=field.closest('.tonal-cell')?.querySelector('.tonal-field-label')??field.querySelector('label');
++          const lineHeight=parseFloat(getComputedStyle(label).lineHeight);
++          return field.clientWidth-number.offsetWidth<46||label.scrollWidth>label.clientWidth+1||
++            label.offsetHeight>lineHeight+1;
++        });
++        if(compact&&row.contains(document.activeElement)&&document.activeElement.type==='range')
++          document.activeElement.parentElement.querySelector('input[type=number]')?.focus({preventScroll:true});
++        row.classList.toggle('compact-sliders',compact);
++      }
++    });
++  }
++  const adjustmentResize=new ResizeObserver(()=>{
++    layoutBaseFields();
++    queueSliderLayout();
++  });
++  adjustmentResize.observe($('output-controls'));
++  adjustmentResize.observe($('quick-controls'));
+   bind('base-fields-toggle',()=>{
+     if(baseFields.matches(':popover-open'))baseFields.hidePopover();
+     else openCurvePopover(baseFieldsToggle,baseFields);
+   });
+-  baseFields.addEventListener('toggle',()=>baseFieldsToggle.setAttribute('aria-expanded',
+-    String(baseFields.matches(':popover-open'))));
++  baseFields.addEventListener('toggle',()=>{
++    baseFieldsToggle.setAttribute('aria-expanded',String(baseFields.matches(':popover-open')));
++    queueSliderLayout();
++  });
+   const gammaChoices=Array.from({length:11},(_,i)=>(i+18)/10);
+   function renderGamma(select,value){
+     const choices=gammaChoices.includes(value)||!value?gammaChoices:[...gammaChoices,value].sort((a,b)=>a-b);
+@@ -982,10 +1011,10 @@ function startStudio() {
+     }
+     controls.hidden=!compressor;
+     layoutBaseFields();
++    queueSliderLayout();
+     const icon=$('base-compressor-icon');
+     const conversionBase=a?.conversionPreset&&key!==conversionIdentity;
+-    const baseGlyph=id=>isDynamicBase(id)?'M3 20 C6 16 7 11 11 8 S18 6 21 6':
+-      id===hdrCompressor||draft.route===2&&id&&id!==conversionIdentity
++    const baseGlyph=id=>isDynamicBase(id)||id===hdrCompressor||draft.route===2&&id&&id!==conversionIdentity
+       ?filters.compressor[1]:id===hdrExpansion||draft.route===1&&id&&id!==conversionIdentity
+       ?filters.expansion[1]:'M3 19 21 5';
+     const glyph=baseGlyph(conversionBase?key:'');
+@@ -1236,13 +1265,15 @@ function startStudio() {
+     const rows=ranges.map((range,index)=>{
+       const prefix='Filter '+(index+1),legacy=legacyFilters[range.type];
+       const savedCompressor=range.type==='shadowCompressor';
+-      const [label,icon]=filters[range.type]||legacy||shadowCompressor;
++      const [name,icon]=filters[range.type]||legacy||shadowCompressor;
++      const label=esc(t(name));
+       const compressor=range.type==='compressor'||savedCompressor,
+         expansion=range.type==='expansion',offset=range.type==='offset',lift=range.type==='shadowLift';
+       const opts=(entries,value)=>entries.map(([key,label])=>option(key,label,key===value)).join('');
+       const control=(key,label,html)=>'<label class="tonal-cell"><span class="tonal-mobile-label">'+label+'</span>'+
+         html+' aria-label="'+prefix+' '+label+'" data-tonal="'+key+'"'+attrs+'></label>';
+       const number=(key,label,min,max,unit)=>{
++        label=esc(t(label));
+         const step=(direction,symbol,verb)=>'<button type="button" class="tonal-step" data-step="'+direction+
+           '" aria-label="'+verb+' '+prefix.toLowerCase()+' '+label+'"'+attrs+'>'+symbol+'</button>';
+         const value=range[key]??0,display=sliderReadout(value,key);
+@@ -1270,7 +1301,7 @@ function startStudio() {
+         filterChevron+'</button>'+
+         '<div popover="auto" class="filter-options" role="listbox" id="filter-options-'+index+'" aria-label="'+prefix+' type">'+
+         choices.map(([key,[name,path,help]])=>'<button type="button" role="option" tabindex="-1" data-filter="'+key+
+-          '" aria-selected="'+(range.type===key)+'" title="'+esc(help||name)+'">'+filterIcon(path)+'<span>'+name+'</span></button>').join('')+
++          '" aria-selected="'+(range.type===key)+'" title="'+esc(help||name)+'">'+filterIcon(path)+'<span>'+esc(t(name))+'</span></button>').join('')+
+         '</div>';
+       const zeroStart=range.type==='expansion'||range.type==='compressor';
+       const dormant=!legacy&&!offset&&range.enabled&&(range.anchorNits>=resolvedPeak||
+@@ -1344,6 +1375,7 @@ function startStudio() {
+       fields.innerHTML=tonalRows(locked);
+       for(const slider of fields.querySelectorAll('input[type=range]'))
+         slider.style.setProperty('--progress',slider.valueAsNumber/10+'%');
++      queueSliderLayout();
+       return;
+     }
+     const slot=$('quick-output-slot');
+@@ -1616,6 +1648,38 @@ function startStudio() {
+     }
+     fitProfileGraph=false;
+   }
++  const sceneRanges={hdr:[[400,15],[1000,120]],sdr:[[60,8],[100,35]]};
++  let sceneRangePreview=null;
++  function sceneRangeKey(ref){
++    const mastering=ref.dynamicPeak?.[1]??(draft.route===0?100:1000);
++    return JSON.stringify([draftVersion,ref.black,ref.white,ref.peak,ref.domain,ref.circuit,mastering]);
++  }
++  async function sampleSceneRange(profile,ref){
++    if(tab!=='tone'||graphMode()!=='source'||!isDynamicBase(profile.advanced?.baseCurve))return;
++    const key=sceneRangeKey(ref);
++    if(sceneRangePreview?.profile===profile&&sceneRangePreview.key===key&&
++       (sceneRangePreview.samples||Date.now()<sceneRangePreview.retryAt))return;
++    const range=sceneRanges[profile.route===0?'sdr':'hdr'];
++    const mastering=ref.dynamicPeak?.[1]??range[1][0];
++    const current=()=>page==='editor'&&draft===profile&&sceneRangeKey(currentRef())===key;
++    try{
++      const samples=[];
++      for(const [peak,average] of range){
++        const result=await sampleProfile(profile,{...ref,dynamicPeak:[peak,mastering,average]});
++        if(!current())return;
++        if(!result.sourcePoints?.length)throw Error('invalid-target');
++        samples.push(result.sourcePoints);
++      }
++      sceneRangePreview={profile,key,samples};
++    }catch(error){
++      if(!current())return;
++      const transient=!['invalid-request','invalid-profile','invalid-target'].includes(error.message);
++      const retryAt=transient?Date.now()+2000:Infinity;
++      sceneRangePreview={profile,key,retryAt};
++      if(transient&&!previewRetried)previewRetryAt=retryAt;
++    }
++    renderGraph();
++  }
+   function queuePreview(retry=false,sample){
+     previewVersion++;previewRetryAt=0;previewRetried=retry;
+     const editableLevels=currentRef();
+@@ -1660,6 +1724,9 @@ function startStudio() {
+         if(draft.advanced?.tonalRanges?.some(r=>r.type==='shadowLift')&&!$('quick-controls').contains(document.activeElement))renderQuick();
+         renderGraph();renderComparisons();
+       }
++      // The reference curves depend on the profile and mastering peak, not the live scene.
++      await sampleSceneRange(origin,ref);
++      if(!current()||version!==previewVersion)return;
+       for(let i=0;i<2;i++){
+         const comparison=references[i];
+         if(!comparison?.profile)continue;
+@@ -1689,8 +1756,8 @@ function startStudio() {
+   }
+   const graphScales=[1,5,10,20,50,80,100,120,150,200,300,400,600,800,1000,1500,2000,3000,4000,6000,10000];
+   const graphInputs=['graph-input-zoom','graph-output-zoom'];
+-  const graphButtons=['graph-neutral','legend-ref-1','legend-ref-2','legend-base'];
+-  const graphToggles=[true,true,true,true];
++  const graphButtons=['graph-neutral','legend-ref-1','legend-ref-2'];
++  const graphToggles=[true,true,true];
+   let nearBlackPrevious=null,graphView='source',graphZoom={};
+   const setGraphZoom=zoom=>graphInputs.forEach((id,index)=>{$(id).value=zoom[index];});
+   const zoomScale=n=>String(graphScales.find(scale=>scale>=n)??graphScales.at(-1));
+@@ -1720,7 +1787,8 @@ function startStudio() {
+     if(!draft||$(id).disabled||graphMode()===mode)return;
+     graphView=mode;nearBlackPrevious=null;
+     setGraphZoom(graphDefaultZoom(previewContext,mode));
+-    renderGraph();renderComparisons();
++    if(mode==='source'&&isDynamicBase(draft.advanced?.baseCurve))queuePreview();
++    else {renderGraph();renderComparisons();}
+   });
+   for(const [index,id] of graphInputs.entries()){
+     $(id).innerHTML=graphScales.map(value=>option(value,graphNits(value))).join('');
+@@ -1733,7 +1801,8 @@ function startStudio() {
+     },'change');
+   }
+   for(const [index,id] of graphButtons.entries())bind(id,()=>{
+-    graphToggles[index]=!graphToggles[index];renderGraph();
++    graphToggles[index]=!graphToggles[index];
++    renderGraph();
+   });
+   bind('graph-near-black',()=>{
+     if(nearBlackPrevious){
+@@ -1757,16 +1826,36 @@ function startStudio() {
+   };
+   curveGraph.addEventListener('pointerleave',clearGraphHover);
+   curveGraph.addEventListener('pointercancel',clearGraphHover);
+-  const peakReadout=$('frame-peak-readout');
+-  function showFramePeak(visible){
+-    const value=String(visible);
+-    if(peakReadout.dataset.visible===value)return;
+-    peakReadout.dataset.visible=value;
+-    peakReadout.setAttribute('aria-hidden',String(!visible));
+-  }
+-  function attachGraphHover(graph,points,layout,max,outputMax,framePoint){
++  function positionPeakTag(graph,points,layout,max,outputMax){
++    const tag=graph.querySelector('.frame-peak-tag'),dot=graph.querySelector('.frame-peak-dot');
++    const rect=tag.querySelector('rect');
++    const {left,top,plotWidth,plotHeight}=layout;
++    const right=left+plotWidth,bottom=top+plotHeight;
++    const width=Math.ceil(Math.max(...Array.from(tag.querySelectorAll('text'),text=>text.getComputedTextLength())))+16;
++    const height=rect.height.baseVal.value;
++    const x=dot.cx.baseVal.value,y=dot.cy.baseVal.value;
++    const px=input=>left+input/max*plotWidth,py=output=>bottom-output/outputMax*plotHeight;
++    const bounded=edge=>Math.max(left+1,Math.min(edge,right-width-1));
++    const columns=[x+9,x-width-9,left+1,right-width-1].map(bounded);
++    // Keep the entire label clear of the active curve, including steep segments beside the peak.
++    const options=[...new Set(columns)].map(edge=>{
++      const from=(edge-left)/plotWidth*max,to=(edge+width-left)/plotWidth*max;
++      const span=[curvePointAt(points,from),curvePointAt(points,to),
++        ...points.filter(p=>px(p[0])>=edge&&px(p[0])<=edge+width)].filter(Boolean).map(p=>py(p[1]));
++      return {edge,above:Math.min(y-22,...span)-height-2,
++        below:Math.max(y+8,...span)+2};
++    });
++    const above=options.slice(0,2).find(option=>option.above>=top+1);
++    const below=options.find(option=>option.below+height<=bottom-1);
++    const clearAbove=above??(!below&&options.find(option=>option.above>=top+1));
++    const anchor=clearAbove||below||options[0];
++    const yTag=clearAbove?anchor.above:below?anchor.below:Math.max(top+1,Math.min(y-height-1,bottom-height-1));
++    rect.setAttribute('width',width);
++    tag.setAttribute('transform','translate('+anchor.edge+' '+yTag+')');
++  }
++  function attachGraphHover(graph,points,layout,max,outputMax){
+     const group=graph.querySelector('.curve-hover'),peak=graph.querySelector('.frame-peak-dot');
+-    if(!group&&!peak)return null;
++    if(!group)return null;
+     const guide=group?.querySelector('path'),dot=group?.querySelector('circle');
+     const [input,output]=group?.querySelectorAll('.curve-hover-value')??[];
+     const [inputText,outputText]=group?.querySelectorAll('text')??[];
+@@ -1780,17 +1869,15 @@ function startStudio() {
+       if(!matrix)return;
+       const [clientX,clientY]=graphPointer;
+       const cursor=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());
+-      let onPeak=false;
+       if(peak){
+         const box=peak.getBoundingClientRect();
+-        onPeak=Math.hypot(clientX-box.x-box.width/2,clientY-box.y-box.height/2)<=12;
++        if(Math.hypot(clientX-box.x-box.width/2,clientY-box.y-box.height/2)<=12)return;
+       }
+-      if(!onPeak&&(cursor.x<left||cursor.x>right||cursor.y<top||cursor.y>bottom))return;
+-      const point=onPeak?framePoint:curvePointAt(points,(cursor.x-left)/width*max);
++      if(cursor.x<left||cursor.x>right||cursor.y<top||cursor.y>bottom)return;
++      const point=curvePointAt(points,(cursor.x-left)/width*max);
+       if(!point||point[1]<0||point[1]>outputMax)return;
+       const [nitsIn,nitsOut]=point;
+       const px=left+nitsIn/max*width,py=bottom-nitsOut/outputMax*height;
+-      dot.setAttribute('visibility',onPeak?'hidden':'visible');
+       guide.setAttribute('d','M '+left+' '+py+' H '+px+' V '+bottom);
+       dot.setAttribute('cx',px);
+       dot.setAttribute('cy',py);
+@@ -1816,7 +1903,7 @@ function startStudio() {
+     const [max,outputMax]=graphInputs.map(id=>Number($(id).value)),graph=$('curve-graph');
+     graphButtons.forEach((id,index)=>$(id).setAttribute('aria-pressed',String(graphToggles[index])));
+     $('graph-near-black').setAttribute('aria-pressed',String(Boolean(nearBlackPrevious)));
+-    if(!Number.isFinite(max)||max<=0||!Number.isFinite(outputMax)||outputMax<=0){graph.replaceChildren();graphMarkup='';drawGraphHover=null;showFramePeak(false);return;}
++    if(!Number.isFinite(max)||max<=0||!Number.isFinite(outputMax)||outputMax<=0){graph.replaceChildren();graphMarkup='';drawGraphHover=null;return;}
+     const layout=graphAxis(max,graph.clientWidth,matchMedia('(min-width:1201px) and (min-height:840px)').matches?graph.clientHeight:0,outputMax,languageTag);
+     const {left,top,plotWidth:width,plotHeight:height,labels,inputLabels}=layout;
+     const bottom=top+height,right=left+width;
+@@ -1835,28 +1922,30 @@ function startStudio() {
+     const scene=dynamic&&ctx?.baseKey===key&&ctx.scene?.[0]>0?ctx.scene:null;
+     const scenePeak=scene?.[0];
+     $('graph-panel').classList.toggle('dynamic-graph',dynamic);
+-    const stats=$('scene-stats');
+-    stats.hidden=!scene;
+-    if(scene){
+-      $('scene-peak').textContent=graphNits(scenePeak);
+-      $('scene-average').textContent=Number.isFinite(scene[2])?graphNits(scene[2]):'—';
++    const range=sceneRanges[draft.route===0?'sdr':'hdr'];
++    const sceneValues=(peak,avg)=>[peak,avg].map(value=>Number.isFinite(value)?num(Math.round(value)):'—').join(' / ');
++    $('scene-stats').hidden=!dynamic;
++    $('legend-editable').hidden=dynamic;
++    if(dynamic){
++      $('scene-live-values').textContent=sceneValues(scenePeak,scene?.[2]);
++      $('scene-dark-values').textContent=sceneValues(...range[0]);
++      $('scene-bright-values').textContent=sceneValues(...range[1]);
+     }
+     svg+='<text x="'+left+'" y="12">'+esc(outputLabel)+'</text><text x="'+(left+width/2)+'" y="'+(layout.height-6)+'" text-anchor="middle">'+esc(inputLabel)+'</text><line class="axis" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'"/><line class="axis" x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'"/>';
+     const coordinates=points=>points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ');
+     svg+='<defs><clipPath id="curve-clip"><rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+height+'"/></clipPath></defs><g clip-path="url(#curve-clip)">';
+-    const base=sourceAxis?ctx?.basePoints:null;
+-    const showNeutral=!base?.length||sameDestination(draft.route);
++    const showNeutral=sameDestination(draft.route);
+     $('graph-neutral').hidden=!showNeutral;
+     $('graph-neutral').textContent=sourceAxis?t('Neutral'):t('No adjustments');
+     if(graphToggles[0]&&showNeutral){
+       const diagonal=Math.min(max,outputMax);
+       svg+='<path class="baseline" d="M '+x(0)+' '+y(0)+' L '+x(diagonal)+' '+y(diagonal)+'"/>';
+     }
+-    $('legend-base').hidden=!base?.length;
+-    if(graphToggles[3]&&base?.length){
+-      const inScene=scene?base.filter(p=>p[0]<=scenePeak):base;
+-      svg+='<polyline class="built-in-line" points="'+coordinates(inScene)+'"/>';
+-    }
++    const bounds=dynamic&&sceneRangePreview?.profile===draft&&
++      sceneRangePreview.key===sceneRangeKey(currentRef())?sceneRangePreview.samples:null;
++    bounds?.forEach((pts,i)=>{
++      if(pts?.length)svg+='<polyline class="scene-range-line scene-range-'+i+'" points="'+coordinates(pts)+'"/>';
++    });
+     for(let i=0;i<2;i++){
+       const r=references[i],pts=r?.ready&&graphSample(r);
+       if(graphToggles[i+1]&&pts?.length)svg+='<polyline class="reference-line ref-'+(i+1)+(selectedSlot===i+1?' selected-line':'')+'" points="'+coordinates(pts)+'"/>';
+@@ -1890,24 +1979,16 @@ function startStudio() {
+         (end?'end':'start')+'">'+(draft.route===0?'Threshold':'HDR threshold')+' · '+graphNits(threshold)+'</text>';
+     }
+     const sourceDomain=sourceAxis||sourceFilters;
+-    const measured=measuredFramePeak(frame,receipt,sourceDomain);
+     const peakCurve=live&&!receipt?.adjusted?[]:
+       selectedSlot?(graphSample(references[selectedSlot-1])??[]):points;
+     const framePoint=studioFramePeakPoint(peakCurve,frame,receipt,max,outputMax,sourceDomain);
+-    showFramePeak(Boolean(measured));
+-    if(measured){
+-      const input=measured.input??measured.mapped;
+-      const predicted=measured.input===null?null:curvePointAt(peakCurve,measured.input)?.[1];
+-      const output=measured.output??predicted;
+-      $('frame-peak-in-label').textContent=t(measured.mapped===null?'Nits in':'Mapped nits');
+-      $('frame-peak-in').textContent=input==null?'—':num(input);
+-      $('frame-peak-out-label').textContent=t(measured.output===null&&predicted!=null?'Curve out':
+-        sourceFilters?'Display output (nits)':'Nits out');
+-      $('frame-peak-out').textContent=output==null?'—':num(output);
+-    }
+     if(framePoint){
+       const [input,output]=framePoint;
+-      svg+='<circle class="frame-peak-dot" cx="'+x(input).toFixed(2)+'" cy="'+y(output).toFixed(2)+'" r="3.25"/>';
++      const value=num(input)+' → '+num(output)+' nits';
++      svg+='<circle class="frame-peak-dot" cx="'+x(input).toFixed(2)+'" cy="'+y(output).toFixed(2)+'" r="3.25"/>'+
++        '<g class="frame-peak-tag"><rect height="36" rx="4"/>'+
++        '<text class="frame-peak-label" x="8" y="14">'+esc(t('Peak brightness'))+'</text>'+
++        '<text x="8" y="30">'+esc(value)+'</text></g>';
+     }
+     if(points.length){
+       const badge='<g class="curve-hover-value"><rect width="124" height="22" rx="5"/><text x="62" y="15" text-anchor="middle"/></g>';
+@@ -1916,7 +1997,8 @@ function startStudio() {
+     if(graphMarkup!==svg){
+       graph.innerHTML=svg;
+       graphMarkup=svg;
+-      drawGraphHover=attachGraphHover(graph,points,layout,max,outputMax,framePoint);
++      if(framePoint)positionPeakTag(graph,peakCurve,layout,max,outputMax);
++      drawGraphHover=attachGraphHover(graph,points,layout,max,outputMax);
+       drawGraphHover?.();
+     }
+   }

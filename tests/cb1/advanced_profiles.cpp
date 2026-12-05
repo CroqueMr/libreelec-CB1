@@ -225,6 +225,59 @@ int main(int argc,char** argv)
   assert(zeroPreview["ok"] && zeroPreview["sourcePoints"].front()==Json::array({0,0}));
   assert(zeroPreview["sourcePoints"].back()[1].get<float>()<80);
 
+  // The SDR detector's quantised peak can exceed nominal white.
+  for (const auto base : {BaseCurve::DynamicCompression, BaseCurve::LibplaceboCompression})
+  {
+    auto dynamic = request;
+    auto& recipe = dynamic["profile"];
+    recipe = {{"name","SDR dynamic"},{"route",0},{"targetNits",80},{"curveEnabled",false},
+              {"points",Json::array()},{"tweaks",Json::object()}};
+    AdvancedSettings profile;
+    profile.tonalRanges.emplace();
+    profile.conversionPreset = true;
+    profile.baseCurve = base;
+    profile.sourcePeakNits = 95;
+    const bool cb1 = base == BaseCurve::DynamicCompression;
+    if (cb1)
+    {
+      profile.dynamicThresholdNits = 44;
+      profile.dynamicStrength = .75f;
+    }
+    recipe["advanced"] = CB1::ToneCurves::detail::EncodeAdvanced(profile);
+    dynamic["circuit"] = "sdr-default";
+    dynamic["blackNits"] = 0;
+    dynamic["inheritedWhiteNits"] = 80;
+    dynamic["domainNits"] = 100;
+    for (const float peak : {95.0f, 103.07138f, PL_CB1_SDR_SUPERWHITE_NITS, 0.0f, -1.0f})
+    {
+      dynamic["dynamicPeakNits"] = Json::array({peak,100,42});
+      const auto preview = service.Handle(dynamic,true);
+      assert(preview["ok"] && preview["representative"] == (peak <= 0));
+      if (peak > 0)
+        assert(preview["sourcePeakNits"].get<float>() == peak);
+      assert(preview["sourcePoints"].back()[0].get<float>() >= PL_CB1_SDR_SUPERWHITE_NITS);
+      assert(preview["outputPoints"].back()[0].get<float>() == 100);
+      const pl_cb1_hdr_mapping mapping{std::max(0.0f,peak),80,0,{},
+          cb1 ? PL_CB1_BASE_DYNAMIC_COMPRESSION : PL_CB1_BASE_DYNAMIC_LIBPLACEBO,
+          {cb1 ? 44.0f : 0.0f, cb1 ? .75f : 1.0f, 100, !cb1 && peak > 0 ? 42.0f : 0.0f}};
+      const auto& points = preview["sourcePoints"];
+      for (const auto& point : points)
+      {
+        const float input = point[0].get<float>();
+        const float output = point[1].get<float>();
+        assert(std::abs(output-pl_cb1_hdr_mapping_sample(mapping,input))<.001f);
+      }
+    }
+    dynamic["dynamicPeakNits"] = Json::array({103.07138f,100});
+    assert(service.Handle(dynamic,true)["ok"]);
+    auto playbackEvidence = profile;
+    playbackEvidence.previewDynamicSceneNits = 103.07138f;
+    playbackEvidence.previewDynamicFallbackNits = 100;
+    playbackEvidence.previewDynamicAverageNits = 42;
+    assert(CB1::ToneCurves::detail::EncodeAdvanced(playbackEvidence) == recipe["advanced"]);
+    assert(CB1::ToneCurves::detail::DecodeAdvanced(recipe["advanced"]) == profile);
+  }
+
   struct Standard { BaseCurve base; Route route; pl_cb1_base_mode mode; float target; };
   for (const auto& preset : {Standard{BaseCurve::Bt2408, Route::SdrToHdr10, PL_CB1_BASE_BT2408, 203},
            Standard{BaseCurve::Bt2446AInverse, Route::SdrToHdr10, PL_CB1_BASE_BT2446A_INVERSE, 1000},
