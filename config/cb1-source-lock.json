@@ -182,7 +182,7 @@
     "projects/Generic/filesystem/usr/share/kodi/media/cb1-white.png": "72ed1d13473ec391e897b602bcc7d9473e70d5ca8aa3c7c81f99ea87d7dbb4e5",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/DialogPlaybackModes.xml": "c73d113301cb650b60dd7b853ed2fb9433c7edc31f0b4ae1b6ef8218bb6111de",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/DialogPlayerProcessInfo.xml": "3d390e87ab46de7d5bd48a4c388127c36db6c37f4bf59a8d0592d4ff796fa45e",
-    "projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml": "45430c7f40b937915fb5e8d4cd95025b50409a5c255fc6ad0067190f031ac064",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml": "35f751d357492b8738cf1950341a2dde4b64fc7dc8de2e0e5615247cad19a205",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/NOTICE.txt": "a27baff24fae33b04d667d45dc84b412a64c746fadc54dabd88116cbce8eb64b",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_AutoDownscalePre_x2.glsl": "8c58291740146bd766a4d73f132775a797fe80f7d07919b5d767e27a5dc85656",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_AutoDownscalePre_x4.glsl": "5af62d8cd844916dc1126613e13bad3beab195787f93a71200b47c6ec78f2e41",
@@ -709,7 +709,7 @@
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.fa_ir/strings.po": "a65894fff1b05624debb1523eb9b747553e06d47f2f58aa33a22146c97061b75",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.fi_fi/strings.po": "4ab934afdf22464e8cef8a94b49def1fd6407d855ad5f459d56854a062c81295",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.fr_ca/strings.po": "dd0940b757eb2444df547da8455df2c1b74146df143903f8893acdcf8646865d",
-    "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.fr_fr/strings.po": "8a4f8aa39597d23ebebc0605c067007674adae32ac7319ee819b58338216970a",
+    "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.fr_fr/strings.po": "e106f21368afffbd946844a12e99eeee8b602044708526648bb9b93ddc03bc2f",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.he_il/strings.po": "769ddad7fe2b87dc5d579ba087ba37f485fd1108e1fc2483bb2ac00195f4b002",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.hi_in/strings.po": "f87f38da83ff24fe7229d3b7682fb33db8904d772a44d222671ae6a8f1a568e5",
     "projects/Generic/filesystem/usr/share/kodi/system/cb1/language/resource.language.hr_hr/strings.po": "7eed42975b3c50badf67d86315bd938b053cc951e00943450a186bedc287255c",
@@ -881,7 +881,9 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0009-render-placed-hdr10-to-sdr-directly.patch": "5bcc090ee83f2c89679d98f9c601a262f3b2a26ae653b952e64fe2d71976f51b",
     "packages/mediacenter/kodi/cb1-v2/0042-studio-sdr-dynamic-preview.patch": "db1937d18c69486e1d3c1db66eec45b4c5dfa6521da48e9be493c875eb7742f1",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-compression-shoulder.patch": "54058e7ff1aadb67972944468de9318d843b41fd0778576c1c421e7e953efcca",
-    "packages/mediacenter/kodi/cb1-v2/0043-studio-dynamic-scene-range.patch": "83eb6a49afc1a80f8ae167b201b15aadfe7f1d013ae67d8b639395eb5301f06e"
+    "packages/mediacenter/kodi/cb1-v2/0043-studio-dynamic-scene-range.patch": "83eb6a49afc1a80f8ae167b201b15aadfe7f1d013ae67d8b639395eb5301f06e",
+    "packages/mediacenter/kodi/cb1-v2/0046-studio-output-settings.patch": "25195fc71dacc9a1789702c2d651399cdaf40fb8ff3afd03d3d83c5e7bc44b70",
+    "tests/cb1/test_dolby_vision_output.py": "054e0a6cba9ecf499d862d7423391c07c201137e6f7c3a58d9547f5467f0aa6a"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
