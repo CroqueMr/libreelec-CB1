@@ -888,7 +888,9 @@
     "packages/mediacenter/kodi/cb1-v2/0048-studio-restore-neutral-reference.patch": "08383e4de331832620e4965ca4f4bbbb556fe1485f84d505642aa13f40fe4647",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0010-honor-player-led-creative-trim-targets.patch": "609620a27694991a38139dbab0684f37bc25c47fca436bdd5e58ea98662fc8e4",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-lldv-source-black-offset.patch": "9de4797b2ec40a9dbb0e23519ae01d117768615191d7f1c91278fc10f0e10027",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0011-render-lldv-shadow-and-highlight-detail.patch": "49195a9613cd94db7f34ab55435bbd44e9a2d6bc7d0602e07da3a79b9df956c8"
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0011-render-lldv-shadow-and-highlight-detail.patch": "49195a9613cd94db7f34ab55435bbd44e9a2d6bc7d0602e07da3a79b9df956c8",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0012-lldv-source-conversions.patch": "e0d8b210a22da33121098634f2fbc4c8ec1713eb3a273159279661853838c69a",
+    "packages/mediacenter/kodi/cb1-v2/0049-lldv-source-conversions.patch": "bc17a71aefce35186baca88452ede546eb0e4c95b87210d3f4cd10b1775a0d0a"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
