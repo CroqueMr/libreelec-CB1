@@ -1,0 +1,122 @@
+From 27d029f7083dbf23bca800a3b3e90156429cfe03 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 23:11:22 +0100
+Subject: [PATCH] drm: admit rounded fractional LLDV timings on AMD and Intel
+
+---
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 24 ++++++++++---------
+ drivers/gpu/drm/i915/display/intel_hdmi.c     |  7 +++---
+ include/drm/drm_dvbridge.h                    | 15 ++++++++++++
+ 3 files changed, 31 insertions(+), 15 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 305ea78..56384ee 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -31,10 +31,12 @@ static bool dv_rx550(const struct dc_context *ctx)
+ 		ctx->asic_id.chip_id == 0x699f; /* Polaris12 / Lexa */
+ }
+ 
+-static bool dv_rx550_mode(const struct drm_display_mode *mode)
++static bool dv_rx550_mode(const struct drm_display_mode *mode, bool lldv)
+ {
+ 	return mode->hdisplay == 3840 && mode->vdisplay == 2160 &&
+-		mode->clock == 296703 && drm_match_cea_mode(mode) == 93;
++		(mode->clock == 296703 ||
++		 (lldv && drm_dvbridge_lldv_fractional_clock(mode->clock))) &&
++		drm_match_cea_mode(mode) == 93;
+ }
+ 
+ static bool dv_display_supported(enum dce_version version)
+@@ -333,8 +335,8 @@ static bool lldv_sink_supported(const struct dvbridge_sink_caps *caps,
+ {
+ 	const unsigned int vic = drm_match_cea_mode(mode);
+ 
+-	return dvbridge_lldv_422(*caps) && !caps->legacy_vsif && vic >= 93 && vic <= 95 &&
+-		(mode->clock == 297000 || (mode->clock == 296703 && vic != 94));
++	return dvbridge_lldv_422(*caps) && !caps->legacy_vsif &&
++		drm_dvbridge_lldv_timing(vic, mode->clock);
+ }
+ 
+ static u32 dv_lldv_native_formats(const struct drm_display_info *info,
+@@ -384,12 +386,12 @@ u32 amdgpu_dm_lldv_native_formats(struct drm_connector *connector)
+ 		return 0;
+ 	formats = dv_lldv_native_formats(&connector->display_info,
+ 		dvbridge_parse_edid(edid->data, edid->length));
+-	/* The admitted UHD timings start at 296.703 MHz. A format that cannot
+-	 * carry even that mode must not be offered as a live capability.
+-	 */
+-	if (!dv_lldv_native_link(&connector->display_info, 296703, AMDGPU_LLDV_RGB10_LAB))
++	/* Advertise only formats that can carry the lowest admitted UHD clock. */
++	if (!dv_lldv_native_link(&connector->display_info, DRM_DVBRIDGE_LLDV_MIN_CLOCK,
++				 AMDGPU_LLDV_RGB10_LAB))
+ 		formats &= ~BIT(AMDGPU_LLDV_RGB10_LAB);
+-	if (!dv_lldv_native_link(&connector->display_info, 296703, AMDGPU_LLDV_444_10))
++	if (!dv_lldv_native_link(&connector->display_info, DRM_DVBRIDGE_LLDV_MIN_CLOCK,
++				 AMDGPU_LLDV_444_10))
+ 		formats &= ~BIT(AMDGPU_LLDV_444_10);
+ 	return formats;
+ }
+@@ -446,7 +448,7 @@ int amdgpu_dm_dv_configure_stream(struct dc_stream_state *stream,
+ 
+ 	if (!link.requested)
+ 		return 0;
+-	if (rx550 && !dv_rx550_mode(mode))
++	if (rx550 && !dv_rx550_mode(mode, lldv))
+ 		return -EOPNOTSUPP;
+ 	if (state->hdr10_deep_color || (lldv && (state->dv_standard ||
+ 	    (state->lldv_format != 1 && !native) || state->base.hdr10plus_metadata)))
+@@ -682,7 +684,7 @@ int amdgpu_dm_dv_atomic_check(struct drm_atomic_commit *state)
+ 		    stream->signal != SIGNAL_TYPE_HDMI_TYPE_A ||
+ 		    !stream->avi_infopacket.valid || !stream->vsp_infopacket.valid ||
+ 		    /* Recheck the DC raster after global validation, not only the plane. */
+-		    (dv_rx550(stream->ctx) && !dv_rx550_mode(&cs->mode)) ||
++		    (dv_rx550(stream->ctx) && !dv_rx550_mode(&cs->mode, stream->dv_low_latency)) ||
+ 		    stream->timing.flags.INTERLACE ||
+ 		    stream->timing.timing_3d_format != TIMING_3D_FORMAT_NONE ||
+ 		    stream->timing.h_border_left || stream->timing.h_border_right ||
+diff --git a/drivers/gpu/drm/i915/display/intel_hdmi.c b/drivers/gpu/drm/i915/display/intel_hdmi.c
+index 44352da..04d555d 100644
+--- a/drivers/gpu/drm/i915/display/intel_hdmi.c
++++ b/drivers/gpu/drm/i915/display/intel_hdmi.c
+@@ -2708,11 +2708,10 @@ int intel_hdmi_compute_config(struct intel_encoder *encoder,
+ 		};
+ 
+ 		/* CTA VIC 93–95 share the 297 MHz link. VIC 94 has no fractional mode. */
+-		int lldv_vic = lldv ? drm_match_cea_mode(adjusted_mode) : 0;
+-		if (lldv && (lldv_vic < 93 || lldv_vic > 95 || caps.legacy_vsif ||
++		if (lldv && (caps.legacy_vsif ||
+ 		    (lldv == 2 && !display->platform.alderlake_p_alderlake_n) ||
+-		    (adjusted_mode->clock != 297000 &&
+-		     (adjusted_mode->clock != 296703 || lldv_vic == 94))))
++		    !drm_dvbridge_lldv_timing(drm_match_cea_mode(adjusted_mode),
++					      adjusted_mode->clock)))
+ 			return -EOPNOTSUPP;
+ 		if (lldv_rgb10) {
+ 			if (DISPLAY_VER(display) < 11 || link.requested_bpc != 10 || link.pipe_bpp != 30)
+diff --git a/include/drm/drm_dvbridge.h b/include/drm/drm_dvbridge.h
+index 9da4257..e3f0684 100644
+--- a/include/drm/drm_dvbridge.h
++++ b/include/drm/drm_dvbridge.h
+@@ -11,6 +11,21 @@ static inline bool drm_dvbridge_edid(const u8 *edid, size_t size)
+ 	return dvbridge_parse_edid(edid, size).status == DV_EDID_STANDARD;
+ }
+ 
++/* The fractional 297 MHz CTA clock may be exposed at 10 kHz precision. */
++#define DRM_DVBRIDGE_LLDV_MIN_CLOCK 296700
++
++static inline bool drm_dvbridge_lldv_fractional_clock(int clock)
++{
++	return clock == 296703 || clock == DRM_DVBRIDGE_LLDV_MIN_CLOCK;
++}
++
++static inline bool drm_dvbridge_lldv_timing(unsigned int vic, int clock)
++{
++	return vic >= 93 && vic <= 95 &&
++		(clock == 297000 ||
++		 (vic != 94 && drm_dvbridge_lldv_fractional_clock(clock)));
++}
++
+ struct drm_dvbridge_link {
+ 	bool requested, lab_enabled, sink_standard, hdmi, native_hdmi;
+ 	bool rgb, limited_range, hdr_blob, cloned, progressive;

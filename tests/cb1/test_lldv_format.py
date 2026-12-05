@@ -256,7 +256,7 @@ struct Mode
   unsigned flags;
 };
 using drmModeModeInfo = Mode;
-int LldvTimingIndex(const drmModeModeInfo* mode, bool cta93FractionalOnly = false, bool nvidia = false) TIMING
+int LldvTimingIndex(const drmModeModeInfo* mode, bool cta93FractionalOnly = false) TIMING
 struct Connector
 {
   uint32_t id=17;
@@ -408,10 +408,9 @@ int main()
   assert(supported(&fractional));
   Mode rounded = fractional;
   rounded.clock = 296700;
-  assert(!supported(&rounded));
-  drm.connector.r615 = true;
   assert(supported(&rounded));
-  assert(LldvTimingIndex(&rounded, false, true) == LldvTimingIndex(&fractional));
+  assert(LldvTimingIndex(&rounded) == LldvTimingIndex(&fractional));
+  assert(LldvTimingIndex(&rounded, true) == LldvTimingIndex(&fractional, true));
   Mode rounded30 = fractional30;
   rounded30.clock = 296700;
   assert(supported(&rounded30));
@@ -423,7 +422,7 @@ int main()
   rounded = fractional;
   rounded.clock = 296701;
   assert(!supported(&rounded));
-  drm.connector.r615 = false;
+  assert(LldvTimingIndex(&rounded30, true) < 0);
   assert(supported(&fractional30));
   assert(supported(&integer30));
   assert(supported(&integer25));

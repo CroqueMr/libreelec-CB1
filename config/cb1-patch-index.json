@@ -2495,5 +2495,13 @@
     "files": {
       "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Accept NVIDIA's EDID-rounded 296700 kHz clock for fractional CTA VIC 93 and 95 after DRM timing validation."
     }
+  },
+  "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": {
+    "owner": "Recognize rounded fractional CTA clocks for native AMD and Intel LLDV selection.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Accept the rounded clock in LLDV setup, the Polaris timing recheck and connector capability limits.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Apply the common LLDV timing guard in the shared i915 and Xe display code.",
+      "include/drm/drm_dvbridge.h": "Define canonical and rounded fractional CTA timing admission."
+    }
   }
 }
