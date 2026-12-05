@@ -69,5 +69,7 @@ assert.match(menu,/id="playback-route"/);
 assert.match(onscreen,/id="capture-status"/);
 assert.doesNotMatch(js,/status\('capture-status','Live'/);
 assert.match(js,/\$\('capture-status'\)\.hidden=true;/);
-assert.match(html,/id="frame-peak-readout"[^>]*><span>Peak brightness<\/span>/);
+assert.match(js,/class="frame-peak-dot"/);
+assert.match(js,/class="frame-peak-tag"/);
+assert.doesNotMatch(html,/frame-peak-readout|legend-base/);
 assert.match(js,/\['dolby','defaults','upscaling'\]\.includes\(g\.key\)/);

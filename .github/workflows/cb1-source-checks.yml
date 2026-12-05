@@ -46,6 +46,8 @@ jobs:
           "$RUNNER_TEMP/quick-pixels"
           gcc -std=c11 -O2 -Wall -Wextra -Werror tests/cb1/studio_frame_peak.c $(pkg-config --cflags --libs libplacebo egl glesv2) -lm -o "$RUNNER_TEMP/studio-frame-peak"
           "$RUNNER_TEMP/studio-frame-peak"
+          gcc -std=c11 -O2 -Wall -Wextra -Werror tests/cb1/dynamic_compression.c $(pkg-config --cflags --libs libplacebo) -lm -o "$RUNNER_TEMP/dynamic-compression"
+          "$RUNNER_TEMP/dynamic-compression"
           node tests/cb1/test_studio_frame_peak.cjs "$KODI_NATIVE_SOURCE_TREE/system/cb1-studio/studio.js"
           g++ -std=c++20 -Wall -Wextra -Werror -I "$KODI_NATIVE_SOURCE_TREE/xbmc" tests/cb1/advanced_tone.cpp $(pkg-config --cflags --libs libplacebo) -lpcre2-8 -ltinyxml2 -o "$RUNNER_TEMP/advanced-tone"
           "$RUNNER_TEMP/advanced-tone"

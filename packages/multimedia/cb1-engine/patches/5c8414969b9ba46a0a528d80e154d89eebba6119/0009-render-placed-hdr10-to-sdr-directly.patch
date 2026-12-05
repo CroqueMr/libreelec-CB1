@@ -1,0 +1,162 @@
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index d562947..0a7dac9 100755
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -3596,6 +3596,17 @@ static bool effective_no_alpha(const struct pl_frame *source)
+     return source->repr.alpha==PL_ALPHA_NONE || channels==7;
+ }
+ 
++static bool raw_sdr_placement_valid(struct dvbridge_geometry geometry)
++{
++    float dest[4];
++    // The direct draw can fill bars around an unscaled picture. Scale and
++    // fractional placement still belong to the staged renderer.
++    return dvbridge_geometry_destination(geometry,dest) &&
++        dest[0]==geometry.x && dest[1]==geometry.y &&
++        dest[2]==geometry.x+geometry.source_width &&
++        dest[3]==geometry.y+geometry.source_height;
++}
++
+ bool dvbridge_render_sdr_policy_direct_eligible(const struct dvbridge_renderer *r,
+     const struct dvbridge_policy *policy,const struct dvbridge_identity *id,
+     const struct pl_frame *source,const void *metadata,size_t bytes,double pts,double el_pts,
+@@ -3607,14 +3618,16 @@ bool dvbridge_render_sdr_policy_direct_eligible(const struct dvbridge_renderer *
+        id->revision!=policy->revision || dvbridge_policy_validate(policy)!=DVBRIDGE_POLICY_VALID ||
+        !dvbridge_sdr_target(&policy->sdr,&peak,&gamma,&black) || !effective_no_alpha(source) ||
+        source->rotation || source->num_overlays || source->profile.len || source->icc || source->lut ||
+-       !isfinite(pts) || !isfinite(el_pts) || !direct_geometry_valid(geometry) ||
++       !isfinite(pts) || !isfinite(el_pts) ||
++       ((metadata || bytes) ? !direct_geometry_valid(geometry) : !raw_sdr_placement_valid(geometry)) ||
+        geometry.source_width!=geometry.width || geometry.source_height!=geometry.height ||
+        !dvbridge_geometry_source(geometry,crop) || crop[0] || crop[1] ||
+        crop[2]!=geometry.source_width || crop[3]!=geometry.source_height ||
+        source->crop.x0 || source->crop.y0 || source->crop.x1!=geometry.source_width ||
+        source->crop.y1!=geometry.source_height || !direct_target_valid_min(r,target,bits,8) ||
+        !dvbridge_geometry_raster(geometry,&width,&height) ||
+-       target->params.w!=width || target->params.h!=height)return false;
++       target->params.w!=width || target->params.h!=height ||
++       (!target->params.blit_dst && !direct_geometry_valid(geometry)))return false;
+     const struct pl_frame *el=source->enhancement_layer;
+     if(el && (pts!=el_pts || el->rotation || el->num_overlays || el->enhancement_layer ||
+         el->profile.len || el->icc || el->lut || !effective_no_alpha(el)))return false;
+@@ -6174,7 +6187,7 @@ static bool ai_render_pixels(struct dvbridge_renderer *r,
+     }
+     int width,height;
+     if(!dvbridge_geometry_raster(g,&width,&height))return false;
+-    if(packed || prepack || (!native && r->spatial_fit)){
++    if(packed || prepack || (!sdr && !native && r->spatial_fit)){
+         /* Cover transport borders without materializing a padded RGB image. */
+         if(!picture_crop(&image.crop,g,image.planes[0].texture))return false;
+         target.crop=(pl_rect2df){0,0,width,height};
+@@ -6197,7 +6210,7 @@ static bool ai_render_pixels(struct dvbridge_renderer *r,
+     params.cb1_nearest_identity=true;params.cb1_stable_pq=true;params.cb1_fp32_scaler_lut=true;
+     params.sigmoid_params=NULL;params.disable_linear_scaling=raw;
+     if(sdr)sdr_final_params(&params);
+-    if(r->spatial_fit && !r->target_identity && !native && !fused && image.num_planes>1){
++    if(!sdr && r->spatial_fit && !r->target_identity && !native && !fused && image.num_planes>1){
+         pl_fmt fmt=pl_find_fmt(r->gpu,PL_FMT_FLOAT,4,32,32,PL_FMT_CAP_SAMPLEABLE|PL_FMT_CAP_RENDERABLE);
+         if(!fmt || !pl_tex_recreate(r->gpu,&r->native_picture,pl_tex_params(
+             .w=g.source_width,.h=g.source_height,.format=fmt,.sampleable=true,.renderable=true)))return false;
+@@ -6213,6 +6226,11 @@ static bool ai_render_pixels(struct dvbridge_renderer *r,
+         params.cb1_processing=NULL;
+     }
+     struct active_mask mask={.rect={g.x,g.y,g.x+g.width,g.y+g.height},.flip=flip,.source_domain=raw};
++    if(sdr){
++        // The film draw is clipped to its target rectangle, even when flipped.
++        mask.rect[0]=mask.rect[1]=0;
++        mask.rect[2]=width;mask.rect[3]=height;
++    }
+     mask.ai_renderer=fused?r:NULL;
+     // Observe the actual input to read-only generated-DV mapping too.
+     // SDR expansion already sampled its target, and staged HDR->SDR will
+@@ -6243,8 +6261,10 @@ static bool ai_render_pixels(struct dvbridge_renderer *r,
+     const struct pl_hook *sdr_hooks[]={&reference,&intermediate,sdr?&sdr->hook:NULL};
+     if(sdr){params.hooks=sdr_hooks;params.num_hooks=sdr->custom_gamma?3:2;}
+     pl_tex clear_target=sdr?effective:rgb;
+-    if(!packed && (g.x || g.y || g.width!=(unsigned)clear_target->params.w || g.height!=(unsigned)clear_target->params.h)){
+-        pl_tex_clear(r->gpu,clear_target,(float[4]){0,0,0,1});
++    if(!packed && (g.x || g.y || g.width!=clear_target->params.w || g.height!=clear_target->params.h)){
++        // Blank the carrier in signal range before drawing only the film.
++        const float black=sdr?sdr->sdr_gamma[1]:0;
++        pl_tex_clear(r->gpu,clear_target,(float[4]){black,black,black,1});
+         if(fused){
+             pl_tex_clear(r->gpu,r->enhanced_rgb,(float[4]){0,0,0,1});
+             pl_tex_clear_ex(r->gpu,r->ai_enhanced_stats,(union pl_clear_color){0});
+diff --git a/tests/sdr_render.c b/tests/sdr_render.c
+index 0529b83..c9730d7 100755
+--- a/tests/sdr_render.c
++++ b/tests/sdr_render.c
+@@ -19,7 +19,7 @@ static pl_tex target(pl_gpu gpu,bool unorm,unsigned bits)
+     if(!f){printf("UNAVAILABLE UNORM %u\n",bits);return NULL;}
+     printf("TARGET requested=%u format=%s depths=%d/%d/%d\n",bits,f->name,
+         f->component_depth[0],f->component_depth[1],f->component_depth[2]);
+-    return pl_tex_create(gpu,pl_tex_params(.w=W,.h=H,.format=f,.renderable=true));
++    return pl_tex_create(gpu,pl_tex_params(.w=W,.h=H,.format=f,.renderable=true,.blit_dst=true));
+ }
+ 
+ static void read_target(pl_gpu gpu,pl_tex tex,bool unorm,float *out)
+@@ -232,6 +232,56 @@ static void raster_regression(struct reference_gpu *gpu,struct dvbridge_renderer
+     assert(cases==8);printf("COMPLETE %u registered raster rejections\n",cases);
+     av_free(dv);dvbridge_gl_frame_release(&imported);glDeleteTextures(3,planes.textures);
+ }
++static void placed_raw_sdr(struct reference_gpu *gpu,struct dvbridge_renderer *staged,
++    struct dvbridge_renderer *direct)
++{
++    struct native_planes planes=native_planes(DVBRIDGE_P010,false);
++    struct dvbridge_gl_frame imported={0};
++    assert(dvbridge_gl_frame_import(&imported,gpu->gl->gpu,DVBRIDGE_P010,W,H,planes.planes));
++    struct pl_frame *frame=&imported.frame;
++    dvbridge_gl_frame_set_chroma(&imported,PL_CHROMA_LEFT);
++    frame->repr.sys=PL_COLOR_SYSTEM_BT_2020_NC;
++    frame->repr.levels=PL_COLOR_LEVELS_LIMITED;
++    frame->color=pl_color_space_hdr10;
++    frame->color.hdr.max_luma=1000;
++    frame->crop.y1=H-4;
++    const struct dvbridge_geometry g={W,H-4,0,1,W,H-4,W,H};
++    const struct dvbridge_policy p={.revision=3,.mode=DVBRIDGE_MODE_SDR};
++    const struct dvbridge_curve_config curve={.revision=3,.source_hdr=true,.target_nits=100,
++        .sdr_white_nits=100,.num_points=3,.points={{0,0},{100,35},{10000,100}}};
++    const struct dvbridge_identity id={9,1,3};
++    for (unsigned bits=8;bits<=10;bits+=2) for (unsigned limited=0;limited<2;limited++)
++    for (unsigned flip=0;flip<2;flip++) for (unsigned profile=0;profile<2;profile++) {
++        const struct dvbridge_curve_config *config=profile?&curve:NULL;
++        pl_tex a=target(gpu->gl->gpu,true,bits),b=target(gpu->gl->gpu,true,bits);
++        assert(a&&b);
++        assert(dvbridge_render_sdr_policy_direct_eligible(direct,&p,&id,frame,NULL,0,1,1,g,b,bits));
++        assert(dvbridge_render_sdr_policy_rgb(staged,&p,&id,frame,NULL,0,1,1,g));
++        assert(dvbridge_render_sdr_policy_resolve_curve(staged,a,flip,limited,bits,config));
++        assert(dvbridge_render_sdr_policy_direct_curve(direct,&p,&id,frame,NULL,0,1,1,g,b,flip,limited,bits,config));
++        assert(dvbridge_render_policy_commit(staged,&id,a) && dvbridge_render_policy_commit(direct,&id,b));
++        float expected[N],actual[N];
++        read_target(gpu->gl->gpu,a,true,expected);
++        read_target(gpu->gl->gpu,b,true,actual);
++        const unsigned codes=(1u<<bits)-1,black=limited?(16u<<(bits-8)):0;
++        for (int y=0;y<H;y++) for (int x=0;x<W;x++) for (int channel=0;channel<3;channel++) {
++            const int row=flip?H-1-y:y;
++            const size_t index=(y*W+x)*4+channel;
++            const long code=lroundf(actual[index]*codes);
++            const long wanted=row<g.y || row>=g.y+g.height ? black : lroundf(expected[index]*codes);
++            const long tolerance=row<g.y || row>=g.y+g.height ? 0 : 1;
++            if(labs(code-wanted)>tolerance){
++                fprintf(stderr,"PLACED SDR bits=%u limited=%u flip=%u profile=%u x=%d y=%d actual=%ld expected=%ld\n",
++                    bits,limited,flip,profile,x,y,code,wanted);
++                abort();
++            }
++        }
++        pl_tex_destroy(gpu->gl->gpu,&a);pl_tex_destroy(gpu->gl->gpu,&b);
++    }
++    dvbridge_gl_frame_release(&imported);
++    glDeleteTextures(3,planes.textures);
++}
++
+ static void direct_regression(void)
+ {
+     struct reference_gpu gpu=reference_gpu_create();
+@@ -286,6 +336,7 @@ static void direct_regression(void)
+     }
+     av_free(m);assert(comparisons==555);printf("COMPLETE %u staged/direct SDR comparisons\n",comparisons);
+     raster_regression(&gpu,direct);
++    placed_raw_sdr(&gpu,staged,direct);
+     dvbridge_renderer_destroy(staged);dvbridge_renderer_destroy(direct);reference_gpu_destroy(&gpu);
+ }
+ 
