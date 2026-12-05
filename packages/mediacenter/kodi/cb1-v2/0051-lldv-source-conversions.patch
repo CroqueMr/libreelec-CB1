@@ -322,7 +322,7 @@ index 8ce7f8e..0764691 100644
    return info;
  }
 diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
-index 9c2ea3d..7f8c302 100644
+index 9c2ea3d..4945457 100644
 --- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
 +++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
 @@ -6,7 +6,7 @@
@@ -334,15 +334,17 @@ index 9c2ea3d..7f8c302 100644
  #include "cb1_circuit.h"
  #endif
  
-@@ -75,6 +75,7 @@ struct StreamSnapshot
+@@ -75,6 +75,9 @@ struct StreamSnapshot
      int felUpscaling{-1};
      std::optional<VideoProcessingInfo::PlayerLed> lldv{};
      int renderingCircuit{};
++#ifdef HAVE_DVBRIDGE
 +    cb1_circuit playerLedCircuit{CB1_DV_DV_LLDV};
++#endif
      std::string toneCurve{};
      uint64_t toneCurveId{}, toneCurveRevision{};
      std::optional<bool> nativeCurveGeometry{};
-@@ -91,7 +92,7 @@ struct StreamSnapshot
+@@ -91,7 +94,7 @@ struct StreamSnapshot
      const char* Circuit() const
      {
        if (!flags) return "";
@@ -351,11 +353,15 @@ index 9c2ea3d..7f8c302 100644
        if (sdrExpanded) return cb1_circuit_version(effective==1 ? CB1_SDR_DV : CB1_SDR_HDR10);
        if (effective==8)
          return cb1_circuit_version(sdrHLGSource ? CB1_HLG_SDR : sdrHDRSource ? CB1_HDR10_SDR : CB1_DV_SDR);
-@@ -271,9 +272,12 @@ public:
+@@ -271,9 +274,16 @@ public:
                                SourceBinding decoded = {})
    {
      const SourceBinding identity{output.stream,output.picture,output.revision};
++#ifdef HAVE_DVBRIDGE
 +    const bool convertedPlayerLed = output.lldv && output.playerLedCircuit != CB1_DV_DV_LLDV;
++#else
++    constexpr bool convertedPlayerLed = false;
++#endif
 +    if (convertedPlayerLed && (!decoded.Valid() || source.profile || metadata.Data()))
 +      return;
      if (!decoded.Valid()) decoded = identity;

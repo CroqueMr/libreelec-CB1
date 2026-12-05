@@ -344,9 +344,9 @@ int main()
             subprocess.run([str(binary)], check=True)
         settings = ET.parse(source / "system/settings/settings.xml")
         for family, expected in {
-            "hdr10": ["1", "2", "0", "4"],
-            "hdr10plus": ["3", "5", "0", "4"],
-            "hlg": ["1", "0", "2"],
+            "hdr10": ["1", "2", "0", "4", "9"],
+            "hdr10plus": ["3", "5", "0", "4", "10"],
+            "hlg": ["1", "0", "2", "11"],
         }.items():
             entries = settings.findall(
                 f".//setting[@id='dvbridge.{family}source']/constraints/options/option"

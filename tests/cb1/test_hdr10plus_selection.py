@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 import unittest
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, player_led_selector
 
 
 class HDR10PlusSelectionTests(unittest.TestCase):
@@ -72,6 +72,7 @@ struct OutputPreferences {
  auto HDR10Mode(bool)const{return hdr10Source;}
 };
 using Caps=OutputCapabilities;
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const Caps& caps) EXPANSION
 OutputSelection select(const OutputPreferences& preferences,const Caps& caps) BODY
 OutputSelection SelectOutput(const OutputPreferences& p,const Caps& c){return select(p,c);}
@@ -147,7 +148,7 @@ int main(){
  r=select(p,c);assert(r.route==OutputRoute::NativeDV && r.policy.mode==DVBRIDGE_MODE_MASTER_REFERENCE);
  c.stereoSource=true;assert(select(p,c).route==OutputRoute::Vanilla);
 }
-'''.replace('EXPANSION',body(source,'inline OutputSelection SelectSDRExpansionOutput(')).replace('BODY',implementation).replace('WANTS',wants).replace('CONFIGURE',configure).replace('PROFILE',profile).replace('NATIVE_ENUMS',enums)
+'''.replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body(source,'inline OutputSelection SelectSDRExpansionOutput(')).replace('BODY',implementation).replace('WANTS',wants).replace('CONFIGURE',configure).replace('PROFILE',profile).replace('NATIVE_ENUMS',enums)
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check'

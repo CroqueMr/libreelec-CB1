@@ -18,6 +18,13 @@ def body(text, signature):
         end += 1
     return text[start:end]
 
+
+def player_led_selector():
+    """Extract the shared selector alongside the smaller route probes."""
+    source = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text()
+    signature = "inline OutputSelection SelectPlayerLedOutput("
+    return source[source.index(signature):source.index("inline OutputSelection SelectSDRExpansionOutput(")]
+
 class SourceTests(unittest.TestCase):
     def test_dv_configuration_wins_over_hdr_base_in_native_demux(self):
         code=body((TREE/'xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp').read_text(),

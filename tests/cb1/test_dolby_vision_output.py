@@ -38,11 +38,22 @@ int main()
          == (std::vector<int>{3, 4, 5, 6, 7, 8}));
   assert(VisiblePlaybackChoiceIndices(PlaybackChoices(CurveSource::Dv, true), false, T::TVLed)
          == (std::vector<int>{0, 1, 3, 4, 5, 6, 7}));
-  for (auto source : {CurveSource::Hdr10, CurveSource::Hdr10Plus, CurveSource::Hlg, CurveSource::Sdr})
+  for (const auto& [source, selector] : {
+      std::pair{CurveSource::Hdr10, HDR10_LLDV}, std::pair{CurveSource::Hdr10Plus, HDR10PLUS_LLDV},
+      std::pair{CurveSource::Hlg, HLG_LLDV}, std::pair{CurveSource::Sdr, SDR_LLDV}})
   {
-    auto choices = PlaybackChoices(source, true);
+    const auto choices = PlaybackChoices(source, true);
+    unsigned converted = 0;
     for (auto i : VisiblePlaybackChoiceIndices(choices, true, T::LLDV))
-      assert(ChoiceTransport(choices[i]) == T::Auto);
+    {
+      const auto& choice = choices[i];
+      if (ChoiceTransport(choice) == T::Auto) continue;
+      assert(ChoiceTransport(choice) == T::LLDV && choice.output == selector && !choice.circuit);
+      ++converted;
+    }
+    assert(converted == 1);
+    for (auto i : VisiblePlaybackChoiceIndices(choices, true, T::TVLed))
+      assert(ChoiceTransport(choices[i]) != T::LLDV);
   }
 }
 """)

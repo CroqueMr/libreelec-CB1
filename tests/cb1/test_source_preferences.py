@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, player_led_selector
 
 
 class SourcePreferencesTests(unittest.TestCase):
@@ -17,10 +17,10 @@ class SourcePreferencesTests(unittest.TestCase):
         sdr = settings.find(".//setting[@id='dvbridge.sdrsource']")
         plus = settings.find(".//setting[@id='dvbridge.hdr10plussource']")
         self.assertIsNotNone(plus, 'HDR10+ requires its own saved preference')
-        self.assertEqual([x.text for x in plain.findall('constraints/options/option')], ['1','2','0','4'])
-        self.assertEqual([x.text for x in plus.findall('constraints/options/option')], ['3','5','0','4'])
+        self.assertEqual([x.text for x in plain.findall('constraints/options/option')], ['1','2','0','4','9'])
+        self.assertEqual([x.text for x in plus.findall('constraints/options/option')], ['3','5','0','4','10'])
         self.assertEqual({x.text: x.get('label') for x in sdr.findall('constraints/options/option')},
-                         {'0': '42656', '2': '40867', '6': '42602', '7': '42629'})
+                         {'0': '42656', '2': '40867', '6': '42602', '7': '42629', '8': '43845'})
         self.assertEqual(plain.findtext('default'), '0')
         self.assertEqual(plus.findtext('default'), '0')
 
@@ -79,6 +79,7 @@ HEADER
 namespace DVBRIDGE {
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities;} transaction;};
@@ -290,7 +291,7 @@ int main(){
  activeOutputSelectors.reset();
  assert(FrameOutputSettings().sdrSource==SDRSourceMode::Native);
 }
-'''.replace('HEADER', header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
+'''.replace('HEADER', header).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

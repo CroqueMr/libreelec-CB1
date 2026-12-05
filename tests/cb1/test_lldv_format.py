@@ -614,6 +614,8 @@ int main()
         kodi = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         source = (kodi / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         choose = body(source, 'CWinSystemGbmGLESContext::PlayerLedResolution(')
+        selector = (kodi / 'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text()
+        wants = body(selector, 'inline bool WantsPlayerLedResolution(')
         reason = body(source, 'CWinSystemGbmGLESContext::PlayerLedResolutionReason(')
         fallback = body(source, 'CWinSystemGbmGLESContext::PlayerLedStartupHDR10Resolution(')
         program = r'''
@@ -645,16 +647,30 @@ struct CDisplaySettings
     return index >= 0 && static_cast<std::size_t>(index) < modes.size() ? modes[index] : Mode{};
   }
 };
+enum class StreamHdrType {HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS,
+                           HDR_TYPE_HLG, HDR_TYPE_DOLBYVISION};
+struct VideoPicture
+{
+  struct {unsigned profile{};} doviSourceInfo;
+  StreamHdrType hdrType{};
+};
 namespace DVBRIDGE
 {
-enum class OutputMode{PlayerLed};
+enum class OutputMode {PlayerLed, Disabled};
+enum class SDRSourceMode {Native, PlayerLed};
+enum class HDR10SourceMode {Native, PlayerLed, HDR10PlusPlayerLed};
+enum class HLGSourceMode {Native, PlayerLed};
 struct Preferences
 {
   OutputMode output=OutputMode::PlayerLed;
   bool hdr10TransportFallback{};
   int lldvFormat{};
+  SDRSourceMode sdrSource{};
+  HDR10SourceMode hdr10Source{}, hdr10PlusSource{};
+  HLGSourceMode hlgSource{};
 } preferences;
 Preferences FrameOutputSettings(){return preferences;}
+bool WantsPlayerLedResolution(const Preferences& prefs, const VideoPicture* picture) WANTS_BODY
 }
 struct Window
 {
@@ -675,9 +691,12 @@ struct Window
   {
     return !mode.strId.empty() && mode.strId!="7";
   }
-  Caps GetDVOutputCapabilities(void*,const DVBRIDGE::Preferences&,bool) const{return {};}
+  Caps GetDVOutputCapabilities(void* ptr,const DVBRIDGE::Preferences&,bool allowModeSwitch) const
+  {
+    return GetDVOutputCapabilities(ptr, allowModeSwitch);
+  }
   bool LldvSupportsPlaybackTiming(double) const{return true;}
-  std::optional<RESOLUTION> Choose(double fps,bool atStartup=false) const CHOOSE_BODY
+  std::optional<RESOLUTION> Choose(double fps,bool atStartup=false,const VideoPicture* picture=nullptr) const CHOOSE_BODY
   int PlayerLedResolutionReason(RESOLUTION resolution,int preference) const REASON_BODY
   std::optional<RESOLUTION> PlayerLedStartupHDR10Resolution(RESOLUTION resolution,int preference,bool sourceRateTooHigh=false) const FALLBACK_BODY
 };
@@ -736,8 +755,13 @@ int main()
   assert(window.PlayerLedResolutionReason(RES_INVALID,preferences.lldvFormat)==LLDV_DRIVER_REJECTED_LABEL);
   preferences.hdr10TransportFallback=true;
   assert(!window.Choose(film,true));
+  preferences.output=OutputMode::Disabled;
+  VideoPicture sdr;
+  assert(!window.Choose(film,true,&sdr));
+  preferences.sdrSource=SDRSourceMode::PlayerLed;
+  assert(window.Choose(film,true,&sdr)==3);
 }
-'''.replace('CHOOSE_BODY', choose).replace('REASON_BODY', reason).replace('FALLBACK_BODY', fallback)
+'''.replace('WANTS_BODY', wants).replace('CHOOSE_BODY', choose).replace('REASON_BODY', reason).replace('FALLBACK_BODY', fallback)
         if 'sourceRateTooHigh' in fallback:
             program = program.replace(
                 '  assert(!window.PlayerLedStartupHDR10Resolution(4,0));',
