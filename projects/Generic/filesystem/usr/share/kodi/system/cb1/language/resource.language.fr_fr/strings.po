@@ -1894,3 +1894,23 @@ msgstr "Par pic de mastering"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Utiliser le profil fixe"
+
+msgctxt "#43840"
+msgid "Dolby Vision output"
+msgstr "Sortie Dolby Vision"
+
+msgctxt "#43841"
+msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
+msgstr "Le mode Auto privilégie TV-Led si l’écran le prend en charge et utilise LLDV si seul ce mode est disponible. La modification s’applique à la prochaine lecture."
+
+msgctxt "#43842"
+msgid "TV-Led"
+msgstr "TV-Led"
+
+msgctxt "#43843"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Réglages du circuit"

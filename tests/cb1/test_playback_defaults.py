@@ -42,6 +42,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
         helpers += "\nnamespace CB1::Processing {\n" + target + "\n" + token + body((TREE/'xbmc/cores/VideoPlayer/CB1ProcessingTarget.h').read_text(),"LldvTargetToken(") + "\n}\n"
         signature = "bool FitsMenuProfile(CurveCircuit circuit, const CB1::ToneCurves::Curve& profile, const CB1::Processing::ProfileTarget& target)"
         helpers += "\nnamespace CB1::ToneCurves {\n" + processing + "\n}\n" + signature + body(source, "FitsMenuProfile(")
+        display_defaults = "DVBRIDGE::OutputSelectors DisplayedDefaults(const DVBRIDGE::LldvConnectorStatus& display) " + body(source, "DVBRIDGE::OutputSelectors DisplayedDefaults(")
         selectors = source[source.index("std::shared_ptr<CSettingInt> PlaybackChoiceSetting("):
                            source.index("bool CDVPlaybackModes::ShowMenu(")].rstrip()
         # The helpers live in an anonymous namespace in Kodi.
@@ -75,6 +76,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #ifndef CB1_TEST_NO_AI
 #define CB1_HAS_HDR10_AI
 #endif
+#include "utils/DVBridgeLldv.h"
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
@@ -220,12 +222,17 @@ namespace CB1::ToneCurves {std::string ProfileFile(){assert(false);return {};}}
 struct LldvMenuChoice {int preference{};uint32_t connector{};uint64_t edid{};unsigned transportBit{};};
 std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int preference,bool,bool){return LldvMenuChoice{preference,1,1};}
 LIVE_CHOICE_FUNCTIONS
+DISPLAY_DEFAULTS
 constexpr int LOGDEBUG=0;
 struct CDVPlaybackModes {
  static nlohmann::json HandleProcessingRequest(const nlohmann::json&,bool){assert(false);return {};}
  static inline StreamHdrType source=StreamHdrType::HDR_TYPE_DOLBYVISION;
  static bool MenuEnabled(){return true;}static StreamHdrType SourceType(){return source;}
  static bool ShowMenu(bool settingsMenu=false) MENU
+ static DVBRIDGE::OutputSelectors EffectivePlaybackDefaults()
+ {
+   return DisplayedDefaults({});
+ }
  static std::string DefaultPlaybackLabel();
  static std::string LldvPreferenceLabel(){return "LLDV format";}
  static std::string SDRGamutLabel(){return "BT.709";}
@@ -460,7 +467,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   p.output=OutputMode::Disabled;assert(SelectOutput(p,caps).reason==OutputReason::None);
  }
 }
-'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('LABEL',label).replace('ACTION',action)
+'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('DISPLAY_DEFAULTS',display_defaults).replace('LABEL',label).replace('ACTION',action)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):
@@ -481,7 +488,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
         self.assertLess(prepare.index('SelectDVStartupOutput('), prepare.index('OpenInputStream()'))
 
         opening = body(video, 'bool CVideoPlayer::OpenVideoStream(')
-        capture_at_open = opening.index('SelectDVStartupOutput(window)')
+        capture_at_open = opening.index('SelectDVStartupOutput(window, true)')
         self.assertLess(opening.index('window->PendingDVStartupEdid()'), capture_at_open)
         self.assertLess(capture_at_open, opening.index('ChoosePlaybackResolution('))
         self.assertLess(capture_at_open, opening.index('player->OpenStream(hint)'))

@@ -37,7 +37,6 @@ enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS,
                            HDR_TYPE_HLG, HDR_TYPE_DOLBYVISION };
 namespace DVBRIDGE
 {
-enum class OutputMode { Standard = 0, MasterReference = 4, PlayerLed = 7 };
 struct OutputPreferences
 {
   int sdrSource{}, hdr10Source{}, hdr10PlusSource{}, hlgSource{}, method{};

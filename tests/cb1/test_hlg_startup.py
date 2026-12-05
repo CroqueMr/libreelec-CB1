@@ -87,6 +87,8 @@ struct CServiceBroker {
 enum {WINDOW_FULLSCREEN_VIDEO,TMSG_SWITCHTOFULLSCREEN,LOGDEBUG};
 struct CLog {template<class...T>static void Log(T...){}};
 @BINDING@
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @SETTINGS@
 enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};

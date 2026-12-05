@@ -40,6 +40,37 @@ int main(int argc, char** argv)
   auto duplicate=*reloaded;duplicate.name=" natural HIGHLIGHTS ";
   assert(store.SaveNew(duplicate)==Result::DuplicateName);
 
+  Curve dynamic = *reloaded;
+  dynamic.advanced.emplace().tonalRanges.emplace();
+  dynamic.advanced->baseCurve = BaseCurve::DynamicCompression;
+  dynamic.advanced->conversionPreset = true;
+  dynamic.advanced->dynamicStrength = .75f;
+  dynamic.advanced->dynamicThresholdNits = 55;
+  for (const auto route : {Route::HdrToHdr10, Route::HdrToSdr, Route::SdrToSdr, Route::SdrToHdr10})
+  {
+    dynamic.route = route;
+    dynamic.targetNits = route == Route::HdrToHdr10 || route == Route::SdrToHdr10 ? 1000 : 100;
+    if (route == Route::SdrToHdr10)
+      assert(!ValidProfile(dynamic));
+    else
+    {
+      assert(ValidProfile(dynamic) && AdvancedSchema(dynamic) == 14);
+      const auto encoded = CB1::ToneCurves::detail::EncodeAdvanced(*dynamic.advanced);
+      assert(CB1::ToneCurves::detail::DecodeAdvanced(encoded) == dynamic.advanced);
+    }
+
+    auto spline = dynamic;
+    spline.advanced->baseCurve = BaseCurve::LibplaceboCompression;
+    spline.advanced->dynamicStrength = 0;
+    spline.advanced->dynamicThresholdNits = 0;
+    assert(ValidProfile(spline) == (route != Route::SdrToHdr10));
+    assert(AdvancedSchema(spline) == 14);
+    const auto encoded = CB1::ToneCurves::detail::EncodeAdvanced(*spline.advanced);
+    assert(encoded.at("baseCurve") == "libplacebo-compression");
+    assert(!encoded.contains("dynamicCompression"));
+    assert(CB1::ToneCurves::detail::DecodeAdvanced(encoded) == spline.advanced);
+  }
+
   Capabilities caps;
   auto off=ResolveProfile(state,CurveCircuit::Hdr10Native,false,caps);
   assert(off.status==ProfileStatus::Bypassed && off.rememberedId==profile.id && !off.active);

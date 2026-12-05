@@ -57,6 +57,8 @@ struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t Get
 };
 namespace DVBRIDGE { uint64_t NextRevision() { return 1; } }
 @INFO@
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @SETTINGS@
 @SELECTION@

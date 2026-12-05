@@ -46,6 +46,8 @@ static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}
  bool HDR10PlusDVWholeSource(const float(&)[4],int width,int height){return width>0&&height>0;}
 }
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {

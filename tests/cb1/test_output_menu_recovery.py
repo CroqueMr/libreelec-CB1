@@ -41,7 +41,6 @@ struct CDVPlaybackModes {
  static StreamHdrType SourceType(){return nativeSource;}
 };
 namespace DVBRIDGE {
-enum class OutputMode {Standard, HDR10, Disabled};
 enum class HDR10SourceMode {Native, ReferenceDV, EnhancedDV, HDR10PlusDV, SDR, HDR10PlusPassthrough};
 enum class SDRSourceMode {Native,HDR10,DolbyVision};
 struct Preferences { OutputMode output{}; HDR10SourceMode hdr10Source{}; SDRSourceMode sdrSource{};

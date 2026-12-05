@@ -52,12 +52,17 @@ class CircuitProfiles(unittest.TestCase):
         native = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
         implementation = body(native, "std::vector<CB1::ToneCurves::PlaybackChoice> CircuitProfileChoices(")
         program = r'''
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <optional>
 #include <vector>
+struct CDVPlaybackModes {
+  static inline DVBRIDGE::OutputTransport transport{};
+  static auto DefaultDolbyVisionTransport() { return transport; }
+};
 namespace CB1::ToneCurves {
 enum class CurveSource { Sdr, Hdr10, Hdr10Plus, Hlg, Dv };
 enum class CurveCircuit { DV, HDR, PLUS, HLG, SDR, Hidden };
@@ -66,6 +71,10 @@ struct PlaybackChoice {
   std::optional<CurveCircuit> circuit;
   bool adaptive{};
 };
+DVBRIDGE::OutputTransport ChoiceTransport(const PlaybackChoice& choice) {
+  return choice.circuit==CurveCircuit::DV ? DVBRIDGE::OutputTransport::TVLed
+                                          : DVBRIDGE::OutputTransport::Auto;
+}
 const std::array PLAYBACK_CHOICES{
   PlaybackChoice{CurveSource::Sdr,CurveCircuit::SDR},
   PlaybackChoice{CurveSource::Hdr10Plus,CurveCircuit::PLUS},
@@ -92,6 +101,9 @@ int main(){
   assignments.erase("plus");
   choices=CircuitProfileChoices(assignments);
   assert(choices.size()==4&&choices[2].circuit==CurveCircuit::HLG);
+  CDVPlaybackModes::transport=DVBRIDGE::OutputTransport::LLDV;
+  choices=CircuitProfileChoices(assignments);
+  assert(choices.size()==3&&choices.front().circuit==CurveCircuit::HDR);
 }
 '''.replace("BODY", implementation)
         with tempfile.TemporaryDirectory() as directory:
@@ -100,5 +112,5 @@ int main(){
             src.write_text(program)
             binary = root / "test"
             subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
-                            "-I" + str(TREE / "lib/nlohmann-json"), str(src), "-o", str(binary)], check=True)
+                            "-I" + str(TREE / "lib/nlohmann-json"), "-I" + str(TREE / "xbmc"), str(src), "-o", str(binary)], check=True)
             subprocess.run([str(binary)], check=True)

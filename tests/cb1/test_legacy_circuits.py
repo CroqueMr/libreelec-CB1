@@ -115,7 +115,7 @@ int main(){
         self.assertEqual(setting.findtext('level'),'0')
         dialog=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         menu=body(dialog,'bool CDVPlaybackModes::ShowMenu(')
-        for expression in ('VisiblePlaybackChoiceIndices(choices,', 'makeRow(options[visible[row]], presented)',
+        for expression in ('VisiblePlaybackChoiceIndices(', 'makeRow(options[visible[row]], presented)',
                            'const int selected = visible[selectedRow]', 'LegacyChoiceAllowed(choice,'):
             self.assertIn(expression,menu)
         self.assertIn('ResetLegacyDefaults(*settings)',body(dialog,'void CDVPlaybackModes::OnSettingsLoaded('))

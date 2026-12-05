@@ -99,6 +99,81 @@ static void profile_case(pl_gpu gpu, pl_dispatch dp, bool quick)
     printf("Managed profile unchanged, three banks read, measured source %.3f nits\n",peak);
     pl_shader_obj_destroy(&state);pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
 }
+static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
+{
+    enum { W = 128, H = 128 };
+    const uint32_t zero[PL_CB1_DYNAMIC_BINS] = {0};
+    pl_buf buf = pl_buf_create(gpu, pl_buf_params(.size=sizeof(zero),
+        .storable=true,.host_writable=true,.host_mapped=true,.initial_data=zero));
+    assert(buf && buf->data);
+    pl_fmt fmt = pl_find_fmt(gpu, PL_FMT_FLOAT,4,32,32,PL_FMT_CAP_SAMPLEABLE|PL_FMT_CAP_RENDERABLE);
+    pl_tex out = pl_tex_create(gpu,pl_tex_params(.w=W,.h=H,.format=fmt,.renderable=true,.host_readable=true));
+    assert(out);
+    const float cap = hdr_out ? 600 : hdr_in ? 100 : 80;
+    struct pl_cb1_luminance_curve curve = {
+        .hdr_mapping={.mode=PL_CB1_BASE_DYNAMIC_COMPRESSION,.target_peak=cap,
+            .dynamic={.threshold_nits=cap/6,.strength=1,.fallback_peak=hdr_in ? 1000 : 100}},
+        .dynamic_peak=buf,
+    };
+    struct pl_color_space c = {.primaries=PL_COLOR_PRIM_BT_2020,.transfer=PL_COLOR_TRC_LINEAR,
+        .hdr={.max_luma=hdr_in ? 10000 : 100}};
+    struct pl_color_space target = c;
+    if (!hdr_out) {
+        target.transfer = PL_COLOR_TRC_GAMMA24;
+        target.hdr.max_luma = cap;
+    }
+    const float scenes[] = {hdr_in ? 1000 : 20, hdr_in ? 4000 : 100, hdr_in ? 1000 : 20};
+    float probes[3];
+    struct pl_cb1_scene_peak estimate = {0};
+    pl_shader_obj state = NULL;
+    for (unsigned j=0; j<3; j++) {
+        float data[W*H*4];
+        for (unsigned i=0; i<W*H; i++) {
+            // Held probe at the same nits across three changes in the surroundings.
+            const float nits = i % W < 4 ? (hdr_in ? 500 : 50) : scenes[j];
+            data[i*4] = data[i*4+1] = data[i*4+2] = nits / 203;
+            data[i*4+3] = 1;
+            if (i % W == 4) {
+                data[i*4] = (hdr_in ? 4000.f : 100.f) / 203.f;
+                data[i*4+1] = data[i*4+2] = 0;
+            }
+        }
+        pl_buf_write(gpu,buf,0,zero,sizeof(zero));
+        pl_tex in = pl_tex_create(gpu,pl_tex_params(.w=W,.h=H,.format=fmt,.sampleable=true,.initial_data=data));
+        assert(in);
+        pl_dispatch_reset_frame(dp);
+        pl_shader sh = pl_dispatch_begin(dp);
+        assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+        pl_shader_cb1_sample_dynamic_peak(sh,buf,&c,true,NULL);
+        assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+        assert(!pl_buf_poll(gpu,buf,1000000000));
+        uint32_t bins[PL_CB1_DYNAMIC_BINS];
+        memcpy(bins,buf->data,sizeof(bins));
+        float peak = pl_cb1_update_scene_peak(&estimate,bins);
+        assert(fabsf(log2f(peak/scenes[j])) <= .13f);
+        curve.hdr_mapping.source_peak = peak;
+        // The histogram attachment is a sampling side effect, not another tone pass.
+        pl_buf_write(gpu,buf,0,zero,sizeof(zero));
+        sh = pl_dispatch_begin(dp);
+        assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+        pl_shader_color_map_cb1_curve(sh,&pl_color_map_default_params,
+            pl_color_map_args(.src=c,.dst=target,.prelinearized=true,.state=&state),&curve);
+        assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+        assert(pl_tex_download(gpu,pl_tex_transfer_params(.tex=out,.ptr=data)));
+        probes[j] = hdr_out ? data[0] * 203 : powf(data[0],2.4f) * cap;
+        assert((hdr_out ? data[W*2] * 203 : powf(data[W*2],2.4f) * cap) <= cap + .02f);
+        // Saturated red remains below the display cap.
+        assert((hdr_out ? data[16] * 203 : powf(data[16],2.4f) * cap) <= cap + .02f);
+        pl_tex_destroy(gpu,&in);
+    }
+    assert(probes[0] > probes[1] && fabsf(probes[2] - probes[0]) < .02f);
+    printf("Dynamic %s->%s probe through two cuts: %.3f, %.3f, %.3f nits\n",
+        hdr_in ? "HDR" : "SDR",hdr_out ? "HDR" : "SDR",probes[0],probes[1],probes[2]);
+    pl_shader_obj_destroy(&state);
+    pl_buf_destroy(gpu,&buf);
+    pl_tex_destroy(gpu,&out);
+}
+
 int main(void)
 {
     EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);assert(eglInitialize(d,NULL,NULL)&&eglBindAPI(EGL_OPENGL_ES_API));
@@ -119,6 +194,9 @@ int main(void)
     run(gl->gpu,dp,100,100,100,100,(float[4]){8,0,16,16});
     profile_case(gl->gpu,dp,true);
     profile_case(gl->gpu,dp,false);
+    dynamic_case(gl->gpu,dp,true,true);
+    dynamic_case(gl->gpu,dp,true,false);
+    dynamic_case(gl->gpu,dp,false,false);
     pl_dispatch_destroy(&dp);pl_opengl_destroy(&gl);pl_log_destroy(&log);
     eglDestroyContext(d,ctx);eglDestroySurface(d,surf);eglTerminate(d);
     return 0;
