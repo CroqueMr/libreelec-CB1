@@ -159,6 +159,7 @@ int main()
         ) else "bool CWinSystemGbmGLESContext::RecoverPlayerLedSwitch() { return false; }"
         program = r"""
 #include "utils/DVBridgeLldv.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 #include <atomic>
 #include <cstdio>
@@ -168,13 +169,13 @@ int main()
 #include <string_view>
 
 namespace DVBRIDGE {
-enum class OutputMode { Standard, PlayerLed };
 enum class HDR10SourceMode { Native };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = std::array<uint64_t, 8>;
 struct OutputPreferences {
     OutputMode output{};
+    OutputTransport transport{};
     HDR10SourceMode hdr10Source{}, hdr10PlusSource{};
     HLGSourceMode hlgSource{};
     SDRSourceMode sdrSource{};
@@ -366,6 +367,7 @@ int main()
         apply_points = section(runtime, "inline bool ApplyCurvePoints(", "// The editor may")
         program = r"""
 #include "CB1ToneCurveChoices.h"
+#include "DVDCodecs/Video/DVOutputTransport.h"
 #include "CB1StudioLiveEdit.h"
 #include "CB1ProcessingConfig.h"
 #include "CB1AdvancedTone.h"
@@ -376,13 +378,13 @@ int main()
 #include <optional>
 
 namespace DVBRIDGE {
-enum class OutputMode { Standard, HDR10 };
 enum class HDR10SourceMode { Native, HDR10 };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = std::array<uint64_t, 8>;
 struct OutputPreferences {
     OutputMode output{};
+    OutputTransport transport{};
     HDR10SourceMode hdr10Source{}, hdr10PlusSource{};
     HLGSourceMode hlgSource{};
     SDRSourceMode sdrSource{};

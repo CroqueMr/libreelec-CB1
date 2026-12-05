@@ -52,6 +52,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include "windowing/gbm/ModeChangeHold.h"
 #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
 #include "cores/VideoPlayer/CB1ProcessingConfig.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 using KODI::WINDOWING::GBM::CHeldModeAnnouncement;
 ACTUAL_RETIREMENT_STATUS

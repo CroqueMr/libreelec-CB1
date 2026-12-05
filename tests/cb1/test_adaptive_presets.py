@@ -17,18 +17,19 @@ class AdaptivePresets(unittest.TestCase):
         bypass = source[source.index("inline std::atomic_bool processingTweaksEnabled"):source.index("inline std::atomic<OutputMode> playbackMode")]
         code = """
 #include "CB1ToneCurveLibrary.h"
+#include "DVDCodecs/Video/DVOutputTransport.h"
 #include "CB1StudioLiveEdit.h"
 #include <cassert>
 #include <atomic>
 #include <mutex>
 namespace DVBRIDGE {
-enum class OutputMode { Standard, MasterReference };
 enum class HDR10SourceMode { Native };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = decltype(CB1::ToneCurves::Snapshot::assignments);
 struct OutputPreferences {
   OutputMode output{};
+  OutputTransport transport{};
   HDR10SourceMode hdr10Source{}, hdr10PlusSource{};
   HLGSourceMode hlgSource{};
   SDRSourceMode sdrSource{};

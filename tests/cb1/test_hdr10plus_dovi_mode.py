@@ -23,7 +23,7 @@ class HDR10PlusDVModeTests(unittest.TestCase):
     def test_primed_guided_picture_reaches_render_with_its_source_preferences(self):
         native = TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         source = (native/'HDR10AISource.cpp').read_text()
         render = body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
@@ -32,6 +32,7 @@ class HDR10PlusDVModeTests(unittest.TestCase):
         gate = render[render.index('  const bool aiFrame ='):render.index('#endif', render.index('  const bool aiFrame ='))]
         program = r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_hdr10_ai.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
@@ -122,7 +123,7 @@ int main(){
     def test_missing_snapshot_refuses_the_requested_circuit_and_preserves_native_stop(self):
         headers=TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings=(headers/'DVOutputSettings.h').read_text()
-        enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
+        enums='\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
         preferences=curve_preferences(settings)
         selector=body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectOutput(')
         window=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
@@ -131,6 +132,7 @@ int main(){
         ingress=preparation[:preparation.index('  // The ordinary commit')]+ '(void)binding;return false;\n}'
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
@@ -208,13 +210,14 @@ int main(){
     def test_direct_metadata_uses_accepted_scene_without_ai_or_stale_reuse(self):
         renderer=TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         settings=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
+        enums='\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
         preferences=curve_preferences(settings)
         declaration='class HDR10AISource '+body((renderer/'HDR10AISource.h').read_text(),'class HDR10AISource')+';'
         source=(renderer/'HDR10AISource.cpp').read_text()
         methods=source[source.index('HDR10AISource::~HDR10AISource()'):]
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_hdr10_ai.h"
 #include "cb1_hdr10plus_dovi.h"
@@ -356,12 +359,13 @@ int main(){
     def test_selected_hdr10plus_reuses_reference_without_touching_other_modes(self):
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         budget = 'struct HDR10AIBuffers '+body((headers/'HDR10AIBuffers.h').read_text(), 'struct HDR10AIBuffers')+';'
         program = r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -447,7 +451,7 @@ int main(){
     def test_prediction_epoch_is_not_confused_with_source_binding_revision(self):
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         renderer = TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
         source = (renderer/'HDR10AISource.cpp').read_text()
@@ -461,6 +465,7 @@ int main(){
             (ENGINE/'src/cb1_hdr10_ai.h').read_text()).group()
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cb1_l1l3_model.h"
@@ -497,7 +502,7 @@ int main(){
     def test_guided_rejection_reason_survives_the_native_activation_gate(self):
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         window = (TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
@@ -506,6 +511,7 @@ int main(){
         gate = selection[begin:selection.index('#endif', begin)]
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -548,7 +554,7 @@ int main(){
 
     def test_quick_menu_refuses_native_hdr10plus_without_hdmi_transport(self):
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         options = body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(),
                        'void CSettingConditions::DVOutputOptions(')
@@ -560,6 +566,7 @@ int main(){
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -769,7 +776,7 @@ int main(){
         native = Path(os.environ.get('KODI_TEST_SUPPORT_TREE', str(TREE)))
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings = (headers/'DVOutputSettings.h').read_text()
-        enums = '\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
+        enums = '\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;', settings))
         preferences = curve_preferences(settings)
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         budget = 'struct HDR10AIBuffers '+body((headers/'HDR10AIBuffers.h').read_text(), 'struct HDR10AIBuffers')+';'
@@ -794,6 +801,7 @@ int main(){
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/HDR10SourceType.h"
