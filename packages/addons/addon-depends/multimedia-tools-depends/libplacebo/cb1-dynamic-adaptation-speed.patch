@@ -1,0 +1,86 @@
+diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
+index 71bdc97..4238990 100644
+--- a/src/include/libplacebo/cb1_processing.h
++++ b/src/include/libplacebo/cb1_processing.h
+@@ -62,6 +62,11 @@ enum pl_cb1_base_mode {
+ 
+ struct pl_cb1_dynamic_compression {
+     float threshold_nits, strength, fallback_peak, scene_average;
++#ifdef __cplusplus
++    float adaptation_speed = 0.0f;
++#else
++    float adaptation_speed;
++#endif
+ };
+ 
+ struct pl_cb1_hdr_mapping {
+@@ -88,6 +93,9 @@ struct pl_cb1_scene_peak {
+ PL_API_BEGIN
+ PL_API float pl_cb1_update_scene_peak(struct pl_cb1_scene_peak *state,
+                                       const uint32_t bins[PL_CB1_DYNAMIC_BINS]);
++// Zero uses the original speed for callers that zero-initialise the mapping.
++PL_API float pl_cb1_update_scene_peak_with_speed(struct pl_cb1_scene_peak *state,
++    const uint32_t bins[PL_CB1_DYNAMIC_BINS], float speed);
+ PL_API_END
+ 
+ static inline bool pl_cb1_dynamic_mapping(enum pl_cb1_base_mode mode)
+@@ -133,9 +141,12 @@ static inline bool pl_cb1_hdr_mapping_valid(struct pl_cb1_hdr_mapping m)
+             m.dynamic.threshold_nits < m.target_peak &&
+             m.dynamic.strength >= 0 && m.dynamic.strength <= 1 &&
+             m.dynamic.scene_average >= 0 && m.dynamic.scene_average <= 10000 &&
++            (m.dynamic.adaptation_speed == 0 ||
++             (m.dynamic.adaptation_speed >= 0.5f && m.dynamic.adaptation_speed <= 2.0f)) &&
+             (m.mode != PL_CB1_BASE_DYNAMIC_LIBPLACEBO ||
+              (!m.dynamic.threshold_nits && m.dynamic.strength == 1));
+-    if (m.dynamic.threshold_nits || m.dynamic.strength || m.dynamic.fallback_peak || m.dynamic.scene_average)
++    if (m.dynamic.threshold_nits || m.dynamic.strength || m.dynamic.fallback_peak ||
++        m.dynamic.scene_average || m.dynamic.adaptation_speed)
+         return false;
+     if (m.mode != PL_CB1_BASE_HDR) {
+         if (m.source_peak || m.expansion_start || m.compressor.ratio)
+diff --git a/src/include/libplacebo/renderer.h b/src/include/libplacebo/renderer.h
+index 0ef79ad..5ef8ffb 100644
+--- a/src/include/libplacebo/renderer.h
++++ b/src/include/libplacebo/renderer.h
+@@ -433,7 +433,7 @@ struct pl_render_params {
+ #define pl_render_params(...) (&(struct pl_render_params) { PL_RENDER_DEFAULTS __VA_ARGS__ })
+ PL_API extern const struct pl_render_params pl_render_fast_params;
+ 
+-#define PL_CB1_CURVE_ABI ((16u << 16) | (unsigned)sizeof(struct pl_render_params))
++#define PL_CB1_CURVE_ABI ((17u << 16) | (unsigned)sizeof(struct pl_render_params))
+ PL_API unsigned pl_cb1_curve_abi(void);
+ PL_API unsigned pl_cb1_fel_filter_abi(void);
+ 
+diff --git a/src/tone_mapping.c b/src/tone_mapping.c
+index 154ce4a..eb71f9e 100644
+--- a/src/tone_mapping.c
++++ b/src/tone_mapping.c
+@@ -531,7 +531,13 @@ static float cb1_compression_nits(float x, float knee, float target, float peak)
+ }
+ 
+ float pl_cb1_update_scene_peak(struct pl_cb1_scene_peak *state,
+-                                             const uint32_t bins[PL_CB1_DYNAMIC_BINS])
++                               const uint32_t bins[PL_CB1_DYNAMIC_BINS])
++{
++    return pl_cb1_update_scene_peak_with_speed(state, bins, 1.0f);
++}
++
++float pl_cb1_update_scene_peak_with_speed(struct pl_cb1_scene_peak *state,
++    const uint32_t bins[PL_CB1_DYNAMIC_BINS], float speed)
+ {
+     uint64_t count = 0;
+     for (unsigned i = 1; i < PL_CB1_DYNAMIC_BINS; i++)
+@@ -550,9 +556,12 @@ float pl_cb1_update_scene_peak(struct pl_cb1_scene_peak *state,
+             break;
+         }
+     }
+-    const float coefficient = !state->mapped_nits ||
++    float coefficient = !state->mapped_nits ||
+         fabsf(middle - state->middle_bin) >= 16 ? 1 :
+         peak > state->peak_bin ? .50f : .20f;
++    // Scale the filter's time constant and keep cuts and the default exact.
++    if (coefficient < 1.0f && speed >= 0.5f && speed <= 2.0f && speed != 1.0f)
++        coefficient = 1.0f - powf(1.0f - coefficient, speed);
+     state->peak_bin += coefficient * (peak - state->peak_bin);
+     state->middle_bin = middle;
+     // Quantise only the published value to avoid regenerating a LUT for noise.

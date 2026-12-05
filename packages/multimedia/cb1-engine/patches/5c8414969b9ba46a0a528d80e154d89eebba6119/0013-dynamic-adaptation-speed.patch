@@ -1,0 +1,26 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index fb92344..2101817 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -15,7 +15,7 @@ set(CMAKE_REQUIRED_INCLUDES ${DVPlacebo_INCLUDE_DIRS})
+ check_c_source_compiles("#include <libplacebo/renderer.h>\nint main(void) { struct pl_render_params p = {0}; p.cb1_nearest_identity = 1; return !p.cb1_nearest_identity; }" CB1_POLICY_SAMPLING_FIELD)
+ check_c_source_compiles("#include <libplacebo/shaders/colorspace.h>\nint main(void) { struct pl_color_map_params p = {0}; p.cb1_fp32_tone_lut = 1; return !p.cb1_fp32_tone_lut; }" CB1_POLICY_TONE_FIELD)
+ set(CMAKE_REQUIRED_LIBRARIES PkgConfig::DVPlacebo)
+-check_c_source_compiles("#include <libplacebo/renderer.h>\nint main(void) { _Static_assert((PL_CB1_CURVE_ABI >> 16) == 16, \"CB1 curve ABI version\"); pl_shader_color_map_cb1_curve(0, 0, 0, 0); return pl_cb1_curve_abi() != PL_CB1_CURVE_ABI || pl_render_image_cb1_curve(0, 0, 0, 0, 0); }" CB1_CURVE_ABI)
++check_c_source_compiles("#include <libplacebo/renderer.h>\nint main(void) { _Static_assert((PL_CB1_CURVE_ABI >> 16) == 17, \"CB1 curve ABI version\"); pl_shader_color_map_cb1_curve(0, 0, 0, 0); return pl_cb1_curve_abi() != PL_CB1_CURVE_ABI || pl_render_image_cb1_curve(0, 0, 0, 0, 0); }" CB1_CURVE_ABI)
+ if(NOT CB1_CURVE_ABI)
+   message(FATAL_ERROR "Matched CB1 luminance curve libplacebo headers/library required")
+ endif()
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 19e1bc0..ce45c5f 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -319,7 +319,7 @@ static void resolve_dynamic_peak(struct dvbridge_renderer *r, struct pl_cb1_lumi
+     if (r->dynamic_pending && !pl_buf_poll(r->gpu,r->dynamic_peak,0)) {
+         uint32_t bins[PL_CB1_DYNAMIC_BINS];
+         memcpy(bins,r->dynamic_peak->data,sizeof(bins));
+-        pl_cb1_update_scene_peak(&r->dynamic_scene,bins);
++        pl_cb1_update_scene_peak_with_speed(&r->dynamic_scene, bins, m->dynamic.adaptation_speed);
+         r->dynamic_pending = false;
+     }
+     m->source_peak = r->dynamic_applied_peak = r->dynamic_scene.mapped_nits;
