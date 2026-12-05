@@ -57,9 +57,10 @@ class LocalizationTests(unittest.TestCase):
                     'resource.language.nl_nl', 'resource.language.ru_ru',
                     'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',
                 } else set()
+                dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
-                                 playback_sections)
+                                 playback_sections | dolby_transport)
                 for i, original, translated in rows:
                     expected = source[i]
                     if i == 41228 and not beta_logging:

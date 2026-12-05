@@ -41,12 +41,11 @@ class PrivateHDR10PlusTests(unittest.TestCase):
 #include <set>
 using namespace CB1::ToneCurves;
 namespace DVBRIDGE {
-enum class OutputMode { Disabled, Enabled };
 enum class HDR10SourceMode { Native, HDR10PlusPassthrough };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 struct OutputPreferences {
-  OutputMode output{OutputMode::Enabled}; HDR10SourceMode hdr10PlusSource{}, hdr10Source{};
+  OutputMode output{OutputMode::Standard}; HDR10SourceMode hdr10PlusSource{}, hdr10Source{};
   HLGSourceMode hlgSource{}; SDRSourceMode sdrSource{}; decltype(Snapshot::assignments) curveChoices{}; CB1::Studio::FrameDraft studioDraft{};
 };
 bool awaiting=false;

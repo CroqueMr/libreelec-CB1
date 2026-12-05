@@ -92,7 +92,7 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertEqual(values['valueAlign'], 'right')
         profile = layout.find("./variable[@name='DVPanelProfile']")
         self.assertIn('Property(DV.ToneCurve)', profile.find('value').text)
-        self.assertEqual(profile.findall('value')[-1].text, '$LOCALIZE[41691]')
+        self.assertEqual(profile.findall('value')[-1].text, '$LOCALIZE[43844]')
         for field in layout.findall("./include[@name='DVRenderingFields']//param[@name='value']"):
             self.assertNotIn('Property(DV.ToneCurve)', field.attrib['value'])
 

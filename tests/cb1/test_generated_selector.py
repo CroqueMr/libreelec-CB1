@@ -145,6 +145,9 @@ int main(int argc, char** argv) {
 #include <cassert>
 using namespace CB1::ToneCurves;
 namespace ToneCurves = CB1::ToneCurves;
+struct CDVPlaybackModes {
+  static auto DefaultDolbyVisionTransport() { return DVBRIDGE::OutputTransport::Auto; }
+};
 bool Visible(CurveCircuit circuit) VISIBLE
 std::vector<PlaybackChoice> CircuitProfileChoices(const nlohmann::json& assignments) CHOICES
 int main(){
