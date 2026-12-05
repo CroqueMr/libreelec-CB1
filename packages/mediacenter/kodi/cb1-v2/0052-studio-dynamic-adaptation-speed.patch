@@ -1,0 +1,413 @@
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index ac72651..7f8e2db 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -124,6 +124,46 @@
+                   </div>
+                   <div id="compressor-controls" class="compressor-fields" hidden></div>
+                   <div id="dynamic-compression-controls" class="compressor-fields" hidden></div>
++                  <div id="adaptation-speed-control" class="compressor-field" hidden>
++                    <div class="speed-label">
++                      <label for="adaptation-speed">Speed</label>
++                      <button id="adaptation-speed-info" type="button" class="setting-info-trigger"
++                              aria-controls="adaptation-speed-help" aria-expanded="false"><span>i</span></button>
++                    </div>
++                    <input type="range" id="adaptation-speed-range" min="0.5" max="2" step="0.1">
++                    <div class="recipe-adjust"><span class="recipe-value">
++                      <input type="number" id="adaptation-speed" min="0.5" max="2" step="0.1"><span>×</span>
++                    </span></div>
++                    <div id="adaptation-speed-help" popover="auto" aria-labelledby="adaptation-speed-title">
++                      <h3 id="adaptation-speed-title">Adaptation speed</h3>
++                      <input type="range" id="adaptation-speed-help-range" min="0.5" max="2" step="0.1">
++                      <output id="adaptation-speed-readout" for="adaptation-speed-help-range"></output>
++                      <div class="speed-ends"><span id="adaptation-speed-smoother">Smoother</span>
++                        <span id="adaptation-speed-faster">Faster</span></div>
++                      <p id="adaptation-speed-example">Example · Peak rises from 400 to 800 nits</p>
++                      <svg id="adaptation-speed-plot" viewBox="0 0 310 131" role="img">
++                        <path class="speed-grid" d="M37 14H304 M37 56H304 M37 98H304 M67 14V98"/>
++                        <path class="speed-measured" d="M37 98H67V14H304"/>
++                        <path id="adaptation-speed-slow" class="speed-slow"/>
++                        <path id="adaptation-speed-fast" class="speed-fast"/>
++                        <path id="adaptation-speed-active" class="speed-active"/>
++                        <g text-anchor="end">
++                          <text x="31" y="18">800</text><text x="31" y="60">600</text><text x="31" y="102">400</text>
++                        </g>
++                        <g text-anchor="middle">
++                          <text x="67" y="113">0</text><text x="126" y="113">2</text><text x="185" y="113">4</text>
++                          <text x="245" y="113">6</text><text x="304" y="113">8</text>
++                          <text x="185" y="129" id="adaptation-speed-frames">Analysed frames</text>
++                        </g>
++                      </svg>
++                      <div class="speed-legend">
++                        <span class="speed-slow" id="adaptation-speed-legend-slow">0.5×</span>
++                        <span class="speed-active" id="adaptation-speed-legend">1.0×</span>
++                        <span class="speed-fast" id="adaptation-speed-legend-fast">2.0×</span>
++                        <span class="speed-measured" id="adaptation-speed-measured">Measured peak</span>
++                      </div>
++                    </div>
++                  </div>
+                   <div class="expansion-start-fields" id="sdr-output-gamma-control" hidden>
+                     <label class="compact" for="sdr-output-gamma">SDR Output Gamma</label>
+                     <div class="recipe-adjust"><span class="recipe-value"><select id="sdr-output-gamma"></select></span></div>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 93a65bb..1db44b3 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -15,6 +15,13 @@ const studioFrenchAdjustments = {
+   'This preset requires a compatible conversion circuit.':'Ce préréglage nécessite un circuit de conversion compatible.',
+   'Playback is using a fallback circuit. Profile switching is unavailable.':'La lecture utilise un circuit de repli. Le changement de profil est indisponible.',
+   'Output pending':'Sortie en attente', 'Peak brightness':'Pic de luminosité',
++  'Speed':'Vitesse', 'Strength':'Intensité', 'Adaptation speed':'Vitesse d’adaptation',
++  'Smoother':'Plus doux', 'Faster':'Plus rapide',
++  'How adaptation speed works':'Comment fonctionne la vitesse d’adaptation',
++  'Example · Peak rises from 400 to 800 nits':'Exemple · Le pic passe de 400 à 800 nits',
++  'Analysed frames':'Images analysées', 'Measured peak':'Pic mesuré',
++  'Response to a brighter peak over successive analysed frames.':
++    'Réponse à une hausse du pic au fil des images analysées.',
+   'Audio and video outputs':'Sorties audio et vidéo',
+   'Graphics driver':'Pilote graphique', 'Graphics API':'API graphique',
+   'Confirm the display change in Kodi.':'Confirmez le changement d’affichage dans Kodi.',
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 1defd04..9e24f40 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -607,6 +607,51 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .recipe-fields[popover]:popover-open { display:grid; gap:8px; }
+ .recipe-fields[popover] .compressor-fields { display:grid; }
+ .recipe-fields[popover] .compressor-field input[type=range] { display:block; }
++#adaptation-speed-control { flex:none; }
++#adaptation-speed-control .speed-label {
++  display:flex; align-items:center; grid-column:1/-1; height:15px; gap:3px;
++}
++#adaptation-speed-info { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
++#adaptation-speed-control input[type=number] { width:32px; }
++#adaptation-speed-range { width:68px; margin:0; accent-color:var(--dynamic-blue); }
++#adaptation-speed-help {
++  position:fixed; inset:auto; margin:0; width:min(350px,calc(100vw - 24px));
++  padding:12px 14px; color:var(--text); background:var(--panel);
++  border:1px solid var(--line); border-radius:7px; box-shadow:0 6px 18px #0007;
++  overflow:auto;
++}
++#adaptation-speed-help h3 { margin:0 0 5px; font-size:.92rem; }
++#adaptation-speed-help input[type=range] {
++  width:calc(100% - 61px); height:24px; margin:0 8px 0 0; vertical-align:middle; accent-color:var(--dynamic-blue);
++}
++#adaptation-speed-readout { font-size:.85rem; font-variant-numeric:tabular-nums; }
++.speed-ends { display:flex; justify-content:space-between; color:var(--muted); font-size:.73rem; }
++#adaptation-speed-help p {
++  margin:7px 0 4px; padding-top:7px; border-top:1px solid var(--line); color:var(--muted);
++}
++#adaptation-speed-plot { display:block; width:100%; min-width:0; }
++#adaptation-speed-plot text { fill:var(--muted); font-size:11px; }
++#adaptation-speed-plot path { fill:none; }
++#adaptation-speed-plot .speed-grid { stroke:#39464a; stroke-width:1; }
++#adaptation-speed-help .speed-active { color:var(--dynamic-blue); }
++#adaptation-speed-help .speed-slow { color:#91adba; stroke-dasharray:4 3; }
++#adaptation-speed-help .speed-fast { color:#d5e5ec; stroke-dasharray:1.5 3; }
++#adaptation-speed-help .speed-measured { color:var(--muted); stroke-dasharray:5 4; }
++#adaptation-speed-plot path:not(.speed-grid) { stroke:currentColor; stroke-width:1.4; }
++#adaptation-speed-plot path.speed-active { stroke-width:2.4; }
++.speed-legend { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:5px; font-size:.73rem; }
++.speed-legend span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
++.speed-legend span::before { content:""; width:12px; border-top:2px solid currentColor; }
++.speed-legend span:not(.speed-active)::before { border-top-style:dashed; }
++@container (max-width:810px) {
++  .recipe-line:has(#adaptation-speed-control:not([hidden])) .base-mapping-group { flex-basis:174px; }
++  .recipe-line:has(#adaptation-speed-control:not([hidden])) .recipe-fields { gap:7px; }
++  .recipe-line:has(#adaptation-speed-control:not([hidden])) .recipe-value input { width:29px; }
++  #editor .recipe-line:has(#adaptation-speed-control:not([hidden])) .tonal-step { width:14px; }
++  #dynamic-compression-controls { gap:6px; }
++  #adaptation-speed-range { display:none; }
++  #base-fields[popover] #adaptation-speed-range { display:block; }
++}
+ .recipe-row p { margin:3px 6px; font-size:.79rem; }
+ .recipe-row p:empty { display:none; }
+ @container (max-width:680px) {
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index ab1df98..f82875c 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -24,7 +24,7 @@ const profileBases = [
+ const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
+ const dynamicFields = [
+   ['thresholdNits','Threshold','nits',0,10000,1],
+-  ['strength','Adaptation','%',0,100,5]
++  ['strength','Strength','%',0,100,5]
+ ];
+ const compressorFields = [
+   ['thresholdNits','Threshold','nits',0,10000,1],
+@@ -909,7 +909,9 @@ function startStudio() {
+     const compressor=!$('compressor-controls').hidden;
+     const dynamic=!$('dynamic-compression-controls').hidden;
+     const gamma=!$('sdr-output-gamma-control').hidden;
+-    const compact=width<(compressor?640:dynamic?(gamma?620:540):500);
++    const speed=!$('adaptation-speed-control').hidden;
++    if(speed)$('adaptation-speed').labels[0].textContent=t(width<810?'Speed':'Adaptation speed');
++    const compact=width<(compressor?640:speed&&dynamic?(gamma?638:560):dynamic?(gamma?620:540):500);
+     if(baseFields.hasAttribute('popover')===compact)return;
+     if(compact)baseFields.setAttribute('popover','auto');
+     else baseFields.removeAttribute('popover');
+@@ -1012,6 +1014,9 @@ function startStudio() {
+       syncBaseSteps(input);
+     }
+     controls.hidden=!compressor;
++    const speedAvailable=hasTonal()&&isDynamicBase(key);
++    $('adaptation-speed-control').hidden=!speedAvailable;
++    renderSpeed(a?.adaptationSpeed??1,!speedAvailable||toneLocked());
+     layoutBaseFields();
+     queueSliderLayout();
+     const icon=$('base-compressor-icon');
+@@ -1119,6 +1124,97 @@ function startStudio() {
+   }
+   bindBaseSteps('output-peak-nits','anchorNits','target peak');
+   bindBaseSteps('expansion-start-nits','anchorNits','expansion start');
++  const speedInput=$('adaptation-speed'),speedInfo=$('adaptation-speed-info'),
++    speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-range'),
++    speedHelpRange=$('adaptation-speed-help-range');
++  const speedRanges=[speedRange,speedHelpRange];
++  const formatSpeed=value=>value.toFixed(1)+'×';
++
++  function speedPath(speed){
++    const points=Array.from({length:65},(_,i)=>{
++      const frame=i/8;
++      // The detector smooths log luminance. This example doubles the peak within a shot.
++      const peak=400*2**(1-.5**(frame*speed));
++      return [67+frame*237/8,98-(peak-400)*84/400].map(v=>v.toFixed(2)).join(' ');
++    });
++    return 'M37 98 L'+points.join(' L');
++  }
++  function renderSpeedExample(value){
++    const active=$('adaptation-speed-active'),key=String(value);
++    if(active.dataset.speed===key)return;
++    $('adaptation-speed-readout').value=formatSpeed(value);
++    $('adaptation-speed-legend').textContent=formatSpeed(value);
++    active.setAttribute('d',speedPath(value));
++    active.dataset.speed=key;
++    for(const [role,reference] of [['slow',.5],['fast',2]]){
++      const path=$('adaptation-speed-'+role),label=$('adaptation-speed-legend-'+role);
++      path.setAttribute('d',speedPath(reference));
++      if(reference===value)path.setAttribute('display','none');
++      else path.removeAttribute('display');
++      label.hidden=reference===value;
++    }
++  }
++
++  function renderSpeed(value,disabled){
++    speedInput.disabled=disabled;
++    speedInfo.disabled=$('adaptation-speed-control').hidden;
++    for(const slider of speedRanges){
++      slider.disabled=disabled;
++      slider.setAttribute('aria-label',t('Adaptation speed'));
++    }
++    const label=speedInput.labels[0];
++    const long=t('Adaptation speed');
++    label.title=long;
++    speedInput.setAttribute('aria-label',long);
++    speedInfo.setAttribute('aria-label',t('How adaptation speed works'));
++    $('adaptation-speed-title').textContent=long;
++    $('adaptation-speed-smoother').textContent=t('Smoother');
++    $('adaptation-speed-faster').textContent=t('Faster');
++    $('adaptation-speed-example').textContent=t('Example · Peak rises from 400 to 800 nits');
++    $('adaptation-speed-frames').textContent=t('Analysed frames');
++    $('adaptation-speed-measured').textContent=t('Measured peak');
++    $('adaptation-speed-plot').setAttribute('aria-label',
++      t('Response to a brighter peak over successive analysed frames.'));
++    if($('adaptation-speed-control').hidden&&speedHelp.matches(':popover-open'))
++      speedHelp.hidePopover();
++    if(speedRanges.includes(document.activeElement)&&!disabled)return;
++    if(document.activeElement!==speedInput)speedInput.value=value.toFixed(1);
++    for(const slider of speedRanges)slider.value=value;
++    syncBaseSteps(speedInput,value);
++    renderSpeedExample(value);
++  }
++
++  bindBaseSteps('adaptation-speed','strength','adaptation speed',
++    ()=>draft?.advanced?.adaptationSpeed??1,.1);
++  function setAdaptationSpeed(value){
++    if(speedInput.disabled||!isDynamicBase(draft?.advanced?.baseCurve))return;
++    if(!Number.isFinite(value))value=draft.advanced.adaptationSpeed??1;
++    value=Math.round(Math.max(.5,Math.min(2,value))*10)/10;
++    speedInput.value=value.toFixed(1);
++    for(const slider of speedRanges)slider.value=value;
++    syncBaseSteps(speedInput,value);
++    renderSpeedExample(value);
++    if(value!==(draft.advanced.adaptationSpeed??1))
++      void changeTone(candidate=>{candidate.advanced.adaptationSpeed=value;});
++  }
++  bind('adaptation-speed',e=>setAdaptationSpeed(e.target.valueAsNumber),'change');
++  for(const slider of speedRanges){
++    slider.addEventListener('input',()=>{
++      const value=slider.valueAsNumber;
++      speedInput.value=value.toFixed(1);
++      for(const other of speedRanges)if(other!==slider)other.value=value;
++      syncBaseSteps(speedInput,value);
++      renderSpeedExample(value);
++    });
++    slider.addEventListener('change',()=>setAdaptationSpeed(slider.valueAsNumber));
++  }
++  bind('adaptation-speed-info',()=>{
++    if(speedHelp.matches(':popover-open'))speedHelp.hidePopover();
++    else openCurvePopover(speedInfo,speedHelp);
++  });
++  speedHelp.addEventListener('toggle',()=>
++    speedInfo.setAttribute('aria-expanded',String(speedHelp.matches(':popover-open'))));
++
+   bind('output-peak-nits',async e=>{
+     const t=e.target,restore=()=>{t.value=draft.advanced?.autoPeak?resolvedTonePeak(currentRef()):draft.targetNits;syncBaseSteps(t);};
+     if(t.disabled||!t.validity.valid||!Number.isFinite(t.valueAsNumber)){restore();return;}
+@@ -1218,6 +1314,7 @@ function startStudio() {
+       const a=candidate.advanced;
+       if(value!==hdrCompressor)delete a.compressor;
+       if(value!==dynamicCompression)delete a.dynamicCompression;
++      if(!isDynamicBase(value))delete a.adaptationSpeed;
+       if(value!==hdrExpansion)delete a.expansionStartNits;
+       if(value){
+         a.baseCurve=value;
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index b17983d..21482aa 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -267,6 +267,7 @@ struct AdvancedSettings
+   float peakRollOffNits{}, expansionStartNits{};
+   SourceCompressor compressor{};
+   float dynamicThresholdNits{}, dynamicStrength{};
++  float adaptationSpeed{1.0f};
+   // Playback evidence for Studio sampling, never serialised with the profile.
+   std::optional<float> previewDynamicSceneNits{};
+   float previewDynamicFallbackNits{}, previewDynamicAverageNits{};
+@@ -426,9 +427,10 @@ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source
+         curve.route == Route::SdrToSdr ? 100.0f : 1000.0f;
+     if (a.baseCurve == BaseCurve::LibplaceboCompression)
+       return {source, target, 0, {}, PL_CB1_BASE_DYNAMIC_LIBPLACEBO,
+-          {0, 1, fallback, a.previewDynamicAverageNits}};
++          {0, 1, fallback, a.previewDynamicAverageNits, a.adaptationSpeed}};
+     return {source, target, 0, {}, PL_CB1_BASE_DYNAMIC_COMPRESSION,
+-        {std::min(a.dynamicThresholdNits, target * .99f), a.dynamicStrength, fallback, 0}};
++        {std::min(a.dynamicThresholdNits, target * .99f), a.dynamicStrength, fallback, 0,
++         a.adaptationSpeed}};
+   }
+   if (HasPeakExpansion(curve))
+   {
+@@ -580,6 +582,7 @@ inline bool ValidAdvanced(const Curve& curve)
+          a.conversionPreset && !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
+          a.expansionStartNits >= 0 && a.expansionStartNits < curve.targetNits);
+     if (!correctBase || (!dynamic && (a.dynamicThresholdNits || a.dynamicStrength)) ||
++        ((dynamic || spline) ? !bounded(a.adaptationSpeed, .5f, 2.0f) : a.adaptationSpeed != 1.0f) ||
+         !pl_cb1_compressor_valid(a.compressor) ||
+         (a.baseCurve != BaseCurve::HdrCompressor && a.compressor.ratio != 0) ||
+         (a.baseCurve != BaseCurve::HdrPeakExpansion && a.expansionStartNits != 0) ||
+@@ -621,7 +624,7 @@ inline bool ValidAdvanced(const Curve& curve)
+   }
+   else if (a.autoPeak || a.baseCurve != BaseCurve::Neutral || a.conversionPreset ||
+            a.peakRollOffNits != 0 || a.expansionStartNits != 0 || a.compressor != SourceCompressor{} ||
+-           a.dynamicThresholdNits || a.dynamicStrength)
++           a.dynamicThresholdNits || a.dynamicStrength || a.adaptationSpeed != 1.0f)
+     return false;
+ 
+   return !curve.curveEnabled && curve.points.empty() &&
+@@ -943,6 +946,8 @@ inline Json EncodeAdvanced(const AdvancedSettings& a)
+     if (a.baseCurve == BaseCurve::DynamicCompression)
+       out["dynamicCompression"] = {{"thresholdNits", a.dynamicThresholdNits},
+                                    {"strength", a.dynamicStrength}};
++    if (a.adaptationSpeed != 1.0f)
++      out["adaptationSpeed"] = a.adaptationSpeed;
+     if (a.compressor.ratio)
+       out["compressor"] = {{"thresholdNits", a.compressor.threshold_nits},
+           {"ratio", a.compressor.ratio}, {"kneeStops", a.compressor.knee_stops}};
+@@ -962,8 +967,11 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+   const bool expansionStart = value.contains("expansionStartNits");
+   const bool compressor = value.contains("compressor");
+   const bool dynamic = value.contains("dynamicCompression");
+-  if (value.size() != 10u + ranges + peak + base + preset + rollOff + expansionStart + compressor + dynamic ||
+-      (!ranges && (peak || base || preset || rollOff || expansionStart || compressor || dynamic)) ||
++  const bool speed = value.contains("adaptationSpeed");
++  if (value.size() != 10u + ranges + peak + base + preset + rollOff + expansionStart + compressor +
++                         dynamic + speed ||
++      (!ranges && (peak || base || preset || rollOff || expansionStart || compressor || dynamic || speed)) ||
++      (speed && !value["adaptationSpeed"].is_number()) ||
+       (rollOff && !value["peakRollOffNits"].is_number()) ||
+       (expansionStart && (!value["expansionStartNits"].is_number() ||
+                          value["expansionStartNits"].get<float>() < 0)) ||
+@@ -1017,6 +1025,15 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+   }
+   if ((result.baseCurve == BaseCurve::DynamicCompression) != dynamic)
+     return {};
++  if (speed)
++  {
++    if (result.baseCurve != BaseCurve::DynamicCompression &&
++        result.baseCurve != BaseCurve::LibplaceboCompression)
++      return {};
++    result.adaptationSpeed = value["adaptationSpeed"].get<float>();
++    if (!(result.adaptationSpeed >= .5f && result.adaptationSpeed <= 2.0f))
++      return {};
++  }
+   if (dynamic)
+   {
+     const auto& d = value["dynamicCompression"];
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 5ef39cd..465970e 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2673,7 +2673,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+     if (!m_nativeDynamicPeak)
+       m_nativeDynamicPeak = std::make_unique<NativeDynamicPeak>();
+     base.source_peak = m_nativeDynamicPeak->Begin(buffer.informationGeneration,
+-        resolved->revision,buffer.sourceSerial,buffer.hdr10PlusCurvePts);
++        resolved->revision,buffer.sourceSerial,buffer.hdr10PlusCurvePts,base.dynamic.adaptation_speed);
+     draw.dynamicSample = m_nativeDynamicPeak->WantsSample();
+     if (base.mode == PL_CB1_BASE_DYNAMIC_LIBPLACEBO)
+       base.dynamic.scene_average = m_nativeDynamicPeak->AverageNits();
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index d148b3a..9fe9c7e 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -143,7 +143,8 @@ void NativeDynamicPeak::Reset()
+   m_sample = m_unavailable = false;
+ }
+ 
+-float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, uint64_t serial, double pts)
++float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, uint64_t serial,
++                               double pts, float adaptationSpeed)
+ {
+   if (generation != m_generation || revision != m_revision || pts < m_pts)
+     Reset();
+@@ -179,7 +180,7 @@ float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, uint64_t
+     pixels.stride = m_width * 4;
+     pixels.format = m_format;
+     if (glUnmapBuffer(GL_PIXEL_PACK_BUFFER))
+-      DecodeNativeStudioPeak(pixels, m_signal, &m_scene);
++      DecodeNativeStudioPeak(pixels, m_signal, &m_scene, adaptationSpeed);
+     else
+       m_unavailable = true;
+   }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index b3d6e51..6935ad3 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -27,7 +27,7 @@ struct NativePeakSignal
+ 
+ // Decode actual sampled RGB into the native curve's display-referred nits.
+ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuffer& pixels,
+-                                    const NativePeakSignal& signal, pl_cb1_scene_peak* scene = nullptr)
++                                    const NativePeakSignal& signal, pl_cb1_scene_peak* scene = nullptr, float adaptationSpeed = 1.0f)
+ {
+   using Shaders::GLES::NativeCurveDomain;
+   if (!pixels.pixels || !pixels.width || !pixels.height || signal.span <= 0 ||
+@@ -110,7 +110,7 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+     }
+   }
+   if (scene)
+-    return pl_cb1_update_scene_peak(scene, bins.data());
++    return pl_cb1_update_scene_peak_with_speed(scene, bins.data(), adaptationSpeed);
+   if (signal.domain == NativeCurveDomain::Pq2020)
+     return peak * 10000.0f;
+   if (signal.domain == NativeCurveDomain::Hlg2020)
+@@ -123,7 +123,7 @@ class NativeDynamicPeak
+ public:
+   ~NativeDynamicPeak();
+   void Reset();
+-  float Begin(uint64_t generation, uint64_t revision, uint64_t serial, double pts);
++  float Begin(uint64_t generation, uint64_t revision, uint64_t serial, double pts, float adaptationSpeed);
+   bool WantsSample() const { return m_sample && !m_fence && !m_unavailable; }
+   bool Unavailable() const { return m_unavailable; }
+   float AverageNits() const { return m_scene.average_nits; }

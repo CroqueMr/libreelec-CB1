@@ -243,7 +243,19 @@ int main(int argc,char** argv)
       profile.dynamicThresholdNits = 44;
       profile.dynamicStrength = .75f;
     }
-    recipe["advanced"] = CB1::ToneCurves::detail::EncodeAdvanced(profile);
+    using CB1::ToneCurves::detail::DecodeAdvanced;
+    using CB1::ToneCurves::detail::EncodeAdvanced;
+    const auto legacy = EncodeAdvanced(profile);
+    assert(!legacy.contains("adaptationSpeed"));
+    assert(DecodeAdvanced(legacy)->adaptationSpeed == 1.0f);
+    profile.adaptationSpeed = 1.7f;
+    auto adjusted = EncodeAdvanced(profile);
+    assert(DecodeAdvanced(adjusted)->adaptationSpeed == 1.7f);
+    adjusted["adaptationSpeed"] = 0;
+    assert(!DecodeAdvanced(adjusted));
+    adjusted["adaptationSpeed"] = "fast";
+    assert(!DecodeAdvanced(adjusted));
+    recipe["advanced"] = EncodeAdvanced(profile);
     dynamic["circuit"] = "sdr-default";
     dynamic["blackNits"] = 0;
     dynamic["inheritedWhiteNits"] = 80;

@@ -57,8 +57,38 @@ static void check_sdr_highlights(void)
     assert(pl_cb1_hdr_mapping_sample(curve, 200) == fallback);
 }
 
+static void check_adaptation_speed(void)
+{
+    uint32_t bins[PL_CB1_DYNAMIC_BINS] = {0};
+    bins[80] = 128;
+    bins[125] = 32;
+    struct pl_cb1_scene_peak baseline = {0};
+    pl_cb1_update_scene_peak(&baseline, bins);
+    struct pl_cb1_scene_peak slow = baseline, normal = baseline, fast = baseline;
+    bins[125] = 0;
+    bins[137] = 32; // Highlights change, while the middle of the picture stays put.
+    pl_cb1_update_scene_peak(&baseline, bins);
+    pl_cb1_update_scene_peak_with_speed(&slow, bins, 0.5f);
+    pl_cb1_update_scene_peak_with_speed(&normal, bins, 1.0f);
+    pl_cb1_update_scene_peak_with_speed(&fast, bins, 2.0f);
+    assert(normal.peak_bin == baseline.peak_bin && normal.average_pq == baseline.average_pq);
+    assert(slow.peak_bin < normal.peak_bin && normal.peak_bin < fast.peak_bin);
+    assert(slow.average_pq < normal.average_pq && normal.average_pq < fast.average_pq);
+    bins[80] = 0;
+    bins[104] = 128; // A cut substantially changes the middle of the picture.
+    pl_cb1_update_scene_peak_with_speed(&slow, bins, 0.5f);
+    pl_cb1_update_scene_peak_with_speed(&fast, bins, 2.0f);
+    assert(slow.peak_bin == fast.peak_bin && slow.average_pq == fast.average_pq);
+    bins[137] = 0;
+    bins[125] = 32;
+    pl_cb1_update_scene_peak_with_speed(&slow, bins, 0.5f);
+    pl_cb1_update_scene_peak_with_speed(&fast, bins, 2.0f);
+    assert(slow.peak_bin > fast.peak_bin && slow.average_pq > fast.average_pq);
+}
+
 int main(void)
 {
+    check_adaptation_speed();
     check_spline();
     check_sdr_highlights();
     struct pl_cb1_hdr_mapping m = {
