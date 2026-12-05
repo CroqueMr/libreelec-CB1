@@ -887,7 +887,9 @@
     "packages/mediacenter/kodi/cb1-v2/0047-studio-scale-and-compression-defaults.patch": "3d3bd11ecb01aaa8e17d1b206b52a7a098058fd793a07bdfbba78238f233f856",
     "packages/mediacenter/kodi/cb1-v2/0048-studio-restore-neutral-reference.patch": "08383e4de331832620e4965ca4f4bbbb556fe1485f84d505642aa13f40fe4647",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0010-honor-player-led-creative-trim-targets.patch": "609620a27694991a38139dbab0684f37bc25c47fca436bdd5e58ea98662fc8e4",
-    "packages/mediacenter/kodi/cb1-v2/0049-kodi-preserve-subtitles-in-Master-Reference-bars.patch": "9892aeb94d7f56bf1a06147eca38ce51acbedc3fcecfefb9e3c21bf551edcb18"
+    "packages/mediacenter/kodi/cb1-v2/0049-kodi-preserve-subtitles-in-Master-Reference-bars.patch": "9892aeb94d7f56bf1a06147eca38ce51acbedc3fcecfefb9e3c21bf551edcb18",
+    "packages/mediacenter/kodi/cb1-v2/0050-kodi-reuse-shader-upscaling-for-repeated-presentations.patch": "0bed597ed96464fd7168047b97685150f8ab78da3626b32b4c699502e30ce834",
+    "tests/cb1/test_shader_upscaler_redraw.py": "eaac69920ec01170941b0830e2be9e50d8f8529b947b611811604b1b3f03a944"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

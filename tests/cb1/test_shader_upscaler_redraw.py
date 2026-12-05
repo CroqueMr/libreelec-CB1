@@ -1,0 +1,48 @@
+"""Check the real shader redrawing policy, including bad nominal frame rates."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from test_native_video_source import TREE, body
+
+
+class ShaderUpscalerRedraw(unittest.TestCase):
+    def test_keep_only_playback_pictures_with_repeated_output(self):
+        path = TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/ShaderUpscalerRedraw.h'
+        header = path.read_text()
+        policy = body(header, 'struct UpscalerRepeat')
+        program = r'''
+#include <cassert>
+#include <cstdint>
+struct UpscalerRepeat POLICY;
+int main()
+{
+  UpscalerRepeat known;
+  assert(known.Keep(1, 25, 50));
+  assert(known.Keep(1, 25, 50));
+  assert(known.Keep(2, 25, 50));
+  UpscalerRepeat mislabeled;
+  assert(!mislabeled.Keep(1, 50, 50));
+  assert(mislabeled.Keep(1, 50, 50));
+  assert(mislabeled.Keep(2, 50, 50));
+  assert(mislabeled.Keep(2, 50, 50));
+  assert(mislabeled.Keep(3, 50, 50));
+  assert(!mislabeled.Keep(4, 50, 50));
+  UpscalerRepeat fast;
+  for (unsigned id = 1; id < 241; ++id)
+    assert(!fast.Keep(id, id < 120 ? 50 : 60, id < 120 ? 50 : 60));
+  assert(!fast.Keep(241, 50, 60));
+}
+'''.replace('POLICY', policy)
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'redraw.cpp'
+            exe = Path(tmp) / 'redraw'
+            src.write_text(program)
+            built = subprocess.run(
+                ['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror', str(src), '-o', str(exe)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(built.returncode, 0, built.stderr)
+            ran = subprocess.run([str(exe)], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
