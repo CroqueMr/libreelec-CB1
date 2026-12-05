@@ -54,7 +54,7 @@ struct Capture {bool video=false,composite=false;
  std::vector<int> TakeActive(KODI::RENDERING::CAPTURE::CaptureContent c){
  return (c==KODI::RENDERING::CAPTURE::CaptureContent::VIDEO?video:composite)?std::vector<int>{1}:std::vector<int>{};}};
 std::shared_ptr<Capture> capture=std::make_shared<Capture>();
-struct CApplicationPlayer{bool visible=false;bool HasVisibleOverlay()const{return visible;}}player;
+struct CApplicationPlayer{bool visible=false;bool HasVisibleOverlay()const{return visible;}bool GetSubtitleVisible()const{return visible;}}player;
 struct Components{template<class T>auto GetComponent()const{return &player;}}components;
 struct Advanced{int m_guiAlgorithmDirtyRegions=3;bool m_guiVisualizeDirtyRegions=false;}advanced;
 struct SettingsComponent{auto*GetAdvancedSettings(){return &advanced;}}settings;
@@ -112,6 +112,8 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  void EndGuiComposite() @END@
  bool ComposeDVPQGUI(){return m_dvPQGuiComposed;}
  bool Visible(dvbridge_mode mode, bool fullRasterSubtitle=false){
+ const struct {int x,y,width,height,target_width,target_height;} geometry{0,0,3840,2160,3840,2160};
+ const auto* player = &::player;
  bool capturing=false,masterCapture=false,m_dvOverlays=false;
  const bool m_dvOverlayRequiresFullRaster=fullRasterSubtitle;
  struct{bool optimizedDV=true;}preferences;
@@ -319,7 +321,8 @@ struct CDVBridgeGLES{
  Submission CaptureSubmission(){Submission s;s.sequence=resolves;return s;}bool Advanced(){return true;}
 };
 struct Window{
- bool m_dvFrame=true,m_cb1FramePending=false;int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
+ bool m_dvFrame=true,m_cb1FramePending=false,m_cb1SourcePreparing=false;
+ int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
  struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;}m_dvSelection;
@@ -356,7 +359,13 @@ int main(){for(bool rendered:{false,true}){Window w;
  w.m_pascalHDRMode=Window::PascalHDRMode::Conversion;w.HDR(rendered);
  assert(w.scanout.blits==1&&w.swaps==6&&w.swapped==7);
  w.m_dvFrame=false;
+ w.m_cb1SourcePreparing=true;
  w.HDR(rendered);
+ assert(KODI::TIME::idleWaits==0);
+ w.m_cb1SourcePreparing=false;
+ w.HDR(rendered);
+ assert(KODI::TIME::idleWaits==1);
+ KODI::TIME::idleWaits=0;
  w.m_cb1FramePending=true;
  w.DV(rendered);
  assert(w.swaps==6&&KODI::TIME::idleWaits==0);

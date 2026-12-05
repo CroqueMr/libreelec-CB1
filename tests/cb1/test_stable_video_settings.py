@@ -16,8 +16,8 @@ class StableVideoSettings(unittest.TestCase):
     def test_playback_controls_and_sdr_dependencies(self):
         group = self.playback.find("group[@id='1']")
         ids = [setting.get("id") for setting in group.findall("setting")]
-        self.assertEqual(ids[:12], [f"dvbridge.{name}" for name in
-                         ("playback", "masteroutput", "lldvformat", "hdr10source", "hdr10plussource",
+        self.assertEqual(ids[:13], [f"dvbridge.{name}" for name in
+                         ("outputtransport", "playback", "masteroutput", "lldvformat", "hdr10source", "hdr10plussource",
                           "hlgsource", "sdrsource", "curvehdrpeak", "hybridsource", "legacycircuits",
                           "sdrpreset", "sdrgamut")])
         profiles = self.profiles.find("group[@id='1']")

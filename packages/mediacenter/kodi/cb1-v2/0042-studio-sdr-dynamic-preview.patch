@@ -1,0 +1,83 @@
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index ef844d1..4118e8a 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1710,7 +1710,7 @@ function startStudio() {
+     const output=mode==='post'&&sourceFilters?sourceFilterDomain(draft.route,peak):peak;
+     let input=output;
+     if(mode==='source'){
+-      if(draft.route===0)input=100;
++      if(draft.route===0)input=isDynamicBase(draft.advanced?.baseCurve)?sdrExpansionSourcePeak:100;
+       else if(draft.route===1)input=Math.max(sdrExpansionSourcePeak,ctx?.sourcePeak??0);
+       else input=sourceFilters||isDynamicBase(draft.advanced?.baseCurve)?10000:ctx?.sourcePeak??1000;
+     }
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index a37d29f..b296d68 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -416,6 +416,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const auto standardBase = StandardConversionBase(draft);
+     const bool standard = standardBase.mode != PL_CB1_BASE_HDR;
+     const bool dynamic = HasDynamicCompression(draft);
++    const float scenePeak = advanced.previewDynamicSceneNits.value_or(advanced.sourcePeakNits);
+     const bool expansion = HasSdrExpansionBase(draft) || (!identity &&
+         (circuit == CurveCircuit::SdrExpansionHdr10 || circuit == CurveCircuit::SdrExpansionDv));
+     const bool nativeHdr = hdrToHdr && circuit &&
+@@ -424,11 +425,12 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const bool compressor = advanced.baseCurve == BaseCurve::HdrCompressor;
+     // The expansion's SDR reference spans nominal white through 109% super-white.
+     const float sdrReferencePeak = expansion || identity || standard ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
+-    const float sourcePeak = hdrSource ? (standard ? 1000 : ResolveExpansionSource(advanced.sourcePeakNits)) :
++    const float sourcePeak = hdrSource ? (standard ? 1000 : ResolveExpansionSource(dynamic ? scenePeak : advanced.sourcePeakNits)) :
+         (standard ? 100 : sdrReferencePeak);
+-    const float sourceDomain = hdrSource ? SourcePeak(draft.route) : sdrReferencePeak;
++    const float sourceDomain = hdrSource ? SourcePeak(draft.route) :
++        dynamic ? std::max(PL_CB1_SDR_SUPERWHITE_NITS, scenePeak) : sdrReferencePeak;
+     const auto hdrMapping = standard ? standardBase : HdrBase(draft, preview.resolvedPeak,
+-        dynamic ? advanced.sourcePeakNits : sourcePeak);
++        dynamic ? scenePeak : sourcePeak);
+     if (!pl_cb1_hdr_mapping_valid(hdrMapping))
+       return {};
+     const bool mapped = pl_cb1_hdr_mapping_active(hdrMapping);
+@@ -449,8 +451,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+         processing.values[i] = draft.tweaks.Get(descriptor.id);
+       }
+     }
+-    preview.sourcePeak = sourcePeak;
+-    preview.representative = dynamic ? !advanced.sourcePeakNits :
++    preview.sourcePeak = dynamic && scenePeak > 0 ? scenePeak : sourcePeak;
++    preview.representative = dynamic ? scenePeak <= 0 :
+         hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+         !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+     const bool filters = pl_cb1_processing_quick_active(&processing) || processing.mask;
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index 5d0288f..e1f1e21 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -384,9 +384,9 @@ private:
+             !std::isfinite(fallback) || fallback <= 0 || fallback > 10000 ||
+             !std::isfinite(average) || average < 0 || average > 10000)
+           return Error("invalid-source-peak");
+-        draft.advanced->sourcePeakNits = std::clamp(scene, 0.0f, ToneCurves::SourcePeak(draft.route));
++        draft.advanced->previewDynamicSceneNits = std::max(scene, 0.0f);
+         draft.advanced->previewDynamicFallbackNits = fallback;
+-        draft.advanced->previewDynamicAverageNits = std::min(average, draft.advanced->sourcePeakNits);
++        draft.advanced->previewDynamicAverageNits = std::min(average, *draft.advanced->previewDynamicSceneNits);
+       }
+       else if (request.contains("sourcePeakNits") && !ToneCurves::HasDynamicCompression(draft) &&
+           (draft.route == ToneCurves::Route::HdrToSdr || draft.route == ToneCurves::Route::HdrToHdr10))
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index a52c991..b17983d 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -267,7 +267,9 @@ struct AdvancedSettings
+   float peakRollOffNits{}, expansionStartNits{};
+   SourceCompressor compressor{};
+   float dynamicThresholdNits{}, dynamicStrength{};
+-  float previewDynamicFallbackNits{}, previewDynamicAverageNits{}; // Playback evidence, never serialised.
++  // Playback evidence for Studio sampling, never serialised with the profile.
++  std::optional<float> previewDynamicSceneNits{};
++  float previewDynamicFallbackNits{}, previewDynamicAverageNits{};
+ 
+   bool Active() const
+   {

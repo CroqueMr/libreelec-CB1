@@ -53,6 +53,12 @@ post_unpack() {
       die "libplacebo V2 R1.3.0 overlay failed"
     patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-studio-source-peak.patch" ||
       die "libplacebo Studio source peak overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-dynamic-compression.patch" ||
+      die "libplacebo dynamic highlight compression overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-studio-dynamic-spline.patch" ||
+      die "libplacebo Studio dynamic spline overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-dynamic-compression-shoulder.patch" ||
+      die "libplacebo CB1 dynamic compression shoulder overlay failed"
   fi
 }
 

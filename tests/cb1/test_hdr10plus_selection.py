@@ -44,10 +44,11 @@ int main(){
         configure=body(renderer,'bool CLinuxRendererGLES::ConfigureVideoOutput(const VideoPicture& picture)')
         settings=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         profile=body(settings,'bool ProfileValid() const')
-        enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
+        enums='\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',settings))
         program=r'''
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include <atomic>

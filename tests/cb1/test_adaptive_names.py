@@ -13,7 +13,7 @@ class AdaptiveNamesTests(unittest.TestCase):
     def test_ai_adaptive_uses_the_shared_scene_curve_without_changing_reference(self):
         tree = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         source = (tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        enums = source.split('enum class OutputMode',1)[1].split('// Decoder ingress',1)[0]
+        enums = source.split('enum class HDR10SourceMode',1)[1].split('// Decoder ingress',1)[0]
         preferences = source.split('struct OutputPreferences',1)[1].split('inline std::mutex&',1)[0]
         window = (tree/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         probe = re.search(r'auto policy = preferences.Policy\(\);.*?(?=\s*policy.tv =)', window, re.S).group(0)
@@ -27,7 +27,10 @@ class AdaptiveNamesTests(unittest.TestCase):
 #include <cmath>
 #include <cstdint>
 #include "utils/DVBridgePresentation.h"
-enum class OutputMode ENUMS
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+using DVBRIDGE::OutputMode;
+using DVBRIDGE::OutputTransport;
+enum class HDR10SourceMode ENUMS
 using CurveChoices = std::array<uint64_t, 8>;
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 struct OutputPreferences PREFS
@@ -152,6 +155,8 @@ struct Component{auto GetSettings(){return stored;}} component;
 struct CServiceBroker{static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
 static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @HEADER@
 int main(){using namespace DVBRIDGE;

@@ -42,7 +42,7 @@
   </variable>
   <variable name="DVPanelProfile">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ToneCurve))">$INFO[Window(playerprocessinfo).Property(DV.ToneCurve)]</value>
-    <value>$LOCALIZE[41691]</value>
+    <value>$LOCALIZE[43844]</value>
   </variable>
   <variable name="DVModeDetail">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))">$INFO[Window(playerprocessinfo).Property(DV.Engine)]$INFO[Window(playerprocessinfo).Property(DV.Circuit), · ]</value>
@@ -120,7 +120,7 @@
         </control>
         <control type="label"><top>76</top><width>166</width><height>30</height>
           <visible>$PARAM[showCaptions]</visible>
-          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>76</top><height>30</height><align>$PARAM[valueAlign]</align>

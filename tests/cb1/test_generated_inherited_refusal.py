@@ -8,7 +8,6 @@ class GeneratedInheritedRefusal(unittest.TestCase):
         header=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         mode='enum class HDR10SourceMode : int'
         hlg='enum class HLGSourceMode : int'
-        output='enum class OutputMode : int'
         selectors='struct OutputSelectors'
         window=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         refusal='bool RefuseInheritedGeneratedCurve'
@@ -16,6 +15,7 @@ class GeneratedInheritedRefusal(unittest.TestCase):
         receipt='void RecordGeneratedCurvePresented(uint64_t generation, uint64_t revision)'
         execute('''
 #include <array>
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include <atomic>
 #include <cassert>
 #include <cstdint>
@@ -26,13 +26,13 @@ using namespace std;
 struct Cache { uint64_t generation=12; uint64_t GetVideoProcessingGeneration(){return generation;} };
 struct CServiceBroker { static Cache& GetDataCacheCore(){static Cache cache;return cache;} };
 namespace DVBRIDGE {
-''' + mode + body(header,mode)+';\n'+hlg+body(header,hlg)+';\n'+output+body(header,output)+''';
+''' + mode + body(header,mode)+';\n'+hlg+body(header,hlg)+''';
 enum class SDRSourceMode {Native,HDR10,DolbyVision,CurveSDR=6,CurveHDR10=7};
 ''' + next(line for line in header.splitlines() if line.startswith('inline constexpr size_t CURVE_CIRCUIT_COUNT =')) + '''
 using CurveChoices = std::array<uint64_t, CURVE_CIRCUIT_COUNT>;
 struct OutputPreferences {
  CurveChoices curveChoices{};
- OutputMode output{}; bool hdr10TransportFallback{}; int method{},lldvFormat{}; SDRSourceMode sdrSource{};
+ OutputMode output{}; OutputTransport transport{}; bool hdr10TransportFallback{}; int method{},lldvFormat{}; SDRSourceMode sdrSource{};
  HDR10SourceMode hdr10Source{},hdr10PlusSource{}; HLGSourceMode hlgSource{};
  HDR10SourceMode HLGMode() const '''+body(header,'HDR10SourceMode HLGMode() const')+
  '''

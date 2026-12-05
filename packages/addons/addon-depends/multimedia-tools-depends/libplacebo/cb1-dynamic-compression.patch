@@ -1,0 +1,316 @@
+diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
+index b886127..039b8fe 100644
+--- a/src/include/libplacebo/cb1_processing.h
++++ b/src/include/libplacebo/cb1_processing.h
+@@ -56,14 +56,65 @@ enum pl_cb1_base_mode {
+     PL_CB1_BASE_BT2408,
+     PL_CB1_BASE_BT2446A,
+     PL_CB1_BASE_BT2446A_INVERSE,
++    PL_CB1_BASE_DYNAMIC_COMPRESSION,
++};
++
++struct pl_cb1_dynamic_compression {
++    float threshold_nits, strength, fallback_peak;
+ };
+ 
+ struct pl_cb1_hdr_mapping {
+     float source_peak, target_peak, expansion_start;
+     struct pl_cb1_compressor compressor;
+     enum pl_cb1_base_mode mode;
++#ifdef __cplusplus
++    struct pl_cb1_dynamic_compression dynamic = {};
++#else
++    struct pl_cb1_dynamic_compression dynamic;
++#endif
++};
++
++// Eight bins per stop, starting at 2^-10 nits. Bin zero includes black.
++#define PL_CB1_DYNAMIC_BINS 192
++#define PL_CB1_DYNAMIC_BIN_GLSL "(1u + uint(clamp(floor(log2(max(v, 0.0009765625)) * 8.0) + 80.0, 0.0, 190.0)))"
++
++struct pl_cb1_scene_peak {
++    float peak_bin, middle_bin, mapped_nits;
+ };
+ 
++// Percentile rejection, IIR smoothing and scene-cut hysteresis in the same
++// perceptual spirit as libplacebo's HDR peak detector, on sparse video samples.
++static inline float pl_cb1_update_scene_peak(struct pl_cb1_scene_peak *state,
++                                             const uint32_t bins[PL_CB1_DYNAMIC_BINS])
++{
++    uint64_t count = 0;
++    for (unsigned i = 1; i < PL_CB1_DYNAMIC_BINS; i++)
++        count += bins[i];
++    if (count < 32)
++        return state->mapped_nits;
++    const uint64_t top = count - count / 500;
++    uint64_t seen = 0;
++    float peak = 0, middle = 0;
++    for (unsigned i = 1; i < PL_CB1_DYNAMIC_BINS; i++) {
++        seen += bins[i];
++        if (!middle && seen >= count / 2)
++            middle = i;
++        if (seen >= top) {
++            peak = i;
++            break;
++        }
++    }
++    const float coefficient = !state->mapped_nits ||
++        fabsf(middle - state->middle_bin) >= 16 ? 1 :
++        peak > state->peak_bin ? .50f : .20f;
++    state->peak_bin += coefficient * (peak - state->peak_bin);
++    state->middle_bin = middle;
++    // Quantise only the published value to avoid regenerating a LUT for noise.
++    const float nits = exp2f((roundf(state->peak_bin) - 80.5f) / 8.0f);
++    state->mapped_nits = fminf(nits, 10000);
++    return state->mapped_nits;
++}
++
+ #define PL_CB1_SDR_SUPERWHITE_NITS 122.976959f
+ 
+ static inline float pl_cb1_sdr_expansion_sample(float nits, float target, float white)
+@@ -87,12 +138,22 @@ static inline bool pl_cb1_hdr_peak_expansion(struct pl_cb1_hdr_mapping m)
+ 
+ PL_API_BEGIN
+ PL_API float pl_cb1_standard_mapping_sample(enum pl_cb1_base_mode mode, float nits);
++PL_API float pl_cb1_dynamic_compression_sample(struct pl_cb1_hdr_mapping m, float nits);
+ PL_API_END
+ 
+ static inline bool pl_cb1_hdr_mapping_valid(struct pl_cb1_hdr_mapping m)
+ {
+     if (!pl_cb1_compressor_valid(m.compressor))
+         return false;
++    if (m.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION)
++        return m.target_peak >= 20 && m.target_peak <= 10000 &&
++            m.source_peak >= 0 && m.source_peak <= 10000 &&
++            !m.expansion_start && m.dynamic.fallback_peak > 0 && m.dynamic.fallback_peak <= 10000 &&
++            !m.compressor.ratio && m.dynamic.threshold_nits >= 0 &&
++            m.dynamic.threshold_nits < m.target_peak &&
++            m.dynamic.strength >= 0 && m.dynamic.strength <= 1;
++    if (m.dynamic.threshold_nits || m.dynamic.strength || m.dynamic.fallback_peak)
++        return false;
+     if (m.mode != PL_CB1_BASE_HDR) {
+         if (m.source_peak || m.expansion_start || m.compressor.ratio)
+             return false;
+@@ -123,6 +184,8 @@ static inline float pl_cb1_hdr_mapping_sample(struct pl_cb1_hdr_mapping m, float
+ {
+     if (!pl_cb1_hdr_mapping_active(m) || nits <= 0)
+         return nits;
++    if (m.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION)
++        return pl_cb1_dynamic_compression_sample(m, nits);
+     if (m.mode == PL_CB1_BASE_IDENTITY)
+         return fminf(nits, m.target_peak);
+     if (m.mode == PL_CB1_BASE_SDR_EXPANSION)
+diff --git a/src/include/libplacebo/renderer.h b/src/include/libplacebo/renderer.h
+index 6635362..11c4a29 100644
+--- a/src/include/libplacebo/renderer.h
++++ b/src/include/libplacebo/renderer.h
+@@ -433,7 +433,7 @@ struct pl_render_params {
+ #define pl_render_params(...) (&(struct pl_render_params) { PL_RENDER_DEFAULTS __VA_ARGS__ })
+ PL_API extern const struct pl_render_params pl_render_fast_params;
+ 
+-#define PL_CB1_CURVE_ABI ((14u << 16) | (unsigned)sizeof(struct pl_render_params))
++#define PL_CB1_CURVE_ABI ((15u << 16) | (unsigned)sizeof(struct pl_render_params))
+ PL_API unsigned pl_cb1_curve_abi(void);
+ PL_API unsigned pl_cb1_fel_filter_abi(void);
+ 
+diff --git a/src/include/libplacebo/shaders/colorspace.h b/src/include/libplacebo/shaders/colorspace.h
+index 813c4f8..3f85079 100644
+--- a/src/include/libplacebo/shaders/colorspace.h
++++ b/src/include/libplacebo/shaders/colorspace.h
+@@ -468,6 +468,11 @@ struct pl_cb1_luminance_curve {
+     float mapping_target_nits; // Optional authored target, independent of PQ carrier.
+     struct pl_cb1_compressor compressor;
+     struct pl_cb1_hdr_mapping hdr_mapping;
++#ifdef __cplusplus
++    pl_buf dynamic_peak = nullptr;
++#else
++    pl_buf dynamic_peak;
++#endif
+ };
+ 
+ struct pl_color_map_args {
+@@ -548,6 +553,11 @@ PL_API void pl_shader_cb1_sample_peak(pl_shader sh, pl_buf buffer,
+ PL_API void pl_shader_cb1_sample_output_peak(pl_shader sh, pl_buf buffer,
+     const struct pl_raw_primaries *primaries, const float rect[4]);
+ // The optional third bank samples source luminance before the circuit mapping.
++// Preserve channel ratios when a saturated highlight reaches the dynamic output cap.
++PL_API void pl_shader_cb1_dynamic_cap(pl_shader sh, float nits);
++// Shader must contain video RGB prior to authored tone mapping.
++PL_API void pl_shader_cb1_sample_dynamic_peak(pl_shader sh, pl_buf buffer,
++    const struct pl_color_space *source, bool prelinearized, const float rect[4]);
+ PL_API void pl_shader_cb1_sample_source_peak(pl_shader sh, pl_buf buffer,
+     const struct pl_color_space *source, bool prelinearized, const float rect[4]);
+ 
+diff --git a/src/opengl/gpu_pass.c b/src/opengl/gpu_pass.c
+index 7f9650f..d562f30 100644
+--- a/src/opengl/gpu_pass.c
++++ b/src/opengl/gpu_pass.c
+@@ -532,8 +532,15 @@ static void unbind_desc(pl_gpu gpu, pl_pass pass, int index,
+         pl_buf buf = db->object;
+         struct pl_buf_gl *buf_gl = PL_PRIV(buf);
+         gl->BindBufferBase(GL_SHADER_STORAGE_BUFFER, desc->binding, 0);
+-        if (desc->access != PL_DESC_ACCESS_READONLY)
++        if (desc->access != PL_DESC_ACCESS_READONLY) {
+             gl->MemoryBarrier(buf_gl->barrier);
++            // pl_buf_poll must cover shader writes before a persistent host read.
++            if (buf->params.host_mapped) {
++                if (buf_gl->fence)
++                    gl->DeleteSync(buf_gl->fence);
++                buf_gl->fence = gl->FenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
++            }
++        }
+         return;
+     }
+     case PL_DESC_BUF_TEXEL_UNIFORM:
+diff --git a/src/shaders/colorspace.c b/src/shaders/colorspace.c
+index 8c7ac62..94591a5 100644
+--- a/src/shaders/colorspace.c
++++ b/src/shaders/colorspace.c
+@@ -2824,9 +2824,50 @@ void pl_shader_cb1_sample_source_peak(pl_shader sh, pl_buf buffer,
+         GLSL("color=cb1_source_signal; }\n");
+ }
+ 
++void pl_shader_cb1_dynamic_cap(pl_shader sh, float nits)
++{
++    if (!sh_require(sh, PL_SHADER_SIG_COLOR, 0, 0))
++        return;
++    GLSL("{float peak=max(max(color.r,color.g),max(color.b,1e-8));"
++         "color.rgb*=min(1.0,"$"/peak);}\n",SH_FLOAT_DYN(nits / PL_COLOR_SDR_WHITE));
++}
++
++void pl_shader_cb1_sample_dynamic_peak(pl_shader sh, pl_buf buffer,
++    const struct pl_color_space *source, bool prelinearized, const float rect[4])
++{
++    if (!buffer || !sh_require(sh, PL_SHADER_SIG_COLOR, 0, 0))
++        return;
++    if (!prelinearized) {
++        GLSL("{vec4 cb1_dynamic_signal=color;\n");
++        pl_shader_linearize(sh, source);
++    }
++    struct pl_buffer_var bins = {.var = pl_var_uint("cb1_dynamic_histogram")};
++    bins.var.dim_a = PL_CB1_DYNAMIC_BINS;
++    bins.layout = pl_std430_layout(0, &bins.var);
++    sh_desc(sh, (struct pl_shader_desc){
++        .desc = {.name="CB1DynamicPeak", .type=PL_DESC_BUF_STORAGE,
++                 .access=PL_DESC_ACCESS_READWRITE},
++        .binding.object=buffer, .buffer_vars=&bins, .num_buffer_vars=1});
++    ident_t table = sh_ident_unpack(sh->descs.elem[sh->descs.num-1].buffer_vars[0].var.name);
++    const pl_matrix3x3 xyz = pl_get_rgb2xyz_matrix(pl_raw_primaries_get(source->primaries));
++    ident_t weights = sh_var(sh,(struct pl_shader_var){
++        .var=pl_var_vec3("dynamic_peak_weights"),.data=xyz.m[1],.dynamic=true});
++    GLSL("{vec2 pos=gl_FragCoord.xy; uvec2 p=uvec2(pos); if((p.x&15u)==8u && (p.y&15u)==8u");
++    if (rect) {
++        ident_t area=sh_var(sh,(struct pl_shader_var){
++            .var=pl_var_vec4("dynamic_peak_area"),.data=rect,.dynamic=true});
++        GLSL(" && all(greaterThanEqual(pos,"$".xy)) && all(lessThan(pos,"$".zw))",area,area);
++    }
++    GLSL("){float v=dot(color.rgb,"$")*"$"; "
++         "if(v>0.001 && !isinf(v)) atomicAdd("$"[%s],1u);}}\n",
++         weights, SH_FLOAT_DYN(PL_COLOR_SDR_WHITE), table, PL_CB1_DYNAMIC_BIN_GLSL);
++    if (!prelinearized)
++        GLSL("color=cb1_dynamic_signal;}\n");
++}
++
+ static bool apply_target_processing(pl_shader sh, pl_shader_obj *state,
+     const struct pl_cb1_processing *processing,struct pl_color_space *dst, pl_buf studio_peak,
+-    const float rect[4], float creative_peak)
++    const float rect[4], float creative_peak, bool dynamic_compression)
+ {
+     if (studio_peak)
+         pl_shader_cb1_sample_peak(sh,studio_peak,pl_raw_primaries_get(dst->primaries),rect);
+@@ -2836,6 +2877,8 @@ static bool apply_target_processing(pl_shader sh, pl_shader_obj *state,
+     if (pl_cb1_processing_active(processing) && !pl_shader_cb1_apply_processing_bounded(sh,state,processing,
+             pl_raw_primaries_get(dst->primaries),domain,domain/PL_COLOR_SDR_WHITE,creative_peak))
+         return false;
++    if (dynamic_compression)
++        pl_shader_cb1_dynamic_cap(sh,creative_peak);
+     if (studio_peak)
+         pl_shader_cb1_sample_output_peak(sh,studio_peak,pl_raw_primaries_get(dst->primaries),rect);
+     return true;
+@@ -2888,6 +2931,7 @@ static void shader_color_map_ex(pl_shader sh, const struct pl_color_map_params *
+     const bool compression = compressor.ratio != 0;
+     const struct pl_cb1_hdr_mapping hdr_mapping = authored ? authored->hdr_mapping : (struct pl_cb1_hdr_mapping){0};
+     const bool creative = pl_cb1_hdr_mapping_active(hdr_mapping);
++    pl_buf dynamic_peak = authored ? authored->dynamic_peak : NULL;
+     if (!pl_cb1_hdr_mapping_valid(hdr_mapping) || (creative &&
+         (!args->state || compression || mapping || authored->count || args->cb1_tone_map ||
+          hdr_mapping.target_peak > args->dst.hdr.max_luma))) {
+@@ -3004,12 +3048,13 @@ static void shader_color_map_ex(pl_shader sh, const struct pl_color_map_params *
+     }
+ 
+     pl_color_space_infer_map(&src, &dst);
++    pl_shader_cb1_sample_dynamic_peak(sh,dynamic_peak,&src,args->prelinearized,rect);
+     pl_shader_cb1_sample_source_peak(sh,studio_peak,&src,args->prelinearized,rect);
+     if (pl_color_space_equal(&src, &dst) && !cb1_neutral_cm29 && !explicit_tone && !authored && !mapping && !compression && !creative) {
+         if (pl_cb1_processing_active(processing)) {
+             if (!args->prelinearized)
+                 pl_shader_linearize(sh,&src);
+-            if (!apply_target_processing(sh,args->state,processing,&dst,studio_peak,rect,0)) {
++            if (!apply_target_processing(sh,args->state,processing,&dst,studio_peak,rect,0,false)) {
+                 SH_FAIL(sh,"Failed CB1 display processing");
+                 return;
+             }
+@@ -3790,7 +3835,8 @@ static void shader_color_map_ex(pl_shader sh, const struct pl_color_map_params *
+ 
+ done:
+     if (!apply_target_processing(sh,args->state,processing,&dst,studio_peak,rect,
+-                                 creative ? hdr_mapping.target_peak : 0)) {
++                                 creative ? hdr_mapping.target_peak : 0,
++                                 hdr_mapping.mode == PL_CB1_BASE_DYNAMIC_COMPRESSION)) {
+         SH_FAIL(sh,"Failed CB1 display processing");
+         return;
+     }
+diff --git a/src/tone_mapping.c b/src/tone_mapping.c
+index a4a1632..64bfa96 100644
+--- a/src/tone_mapping.c
++++ b/src/tone_mapping.c
+@@ -18,6 +18,7 @@
+ #include <math.h>
+ 
+ #include "common.h"
++#include <libplacebo/cb1_processing.h>
+ 
+ #include <libplacebo/tone_mapping.h>
+ 
+@@ -512,6 +513,41 @@ const struct pl_tone_map_function pl_tone_map_bt2390 = {
+     .map = bt2390,
+ };
+ 
++// PQ shoulder with the same unit-slope entry as BT.2390, generalised to
++// preserve a user anchor even at large source-to-display peak ratios.
++static float cb1_compression_pq(float x, float knee, float target, float peak)
++{
++    if (peak <= target || x <= knee)
++        return fminf(x, target);
++    const float reserve = fminf(.02f * (target - knee), .25f * (peak - target));
++    const float top = target - reserve;
++    if (x >= peak) {
++        const float u = (x - peak) / (peak - knee);
++        return top + reserve * u * u / (u * u + 0.0625f);
++    }
++    const float span = peak - knee;
++    const float t = (x - knee) / span;
++    return top - (top - knee) * powf(1 - t, span / (top - knee));
++}
++
++float pl_cb1_dynamic_compression_sample(struct pl_cb1_hdr_mapping m, float nits)
++{
++    if (nits <= m.dynamic.threshold_nits)
++        return nits;
++    const float x = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, nits);
++    const float knee = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.dynamic.threshold_nits);
++    const float target = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.target_peak);
++    const float master = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.dynamic.fallback_peak);
++    const float fixed = cb1_compression_pq(x, knee, target, master);
++    float y = fixed;
++    if (m.source_peak > 0 && m.dynamic.strength > 0) {
++        const float peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.source_peak);
++        y = PL_MIX(fixed, cb1_compression_pq(x, knee, target, peak), m.dynamic.strength);
++    }
++    // Guard both the physical cap and compression-only against PQ rounding.
++    return fminf(fminf(m.target_peak, nits), pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, y));
++}
++
+ static void bt2446a(float *lut, const struct pl_tone_map_params *params)
+ {
+     const float phdr = 1 + 32 * powf(params->input_max / 10000, 1/2.4f);

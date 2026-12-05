@@ -18,6 +18,7 @@ class StudioCapture(unittest.TestCase):
 #include <memory>
 #include <mutex>
 #include <vector>
+#include <array>
 namespace KODI::RENDERING::CAPTURE {
 enum class CaptureState { PENDING, LATCHED, IN_FLIGHT, DONE, FAILED };
 enum class CaptureContent { COMPOSITE };
@@ -42,6 +43,7 @@ struct CaptureResult {
  unsigned width{},height{}; int stride{},format{},color{};
  bool colorEncodingVerified{};CaptureContent content{}; StudioFrameIdentity identity{};
  StudioReferenceCarrier referenceCarrier;float frameSourcePeakNits{-1},frameInputPeakNits{-1},frameOutputPeakNits{-1};
+ std::array<float,2> dynamicPeak{};
 };
 struct CCaptureService {
  std::mutex m_lock;
@@ -76,6 +78,7 @@ struct CDVBridgeGLES {
  float StudioSourcePeak(){++sourceReads;return 280;}
  float StudioInputPeak(){++peakReads;return 250;}
  float StudioOutputPeak(){++outputReads;return 180;}
+ std::array<float,2> StudioDynamicPeak(){return {275,1000};}
 };
 struct CWinSystemBase {};
 int GetOutputColorMetadata(CWinSystemBase&){return 1;}
@@ -98,7 +101,8 @@ int main(){
  assert(owner.m_request==first && first->state==CaptureState::IN_FLIGHT && owner.m_sequence==2);
  assert(owner.m_result.identity.picture==2 && owner.m_result.frameSourcePeakNits==280 &&
         owner.m_result.frameInputPeakNits==250 &&
-        owner.m_result.frameOutputPeakNits==180 && renderer.reads==1 &&
+        owner.m_result.frameOutputPeakNits==180 && owner.m_result.dynamicPeak[0]==275 &&
+        owner.m_result.dynamicPeak[1]==1000 && renderer.reads==1 &&
         renderer.sourceReads==1 && renderer.peakReads==1 && renderer.outputReads==1);
  owner.Finish(true);
  // A new request must not claim the old sample even with exactly the same identity.
@@ -123,7 +127,8 @@ int main(){
  auto regular=service.Request(true,false);owner.Begin(window,renderer,8);
  assert(owner.m_request==regular && renderer.reads==4 && renderer.peakReads==3);
  assert(owner.m_result.frameSourcePeakNits==-1 && owner.m_result.frameInputPeakNits==-1 &&
-        owner.m_result.frameOutputPeakNits==-1 && renderer.sourceReads==3 && renderer.outputReads==3);owner.Finish(true);
+        owner.m_result.frameOutputPeakNits==-1 && owner.m_result.dynamicPeak[1]==0 &&
+        renderer.sourceReads==3 && renderer.outputReads==3);owner.Finish(true);
 }
 '''
         policy = (Path(os.environ["CB1_TEST_ENGINE"]) / "src/dvbridge_policy.c").read_text()

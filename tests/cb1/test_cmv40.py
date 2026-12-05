@@ -64,7 +64,7 @@ int main(){
         repo=Path(__file__).resolve().parents[2]
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         s=(tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
-        enums='\n'.join(re.findall(r'enum class (?:OutputMode|HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',s))
+        enums='\n'.join(re.findall(r'enum class (?:HDR10SourceMode|HLGSourceMode|SDRSourceMode)[^;]+;',s))
         preferences=s.split('struct OutputPreferences',1)[1].split('inline std::mutex&',1)[0]
         render=(tree/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         prepare=body(render,'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
@@ -73,6 +73,7 @@ int main(){
         admission=prepare[prepare.index('  auto cmv40 ='):prepare.index('  dvbridge_renderer_set_cmv40')]
         program='''
 #include "cb1_cmv40.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"
 #include <cassert>
 #include <bit>
