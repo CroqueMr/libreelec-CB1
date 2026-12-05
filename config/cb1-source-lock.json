@@ -883,7 +883,8 @@
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-compression-shoulder.patch": "54058e7ff1aadb67972944468de9318d843b41fd0778576c1c421e7e953efcca",
     "packages/mediacenter/kodi/cb1-v2/0043-studio-dynamic-scene-range.patch": "83eb6a49afc1a80f8ae167b201b15aadfe7f1d013ae67d8b639395eb5301f06e",
     "packages/mediacenter/kodi/cb1-v2/0046-studio-output-settings.patch": "25195fc71dacc9a1789702c2d651399cdaf40fb8ff3afd03d3d83c5e7bc44b70",
-    "tests/cb1/test_dolby_vision_output.py": "054e0a6cba9ecf499d862d7423391c07c201137e6f7c3a58d9547f5467f0aa6a"
+    "tests/cb1/test_dolby_vision_output.py": "054e0a6cba9ecf499d862d7423391c07c201137e6f7c3a58d9547f5467f0aa6a",
+    "packages/mediacenter/kodi/cb1-v2/0047-studio-scale-and-compression-defaults.patch": "3d3bd11ecb01aaa8e17d1b206b52a7a098058fd793a07bdfbba78238f233f856"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
