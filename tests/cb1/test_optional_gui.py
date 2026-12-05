@@ -21,6 +21,11 @@ class OptionalGUITests(unittest.TestCase):
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 using DVBRIDGE::OutputMode;
 using DVBRIDGE::OutputTransport;
+using DVBRIDGE::SDR_LLDV;
+using DVBRIDGE::HDR10_LLDV;
+using DVBRIDGE::HDR10PLUS_LLDV;
+using DVBRIDGE::HLG_LLDV;
+using DVBRIDGE::ConvertedPlayerLed;
 enum class HDR10SourceMode ENUMS
 #include <array>
 using CurveChoices=std::array<uint64_t,8>;

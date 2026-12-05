@@ -1,0 +1,179 @@
+diff --git a/src/cb1_circuit.c b/src/cb1_circuit.c
+index 7b1b83d..a490b5a 100644
+--- a/src/cb1_circuit.c
++++ b/src/cb1_circuit.c
+@@ -27,6 +27,10 @@ const char *cb1_circuit_version(enum cb1_circuit circuit)
+         [CB1_SDR_HDR10] = "CB1-SDRHDR10.1.0",
+         [CB1_SDR_DV] = "CB1-SDRDVR.1.1",
+         [CB1_HLG_DV_REFERENCE] = "CB1-HLGDVR.1.0",
++        [CB1_SDR_LLDV] = "CB1-SDRLLDV.1.0",
++        [CB1_HDR10_LLDV] = "CB1-HDR10LLDV.1.0",
++        [CB1_HDR10PLUS_LLDV] = "CB1-HDR10PLLDV.1.0",
++        [CB1_HLG_LLDV] = "CB1-HLGLLDV.1.0",
+         [CB1_DV_DV_LLDV] = "CB1-DVLLDV.1.1",
+     };
+     return (unsigned)circuit < CB1_CIRCUIT_COUNT ? versions[circuit] : NULL;
+diff --git a/src/cb1_circuit.h b/src/cb1_circuit.h
+index afca341..19a5f3e 100644
+--- a/src/cb1_circuit.h
++++ b/src/cb1_circuit.h
+@@ -25,6 +25,10 @@ enum cb1_circuit {
+     CB1_HLG_SDR,
+     CB1_SDR_HDR10,
+     CB1_SDR_DV,
++    CB1_SDR_LLDV,
++    CB1_HDR10_LLDV,
++    CB1_HDR10PLUS_LLDV,
++    CB1_HLG_LLDV,
+     CB1_CIRCUIT_COUNT
+ };
+ 
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 0619e8b..19e1bc0 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -2963,6 +2963,64 @@ enum cb1_master_status dvbridge_render_player_led_host(struct dvbridge_renderer
+         applied,active_rows,NULL);
+ }
+ 
++static struct pl_hook_res player_led_source_output(void *priv,const struct pl_hook_params *p)
++{
++    struct player_led_render *render=priv;
++    const struct dvbridge_policy *policy=&render->plan.creative.policy;
++    struct pl_raw_primaries gamut=cb1_display_primaries(policy);
++    pl_shader_linearize(p->sh,&pl_color_space_hdr10);
++    const float relative=PL_COLOR_SDR_WHITE/policy->tv.peak_nits;
++    const struct pl_shader_var scale={.var=pl_var_float("lldv_source_relative"),
++        .data=&relative,.dynamic=true};
++    render->rendered=player_led_convert(p->sh,pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020),
++        &gamut,"lldv_source_gamut") &&
++        pl_shader_custom(p->sh,&(struct pl_custom_shader){.input=PL_SHADER_SIG_COLOR,
++            .output=PL_SHADER_SIG_COLOR,.variables=&scale,.num_variables=1,
++            .body="color=vec4(clamp(color.rgb*lldv_source_relative,0.0,1.0),1.0);\n"});
++    if(render->rendered && render->gui)
++        render->rendered=player_led_gui(p->sh,render) &&
++            pl_shader_custom(p->sh,&(struct pl_custom_shader){.input=PL_SHADER_SIG_COLOR,
++                .output=PL_SHADER_SIG_COLOR,.body="color=CB1_LLDV_FINISH(color);\n"});
++    return (struct pl_hook_res){.failed=!render->rendered,.output=PL_HOOK_SIG_NONE};
++}
++
++bool dvbridge_render_player_led_source(struct dvbridge_renderer *r,
++    const struct dvbridge_policy *policy,const struct pl_frame *source,pl_tex target,
++    const struct dvbridge_native_overlay *gui)
++{
++    if(!r || !policy || policy->mode!=DVBRIDGE_MODE_PLAYER_LED || !policy->lldv_edid_generation ||
++       !policy->lldv_edid_version || dvbridge_policy_validate(policy)!=DVBRIDGE_POLICY_VALID ||
++       !source || source->repr.dovi || source->enhancement_layer || !target ||
++       (gui && (!gui->texture || !gui->degamma || gui->input_pq ||
++        gui->texture->params.w!=target->params.w || gui->texture->params.h!=target->params.h)))
++        return false;
++    struct pl_frame image=*source;
++    if(image.color.transfer==PL_COLOR_TRC_HLG)
++        image.color=cb1_hlg_reference_color(PL_COLOR_TRC_HLG);
++    struct pl_frame output={.num_planes=1,.planes={{.texture=target,.components=4,
++        .component_mapping={0,1,2,3}}},.repr=pl_color_repr_rgb,.color=pl_color_space_hdr10};
++    output.color.hdr=(struct pl_hdr_metadata){.max_luma=policy->tv.peak_nits,
++        .min_luma=fmax(policy->expert_black_nits,PL_COLOR_HDR_BLACK),
++        .prim=cb1_display_primaries(policy)};
++    struct player_led_render render={.gui=gui,.plan.creative.policy=*policy};
++    const struct pl_hook hook={.stages=PL_HOOK_OUTPUT,.input=PL_HOOK_SIG_COLOR,
++        .priv=&render,.hook=player_led_source_output,.signature=0x434231504c530001ULL};
++    const struct pl_hook *hooks[]={&hook};
++    struct pl_color_map_params map=pl_color_map_default_params;
++    map.gamut_mapping=&pl_gamut_map_relative;
++    map.gamut_expansion=false;
++    map.inverse_tone_mapping=false;
++    map.tone_mapping_function=&pl_tone_map_spline;
++    struct pl_render_params params=pl_render_default_params;
++    params.min_fbo_precision=32;
++    params.color_map_params=&map;
++    params.peak_detect_params=NULL;
++    params.dither_params=NULL;
++    params.hooks=hooks;
++    params.num_hooks=1;
++    return pl_render_image(r->renderer,&image,&output,&params) && render.rendered;
++}
++
+ pl_tex dvbridge_fit_player_led(struct dvbridge_renderer *r, pl_tex source,
+     pl_tex *fitted, struct dvbridge_geometry geometry)
+ {
+diff --git a/src/dvbridge_render.h b/src/dvbridge_render.h
+index 374c7d8..0f231ca 100644
+--- a/src/dvbridge_render.h
++++ b/src/dvbridge_render.h
+@@ -111,6 +111,12 @@ enum cb1_master_status dvbridge_render_player_led_host_curve(struct dvbridge_ren
+     unsigned active_rows[2],const struct dvbridge_curve_config *curve);
+ /* Fit the linear movie into the final raster, returning source on identity.
+  * The caller owns the optional fitted texture. */
++/* Map an ordinary source once to the EDID target, producing display-linear
++ * RGB relative to target peak for the existing LLDV packer. */
++bool dvbridge_render_player_led_source(struct dvbridge_renderer *renderer,
++    const struct dvbridge_policy *policy,const struct pl_frame *source,pl_tex target,
++    const struct dvbridge_native_overlay *gui);
++
+ pl_tex dvbridge_fit_player_led(struct dvbridge_renderer *renderer, pl_tex source,
+     pl_tex *fitted, struct dvbridge_geometry geometry);
+ /* Offline byte carrier. The input must be the successful linear mapping for
+diff --git a/tests/player_led_curve.c b/tests/player_led_curve.c
+index 3526a1b..f799a52 100644
+--- a/tests/player_led_curve.c
++++ b/tests/player_led_curve.c
+@@ -31,6 +31,41 @@ static void free_source(pl_gpu gpu,struct pl_frame source)
+     for(int p=0;p<source.num_planes;p++)pl_tex_destroy(gpu,&source.planes[p].texture);
+ }
+ 
++static void check_native_inputs(pl_gpu gpu,struct dvbridge_renderer *renderer,
++    const struct dvbridge_policy *policy,pl_tex output,pl_tex carrier)
++{
++    struct pl_frame source=source_frame(gpu,8,8,false);
++    for(unsigned family=0;family<4;family++){
++        source.color=pl_color_space_hdr10;
++        source.repr.sys=PL_COLOR_SYSTEM_BT_2020_NC;
++        if(family==0){
++            source.color=pl_color_space_srgb;
++            source.color.transfer=PL_COLOR_TRC_BT_1886;
++            source.repr.sys=PL_COLOR_SYSTEM_BT_709;
++        }else if(family==2){
++            source.color.hdr.scene_max[0]=source.color.hdr.scene_max[1]=
++                source.color.hdr.scene_max[2]=2500;
++            source.color.hdr.scene_avg=150;
++        }else if(family==3){
++            source.color.transfer=PL_COLOR_TRC_HLG;
++        }
++        float row[32];
++        assert(dvbridge_render_player_led_source(renderer,policy,&source,output,NULL));
++        reference_read(gpu,output,0,0,8,1,row);
++        for(unsigned x=0;x<8;x++)
++            for(unsigned c=0;c<3;c++)
++                assert(isfinite(row[4*x+c]) && row[4*x+c]>=0 && row[4*x+c]<=1);
++        assert(row[28]>row[16] && row[16]>row[0]);
++        if(!family)assert(row[28]*policy->tv.peak_nits<210);
++        assert(dvbridge_pack_player_led_422(renderer,policy,output,carrier,10,false));
++        assert(dvbridge_pack_player_led_422(renderer,policy,output,carrier,12,false));
++    }
++    struct dvbridge_policy missing=*policy;
++    missing.lldv_edid_generation=0;
++    assert(!dvbridge_render_player_led_source(renderer,&missing,&source,output,NULL));
++    free_source(gpu,source);
++}
++
+ static void check_post_trim_gain(pl_gpu gpu,struct dvbridge_renderer *r,const struct pl_frame *source,
+     const struct dvbridge_policy *policy, AVDOVIMetadata *meta,size_t bytes,pl_tex output,
+     const struct dvbridge_curve_config *curve)
+@@ -375,7 +410,7 @@ int main(int argc,char **argv)
+     meta->num_ext_blocks=1;
+     const struct dvbridge_policy policy={.revision=1,.mode=DVBRIDGE_MODE_PLAYER_LED,
+         .tv={1000,DVBRIDGE_PANEL_OLED,DVBRIDGE_GAMUT_BT2020},.expert_black_nits=.01,
+-        .lldv_edid_version=2,.lldv_primaries={.708,.292,.170,.797,.131,.046}};
++        .lldv_edid_generation=1,.lldv_edid_version=2,.lldv_primaries={.708,.292,.170,.797,.131,.046}};
+     const struct dvbridge_curve_config curve={.revision=1,.source_hdr=true,.output_hdr10=true,
+         .target_nits=1000,.sdr_white_nits=203,.num_points=3,.points={{0,0},{200,80},{10000,1000}}};
+     struct dvbridge_creative_plan baseline, adjusted;
+@@ -481,6 +516,7 @@ int main(int argc,char **argv)
+     reference_read(gpu,output,0,0,8,1,again);
+     assert(!memcmp(a,again,sizeof(a)));
+ 
++    check_native_inputs(gpu,renderer,&policy,output,carrier);
+     check_asymmetric(gpu,renderer,&policy,meta,bytes,output,carrier,&curve);
+     check_post_trim_gain(gpu,renderer,&source,&policy,meta,bytes,output,&curve);
+     check_advanced_target(gpu,renderer,&policy,&source,meta,bytes,output,carrier);

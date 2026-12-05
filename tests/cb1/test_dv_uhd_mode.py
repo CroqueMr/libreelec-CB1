@@ -154,6 +154,7 @@ struct DRM {
  Connector connector;
  Connector* GetConnector() {return &connector;}
 } drm;
+struct VideoPicture;
 struct Window {
  struct DVOutputTiming {int index,width,height;double refresh;};
  CGraphicContext gfx;CGraphicContext& GetGfxContext(){return gfx;}
@@ -172,7 +173,7 @@ struct Window {
  RESOLUTION ChooseHDR10FallbackResolution(RESOLUTION chosen) const;
  std::optional<RESOLUTION> PlayerLedStartupHDR10Resolution(RESOLUTION resolution, int preference, bool sourceRateTooHigh=false) const;
  int PlayerLedResolutionReason(RESOLUTION, int) const {return 41212;}
- std::optional<RESOLUTION> PlayerLedResolution(double, bool) const {return {};}
+ std::optional<RESOLUTION> PlayerLedResolution(double, bool, const VideoPicture*) const {return {};}
 };
 namespace KODI::WINDOWING::GBM {using CWinSystemGbmGLESContext=Window;}
 #define CWinSystemGbmDVContext CWinSystemGbmGLESContext  // Kodi's GL/GLES context alias

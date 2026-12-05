@@ -10,23 +10,27 @@ int main(int argc, char** argv)
 {
   assert(argc == 2);
   // All playback choices participate in one registry, including not-yet-routed ones.
-  unsigned active = 0, planned = 0, adaptive = 0;
+  unsigned active = 0, converted = 0, adaptive = 0;
   for (const auto& choice : PLAYBACK_CHOICES)
   {
     assert(FindPlaybackChoice(choice.source, choice.output, choice.method) == &choice);
     if (VisibleCurve(choice.circuit)) ++active;
     else if (choice.adaptive) ++adaptive;
-    else ++planned;
+    else
+    {
+      assert(!choice.circuit && ChoiceTransport(choice) == DVBRIDGE::OutputTransport::LLDV);
+      ++converted;
+    }
   }
-  assert(PLAYBACK_CHOICES.size() == 24 && active == 22 && planned == 0 && adaptive == 2);
-  assert(PlaybackChoices(CurveSource::Sdr, true).size() == 4);
-  assert(PlaybackChoices(CurveSource::Sdr, false).size() == 3);
+  assert(PLAYBACK_CHOICES.size() == 28 && active == 22 && converted == 4 && adaptive == 2);
+  assert(PlaybackChoices(CurveSource::Sdr, true).size() == 5);
+  assert(PlaybackChoices(CurveSource::Sdr, false).size() == 4);
   assert(!PlaybackCurve(CurveSource::Sdr, 1));
   assert(PlaybackCurve(CurveSource::Sdr, 2) == CurveCircuit::SdrExpansionDv);
   assert(PlaybackCurve(CurveSource::Sdr, 7) == CurveCircuit::SdrToHdr10);
-  assert(PlaybackChoices(CurveSource::Hdr10, true).size() == 4);
-  assert(PlaybackChoices(CurveSource::Hdr10, false).size() == 2);
-  assert(PlaybackChoices(CurveSource::Hdr10Plus, false).size() == 2);
+  assert(PlaybackChoices(CurveSource::Hdr10, true).size() == 5);
+  assert(PlaybackChoices(CurveSource::Hdr10, false).size() == 3);
+  assert(PlaybackChoices(CurveSource::Hdr10Plus, false).size() == 3);
   assert(PlaybackCurve(CurveSource::Sdr, 0) == CurveCircuit::SdrDefault);
   assert(PlaybackCurve(CurveSource::Hdr10, 0) == CurveCircuit::Hdr10Native);
   assert(static_cast<size_t>(CurveCircuit::SdrDefault) == 12);

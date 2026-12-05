@@ -6,19 +6,19 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, player_led_selector
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class PlaybackDefaultsTests(unittest.TestCase):
-    def test_hdr10plus_settings_keep_exactly_four_choices_and_kodi_default(self):
+    def test_hdr10plus_settings_keep_kodi_default_and_add_lldv_conversion(self):
         settings = ET.parse(TREE/'system/settings/settings.xml')
         selector = settings.find(".//setting[@id='dvbridge.hdr10plussource']")
         self.assertIsNotNone(selector)
         self.assertEqual(selector.findtext('default'), '0')
         self.assertEqual([choice.text for choice in selector.findall('constraints/options/option')],
-                         ['3', '5', '0', '4'])
+                         ['3', '5', '0', '4', '10'])
 
     def test_file_capture_live_dialog_and_stored_action_value(self):
         header = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
@@ -185,6 +185,7 @@ namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t revision=1;return ++
 HEADER
 namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
@@ -348,9 +349,9 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   constexpr int nativeChoice=CSettingConditions::nativeHDR10PlusIndex;
   constexpr int defaultChoice=nativeChoice+1;
 #ifdef CB1_HAS_HDR10_AI
-  constexpr int count=4;
+  constexpr int count=5;
 #else
-  constexpr int count=2;
+  constexpr int count=3;
 #endif
   CSettingConditions::hdr10PlusSink=false;
   assert(choose(hdr10Plus,nativeChoice));
@@ -467,7 +468,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   p.output=OutputMode::Disabled;assert(SelectOutput(p,caps).reason==OutputReason::None);
  }
 }
-'''.replace('HEADER',header).replace('BUCKET',bucket).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('DISPLAY_DEFAULTS',display_defaults).replace('LABEL',label).replace('ACTION',action)
+'''.replace('HEADER',header).replace('BUCKET',bucket).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('DISPLAY_DEFAULTS',display_defaults).replace('LABEL',label).replace('ACTION',action)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):

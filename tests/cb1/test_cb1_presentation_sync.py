@@ -21,6 +21,7 @@ HARNESS = r'''
 #define HAVE_DVBRIDGE 1
 #define CB1_HAS_HDR10_AI 1
 #include <cassert>
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #define CWinSystemGbmDVContext CWinSystemGbmGLESContext  // Kodi's GL/GLES context alias
 #include <cmath>
 #include <cstdio>
@@ -177,7 +178,7 @@ def run(tests):
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         (root / 'test.cpp').write_text(program(tests))
-        build = subprocess.run(['c++', '-std=c++20', '-O1', str(root / 'test.cpp'), '-o',
+        build = subprocess.run(['c++', '-std=c++20', '-O1', '-I'+str(TREE/'xbmc'), str(root / 'test.cpp'), '-o',
                                 str(root / 'test')], capture_output=True, text=True)
         if build.returncode:
             raise AssertionError(build.stderr)

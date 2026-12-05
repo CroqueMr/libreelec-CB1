@@ -61,6 +61,12 @@ namespace DVBRIDGE { uint64_t NextRevision() { return 1; } }
 #include "utils/DVBridgeEdid.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @SETTINGS@
+enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,
+                          HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
+struct VideoPicture {
+  struct {unsigned profile{};} doviSourceInfo;
+  StreamHdrType hdrType{};
+};
 @SELECTION@
 int main()
 {

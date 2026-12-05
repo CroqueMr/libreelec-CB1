@@ -6,7 +6,7 @@ import re
 import subprocess
 import tempfile
 import unittest
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, player_led_selector
 
 REPO = Path(__file__).resolve().parents[2]
 ENGINE = Path(os.environ.get('CB1_TEST_ENGINE', str(REPO/'CB1')))
@@ -145,6 +145,7 @@ namespace DVBRIDGE { ENUMS
 PREFERENCES
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 OutputPreferences prefs;
@@ -205,7 +206,7 @@ int main(){
  assert(native.m_dvContext->stops==2 && !native.m_aiReady && !native.m_aiActive);
  assert(native.m_aiSelectionPolicy==prefs.revision && native.m_dvFatalReason==OutputReason::None);
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('RECORD',record).replace('INGRESS',ingress))
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('RECORD',record).replace('INGRESS',ingress))
 
     def test_direct_metadata_uses_accepted_scene_without_ai_or_stale_reuse(self):
         renderer=TREE/'xbmc/cores/VideoPlayer/VideoRenderers'
@@ -380,6 +381,7 @@ PREFERENCES
 BUDGET
 enum class OutputRoute { Vanilla, NativeDV, HDR10, SDR, PlayerLed };
 struct OutputSelection { OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8}; };
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection select(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
@@ -432,7 +434,7 @@ int main(){
  p.hlgSource=HLGSourceMode::Native;
  assert(select(p,c).reason==OutputReason::None);
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('BUDGET',budget).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector)
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('BUDGET',budget).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector)
         self.compile_run(program)
 
     def test_circuit_append_does_not_change_existing_ids_or_engine(self):
@@ -525,6 +527,7 @@ ENUMS
 PREFERENCES
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection select(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 OutputSelection gated(const OutputPreferences& preferences,OutputCapabilities caps,bool m_aiReady,bool m_aiFallback=false,bool current=true){
@@ -550,7 +553,7 @@ int main(){
  assert(gated(p,c,true,true).reason==OutputReason::ActivationFailed);
  assert(gated(p,c,true,true,false).reason==OutputReason::ProcessingPending); // Old failure cannot cross activation identity.
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('GATE',gate))
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('GATE',gate))
 
     def test_quick_menu_refuses_native_hdr10plus_without_hdmi_transport(self):
         settings = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
@@ -579,7 +582,8 @@ int main(){
 namespace DVBRIDGE { ENUMS
 PREFERENCES
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR,PlayerLed};
-struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};};
+struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 }
 enum class StreamHdrType{HDR_TYPE_NONE,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
@@ -629,7 +633,7 @@ int main(){
   assert(!settings[2].properties.back().second);
  }
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('ADMISSION',admission))
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput(')).replace('ADMISSION',admission))
 
     def test_only_captured_selected_metadata_can_guide_a_full_source_picture(self):
         helper = TREE/'xbmc/cores/VideoPlayer/VideoRenderers/HDR10PlusDVSource.h'
@@ -831,6 +835,7 @@ inline std::atomic<HDR10SourceMode> hlgPlaybackMode{HDR10SourceMode::Native};
 OutputPreferences FrameOutputSettings(bool plus=false,bool=false){auto value=current;if(plus)value.hdr10Source=value.hdr10PlusSource;return value;}
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection select(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
@@ -969,7 +974,7 @@ int main(){
  av_frame_free(&frame);
 }
 '''
-        for name, value in dict(ENUMS=enums,PREFERENCES=preferences,BUDGET=budget,SELECTOR=selector,EXPANSION=body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput('),
+        for name, value in dict(ENUMS=enums,PREFERENCES=preferences,BUDGET=budget,SELECTOR=selector,PLAYER_LED_SELECTOR=player_led_selector(),EXPANSION=body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput('),
                 COUNT=count,REOPEN=reopen,CHECK=check,PUBLICATION=publication,LAYER_GATE=layer_gate,
                 CAPABILITY=capability,PROMOTION=promotion).items():
             program = re.sub(r'\b'+name+r'\b',lambda unused:value,program)
@@ -981,6 +986,7 @@ int main(){
         snapshot = 'struct StreamSnapshot '+body((native/'DVStreamTelemetry.h').read_text(), 'struct StreamSnapshot')+';'
         conversion = body((native/'DVProcessingInfo.h').read_text(), 'inline VideoProcessingInfo NativeProcessingInfo(')
         self.compile_run(r'''
+#define HAVE_DVBRIDGE 1
 #define CB1_HAS_HDR10_AI 1
 #include "cb1_circuit.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"

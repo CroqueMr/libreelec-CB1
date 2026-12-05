@@ -32,9 +32,8 @@ extern "C" {
 #include <libavutil/mem.h>
 }
 struct SourceBinding{uint64_t stream{},picture{},revision{};bool Valid()const{return stream&&picture&&revision;}};
-struct OutputCapabilities{bool isHDR10{},isDV{},isHLG{},isSDR{};};using OutputReason=VideoProcessingReason;
-struct CDVPlaybackInfo{enum{HDMI=1,FEL=2,CM4=4,HDR10=8,HDR10PLUS=16,SDR=32};};
-namespace DVBRIDGE{using ::SourceBinding;using ::OutputCapabilities;using ::OutputReason;struct StreamSnapshot SNAPSHOT;}
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+namespace DVBRIDGE{using ::SourceBinding;struct StreamSnapshot SNAPSHOT;}
 #include "DVProcessingInfo.h"
 struct StringUtils {template<class...T>static std::string Format(std::format_string<T...> f,T&&...v){return std::format(f,std::forward<T>(v)...);}};
 int main(int argc,char**argv){assert(argc==2);std::string test=argv[1];size_t bytes=0;auto*m=av_dovi_metadata_alloc(&bytes);assert(m);

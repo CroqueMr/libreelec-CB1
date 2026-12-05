@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, player_led_selector
 
 
 class SDRHLGRoutes(unittest.TestCase):
@@ -14,7 +14,7 @@ class SDRHLGRoutes(unittest.TestCase):
         selector=body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(),
                       'inline OutputSelection SelectOutput(')
         window=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(encoding='utf-8')
-        start=window.index('    caps.processing=caps.hdr10Processing;')
+        start=window.index('    const auto playerLed = caps.processing[DVBRIDGE_MODE_PLAYER_LED];')
         qualified=window[start:window.index('#endif',start)]
         program=r'''
 #include <atomic>
@@ -53,6 +53,7 @@ HEADER
 namespace DVBRIDGE {
 enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};};
+PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
@@ -153,6 +154,25 @@ int main(){
  assert(SelectOutput(p,c).route==OutputRoute::Vanilla && SelectOutput(p,c).reason==OutputReason::None);
  p.output=OutputMode::SDR;c.processingKnown=true;
  c.stereoSource=true;assert(SelectOutput(p,c).route==OutputRoute::Vanilla);
+ // Converted SDR and HLG still require both a qualified HDMI target and GPU.
+ p.sdrSource=SDRSourceMode::PlayerLed;
+ p.hlgSource=HLGSourceMode::PlayerLed;
+ c={};
+ c.sourceKnown=c.isSDR=true;
+ assert(SelectOutput(p,c).reason==OutputReason::NoPlayerLedTransport);
+ c.playerLed=true;
+ assert(SelectOutput(p,c).reason==OutputReason::ProcessingPending);
+ c.processingKnown=true;
+ assert(SelectOutput(p,c).reason==OutputReason::NoGPUProcessing);
+ c.processing[DVBRIDGE_MODE_PLAYER_LED]={true,OutputReason::None};
+ c.lldvDisplay.peak=1234;
+ c.lldvEdidGeneration=17;
+ selected=SelectOutput(p,c);
+ assert(selected.route==OutputRoute::PlayerLed && selected.policy.tv.peak_nits==1234);
+ assert(selected.lldvEdidGeneration==17);
+ c.isSDR=false;
+ c.isHLG=true;
+ assert(SelectOutput(p,c).route==OutputRoute::PlayerLed);
  stored->ints["dvbridge.outputmode"]=6;
  stored->ints["dvbridge.hdr10source"]=4;
  stored->ints["dvbridge.hdr10plussource"]=4;
@@ -178,7 +198,7 @@ int main(){
  assert(native.hdr10Source==HDR10SourceMode::Native && native.revision!=sdr.revision);
  assert(stored->ints["dvbridge.hlgsource"]==2);
 }
-'''.replace('HEADER',header).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('QUALIFIED',qualified)
+'''.replace('HEADER',header).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('QUALIFIED',qualified)
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'test.cpp').write_text(program)

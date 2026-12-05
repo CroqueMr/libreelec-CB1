@@ -16,7 +16,7 @@ class SDRUpconversionTests(unittest.TestCase):
         row = settings.find(".//setting[@id='dvbridge.sdrsource']")
         self.assertIsNotNone(row)
         self.assertEqual(row.findtext("default"), "0")
-        self.assertEqual([o.text for o in row.findall("constraints/options/option")], ["0", "2", "6", "7"])
+        self.assertEqual([o.text for o in row.findall("constraints/options/option")], ["0", "2", "6", "7", "8"])
         selectors = (VIDEO / "DVOutputSettings.h").read_text()
         self.assertIn("SDRSourceMode::Native", selectors)
         self.assertIn('GetInt("dvbridge.sdrsource")', selectors)
