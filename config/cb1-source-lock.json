@@ -394,7 +394,7 @@
     "tests/cb1/processing_service.cpp": "800bd516b9db8dc983ac16f12ef3323dc6ef41056817b6dc06f41ac869f5a5d5",
     "tests/cb1/quick_math.c": "4be798c770016c455baf03cca0eebcd317550d0d67c9693b9db2e9ab54ba857d",
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
-    "tests/cb1/sdr_direct_owners.cpp": "552671a50dd6169210a7a354658d15390b08922c38e4578dbbef2eccce20d63d",
+    "tests/cb1/sdr_direct_owners.cpp": "df555944b647ac6a72ecc432259d97c27836cbea1a42ed02356e11933e2d107f",
     "tests/cb1/sdr_direct_provenance.cpp": "20ac445e443a8fac0a2047307049065fbcf19c5582af9b0262d602fbaea19745",
     "tests/cb1/studio_live_edit.cpp": "a2b9d4154737d116e9e6161154e84d0ebc77ba46201faf52b98e02c4f176e7b3",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",
@@ -503,7 +503,7 @@
     "tests/cb1/test_generated_inherited_refusal.py": "6f287cc50ac575d65122094f1fba39d9603b77d2efc1f3e2ab4ce4e4d7eeaf41",
     "tests/cb1/test_generated_selector.py": "0a7faf8c2bac8ad214d20bcd288195300b68862251d12687087fbfff41cf1205",
     "tests/cb1/test_gl_handoff_slots.py": "6dcc1635f45a8f28ed736793e73d56baadba29daa5e8039e88c7315e5f97bddb",
-    "tests/cb1/test_gui_cache.py": "cf9408a2d5522babbdb7561b36ebcc2d5cbb87e0c80515498bdd5b92b78d8bce",
+    "tests/cb1/test_gui_cache.py": "e6cd7fab289b167c22ec110dbf59a97edbacaeb4ed5839f9f93a710bf622ce4b",
     "tests/cb1/test_gui_composite_clip.py": "d6b87dcc778f9db5d1c5876e8cbe2399de52a66a4644855a8d258b6b3e6d5aa5",
     "tests/cb1/test_gui_coverage_alpha.py": "6045792915c274c11a6b33f160dfb48beb93051fc96945a197a75af5857be0b3",
     "tests/cb1/test_gui_prepared_frame.py": "16d82449e9291004f133ccebe60f2731940e2918a5444c442332578316fd1718",
@@ -673,7 +673,7 @@
     "tests/cb1/test_tv_led_mode_rejection.py": "68d811b6d21256f13740f33f041740c99b6dfbd5c8a5d4c4524da68b0b6107e4",
     "tests/cb1/test_tv_profile_admission.py": "37b67a59cb753d1faf4e9c862597bf023e5d2282795eb313cd76ba9528669319",
     "tests/cb1/test_tv_profile_visibility.py": "6441df82f3c7bd58ad35085530135169dac81bdc87a4da626ff73d8063ebfe00",
-    "tests/cb1/test_upscaler_preferences.py": "8a274fef9abffa34333927994c62ee0913c8f82d36467d1937a14b2ffc1e423c",
+    "tests/cb1/test_upscaler_preferences.py": "ecf5ed71814c818be0e3ba67612221521eb271068549f94ddfe059ea9d3f751b",
     "tests/cb1/test_vaapi_egl_probe.py": "1732ba41d1d9771b5e8de2570f3432bda2e82107c34570c6154bc239c166365e",
     "tests/cb1/test_vaapi_resource_lifetime.py": "d47be82fb1d1cf010360b05d03c43c7e53cd50623a2b644616f2ddc6f13535a2",
     "tests/cb1/test_vaapi_stream_depth.py": "d26e3e4661465e507cb1f8b26e2a1fab3be3703212bf2df5318349908ca6a0a7",
@@ -884,7 +884,9 @@
     "packages/mediacenter/kodi/cb1-v2/0043-studio-dynamic-scene-range.patch": "83eb6a49afc1a80f8ae167b201b15aadfe7f1d013ae67d8b639395eb5301f06e",
     "packages/mediacenter/kodi/cb1-v2/0046-studio-output-settings.patch": "25195fc71dacc9a1789702c2d651399cdaf40fb8ff3afd03d3d83c5e7bc44b70",
     "tests/cb1/test_dolby_vision_output.py": "054e0a6cba9ecf499d862d7423391c07c201137e6f7c3a58d9547f5467f0aa6a",
-    "packages/mediacenter/kodi/cb1-v2/0047-studio-scale-and-compression-defaults.patch": "3d3bd11ecb01aaa8e17d1b206b52a7a098058fd793a07bdfbba78238f233f856"
+    "packages/mediacenter/kodi/cb1-v2/0047-studio-scale-and-compression-defaults.patch": "3d3bd11ecb01aaa8e17d1b206b52a7a098058fd793a07bdfbba78238f233f856",
+    "packages/mediacenter/kodi/cb1-v2/0048-studio-restore-neutral-reference.patch": "08383e4de331832620e4965ca4f4bbbb556fe1485f84d505642aa13f40fe4647",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0010-honor-player-led-creative-trim-targets.patch": "609620a27694991a38139dbab0684f37bc25c47fca436bdd5e58ea98662fc8e4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

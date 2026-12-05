@@ -1,0 +1,309 @@
+diff --git a/docs/ALGORITHMS.md b/docs/ALGORITHMS.md
+index 492eb26..4f083f8 100644
+--- a/docs/ALGORITHMS.md
++++ b/docs/ALGORITHMS.md
+@@ -161,9 +161,14 @@ and that gamut's luminance weights. Zero channels/luminance are guarded.
+ 
+ Both player-led routes use libplacebo’s relative colorimetric gamut mapping to
+ preserve separation of bright saturated patches. Compatible HDR L8 pointwise
+-controls supersede L2; they are applied once in target-linear RGB. Inapplicable
+-SDR-only trims do not apply to HDR targets. Spatial and secondary CM4 controls
+-remain unexecuted. The independent `cb1-cm4-v1` scalar/spatial API is a separate
++controls supersede L2. A matching HDR gamut takes priority. A manual P3-D65
++or BT.2020 target can use a PQ trim authored for the other wide gamut when no
++exact gamut matches. The renderer evaluates that trim in its authored linear
++RGB basis, preserves excursions outside that basis, and returns to the display
++basis before output. Compatibility L2 uses
++the original L1 scene statistics without reapplying L3 offsets. SDR-only trims
++are ineligible for HDR targets. Spatial and secondary CM4 controls remain
++unexecuted. The independent `cb1-cm4-v1` scalar/spatial API is a separate
+ numerical reference, not a licensed Dolby mapper.
+ 
+ ### Output
+diff --git a/src/cb1_hdr10_expert.c b/src/cb1_hdr10_expert.c
+index 655d4d4..b588ba9 100644
+--- a/src/cb1_hdr10_expert.c
++++ b/src/cb1_hdr10_expert.c
+@@ -71,10 +71,15 @@ static bool prepare(struct cb1_hdr10_expert_plan *out,struct dvbridge_cm4_coeffi
+            block->l6.min_luminance/10000.0>=block->l6.max_luminance)return false;
+         l6=block;
+     }
++    p.creative.applied_levels&=~((1u<<1)|(1u<<3)|(1u<<8));
++    player_led_trims(&p.creative,cm4);
++    /* Compatibility L2 is authored against the original CM2.9 L1.
++     * Its derived trim already accounts for the CM4 offset. */
++    const bool use_cm4_analysis=p.creative.backend!=DVBRIDGE_CREATIVE_CM29_COMPATIBILITY;
+     const AVDOVIDmData *l1=av_dovi_find_level(metadata,1);
+     bool analysis=l1 && l1->l1.min_pq<=l1->l1.avg_pq &&
+         l1->l1.avg_pq<=l1->l1.max_pq && l1->l1.max_pq<=4095;
+-    if(p.creative.analysis_valid)analysis=true;
++    if(use_cm4_analysis && p.creative.analysis_valid)analysis=true;
+     else{
+         p.creative.analysis[0]=analysis?l1->l1.min_pq:0;
+         p.creative.analysis[1]=analysis?l1->l1.max_pq:0;
+@@ -83,14 +88,12 @@ static bool prepare(struct cb1_hdr10_expert_plan *out,struct dvbridge_cm4_coeffi
+     }
+     unsigned maximum=analysis?p.creative.analysis[1]:color->source_max_pq;
+     p.creative.l1_present=analysis;
+-    p.creative.applied_levels&=~((1u<<1)|(1u<<3)|(1u<<8));
+     if(analysis){
+         p.creative.applied_levels|=1u<<1;
+         if(p.creative.l3_present &&
+            (p.creative.analysis[1]!=l1->l1.max_pq || p.creative.analysis[2]!=l1->l1.avg_pq))
+             p.creative.applied_levels|=1u<<3;
+     }
+-    player_led_trims(&p.creative,cm4);
+     for(unsigned i=0;i<3;i++)p.tone_shape[i]=(p.creative.codes[i]-2048)/2048;
+     if(!analysis)p.creative.reason=l1?DVBRIDGE_CREATIVE_STATIC_UNUSABLE_L1:DVBRIDGE_CREATIVE_STATIC_MISSING_L1;
+     else if(p.creative.reason==DVBRIDGE_CREATIVE_STATIC_UNUSABLE_L1 ||
+diff --git a/src/dvbridge_creative.c b/src/dvbridge_creative.c
+index 1468f0d..217c5c0 100644
+--- a/src/dvbridge_creative.c
++++ b/src/dvbridge_creative.c
+@@ -199,6 +199,15 @@ static bool cm4_targets(const AVDOVIMetadata *m,struct dvbridge_creative_plan *p
+         if(!gamut && p->policy.lldv_edid_version){
+             if(cm4_same_gamut(&a.target.primaries,pl_raw_primaries_get(PL_COLOR_PRIM_DISPLAY_P3)))gamut=2;
+             else if(cm4_same_gamut(&a.target.primaries,pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020)))gamut=1;
++        }else if(!gamut && p->policy.mode==DVBRIDGE_MODE_HDR10_EXPERT &&
++                 a.target.transfer==PL_COLOR_TRC_PQ){
++            /* Some grades supply HDR trims in a single wide gamut. Prefer
++             * an exact target; otherwise evaluate the trim in its own basis. */
++            if((p->policy.tv.gamut==DVBRIDGE_GAMUT_P3_D65 &&
++                cm4_same_gamut(&a.target.primaries,pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020))) ||
++               (p->policy.tv.gamut==DVBRIDGE_GAMUT_BT2020 &&
++                cm4_same_gamut(&a.target.primaries,pl_raw_primaries_get(PL_COLOR_PRIM_DISPLAY_P3))))
++                gamut=1;
+         }
+         if(!gamut || gamut<best_gamut)continue;
+         if(gamut>best_gamut){
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 0a7dac9..6f7691c 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -421,7 +421,11 @@ struct reference_hook {
+     pl_shader_obj *creative_state;
+     pl_tex pq_encoder;
+ };
+-bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coefficients *c)
++static bool player_led_convert(pl_shader shader,const struct pl_raw_primaries *from,
++                               const struct pl_raw_primaries *to,const char *uniform);
++
++static bool creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coefficients *c,
++    const struct pl_raw_primaries *working,const struct pl_raw_primaries *authored)
+ {
+     if(!sh || !c || !isfinite(c->peak_nits) || c->peak_nits<=0 || c->peak_nits>10000 ||
+        !(c->chroma_base>0) || !(c->saturation_gain>0) || !(c->mid_exponent>0))return false;
+@@ -449,6 +453,9 @@ bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coeffic
+     const unsigned counts[]={4,4,3,9,9,9,6,6,6};
+     for(unsigned i=0;i<9;i++)for(unsigned j=0;j<counts[i];j++)if(!isfinite(fields[i][j]))return false;
+     if(!flags[0] && !flags[1] && !flags[2] && !flags[3])return true;
++    const bool convert=working && !pl_raw_primaries_equal(working,authored);
++    if(convert && !player_led_convert(sh,working,authored,"player_led_to_trim"))
++        return false;
+     struct pl_shader_var vars[]={
+         {.var=pl_var_vec4("cm4_sop"),.data=sop,.dynamic=true},
+         {.var=pl_var_vec4("cm4_shape"),.data=shape,.dynamic=true},
+@@ -466,6 +473,7 @@ bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coeffic
+         {.var=pl_var_int("cm4_secondary_active"),.data=&secondary_active,.dynamic=true}};
+     const struct pl_custom_shader trim={.input=PL_SHADER_SIG_COLOR,.output=PL_SHADER_SIG_COLOR,
+         .variables=vars,.num_variables=14,.description="Independent CB1 CM4 linear-nits controls",
++        .prelude=convert?"#define CB1_CROSS_GAMUT_TRIM\n":NULL,
+         /* Relative ST.2084 evaluation retains small chromatic differences. */
+         .header="#if __VERSION__ >= 400 || (defined(GL_ES) && __VERSION__ >= 320)\n#define CB1_CM4_FMA fma\n#else\n#define CB1_CM4_FMA(a,b,c) ((a)*(b)+(c))\n#endif\n"
+             "vec3 cb1_cm4_log1p(vec3 x){vec3 v=x*(vec3(1.0)-x*(vec3(0.5)-x*(vec3(1.0/3.0)-x*(vec3(0.25)-x*(vec3(0.2)-x*(vec3(1.0/6.0)-x*(vec3(1.0/7.0)-x/8.0)))))));"
+@@ -491,6 +499,10 @@ bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coeffic
+             "vec3 delta=n*cb1_cm4_expm1((16384.0/2610.0)*(cb1_cm4_log1p(-dw/max(vec3(a)-w,vec3(1e-30)))-cb1_cm4_log1p(b*dw/(vec3(a)+b*w))));"
+             "return CB1_CM4_FMA(cm4_lms_rgb[2],vec3(delta.b),CB1_CM4_FMA(cm4_lms_rgb[1],vec3(delta.g),CB1_CM4_FMA(cm4_lms_rgb[0],vec3(delta.r),rgb+cm4_basis_residual*rgb)));}\n",
+         .body="{vec3 rgb=color.rgb*203.0;float peak=cm4_sop.w;\n"
++            "#ifdef CB1_CROSS_GAMUT_TRIM\n"
++            /* Keep components outside the authored gamut across the grade. */
++            "vec3 base=clamp(rgb,0.0,peak),residual=rgb-base;rgb=base;\n"
++            "#endif\n"
+             "if(cm4_flags.x!=0.0){vec3 x=clamp(rgb/peak*cm4_sop.x+cm4_sop.y,0.0,1.0);"
+             "if(cm4_sop.z!=1.0)x=pow(x,vec3(cm4_sop.z));rgb=peak*x;}\n"
+             "if(cm4_flags.y!=0.0 || cm4_flags.z!=0.0){\n"
+@@ -514,8 +526,18 @@ bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coeffic
+             "float gm=cb1_cm4_expm1(vec3(primary_log+g)).x,scale=gm+1.0;"
+             "float sn=scale*sin(turn),half_sin=sin(turn*0.5),cc=CB1_CM4_FMA(scale,-2.0*half_sin*half_sin,gm);"
+             "vec2 change=vec2(CB1_CM4_FMA(cc,authored.x,-sn*authored.y),CB1_CM4_FMA(cc,authored.y,sn*authored.x));\n"
+-            "rgb=cb1_cm4_rgb(rgb,change,lms,q,u);}}color.rgb=rgb/203.0;}\n"};
+-    return pl_shader_custom(sh,&trim);
++            "rgb=cb1_cm4_rgb(rgb,change,lms,q,u);}}\n"
++            "#ifdef CB1_CROSS_GAMUT_TRIM\n"
++            "rgb+=residual;\n"
++            "#endif\n"
++            "color.rgb=rgb/203.0;}\n"};
++    return pl_shader_custom(sh,&trim) &&
++        (!convert || player_led_convert(sh,authored,working,"player_led_from_trim"));
++}
++
++bool dvbridge_creative_cm4_shader(pl_shader sh,const struct dvbridge_cm4_coefficients *c)
++{
++    return creative_cm4_shader(sh,c,NULL,NULL);
+ }
+ 
+ static struct pl_hook_res reference_output(void *priv, const struct pl_hook_params *p)
+@@ -568,7 +590,8 @@ static struct pl_hook_res reference_output(void *priv, const struct pl_hook_para
+                     h->failed|=!pl_shader_custom(p->sh,&(struct pl_custom_shader){
+                         .input=PL_SHADER_SIG_COLOR,.output=PL_SHADER_SIG_COLOR,
+                         .body="if(dvbridge_signal_black)color.rgb=vec3(0.0);\n"});
+-                h->failed|=!dvbridge_creative_cm4_shader(p->sh,h->cm4);
++                h->failed|=!creative_cm4_shader(p->sh,h->cm4,&h->creative_target.hdr.prim,
++                                                &h->creative_plan.cm4_output.primaries);
+             }
+             h->failed|=!cb1_hdr10_expert_trim(p->sh,&h->creative_plan,h->creative_target.primaries);
+             if(h->studio_peak)pl_shader_cb1_sample_peak(p->sh,h->studio_peak,
+@@ -2573,12 +2596,9 @@ static struct pl_hook_res player_led_map(void *priv,const struct pl_hook_params
+     const struct pl_raw_primaries *basis=pl_raw_primaries_get(plan->target.primaries);
+     const struct pl_raw_primaries *target=&plan->target.hdr.prim;
+     if(edid && !player_led_convert(p->sh,basis,target,"player_led_edid"))return (struct pl_hook_res){.failed=true};
+-    if(plan->creative.backend==DVBRIDGE_CREATIVE_CM4){
+-        const struct pl_raw_primaries *trim=&plan->creative.cm4_output.primaries;
+-        if((edid && !player_led_convert(p->sh,target,trim,"player_led_to_trim")) ||
+-           !dvbridge_creative_cm4_shader(p->sh,&render->cm4) ||
+-           (edid && !player_led_convert(p->sh,trim,target,"player_led_from_trim")))return (struct pl_hook_res){.failed=true};
+-    }
++    if(plan->creative.backend==DVBRIDGE_CREATIVE_CM4 &&
++       !creative_cm4_shader(p->sh,&render->cm4,target,&plan->creative.cm4_output.primaries))
++        return (struct pl_hook_res){.failed=true};
+     /* libplacebo's final plane swizzle clips to [0,1], even on float targets. */
+     float relative=PL_COLOR_SDR_WHITE/plan->creative.policy.tv.peak_nits;
+     struct pl_shader_var output_scale={.var=pl_var_float("player_led_relative"),.data=&relative,.dynamic=true};
+diff --git a/tests/creative_cm4_images.c b/tests/creative_cm4_images.c
+index d1c21bb..33ace30 100644
+--- a/tests/creative_cm4_images.c
++++ b/tests/creative_cm4_images.c
+@@ -249,6 +249,83 @@ static AVDOVIDmData wire_controls(const struct dvbridge_cm4_controls *c,unsigned
+     memcpy(e.dvbridge_original_bytes+19,c->hue,6);memcpy(e.l8.hue_vector_field,c->hue,6);
+     return e;
+ }
++static void cross_gamut_gpu(pl_gpu gpu,bool reverse)
++{
++    float source[W*H*4],neutral[W*H*4],output[W*H*4];
++    input_pixels(source,true);
++    pl_tex texture=reference_texture(gpu,W,H,source);
++    struct pl_frame frame=reference_frame(texture,W,H);
++    struct dvbridge_renderer *r=dvbridge_renderer_create(gpu);
++    assert(r && texture);
++    size_t bytes;
++    AVDOVIMetadata *m=task3_fixture(&bytes);
++    m->num_ext_blocks=1;
++    av_dovi_get_color(m)->source_max_pq=lround(pl_hdr_rescale(PL_HDR_NITS,PL_HDR_PQ,4000)*4095);
++    *av_dovi_get_ext(m,0)=(AVDOVIDmData){.level=1,.l1={.max_pq=av_dovi_get_color(m)->source_max_pq}};
++    struct dvbridge_policy policy={.revision=1,.mode=DVBRIDGE_MODE_HDR10_EXPERT,
++        .tv={1000,DVBRIDGE_PANEL_OLED,reverse?DVBRIDGE_GAMUT_BT2020:DVBRIDGE_GAMUT_P3_D65}};
++    struct dvbridge_identity id={1,1,1};
++    const struct dvbridge_geometry geometry={W,H,0,0,W,H};
++    assert(dvbridge_render_hdr10_policy_rgb(r,&policy,&id,&frame,m,bytes,0,0,geometry));
++    reference_read(gpu,dvbridge_render_texture(r),0,0,W,H,neutral);
++    m->num_ext_blocks=2;
++    const unsigned target=reverse?48:49;
++    struct dvbridge_creative_plan trim=test_plan(0,reverse);
++    AVDOVIDmData *l8=av_dovi_get_ext(m,1);
++    *l8=wire_controls(&trim.cm4_lower.controls,target);
++    ++id.picture;
++    assert(dvbridge_render_hdr10_policy_rgb(r,&policy,&id,&frame,m,bytes,0,0,geometry));
++    reference_read(gpu,dvbridge_render_texture(r),0,0,W,H,output);
++    assert(!memcmp(neutral,output,sizeof(neutral)));
++    trim=test_plan(reverse?0:11,reverse);
++    if(reverse)trim.cm4_lower.controls.primary[0]=2049;
++    *l8=wire_controls(&trim.cm4_lower.controls,target);
++    ++id.picture;
++    assert(dvbridge_render_hdr10_policy_rgb(r,&policy,&id,&frame,m,bytes,0,0,geometry));
++    const struct dvbridge_creative_plan *applied=&dvbridge_render_policy_output(r)->creative;
++    assert(applied->backend==DVBRIDGE_CREATIVE_CM4 && applied->cm4_lower.target.display_index==target);
++    reference_read(gpu,dvbridge_render_texture(r),0,0,W,H,output);
++    assert(memcmp(neutral,output,sizeof(neutral)));
++    const struct pl_raw_primaries *bt2020=pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020);
++    const struct pl_raw_primaries *p3=pl_raw_primaries_get(PL_COLOR_PRIM_DISPLAY_P3);
++    const struct pl_raw_primaries *author=reverse?p3:bt2020,*display=reverse?bt2020:p3;
++    const pl_matrix3x3 into_author=pl_get_color_mapping_matrix(bt2020,author,PL_INTENT_RELATIVE_COLORIMETRIC);
++    const pl_matrix3x3 into_display=pl_get_color_mapping_matrix(author,display,PL_INTENT_RELATIVE_COLORIMETRIC);
++    const pl_matrix3x3 into_signal=pl_get_color_mapping_matrix(display,bt2020,PL_INTENT_RELATIVE_COLORIMETRIC);
++    unsigned compared=0,excursions=0;
++    for(unsigned i=0;i<W*H;i++){
++        /* A clipped carrier cannot reconstruct its pre-trim light. */
++        const float *base=neutral+i*4;
++        if(fmaxf(base[0],fmaxf(base[1],base[2]))>=.65f ||
++           (!reverse && fminf(base[0],fminf(base[1],base[2]))<=0))
++            continue;
++        compared++;
++        float linear[3];
++        for(unsigned c=0;c<3;c++)
++            linear[c]=pl_hdr_rescale(PL_HDR_PQ,PL_HDR_NITS,base[c]);
++        pl_matrix3x3_apply(&into_author,linear);
++        double input[3],mapped[3];
++        for(unsigned c=0;c<3;c++){
++            input[c]=fmaxf(0,fminf(1000,linear[c]));
++            if(linear[c]<-.01f)excursions++;
++        }
++        assert(dvbridge_creative_cm4_trim_rgb(applied,input,mapped));
++        float rgb[3];
++        for(unsigned c=0;c<3;c++)rgb[c]=mapped[c]+linear[c]-input[c];
++        pl_matrix3x3_apply(&into_display,rgb);
++        for(unsigned c=0;c<3;c++)rgb[c]=fmaxf(0,fminf(1000,rgb[c]));
++        pl_matrix3x3_apply(&into_signal,rgb);
++        for(unsigned c=0;c<3;c++){
++            const float pq=pl_hdr_rescale(PL_HDR_NITS,PL_HDR_PQ,rgb[c]);
++            assert(fabsf(output[i*4+c]-pq)<.00025f);
++        }
++    }
++    assert(compared>0 && (!reverse || excursions>0));
++    dvbridge_renderer_destroy(r);
++    pl_tex_destroy(gpu,&texture);
++    av_free(m);
++}
++
+ static void compatibility_gpu(pl_gpu gpu,bool colour)
+ {
+     float source[W*H*4],output[W*H*4],baseline[W*H*4];
+@@ -292,7 +369,7 @@ int main(int argc,char **argv)
+     renderer_log=g.log;
+     pl_dispatch dp=pl_dispatch_create(NULL,gpu);assert(dp);
+     if(argc==2 && !strcmp(argv[1],"--domain")){
+-        require_effective_domain=true;compatibility_gpu(gpu,true);pl_dispatch_destroy(&dp);reference_gpu_destroy(&g);return 0;
++        require_effective_domain=true;cross_gamut_gpu(gpu,false);cross_gamut_gpu(gpu,true);compatibility_gpu(gpu,true);pl_dispatch_destroy(&dp);reference_gpu_destroy(&g);return 0;
+     }
+     if(argc==2 && (!strcmp(argv[1],"--envelope-oracle") || !strcmp(argv[1],"--colour-oracle"))){
+         envelope_oracle(gpu,dp,!strcmp(argv[1],"--colour-oracle"));pl_dispatch_destroy(&dp);reference_gpu_destroy(&g);return 0;
+diff --git a/tests/hdr10_expert_plan.c b/tests/hdr10_expert_plan.c
+index eb64876..8447133 100644
+--- a/tests/hdr10_expert_plan.c
++++ b/tests/hdr10_expert_plan.c
+@@ -31,9 +31,34 @@ static void player_led_plan(void)
+     assert(p.creative.l8_coverage.applied==0xdf && p.creative.l8_coverage.preserved==0x320);
+     av_dovi_get_ext(m,3)->l8.target_display_index=av_dovi_get_ext(m,3)->dvbridge_original_bytes[0]=48;
+     assert(cb1_player_led_prepare(&p,&cm4,&policy,m,bytes,false));
+-    assert(p.creative.backend==DVBRIDGE_CREATIVE_CM29_COMPATIBILITY && p.tone_shape[0]==.5);
+-    assert(!p.creative.l8_coverage.applied && !cm4.peak_nits);
++    /* Cross-gamut HDR trims evaluate in their authored basis. */
++    assert(p.creative.backend==DVBRIDGE_CREATIVE_CM4 && !p.tone_shape[0]);
++    assert(p.creative.l8_coverage.applied==0xdf && !p.creative.l2_coverage.applied);
++    assert(pl_raw_primaries_equal(&p.creative.cm4_output.primaries,
++        pl_raw_primaries_get(PL_COLOR_PRIM_DISPLAY_P3)));
++    *av_dovi_get_ext(m,4)=player_led_l8(1024,2048);
++    m->num_ext_blocks=5;
++    assert(cb1_player_led_prepare(&p,&cm4,&policy,m,bytes,false));
++    assert(cm4.sop[0]==.75 && p.creative.cm4_lower.target.display_index==49);
++    m->num_ext_blocks=4;
+     AVDOVIDmData *l8=av_dovi_get_ext(m,3);
++    l8->l8.target_display_index=l8->dvbridge_original_bytes[0]=49;
++    policy.tv.gamut=DVBRIDGE_GAMUT_P3_D65;
++    assert(cb1_player_led_prepare(&p,&cm4,&policy,m,bytes,false));
++    assert(cm4.sop[0]==1.25 && p.creative.cm4_lower.target.display_index==49);
++    policy.tv.gamut=DVBRIDGE_GAMUT_BT709;
++    assert(cb1_player_led_prepare(&p,&cm4,&policy,m,bytes,false));
++    assert(!p.creative.l8_coverage.applied && p.creative.backend==DVBRIDGE_CREATIVE_CM29_COMPATIBILITY);
++    assert(!(p.creative.applied_levels&(1u<<3)));
++    const float compatibility_avg=p.tone.input_avg;
++    const float compatibility_max=p.tone.input_max;
++    av_dovi_get_ext(m,2)->level=l8->level=0;
++    assert(cb1_player_led_prepare(&p,&cm4,&policy,m,bytes,false));
++    assert(p.creative.backend==DVBRIDGE_CREATIVE_CM29 && p.tone_shape[0]==.5);
++    assert(p.tone.input_avg==compatibility_avg && p.tone.input_max==compatibility_max);
++    av_dovi_get_ext(m,2)->level=3;
++    l8->level=8;
++    policy.tv.gamut=DVBRIDGE_GAMUT_BT2020;
+     l8->l8.target_display_index=l8->dvbridge_original_bytes[0]=1;
+     assert(cb1_hdr10_expert_prepare(&p,&policy,m,bytes,false));
+     assert(!p.creative.l8_coverage.applied && p.creative.backend==DVBRIDGE_CREATIVE_CM29_COMPATIBILITY);

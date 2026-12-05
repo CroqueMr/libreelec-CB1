@@ -1,5 +1,6 @@
 /* Actual post-stack class/method bodies are inserted by the unittest. Only
  * external GPU, retirement and publication boundaries are deterministic. */
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerSettings.h"
 #include <algorithm>
 #include <array>
@@ -130,6 +131,7 @@ bool CDVBridgeGLES::Context::AsyncPreparation(uint64_t){return true;}
 void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD,ESCALINGMETHOD,bool,uint64_t){}
 int CDVBridgeGLES::Context::Upscaler() const { return -1; }
 int KODI::VIDEO::UPSCALER::Get(int kodi) { return kodi; }
+bool KODI::VIDEO::UPSCALER::ExternalSkipsMinorUpscaling(int) { return false; }
 std::optional<int> KODI::VIDEO::UPSCALER::RuleMethod(unsigned int,unsigned int) { return std::nullopt; }
 struct CDVBridgeGLES::PlayerLedCpu {
   DVBRIDGE::SourceBinding source;

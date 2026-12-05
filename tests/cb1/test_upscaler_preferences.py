@@ -233,6 +233,7 @@ namespace KODI::VIDEO::UPSCALER
 {
 int selected, selectedBelow=VS_SCALINGMETHOD_FSR1_RCAS, fallback=-1;
 bool byFolder=false;
+bool ExternalSkipsMinorUpscaling(int method) { return method == EXTERNAL_FIRST; }
 std::optional<int> folder;
 std::optional<int> RuleMethod(unsigned width, unsigned height)
 {
@@ -276,6 +277,13 @@ int main()
     assert(OutputScalingMethod(layer, below).first == external);
     assert(OutputScalingMethod(layer, unscaled).first == VS_SCALINGMETHOD_LINEAR);
   }
+  auto minor = scaled;
+  minor.placement[2] = 1924;
+  minor.placement[3] = 1084;
+  selected = EXTERNAL_FIRST;
+  assert(OutputScalingMethod(layer, minor).first == VS_SCALINGMETHOD_LINEAR);
+  selected = EXTERNAL_LAST;
+  assert(OutputScalingMethod(layer, minor).first == EXTERNAL_LAST);
   selected = VS_SCALINGMETHOD_AUTO;
   assert(OutputScalingMethod(layer, scaled).first ==
          VS_SCALINGMETHOD_LANCZOS3);

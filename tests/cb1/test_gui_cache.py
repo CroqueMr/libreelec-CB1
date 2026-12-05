@@ -319,7 +319,8 @@ struct CDVBridgeGLES{
  Submission CaptureSubmission(){Submission s;s.sequence=resolves;return s;}bool Advanced(){return true;}
 };
 struct Window{
- bool m_dvFrame=true,m_cb1FramePending=false;int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
+ bool m_dvFrame=true,m_cb1FramePending=false,m_cb1SourcePreparing=false;
+ int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
  struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;}m_dvSelection;
@@ -356,7 +357,13 @@ int main(){for(bool rendered:{false,true}){Window w;
  w.m_pascalHDRMode=Window::PascalHDRMode::Conversion;w.HDR(rendered);
  assert(w.scanout.blits==1&&w.swaps==6&&w.swapped==7);
  w.m_dvFrame=false;
+ w.m_cb1SourcePreparing=true;
  w.HDR(rendered);
+ assert(KODI::TIME::idleWaits==0);
+ w.m_cb1SourcePreparing=false;
+ w.HDR(rendered);
+ assert(KODI::TIME::idleWaits==1);
+ KODI::TIME::idleWaits=0;
  w.m_cb1FramePending=true;
  w.DV(rendered);
  assert(w.swaps==6&&KODI::TIME::idleWaits==0);
