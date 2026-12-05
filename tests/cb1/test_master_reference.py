@@ -11,6 +11,67 @@ import xml.etree.ElementTree as ET
 
 @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'), 'Set patched Kodi source tree')
 class MasterReferenceTests(unittest.TestCase):
+    def test_master_reserves_generated_bars_between_subtitle_cues(self):
+        tree = Path(os.environ["KODI_NATIVE_SOURCE_TREE"])
+        window = (tree / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
+        start = window.index("  const bool overlayVisible =", window.index("bool CWinSystemGbmGLESContext::RenderDVBridge("))
+        end = window.index("  // Prime the subtitle shader", start)
+        program = r'''
+#include <cassert>
+#include <utility>
+enum { DVBRIDGE_MODE_MASTER_REFERENCE = 5 };
+struct Geometry { int x, y, width, height, target_width, target_height; };
+struct Player {
+  bool enabled;
+  bool GetSubtitleVisible() const { return enabled; }
+};
+struct Bridge {
+  std::pair<bool, bool> result;
+  void SetOverlayVisibility(bool visible, bool full) { result = {visible, full}; }
+};
+auto overlayState(int mode, Geometry geometry, Player* player, unsigned elements = 0,
+                  unsigned m_dvSubtitleDraws = 0, bool m_dvOverlays = false,
+                  bool m_dvOverlayRequiresFullRaster = false, bool guiAvailable = true)
+{
+  const auto GetGUIElementCount = [&]() { return elements; };
+  const struct { struct { int mode; } policy; } m_dvSelection{{mode}};
+  Bridge bridge;
+  Bridge* m_dvBridge = &bridge;
+  @ROUTE@
+  return bridge.result;
+}
+int main()
+{
+  constexpr int master = DVBRIDGE_MODE_MASTER_REFERENCE;
+  constexpr Geometry letterbox{0, 278, 3840, 1603, 3840, 2160};
+  constexpr Geometry pillarbox{480, 0, 2880, 2160, 3840, 2160};
+  constexpr Geometry fullscreen{0, 0, 3840, 2160, 3840, 2160};
+  Player subtitles{true};
+  Player hidden{false};
+  assert((overlayState(master, letterbox, &subtitles) == std::pair{false, true}));
+  assert((overlayState(master, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
+  assert((overlayState(master, letterbox, &subtitles, 2, 1, true) == std::pair{true, true}));
+  assert((overlayState(master, pillarbox, &subtitles) == std::pair{false, true}));
+  assert((overlayState(master, letterbox, &hidden) == std::pair{false, false}));
+  assert((overlayState(master, letterbox, nullptr) == std::pair{false, false}));
+  assert((overlayState(master, fullscreen, &subtitles, 1, 1, true) == std::pair{true, false}));
+  assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, true}));
+  assert((overlayState(1, letterbox, &subtitles) == std::pair{false, false}));
+  assert((overlayState(1, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
+}
+'''.replace("@ROUTE@", window[start:end])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "test.cpp").write_text(program)
+            built = subprocess.run(
+                ["c++", "-std=c++20", str(root / "test.cpp"), "-o", str(root / "test")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(built.returncode, 0, built.stderr)
+            ran = subprocess.run([str(root / "test")], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+
+
     def test_master_async_uses_its_own_direct_admission(self):
         from test_native_video_source import body
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
