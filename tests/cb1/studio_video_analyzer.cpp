@@ -25,18 +25,15 @@ int main()
   assert(scope.peak == 100);
   assert(scope.mean > 40 && scope.mean < 41);
   assert(scope.histogram[0] == 1);
-  AnalyzerImage colors{3, 1, {20, 30, 10}};
-  colors.pqRgb = {PackStudioRgb(512, 0, 0), PackStudioRgb(0, 512, 0), PackStudioRgb(0, 0, 512)};
+  AnalyzerImage colors{3, 1, {20, 0, 100}};
+  colors.pqRgb = {PackStudioRgb(333, 0, 0), 0, PackStudioRgb(0, 0, 731)};
   const auto channels = AnalyzeStudioImage(colors);
-  assert(channels.rgbWaveform);
-  const unsigned level = 512 * AnalyzerScope::Levels / 1024;
-  const auto& rgb = *channels.rgbWaveform;
-  assert(rgb[0][level * AnalyzerScope::Columns] == 1);
-  assert(rgb[1][level * AnalyzerScope::Columns + AnalyzerScope::Columns / 3] == 1);
-  assert(rgb[2][level * AnalyzerScope::Columns + 2 * AnalyzerScope::Columns / 3] == 1);
-  assert(!scope.rgbWaveform);
+  assert(channels.rgbWidth == 3 && channels.pqRgb == colors.pqRgb);
+  assert(scope.pqRgb.empty());
+  colors.luminance[0] = -1;
+  assert(AnalyzeStudioImage(colors).pqRgb[0] == 0);
   colors.pqRgb = {0, 0, 0};
-  assert(!AnalyzeStudioImage(colors).rgbWaveform);
+  assert(AnalyzeStudioImage(colors).pqRgb.empty());
 
   observer.Publish(first, {1, 0.0, 0.0, 100}, AnalyzerScopes{scope, scope}, now);
   observer.Publish(first, {1, 0.0, 0.0, 100}, AnalyzerScopes{scope, scope}, now);
