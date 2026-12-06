@@ -911,7 +911,8 @@
     "packages/mediacenter/kodi/cb1-v2/0058-studio-select-histogram-scale.patch": "eedd4b41270cc3675aa29053ae61634fe11d6a362c3a04d0f58658bc3445aec3",
     "packages/mediacenter/kodi/cb1-v2/0059-studio-compact-analyzer-rgb.patch": "350acbe16500fbc8aba4d1a8182fd009f1305fad335c629aa7070d6627245212",
     "packages/mediacenter/kodi/cb1-v2/0060-studio-sharp-rgb-parade.patch": "dcfa6450510c9449a509666a0337e83c4240f985a71a39d8d653d0e0acf08461",
-    "packages/mediacenter/kodi/cb1-v2/0061-studio-compare-ref-popover.patch": "44cb7caa6a3eea26998e53d5fc891deb53825d97e2926b72f8b65b05c43148a7"
+    "packages/mediacenter/kodi/cb1-v2/0061-studio-compare-ref-popover.patch": "44cb7caa6a3eea26998e53d5fc891deb53825d97e2926b72f8b65b05c43148a7",
+    "packages/mediacenter/kodi/cb1-v2/0062-studio-onscreen-layout-histogram-peaks.patch": "53b1e115ce9505f8676235cf2531446e375b7a90a16d655c4cc1154244c58a01"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
