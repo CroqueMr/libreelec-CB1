@@ -5,7 +5,9 @@
 #include <optional>
 #include <string>
 #include <vector>
-inline constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
+#include "windowing/gbm/SDROutputGamut.h"
+using KODI::WINDOWING::GBM::SDR_BT2020_DEEP_COLOR;
+using KODI::WINDOWING::GBM::SDRHDMIGuard;
 inline constexpr int DVBRIDGE_GAMUT_BT2020=3;
 struct CDRMPropertyBlob {
  CDRMPropertyBlob()=default;CDRMPropertyBlob(int,void*,int){}
@@ -46,7 +48,9 @@ Blob* drmModeGetPropertyBlob(int,uint64_t){return nullptr;}void drmModeFreePrope
 struct CWinSystemGbmGLESContext {
  std::shared_ptr<CDRMUtils> m_DRM=std::make_shared<CDRMAtomic>();
  CDVBridgeState m_dvState,m_cb1ConnectorState;
- struct{struct{struct{int gamut=1;}sdr;}policy;}m_dvSelection;
+ struct{struct{struct{int gamut=1;}sdr;}policy;unsigned hdr10Reference42212=0;}m_dvSelection;
+ unsigned exactSdrDepth=0;
+ unsigned SDRHDMIOutputDepth() const {return exactSdrDepth;}
  bool SDRBT2020DeepColorSupported() const {
   const auto drm=std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   return drm->connector.SupportsProperty(SDR_BT2020_DEEP_COLOR);
@@ -227,6 +231,36 @@ int main(){
  wire->Commit(false);assert(wide422.m_cb1ConnectorState.Captured());
  assert(wide422.StageCB1ConnectorPreferences(true));wire->Commit(true);wide422.CompleteCB1ConnectorRestore();
  assert(wire->connector.cache.at("color format")==0 && !wide422.m_convertedSDRYuv422);
+ // Exact converted SDR depth selects RGB and overrides the wide-SDR guard.
+ CWinSystemGbmGLESContext exact;
+ auto exactDrm=std::dynamic_pointer_cast<CDRMAtomic>(exact.m_DRM);
+ exactDrm->connector=drm.connector;
+ exactDrm->connector.cache[SDR_BT2020_DEEP_COLOR]=0;
+ exact.m_sdrConversion=true;
+ exact.m_dvSelection.policy.sdr.gamut=DVBRIDGE_GAMUT_BT2020;
+ exact.wideYuv422=true;
+ assert(exact.CaptureCB1ConnectorPreferences());
+ for (unsigned depth : {8,10}) {
+  exact.exactSdrDepth=depth;
+  assert(exact.StageCB1ConnectorPreferences(false) && !exact.m_convertedSDRYuv422);
+  assert(exactDrm->pending.at("color format")==1 && exactDrm->pending.at("max bpc")==depth);
+  assert(exactDrm->pending.at(SDR_BT2020_DEEP_COLOR)==(depth==8 ? 2 : 3));
+  exactDrm->Commit(true);
+ }
+ assert(exact.StageCB1ConnectorPreferences(true));
+ assert(exactDrm->pending.at("color format")==3 && exactDrm->pending.at("max bpc")==8 &&
+        exactDrm->pending.at(SDR_BT2020_DEEP_COLOR)==0);
+ exactDrm->Commit(true);
+ // Packed and non-packed HDR10 reserve different carrier depths.
+ exact.m_sdrConversion=false;
+ exact.m_hdrConversion=true;
+ for (unsigned carrier : {8,16}) {
+  exact.m_dvSelection.hdr10Reference42212=carrier;
+  assert(exact.StageCB1ConnectorPreferences(false) && exact.TransportLimitedColor()==false);
+  assert(exactDrm->pending.at("color format")==uint64_t(carrier==8 ? 1 : 3));
+  assert(exactDrm->pending.at("max bpc")==uint64_t(carrier==8 ? 8 : 12));
+  exactDrm->Commit(false);
+ }
  // A DV circuit must own its transport even if an earlier converted frame was staged.
  assert(wide422.m_dvState.CaptureColorPreferences(*wire,8));
  wide422.m_hdrConversion=wide422.m_sdrConversion=false;

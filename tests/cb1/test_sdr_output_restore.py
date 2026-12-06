@@ -64,7 +64,7 @@ struct CDVBridgeState{enum class Backend{KERNEL,NVIDIA};bool captured=true;
 struct Context{bool fence=true;int status=DVBRIDGE_DV_IDLE;
  bool FenceLastUse(){return fence;}int Poll(){return status;}};
 struct Bridge{void Cancel(){}void Reset(){}bool PlayerLed()const{return false;}
- bool RebindOutputSurface(bool,bool,unsigned){return true;}};
+ bool RebindOutputSurface(bool,bool,unsigned,bool packed422){assert(!packed422);return true;}};
 struct gbm_bo;
 struct Surface{Surface& GetDevice(){return *this;}Surface& GetSurface(){return *this;}
  void* LockTransactionalBuffer(){return this;}void CompleteTransactionalBuffer(bool){}
@@ -100,6 +100,7 @@ struct Window{
  bool StageNativePascalHDR10(){assert(false);return false;}
  void StageNativeHDR10Plus(){assert(false);}
  unsigned HDR10Framebuffer()const{return 0;}
+ unsigned GetOutputBitDepth()const{return 10;}
  bool m_dvNativeFailed=false,m_dvHDR10Failed=false,m_dvSDRFailed=false,m_dvPlayerLedFailed=false;
  bool pending=true,complete=true,bind=true,restore=false;unsigned restores=0;
  unsigned m_dvAttemptFailures=0,m_dvFailedStream=0,m_dvFailedPolicy=0;

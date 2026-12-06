@@ -23,6 +23,7 @@ def native_owner_program(root):
     source = (root / "xbmc/windowing/gbm/WinSystemGbm.cpp").read_text()
     header = (root / "xbmc/windowing/gbm/WinSystemGbm.h").read_text()
     names = ["ApplyMaxBpcSetting", "GetEffectiveMaxBpc", "SDRBT2020DeepColorSupported", "SDRBT2020MaxBpc",
+             "SupportsSDRHDMIDepth", "SDRHDMIOutputDepth", "RejectSDRHDMIDepth",
              "WantsNativeSDRBT2020", "ApplyColorFormatSetting",
              "IsColorFormatOffered", "GetColorFormat", "GetRequestedColorFormat",
              "IsHdmiFrlLink", "ContentNeedsSubsampling", "IsYuvRequested",
@@ -45,11 +46,13 @@ def native_owner_program(root):
     depth = re.search(r"^  uint64_t GetEffectiveMaxBpc.*;", header, re.M)[0]
     wide_members = "\n".join(re.search(r"^  .*" + name + r".*;", header, re.M)[0]
                         for name in ["SDRBT2020DeepColorSupported", "SDRBT2020MaxBpc",
-                                     "WantsNativeSDRBT2020", "NativeSDRBT2020Colorspace"]
+                                     "WantsNativeSDRBT2020", "NativeSDRBT2020Colorspace",
+                                     "SupportsSDRHDMIDepth", "SDRHDMIOutputDepth",
+                                     "RejectSDRHDMIDepth", "m_sdrHDMIRejected"]
                         if name not in members)
     members = depth + "\n" + wide_members + "\n" + members
-    gamut = (root / "xbmc/windowing/gbm/SDROutputGamut.h").read_text().replace("#pragma once", "")
-    program = (gamut + "\nusing namespace KODI::WINDOWING::GBM;\n" +
+    program = ('#include "windowing/gbm/SDROutputGamut.h"\n'
+               'using namespace KODI::WINDOWING::GBM;\n' +
                Path(__file__).with_name("gbm_colour_owner.cpp").read_text()
                .replace("// NATIVE_CONSTANTS", constants + enums)
                .replace("// NATIVE_MEMBERS", members)
@@ -61,10 +64,12 @@ class GbmColourOwner(unittest.TestCase):
         tree = os.environ.get("KODI_NATIVE_SOURCE_TREE")
         if not tree:
             self.skipTest("requires the fully prepared native Kodi tree")
-        program = native_owner_program(Path(tree))
+        root = Path(tree)
+        program = native_owner_program(root)
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "check"
-            build = subprocess.run(["c++", "-std=c++20", "-x", "c++", "-", "-o", str(binary)],
+            build = subprocess.run(["c++", "-std=c++20", "-I", str(root / "xbmc"),
+                                    "-x", "c++", "-", "-o", str(binary)],
                                    input=program, text=True, capture_output=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(binary)], text=True, capture_output=True)

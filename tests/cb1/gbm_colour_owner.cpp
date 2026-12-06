@@ -10,9 +10,14 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
+#define HAVE_DVBRIDGE
 constexpr int LOGINFO=0,LOGWARNING=1,LOGDEBUG=2;
-struct CLog {template<class... T> static void LogF(T...) {}};
+struct CLog {
+ template<class... T> static void LogF(T...) {}
+ template<class... T> static void Log(T...) {}
+};
 constexpr const char* SETTING_VIDEOSCREEN_COLORRANGE="videoscreen.colorrange";
 constexpr const char* SETTING_VIDEOSCREEN_COLORFORMAT="videoscreen.colorformat";
 constexpr const char* SETTING_VIDEOSCREEN_MAXBPC="videoscreen.maxbpc";
@@ -45,7 +50,10 @@ struct CDRMConnector {
   auto p=enums.find(std::string(property));if(p==enums.end())return {};auto it=p->second.find(std::string(name));
   if(it==p->second.end())return {};return it->second;}
  std::optional<bool> IsPropertyImmutable(const char*) const {return immutable;}
- std::optional<std::pair<uint64_t,uint64_t>> GetRangePropertyLimits(const char*) const {return {{8,12}};}
+ std::optional<std::pair<uint64_t,uint64_t>> GetRangePropertyLimits(std::string_view property) const {
+  if (property==SDR_BT2020_DEEP_COLOR) return {{0,3}};
+  return {{8,12}};
+ }
  std::string GetType() const {return type;}
  int GetMaxFrlRate() const {return frl;}
  bool HasModeAboveClock(uint32_t clock) const {return highestClock>clock;}
@@ -85,7 +93,8 @@ struct VideoPicture {int colorBits=10;StreamHdrType hdrType=StreamHdrType::HDR_T
  int color_primaries=AVCOL_PRI_BT2020;KODI::UTILS::Colorimetry color=KODI::UTILS::Colorimetry::BT2020_YCC;};
 namespace KODI::UTILS {Colorimetry GetColorimetry(const VideoPicture& picture){return picture.color;}}
 struct DisplayInfo {
- bool wideRgb=true,wideYcc=true;
+ bool wideRgb=true,wideYcc=true,rgbDeepColor=true;
+ bool HDMIWithoutRGBDeepColor() const {return !rgbDeepColor;}
  bool SupportsColorimetry(KODI::UTILS::Colorimetry color) const {
   return color==KODI::UTILS::Colorimetry::BT2020_RGB ? wideRgb : wideYcc;}
 };
@@ -93,6 +102,8 @@ template<class K,class V> std::map<K,V> make_map(std::initializer_list<std::pair
 // NATIVE_CONSTANTS
 struct CWinSystemGbm {
  bool allowed=true;int colorSpaceApplications=0;
+ uint64_t edidGeneration=1;
+ std::pair<uint64_t,std::string> SDRBT2020OutputKey() const {return {edidGeneration,m_currentModeId};}
  bool m_convertedSDRYuv422=false;
  std::optional<uint64_t> ConvertedSDRBT2020Yuv422()const{return {};}
  std::shared_ptr<CDRMUtils> m_DRM=std::make_shared<CDRMAtomic>();Blob m_hdrBlob;
@@ -293,6 +304,27 @@ int main() {
  assert(dd->pending.at("max bpc")==8 && dd->pending.at(SDR_BT2020_DEEP_COLOR)==0);
  dd->Commit(true);
  assert(dd->connector.cache.at("max bpc")==8);
+ // Exact HDMI RGB depth temporarily owns the format and guard, then restores both.
+ auto depthSettings=CServiceBroker::GetSettingsComponent();
+ dd->connector.cache["color format"]=3;
+ depthSettings->values["dvbridge.sdrhdmidepth"]=10;
+ deep.SetColorimetry(&picture,true);
+ assert(deep.SDRHDMIOutputDepth()==10);
+ assert(deep.StageNativeSDRSignal(true,deepTransition)&&deepTransition);
+ assert(dd->pending.at("color format")==1 && dd->pending.at("max bpc")==10 &&
+        dd->pending.at(SDR_BT2020_DEEP_COLOR)==SDR_HDMI_RGB10);
+ dd->Commit(true);deep.m_nativeSDRDepthSubmitted=10;
+ assert(deep.RejectSDRHDMIDepth(10) && deep.SDRHDMIOutputDepth()==0);
+ assert(deep.StageNativeSDRSignal(true,deepTransition));
+ assert(dd->pending.at("color format")==3 && dd->pending.at("max bpc")==8 &&
+        dd->pending.at(SDR_BT2020_DEEP_COLOR)==0);
+ ++deep.edidGeneration;
+ assert(deep.SDRHDMIOutputDepth()==10);
+ deep.m_info->rgbDeepColor=false;
+ assert(deep.SDRHDMIOutputDepth()==0);
+ depthSettings->values["dvbridge.sdrhdmidepth"]=8;
+ assert(deep.SDRHDMIOutputDepth()==8);
+ depthSettings->values.erase("dvbridge.sdrhdmidepth");
  // Ordinary Full -> Limited uses target-range pixels before the same real commit.
  CWinSystemGbm transition;auto td=std::dynamic_pointer_cast<CDRMAtomic>(transition.m_DRM);
  transition.m_defaultMaxBpc=12;transition.m_colorRange=2;

@@ -77,18 +77,20 @@ struct CGuiCompositeShaderGLES{
 };
 namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR, PlayerLed};}
 struct State{bool Captured()const{return false;}};
-struct Bridge{bool RebindOutputSurface(bool,bool,unsigned){return true;}bool PlayerLed()const{return false;}};
+struct Bridge{bool RebindOutputSurface(bool,bool,unsigned,bool){return true;}bool PlayerLed()const{return false;}};
 struct Context{int Poll(){return DVBRIDGE_DV_IDLE;}};
 struct FBO{void Cleanup(){}};
 struct Picture{};
 struct Window{
- struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::SDR;dvbridge_policy policy{};unsigned lldvRgbScanoutBits{8};}m_dvSelection;
+ struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::SDR;dvbridge_policy policy{};unsigned lldvRgbScanoutBits{8},hdr10Reference42212{};}m_dvSelection;
  State m_dvState;bool m_sdrConversion=true,m_hdrConversion=true,m_dvPriorHDRConversion=true,m_dvPriorSDRConversion=true,m_dvPriorGuiCompositing=true;
  enum class PascalHDRMode { None, Conversion };
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None,m_priorPascalHDRMode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode mode){m_pascalHDRMode=mode;}
  int GetOutputBitDepth()const{return 8;}
  bool SDRBT2020DeepColorSupported()const{return false;}
+ int SDRScanoutDepth(bool wide)const{return wide ? 10 : 8;}
+ bool HasFloatOutput()const{return false;}
  unsigned HDR10Framebuffer()const{return 0;}
  bool m_guiCacheValid=false,m_guiCompositing=false,m_compositeShaderLimited=false,m_dvOutputRetiring=false,m_dvRejectedSurface=true,m_dvRollbackFailed=false;
  bool m_dvPQGuiMergeAttempted=false,m_dvPQGuiComposed=false,m_dvPQSubtitleRendering=false,m_dvPQSubtitleCleared=false,m_dvNativeGui=false;

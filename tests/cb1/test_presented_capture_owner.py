@@ -62,6 +62,8 @@ struct CRenderManager { std::shared_ptr<const VideoPicture> ReferenceTestImage()
 struct CDVBridgeGLES {
  struct CaptureReceipt {std::shared_ptr<const VideoSourceSideData> source;std::shared_ptr<const VideoPicture> picture;};
  struct Submission {CaptureReceipt capture;};
+ unsigned analyzerConfirmations{};
+ void ConfirmStudioAnalyzerPage(){++analyzerConfirmations;}
 };
 struct DRM {virtual ~DRM()=default;};
 struct CDRMAtomic : DRM {bool CanWaitForCB1Page(){return true;}};
@@ -72,6 +74,8 @@ struct CWinSystemGbmGLESContext : CWinSystemGbm {
  bool m_captureActive{},m_dvModeSwitchDeferred{},m_dvActivating{};
  Binding m_cb1PageSource{},m_preparedSource{},m_cb1DisplayedSource{};
  std::optional<CaptureReceipt> m_pageCapture;
+ CDVBridgeGLES bridge;
+ CDVBridgeGLES* m_dvBridge=&bridge;
  struct ManagedStudio {
    unsigned completed{};
    void CompletePage(){++completed;}
@@ -115,10 +119,10 @@ int main(){
  auto thirdSource=three.capture.source;
  three={};
  window.done=false;assert(!window.CompleteDVBridgePage());
- assert(window.m_managedStudio.completed==0);
+ assert(window.m_managedStudio.completed==0 && window.bridge.analyzerConfirmations==0);
  assert(renderer.ReferenceTestImage()==first.lock() && !third.expired());
  window.done=true;assert(window.CompleteDVBridgePage());
- assert(window.m_managedStudio.completed==1);
+ assert(window.m_managedStudio.completed==1 && window.bridge.analyzerConfirmations==1);
  assert(first.expired() && renderer.ReferenceTestImage()==third.lock());
  window.m_preparedSource={4};window.TrackCB1VideoPage(true);
  assert(window.CompleteDVBridgePage() && renderer.ReferenceTestImage()==third.lock());

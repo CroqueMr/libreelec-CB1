@@ -41,7 +41,8 @@ constexpr int GL_DRAW_FRAMEBUFFER_BINDING=3,GL_DRAW_FRAMEBUFFER=4;
 using GLint=int;
 using GLuint=unsigned;
 int bound=99,draw=98,readTarget=-1,depth=0,readFormat=AV_PIX_FMT_RGBA;
-bool flip=false,readOK=true,mapOK=true;
+bool flip=false,readOK=true,mapOK=true,previewOK=false;
+unsigned previewCalls{};
 uint8_t carrierPixels[8]{};
 void glGetIntegerv(int target,int* out){*out=target==GL_READ_FRAMEBUFFER_BINDING?bound:draw;}
 void glBindFramebuffer(int target,unsigned value){(target==GL_READ_FRAMEBUFFER?bound:draw)=value;}
@@ -68,7 +69,7 @@ void pl_opengl_unwrap(int,pl_tex,void*,void*,GLuint* fbo){*fbo=78;}
 namespace KODI::RENDERING::CAPTURE {
 struct StudioReferenceCarrier {std::array<float,12> decode{};std::array<float,9> linear{};bool pending{};};
 struct ReadbackBuffer {std::unique_ptr<uint8_t[]> pixels; unsigned width=0,height=0;int stride=0,format=0;
- bool colorEncodingVerified=true;};
+ bool colorEncodingVerified=true,studioSrgb=false;};
 bool ReadFramebufferRegion(int,int,int w,int h,int bits,bool upsideDown,ReadbackBuffer& out){
  assert(w==3840 && h==2160);depth=bits;flip=upsideDown;readTarget=bound;
  if(allocated!=destroyed)assert(bound==78);
@@ -83,6 +84,19 @@ bool ReadScaledFramebufferRegion(int x,int y,int w,int h,unsigned mw,unsigned mh
  assert(mw==640 && mh==360 && (pairs ? bits==8 && flip : bits==16 && !flip));
  return ReadFramebufferRegion(x,y,w,h,bits,flip,out);
 }}
+struct StudioGpuPreview {
+ explicit StudioGpuPreview(int gpu){assert(gpu==1);}
+ bool Read(unsigned source,int width,int height,unsigned maxWidth,unsigned maxHeight,
+           const float* decode,const float* linear,KODI::RENDERING::CAPTURE::ReadbackBuffer& out){
+  assert(source==42 && width==3840 && height==2160 && maxWidth==640 && maxHeight==360);
+  assert(decode[0]==1.0f && decode[1]==0.0f && decode[3]==0.0f && linear[0]>3.0f);
+  ++previewCalls;
+  if(!previewOK)return false;
+  out.pixels=std::make_unique<uint8_t[]>(8);
+  out.width=2;out.height=1;out.stride=8;out.format=AV_PIX_FMT_RGBA;out.studioSrgb=true;
+  return true;
+ }
+};
 struct pl_matrix3x3 {float m[3][3];};
 constexpr int PL_COLOR_PRIM_BT_2020=3,PL_COLOR_PRIM_BT_709=1,PL_INTENT_RELATIVE_COLORIMETRIC=0;
 constexpr pl_matrix3x3 pl_matrix3x3_identity={{{1,0,0},{0,1,0},{0,0,1}}};
@@ -139,6 +153,7 @@ struct CDVBridgeGLES {
  pl_tex m_playerLedPicture=&picture;
  dvbridge_policy m_playerLedPolicy;
  struct {int gpu=1;} context,*m_gl=&context;
+ std::unique_ptr<StudioGpuPreview> m_studioGpuPreview;
  int m_renderer=1;
  unsigned m_scanoutFramebuffer=42,m_pendingInfo=2,pqFramebuffer=77;int pqCalls=0;
  struct {const void* Data(){return this;}size_t Size(){return 10;}}m_pendingMetadata;
@@ -153,8 +168,12 @@ struct CDVBridgeGLES {
 int main(){
  CDVBridgeGLES bridge;KODI::RENDERING::CAPTURE::ReadbackBuffer out;
  KODI::RENDERING::CAPTURE::StudioReferenceCarrier deferred;
- assert(bridge.ReadScreenshot(out,false,640,360,&deferred));
- assert(deferred.pending && !out.colorEncodingVerified && out.format==AV_PIX_FMT_RGBA);
+ previewOK=true;readOK=false;
+ assert(bridge.ReadScreenshot(out,false,640,360,&deferred) && previewCalls==1);
+ assert(out.studioSrgb && !deferred.pending && bound==99 && draw==98);
+ previewOK=false;readOK=true;
+ assert(bridge.ReadScreenshot(out,false,640,360,&deferred) && previewCalls==2);
+ assert(deferred.pending && !out.studioSrgb && !out.colorEncodingVerified && out.format==AV_PIX_FMT_RGBA);
  assert(std::memcmp(out.pixels.get(),carrierPixels,8)==0);
  assert(bridge.ReadScreenshot(out, false, 640, 360));
  assert(bridge.ReadScreenshot(out));assert(bound==99 && depth==8 && flip);

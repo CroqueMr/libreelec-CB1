@@ -202,7 +202,7 @@ struct Context:CWinSystemGbm {
  bool m_cb1RestoringPreferences=false,m_dvStopPending=false,m_hdrConversion=true,m_sdrConversion=true;
  optional<uint64_t> m_hdr10AutoColorFormat=0,m_cb1LimitedBroadcastRange=2;
  State m_cb1ConnectorState;
- struct {struct {struct {int gamut=2;}sdr;}policy;bool hdr10Reference42212=false;}m_dvSelection;
+ struct {struct {struct {int gamut=2;}sdr;}policy;unsigned hdr10Reference42212=0;}m_dvSelection;
  void SetHDR(void*){}
  optional<bool> signalOverride;
  void SetColorimetryForOutput(const int*,bool,optional<bool> yuv){signalOverride=yuv;}

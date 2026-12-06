@@ -83,6 +83,11 @@ namespace CB1::ToneCurves { enum class CurveCircuit { SdrDefault, Hdr10Native, H
 using Circuit = CB1::ToneCurves::CurveCircuit;
 namespace KODI::UTILS { enum class Eotf { TRADITIONAL_SDR, PQ, HLG }; }
 using Eotf = KODI::UTILS::Eotf;
+namespace KODI::RENDERING::CAPTURE {
+ struct AnalyzerKey {uint64_t generation,stream,selection,curve,revision;};
+ struct {bool active=false;bool Active()const{return active;}} analyzer;
+ auto& VideoAnalyzer(){return analyzer;}
+}
 namespace DVBRIDGE {
  std::atomic<uint64_t> curveSwitchReceipt{31};
  uint64_t studioRevision{};
@@ -121,6 +126,14 @@ struct W {
  bool NativeKodiPQReady(uint64_t, Circuit) const{return true;}
  void RecordNativeKodiPQ(NativeCurveFrame&){}
  std::optional<NativeCurveFrame> m_nativeCurveDraw,m_nativeCurveAccepted;
+ struct {
+  unsigned calls{};
+  void Presented(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,uint64_t serial,bool accepted){
+   ++calls;
+   assert(accepted && serial==7 && key.generation==5 && key.stream==5 &&
+          key.selection==32 && key.curve==42 && key.revision==13);
+  }
+ } m_nativeAnalyzer;
  std::optional<int> m_nativeStudioPeak=1;
  std::shared_ptr<Source> m_videoSourceSideData=std::make_shared<Source>();
  bool m_studioCapturePending{}, m_studioCaptureAccepted{};
@@ -155,7 +168,11 @@ int main(){
  assert(!w.CompleteNativeCurveFrame(true));assert(receipts==0);
  draw(7,32,42,14);w.m_nativeSourceStaged=true;
  assert(!w.CompleteNativeCurveFrame(true)); // Wrong actual LUT revision.
+ assert(w.m_nativeAnalyzer.calls==0);
+ KODI::RENDERING::CAPTURE::VideoAnalyzer().active=true;
  draw(7,32);w.m_nativeSourceStaged=true;assert(w.CompleteNativeCurveFrame(true));
+ assert(w.m_nativeAnalyzer.calls==1);
+ KODI::RENDERING::CAPTURE::VideoAnalyzer().active=false;
  assert(receipts==1 && success && w.m_nativeCurveAccepted->curveId==42);assert(!w.m_nativeCurveDraw && !w.CompleteNativeCurveFrame(true));
  // Handoff returns before player information is published. Only the physical receipt counts.
  int flips=0;

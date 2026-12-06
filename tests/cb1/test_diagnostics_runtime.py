@@ -159,7 +159,9 @@ struct CDVBridgeGLES {
  float m_pendingCurveTarget{};
  unsigned m_hdr10plusSubmits=0,m_pendingHDR10Fallback=6;std::array<double,4>m_hdr10plusLight{};
  @MEMBER@
+ std::unique_ptr<int> m_studioGpuPreview;
  void ClearFELPrefetch(){}
+ void FinishStudioAnalyzer(bool accepted){assert(!accepted);}
  void Summary(const char*);void CountPresentation(bool,uint64_t=0,uint64_t=0);void BeginDiagnosticStream(uint64_t);
  void Reset();void Cancel();~CDVBridgeGLES();
 };
