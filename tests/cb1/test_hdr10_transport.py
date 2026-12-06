@@ -47,10 +47,13 @@ class HDR10Transport(unittest.TestCase):
         admission = 'const bool deep_tmds =' + format_stream.split('const bool deep_tmds =', 1)[1].split('if (connector->connector_type', 1)[0]
         depth = format_stream.split('stream->out_transfer_func.tf = TRANSFER_FUNCTION_SRGB;', 1)[1]
         depth = depth.split('stream->output_color_space =', 1)[0]
-        helpers = [function(dv,name) for name in ('amdgpu_dm_hdr10_validate',
+        sdr = (root/'amdgpu_dm.h').read_text()
+        helpers = [function(sdr,'amdgpu_dm_sdr_uses_deep_color'),
+                   function(dv,'amdgpu_dm_sdr_rgb_depth')]
+        helpers.extend(function(dv,name) for name in ('amdgpu_dm_hdr10_validate',
                    'amdgpu_dm_hdr10_depth','amdgpu_dm_hdr10_422_12_accepted','amdgpu_dm_hdr10_atomic_check',
                    'amdgpu_dm_sdr_bt2020_validate','amdgpu_dm_sdr_bt2020_stream_valid',
-                   'amdgpu_dm_sdr_bt2020_atomic_check')]
+                   'amdgpu_dm_sdr_bt2020_atomic_check'))
         helpers.extend(function(source,name) for name in ('amdgpu_dm_hdr10_tmds',
                        'amdgpu_dm_hdr10_encoding_depth','adjust_colour_depth_from_display_info',
                        'amdgpu_dm_convert_color_depth_from_display_info','dm_validate_stream_color_format'))
@@ -62,6 +65,9 @@ class HDR10Transport(unittest.TestCase):
 #include <stdint.h>
 #define EINVAL 22
 #define AMDGPU_HDR10_422_12 2
+#define AMDGPU_SDR_BT2020_AUTO 1
+#define AMDGPU_SDR_RGB_8 2
+#define AMDGPU_SDR_RGB_10 3
 #define DRM_FORMAT_ABGR16161616 0x38344241
 #define DRM_MODE_FLAG_INTERLACE 1
 #define DRM_MODE_FLAG_DBLSCAN 2
@@ -88,9 +94,9 @@ enum { DRM_MODE_CONNECTOR_HDMIA=1, DRM_MODE_CONNECTOR_WRITEBACK, DRM_MODE_CONNEC
  DRM_CONNECTOR_COLOR_FORMAT_YCBCR420, DISPLAY_DONGLE_DP_HDMI_CONVERTER,
  DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2, DRM_EDID_HDMI_DC_48=4,
  DRM_EDID_YCBCR420_DC_30=1, DRM_EDID_YCBCR420_DC_36=2, DRM_EDID_YCBCR420_DC_48=4,
- DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC, HDMI_EOTF_SMPTE_ST2084=2,
+ DRM_MODE_COLORIMETRY_DEFAULT=0, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC, HDMI_EOTF_SMPTE_ST2084=2,
  HDMI_EOTF_TRADITIONAL_GAMMA_SDR=0, COLOR_SPACE_SRGB=3, COLOR_SPACE_2020_RGB_LIMITEDRANGE,
- COLOR_SPACE_2020_RGB_FULLRANGE, COLOR_SPACE_2020_YCBCR_LIMITED,
+ COLOR_SPACE_2020_RGB_FULLRANGE, COLOR_SPACE_2020_YCBCR_LIMITED, COLOR_SPACE_SRGB_LIMITED,
  TRANSFER_FUNCTION_SRGB=0, TRANSFER_FUNCTION_PQ, TRANSFER_FUNCTION_HLG, TRANSFER_FUNCTION_HLG12,
  TRANSFER_FUNCTION_GAMMA22 };
 struct drm_display_info { unsigned color_formats; int bpc,max_tmds_clock; bool is_hdmi,has_hdmi_infoframe;
@@ -98,9 +104,9 @@ struct drm_display_info { unsigned color_formats; int bpc,max_tmds_clock; bool i
 struct drm_connector { void *dev; int connector_type; struct drm_display_info display_info; };
 struct hdr_output_metadata { int metadata_type; struct {int metadata_type,eotf;} hdmi_metadata_type1; };
 struct drm_property_blob { size_t length; void *data; };
-struct drm_connector_state { struct drm_connector *connector; struct drm_crtc *crtc; int max_requested_bpc;
+struct drm_connector_state { struct drm_connector *connector; struct drm_crtc *crtc; unsigned max_requested_bpc;
  int colorspace,color_format; struct drm_property_blob *hdr_output_metadata; void *hdr10plus_metadata; };
-struct dm_connector_state { struct drm_connector_state base; u8 hdr10_deep_color; bool dv_standard,sdr_bt2020_deep_color; unsigned lldv_format; };
+struct dm_connector_state { struct drm_connector_state base; u8 hdr10_deep_color; bool dv_standard; u8 sdr_bt2020_deep_color; unsigned lldv_format; };
 struct dc_link { enum signal_type connector_signal; struct {int dongle_type;} dpcd_caps; };
 struct amdgpu_dm_connector { struct drm_connector base; struct dc_link *dc_link;
  enum dc_pixel_encoding force_yuv_pixel_format; void *hdr10_deep_color_property,*sdr_bt2020_deep_color_property; };
@@ -516,8 +522,8 @@ int main(void)
         config = function(source, 'intel_hdmi_compute_config')
         transport = next(line for line in config.splitlines() if 'lldv =' in line)
         admission = config.split('/* This opt-in', 1)[1].split('pipe_config->has_audio', 1)[0]
-        admission = '/* This opt-in' + admission
-        final_guard = config.split('\tret = intel_hdmi_compute_formats(', 1)[1]
+        admission = ('/* This opt-in' + admission).rsplit('\n\t}',1)[0]
+        final_guard = config.split('ret = intel_hdmi_compute_formats(', 1)[1].replace('\n\t\t', '\n\t')
         final_guard = '\tret = intel_hdmi_compute_formats(' + final_guard.split('\n\tif (ret) {', 1)[0]
         code = r'''
 #include <assert.h>
@@ -666,6 +672,38 @@ int main(void) {
                          .replace('@@TRANSPORT@@', transport)
                          .replace('@@ADMISSION@@', admission)
                          .replace('@@FINAL_GUARD@@', final_guard))
+
+    def test_intel_packed_hdr_checks_the_carrier_separately_from_link_bpc(self):
+        root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/i915/display'
+        check = function((root/'intel_hdmi.c').read_text(), 'intel_hdr10_packed_metadata')
+        self.compile_run(r"""
+#include <assert.h>
+#include <stdbool.h>
+#define DRM_MODE_COLORIMETRY_BT2020_YCC 9
+#define HDMI_EOTF_SMPTE_ST2084 2
+struct hdr_output_metadata {
+  unsigned metadata_type;
+  struct { unsigned metadata_type, eotf; } hdmi_metadata_type1;
+};
+struct blob { unsigned length; void *data; };
+struct drm_connector_state {
+  unsigned max_requested_bpc, colorspace;
+  void *hdr10plus_metadata;
+  struct blob *hdr_output_metadata;
+};
+@@FUNCTION@@
+int main(void) {
+  struct hdr_output_metadata hdr = {0, {0, 2}};
+  struct blob meta = {sizeof hdr, &hdr};
+  struct drm_connector_state s = {8, DRM_MODE_COLORIMETRY_BT2020_YCC, 0, &meta};
+  assert(intel_hdr10_packed_metadata(&s));
+  s.max_requested_bpc = 12; assert(!intel_hdr10_packed_metadata(&s));
+  s.max_requested_bpc = 8; s.hdr10plus_metadata = &meta; assert(!intel_hdr10_packed_metadata(&s));
+  s.hdr10plus_metadata = 0; hdr.hdmi_metadata_type1.eotf = 0; assert(!intel_hdr10_packed_metadata(&s));
+  hdr.hdmi_metadata_type1.eotf = 2; s.colorspace = 0; assert(!intel_hdr10_packed_metadata(&s));
+  s.colorspace = DRM_MODE_COLORIMETRY_BT2020_YCC; meta.length = 1; assert(!intel_hdr10_packed_metadata(&s));
+}
+""".replace('@@FUNCTION@@', check))
 
 
 if __name__ == '__main__':

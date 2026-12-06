@@ -22,15 +22,16 @@ typedef unsigned NvU32;typedef unsigned char NvU8;typedef int NvBool;
 #define TRUE 1
 #define FALSE 0
 enum NvKmsOutputTf {NVKMS_OUTPUT_TF_NONE,NVKMS_OUTPUT_TF_PQ};
+enum {NVKMS_INFOFRAME_EOTF_ST2084=2};
 enum {NVKMS_OUTPUT_COLORIMETRY_DEFAULT,NVKMS_OUTPUT_COLORIMETRY_BT2100};
 enum {NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_RGB,
  NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422};
 enum {NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL,NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED};
-struct NvKmsCb1Vsif {NvU32 payloadSize;NvU8 payload[27];NvBool disableDithering;};
+struct NvKmsCb1Vsif {NvU32 payloadSize;NvU8 payload[27];NvBool disableDithering,hdr10Packed422;};
 static NvBool nvCb1VsifValid(const struct NvKmsCb1Vsif*p){return p->payloadSize>=3 && p->payloadSize<=27;}
 struct NvKmsKapiHeadModeSetConfig {
  struct NvKmsCb1Vsif hdmiVsifMetadata;unsigned colorBpc,colorimetry,numDisplays;
- int strictDeepOutput;struct {int enabled;}hdrInfoFrame,hdr10plus;
+ int strictDeepOutput;struct {int enabled,eotf;}hdrInfoFrame,hdr10plus;
 };
 struct NvKmsSetModeOneHeadRequest {int colorSpaceSpecified,colorSpace,
  colorRangeSpecified,colorRange;};
@@ -55,6 +56,13 @@ int main(void){
  assert(ConfigureCb1VsifOutput(&c,NVKMS_OUTPUT_TF_NONE,&r));assert(r.colorSpace==0 && r.colorRange==0);
  c.hdmiVsifMetadata.payloadSize=0;r=(struct NvKmsSetModeOneHeadRequest){0};
  assert(ConfigureCb1VsifOutput(&c,NVKMS_OUTPUT_TF_PQ,&r));assert(!r.colorSpaceSpecified);
+ c.hdmiVsifMetadata.hdr10Packed422=1;c.colorimetry=1;
+ c.hdrInfoFrame.enabled=1;c.hdrInfoFrame.eotf=NVKMS_INFOFRAME_EOTF_ST2084;
+ assert(ConfigureCb1VsifOutput(&c,NVKMS_OUTPUT_TF_PQ,&r));
+ assert(r.colorSpaceSpecified && r.colorSpace==0 && r.colorRangeSpecified && r.colorRange==0);
+ c.hdmiVsifMetadata.payloadSize=27;assert(!ConfigureCb1VsifOutput(&c,NVKMS_OUTPUT_TF_PQ,&r));
+ c.hdmiVsifMetadata.payloadSize=0;c.hdrInfoFrame.eotf=0;
+ assert(!ConfigureCb1VsifOutput(&c,NVKMS_OUTPUT_TF_PQ,&r));
 }
 ''')
 
@@ -98,6 +106,7 @@ int main(void){
 typedef unsigned char u8;
 enum {NVKMS_CONNECTOR_TYPE_HDMI=1,connector_status_connected=1,
  DRM_MODE_COLORIMETRY_DEFAULT=0,DRM_MODE_COLORIMETRY_BT2020_RGB=9,
+ DRM_MODE_COLORIMETRY_BT2020_YCC=10,DRM_OUTPUT_COLOR_FORMAT_YCBCR422=2,
  DRM_FORMAT_XRGB8888=1,DRM_FORMAT_ARGB8888=2,DRM_FORMAT_XBGR2101010=3,DRM_FORMAT_ABGR2101010=4,
  DRM_MODE_ROTATE_0=1,DRM_BLEND_ALPHA_OPAQUE=65535,NV_DRM_INPUT_COLOR_SPACE_NONE=0,
  NV_DRM_TRANSFER_FUNCTION_LINEAR=1};
@@ -112,8 +121,8 @@ struct nv_drm_crtc_state {struct drm_crtc_state base;void*regamma_lut;unsigned r
 struct nv_drm_plane_state {struct drm_plane_state base;unsigned input_colorspace,degamma_tf;
  void*hdr_output_metadata,*lms_ctm,*lms_to_itp_ctm,*itp_to_lms_ctm,*blend_ctm,*degamma_lut,*tmo_lut;};
 struct drm_connector_state {void*hdr_output_metadata,*hdr10plus_metadata;unsigned max_requested_bpc,colorspace;};
-struct nv_cb1_connector_state {struct drm_connector_state base;unsigned lldv_format;};
-struct drm_connector {int status;struct {int is_hdmi,has_hdmi_infoframe;}display_info;};
+struct nv_cb1_connector_state {struct drm_connector_state base;unsigned lldv_format,strict_deep_color;};
+struct drm_connector {int status;struct {int is_hdmi,has_hdmi_infoframe;unsigned color_formats;}display_info;};
 struct nv_drm_connector {struct drm_connector base;const struct drm_edid*edid;unsigned type;};
 typedef struct {int async_update;}nv_drm_atomic_state_base_t;
 struct dvbridge_sink_caps {int legacy_vsif;};
@@ -124,6 +133,7 @@ static unsigned mode_vic=93;static int native_cap=1,edid_422=1,edid_422_12=1;
 #define nv_cb1_state(p) ((const struct nv_cb1_connector_state*)(p))
 #define drm_match_cea_mode(m) ((void)(m),mode_vic)
 #define drm_atomic_get_new_plane_state(a,p) ((void)(a),(p)->state)
+#define BIT(n) (1U<<(n))
 #define drm_connector_mask(c) ((void)(c),1U)
 #define drm_plane_mask(p) ((void)(p),1U)
 #define drm_edid_raw(p) (p)
@@ -134,7 +144,7 @@ static int dvbridge_lldv_422(struct dvbridge_sink_caps c){(void)c;return edid_42
 static int dvbridge_lldv_422_12(struct dvbridge_sink_caps c){(void)c;return edid_422_12;}
 ''' + native + r'''
 int main(void){
- struct drm_edid edid={0};struct nv_drm_connector c={.base={1,{1,1}},.edid=&edid,.type=1};
+ struct drm_edid edid={0};struct nv_drm_connector c={.base={1,{1,1,0}},.edid=&edid,.type=1};
  struct nv_cb1_connector_state s={.base={.max_requested_bpc=10,.colorspace=0},.lldv_format=2};
  typeof(*((struct drm_framebuffer*)0)->format) fmt={3};struct drm_framebuffer fb={&fmt,3840,2160};
  struct nv_drm_plane_state p={0};struct drm_plane plane={&p.base};struct drm_crtc crtc={&plane};
@@ -160,6 +170,13 @@ int main(void){
  s.lldv_format=1;s.base.max_requested_bpc=8;s.base.colorspace=0;fmt.format=1;native_cap=0;
  assert(CHECK());fmt.format=3;assert(!CHECK());
  s.lldv_format=3;fmt.format=1;assert(CHECK());
+ s.lldv_format=0;s.strict_deep_color=2;s.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_YCC;
+ s.base.hdr_output_metadata=&edid;edid_422=0;edid_422_12=0;
+ assert(!CHECK());
+ c.base.display_info.color_formats=BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR422);assert(CHECK());
+ s.base.hdr_output_metadata=0;assert(!CHECK());
+ s.lldv_format=3;s.strict_deep_color=0;s.base.colorspace=0;edid_422=1;edid_422_12=1;
+
  #define PACKED_REJECT(field,value) do {field=value;assert(!CHECK());field=0;assert(CHECK());} while(0)
  PACKED_REJECT(p.input_colorspace,1);
  PACKED_REJECT(p.hdr_output_metadata,&edid);
