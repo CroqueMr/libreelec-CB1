@@ -917,7 +917,7 @@
     "packages/mediacenter/kodi/cb1-v2/0061-studio-onscreen-gpu-test.patch": "90ab26607ed94796bc516491200f169657372418ea79c28c1442a5649760e9ee",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0015-bump-lldv-reference-circuit-versions.patch": "480117347a5603f305d360ccf61d018f2cc2f0a605feba1dbfc2354f9e12dfe6",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0016-reduce-lldv-cpu-pq-lookup-latency.patch": "4627b1c0d3a8740e2081dd7e2deac19b38b9e19182a04cd582a54a1b79ff730b",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0017-compose-lldv-subtitles-in-host-render.patch": "8ff1c98ca9380f565ade414f90287cd03004db95bf2e75b4ddfdd48bd343450c",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0017-compose-lldv-subtitles-in-host-render.patch": "60c2c504a4204e8be264270ad6f1bc3e598975d5c92ad469384a4197a4a16658",
     "packages/mediacenter/kodi/cb1-v2/0062-keep-lldv-packing-active-under-subtitles.patch": "2602ea598c1110fc9464fea00617926096b9fb6a5893551ad33b79c5999349c8",
     "packages/mediacenter/kodi/cb1-v2/0063-studio-select-histogram-scale.patch": "eedd4b41270cc3675aa29053ae61634fe11d6a362c3a04d0f58658bc3445aec3",
     "packages/mediacenter/kodi/cb1-v2/0064-studio-compact-analyzer-rgb.patch": "350acbe16500fbc8aba4d1a8182fd009f1305fad335c629aa7070d6627245212",
