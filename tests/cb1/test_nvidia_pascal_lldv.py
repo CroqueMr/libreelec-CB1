@@ -117,7 +117,7 @@ struct drm_connector {int status;struct {int is_hdmi,has_hdmi_infoframe;}display
 struct nv_drm_connector {struct drm_connector base;const struct drm_edid*edid;unsigned type;};
 typedef struct {int async_update;}nv_drm_atomic_state_base_t;
 struct dvbridge_sink_caps {int legacy_vsif;};
-static unsigned mode_vic=93;static int native_cap=1,edid_422=1;
+static unsigned mode_vic=93;static int native_cap=1,edid_422=1,edid_422_12=1;
 #define to_nv_connector(c) ((const struct nv_drm_connector*)(c))
 #define to_nv_drm_plane_state_const(p) ((const struct nv_drm_plane_state*)(p))
 #define to_nv_crtc_state_const(p) ((const struct nv_drm_crtc_state*)(p))
@@ -131,6 +131,7 @@ static unsigned mode_vic=93;static int native_cap=1,edid_422=1;
 #define nv_drm_native_lldv_422(p) ((void)(p),native_cap)
 static struct dvbridge_sink_caps dvbridge_parse_edid(const u8*p,unsigned n){(void)p;(void)n;return (struct dvbridge_sink_caps){0};}
 static int dvbridge_lldv_422(struct dvbridge_sink_caps c){(void)c;return edid_422;}
+static int dvbridge_lldv_422_12(struct dvbridge_sink_caps c){(void)c;return edid_422_12;}
 ''' + native + r'''
 int main(void){
  struct drm_edid edid={0};struct nv_drm_connector c={.base={1,{1,1}},.edid=&edid,.type=1};
@@ -158,6 +159,22 @@ int main(void){
  cs.base.plane_mask=3;assert(!CHECK());cs.base.plane_mask=1;
  s.lldv_format=1;s.base.max_requested_bpc=8;s.base.colorspace=0;fmt.format=1;native_cap=0;
  assert(CHECK());fmt.format=3;assert(!CHECK());
+ s.lldv_format=3;fmt.format=1;assert(CHECK());
+ #define PACKED_REJECT(field,value) do {field=value;assert(!CHECK());field=0;assert(CHECK());} while(0)
+ PACKED_REJECT(p.input_colorspace,1);
+ PACKED_REJECT(p.hdr_output_metadata,&edid);
+ PACKED_REJECT(p.lms_ctm,&edid);
+ PACKED_REJECT(p.lms_to_itp_ctm,&edid);
+ PACKED_REJECT(p.itp_to_lms_ctm,&edid);
+ PACKED_REJECT(p.blend_ctm,&edid);
+ PACKED_REJECT(p.degamma_lut,&edid);
+ PACKED_REJECT(p.tmo_lut,&edid);
+ PACKED_REJECT(p.degamma_tf,2);
+ PACKED_REJECT(cs.regamma_lut,&edid);
+ PACKED_REJECT(cs.regamma_tf,2);
+ edid_422_12=0;assert(!CHECK());s.lldv_format=1;assert(CHECK());
+ edid_422_12=1;s.lldv_format=3;s.base.max_requested_bpc=12;assert(!CHECK());
+ s.base.max_requested_bpc=8;s.base.hdr_output_metadata=&edid;assert(!CHECK());
 }
 ''')
 
