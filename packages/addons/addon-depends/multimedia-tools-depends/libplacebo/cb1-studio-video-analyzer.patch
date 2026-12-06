@@ -1,18 +1,19 @@
-From dd50cab484568f71cbc22b10914474a2fc71672b Mon Sep 17 00:00:00 2001
+From 6fe379fe6a3186f29b9e6792f6af6f515047718c Mon Sep 17 00:00:00 2001
 From: Codex <codex@users.noreply.github.com>
-Date: Sun, 6 Dec 2026 16:30:48 +0100
-Subject: [PATCH] libplacebo: collect Studio video scope luminance and RGB
+Date: Sun, 6 Dec 2026 18:22:10 +0100
+Subject: [PATCH] libplacebo: collect Studio video scope luminance, RGB and
+ primaries
 
 ---
- src/include/libplacebo/cb1_processing.h |  6 ++++
- src/shaders/colorspace.c                | 47 ++++++++++++++++++++++++-
- 2 files changed, 52 insertions(+), 1 deletion(-)
+ src/include/libplacebo/cb1_processing.h |  7 +++
+ src/shaders/colorspace.c                | 62 ++++++++++++++++++++++++-
+ 2 files changed, 68 insertions(+), 1 deletion(-)
 
 diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
-index 4238990..b94f1c6 100644
+index 4238990..3089414 100644
 --- a/src/include/libplacebo/cb1_processing.h
 +++ b/src/include/libplacebo/cb1_processing.h
-@@ -8,6 +8,12 @@
+@@ -8,6 +8,13 @@
  #include <stdint.h>
  #include <libplacebo/common.h>
  
@@ -20,13 +21,14 @@ index 4238990..b94f1c6 100644
 +#define PL_CB1_SCOPE_HEIGHT 54
 +#define PL_CB1_SCOPE_PIXELS (PL_CB1_SCOPE_WIDTH * PL_CB1_SCOPE_HEIGHT)
 +#define PL_CB1_SCOPE_RGB_START (768 + 2 * PL_CB1_SCOPE_PIXELS)
-+#define PL_CB1_SCOPE_WORDS (PL_CB1_SCOPE_RGB_START + 2 * PL_CB1_SCOPE_PIXELS)
++#define PL_CB1_SCOPE_MATRIX_START (PL_CB1_SCOPE_RGB_START + 2 * PL_CB1_SCOPE_PIXELS)
++#define PL_CB1_SCOPE_WORDS (PL_CB1_SCOPE_MATRIX_START + 2 * 9)
 +
  /* Principal HDR-to-SDR mapping. Threshold and knee use the source domain. */
  struct pl_cb1_compressor {
      float threshold_nits, ratio, knee_stops;
 diff --git a/src/shaders/colorspace.c b/src/shaders/colorspace.c
-index 4dd7cac..3cdd59f 100644
+index 4dd7cac..66de086 100644
 --- a/src/shaders/colorspace.c
 +++ b/src/shaders/colorspace.c
 @@ -2769,7 +2769,8 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
@@ -39,7 +41,7 @@ index 4dd7cac..3cdd59f 100644
      if (offset + 256u > (unsigned) count)
          return;
      ident_t table = NULL_IDENT;
-@@ -2794,6 +2795,50 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
+@@ -2794,6 +2795,65 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
      const pl_matrix3x3 xyz = pl_get_rgb2xyz_matrix(primaries);
      ident_t weights = sh_var(sh,(struct pl_shader_var){
          .var=pl_var_vec3("studio_peak_weights"),.data=xyz.m[1],.dynamic=true});
@@ -57,6 +59,21 @@ index 4dd7cac..3cdd59f 100644
 +            .var=pl_var_vec4("studio_scope_area"),.data=bounds,.dynamic=true});
 +        ident_t pitch = sh_var(sh,(struct pl_shader_var){
 +            .var=pl_var_vec2("studio_scope_pitch"),.data=interval,.dynamic=true});
++        if (offset != 0) {
++            // One fragment records the matrix for this RGB bank in the same readback.
++            const unsigned matrix = PL_CB1_SCOPE_MATRIX_START + (offset == 256 ? 9 : 0);
++            GLSL("{vec2 pos=gl_FragCoord.xy-("$").xy;\n"
++                 "if(all(greaterThanEqual(pos,vec2(0)))&&all(lessThan(pos,vec2(1)))){\n",
++                 area);
++            for (unsigned row = 0; row < 3; ++row) {
++                ident_t coefficients = sh_var(sh,(struct pl_shader_var){
++                    .var=pl_var_vec3("studio_scope_xyz"),.data=xyz.m[row],.dynamic=true});
++                for (unsigned col = 0; col < 3; ++col)
++                    GLSL("{ "$"[%uu]=floatBitsToUint("$"[%u]); }\n",
++                         table,matrix+row*3+col,coefficients,col);
++            }
++            GLSL("}}\n");
++        }
 +        // Only a pixel on the leading edge of each cell reaches storage.
 +        // Onscreen's peak banks use the same samples while the analyzer is open.
 +        GLSL("{vec2 pos=gl_FragCoord.xy; vec4 area="$";\n"

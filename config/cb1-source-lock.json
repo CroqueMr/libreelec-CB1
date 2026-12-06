@@ -871,7 +871,7 @@
     "packages/mediacenter/kodi/cb1-v2/0044-resolve-skipped-external-upscalers.patch": "416d029cb20f961f5a0bbfc0c11bd9ea342a606ce595e7ecfcfd6b93e16c2ef0",
     "packages/mediacenter/kodi/cb1-v2/0040-studio-base-curve-controls.patch": "7da13b82059b62b4552c85d686db4e61fc12bc0a015e28c9ec97ba43fbfa327e",
     "tests/cb1/dynamic_compression.c": "0c178f54903f757a0c30967ac4d1a9d1a9213da73836178210a2638ebf67dbcf",
-    "tests/cb1/studio_frame_peak.c": "96312460f3085dd0211a03d85e8d8bcb2f34f29fc1c1f6cd62f545817627e356",
+    "tests/cb1/studio_frame_peak.c": "8369d54e7fdc85789790ee5be5ab284e13ae5a5559df112cdea8341deb4c3b1e",
     "packages/mediacenter/kodi/cb1-v2/0039-dynamic-highlight-compression.patch": "389c08feb6f8ecb017fd4a2f213b6beebd907363ed5316ebd514aad4774a6f3d",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0007-dynamic-highlight-compression.patch": "94375e444db5fc7e1d10cd87a3c1f852e9fa8dcd604e9db8fcb1989be3878490",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-compression.patch": "977e7319d6e4c5f8e489288e6f0f19a46be2017830fb537f70631e0fcdd92ac6",
@@ -908,7 +908,7 @@
     "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
     "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "a4610b0a5464c1d962143c27da636c0155556415c1396811c792ef7a765968b4",
     "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4",
-    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-video-analyzer.patch": "d6cc545bc1c9299c0f117086534d7ed4000ea5da9784d521ebec8d02bede8028",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-video-analyzer.patch": "61e32200e022babf4c84b4506395a5d495523ad9f8dab0bddddde77c409f424d",
     "packages/mediacenter/kodi/cb1-v2/0058-studio-video-analyzer.patch": "6d5e07130e346e3f0ccebd4bde7255122bca92b68fd7ce3bc3362faedcbc683f",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-studio-video-analyzer.patch": "e18120e62885014eeb5cf315a7510bf187a31e37a3afac2ab2bad30dc617b705",
     "tests/cb1/studio_video_analyzer.cpp": "4fff857a1893b3256fc97f3591468e3c6380b33be2a41f2de7f167a25e6ac278",
@@ -925,7 +925,8 @@
     "packages/mediacenter/kodi/cb1-v2/0066-studio-compare-ref-popover.patch": "44cb7caa6a3eea26998e53d5fc891deb53825d97e2926b72f8b65b05c43148a7",
     "packages/mediacenter/kodi/cb1-v2/0067-studio-onscreen-layout-histogram-peaks.patch": "53b1e115ce9505f8676235cf2531446e375b7a90a16d655c4cc1154244c58a01",
     "packages/mediacenter/kodi/cb1-v2/0068-studio-onscreen-height-controls.patch": "61bb47d653c68eddc7c568fcd6f39d06d2fce5c9c6b3093674411497bb4636b5",
-    "packages/mediacenter/kodi/cb1-v2/0069-studio-onscreen-sidebar-spacing.patch": "2b2653ea70c490f4e39aa0bbc2624c226fd3fb2dbb39819136e28d2558680d4a"
+    "packages/mediacenter/kodi/cb1-v2/0069-studio-onscreen-sidebar-spacing.patch": "2b2653ea70c490f4e39aa0bbc2624c226fd3fb2dbb39819136e28d2558680d4a",
+    "packages/mediacenter/kodi/cb1-v2/0070-studio-cie-plot.patch": "87ba561854dc31ecc0c34fbb5eca2be1010f384ff3680308ecc8e048371572d3"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
