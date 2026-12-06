@@ -80,6 +80,7 @@ int main() {
         self.compile_run(r'''
 #include "cores/VideoSourceSideData.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
+#include "utils/Geometry.h"
 #include <cassert>
 #include <optional>
 extern "C" {
