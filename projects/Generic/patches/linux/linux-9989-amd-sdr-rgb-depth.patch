@@ -1,0 +1,166 @@
+From b82530b1d48ddee32b439524952242847627dcb1 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 20:52:57 +0100
+Subject: [PATCH] drm/amd: validate exact SDR RGB link depths
+
+---
+ .../gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h | 13 +++++-
+ .../display/amdgpu_dm/amdgpu_dm_connector.c   |  9 +++--
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 40 ++++++++++++++++---
+ 3 files changed, 52 insertions(+), 10 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+index 347736b..b76f325 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+@@ -1106,12 +1106,23 @@ struct dm_atomic_state {
+ 
+ #define to_dm_atomic_state(x) container_of(x, struct dm_atomic_state, base)
+ 
++enum amdgpu_sdr_hdmi_mode {
++	AMDGPU_SDR_BT2020_AUTO = 1,
++	AMDGPU_SDR_RGB_8,
++	AMDGPU_SDR_RGB_10,
++};
++
++static inline bool amdgpu_dm_sdr_uses_deep_color(u8 mode)
++{
++	return mode == AMDGPU_SDR_BT2020_AUTO || mode == AMDGPU_SDR_RGB_10;
++}
++
+ struct dm_connector_state {
+ 	struct drm_connector_state base;
+ 	bool dv_standard;
+ 	unsigned int lldv_format;
+ 	u8 hdr10_deep_color;
+-	bool sdr_bt2020_deep_color;
++	u8 sdr_bt2020_deep_color;
+ 
+ 	enum amdgpu_rmx_type scaling;
+ 	uint8_t underscan_vborder;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index c6ababf..69c4dc7 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -928,8 +928,9 @@ STATIC_IFN_KUNIT void fill_stream_properties_from_drm_display_mode(
+ 	const bool deep_tmds = stream->link &&
+ 		stream->link->connector_signal == SIGNAL_TYPE_HDMI_TYPE_A &&
+ 		amdgpu_dm_hdr10_tmds(connector_state, stream->signal);
+-	const bool deep_sdr = connector_state &&
+-		to_dm_connector_state(connector_state)->sdr_bt2020_deep_color;
++	const u8 sdr_mode = connector_state ?
++		to_dm_connector_state(connector_state)->sdr_bt2020_deep_color : 0;
++	const bool deep_sdr = amdgpu_dm_sdr_uses_deep_color(sdr_mode);
+ 	const bool deep_color = deep_tmds || deep_sdr;
+ 
+ 	if (connector->connector_type != DRM_MODE_CONNECTOR_WRITEBACK)
+@@ -2040,7 +2041,7 @@ int amdgpu_dm_connector_atomic_set_property(struct drm_connector *connector,
+ 
+ 	if (to_amdgpu_dm_connector(connector)->sdr_bt2020_deep_color_property &&
+ 	    property == to_amdgpu_dm_connector(connector)->sdr_bt2020_deep_color_property) {
+-		if (val > 1)
++		if (val > AMDGPU_SDR_RGB_10)
+ 			return -EINVAL;
+ 		dm_new_state->sdr_bt2020_deep_color = val;
+ 		return 0;
+@@ -2620,7 +2621,7 @@ amdgpu_dm_create_validate_stream_for_sink(struct drm_connector *connector,
+ 		return NULL;
+ 	/* SDR and HDR use the same encoding-specific CTA deep-color capabilities. */
+ 	deep_tmds = amdgpu_dm_hdr10_tmds(drm_state, signal) ||
+-		dm_state->sdr_bt2020_deep_color;
++		amdgpu_dm_sdr_uses_deep_color(dm_state->sdr_bt2020_deep_color);
+ 	if (deep_tmds && drm_mode_is_420_only(info, drm_mode) && drm_state->color_format &&
+ 	    drm_state->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR420)
+ 		return NULL;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 09841e7..24fd920 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -72,8 +72,9 @@ void amdgpu_dm_sdr_bt2020_attach(struct amdgpu_dm_connector *connector)
+ 	if (connector->base.connector_type == DRM_MODE_CONNECTOR_HDMIA &&
+ 	    connector->dc_link && dc_is_hdmi_signal(connector->dc_link->connector_signal)) {
+ 		connector->sdr_bt2020_deep_color_property =
+-			drm_property_create_bool(connector->base.dev, DRM_MODE_PROP_ATOMIC,
+-						 "CB1_SDR_BT2020_DEEP_COLOR");
++			drm_property_create_range(connector->base.dev, DRM_MODE_PROP_ATOMIC,
++						  "CB1_SDR_BT2020_DEEP_COLOR",
++						  0, AMDGPU_SDR_RGB_10);
+ 		if (connector->sdr_bt2020_deep_color_property)
+ 			drm_object_attach_property(&connector->base.base,
+ 						   connector->sdr_bt2020_deep_color_property, 0);
+@@ -254,9 +255,19 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+ 	return 0;
+ }
+ 
++static unsigned int amdgpu_dm_sdr_rgb_depth(u8 mode)
++{
++	if (mode == AMDGPU_SDR_RGB_8)
++		return 8;
++	if (mode == AMDGPU_SDR_RGB_10)
++		return 10;
++	return 0;
++}
++
+ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ {
+ 	const struct drm_connector_state *con = &state->base;
++	const unsigned int depth = amdgpu_dm_sdr_rgb_depth(state->sdr_bt2020_deep_color);
+ 
+ 	if (!state->sdr_bt2020_deep_color)
+ 		return 0;
+@@ -266,8 +277,13 @@ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ 	    !con->connector->display_info.has_hdmi_infoframe ||
+ 	    !to_amdgpu_dm_connector(con->connector)->sdr_bt2020_deep_color_property ||
+ 	    state->hdr10_deep_color || amdgpu_dm_dv_transport(state) ||
+-	    con->hdr_output_metadata || con->hdr10plus_metadata ||
+-	    con->max_requested_bpc < 10 ||
++	    con->hdr_output_metadata || con->hdr10plus_metadata)
++		return -EINVAL;
++	if (depth)
++		return con->max_requested_bpc == depth &&
++		       (con->colorspace == DRM_MODE_COLORIMETRY_DEFAULT ||
++			con->colorspace == DRM_MODE_COLORIMETRY_BT2020_RGB) ? 0 : -EINVAL;
++	if (con->max_requested_bpc < 10 ||
+ 	    (con->colorspace != DRM_MODE_COLORIMETRY_BT2020_RGB &&
+ 	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC))
+ 		return -EINVAL;
+@@ -278,6 +294,9 @@ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ bool amdgpu_dm_sdr_bt2020_stream_valid(const struct dm_connector_state *state,
+ 				      const struct dc_stream_state *stream)
+ {
++	const unsigned int exact = amdgpu_dm_sdr_rgb_depth(state->sdr_bt2020_deep_color);
++	unsigned int depth;
++
+ 	if (!state->sdr_bt2020_deep_color)
+ 		return true;
+ 	if (amdgpu_dm_sdr_bt2020_validate(state) || !stream ||
+@@ -285,7 +304,6 @@ bool amdgpu_dm_sdr_bt2020_stream_valid(const struct dm_connector_state *state,
+ 	    !dc_is_hdmi_signal(stream->signal) || !stream->link ||
+ 	    !dc_is_hdmi_signal(stream->link->connector_signal) ||
+ 	    stream->link != to_amdgpu_dm_connector(state->base.connector)->dc_link ||
+-	    amdgpu_dm_hdr10_depth(stream->timing.display_color_depth) < 10 ||
+ 	    stream->out_transfer_func.tf == TRANSFER_FUNCTION_PQ ||
+ 	    stream->out_transfer_func.tf == TRANSFER_FUNCTION_HLG ||
+ 	    stream->out_transfer_func.tf == TRANSFER_FUNCTION_HLG12 ||
+@@ -299,6 +317,18 @@ bool amdgpu_dm_sdr_bt2020_stream_valid(const struct dm_connector_state *state,
+ 	     stream->phy_pix_clk > state->base.connector->display_info.max_tmds_clock))
+ 		return false;
+ 
++	depth = stream->timing.display_color_depth == COLOR_DEPTH_888 ? 8 :
++		amdgpu_dm_hdr10_depth(stream->timing.display_color_depth);
++	if (exact) {
++		if (depth != exact || stream->timing.pixel_encoding != PIXEL_ENCODING_RGB)
++			return false;
++		if (state->base.colorspace == DRM_MODE_COLORIMETRY_DEFAULT)
++			return stream->output_color_space == COLOR_SPACE_SRGB ||
++			       stream->output_color_space == COLOR_SPACE_SRGB_LIMITED;
++	} else if (depth < 10) {
++		return false;
++	}
++
+ 	switch (stream->timing.pixel_encoding) {
+ 	case PIXEL_ENCODING_RGB:
+ 		return state->base.colorspace == DRM_MODE_COLORIMETRY_BT2020_RGB &&
+-- 
+2.43.0
+

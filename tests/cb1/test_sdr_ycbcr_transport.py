@@ -94,6 +94,9 @@ int main(){
         yuv_requested = method(base, "CWinSystemGbm::IsYuvRequested")
         support = method(base, "CWinSystemGbm::GetSDRBT2020Support")
         enums = header[header.index("enum class ColorFormat"):header.index("class CWinSystemGbm :")]
+        gamut = (root / "windowing/gbm/SDROutputGamut.h").read_text()
+        guard = gamut[gamut.index("inline constexpr uint64_t SDR_HDMI_RGB8"):
+                      gamut.index("constexpr unsigned SDRHDMIDepthForGuard")]
         for backend in ("GLES", "GL"):
             path = root / f"windowing/gbm/WinSystemGbm{backend}Context.cpp"
             source = path.read_text()
@@ -126,6 +129,7 @@ const std::map<C,const char*> ColorimetryMap{{C::BT2020_RGB,"BT2020_RGB"},{C::BT
 constexpr auto COLOR_FORMAT="color format";
 constexpr auto BROADCAST_RGB="Broadcast RGB";
 constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
+GUARD_FUNCTION
 constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT=1;
 constexpr int DVBRIDGE_GAMUT_BT2020=2,DVBRIDGE_GAMUT_BT709=1;
 struct Display {
@@ -156,7 +160,8 @@ struct Connector {
 };
 struct DRM {virtual ~DRM()=default; Connector con;bool amd=true;unsigned modesets=0;
  bool HasQuirk(int)const{return amd;} Connector* GetConnector(){return &con;}
- void RequestModeset(){++modesets;} };
+ void RequestModeset(){++modesets;}
+ bool AddProperty(Connector*,const char*,uint64_t){return true;} };
 using CDRMAtomic=DRM;
 struct Info { };
 ENUMS
@@ -168,6 +173,8 @@ struct CWinSystemGbm {
  ColorFormat format=ColorFormat::AUTO;
  bool strict=true,allowed=false;
  optional<uint64_t> maximum=16;
+ unsigned exactDepth=0;
+ unsigned SDRHDMIOutputDepth()const{return exactDepth;}
  bool SDRBT2020DeepColorSupported()const{return strict;}
  optional<uint64_t> SDRBT2020MaxBpc()const{return maximum;}
  ColorFormat GetColorFormat()const{return format;}
@@ -184,23 +191,24 @@ YUV_REQUESTED
 SUPPORT
 struct State {
  bool captured=true,success=true,formatCaptured=true; optional<uint64_t> queued,depth,range; bool restored=false;
+ uint64_t guard=0;
  bool Captured()const{return captured;}
  optional<uint64_t> Before(std::string_view name)const{return name==COLOR_FORMAT&&!formatCaptured?std::nullopt:optional<uint64_t>{0};}
- bool Stage(DRM&,bool restore,optional<uint64_t> broadcast,optional<uint64_t> format,optional<uint64_t> wideDepth){
-   restored=restore; range=broadcast; queued=format; depth=wideDepth; return success;
+ bool Stage(DRM&,bool restore,optional<uint64_t> broadcast,optional<uint64_t> format,optional<uint64_t> sdrDepth,uint64_t guardMode){
+   restored=restore; range=broadcast; queued=format; depth=sdrDepth; guard=guardMode; return success;
  }
 };
 struct Context:CWinSystemGbm {
  bool m_cb1RestoringPreferences=false,m_dvStopPending=false,m_hdrConversion=true,m_sdrConversion=true;
  optional<uint64_t> m_hdr10AutoColorFormat=0,m_cb1LimitedBroadcastRange=2;
  State m_cb1ConnectorState;
- struct {struct {struct {int gamut=2;}sdr;}policy;}m_dvSelection;
+ struct {struct {struct {int gamut=2;}sdr;}policy;bool hdr10Reference42212=false;}m_dvSelection;
  void SetHDR(void*){}
  optional<bool> signalOverride;
  void SetColorimetryForOutput(const int*,bool,optional<bool> yuv){signalOverride=yuv;}
- void StageSignal(){int signal=0; OUTPUT_SIGNAL}
+ void StageSignal(){int signal=0;const auto sdrDepth=SDRHDMIOutputDepth(); OUTPUT_SIGNAL}
  optional<int> m_sdrSignal=DVBRIDGE_GAMUT_BT2020;
- bool SignalChange(bool output,int gamut) {SIGNAL_CHANGE return signalChange;}
+ bool SignalChange(bool output,int gamut) {const auto sdrDepth=SDRHDMIOutputDepth();SIGNAL_CHANGE return signalChange;}
  bool StageCB1ConnectorPreferences(bool restore);
 };
 STAGE
@@ -240,10 +248,23 @@ int main(){
  assert(!d.StageCB1ConnectorPreferences(false) && !d.m_convertedSDRYuv422);
  d.m_cb1ConnectorState.formatCaptured=true;assert(d.StageCB1ConnectorPreferences(false));
  assert(d.StageCB1ConnectorPreferences(true));assert(d.m_cb1ConnectorState.restored&&!d.m_convertedSDRYuv422);
+ for (unsigned requested : {8u, 10u}) {
+   d.exactDepth=requested;
+   for (int gamut : {DVBRIDGE_GAMUT_BT709, DVBRIDGE_GAMUT_BT2020}) {
+     d.m_dvSelection.policy.sdr.gamut=gamut;
+     assert(d.StageCB1ConnectorPreferences(false));
+     assert(d.m_cb1ConnectorState.queued==1 && d.m_cb1ConnectorState.depth==requested);
+     assert(d.m_cb1ConnectorState.guard==SDRHDMIGuard(requested) && !d.m_convertedSDRYuv422);
+     d.StageSignal();assert(d.signalOverride==false);
+     assert(d.SignalChange(true,gamut));
+   }
+ }
+ assert(d.StageCB1ConnectorPreferences(true) && !d.m_cb1ConnectorState.depth);
  d.m_sdrConversion=false;assert(d.StageCB1ConnectorPreferences(false));assert(d.m_cb1ConnectorState.queued==0&&!d.m_convertedSDRYuv422);
 }
 """
-                code = (program.replace("ENUMS", enums).replace("SELECT", select)
+                code = (program.replace("ENUMS", enums).replace("GUARD_FUNCTION", guard)
+                        .replace("SELECT", select)
                         .replace("YUV_REQUESTED", yuv_requested).replace("SUPPORT", support)
                         .replace("STAGE", stage).replace("SIGNAL_CHANGE", signal_change).replace("OUTPUT_SIGNAL",output_signal))
                 self.compile_run(code)

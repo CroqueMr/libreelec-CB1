@@ -89,6 +89,7 @@ struct Window{
  void BeginDeferredOrdinaryVideo() @BEGIN_DEFERRED@
  bool m_dvActivating=false,m_dvRecoveryPending=false,m_dvSuperseded=false,m_dvRejectedSurface=false;
  bool m_sdrBT2020Rejected=false;
+ bool m_hdr10Reference42212Rejected=false;
  bool m_dvPriorHDRConversion=false,m_dvPriorSDRConversion=false,m_dvPriorGuiCompositing=false;
  bool m_hdrConversion=false,m_sdrConversion=false,m_dvFatalConsumed=false,m_dvFallbackActive=false;
  enum class PascalHDRMode {None,Conversion,Native};
