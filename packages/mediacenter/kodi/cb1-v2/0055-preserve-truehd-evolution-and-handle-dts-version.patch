@@ -1,4 +1,4 @@
-From f00be681ce1d8e59148d6cc13a988ae02a8e79a1 Mon Sep 17 00:00:00 2001
+From b7def1e4a0ee187ab6ce7590813ea40908e1cbc2 Mon Sep 17 00:00:00 2001
 From: Codex <codex@localhost>
 Date: Sat, 5 Dec 2026 23:40:26 +0100
 Subject: [PATCH] AudioEngine: preserve TrueHD Evolution and handle DTS core
@@ -8,11 +8,11 @@ Adapt pannal/xbmc commits 3c6f71526449 and 7381e9b50e83 by pannal.
 Preserve authenticated TrueHD metadata and fragmented headers. Respect
 the version-dependent DTS dialnorm field before modifying the core.
 ---
- xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp | 66 ++++++++++++++-----
- 1 file changed, 48 insertions(+), 18 deletions(-)
+ xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp | 69 ++++++++++++++-----
+ 1 file changed, 51 insertions(+), 18 deletions(-)
 
 diff --git a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
-index d03b762..a30e4e1 100644
+index d03b762..6027074 100644
 --- a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
 +++ b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
 @@ -589,8 +589,15 @@ void NeutralizeDtsDialnorm(uint8_t* data, unsigned int size)
@@ -53,7 +53,7 @@ index d03b762..a30e4e1 100644
          return skipped + skip;
        else
          possible = skipped;
-@@ -1225,9 +1236,11 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
+@@ -1225,9 +1236,14 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
    // if MLP
    for (; left; ++skip, ++data, --left)
    {
@@ -62,13 +62,16 @@ index d03b762..a30e4e1 100644
 -      return size;
 +    if (left < 8)
 +    {
++      // Let type detection keep scanning after a rejected TrueHD sync.
++      if (!m_hasSync)
++        return size;
 +      m_needBytes = 8;
 +      return skip;
 +    }
  
      // if its a major audio unit
      uint16_t length = ((data[0] & 0x0F) << 8 | data[1]) << 1;
-@@ -1235,8 +1248,13 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
+@@ -1235,8 +1251,13 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
      if (syncword == 0xf8726fba)
      {
        // we need 32 bytes to sync on a master audio unit
@@ -82,7 +85,7 @@ index d03b762..a30e4e1 100644
  
        // get the rate and ensure its valid
        int rate = (data[8] & 0xf0) >> 4;
-@@ -1251,8 +1269,13 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
+@@ -1251,8 +1272,13 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
          major_sync_size += 2 + extension_count * 2;
        }
  
@@ -96,7 +99,7 @@ index d03b762..a30e4e1 100644
  
        // verify the crc of the audio unit
        uint16_t crc = av_crc(m_crcTrueHD, 0, data + 4, major_sync_size - 4);
-@@ -1289,22 +1312,29 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
+@@ -1289,22 +1315,29 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
        if (!m_hasSync)
          continue;
  

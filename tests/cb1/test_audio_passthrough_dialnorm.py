@@ -293,6 +293,16 @@ class PassthroughDialnorm(unittest.TestCase):
                 expected = (seal_truehd(neutral) + minor) * 3
                 self.assertEqual(self.parse(stream + bytes(chunk), 't', chunk), expected)
 
+    def test_stream_detection_skips_invalid_truehd_header_without_losing_ac3(self):
+        bad_sync = bytearray(truehd_major(False))
+        bad_sync[12] ^= 1  # Invalidate the major sync CRC.
+        ac3 = self.encode('ac3', 48000, 'stereo', -27) * 3
+        for chunk in (512, 1024, 1536, 2048, 8192):
+            with self.subTest(chunk=chunk):
+                output = self.parse(bytes(bad_sync) + ac3 + bytes(chunk * 32), chunk=chunk)
+                self.assertEqual(len(output), len(ac3))
+                self.assertEqual(output, ac3)
+
     def test_dts_core_uses_version_aware_dialnorm(self):
         data = self.encode('dca', 48000, 'stereo')
         size = getbits(data, 46, 14) + 1
