@@ -1,0 +1,33 @@
+From 2bceaad27960eb6104628769128f17e9259ba33c Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 22:48:32 +0100
+Subject: [PATCH] kodi: dismiss the built-in dimmer after Linux resume
+
+OnSleep stops the screensaver timer. On Linux, OnWake neither starts
+it again nor dismisses an active Dim or Black saver. Use the existing
+power handler on wake while preserving DPMS and third-party savers.
+---
+ xbmc/powermanagement/PowerManager.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/xbmc/powermanagement/PowerManager.cpp b/xbmc/powermanagement/PowerManager.cpp
+index 24b6b25..a51add5 100644
+--- a/xbmc/powermanagement/PowerManager.cpp
++++ b/xbmc/powermanagement/PowerManager.cpp
+@@ -241,6 +241,13 @@ void CPowerManager::OnWake()
+ #endif
+   }
+   appPower->ResetScreenSaver();
++#elif defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++  // A scheduled wake must not power on the display or unlock an add-on screensaver.
++  const auto& saver = appPower->ScreensaverIdInUse();
++  if (appPower->IsInScreenSaver() && !appPower->IsDPMSActive() &&
++      (saver == "screensaver.xbmc.builtin.dim" || saver == "screensaver.xbmc.builtin.black"))
++    appPower->WakeUpScreenSaverAndDPMS();
++  appPower->ResetScreenSaver();
+ #endif
+ 
+   CServiceBroker::GetActiveAE()->Resume();
+-- 
+2.43.0
+
