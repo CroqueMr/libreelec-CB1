@@ -908,7 +908,7 @@
     "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
     "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "a4610b0a5464c1d962143c27da636c0155556415c1396811c792ef7a765968b4",
     "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-match-authored-lldv-trims-on-the-edid-grid.patch": "184002b49a620157b53916e4538c5e95fe9526c5d7bd68d98ce01ad3c4df86bc",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-match-authored-lldv-trims-on-the-edid-grid.patch": "ee9d00cffdaa24ff94bb80c8797b3e36e6d343dc3ce685ab4132afdacb9470db",
     "packages/mediacenter/kodi/cb1-v2/0058-pass-the-reported-lldv-trim-gamut.patch": "8ae0a3c34650e2f287a4829e7fdcd7591d30291fa17b1b2030c20fe2fbfe59ab"
   },
   "staging": {
