@@ -1,0 +1,83 @@
+From 267eb66c7057b81fdf8f674feb207281d4ac7740 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 6 Dec 2026 02:57:44 +0100
+Subject: [PATCH] libplacebo: collect Studio video scope samples
+
+---
+ src/include/libplacebo/cb1_processing.h |  5 ++++
+ src/shaders/colorspace.c                | 36 ++++++++++++++++++++++++-
+ 2 files changed, 40 insertions(+), 1 deletion(-)
+
+diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
+index 4238990..eceb656 100644
+--- a/src/include/libplacebo/cb1_processing.h
++++ b/src/include/libplacebo/cb1_processing.h
+@@ -8,6 +8,11 @@
+ #include <stdint.h>
+ #include <libplacebo/common.h>
+ 
++#define PL_CB1_SCOPE_WIDTH 96
++#define PL_CB1_SCOPE_HEIGHT 54
++#define PL_CB1_SCOPE_PIXELS (PL_CB1_SCOPE_WIDTH * PL_CB1_SCOPE_HEIGHT)
++#define PL_CB1_SCOPE_WORDS (768 + 2 * PL_CB1_SCOPE_PIXELS)
++
+ /* Principal HDR-to-SDR mapping. Threshold and knee use the source domain. */
+ struct pl_cb1_compressor {
+     float threshold_nits, ratio, knee_stops;
+diff --git a/src/shaders/colorspace.c b/src/shaders/colorspace.c
+index 4dd7cac..ef01f35 100644
+--- a/src/shaders/colorspace.c
++++ b/src/shaders/colorspace.c
+@@ -2769,7 +2769,8 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
+ {
+     if (!buffer || !primaries || !sh_require(sh, PL_SHADER_SIG_COLOR, 0, 0))
+         return;
+-    const int count = 256 * PL_MIN(buffer->params.size / (256 * sizeof(uint32_t)), 3u);
++    const int count = buffer->params.size >= PL_CB1_SCOPE_WORDS * sizeof(uint32_t)
++        ? PL_CB1_SCOPE_WORDS : 256 * PL_MIN(buffer->params.size / (256 * sizeof(uint32_t)), 3u);
+     if (offset + 256u > (unsigned) count)
+         return;
+     ident_t table = NULL_IDENT;
+@@ -2794,6 +2795,39 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
+     const pl_matrix3x3 xyz = pl_get_rgb2xyz_matrix(primaries);
+     ident_t weights = sh_var(sh,(struct pl_shader_var){
+         .var=pl_var_vec3("studio_peak_weights"),.data=xyz.m[1],.dynamic=true});
++    int width = 0, height = 0;
++    pl_shader_output_size(sh, &width, &height);
++    if (count == PL_CB1_SCOPE_WORDS && (rect || (width > 0 && height > 0))) {
++        const float full[4] = {0, 0, width, height};
++        const float *bounds = rect ? rect : full;
++        const float span[2] = {bounds[2]-bounds[0], bounds[3]-bounds[1]};
++        if (span[0] <= 0.0f || span[1] <= 0.0f)
++            return;
++        const float dimensions[2] = {PL_CB1_SCOPE_WIDTH, PL_CB1_SCOPE_HEIGHT};
++        const float interval[2] = {dimensions[0]/span[0], dimensions[1]/span[1]};
++        ident_t area = sh_var(sh,(struct pl_shader_var){
++            .var=pl_var_vec4("studio_scope_area"),.data=bounds,.dynamic=true});
++        ident_t pitch = sh_var(sh,(struct pl_shader_var){
++            .var=pl_var_vec2("studio_scope_pitch"),.data=interval,.dynamic=true});
++        // Only a pixel on the leading edge of each cell reaches storage.
++        // Onscreen's peak banks use the same samples while the analyzer is open.
++        GLSL("{vec2 pos=gl_FragCoord.xy; vec4 area="$";\n"
++             "if(all(greaterThanEqual(pos,area.xy))&&all(lessThan(pos,area.zw))){\n"
++             "vec2 sample_pos=(pos-area.xy)*"$";\n"
++             "if(all(lessThan(fract(sample_pos),"$"))){\n"
++             "uvec2 cell=min(uvec2(sample_pos),uvec2(%uu,%uu));\n"
++             "float luma=dot(color.rgb,"$")*"$";\n"
++             "if(!isnan(luma)&&!isinf(luma)){\n"
++             "uint value=floatBitsToUint(max(0.0,luma))+1u;\n"
++             "atomicMax("$"[%uu+((cell.x+37u*cell.y)&255u)],value);\n",
++             area,pitch,pitch,PL_CB1_SCOPE_WIDTH-1,PL_CB1_SCOPE_HEIGHT-1,
++             weights,SH_FLOAT_DYN(nits_per_unit),table,offset);
++        if (offset != 0)
++            GLSL("atomicMax("$"[%uu+cell.x+%uu*cell.y],value);\n",
++                 table,768 + (offset == 256 ? PL_CB1_SCOPE_PIXELS : 0),PL_CB1_SCOPE_WIDTH);
++        GLSL("}}}}\n");
++        return;
++    }
+     // Sparse regular sample of the actual film shader; striped buckets avoid
+     // contention on a single global atomic. Zero is reserved for no sample.
+     GLSL("{ vec2 pos=gl_FragCoord.xy; uvec2 p=uvec2(pos); if (((p.x|p.y)&7u)==0u");
+-- 
+2.43.0
+

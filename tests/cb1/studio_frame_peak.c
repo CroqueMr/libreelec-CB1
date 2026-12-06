@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <EGL/egl.h>
 #include <GLES3/gl31.h>
@@ -174,6 +175,58 @@ static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
     pl_tex_destroy(gpu,&out);
 }
 
+
+static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const float rect[4])
+{
+    static const uint32_t zero[PL_CB1_SCOPE_WORDS]={0};
+    pl_buf buf=pl_buf_create(gpu,pl_buf_params(.size=sizeof(zero),.host_readable=true,
+        .host_mapped=true,.storable=true,.initial_data=zero));
+    assert(buf && buf->data);
+    pl_fmt fmt=pl_find_fmt(gpu,PL_FMT_FLOAT,4,32,32,PL_FMT_CAP_SAMPLEABLE|PL_FMT_CAP_RENDERABLE);
+    assert(fmt);
+    size_t count=(size_t)width*height*4;
+    float *data=calloc(count,sizeof(*data));
+    assert(data);
+    for (size_t i=0;i<count/4;i++) {
+        const float nits=i%(size_t)width<(size_t)width/2 ? 200 : 400;
+        data[i*4]=data[i*4+1]=data[i*4+2]=nits/203;
+        data[i*4+3]=1;
+    }
+    pl_tex in=pl_tex_create(gpu,pl_tex_params(.w=width,.h=height,.format=fmt,.sampleable=true,.initial_data=data));
+    pl_tex out=pl_tex_create(gpu,pl_tex_params(.w=width,.h=height,.format=fmt,.renderable=true));
+    assert(in && out);
+    pl_dispatch_reset_frame(dp);
+    pl_shader sh=pl_dispatch_begin(dp);
+    assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+    const struct pl_color_space c={.primaries=PL_COLOR_PRIM_BT_2020,.transfer=PL_COLOR_TRC_LINEAR};
+    const float full[4]={0,0,width,height};
+    const float *bounds=rect?rect:full;
+    pl_shader_cb1_sample_source_peak(sh,buf,&c,true,bounds);
+    pl_shader_cb1_sample_output_peak(sh,buf,pl_raw_primaries_get(c.primaries),bounds);
+    assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+    assert(!pl_buf_poll(gpu,buf,1000000000));
+    uint32_t words[PL_CB1_SCOPE_WORDS];
+    memcpy(words,buf->data,sizeof(words));
+    const unsigned cols=PL_CB1_SCOPE_WIDTH;
+    for (unsigned i=0;i<PL_CB1_SCOPE_PIXELS;i++) {
+        if (!words[768+i] || !words[768+PL_CB1_SCOPE_PIXELS+i])
+            fprintf(stderr,"Missing %dx%d scope cell %u source %u output %u\n",
+                width,height,i,words[768+i],words[768+PL_CB1_SCOPE_PIXELS+i]);
+        assert(words[768+i] && words[768+PL_CB1_SCOPE_PIXELS+i]);
+        assert(words[768+i]==words[768+PL_CB1_SCOPE_PIXELS+i]);
+        if (i%cols!=0 && i%cols!=cols-1)
+            continue;
+        uint32_t sample=words[768+i]-1;
+        float measured;
+        memcpy(&measured,&sample,sizeof(measured));
+        assert(fabsf(measured-(i%cols ? 400 : 200))<.1f);
+    }
+    printf("Scopes %dx%d: all %d cells, same source and output geometry\n",
+        width,height,PL_CB1_SCOPE_PIXELS);
+    free(data);
+    pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
+}
+
 int main(void)
 {
     EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);assert(eglInitialize(d,NULL,NULL)&&eglBindAPI(EGL_OPENGL_ES_API));
@@ -192,6 +245,9 @@ int main(void)
     run(gl->gpu,dp,-0.0f,-0.0f,-0.0f,0,NULL);
     run(gl->gpu,dp,1000,0,0,262.7f,NULL);
     run(gl->gpu,dp,100,100,100,100,(float[4]){8,0,16,16});
+    scope_case(gl->gpu,dp,768,432,NULL);
+    scope_case(gl->gpu,dp,1024,432,NULL);
+    scope_case(gl->gpu,dp,800,540,(const float[4]){11.3f,40.5f,788.8f,499.2f});
     profile_case(gl->gpu,dp,true);
     profile_case(gl->gpu,dp,false);
     dynamic_case(gl->gpu,dp,true,true);
