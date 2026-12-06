@@ -904,7 +904,9 @@
     "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": "55acbc113c73e8c9068211cc51f7906b39a7bdc326daf5af0a7d0dee9c5ea8c7",
     "packages/mediacenter/kodi/cb1-v2/0054-lldv-rounded-cta-clock.patch": "a1731aafae2b1db33312ba502320df96a6851877f86e56cad73d593c624eb979",
     "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
-    "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2"
+    "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2",
+    "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
+    "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
