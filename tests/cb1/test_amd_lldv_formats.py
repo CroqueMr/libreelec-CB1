@@ -24,9 +24,10 @@ class AMDNativeFormats(unittest.TestCase):
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
-#include "drm_dvbridge_edid.h"
+typedef uint8_t u8;
 typedef uint32_t u32;
 typedef uint64_t u64;
+#include "drm_dvbridge.h"
 #define BIT(n) (1U<<(n))
 enum dce_version {FAMILIES};
 enum {AMDGPU_LLDV_RGB10_LAB=3,AMDGPU_LLDV_444_10=4,
@@ -49,6 +50,15 @@ static void checksum(unsigned char *p)
 {unsigned char sum=0;p[127]=0;for(unsigned i=0;i<127;i++)sum+=p[i];p[127]=-sum;}
 int main(void)
 {
+ assert(drm_dvbridge_lldv_timing(93,296703));
+ assert(drm_dvbridge_lldv_timing(93,296700));
+ assert(drm_dvbridge_lldv_timing(95,296700));
+ assert(drm_dvbridge_lldv_timing(94,297000));
+ assert(!drm_dvbridge_lldv_timing(94,296700));
+ assert(!drm_dvbridge_lldv_timing(0,296700));
+ assert(!drm_dvbridge_lldv_timing(96,296700));
+ assert(!drm_dvbridge_lldv_timing(93,296699));
+ assert(!drm_dvbridge_lldv_timing(93,296701));
  unsigned char bytes[256]={0},*b=bytes+128;
  const unsigned char magic[]={0,255,255,255,255,255,255,0};
  memcpy(bytes,magic,8);bytes[126]=1;b[0]=2;b[1]=3;b[2]=16;b[4]=0xeb;
@@ -67,11 +77,13 @@ int main(void)
  assert(amdgpu_dm_lldv_native_formats(&con.base)==both);
  con.base.display_info.max_tmds_clock=300000;
  assert(amdgpu_dm_lldv_native_formats(&con.base)==BIT(AMDGPU_LLDV_RGB10_LAB));
- con.base.display_info.max_tmds_clock=296702;
+ con.base.display_info.max_tmds_clock=296699;
  assert(!amdgpu_dm_lldv_native_formats(&con.base));
- con.base.display_info.max_tmds_clock=370878;
+ con.base.display_info.max_tmds_clock=296700;
  assert(amdgpu_dm_lldv_native_formats(&con.base)==BIT(AMDGPU_LLDV_RGB10_LAB));
- con.base.display_info.max_tmds_clock=370879;
+ con.base.display_info.max_tmds_clock=370874;
+ assert(amdgpu_dm_lldv_native_formats(&con.base)==BIT(AMDGPU_LLDV_RGB10_LAB));
+ con.base.display_info.max_tmds_clock=370875;
  assert(amdgpu_dm_lldv_native_formats(&con.base)==both);
  con.base.display_info.hdmi.scdc.supported=false;
  assert(amdgpu_dm_lldv_native_formats(&con.base)==BIT(AMDGPU_LLDV_RGB10_LAB));

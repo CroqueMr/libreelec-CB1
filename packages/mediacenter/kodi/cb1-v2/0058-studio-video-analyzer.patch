@@ -1,7 +1,7 @@
-From cf4fa3fa5f2b4fc090ef6347f456c1a7bd3db9c6 Mon Sep 17 00:00:00 2001
-From: Codex <codex@openai.com>
-Date: Sun, 6 Dec 2026 02:57:44 +0100
-Subject: [PATCH] kodi: collect Studio video scope samples
+From 28adb1ef1dc23e9427c8ca4a9d142b0d3807d807 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 18:00:08 +0100
+Subject: [PATCH] kodi: add live video analysis to CB1 Studio
 
 ---
  system/cb1-studio/index.html                  |  41 ++-
@@ -415,10 +415,10 @@ index 0000000..831b96b
 +}
 \ No newline at end of file
 diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
-index 9e24f40..2e049c1 100644
+index 6e23fd2..18495d8 100644
 --- a/system/cb1-studio/studio.css
 +++ b/system/cb1-studio/studio.css
-@@ -1008,3 +1008,43 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+@@ -1025,3 +1025,43 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
  #editor .tonal-slider .tonal-number, #editor .compressor-field .recipe-adjust { justify-self:start; width:max-content; }
  #editor .compact-sliders .compressor-field:has(input[type=range]) { grid-template-columns:1fr; }
  #editor .compact-sliders .compressor-field label { white-space:normal; overflow-wrap:anywhere; }
@@ -463,10 +463,10 @@ index 9e24f40..2e049c1 100644
 +#analyzer-highlight-mask[aria-pressed=true] { background:#44282b; }
 +#analyzer-shadow-mask[aria-pressed=true] { background:#263651; }
 diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
-index f82875c..6f5fff6 100644
+index 314e335..8c0110f 100644
 --- a/system/cb1-studio/studio.js
 +++ b/system/cb1-studio/studio.js
-@@ -458,6 +458,12 @@ function startStudio() {
+@@ -476,6 +476,12 @@ function startStudio() {
      if(!ok)throw Error('Copy unavailable. Select the text manually or download the log.');
    }
    const initialState={};let catalogue={profiles:[],assignments:{},circuits:[],descriptors:{}},state=initialState,page='profiles',tab='tone';
@@ -479,7 +479,7 @@ index f82875c..6f5fff6 100644
    let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
    const pendingPresets={};
    let selectedSlot=0,references=[null,null],referenceEpoch=[0,0],referenceErrors=['',''];
-@@ -2754,6 +2760,7 @@ function startStudio() {
+@@ -2772,6 +2778,7 @@ function startStudio() {
      const c=fullFrame?0:frameCrop?.crop||0,active=h-2*c;
      picture.style.setProperty('--frame-ratio',String(w/active));
      picture.style.setProperty('--frame-top',(-100*c/active)+'%');
@@ -487,7 +487,7 @@ index f82875c..6f5fff6 100644
    }
    function readFrameCrop(){
      if(!captureFrame||videoFrame.src!==captureFrame.image||videoFrame.hidden)return;
-@@ -2787,6 +2794,7 @@ function startStudio() {
+@@ -2805,6 +2812,7 @@ function startStudio() {
      status('capture-status',label);
      $('capture-status').title=reason;
      if(page==='editor'&&tab==='tone')renderGraph();
@@ -495,7 +495,7 @@ index f82875c..6f5fff6 100644
    }
    function waitCapture(label,reason){
      if(!captureFrame||!equalId(captureSerial,state.player?.serial)){clearCapture(label,reason);return;}
-@@ -2808,12 +2816,13 @@ function startStudio() {
+@@ -2826,12 +2834,13 @@ function startStudio() {
        waitCapture('Updating','Waiting for the current playback picture');
    }
    async function capture(){
@@ -510,7 +510,7 @@ index f82875c..6f5fff6 100644
      try{
        const f=await api('capture',{framePeak:tab==='tone'});
        if(!current())return;
-@@ -3420,6 +3429,7 @@ function startStudio() {
+@@ -3484,6 +3493,7 @@ function startStudio() {
      if(signedIn)await refreshCatalogue();
    }
    async function signOut(){
@@ -815,10 +815,10 @@ index 7330abf..ef159a4 100644
        SampleNativeStudioPeak(draw, buffer);
    }
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
-index 0e61f8f..96fcf4d 100644
+index 0c37f9f..095d3bc 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
-@@ -306,7 +306,7 @@ protected:
+@@ -307,7 +307,7 @@ protected:
    bool NativeStudioPeakRequested() const;
    void SampleNativeStudioPeak(const NativeCurveDraw& draw, const CPictureBuffer& buffer,
                                const std::function<bool(const float*)>& replay = {},
@@ -1143,18 +1143,18 @@ index 01b0107..d5ea05e 100644
      return request.size()==6 && request.contains("id") && request["id"].is_string() &&
             request["id"].get_ref<const std::string&>().size()<=64 &&
 diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
-index 368b157..c2adaed 100644
+index defcae2..aed7290 100644
 --- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
 +++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
-@@ -21,6 +21,7 @@
- #include "cores/DataCacheCore.h"
+@@ -24,6 +24,7 @@
+ #include "cores/AudioEngine/Utils/AEUtil.h"
  #include "cores/VideoSourceSideData.h"
  #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 +#include "cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h"
  #include "windowing/WinSystem.h"
  #include "windowing/GraphicContext.h"
  #ifdef HAVE_GBM
-@@ -41,6 +42,7 @@
+@@ -44,6 +45,7 @@
  #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
  #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h"
  #include "rendering/capture/CaptureService.h"
@@ -1162,7 +1162,7 @@ index 368b157..c2adaed 100644
  #include "rendering/capture/CaptureConvert.h"
  #include "guilib/FFmpegImage.h"
  #include "guilib/TextureFormats.h"
-@@ -75,7 +77,7 @@ bool IsStudioAsset(const std::string& path)
+@@ -78,7 +80,7 @@ bool IsStudioAsset(const std::string& path)
  {
    return path == "/cb1" || path == "/cb1/" || path == "/cb1/index.html" ||
        path == "/cb1/studio.js" || path == "/cb1/studio.css" ||
@@ -1171,7 +1171,7 @@ index 368b157..c2adaed 100644
  }
  Json Error(const char* reason) { return {{"version",1},{"ok",false},{"reason",reason}}; }
  #if defined(HAVE_DVBRIDGE)
-@@ -459,6 +461,41 @@ Json Catalogue(const Json& request,std::string_view op)
+@@ -502,6 +504,41 @@ Json Catalogue(const Json& request,std::string_view op)
    list["circuits"]=std::move(circuits);list["descriptors"]=std::move(descriptors);
    return list;
  }
@@ -1213,7 +1213,7 @@ index 368b157..c2adaed 100644
  Json Dispatch(const Json& request)
  {
    const auto op=request.value("op",std::string{});
-@@ -497,6 +534,8 @@ Json Dispatch(const Json& request)
+@@ -540,6 +577,8 @@ Json Dispatch(const Json& request)
    }
    if(op=="settingsRead" || op=="settingsApply")
      return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
@@ -1222,7 +1222,7 @@ index 368b157..c2adaed 100644
    if(op=="capture")return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() && request["framePeak"].get<bool>());
    if(op=="logRead" || op=="logDownload" || op=="sharePrepare" || op=="shareCreate")return CB1::Studio::HandleStudioLogRequest(request);
    if(op=="playback")return OnNativeOwner([request]{return PlaybackCommand(request);});
-@@ -540,7 +579,10 @@ void CHTTPStudioHandler::SetOwnerAccess(bool allowed)
+@@ -583,7 +622,10 @@ void CHTTPStudioHandler::SetOwnerAccess(bool allowed)
  {
  #if defined(HAVE_DVBRIDGE)
    if (!allowed)
@@ -1233,7 +1233,7 @@ index 368b157..c2adaed 100644
    studioOwnerQueue.SetAccess(allowed);
  #endif
  }
-@@ -678,6 +720,7 @@ MHD_RESULT CHTTPStudioHandler::HandleRequest()
+@@ -721,6 +763,7 @@ MHD_RESULT CHTTPStudioHandler::HandleRequest()
    if(path=="/cb1" || path=="/cb1/" || path=="/cb1/index.html"){asset="index.html";type="text/html; charset=utf-8";}
    else if(path=="/cb1/studio.js"){asset="studio.js";type="text/javascript; charset=utf-8";}
    else if(path=="/cb1/studio.css"){asset="studio.css";type="text/css; charset=utf-8";}
@@ -1601,6 +1601,3 @@ index 32269dd..a245e34 100644
    std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;
    bool RetireDVContext();
    bool ComposeDVPQGUI();
--- 
-2.43.0
-

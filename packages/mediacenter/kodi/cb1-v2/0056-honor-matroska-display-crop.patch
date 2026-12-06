@@ -1,0 +1,367 @@
+From 6e50ed188d14c6480fab128a36272a0d2fbb6627 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 6 Dec 2026 13:51:35 +0100
+Subject: [PATCH] VideoPlayer: honor Matroska crop before sizing the picture
+
+---
+ .../DVDCodecs/Video/DVDVideoCodec.cpp         |  2 ++
+ .../DVDCodecs/Video/DVDVideoCodec.h           |  2 ++
+ xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h |  1 +
+ .../DVDDemuxers/DVDDemuxFFmpeg.cpp            | 15 +++++++--
+ .../VideoPlayer/DVDDemuxers/DVDDemuxUtils.cpp | 31 +++++++++++++++++++
+ .../VideoPlayer/DVDDemuxers/DVDDemuxUtils.h   |  5 +++
+ xbmc/cores/VideoPlayer/DVDStreamInfo.cpp      |  4 +++
+ xbmc/cores/VideoPlayer/DVDStreamInfo.h        |  1 +
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   |  1 +
+ .../VideoRenderers/BaseRenderer.cpp           | 21 +++++++++++--
+ .../VideoPlayer/VideoRenderers/BaseRenderer.h |  3 ++
+ .../VideoRenderers/LinuxRendererGL.h          |  1 +
+ .../VideoRenderers/LinuxRendererGLES.h        |  1 +
+ .../VideoRenderers/OverlayRenderer.cpp        | 12 ++++---
+ .../VideoRenderers/RenderManager.cpp          |  3 ++
+ 15 files changed, 94 insertions(+), 9 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.cpp
+index a18f7a0..780b864 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.cpp
+@@ -72,6 +72,7 @@ void VideoPicture::Reset()
+   iHeight = 0;
+   iDisplayWidth = 0;
+   iDisplayHeight = 0;
++  containerCrop = {};
+ }
+ 
+ VideoPicture& VideoPicture::CopyRef(const VideoPicture &pic)
+@@ -116,6 +117,7 @@ bool VideoPicture::IsSameParams(const VideoPicture& pic) const
+ {
+   return this->iWidth == pic.iWidth && this->iHeight == pic.iHeight &&
+          this->iDisplayWidth == pic.iDisplayWidth && this->iDisplayHeight == pic.iDisplayHeight &&
++         this->containerCrop == pic.containerCrop &&
+          this->stereoMode == pic.stereoMode && this->color_primaries == pic.color_primaries &&
+          this->color_transfer == pic.color_transfer && this->hdrType == pic.hdrType &&
+          this->colorBits == pic.colorBits &&
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
+index 967df62..efe99bf 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h
+@@ -13,6 +13,7 @@
+ #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
+ #include "cores/VideoPlayer/Interface/DemuxPacket.h"
+ #include "cores/VideoPlayer/Process/ProcessInfo.h"
++#include "utils/Geometry.h"
+ 
+ extern "C" {
+ #include <libavcodec/avcodec.h>
+@@ -113,6 +114,7 @@ public:
+   unsigned int iHeight;
+   unsigned int iDisplayWidth;           //< width of the picture without black bars
+   unsigned int iDisplayHeight;          //< height of the picture without black bars
++  CRectInt containerCrop;
+ 
+ private:
+   VideoPicture(VideoPicture const&) = default;
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+index 2b73c5e..83992d5 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemux.h
+@@ -160,6 +160,7 @@ public:
+   int iHeight = 0; // height of the stream reported by the demuxer
+   int iWidth = 0; // width of the stream reported by the demuxer
+   double fAspect = 0; // display aspect of stream
++  CRectInt containerCrop; // Visible rectangle in the coded frame.
+   bool bVFR = false; // variable framerate
+   bool bPTSInvalid = false; // pts cannot be trusted (avi's).
+   bool bForcedAspect = false; // aspect is forced from container
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index 1c92ec9..6b24f6f 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -2237,8 +2237,19 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
+         st->iWidth = pStream->codecpar->width;
+         st->iHeight = pStream->codecpar->height;
+         st->fAspect = SelectAspect(pStream, st->bForcedAspect);
+-        if (pStream->codecpar->height)
+-          st->fAspect *= (double)pStream->codecpar->width / pStream->codecpar->height;
++        if (m_bMatroska)
++          st->containerCrop = CDVDDemuxUtils::GetMatroskaCrop(*pStream->codecpar);
++
++        // Matroska's SAR describes the visible image after PixelCrop.
++        if (!st->containerCrop.IsEmpty())
++        {
++          if (st->fAspect <= 0.0)
++            st->fAspect = 1.0;
++          st->fAspect *= static_cast<double>(st->containerCrop.Width()) / st->containerCrop.Height();
++          st->bForcedAspect = true;
++        }
++        else if (st->iHeight)
++          st->fAspect *= static_cast<double>(st->iWidth) / st->iHeight;
+         st->iOrientation = 0;
+         st->iBitsPerPixel = pStream->codecpar->bits_per_coded_sample;
+ 
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.cpp
+index 0242a5b..40664a7 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.cpp
+@@ -8,6 +8,14 @@
+ 
+ #include "DVDDemuxUtils.h"
+ 
++extern "C"
++{
++#include <libavcodec/codec_par.h>
++#include <libavcodec/packet.h>
++#include <libavcodec/version.h>
++#include <libavutil/intreadwrite.h>
++}
++
+ #include "cores/VideoPlayer/Interface/DemuxCrypto.h"
+ #include "utils/MemUtils.h"
+ #include "utils/log.h"
+@@ -264,3 +272,26 @@ double CDVDDemuxUtils::FrameRateFromStatistics(const std::string& frames,
+   const double totalSeconds = hours * 3600.0 + minutes * 60.0 + seconds;
+   return totalSeconds > 0.0 ? frameCount / totalSeconds : 0.0;
+ }
++
++CRectInt CDVDDemuxUtils::GetMatroskaCrop(const AVCodecParameters& codec)
++{
++#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 10, 100)
++  const auto* side = av_packet_side_data_get(codec.coded_side_data, codec.nb_coded_side_data,
++                                             AV_PKT_DATA_FRAME_CROPPING);
++  if (side && side->data && side->size >= 16 && codec.width > 0 && codec.height > 0)
++  {
++    const uint32_t top = AV_RL32(side->data);
++    const uint32_t bottom = AV_RL32(side->data + 4);
++    const uint32_t left = AV_RL32(side->data + 8);
++    const uint32_t right = AV_RL32(side->data + 12);
++    if ((top | bottom | left | right) != 0 &&
++        uint64_t{left} + right < static_cast<unsigned int>(codec.width) &&
++        uint64_t{top} + bottom < static_cast<unsigned int>(codec.height))
++      return {static_cast<int>(left), static_cast<int>(top), codec.width - static_cast<int>(right),
++              codec.height - static_cast<int>(bottom)};
++  }
++#else
++  (void)codec;
++#endif
++  return {};
++}
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h
+index 8bccf93..009e8af 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h
+@@ -8,6 +8,8 @@
+ 
+ #pragma once
+ 
++#include "utils/Geometry.h"
++
+ #include "cores/VideoPlayer/Interface/DemuxPacket.h"
+ 
+ #include <chrono>
+@@ -27,9 +29,12 @@ struct ChapterFFmpeg
+   std::string m_name;
+ };
+ 
++struct AVCodecParameters;
++
+ class CDVDDemuxUtils
+ {
+ public:
++  static CRectInt GetMatroskaCrop(const AVCodecParameters& codec);
+   //! How far in a first chapter may start and still count as starting at zero: longer than a
+   //! keyframe interval, shorter than anything worth seeking to.
+   static constexpr std::chrono::milliseconds KEYFRAME_OFFSET_LIMIT{1000};
+diff --git a/xbmc/cores/VideoPlayer/DVDStreamInfo.cpp b/xbmc/cores/VideoPlayer/DVDStreamInfo.cpp
+index 4264dcc..99dfd30 100644
+--- a/xbmc/cores/VideoPlayer/DVDStreamInfo.cpp
++++ b/xbmc/cores/VideoPlayer/DVDStreamInfo.cpp
+@@ -83,6 +83,7 @@ void CDVDStreamInfo::Clear()
+   profile  = 0;
+   ptsinvalid = false;
+   forced_aspect = false;
++  containerCrop = {};
+   bitsperpixel = 0;
+   hdrType = StreamHdrType::HDR_TYPE_NONE;
+   preferHybridHDR10Plus = false;
+@@ -143,6 +144,7 @@ bool CDVDStreamInfo::Equal(const CDVDStreamInfo& right, int compare)
+   || profile != right.profile
+   || ptsinvalid != right.ptsinvalid
+   || forced_aspect != right.forced_aspect
++  || containerCrop != right.containerCrop
+   || bitsperpixel != right.bitsperpixel
+   || bitdepth != right.bitdepth
+   || vfr != right.vfr
+@@ -262,6 +264,7 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
+   profile  = right.profile;
+   ptsinvalid = right.ptsinvalid;
+   forced_aspect = right.forced_aspect;
++  containerCrop = right.containerCrop;
+   orientation = right.orientation;
+   bitsperpixel = right.bitsperpixel;
+   bitdepth = right.bitdepth;
+@@ -340,6 +343,7 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
+     vfr       = stream->bVFR;
+     ptsinvalid = stream->bPTSInvalid;
+     forced_aspect = stream->bForcedAspect;
++    containerCrop = stream->containerCrop;
+     orientation = stream->iOrientation;
+     bitsperpixel = stream->iBitsPerPixel;
+     bitdepth = stream->bitDepth;
+diff --git a/xbmc/cores/VideoPlayer/DVDStreamInfo.h b/xbmc/cores/VideoPlayer/DVDStreamInfo.h
+index cfc47bf..1afe451 100644
+--- a/xbmc/cores/VideoPlayer/DVDStreamInfo.h
++++ b/xbmc/cores/VideoPlayer/DVDStreamInfo.h
+@@ -66,6 +66,7 @@ public:
+   int height; // height of the stream reported by the demuxer
+   int width; // width of the stream reported by the demuxer
+   double aspect; // display aspect as reported by demuxer
++  CRectInt containerCrop;
+   bool vfr; // variable framerate
+   bool stills; // there may be odd still frames in video
+   int level; // encoder level of the stream reported by the decoder. used to qualify hw decoders.
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index e801270..791b354 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -909,6 +909,7 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
+       m_picture.pts = m_picture.dts;
+ 
+     // use forced aspect if any
++    m_picture.containerCrop = m_hints.containerCrop;
+     if (m_fForcedAspectRatio != 0.0f)
+     {
+       m_picture.iDisplayWidth = (int) (m_picture.iDisplayHeight * m_fForcedAspectRatio);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp
+index d31d8a0..b2b936d 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.cpp
+@@ -284,6 +284,16 @@ void CBaseRenderer::CalculateFrameAspectRatio(unsigned int desired_width, unsign
+ {
+   m_sourceFrameRatio = (float)desired_width / desired_height;
+ 
++  if (!m_containerCrop.IsEmpty())
++  {
++    if (SupportsContainerCrop())
++      return;
++
++    // Surface renderers that display the whole buffer still need its original ratio.
++    m_sourceFrameRatio *= static_cast<float>(m_sourceWidth) / m_sourceHeight *
++                          m_containerCrop.Height() / m_containerCrop.Width();
++  }
++
+   // Check whether mplayer has decided that the size of the video file should be changed
+   // This indicates either a scaling has taken place (which we didn't ask for) or it has
+   // found an aspect ratio parameter from the file, and is changing the frame size based
+@@ -381,6 +391,14 @@ void CBaseRenderer::ManageRenderArea()
+       break;
+   }
+ 
++  if (SupportsContainerCrop() && !m_containerCrop.IsEmpty())
++  {
++    CRect visible(m_sourceRect);
++    visible.Intersect(CRect(m_containerCrop));
++    if (!visible.IsEmpty())
++      m_sourceRect = visible;
++  }
++
+   // Only a cropped eye needs the per-eye aspect; a full frame keeps its own.
+   const bool eyeCropped =
+       (stereo_view == RenderStereoView::LEFT || stereo_view == RenderStereoView::RIGHT);
+@@ -399,8 +417,7 @@ void CBaseRenderer::ManageRenderArea()
+ 
+ void CBaseRenderer::FitActiveArea(float& aspectRatio)
+ {
+-  const CRect frame(0.0f, 0.0f, static_cast<float>(m_sourceWidth),
+-                    static_cast<float>(m_sourceHeight));
++  const CRect frame(m_sourceRect);
+   CRect area(m_activeArea);
+   area.Intersect(frame);
+   if (area.IsEmpty() || area == frame)
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.h b/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.h
+index 189755d..aaf8e3c 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/BaseRenderer.h
+@@ -149,6 +149,7 @@ public:
+   \param view is the entire target rendering area for the video (including black bars)
+   */
+   void GetVideoRect(CRect& source, CRect& dest, CRect& view) const;
++  void SetContainerCrop(const CRectInt& crop) { m_containerCrop = crop; }
+   float GetAspectRatio() const;
+   unsigned int GetOrientation() const { return m_renderOrientation; }
+ 
+@@ -231,6 +232,8 @@ protected:
+ 
+   CRect m_destRect;
+   CRect m_sourceRect;
++  virtual bool SupportsContainerCrop() const { return false; }
++  CRectInt m_containerCrop;
+   CRect m_viewRect;
+   CRect m_activeArea;
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+index d7ea3db..5c3449c 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+@@ -69,6 +69,7 @@ public:
+   static bool Register();
+ 
+   // Player functions
++  bool SupportsContainerCrop() const override { return true; }
+   bool Configure(const VideoPicture &picture, float fps, unsigned int orientation) override;
+   bool IsConfigured() override { return m_bConfigured; }
+   void AddVideoPicture(const VideoPicture &picture, int index) override;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 0e61f8f..0c37f9f 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -73,6 +73,7 @@ public:
+   static bool Register();
+ 
+   // Player functions
++  bool SupportsContainerCrop() const override { return true; }
+   bool Configure(const VideoPicture& picture, float fps, unsigned int orientation) override;
+   bool IsConfigured() override { return m_bConfigured; }
+   void AddVideoPicture(const VideoPicture& picture, int index) override;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+index 89dbf0b..43a50c9 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+@@ -306,13 +306,15 @@ SRenderState CRenderer::ComputeBaseState(const COverlay* o) const
+       float scale_x = m_rd.Width() / m_rs.Width();
+       float scale_y = m_rd.Height() / m_rs.Height();
+ 
+-      state.x *= scale_x;
+-      state.y *= scale_y;
++      if (o->m_pos == COverlay::POSITION_ABSOLUTE)
++      {
++        state.x -= m_rs.x1;
++        state.y -= m_rs.y1;
++      }
++      state.x = m_rd.x1 + state.x * scale_x;
++      state.y = m_rd.y1 + state.y * scale_y;
+       state.width *= scale_x;
+       state.height *= scale_y;
+-
+-      state.x += m_rd.x1;
+-      state.y += m_rd.y1;
+     }
+   }
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+index af02876..eab727e 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -264,7 +264,10 @@ bool CRenderManager::Configure()
+ 
+   CreateRenderer();
+   if (m_pRenderer)
++  {
+     m_pRenderer->SetVideoSettings(m_playerPort->GetVideoSettings());
++    m_pRenderer->SetContainerCrop(m_pConfigPicture->containerCrop);
++  }
+   bool result;
+ #if defined(CB1_HAS_HDR10_AI) && defined(HAVE_LIBVA) && defined(HAVE_GBM) && defined(HAS_GLES)
+   if (retained == DVHandoff::Native || retained == DVHandoff::HDR10)
+-- 
+2.43.0
+

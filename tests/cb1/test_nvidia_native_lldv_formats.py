@@ -19,6 +19,25 @@ class NvidiaNativeLldvFormats(unittest.TestCase):
         return (Path(os.environ['CB1_NVIDIA_SOURCE']) /
                 'src/common/inc/nvkms-lldv-formats.h').read_text()
 
+    def test_rounded_fractional_clock_requires_24_or_30_hz_cta_timing(self):
+        timing = self.native('kernel-open/nvidia-drm/nvidia-drm-connector.c', 'nv_drm_lldv_cta_timing')
+        self.compile_run(r'''
+#include <assert.h>
+#include <stdbool.h>
+struct drm_display_mode { unsigned clock, vic; };
+#define drm_match_cea_mode(mode) ((mode)->vic)
+''' + timing + r'''
+int main(void){
+ struct drm_display_mode mode = {296700,93};
+ assert(nv_drm_lldv_cta_timing(&mode));
+ mode.vic=95;assert(nv_drm_lldv_cta_timing(&mode));
+ mode.vic=94;assert(!nv_drm_lldv_cta_timing(&mode));
+ mode.clock=297000;assert(nv_drm_lldv_cta_timing(&mode));
+ mode.vic=0;assert(!nv_drm_lldv_cta_timing(&mode));
+ mode.vic=93;mode.clock=296701;assert(!nv_drm_lldv_cta_timing(&mode));
+}
+''')
+
     def test_vendor_depth_selector_rejects_turing_ten_even_with_422_twelve_ceiling(self):
         native = self.native('src/nvidia-modeset/src/nvkms-evo.c', 'ChooseColorBpc')
         self.compile_run(r'''

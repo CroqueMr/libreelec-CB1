@@ -22,7 +22,7 @@ class AudioInformationLabels(unittest.TestCase):
         util = (TREE/'xbmc/cores/AudioEngine/Utils/AEUtil.cpp').read_text()
         code = r'''
 #include "cores/AudioEngine/Utils/AEAudioSourceInfo.h"
-#include "cores/AudioEngine/Utils/AEChannelData.h"
+#include "cores/AudioEngine/Utils/AEAudioFormat.h"
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavutil/channel_layout.h>
@@ -35,15 +35,11 @@ IDS
 constexpr int CURRENT_STREAM=-1,FLAG_COMMENT=8,FLAG_VISUAL_IMPAIRED=256;
 struct Language {std::string value="English";std::string GetEnglishName()const{return value;}};
 struct AudioStreamInfo{bool valid=true;AE::AudioSourceInfo source;Language language;int bitrate=0,flags=0;};
-struct CAEChannelInfo {uint64_t mask=AV_CH_LAYOUT_STEREO;unsigned count=2;unsigned Count()const{return count;}};
-struct CAEStreamInfo{enum DataType{STREAM_TYPE_NULL,STREAM_TYPE_AC3,STREAM_TYPE_DTS_512,STREAM_TYPE_DTS_1024,STREAM_TYPE_DTS_2048,STREAM_TYPE_DTSHD,STREAM_TYPE_DTSHD_CORE,STREAM_TYPE_EAC3,STREAM_TYPE_MLP,STREAM_TYPE_TRUEHD,STREAM_TYPE_DTSHD_MA};
- DataType m_type=STREAM_TYPE_NULL;};
-struct AEAudioFormat{AEDataFormat m_dataFormat=AE_FMT_S24NE4;unsigned m_sampleRate=48000;CAEChannelInfo m_channelLayout;CAEStreamInfo m_streamInfo;};
 namespace AE{enum class SinkMode{Unknown,PCM,Passthrough,Transcoded};struct SinkInfo{AEAudioFormat format;SinkMode mode=SinkMode::Unknown;};}
 struct CAEUtil {
  static unsigned DataFormatToBits(AEDataFormat dataFormat) BITS
  static unsigned DataFormatToUsedBits(AEDataFormat dataFormat) USED
- static uint64_t GetAVChannelLayout(const CAEChannelInfo& channels){return channels.mask;}
+ static uint64_t GetAVChannelLayout(const CAEChannelInfo& info) @@LAYOUT@@
 };
 struct StringUtils {template<typename... T>static std::string Format(fmt::format_string<T...> pattern,T&&... args){return fmt::format(pattern,std::forward<T>(args)...);}};
 AudioStreamInfo selected;
@@ -57,7 +53,7 @@ struct Provider{std::shared_ptr<App> m_appPlayer=std::make_shared<App>();
  bool get(Info info,std::string& value){switch(info.GetInfo()){BRANCH default:return false;}return false;}
  std::string label(int id){std::string value;if(!get({id},value))return {};return value;}};
 int main(){
- Provider p;auto& s=selected.source;s.valid=true;s.codec=AV_CODEC_ID_TRUEHD;s.profile=AV_PROFILE_TRUEHD_ATMOS;
+ Provider p;engine.current.format.m_dataFormat=AE_FMT_S24NE4;auto& s=selected.source;s.valid=true;s.codec=AV_CODEC_ID_TRUEHD;s.profile=AV_PROFILE_TRUEHD_ATMOS;
  s.uniqueId=4;s.demuxerId=9;s.channels=8;s.channelMask=AV_CH_LAYOUT_7POINT1;s.bitsPerSample=24;s.sampleRate=48000;
  s.bedChannels=6;s.objects=11;s.presentation=16;s.dialnorm=-27;
  cache.source=s;cache.bitrate=4200000;
@@ -70,13 +66,13 @@ int main(){
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCELANGUAGE)=="English");
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCEBITRATE)=="4.2 Mb/s");
  engine.current.mode=AE::SinkMode::Passthrough;engine.current.format.m_sampleRate=192000;
- engine.current.format.m_channelLayout={0,8};engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_TRUEHD;
+ engine.current.format.m_channelLayout=AE_CH_LAYOUT_7_1;engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_TRUEHD;
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT)=="Passthrough");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTDATA)=="RAW");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCHANNELS).empty());
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC).empty());
  engine.current.mode=AE::SinkMode::PCM;engine.current.format.m_sampleRate=48000;
- engine.current.format.m_channelLayout={AV_CH_LAYOUT_STEREO,2};
+ engine.current.format.m_channelLayout=AE_CH_LAYOUT_2_0;
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT)=="PCM decoded");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTDATA)=="24-bit / 48 kHz");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCHANNELS)=="stereo");
@@ -99,13 +95,14 @@ int main(){
  p.m_appPlayer->hasAudio=false;
  for(int id=0;id<13;++id)assert(p.label(id).empty());
 }
-'''.replace('IDS',ids).replace('BRANCH',branch).replace('BITS',body(util,'unsigned int CAEUtil::DataFormatToBits(')).replace('USED',body(util,'unsigned int CAEUtil::DataFormatToUsedBits('))
+'''.replace('IDS',ids).replace('BRANCH',branch).replace('BITS',body(util,'unsigned int CAEUtil::DataFormatToBits(')).replace('USED',body(util,'unsigned int CAEUtil::DataFormatToUsedBits(')).replace('@@LAYOUT@@',body(util,'uint64_t CAEUtil::GetAVChannelLayout('))
         prefix=Path(os.environ.get('FFMPEG_AUDIO_TEST_PREFIX',os.environ['FFMPEG_TEST_PREFIX']))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'check.cpp').write_text(code)
             build=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined','-I'+str(TREE/'xbmc'),
                 '-I'+str(prefix/'include'),str(root/'check.cpp'),
                 str(TREE/'xbmc/cores/AudioEngine/Utils/AEAudioSourceInfo.cpp'),
+                str(TREE/'xbmc/cores/AudioEngine/Utils/AEChannelInfo.cpp'),
                 '-L'+str(prefix/'lib'),'-lavcodec','-lavutil','-lfmt','-o',str(root/'check')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr[-6000:])
             run=subprocess.run([str(root/'check')],env=dict(os.environ,LD_LIBRARY_PATH=str(prefix/'lib')),capture_output=True,text=True)

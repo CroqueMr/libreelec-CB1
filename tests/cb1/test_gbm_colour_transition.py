@@ -241,10 +241,12 @@ int main() {
         source = (self.root / "xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.cpp").read_text()
         body = method(source, "VideoPicture::IsSameParams")
         compile_run(self, r'''
+#include "utils/Geometry.h"
 #include <cassert>
 struct VideoPicture {
  int iWidth=1920,iHeight=1080,iDisplayWidth=1920,iDisplayHeight=1080;
  int stereoMode=0,color_primaries=1,color_transfer=1,hdrType=0,colorBits=8;
+ CRectInt containerCrop;
  bool CompareDisplayMetadata(const VideoPicture&) const {return true;}
  bool IsSameParams(const VideoPicture&) const;
 };
@@ -252,7 +254,7 @@ BODY
 int main(){VideoPicture configured,buffered;assert(configured.IsSameParams(buffered));
  buffered.colorBits=10;assert(!configured.IsSameParams(buffered));
  configured.colorBits=10;assert(configured.IsSameParams(buffered));}
-'''.replace("BODY", body))
+'''.replace("BODY", body), ("-I", str(self.root / "xbmc")))
         for backend in ("GL", "GLES"):
             renderer = (self.root / f"xbmc/cores/VideoPlayer/VideoRenderers/LinuxRenderer{backend}.cpp").read_text()
             addition = method(renderer, f"CLinuxRenderer{backend}::AddVideoPicture")

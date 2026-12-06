@@ -2477,5 +2477,31 @@
       "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth.",
       "src/nvidia-modeset/src/nvkms.c": "Use the private kernel-only output-depth query; preserve zero for invalid ownership or unknown native depth."
     }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9013-hdr10plus-retire-inherited-frame.patch": {
+    "owner": "Retire the inherited HDR10+ frame metadata when the output transaction replaces it.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-modeset.c": "Retire the inherited HDR10+ frame metadata when the output transaction replaces it."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9014-lldv-rounded-cta-clock.patch": {
+    "owner": "Accept NVIDIA's EDID-rounded 296700 kHz clock for fractional CTA VIC 93 and 95 after DRM timing validation.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Accept NVIDIA's EDID-rounded 296700 kHz clock for fractional CTA VIC 93 and 95 after DRM timing validation."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9012-lldv-rounded-cta-clock.patch": {
+    "owner": "Accept NVIDIA's EDID-rounded 296700 kHz clock for fractional CTA VIC 93 and 95 after DRM timing validation.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Accept NVIDIA's EDID-rounded 296700 kHz clock for fractional CTA VIC 93 and 95 after DRM timing validation."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": {
+    "owner": "Recognize rounded fractional CTA clocks for native AMD and Intel LLDV selection.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Accept the rounded clock in LLDV setup, the Polaris timing recheck and connector capability limits.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Apply the common LLDV timing guard in the shared i915 and Xe display code.",
+      "include/drm/drm_dvbridge.h": "Define canonical and rounded fractional CTA timing admission."
+    }
   }
 }
