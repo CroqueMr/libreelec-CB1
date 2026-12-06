@@ -79,8 +79,11 @@ struct CLinuxRendererGLES {
  unsigned m_sourceWidth=3840,m_sourceHeight=2160,m_renderOrientation=0,m_iFlags=0;
  bool m_alwaysClip=false;
  CRect m_sourceRect,m_destRect,m_viewRect,m_activeArea;
+ CRectInt m_containerCrop;
+ float authoredAspect=0.0f;
+ bool SupportsContainerCrop()const{return true;}
  Buffer m_buffers[1];
- float GetAspectRatio()const{return float(m_sourceWidth)/m_sourceHeight;}
+ float GetAspectRatio()const{return authoredAspect>0 ? authoredAspect : float(m_sourceWidth)/m_sourceHeight;}
  float GetPerEyeAspectRatio()const{return GetAspectRatio();}
  void ReorderDrawPoints(){}
  void SetActiveArea(const CRect& area){m_activeArea=area;}
@@ -131,6 +134,20 @@ int main(){
  // Packed stereo is out of scope.
  r.SetViewMode(ViewModeActiveArea);r.m_iFlags=CONF_FLAGS_STEREO_MODE_SBS;
  r.Render(&scope);expect(r,frame,frame);
+ // A container crop stays in coded coordinates across view modes and L5 changes.
+ r.m_iFlags=0;
+ r.m_sourceWidth=384;r.m_sourceHeight=216;
+ r.m_containerCrop=CRectInt(48,0,336,216);r.authoredAspect=1.5f;
+ const CRect visible(48,0,336,216),pillarboxed(300,0,3540,2160);
+ for(const auto mode:{ViewModeNormal,ViewModeAuto,ViewModeActiveArea}){
+  r.SetViewMode(mode);r.Render(nullptr);expect(r,visible,pillarboxed);
+ }
+ const Metadata larger=l5(24,24,0,0);
+ r.Render(&larger);expect(r,visible,pillarboxed);
+ r.m_containerCrop=CRectInt(16,0,304,216);r.Render(nullptr);
+ expect(r,CRect(16,0,304,216),pillarboxed);
+ r.m_containerCrop={};r.authoredAspect=0.0f;r.Render(nullptr);
+ expect(r,CRect(0,0,384,216),frame);
 }
 '''
         for key, text, signature in [

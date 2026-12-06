@@ -497,7 +497,7 @@
     "tests/cb1/test_frame_packing_gap.py": "b2b76548ad7a2f74db3d54233ea5929be494dbb85e256e06b1bb0a70612a8b32",
     "tests/cb1/test_gbm_colour_buffer.py": "ec923225bc98eb85b4e9d13c9ec24d53805cd3aada16cf35cfad7491785af3ee",
     "tests/cb1/test_gbm_colour_owner.py": "a3211843768bae9be3765d0b3dfd785520b38e5487d6f11342b3b3f961e706db",
-    "tests/cb1/test_gbm_colour_transition.py": "8986aa08e196450198c8ce29d075371a07ac0a001f0ffff741f3954363bb1c10",
+    "tests/cb1/test_gbm_colour_transition.py": "f290751225f2b64fd20654afc067e2f2ab31ee8477265fa9d39a021bdc21ebb4",
     "tests/cb1/test_gbm_front_buffer.py": "45e7e92170798d801dac03e0decd2bf47b860d75b115bc9063c43f5d4b191f52",
     "tests/cb1/test_generated_curve_budget.py": "75eb6e17d9167b0919654b77bd55c7745cde2b2615de84d464c03ec244c5e074",
     "tests/cb1/test_generated_inherited_refusal.py": "313e85e50eff864aa49c68a9f070e2834e5d2723663331a7f9b098636a9c2c37",
@@ -579,7 +579,7 @@
     "tests/cb1/test_native_video_ordinary.py": "61997ab907e1218d486a14c59a1f465fbee281ec7c111fd0c150b8bbadea41dc",
     "tests/cb1/test_native_video_producer.py": "20dc85c2b12f548f527de4b659190975f56643121bf789aebee9568d0f707e00",
     "tests/cb1/test_native_video_screenshot.py": "332725e0322093ccbe8e2e75f4ac12b255bc89d9d4a34fb129348bc7413112e5",
-    "tests/cb1/test_native_video_sidedata.py": "f6068f92bb627be4473070206cbcabe5cc272218e659c90bb034ccd3a983cdf1",
+    "tests/cb1/test_native_video_sidedata.py": "4357ea8067137d0904d475a2b878f07c61f71f44b5b06e6f84b5fff298ba2626",
     "tests/cb1/test_native_video_telemetry.py": "3fcc9527f14ca03b050a19abe8395c0dc882730b4650061c2b1771b9864e1318",
     "tests/cb1/test_nvidia_buffer_restore.py": "fb17ee586bf6272ec08233969ec0313b6168080bed32cb869b2c3d266a868aaf",
     "tests/cb1/test_nvidia_dual_mode.py": "db0b5636ebb28470e11657d51732a014627fc0460956b5d1aa2f0d8e2061ed23",
@@ -904,7 +904,9 @@
     "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": "55acbc113c73e8c9068211cc51f7906b39a7bdc326daf5af0a7d0dee9c5ea8c7",
     "packages/mediacenter/kodi/cb1-v2/0054-lldv-rounded-cta-clock.patch": "a1731aafae2b1db33312ba502320df96a6851877f86e56cad73d593c624eb979",
     "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
-    "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2"
+    "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2",
+    "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
+    "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
