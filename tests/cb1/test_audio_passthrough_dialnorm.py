@@ -272,6 +272,53 @@ class PassthroughDialnorm(unittest.TestCase):
         self.assertEqual(self.parse(atmos * 2, 't'), seal_truehd(expected) * 2)
         self.assertEqual(self.parse(seal_truehd(expected) * 2, 't'), seal_truehd(expected) * 2)
 
+    def test_truehd_preserves_evolution_and_retains_fragmented_sync(self):
+        legacy = truehd_major(True)
+        evolution = bytearray(legacy)
+        evolution[14] |= 0x10  # Evolution data declaration
+        protected = seal_truehd(evolution)
+        neutral = bytearray(legacy)
+        putbits(neutral, 244, 5, 31)
+
+        minor = bytearray(32)
+        minor[1] = len(minor) // 2
+        minor[2] = 6  # header parity, including the optional substream word
+        minor[4] = 0x80
+        for chunk in (7, 9, 17, 33, 64):
+            with self.subTest(chunk=chunk):
+                # Supply the next fragment so any complete buffered packet is returned.
+                stream = (protected + minor) * 3
+                self.assertEqual(self.parse(stream + bytes(chunk), 't', chunk), stream)
+                stream = (legacy + minor) * 3
+                expected = (seal_truehd(neutral) + minor) * 3
+                self.assertEqual(self.parse(stream + bytes(chunk), 't', chunk), expected)
+
+    def test_stream_detection_skips_invalid_truehd_header_without_losing_ac3(self):
+        bad_sync = bytearray(truehd_major(False))
+        bad_sync[12] ^= 1  # Invalidate the major sync CRC.
+        ac3 = self.encode('ac3', 48000, 'stereo', -27) * 3
+        for chunk in (512, 1024, 1536, 2048, 8192):
+            with self.subTest(chunk=chunk):
+                output = self.parse(bytes(bad_sync) + ac3 + bytes(chunk * 32), chunk=chunk)
+                self.assertEqual(len(output), len(ac3))
+                self.assertEqual(output, ac3)
+
+    def test_dts_core_uses_version_aware_dialnorm(self):
+        data = self.encode('dca', 48000, 'stereo')
+        size = getbits(data, 46, 14) + 1
+        for version, dialnorm in ((6, 0), (6, 5), (7, 0), (7, 5), (5, 5)):
+            with self.subTest(version=version, dialnorm=dialnorm):
+                core = bytearray(data[:size])
+                putbits(core, 89, 4, version)
+                putbits(core, 100, 4, dialnorm)
+                expected = bytearray(core)
+                if version in (6, 7):
+                    putbits(expected, 89, 4, 7)
+                    putbits(expected, 100, 4, 0)
+                original = self.parse(core * 4)
+                self.assertTrue(original)
+                self.assertEqual(self.parse(core * 4, 's'), expected * (len(original) // size))
+
     def test_dts_core_and_exss_with_crc(self):
         data = self.encode('dca', 48000, 'stereo')
         size = getbits(data, 46, 14) + 1
