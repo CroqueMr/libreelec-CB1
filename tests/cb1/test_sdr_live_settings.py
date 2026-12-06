@@ -151,6 +151,7 @@ int main(int argc,char**argv){assert(argc==2);std::string test=argv[1];Window w;
 #include <limits>
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"

@@ -43,6 +43,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <tuple>
 #include <cerrno>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -543,7 +544,7 @@ int main(){
  }
  {
   CWinSystemGbmGLESContext w;pendingMaster(w);request(Mode::SDR);DVBRIDGE::current.sdrPreset=2;DVBRIDGE::current.sdrGamma=2.6;
-  DVBRIDGE::current.sdrBT2020=true;
+  DVBRIDGE::current.sdrGamut=KODI::UTILS::SDROutputGamut::BT2020;
   w.sdrSupport=CWinSystemGbmGLESContext::SDRBT2020Support::Driver;
   check(w.PrepareDVOutputFrame(picture)&&w.m_dvSelection.policy.sdr.gamut==DVBRIDGE_GAMUT_BT709,
       "unsupported wide gamut remains BT.709 through surface setup");
@@ -556,7 +557,7 @@ int main(){
  }
  {
   CWinSystemGbmGLESContext w;pendingMaster(w);w.strictSDR=true;request(Mode::SDR);
-  DVBRIDGE::current.sdrBT2020=true;
+  DVBRIDGE::current.sdrGamut=KODI::UTILS::SDROutputGamut::BT2020;
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==10,
       "strict wide SDR allocates a ten-bit surface");
   w.m_sdrBT2020Rejected=true;

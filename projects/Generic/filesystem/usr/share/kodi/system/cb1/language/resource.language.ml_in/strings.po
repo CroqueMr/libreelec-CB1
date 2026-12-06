@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "SDR ഔട്ട്പുട്ട് വർണ വ്യാപ്തി"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "SDR വീഡിയോ പ്ലേബാക്കിനുള്ള വർണ വ്യാപ്തി തിരഞ്ഞെടുക്കുക. സ്വയം പിന്തുണയ്ക്കുന്ന തനത് SDR നിലനിർത്തുകയും SDR പരിവർത്തനത്തിന് BT.709 ഉപയോഗിക്കുകയും ചെയ്യും."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "SDR-ലേക്ക് മാറ്റുമ്പോഴും സ്വയമേവയുള്ള മോഡ് ഉറവിടത്തിന്റെ വർണ്ണപരിധി പിന്തുടരുന്നു. BT.2020 ലഭ്യമല്ലെങ്കിൽ BT.709 ഉപയോഗിക്കും."
 
 msgctxt "#41272"
 msgid "BT.709"

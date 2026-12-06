@@ -72,6 +72,7 @@ int main(){
         rejection=prepare[prepare.index('  if (!selected &&'):prepare.index('  // Capture the proven observation key')]
         admission=prepare[prepare.index('  auto cmv40 ='):prepare.index('  dvbridge_renderer_set_cmv40')]
         program='''
+#include "utils/SDROutputGamut.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "dvbridge_policy.h"

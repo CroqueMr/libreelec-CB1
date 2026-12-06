@@ -284,6 +284,10 @@ int main(){for(bool videoLayer:{false,true})for(bool reusable:{false,true})for(b
             prefix+='}'*(prefix.count('{')-prefix.count('}'))
             prefixes.append(prefix)
         sdr = shipped_code('xbmc/windowing/gbm/SDROutputGamut.h').replace('#pragma once', '')
+        shared_policy = '#include "utils/SDROutputGamut.h"'
+        if shared_policy in sdr:
+            policy = shipped_code('xbmc/utils/SDROutputGamut.h').replace('#pragma once', '')
+            sdr = sdr.replace(shared_policy, policy)
         self.run_cpp(sdr + r'''
 #include <cassert>
 #include <chrono>

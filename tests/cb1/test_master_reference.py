@@ -204,6 +204,7 @@ int main(){
 #define HAVE_DVBRIDGE
 extern "C" {
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 }

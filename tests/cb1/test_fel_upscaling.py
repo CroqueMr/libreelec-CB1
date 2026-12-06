@@ -66,6 +66,7 @@ int main() {
 #include <map>
 #include <cassert>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "utils/DVBridgePresentation.h"
 struct Settings {
   std::map<std::string,int> ints;
