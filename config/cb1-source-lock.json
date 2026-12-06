@@ -900,7 +900,8 @@
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-video-analyzer.patch": "ba83cecb01dbc7357664bfb56a3caa8e9af00d1d8e9310aed5892bb03352a0f8",
     "packages/mediacenter/kodi/cb1-v2/0053-studio-video-analyzer.patch": "467aa2420bf6217cc1585849c003c49df04bb624909eb81b31c37a35057b0043",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-studio-video-analyzer.patch": "e18120e62885014eeb5cf315a7510bf187a31e37a3afac2ab2bad30dc617b705",
-    "tests/cb1/studio_video_analyzer.cpp": "25a30e8e041601cc2bcd66d71304bb42790df4e71230df4a7a9cc06c89bba945"
+    "tests/cb1/studio_video_analyzer.cpp": "25a30e8e041601cc2bcd66d71304bb42790df4e71230df4a7a9cc06c89bba945",
+    "packages/mediacenter/kodi/cb1-v2/0054-studio-onscreen-fps-test.patch": "0e84707c334e6b1984d93ef54eb0682664c0cb1931cb59bbc3a851d32e64e43b"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
