@@ -911,6 +911,7 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-match-authored-lldv-trims-on-the-edid-grid.patch": "ee9d00cffdaa24ff94bb80c8797b3e36e6d343dc3ce685ab4132afdacb9470db",
     "packages/mediacenter/kodi/cb1-v2/0058-pass-the-reported-lldv-trim-gamut.patch": "8ae0a3c34650e2f287a4829e7fdcd7591d30291fa17b1b2030c20fe2fbfe59ab",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0015-match-lldv-l10-to-reported-display-primaries.patch": "ae7d52a683cd028a58cfa6855586b4a434b723777676fd6a0b82dc23b9b7617f",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0016-preserve-l3-mean-and-peak-at-the-display-black-floor.patch": "e4c7aba7f1641f3a5076f59d03cec85c6b75b03fec7c2d054ff19c8cabf51f2c",
     "packages/mediacenter/kodi/cb1-v2/0059-preserve-reported-lldv-primaries-for-trims.patch": "1f4fc6ba3c5730f1eaa0e70990c585e869985a277170b15265ad094685b64b4c"
   },
   "staging": {
