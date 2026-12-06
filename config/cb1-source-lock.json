@@ -897,6 +897,8 @@
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-adaptation-speed.patch": "3aeeb1fc40dfc8cf8d937bade9bc64d5c05329c255490c51c0e5b72f69ddba05",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0013-dynamic-adaptation-speed.patch": "7ec3e40d4d5ac1ed8c9e449736979375ca3c575ab42c1f651b42de635fefcff5",
     "packages/mediacenter/kodi/cb1-v2/0052-studio-dynamic-adaptation-speed.patch": "dc46183a1a5c73e08f6e2410f10bb6586a3ef9953a687ff56c8e10e12ec10339",
+    "packages/mediacenter/kodi/cb1-v2/0053-kodi-dismiss-builtin-screensaver-after-resume.patch": "c93f2afe71ff54ed97164230d67cb737f530580c7fbc42e9aeab3b4dbe76d083",
+    "tests/cb1/test_resume_screensaver.py": "d815aacc1e55344c98e486ba5a9c7c693db22e9c1f27011180b81dde65435234",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9014-lldv-rounded-cta-clock.patch": "12a9252185287548cdc21b3dcd200a2bed1df3bbe5024442ce27821a993a3712",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9012-lldv-rounded-cta-clock.patch": "8b7006bb6b373fc25ac82fc694931ca5c3a6193c738d6c845bd95183b5d8da63",
     "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": "55acbc113c73e8c9068211cc51f7906b39a7bdc326daf5af0a7d0dee9c5ea8c7",
