@@ -906,7 +906,7 @@
     "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
     "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2",
     "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
-    "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "ae07da4d0391fce6b54315c218bcb573002a16ce98da10c4521fafe1692f22ce",
+    "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "a4610b0a5464c1d962143c27da636c0155556415c1396811c792ef7a765968b4",
     "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4"
   },
   "staging": {

@@ -1,4 +1,4 @@
-From 6462acf8af0aac4df1702abb9507263aaa142c8b Mon Sep 17 00:00:00 2001
+From 7d82d006cbdcf9282c67abbeeff830ab281af96d Mon Sep 17 00:00:00 2001
 From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
 Date: Sun, 6 Dec 2026 15:13:05 +0100
 Subject: [PATCH] Studio: expose native audio and refresh settings
@@ -68,7 +68,7 @@ index 9e24f40..6e23fd2 100644
  @media(max-width:900px) { .settings-actions #settings-status { text-align:left; } .setting-row,.setting-row[data-family] { grid-template-columns:1fr; gap:6px; } .setting-columns { display:none; } .setting-row .profile-assignment { grid-column:1; } .setting-row .setting-control { justify-content:flex-start; } .setting-control select,.setting-control input[type=number],.setting-control input[type=text] { min-height:44px; } }
  @media (min-width:1201px) and (min-height:840px) {
 diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
-index f82875c..2aaa3d7 100644
+index f82875c..314e335 100644
 --- a/system/cb1-studio/studio.js
 +++ b/system/cb1-studio/studio.js
 @@ -150,7 +150,25 @@ function studioFramePeakPoint(points,frame,receipt,inputMax,outputMax,sourceDoma
@@ -139,11 +139,11 @@ index f82875c..2aaa3d7 100644
 +      const codecs=items.filter(item=>codecIds.has(item.id));
 +      const allow=items.find(item=>item.id==='audiooutput.passthrough');
 +      const heading=label=>'<h3 class="output-settings-heading">'+esc(t(label))+'</h3>';
-+      const enabled=codecs.filter(item=>item.enabled&&item.value).length;
++      const configured=codecs.filter(item=>item.value===true).length;
 +      return '<div class="output-settings">'+(video.length?heading('Video')+video.map(settingRow).join(''):'')+
 +        (audio.length?heading('Audio')+audio.map(settingRow).join(''):'')+
 +        (allow?.value&&codecs.length?'<details id="passthrough-formats"'+(formatsOpen?' open':'')+'><summary><span>'+
-+          esc(t('Passthrough formats'))+'</span><span class="muted">'+esc(t('{count} enabled').replace('{count}',num(enabled)))+
++          esc(t('Passthrough formats'))+'</span><span class="muted">'+esc(t('{count} enabled').replace('{count}',num(configured)))+
 +          '</span></summary>'+codecs.map(settingRow).join('')+'</details>':'')+
 +        '<section id="current-output" class="current-output" hidden><h3>'+esc(t('Current output'))+'</h3>'+
 +          '<div><span>'+esc(t('Video'))+'</span><strong id="current-output-video"></strong></div>'+
