@@ -55,6 +55,7 @@ class HLGStartup(unittest.TestCase):
 #define HAVE_DVBRIDGE
 #define CB1_HAS_HDR10_AI
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/HDR10AIActivation.h"
