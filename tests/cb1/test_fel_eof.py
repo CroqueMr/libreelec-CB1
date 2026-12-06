@@ -43,6 +43,8 @@ struct CDVBridgeGLES {
     std::deque<unsigned> queue;
   } cpu;
   Queue* m_playerLedCpu{&cpu};
+  unsigned analyzerPages{};
+  void ConfirmStudioAnalyzerPage() { ++analyzerPages; }
   bool PlayerLedCpuPending() const { return !cpu.queue.empty(); }
   bool PlayerLedCpuHasNewPicture(DVBRIDGE::SourceBinding displayed) const @@FIFO@@
 };
@@ -116,11 +118,11 @@ int main() {
   assert(!window.CompleteDVBridgePage(0) && pending() && window.m_dvModeSwitchDeferred);
   window.driver.m_cb1Uncertain = true;
   assert(!window.CompleteDVBridgePage(0) && pending() && !window.m_dvModeSwitchDeferred);
-  assert(window.m_managedStudio.completed==0);
+  assert(window.m_managedStudio.completed==0 && window.bridge.analyzerPages==0);
   window.driver.m_cb1Uncertain = false;
   window.retires = true;
   assert(window.CompleteDVBridgePage(0) && !pending());
-  assert(window.m_managedStudio.completed==1);
+  assert(window.m_managedStudio.completed==1 && window.bridge.analyzerPages==1);
   window.driver.m_cb1Pending = true;
   window.TrackCB1VideoPage(true);
   window.preparing = window.m_cb1SourcePreparing = window.m_dvFrame = true;

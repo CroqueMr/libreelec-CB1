@@ -44,7 +44,7 @@ struct drm_display_info{struct{struct{bool supported;}scdc;}hdmi;
 struct drm_connector{struct drm_display_info display_info;};
 struct intel_connector{struct drm_connector base;struct dvbridge_sink_caps dv_sink_caps;};
 struct drm_connector_state{struct drm_connector*connector;void*hdr10plus_metadata;
- bool dv_lab_standard;unsigned lldv_format;};
+ bool dv_lab_standard;unsigned lldv_format,dv_hdr10_deep_color;};
 struct intel_crtc_state{bool has_infoframe,limited_color_range;int output_format;
  struct{struct drm_display_mode adjusted_mode;}hw;
  struct{unsigned enable;struct{struct hdmi_avi_infoframe avi;}avi;}infoframes;};
@@ -97,6 +97,16 @@ int main(void){
  const struct hdmi_avi_infoframe *avi=&crtc.infoframes.avi.avi;
  assert(avi->video_code==93 && avi->colorspace==HDMI_COLORSPACE_YUV422);
  assert(avi->extended_colorimetry==HDMI_EXTENDED_COLORIMETRY_BT2020 &&
+        avi->ycc_quantization_range==HDMI_YCC_QUANTIZATION_RANGE_LIMITED);
+ s.lldv_format=0;s.dv_hdr10_deep_color=1;
+ assert(intel_hdmi_compute_avi_infoframe(&e,&crtc,&s));
+ assert(!avi->video_code && avi->colorspace==HDMI_COLORSPACE_RGB);
+ s.dv_hdr10_deep_color=2;
+ assert(intel_hdmi_compute_avi_infoframe(&e,&crtc,&s));
+ assert(avi->video_code==93 && avi->colorspace==HDMI_COLORSPACE_YUV422);
+ assert(avi->colorimetry==HDMI_COLORIMETRY_EXTENDED &&
+        avi->extended_colorimetry==HDMI_EXTENDED_COLORIMETRY_BT2020 &&
+        avi->quantization_range==HDMI_QUANTIZATION_RANGE_DEFAULT &&
         avi->ycc_quantization_range==HDMI_YCC_QUANTIZATION_RANGE_LIMITED);
 }
 '''.replace('@@POLICY@@',policy).replace('@@OWNER@@',function(hdmi,'intel_hdmi_compute_avi_infoframe'))

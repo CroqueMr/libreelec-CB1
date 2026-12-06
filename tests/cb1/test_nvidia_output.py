@@ -131,7 +131,12 @@ int main() {
             folder = Path(directory)
             gamut = folder / "windowing/gbm/SDROutputGamut.h"
             gamut.parent.mkdir(parents=True)
-            gamut.write_text(source("xbmc/windowing/gbm/SDROutputGamut.h"))
+            gamut_source = source("xbmc/windowing/gbm/SDROutputGamut.h")
+            gamut.write_text(gamut_source)
+            if '#include "utils/SDROutputGamut.h"' in gamut_source:
+                policy = folder / "utils/SDROutputGamut.h"
+                policy.parent.mkdir()
+                policy.write_text(source("xbmc/utils/SDROutputGamut.h"))
             files = {'DRMObject.h': DRM_BOUNDARY,
                      'DRMConnector.h': '#include "DRMObject.h"\n',
                      'DRMAtomic.h': '#include "DRMObject.h"\n',

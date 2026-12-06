@@ -283,11 +283,18 @@ int main(){for(bool videoLayer:{false,true})for(bool reusable:{false,true})for(b
             prefix=route[:end]+' ++swapped;'
             prefix+='}'*(prefix.count('{')-prefix.count('}'))
             prefixes.append(prefix)
-        self.run_cpp(r'''
+        sdr = shipped_code('xbmc/windowing/gbm/SDROutputGamut.h').replace('#pragma once', '')
+        shared_policy = '#include "utils/SDROutputGamut.h"'
+        if shared_policy in sdr:
+            policy = shipped_code('xbmc/utils/SDROutputGamut.h').replace('#pragma once', '')
+            sdr = sdr.replace(shared_policy, policy)
+        self.run_cpp(sdr + r'''
 #include <cassert>
 #include <chrono>
 #include <memory>
 #include <optional>
+using KODI::WINDOWING::GBM::SDRHDMIGuard;
+using KODI::WINDOWING::GBM::SDR_BT2020_DEEP_COLOR;
 using namespace std::chrono_literals;
 namespace KODI::TIME {
 unsigned idleWaits = 0;
@@ -303,7 +310,6 @@ enum dvbridge_gamut { DVBRIDGE_GAMUT_BT709, DVBRIDGE_GAMUT_BT2020 };
 constexpr int PL_COLOR_PRIM_BT_2020=3;
 constexpr int LOGWARNING=1;
 struct CLog{template<class... T>static void Log(T...){}};
-constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
 constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT=1;
 struct Connector{std::optional<uint64_t> GetPropertyValue(const char*) const {return {};}
  std::optional<uint64_t> GetPropertyEnumValue(const char*,const char*)const{return {};}};
@@ -316,7 +322,8 @@ struct CDVBridgeGLES{
  bool HasPreparedToneCurve()const{return false;}
  struct Output{struct Container{int primaries=PL_COLOR_PRIM_BT_2020;}container;}output;
  const Output* HDR10Output()const{return &output;}
- unsigned resolves=0;bool ResolveHDR10(bool){++resolves;return true;}
+ unsigned resolves=0;bool packedHDR10=false;
+ bool ResolveHDR10(bool, bool packed422){++resolves;packedHDR10=packed422;return true;}
  bool Pack(int,int,int,bool){++resolves;return true;}
  Submission CaptureSubmission(){Submission s;s.sequence=resolves;return s;}bool Advanced(){return true;}
 };
@@ -325,7 +332,10 @@ struct Window{
  int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
- struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;}m_dvSelection;
+ struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;unsigned hdr10Reference42212=0;}m_dvSelection;
+ unsigned SDRHDMIOutputDepth()const{assert(m_sdrConversion);return 0;}
+ bool RejectSDRHDMIDepth(unsigned){assert(false);return false;}
+ bool RejectHDR10Reference42212(unsigned){assert(false);return false;}
  CDVBridgeGLES::CaptureReceipt m_preparedCapture;
  bool SDRBT2020DeepColorSupported() const{return false;}
  std::optional<uint64_t> SDRBT2020MaxBpc() const{return {};}
@@ -355,8 +365,9 @@ int main(){for(bool rendered:{false,true}){Window w;
  KODI::TIME::idleWaits=0;
  for(unsigned film=0;film<3;film++){w.HDR(rendered);w.DV(rendered);}
  assert(w.swaps==6&&w.swapped==6&&w.bridge.resolves==6&&KODI::TIME::idleWaits==0);
- assert(w.m_managedStudio.begins==6);
+ assert(w.m_managedStudio.begins==6 && !w.bridge.packedHDR10);
  w.m_pascalHDRMode=Window::PascalHDRMode::Conversion;w.HDR(rendered);
+ assert(!w.bridge.packedHDR10);
  assert(w.scanout.blits==1&&w.swaps==6&&w.swapped==7);
  w.m_dvFrame=false;
  w.m_cb1SourcePreparing=true;
@@ -373,6 +384,11 @@ int main(){for(bool rendered:{false,true}){Window w;
  w.DV(rendered);
  assert(w.swaps==6&&KODI::TIME::idleWaits==1);
  assert(w.m_managedStudio.begins==7);
+ Window packed;
+ packed.m_dvSelection.hdr10Reference42212=8;
+ packed.m_pascalHDRMode=Window::PascalHDRMode::Conversion;
+ packed.HDR(rendered);
+ assert(packed.bridge.packedHDR10 && packed.scanout.blits==1 && packed.swapped==1);
 }}
 '''.replace('@HDR@',prefixes[0]).replace('@DV@',prefixes[1]))
 

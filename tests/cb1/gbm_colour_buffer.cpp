@@ -3,7 +3,9 @@
 #include <mutex>
 #include <queue>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include "utils/DVBridgeLldv.h"
 constexpr uint32_t DRM_FORMAT_XRGB8888=1, DRM_FORMAT_ARGB8888=2;
@@ -140,9 +142,15 @@ struct Window {
   std::shared_ptr<Surface> m_GBM=std::make_shared<Surface>();
   std::shared_ptr<Bridge> m_videoLayerBridge;
   bool m_nativeSDRActive=false,m_nativeSDRSubmitted=false,m_nativeSDRRejected=false,nativeStageOK=true;
+  unsigned m_nativeSDRDepth{},m_nativeSDRDepthSubmitted{};
+  std::optional<uint64_t> m_nativeSDRColorFormatBefore;
+  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
+  std::pair<uint64_t,std::string> SDRBT2020OutputKey() const {return {m_lldvEdidGeneration,"mode"};}
+  bool RejectSDRHDMIDepth(unsigned depth) @REJECT_DEPTH@
   std::optional<uint64_t> m_queuedColorspace;
   bool StageNativeSDRSignal(bool rendered, bool& wideTransition) {
-    wideTransition=rendered && m_nativeSDRActive && static_cast<CDRMAtomic&>(*m_DRM).range;
+    wideTransition=rendered && (m_nativeSDRActive || m_nativeSDRDepth) &&
+        static_cast<CDRMAtomic&>(*m_DRM).range;
     return nativeStageOK;
   }
   bool ConnectorPreferencesAllowed(){return true;}
@@ -209,6 +217,19 @@ int main(){
   window.m_nativeSDRActive=false;drm->range=true;drm->accept=true;
   window.FlipPage(true,false,true);
   assert(displayed!=previousWide && !window.m_nativeSDRSubmitted);
+  auto* previousNative=displayed;
+  window.m_nativeSDRDepth=10;
+  window.m_nativeSDRColorFormatBefore=3;
+  drm->range=true;drm->accept=false;
+  assert(!window.FlipPage(true,false,true,{}) && displayed==previousNative && previousNative->locked);
+  assert(window.m_sdrHDMIRejected &&
+         std::get<2>(*window.m_sdrHDMIRejected)==10 && !window.m_nativeSDRDepthSubmitted);
+  drm->range=true;drm->accept=true;
+  assert(window.FlipPage(true,false,true,{}) && window.m_nativeSDRDepthSubmitted==10);
+  window.m_nativeSDRDepth=0;
+  drm->range=true;
+  assert(window.FlipPage(true,false,true,{}) && !window.m_nativeSDRDepthSubmitted &&
+         !window.m_nativeSDRColorFormatBefore);
   auto* acceptedNative=displayed;
   drm->stageHDR=false;
   assert(!window.FlipPage(true,false,true,{},true,99) && displayed==acceptedNative && acceptedNative->locked);

@@ -15,6 +15,7 @@ class GbmColourBuffer(unittest.TestCase):
         owners={
             'FLIP':body(window,'void CWinSystemGbm::FlipPage('),
             'FLIP_CARRIER':body(window,'bool CWinSystemGbm::FlipPage('),
+            'REJECT_DEPTH':body(window,'bool CWinSystemGbm::RejectSDRHDMIDepth('),
             'LLDV':body(window,'bool CWinSystemGbm::FlipPlayerLedPage('),
             'PAGE':body(window,'bool CWinSystemGbm::CompleteDVBridgePage('),
             'LOCK':body(surface,'    LockFrontBuffer()'),
@@ -27,7 +28,7 @@ class GbmColourBuffer(unittest.TestCase):
             program=program.replace('@'+marker+'@',source)
         with tempfile.TemporaryDirectory(prefix='gbm-colour-buffer-') as tmp:
             binary=Path(tmp)/'check'
-            built=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined',
+            built=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-fsanitize=address,undefined',
                                   '-I',str(TREE/'xbmc'),
                                   '-x','c++','-','-o',str(binary)],input=program,
                                  capture_output=True,text=True)

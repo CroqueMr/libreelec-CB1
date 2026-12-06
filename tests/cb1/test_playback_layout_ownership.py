@@ -167,8 +167,11 @@ int main(){
         self.assertEqual(output.findtext('level'), '3')
         self.assertEqual([o.text for o in output.findall('constraints/options/option')], ['0', '1'])
         self.assertIsNone(fallback, 'Master circuit switching is no longer a control')
-        for node in (output,):
-            self.assertEqual(node.findtext("dependencies/dependency[@setting='dvbridge.outputmode']"), '4')
+        self.assertEqual(output.findtext('visible'), 'false')
+        formats = settings.find(".//setting[@id='dvbridge.outputformats']")
+        self.assertEqual(formats.get('type'), 'action')
+        dialog = (tree / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
+        self.assertIn('{"output-formats","dvbridge.masteroutput","live"}', dialog)
 
     def test_l2_trim_override_is_expert_opt_in_for_the_supported_dv_circuits(self):
         tree = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])

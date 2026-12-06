@@ -144,29 +144,54 @@ int main(){Test t;auto g=t.run();assert(g.x==0 && g.width==3840);
         prefix = capture[1:capture.index("  if (!read)")]
         self.run_program(r'''
 #include <cassert>
+#include <cstring>
 #include <initializer_list>
+#include <memory>
 constexpr int LOGWARNING=1;
 namespace DVBRIDGE {
  bool DiagnosticsEnabled(){return false;}unsigned DiagnosticNowMs(){return 0;}
  struct DiagnosticFailures{bool Record(unsigned,const char*){return false;}};
  template<class... T>void DiagnosticLog(T...){}
 }
+#include "dvbridge_core.h"
 #include "dvbridge_policy.h"
 constexpr int GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
 using GLint=int;void glGetIntegerv(int,int* p){*p=0;}void glBindFramebuffer(int,unsigned){}
 namespace KODI::RENDERING::CAPTURE {
+ struct StudioReferenceCarrier;
  struct ReadbackBuffer{int width=0,height=0;};
  bool ReadScaledFramebufferRegion(int,int,int,int,unsigned,unsigned,int,bool,ReadbackBuffer&,bool){return false;}
  bool ReadFramebufferRegion(int,int,int w,int h,int,bool,ReadbackBuffer& p){p.width=w;p.height=h;return true;}
 }
 struct Identity {unsigned stream=1,picture=1,revision=1;bool operator==(const Identity&)const=default;};
-struct Receipt {struct {Identity identity;bool resolved=true;} value;};
+struct dvbridge_candidate {};
+struct Receipt {
+ struct {Identity identity;bool resolved=true;} value;
+ const dvbridge_candidate* candidate{};
+};
 const Receipt* dvbridge_render_dv_policy_output(const Receipt* receipt){return receipt;}
+const dvbridge_candidate* dvbridge_render_candidate(const Receipt* renderer){return renderer->candidate;}
+bool dvbridge_candidate_color(const dvbridge_candidate* candidate,dvbridge_carrier_color* out){
+ if(!candidate)return false;
+ for(unsigned row=0;row<3;++row)out->nonlinear[row][row]=out->linear[row][row]=1.0f;
+ return true;
+}
+void pl_matrix3x3_mul(pl_matrix3x3*,const pl_matrix3x3* right){
+ for(unsigned row=0;row<3;++row)assert(right->m[row][row]==1.0f);
+}
+struct StudioGpuPreview {
+ explicit StudioGpuPreview(int){assert(false);}
+ bool Read(unsigned,int,int,unsigned,unsigned,const float*,const float*,
+           KODI::RENDERING::CAPTURE::ReadbackBuffer&){assert(false);return false;}
+};
 bool dvbridge_identity_equal(const Identity* a,const Identity* b){return *a==*b;}
 struct Test{
  DVBRIDGE::DiagnosticFailures m_captureFailures;
  Identity m_pendingIdentity;
- Receipt receipt;Receipt* m_renderer=&receipt;
+ dvbridge_candidate candidate;
+ Receipt receipt{{},&candidate};Receipt* m_renderer=&receipt;
+ struct {int gpu;}*m_gl=nullptr;
+ std::unique_ptr<StudioGpuPreview> m_studioGpuPreview;
  int m_effectiveMode=DVBRIDGE_MODE_STANDARD;bool m_prepared=true,m_direct=true;unsigned m_scanoutFramebuffer=0,m_outputBits=8;
  struct Texture{struct{int w=1920,h=1080;}params;} texture;Texture* m_scanout=&texture;
  bool videoOnly=false,m_nativeOverlayEnabled=false,m_guiComposed=false,m_playerLed=false,m_hdr10=false,regraded=false;
@@ -181,13 +206,16 @@ struct Test{
  struct CLog { static void Log(int,const char*){} };
  unsigned GetPQFramebuffer(bool){return 2;}
  bool ReadPlayerLedScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer&){assert(false);return false;}
- bool run(){unsigned maxWidth=0,maxHeight=0;KODI::RENDERING::CAPTURE::ReadbackBuffer out;
+ bool run(){unsigned maxWidth=0,maxHeight=0;
+  KODI::RENDERING::CAPTURE::StudioReferenceCarrier* deferred=nullptr;
+  KODI::RENDERING::CAPTURE::ReadbackBuffer out;
   PREFIX return read && pixels.width==texture.params.w && pixels.height==texture.params.h;}
 };
 int main(){Test t;assert(t.run());
  for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT}){
   t.m_effectiveMode=mode;t.texture.params={1920,1080};assert(t.run());
   t.texture.params={2560,1440};assert(t.run());}
+ t.receipt.candidate=nullptr;assert(!t.run());t.receipt.candidate=&t.candidate;
  t.m_effectiveMode=DVBRIDGE_MODE_SDR;assert(t.run());
  t.m_effectiveMode=DVBRIDGE_MODE_STANDARD;t.m_hdr10=true;t.m_outputBits=10;assert(t.run());
  t.m_hdr10=false;t.m_advanced=t.m_pendingExpansion=t.m_dvPolicyActive=true;assert(t.run());

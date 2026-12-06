@@ -40,6 +40,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <map>
 #include <vector>
 #include <utility>
+#include <tuple>
 #include <cerrno>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "utils/SDROutputGamut.h"
@@ -57,7 +58,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 using KODI::WINDOWING::GBM::CHeldModeAnnouncement;
 ACTUAL_RETIREMENT_STATUS
-constexpr int LOGWARNING=1,LOGERROR=2,LOGINFO=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16,AVCOL_PRI_BT2020=9,AVCOL_SPC_BT2020_NCL=9,EGL_OPENGL_ES3_BIT=64;
+constexpr int LOGWARNING=1,LOGERROR=2,LOGINFO=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16,AVCOL_TRC_ARIB_STD_B67=18,AVCOL_PRI_BT2020=9,AVCOL_SPC_BT2020_NCL=9,EGL_OPENGL_ES3_BIT=64;
 struct Services {Services& GetWindowManager(){return *this;}void MarkDirty(){}};
 struct Cache{void ClearPresentedTestImage(){} unsigned GetVideoProcessingGeneration(){return 1;}};struct CServiceBroker {static Cache&GetDataCacheCore(){static Cache cache;return cache;}static Services* GetGUI(){static Services value;return &value;}};
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
@@ -74,6 +75,7 @@ struct VideoPicture {
  struct {unsigned MaxCLL{},MaxFALL{};}lightMetadata;
  void SetParams(const VideoPicture& other){*this=other;}
 };
+bool IsOrdinarySDR(const VideoPicture* picture) @ORDINARY_SDR@
 __ACTUAL_BODY_0_END____ACTUAL_BODY_1_END__
 namespace DVBRIDGE {
  bool BetaExtensiveDiagnosticsEnabled(){return false;}
@@ -149,7 +151,7 @@ constexpr int EGL_NO_SURFACE=0,EGL_NO_DISPLAY=0,EGL_NO_CONTEXT=0,EGL_TRUE=1,EGL_
  EGL_WIDTH=2,EGL_HEIGHT=3,EGL_NATIVE_VISUAL_ID=4,EGL_RED_SIZE=5;
 constexpr int GL_DRAW_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER_BINDING=2,GL_FRAMEBUFFER=3,
  GL_RED_BITS=4,GL_GREEN_BITS=5,GL_BLUE_BITS=6,GL_SAMPLES=7,GL_BACK=8,
- GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING=9,GL_LINEAR=10,GL_SRGB=14,GL_FRAMEBUFFER_COMPLETE=11,
+ GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING=9,GL_LINEAR=10,GL_FRAMEBUFFER_COMPLETE=11,GL_SRGB=17,
  GL_DRAW_FRAMEBUFFER=12,GL_READ_FRAMEBUFFER=13,GL_COLOR_ATTACHMENT0=14,DRM_FORMAT_MOD_LINEAR=0,
  GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE=15,GL_UNSIGNED_NORMALIZED=16;
 namespace KODI::WINDOWING::GBM{constexpr int QUIRK_NEEDSPRIMARY=1;}
@@ -214,14 +216,13 @@ struct CDVBridgeGLES {
  dvbridge_gl_layout layout=DVBRIDGE_P010;int originalELWidth=0,originalELHeight=0,chromaLocation=0;};
  bool m_submissionAsync=false,m_asyncEligible=false,m_hdr10plusSubmits=false;
  struct {bool asyncEligible=false;}m_submission;
- pl_renderer m_renderer=&rendererToken;pl_opengl m_gl=nullptr;pl_log m_log=nullptr;void*m_packer=&packer;pl_tex m_scanout=nullptr;bool m_pending=false,m_prepared=false,m_live=true,m_hdr10=false;unsigned m_outputBits=0,m_scanoutFramebuffer=0;Binding m_failedIdentity{};
+ pl_renderer m_renderer=&rendererToken;pl_opengl m_gl=nullptr;pl_log m_log=nullptr;void*m_packer=&packer;pl_tex m_scanout=nullptr;bool m_pending=false,m_prepared=false,m_live=true,m_hdr10=false,m_hdr10Packed=false;unsigned m_outputBits=0,m_scanoutFramebuffer=0;Binding m_failedIdentity{};
  std::shared_ptr<Context> m_context;
  uint64_t m_lldvEdidGeneration{};
  dvbridge_geometry m_sourceGeometry{};bool m_geometryKnown=false,m_hasCommitted=false,m_committedPacked=false;
  bool m_direct=false,m_dvPolicyActive=false,m_pendingOverlayVisible=false,m_overlayVisible=false,m_nativeOverlayEnabled=false,m_directUsable=false,m_fallback=false;
  bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
- bool m_hdr10Packed{};
  uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
  Binding m_committedBinding{},m_pendingBinding{},m_pendingIdentity{};
  std::optional<bool> m_pendingCurveInputHdr;
@@ -291,15 +292,17 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  bool m_dvOutputSurface=false,m_dvSurfacePending=false,m_floatOutputBlocked=false,m_priorOutputVideo=false;
  bool m_nativeSDRDeepSurfaceBlocked=false,strictNative=false;
  bool SDRBT2020DeepColorSupported()const{return strictNative;}
- bool IsOrdinarySDR(const VideoPicture* picture)const{return picture && !picture->doviSourceInfo.profile;}
  unsigned SDRHDMIOutputDepth()const{return 0;}
- bool RejectSDRHDMIDepth(unsigned){return false;}
- std::optional<unsigned> m_sdrHDMIRejected;
+ std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
+ bool RejectSDRHDMIDepth(unsigned depth){assert(depth==0);return false;}
+ unsigned HDR10Reference42212Depth()const{return 0;}
+ bool RejectHDR10Reference42212(bool requested){assert(!requested);return false;}
+ std::optional<std::pair<uint64_t,std::string>> m_hdr10Reference42212Rejected;
  bool WantsNativeSDRBT2020(const VideoPicture* p)const{return strictNative && p;}
  std::optional<uint64_t> NativeSDRBT2020Colorspace()const{return strictNative ? std::optional<uint64_t>{1} : std::nullopt;}
  std::unique_ptr<VideoPicture>m_floatOutputPicture;
  Plane*m_priorOutputPlane=nullptr;unsigned m_priorOutputFormat=0;uint64_t m_priorOutputModifier=0;
- virtual int VideoOutputBitDepth(const VideoPicture*p)const{return p&&strictNative&&!m_nativeSDRDeepSurfaceBlocked ? 10 : p?p->colorBits:8;}
+ virtual int VideoOutputBitDepth(const VideoPicture* picture)const @NATIVE_SDR_DEPTH@
  virtual bool PrepareHDR10Scanout(const VideoPicture*){return false;}
  virtual bool RetainHDR10ScanoutOnTransition()const{return false;}
  virtual bool RejectDVOutputSurface(){return CompleteDVOutputSurface(false);}
@@ -361,11 +364,8 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  SDRBT2020Support GetSDRBT2020Support()const{return sdrSupport;}
  bool strictSDR=false;
  bool SDRBT2020DeepColorSupported()const{return strictSDR;}
+ int SDRScanoutDepth(bool wide)const{return wide && SDRBT2020DeepColorSupported() ? 10 : 8;}
  bool m_sdrBT2020Rejected{};
- std::optional<unsigned> m_hdr10Reference42212Rejected;
- unsigned HDR10Reference42212Depth()const{return 0;}
- bool RejectHDR10Reference42212(bool){return false;}
- int SDRScanoutDepth(bool wide)const{return wide ? 10 : 8;}
  std::pair<uint64_t,std::string> m_sdrBT2020OutputKey,m_pendingSDRBT2020OutputKey;
  uint64_t edidGeneration=1;
  std::pair<uint64_t,std::string> SDRBT2020OutputKey()const{return {edidGeneration,"mode"};}
@@ -468,7 +468,7 @@ int main(){
  {
   CWinSystemGbmEGLContext native;
   native.strictNative=true;native.m_GBM->refuseDeep=true;
-  auto sdr=picture;sdr.colorBits=8;sdr.hdrType=StreamHdrType::HDR_TYPE_NONE;sdr.doviSourceInfo.profile=0;
+  VideoPicture sdr;sdr.colorBits=8;
   check(native.SetVideoOutput(&sdr) && native.m_nativeSDRDeepSurfaceBlocked &&
         native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==8,
         "a failed native deep GBM allocation recreates the original eight-bit drawable");
@@ -635,6 +635,8 @@ int main(){
   program=program.replace('__ACTUAL_BODY_17_END__',body(window,'bool CWinSystemGbmGLESContext::StopDVBridgePlayback()'))
   program=program.replace('__ACTUAL_BODY_18_END__',body(render,'bool CDVBridgeGLES::Initialize('))
   program=program.replace('__ACTUAL_BODY_19_END__',body(render,'bool CDVBridgeGLES::RebindOutputSurface('))
+  program=program.replace('@ORDINARY_SDR@',body(egl,'bool IsOrdinarySDR('))
+  program=program.replace('@NATIVE_SDR_DEPTH@',body(egl,'int CWinSystemGbmEGLContext::VideoOutputBitDepth('))
   program=program.replace('__ACTUAL_BODY_20_END__',body(egl,'bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)'))
   program=program.replace('__ACTUAL_BODY_21_END__',body(egl,'bool CWinSystemGbmEGLContext::CompleteDVOutputSurface(bool submitted)'))
   program=program.replace('__ACTUAL_BODY_22_END__',body(utils,'bool CEGLContextUtils::BeginOutputSurface()'))

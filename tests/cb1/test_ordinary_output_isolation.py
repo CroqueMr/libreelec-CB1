@@ -83,7 +83,7 @@ bool AcceptsBaseToneCurve(const VideoPicture& picture, const Capabilities& caps)
 bool FinishOutputCurveSwitch(uint64_t,uint64_t,bool){return false;}
 struct Selection {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
  DVBRIDGE::Policy policy;DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::None;
- uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};
+ uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8},hdr10Reference42212{};
  struct Curve {uint64_t revision;};std::optional<Curve> curve;};
 struct CDVBridgeGLES {
  bool PlayerLed()const{return false;}
@@ -95,8 +95,8 @@ struct CDVBridgeGLES {
   bool FenceLastUse(){++fences;return true;}
   bool Close(){++closed;gl=false;return true;}
  };
- bool rebindHDR=false,rebindSDR=false;
- void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned=0){rebindHDR=hdr10;rebindSDR=sdr;return true;}
+ bool rebindHDR=false,rebindSDR=false,rebindPacked=false;
+ void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr,unsigned,bool packed){rebindHDR=hdr10;rebindSDR=sdr;rebindPacked=packed;return true;}
  template<class... T> Binding SelectionIdentity(T...){return {};}
 };
 struct State {bool captured=false; bool Captured()const{return captured;}
@@ -125,6 +125,11 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  enum class SDRBT2020Support { Available };
  SDRBT2020Support GetSDRBT2020Support()const{return SDRBT2020Support::Available;}
  bool SDRBT2020DeepColorSupported()const{return false;}
+ unsigned SDRHDMIOutputDepth()const{return 0;}
+ int SDRScanoutDepth(bool)const{return 8;}
+ bool RejectSDRHDMIDepth(unsigned depth){assert(depth==0);return false;}
+ bool RejectHDR10Reference42212(bool requested){assert(!requested);return false;}
+ bool HasFloatOutput()const{return false;}
  bool m_sdrBT2020Rejected{};
  std::pair<uint64_t,std::string> m_sdrBT2020OutputKey,m_pendingSDRBT2020OutputKey;
  std::pair<uint64_t,std::string> SDRBT2020OutputKey()const{return {1,"mode"};}
@@ -276,7 +281,7 @@ int main(){
   window.m_dvBridge=std::make_unique<CDVBridgeGLES>();
   window.m_dvContext=std::make_shared<CDVBridgeGLES::Context>();
   expect(window.SetVideoOutput(&picture) && window.depth==8 &&
-         window.m_dvBridge->rebindHDR && window.m_dvBridge->rebindSDR,
+         window.m_dvBridge->rebindHDR && window.m_dvBridge->rebindSDR && !window.m_dvBridge->rebindPacked,
          "SDR transaction forwards native drawable identity to retained RGB renderer");
  }
  // A successful session can outlive a rejected surface: rollback restores the

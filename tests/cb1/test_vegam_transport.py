@@ -12,15 +12,18 @@ from test_hdr10_transport import function
 @unittest.skipUnless(os.environ.get('CB1_VEGAM_SOURCE') or os.environ.get('CB1_KERNEL_SOURCE'),
                      'needs the patched Linux source')
 class VegaMTransport(unittest.TestCase):
-    def source(self, name):
-        return (Path(os.environ.get('CB1_VEGAM_SOURCE') or os.environ['CB1_KERNEL_SOURCE']) /
-                'drivers/gpu/drm/amd/display' / name).read_text()
+    def setUp(self):
+        self.display = (Path(os.environ.get('CB1_VEGAM_SOURCE') or os.environ['CB1_KERNEL_SOURCE']) /
+                        'drivers/gpu/drm/amd/display')
 
-    def run_c(self, code):
+    def source(self, name):
+        return (self.display / name).read_text()
+
+    def run_c(self, code, includes=()):
         with tempfile.TemporaryDirectory() as tmp:
             source, binary = Path(tmp)/'test.c', Path(tmp)/'test'
             source.write_text(code)
-            built = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            built = subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', *includes,
                                     str(source), '-o', str(binary)], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -141,12 +144,14 @@ int main(void) {
         name = 'dv_display_supported' if 'dv_display_supported(' in source else 'dv_dcn_supported'
         policy = '\n'.join(function(source, helper) for helper in (
             'dv_rx550', name, 'dv_lldv_native_supported'))
-        symbols = sorted(set(re.findall(r'\b(?:DCN|DCE)_VERSION_\w+', policy)))
-        code = '#include <assert.h>\n#include <stdbool.h>\n#include <string.h>\n'
-        code += 'enum dce_version {' + ','.join(symbols) + '};\n'
+        formats = '\n'.join(re.findall(r'^#define AMDGPU_(?:LLDV|HDR10)_\w+ \d+$',
+            self.source('amdgpu_dm/amdgpu_dm_dv.h'), re.M))
+        sdr_mode = re.search(r'enum amdgpu_sdr_hdmi_mode\s*\{[^}]+};',
+                             self.source('amdgpu_dm/amdgpu_dm.h')).group()
+        code = '#include <assert.h>\n#include <stdbool.h>\n#include <string.h>\n#include "dal_types.h"\n'
+        code += formats + '\n' + sdr_mode + '\n'
         code += r'''
-enum { DRM_MODE_CONNECTOR_HDMIA=1, SIGNAL_TYPE_HDMI_TYPE_A=2, SIGNAL_TYPE_HDMI_FRL=3, DRM_MODE_PROP_ATOMIC=4 };
-enum { AMDGPU_LLDV_RGB10_LAB=3,AMDGPU_LLDV_444_10=4 };
+enum { DRM_MODE_CONNECTOR_HDMIA=1, DRM_MODE_PROP_ATOMIC=2 };
 #define BIT(n) (1U<<(n))
 struct dc_context { enum dce_version dce_version; struct {unsigned chip_id;}asic_id; };
 struct dc { struct dc_context *ctx; };
@@ -161,25 +166,38 @@ struct drm_prop_enum_list { unsigned value; const char *name; };
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
 static bool dv_standard;
 static int dv_properties,hdr_properties,lldv_properties,sdr_properties;
-static bool dc_is_hdmi_signal(int signal)
-{ return signal==SIGNAL_TYPE_HDMI_TYPE_A || signal==SIGNAL_TYPE_HDMI_FRL; }
+static bool hdr10_exact;
 #define drm_info(...) ((void)0)
 #define drm_to_adev(p) ((struct amdgpu_device *)(p))
 static void *drm_property_create_bool(void *dev,int flags,const char *name)
 { (void)dev;(void)flags; if (!strcmp(name,"DVBRIDGE_DV_STANDARD_LAB")) ++dv_properties;
  else if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) ++hdr_properties;
- else if (!strcmp(name,"CB1_SDR_BT2020_DEEP_COLOR")) ++sdr_properties;
  return &dv_properties; }
 static void *drm_property_create_range(void *dev,int flags,const char *name,unsigned min,unsigned max)
-{ (void)dev;assert(!flags && !min && max==24 && !strcmp(name,"CB1_NATIVE_LLDV_FORMATS"));
- return &lldv_properties; }
+{
+ (void)dev;
+ assert(min==0);
+ if (!strcmp(name,"CB1_SDR_BT2020_DEEP_COLOR")) {
+  assert(flags==DRM_MODE_PROP_ATOMIC && max==3);
+  ++sdr_properties;
+  return &sdr_properties;
+ }
+ assert(!flags && max==24 && !strcmp(name,"CB1_NATIVE_LLDV_FORMATS"));
+ return &lldv_properties;
+}
 static void *drm_property_create_enum(void *dev,int flags,const char *name,
  const struct drm_prop_enum_list *formats,size_t count)
 {
- (void)dev;(void)flags;
- assert(!strcmp(name,"CB1_LLDV_FORMAT"));
- assert(count==4 && formats[0].value==0 && formats[1].value==1 &&
-        formats[2].value==AMDGPU_LLDV_RGB10_LAB);
+ (void)dev;
+ assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
+ if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
+  assert(count==3 && formats[2].value==2);
+  hdr10_exact=true;
+  ++hdr_properties;
+  return &hdr_properties;
+ }
+ assert(!strcmp(name,"CB1_LLDV_FORMAT") && count==5);
+ assert(formats[2].value==2 && formats[3].value==3 && formats[4].value==4);
  ++lldv_properties;
  return &lldv_properties;
 }
@@ -195,13 +213,13 @@ int main(void) {
  struct link link={SIGNAL_TYPE_HDMI_TYPE_A};
  struct amdgpu_dm_connector con={.base={&dev,DRM_MODE_CONNECTOR_HDMIA,{0}},.dc_link=&link};
  dv_standard=true; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
- assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1);
+ assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && !hdr10_exact);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
  dv_standard=false; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
  assert(dv_properties==0 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
  ctx.dce_version=DCN_VERSION_1_0; dv_standard=true; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
- assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1);
+ assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && hdr10_exact);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
  link.connector_signal=0; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
  assert(dv_properties==0 && hdr_properties==0 && lldv_properties==0 && sdr_properties==0);
@@ -217,7 +235,7 @@ int main(void) {
  return 0;
 }
 '''
-        self.run_c(code)
+        self.run_c(code, ('-I', str(self.display / 'include')))
 
     def test_dce112_keeps_tunnel_bytes_and_native_ten_bit_linebuffer(self):
         helper = function(self.source('dc/core/dc_resource.c'), 'resource_get_lb_depth')
