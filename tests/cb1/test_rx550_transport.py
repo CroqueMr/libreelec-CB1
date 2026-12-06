@@ -16,6 +16,9 @@ class RX550Transport(unittest.TestCase):
         code = r'''
 #include <assert.h>
 #include <stdbool.h>
+#include <stdint.h>
+typedef uint8_t u8;
+#include "drm_dvbridge.h"
 #include <stddef.h>
 enum { DCE_VERSION_11_2, DCE_VERSION_11_22 };
 struct dc_context { int dce_version; struct { unsigned chip_id; } asic_id; };
@@ -27,15 +30,19 @@ int main(void)
     struct dc_context ctx = { DCE_VERSION_11_2, { 0x699f } };
     struct drm_display_mode mode = { 3840, 2160, 296703, 93 };
     assert(dv_rx550(&ctx));
-    assert(dv_rx550_mode(&mode));
+    assert(dv_rx550_mode(&mode, false));
+    mode.clock = 296700;
+    assert(!dv_rx550_mode(&mode, false));
+    assert(dv_rx550_mode(&mode, true));
     mode.clock = 297000;
-    assert(!dv_rx550_mode(&mode));
+    assert(!dv_rx550_mode(&mode, true));
+    assert(!dv_rx550_mode(&mode, false));
     mode.clock = 296703;
     mode.vic = 95;
-    assert(!dv_rx550_mode(&mode));
+    assert(!dv_rx550_mode(&mode, false));
     mode.vic = 93;
     mode.hdisplay = 4096;
-    assert(!dv_rx550_mode(&mode));
+    assert(!dv_rx550_mode(&mode, false));
     ctx.asic_id.chip_id = 0x67df;
     assert(!dv_rx550(&ctx));
     ctx.asic_id.chip_id = 0x699f;
@@ -49,5 +56,6 @@ int main(void)
             binary = Path(directory) / 'test'
             source.write_text(code)
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
-                            str(source), '-o', str(binary)], check=True)
+                            '-I'+str(kernel/'include/drm'), str(source),
+                            '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
