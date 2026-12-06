@@ -30,6 +30,7 @@ class SDRHLGRoutes(unittest.TestCase):
 #include <limits>
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -66,6 +67,21 @@ int main(){
  for(auto& a:c.hdr10Processing)a={true,OutputReason::None};
  // SDR is admitted on a sink with no HDR or Dolby Vision transport.
  assert(!c.nativeDV && !c.hdr10 && !c.hdr10plus);
+ const auto verifyGamut = [&](const OutputPreferences& prefs, OutputCapabilities caps) {
+  caps.sourceBT2020=true;
+  assert(SelectOutput(prefs,caps).route==OutputRoute::SDR);
+  assert(SelectOutput(prefs,caps).policy.sdr.gamut==DVBRIDGE_GAMUT_BT2020);
+  caps.sourceBT2020=false;
+  assert(SelectOutput(prefs,caps).policy.sdr.gamut==DVBRIDGE_GAMUT_BT709);
+  auto fixed=prefs;
+  fixed.sdrGamut=KODI::UTILS::SDROutputGamut::BT2020;
+  assert(SelectOutput(fixed,caps).policy.sdr.gamut==DVBRIDGE_GAMUT_BT2020);
+  fixed.sdrGamut=KODI::UTILS::SDROutputGamut::BT709;
+  caps.sourceBT2020=true;
+  assert(SelectOutput(fixed,caps).policy.sdr.gamut==DVBRIDGE_GAMUT_BT709);
+ };
+ verifyGamut(p,c);
+
  auto selected=SelectOutput(p,c);
  assert(selected.route==OutputRoute::SDR && selected.policy.mode==DVBRIDGE_MODE_SDR);
  assert(PolicyCode(selected.policy)==8);
@@ -79,8 +95,10 @@ int main(){
  }
  p.sdrPreset=0;p.sdrPeak=0; // Presets do not consume hidden custom values.
  c.isDV=false;c.isHDR10=true;p.hdr10Source=HDR10SourceMode::SDR;
+ verifyGamut(p,c);
  assert(SelectOutput(p,c).route==OutputRoute::SDR);
  c.hdr10PlusSource=c.isHDR10Plus=true;p.hdr10PlusSource=HDR10SourceMode::SDR;
+ verifyGamut(p,c);
  assert(SelectOutput(p,c).route==OutputRoute::SDR);
  c.processingKnown=false;
  assert(SelectOutput(p,c).reason==OutputReason::ProcessingPending);
@@ -105,6 +123,7 @@ int main(){
  assert(!c.nativeDV && !c.hdr10);
  assert(SelectOutput(p,c).reason==OutputReason::RestoreFailed);
  c.processing[DVBRIDGE_MODE_SDR]={true,OutputReason::None};
+ verifyGamut(p,c);
  assert(SelectOutput(p,c).route==OutputRoute::SDR);
  p.sdrPreset=2;p.sdrPeak=0;
  assert(SelectOutput(p,c).reason==OutputReason::SDRTargetInvalid);

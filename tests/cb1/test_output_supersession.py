@@ -42,6 +42,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <utility>
 #include <cerrno>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -148,7 +149,7 @@ constexpr int EGL_NO_SURFACE=0,EGL_NO_DISPLAY=0,EGL_NO_CONTEXT=0,EGL_TRUE=1,EGL_
  EGL_WIDTH=2,EGL_HEIGHT=3,EGL_NATIVE_VISUAL_ID=4,EGL_RED_SIZE=5;
 constexpr int GL_DRAW_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER_BINDING=2,GL_FRAMEBUFFER=3,
  GL_RED_BITS=4,GL_GREEN_BITS=5,GL_BLUE_BITS=6,GL_SAMPLES=7,GL_BACK=8,
- GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING=9,GL_LINEAR=10,GL_FRAMEBUFFER_COMPLETE=11,
+ GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING=9,GL_LINEAR=10,GL_SRGB=14,GL_FRAMEBUFFER_COMPLETE=11,
  GL_DRAW_FRAMEBUFFER=12,GL_READ_FRAMEBUFFER=13,GL_COLOR_ATTACHMENT0=14,DRM_FORMAT_MOD_LINEAR=0,
  GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE=15,GL_UNSIGNED_NORMALIZED=16;
 namespace KODI::WINDOWING::GBM{constexpr int QUIRK_NEEDSPRIMARY=1;}
@@ -220,6 +221,7 @@ struct CDVBridgeGLES {
  bool m_direct=false,m_dvPolicyActive=false,m_pendingOverlayVisible=false,m_overlayVisible=false,m_nativeOverlayEnabled=false,m_directUsable=false,m_fallback=false;
  bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
+ bool m_hdr10Packed{};
  uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
  Binding m_committedBinding{},m_pendingBinding{},m_pendingIdentity{};
  std::optional<bool> m_pendingCurveInputHdr;
@@ -237,11 +239,11 @@ struct CDVBridgeGLES {
  FrameStatus PrepareFrame(const Layer& base,const Layer* enhancement,const decltype(VideoPicture::doviMetadata)& metadata,
   dvbridge_geometry geometry,const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync,
   const CB1::Processing::Config* curve=nullptr,std::string_view curveName={}) __ACTUAL_BODY_2_END__
- bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context,bool sdr,unsigned framebuffer=0) __ACTUAL_BODY_18_END__
+ bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context,bool sdr,unsigned framebuffer=0,bool packed422=false) __ACTUAL_BODY_18_END__
  void SetHDR10PlusVersion(int){}
  bool sessionOK=true;bool SetHDR10Session(const dvbridge_hdr10_session&,unsigned,bool){return sessionOK;}
  bool rebindHDR=false,rebindSDR=false;
- void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0) __ACTUAL_BODY_19_END__
+ void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0,bool packed422=false) __ACTUAL_BODY_19_END__
  template<class... T> Binding SelectionIdentity(T...){return {};}
 };
 struct State {bool CapturePlayerLed(...){captured=true;return true;}bool Capture(...){captured=true;return true;}const char* CaptureFailure(){return "none";}void Restored(){captured=false;}bool captured=false; bool Captured()const{return captured;}
@@ -289,6 +291,10 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  bool m_dvOutputSurface=false,m_dvSurfacePending=false,m_floatOutputBlocked=false,m_priorOutputVideo=false;
  bool m_nativeSDRDeepSurfaceBlocked=false,strictNative=false;
  bool SDRBT2020DeepColorSupported()const{return strictNative;}
+ bool IsOrdinarySDR(const VideoPicture* picture)const{return picture && !picture->doviSourceInfo.profile;}
+ unsigned SDRHDMIOutputDepth()const{return 0;}
+ bool RejectSDRHDMIDepth(unsigned){return false;}
+ std::optional<unsigned> m_sdrHDMIRejected;
  bool WantsNativeSDRBT2020(const VideoPicture* p)const{return strictNative && p;}
  std::optional<uint64_t> NativeSDRBT2020Colorspace()const{return strictNative ? std::optional<uint64_t>{1} : std::nullopt;}
  std::unique_ptr<VideoPicture>m_floatOutputPicture;
@@ -356,6 +362,10 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool strictSDR=false;
  bool SDRBT2020DeepColorSupported()const{return strictSDR;}
  bool m_sdrBT2020Rejected{};
+ std::optional<unsigned> m_hdr10Reference42212Rejected;
+ unsigned HDR10Reference42212Depth()const{return 0;}
+ bool RejectHDR10Reference42212(bool){return false;}
+ int SDRScanoutDepth(bool wide)const{return wide ? 10 : 8;}
  std::pair<uint64_t,std::string> m_sdrBT2020OutputKey,m_pendingSDRBT2020OutputKey;
  uint64_t edidGeneration=1;
  std::pair<uint64_t,std::string> SDRBT2020OutputKey()const{return {edidGeneration,"mode"};}
@@ -387,6 +397,7 @@ bool StopDVBridgePlayback();bool HoldCB1Stop(){return false;}uint64_t m_masterFr
  bool RejectDVOutputSurface();
  bool EndDVBridge();
  void SetColorimetry(const VideoPicture*){}
+ void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>){}
  bool SetHDR(const VideoPicture* picture){++ordinaryStages;return picture && picture->color_transfer;}
  bool SetGuiCompositing(int color){m_guiCompositing=color!=0;if(color)m_compositeShader=std::make_unique<int>(1);return true;}
  bool SetVideoOutput(const VideoPicture*);
@@ -457,7 +468,7 @@ int main(){
  {
   CWinSystemGbmEGLContext native;
   native.strictNative=true;native.m_GBM->refuseDeep=true;
-  auto sdr=picture;sdr.colorBits=8;
+  auto sdr=picture;sdr.colorBits=8;sdr.hdrType=StreamHdrType::HDR_TYPE_NONE;sdr.doviSourceInfo.profile=0;
   check(native.SetVideoOutput(&sdr) && native.m_nativeSDRDeepSurfaceBlocked &&
         native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==8,
         "a failed native deep GBM allocation recreates the original eight-bit drawable");
@@ -533,7 +544,7 @@ int main(){
  }
  {
   CWinSystemGbmGLESContext w;pendingMaster(w);request(Mode::SDR);DVBRIDGE::current.sdrPreset=2;DVBRIDGE::current.sdrGamma=2.6;
-  DVBRIDGE::current.sdrBT2020=true;
+  DVBRIDGE::current.sdrGamut=KODI::UTILS::SDROutputGamut::BT2020;
   w.sdrSupport=CWinSystemGbmGLESContext::SDRBT2020Support::Driver;
   check(w.PrepareDVOutputFrame(picture)&&w.m_dvSelection.policy.sdr.gamut==DVBRIDGE_GAMUT_BT709,
       "unsupported wide gamut remains BT.709 through surface setup");
@@ -546,7 +557,7 @@ int main(){
  }
  {
   CWinSystemGbmGLESContext w;pendingMaster(w);w.strictSDR=true;request(Mode::SDR);
-  DVBRIDGE::current.sdrBT2020=true;
+  DVBRIDGE::current.sdrGamut=KODI::UTILS::SDROutputGamut::BT2020;
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==10,
       "strict wide SDR allocates a ten-bit surface");
   w.m_sdrBT2020Rejected=true;

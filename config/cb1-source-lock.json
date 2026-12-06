@@ -36,7 +36,7 @@
     "docs/cb1/NVIDIA-BOOT.md": "565d22e577d8b21013cdf17445ea6a7c360a270c43909a37c1dc085975d29ff2",
     "docs/cb1/PASCAL.md": "97d0428fc9cbec2dac3f69a6c9f692991540e59cee41b9d0a65798ceaba1e441",
     "docs/cb1/PERFORMANCE-GUIDE.md": "bbe843e152ae86950e2e7ea7a204471d0d2c5654098e4611409e6f3a273782df",
-    "docs/cb1/PLAYBACK.md": "fee6279b7130ac198b1e0a6eecf745ec5a9312d829948627ed673f2e413b9309",
+    "docs/cb1/PLAYBACK.md": "cfed9cc50d0998301a278be23b3bead8e73709e5c9cdec57a17e0f334568d986",
     "docs/cb1/PROCESSING.md": "73ce74f6020a3bca31fe9b69ac91338830aeabae51831cbf10732f6a6124be94",
     "docs/cb1/RC4-PREVIEW-INVESTIGATION.md": "c183f30cf01a96fbc75160f90363f20ffd14df99f42ef7e2c3d9e4cdf8b52b07",
     "docs/cb1/README.md": "9f96e1a20d1da7cc5371fc7b132177eb47bc0aa9c9f3925f7d8bc9a58755919f",
@@ -605,7 +605,7 @@
     "tests/cb1/test_ordinary_gui_transfer.py": "ad7ee25787b66ac2a13b4480bd9234147b8d503af2a640ada4f4fce63c6c8797",
     "tests/cb1/test_ordinary_output_isolation.py": "73bf9671a80af1253dc0955d117eb268a8b6e0a404c74b65816d4d272a4c86da",
     "tests/cb1/test_output_menu_recovery.py": "30e767bf60421583dfc62e1dd14caf4d5e7e2b6b9a3943e98e0c52a3e8ed0aec",
-    "tests/cb1/test_output_supersession.py": "8616bc5e7ff0676efc6a6dcfb27cf137de3d41c81362c78b3ff75f3d0097c9d2",
+    "tests/cb1/test_output_supersession.py": "e4731cc4a99fafc9564ecb24d9ad121761b1837ed5ff07a472df821731a5fda3",
     "tests/cb1/test_output_window_teardown.py": "7cb738115600eacd309c901e5a416eddcbbd9edac05b9ede9daa0c51902b8e89",
     "tests/cb1/test_pascal_hdr10_scanout.py": "51c1e4a24733815b9f26bf9b9ebb5f53d50f355d1bb8b9cc3b06bba1b63d6d12",
     "tests/cb1/test_pascal_native_hdr.py": "13b6fa77868d50567456ff682dec15b03899cfa610822e9bb562cc7a1eb0710d",
@@ -638,8 +638,8 @@
     "tests/cb1/test_sdr_display_transition.py": "b963a22052a03cdd3d41761a34f2c7a4064607d3afaf80e09041d2a02ad40624",
     "tests/cb1/test_sdr_final_gui.py": "744e0fd5dec5f04996a30cfde66e542e207bc55862e3d8d65bcdd89d77240e97",
     "tests/cb1/test_sdr_gui_transfer.py": "927c361406e4b51aecbe5c9c777e9ff73abb75ae04302f194941894146f8a5ca",
-    "tests/cb1/test_sdr_hlg_routes.py": "3a6af87a55a0ae48226f9f153d2927d34ad7cc718a4f6a05a967fcf3c1b8b613",
-    "tests/cb1/test_sdr_live_settings.py": "68a89212eaed60fb256a0a957ff86df973d0977c100e0ab5cd3bb9fef4608488",
+    "tests/cb1/test_sdr_hlg_routes.py": "749c793da0145c805be0f3ed165434b34240ce86adf8c4271b368323299813bc",
+    "tests/cb1/test_sdr_live_settings.py": "a06cf47c581ea0c96b3dcd3d2501fd2e3e940a159cfd66e352e8617a1525cc50",
     "tests/cb1/test_sdr_native_fast_path.py": "3c8b2ef8ef771aa818e4bfab551a1d44105dc13700efeece8c69e36d8776efda",
     "tests/cb1/test_sdr_native_surface.py": "954aec68dbacd65b43bfad46de2a0656157d1c63254191d12ba43ada14c8f618",
     "tests/cb1/test_sdr_output_policy.py": "6a6fa27dff8727e791db5dcca05c384fb1104d98f9dc907ca9e6f490ae72a02b",
@@ -940,7 +940,8 @@
     "packages/mediacenter/kodi/cb1-v2/0074-hdr10-reference-packed-422-12.patch": "f728bee6eb9147ab4958d6758c0577c985bfbe1d7d0ec2df5888b2d28f4d8d07",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0018-pack-static-hdr10-422.patch": "cbc798da92fc9c5d5c5596781f27a91ad64fbd144d169a87eb39bf01042cd75e",
     "projects/Generic/patches/linux/linux-9990-intel-hdr10-packed-422-12.patch": "ace01ec6c8da08aded2155651001c42a32d811c392eaf923c6dc6ec551e5c8f7",
-    "tests/cb1/test_nvidia_hdr10plus_transport.py": "05734067966a2625b029c43c60ee07e4fbda98b07e5cea6160e4f4da83c0b7be"
+    "tests/cb1/test_nvidia_hdr10plus_transport.py": "05734067966a2625b029c43c60ee07e4fbda98b07e5cea6160e4f4da83c0b7be",
+    "packages/mediacenter/kodi/cb1-v2/0075-sdr-auto-source-gamut.patch": "8f6584d93f1fc364622155213c94f83612269907b55d8669dfb298fc3723813a"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
