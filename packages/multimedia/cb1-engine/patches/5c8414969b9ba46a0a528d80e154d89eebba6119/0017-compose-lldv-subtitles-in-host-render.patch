@@ -98,7 +98,7 @@ index ce45c5f..68a63e2 100644
 +    const int *prune=full_gui || render.detail?NULL:active_rows;
      enum cb1_master_status status=cb1_master_reconstruct_hooks(r->renderer,source,metadata,bytes,
          pts,el_pts,target,hooks,count,prune,host);
-     if(render.detail && (!render.detail_applied ||
+     if (r->studio_scope_active) {
 @@ -2877,7 +2901,7 @@ static enum cb1_master_status render_player_led(struct dvbridge_renderer *r,
          render.detail=0;
          render.detail_applied=render.rendered=false;
