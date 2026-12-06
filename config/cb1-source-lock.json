@@ -903,7 +903,11 @@
     "tests/cb1/studio_video_analyzer.cpp": "25a30e8e041601cc2bcd66d71304bb42790df4e71230df4a7a9cc06c89bba945",
     "packages/mediacenter/kodi/cb1-v2/0054-studio-onscreen-fps-test.patch": "0e84707c334e6b1984d93ef54eb0682664c0cb1931cb59bbc3a851d32e64e43b",
     "packages/mediacenter/kodi/cb1-v2/0055-studio-onscreen-two-cpu-test.patch": "ca98987f640d65f632e877c73e65c5b34900aeacf533cf3aa0b50aeef82dc12d",
-    "packages/mediacenter/kodi/cb1-v2/0056-studio-onscreen-gpu-test.patch": "90ab26607ed94796bc516491200f169657372418ea79c28c1442a5649760e9ee"
+    "packages/mediacenter/kodi/cb1-v2/0056-studio-onscreen-gpu-test.patch": "90ab26607ed94796bc516491200f169657372418ea79c28c1442a5649760e9ee",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0015-bump-lldv-reference-circuit-versions.patch": "480117347a5603f305d360ccf61d018f2cc2f0a605feba1dbfc2354f9e12dfe6",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0016-reduce-lldv-cpu-pq-lookup-latency.patch": "4627b1c0d3a8740e2081dd7e2deac19b38b9e19182a04cd582a54a1b79ff730b",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0017-compose-lldv-subtitles-in-host-render.patch": "8ff1c98ca9380f565ade414f90287cd03004db95bf2e75b4ddfdd48bd343450c",
+    "packages/mediacenter/kodi/cb1-v2/0057-keep-lldv-packing-active-under-subtitles.patch": "2602ea598c1110fc9464fea00617926096b9fb6a5893551ad33b79c5999349c8"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
