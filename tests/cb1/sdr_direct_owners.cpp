@@ -34,6 +34,7 @@ extern "C" {
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "utils/DVBridgeDiagnosticState.h"
 #include "utils/Crc32.h"
+#include "utils/SDROutputGamut.h"
 #include "utils/DVBridgeLldv.h"
 #include "cores/VideoProcessingInfo.h"
 #include "cores/VideoSourceSideData.h"

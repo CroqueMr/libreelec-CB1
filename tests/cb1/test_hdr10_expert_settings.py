@@ -88,6 +88,7 @@ int main(){
 #include <optional>
 #include <string>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #define HAVE_DVBRIDGE

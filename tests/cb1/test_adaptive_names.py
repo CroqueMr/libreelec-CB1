@@ -26,6 +26,7 @@ class AdaptiveNamesTests(unittest.TestCase):
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include "utils/SDROutputGamut.h"
 #include "utils/DVBridgePresentation.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 using DVBRIDGE::OutputMode;
@@ -146,6 +147,7 @@ int main() {
 #include <string>
 #include <cassert>
 #define HAVE_DVBRIDGE
+#include "utils/SDROutputGamut.h"
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"

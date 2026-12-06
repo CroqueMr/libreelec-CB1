@@ -332,7 +332,10 @@ int main(){
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             code, binary = root/'check.cpp', root/'check'
-            code.write_text('#include <array>\n#include "cb1_cmv40.h"\n#include "cores/VideoPlayer/CB1StudioLiveEdit.h"\n'+program.replace("EXPECTED_ENGINE", EXPECTED_ENGINE))
+            code.write_text('#include <array>\n#include "cb1_cmv40.h"\n'
+                            '#include "cores/VideoPlayer/CB1StudioLiveEdit.h"\n'
+                            '#include "utils/SDROutputGamut.h"\n'
+                            + program.replace("EXPECTED_ENGINE", EXPECTED_ENGINE))
             objects = []
             for index, source in enumerate(sources):
                 if source.suffix != '.c':

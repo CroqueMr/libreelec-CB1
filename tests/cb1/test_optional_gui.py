@@ -29,6 +29,7 @@ using DVBRIDGE::ConvertedPlayerLed;
 enum class HDR10SourceMode ENUMS
 #include <array>
 using CurveChoices=std::array<uint64_t,8>;
+#include "utils/SDROutputGamut.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 struct OutputPreferences PREFS
 #include <cassert>
