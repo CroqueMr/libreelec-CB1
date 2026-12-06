@@ -25,6 +25,19 @@ int main()
   assert(scope.peak == 100);
   assert(scope.mean > 40 && scope.mean < 41);
   assert(scope.histogram[0] == 1);
+  AnalyzerImage colors{3, 1, {20, 30, 10}};
+  colors.pqRgb = {PackStudioRgb(512, 0, 0), PackStudioRgb(0, 512, 0), PackStudioRgb(0, 0, 512)};
+  const auto channels = AnalyzeStudioImage(colors);
+  assert(channels.rgbWaveform);
+  const unsigned level = 512 * AnalyzerScope::Levels / 1024;
+  const auto& rgb = *channels.rgbWaveform;
+  assert(rgb[0][level * AnalyzerScope::Columns] == 1);
+  assert(rgb[1][level * AnalyzerScope::Columns + AnalyzerScope::Columns / 3] == 1);
+  assert(rgb[2][level * AnalyzerScope::Columns + 2 * AnalyzerScope::Columns / 3] == 1);
+  assert(!scope.rgbWaveform);
+  colors.pqRgb = {0, 0, 0};
+  assert(!AnalyzeStudioImage(colors).rgbWaveform);
+
   observer.Publish(first, {1, 0.0, 0.0, 100}, AnalyzerScopes{scope, scope}, now);
   observer.Publish(first, {1, 0.0, 0.0, 100}, AnalyzerScopes{scope, scope}, now);
   observer.Publish(first, {2, 0.0417, -1.0, -1}, {}, now);

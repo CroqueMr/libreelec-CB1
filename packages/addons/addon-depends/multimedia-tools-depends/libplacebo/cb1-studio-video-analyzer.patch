@@ -1,31 +1,32 @@
-From 267eb66c7057b81fdf8f674feb207281d4ac7740 Mon Sep 17 00:00:00 2001
-From: Codex <codex@openai.com>
-Date: Sun, 6 Dec 2026 02:57:44 +0100
-Subject: [PATCH] libplacebo: collect Studio video scope samples
+From dd50cab484568f71cbc22b10914474a2fc71672b Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 16:30:48 +0100
+Subject: [PATCH] libplacebo: collect Studio video scope luminance and RGB
 
 ---
- src/include/libplacebo/cb1_processing.h |  5 ++++
- src/shaders/colorspace.c                | 36 ++++++++++++++++++++++++-
- 2 files changed, 40 insertions(+), 1 deletion(-)
+ src/include/libplacebo/cb1_processing.h |  6 ++++
+ src/shaders/colorspace.c                | 47 ++++++++++++++++++++++++-
+ 2 files changed, 52 insertions(+), 1 deletion(-)
 
 diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
-index 4238990..eceb656 100644
+index 4238990..b94f1c6 100644
 --- a/src/include/libplacebo/cb1_processing.h
 +++ b/src/include/libplacebo/cb1_processing.h
-@@ -8,6 +8,11 @@
+@@ -8,6 +8,12 @@
  #include <stdint.h>
  #include <libplacebo/common.h>
  
 +#define PL_CB1_SCOPE_WIDTH 96
 +#define PL_CB1_SCOPE_HEIGHT 54
 +#define PL_CB1_SCOPE_PIXELS (PL_CB1_SCOPE_WIDTH * PL_CB1_SCOPE_HEIGHT)
-+#define PL_CB1_SCOPE_WORDS (768 + 2 * PL_CB1_SCOPE_PIXELS)
++#define PL_CB1_SCOPE_RGB_START (768 + 2 * PL_CB1_SCOPE_PIXELS)
++#define PL_CB1_SCOPE_WORDS (PL_CB1_SCOPE_RGB_START + 2 * PL_CB1_SCOPE_PIXELS)
 +
  /* Principal HDR-to-SDR mapping. Threshold and knee use the source domain. */
  struct pl_cb1_compressor {
      float threshold_nits, ratio, knee_stops;
 diff --git a/src/shaders/colorspace.c b/src/shaders/colorspace.c
-index 4dd7cac..ef01f35 100644
+index 4dd7cac..3cdd59f 100644
 --- a/src/shaders/colorspace.c
 +++ b/src/shaders/colorspace.c
 @@ -2769,7 +2769,8 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
@@ -38,7 +39,7 @@ index 4dd7cac..ef01f35 100644
      if (offset + 256u > (unsigned) count)
          return;
      ident_t table = NULL_IDENT;
-@@ -2794,6 +2795,39 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
+@@ -2794,6 +2795,50 @@ static void sample_studio_peak(pl_shader sh, pl_buf buffer,
      const pl_matrix3x3 xyz = pl_get_rgb2xyz_matrix(primaries);
      ident_t weights = sh_var(sh,(struct pl_shader_var){
          .var=pl_var_vec3("studio_peak_weights"),.data=xyz.m[1],.dynamic=true});
@@ -63,21 +64,29 @@ index 4dd7cac..ef01f35 100644
 +             "vec2 sample_pos=(pos-area.xy)*"$";\n"
 +             "if(all(lessThan(fract(sample_pos),"$"))){\n"
 +             "uvec2 cell=min(uvec2(sample_pos),uvec2(%uu,%uu));\n"
-+             "float luma=dot(color.rgb,"$")*"$";\n"
++             "float scope_units=" $ ";\n"
++             "float luma=dot(color.rgb," $ ")*scope_units;\n"
 +             "if(!isnan(luma)&&!isinf(luma)){\n"
 +             "uint value=floatBitsToUint(max(0.0,luma))+1u;\n"
 +             "atomicMax("$"[%uu+((cell.x+37u*cell.y)&255u)],value);\n",
 +             area,pitch,pitch,PL_CB1_SCOPE_WIDTH-1,PL_CB1_SCOPE_HEIGHT-1,
-+             weights,SH_FLOAT_DYN(nits_per_unit),table,offset);
-+        if (offset != 0)
-+            GLSL("atomicMax("$"[%uu+cell.x+%uu*cell.y],value);\n",
-+                 table,768 + (offset == 256 ? PL_CB1_SCOPE_PIXELS : 0),PL_CB1_SCOPE_WIDTH);
++             SH_FLOAT_DYN(nits_per_unit),weights,table,offset);
++        if (offset != 0) {
++            const unsigned bank = offset == 256 ? PL_CB1_SCOPE_PIXELS : 0;
++            GLSL("uint scope_cell=cell.x+%uu*cell.y;\n"
++                 "atomicMax("$"[%uu+scope_cell],value);\n"
++                 "vec3 scope_rgb=clamp(color.rgb*(scope_units/10000.0),0.0,1.0);\n",
++                 PL_CB1_SCOPE_WIDTH,table,768+bank);
++            cb1_pq_oetf(sh, "scope_rgb");
++            // Zero is missing; a packed black RGB sample is one.
++            GLSL("uvec3 scope_code=uvec3(clamp(scope_rgb,0.0,1.0)*1023.0+0.5);\n"
++                 "uint scope_packed=scope_code.r|(scope_code.g<<10u)|(scope_code.b<<20u);\n"
++                 "atomicMax("$"[%uu+scope_cell],scope_packed+1u);\n",
++                 table,PL_CB1_SCOPE_RGB_START+bank);
++        }
 +        GLSL("}}}}\n");
 +        return;
 +    }
      // Sparse regular sample of the actual film shader; striped buckets avoid
      // contention on a single global atomic. Zero is reserved for no sample.
      GLSL("{ vec2 pos=gl_FragCoord.xy; uvec2 p=uvec2(pos); if (((p.x|p.y)&7u)==0u");
--- 
-2.43.0
-
