@@ -28,4 +28,6 @@ Native LLDV is limited to source rates up to 30 fps. At 59.94/60 fps it is unava
 
 ## HDR10 LLDV Reference
 
-This separate circuit maps the reconstructed Dolby Vision image to manually configured peak luminance, black floor and gamut. The output is ordinary HDR10 with static HDR signaling and requires accepted output depth of at least 10 bits. [Tone mapping and creative controls](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/ALGORITHMS.md#dolby-vision-to-lldv-reference--hdr10-output)
+This separate circuit maps the reconstructed Dolby Vision image to manually configured peak luminance, black floor and gamut. The output is ordinary HDR10 with static HDR signaling and requires accepted output depth of at least 10 bits.
+
+The **HDR10 HDMI output** setting defaults to Auto. On eligible AMD DCN HDMI ports, **YCbCr 4:2:2 12 bits · Experimental** requests that exact transport for HDR10 LLDV Reference. Kodi renders PQ RGB into an integer 16-bit framebuffer. The AMD display controller produces limited-range BT.2020 YCbCr and sends static HDR10 metadata. The connected display must advertise HDR10, BT.2020 YCbCr and 4:2:2. An unsupported or refused combination uses Auto. The Dolby Vision LLDV format selector remains independent. [Tone mapping and creative controls](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/ALGORITHMS.md#dolby-vision-to-lldv-reference--hdr10-output)

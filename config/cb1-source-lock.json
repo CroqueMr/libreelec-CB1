@@ -31,7 +31,7 @@
     "docs/cb1/INSTALLER-LOGS-XONAR.md": "1cfa78d4c0781953b2b365f07107bc9cfc0d9e8fcc5ec0f6e908598bb54280c2",
     "docs/cb1/KODI-INFORMATION.md": "a2293e08036e8b1e69c4c825ac360043c1f26c0097577e83f82bca7b71ff72d9",
     "docs/cb1/LICENSING.md": "098916485f4453c27e5a723222257f2a07f25147ca966bd98804a8b07da217b1",
-    "docs/cb1/LLDV.md": "98bcfa4a0e5f8eb8cbbc4288941f3679ce3e567d8d0fdb40eb41f58dc1380e60",
+    "docs/cb1/LLDV.md": "71e19f256f868385d10bff1d8a712d2f2fb2969afbeb35c69bbfd8bb601500e5",
     "docs/cb1/NATIVE-PLAYBACK.md": "32a37bfe4550103d82fbb34dede72b83f61f08a2cacfda353a42bb60bc5bd25f",
     "docs/cb1/NVIDIA-BOOT.md": "565d22e577d8b21013cdf17445ea6a7c360a270c43909a37c1dc085975d29ff2",
     "docs/cb1/PASCAL.md": "97d0428fc9cbec2dac3f69a6c9f692991540e59cee41b9d0a65798ceaba1e441",
@@ -515,7 +515,7 @@
     "tests/cb1/test_hdr10_final_gui.py": "ad7e111cc439b3cdad68c8666f9b8a1518764957f109414899f9dd225f72e7a6",
     "tests/cb1/test_hdr10_frame_handoff.py": "6724444bef572fa47aade4368718025c42c2bc1c089689c23d9f3fceba36b7bf",
     "tests/cb1/test_hdr10_link_depth.py": "a03d2d8c3b82b392eb84527daa967ee6e1c6ae1e915e95f28994c73c2562f090",
-    "tests/cb1/test_hdr10_transport.py": "8144fce8f3765a74673fe77c2a124652b1442867bac8e3ff53dcae83bbc4b45b",
+    "tests/cb1/test_hdr10_transport.py": "6281cd226e51fb4a82ad232ab4b44e8cde94347d1774ffdd3f66101a3a5db885",
     "tests/cb1/test_hdr10plus_atomic.py": "56a778801aaacc1fe59a5450507986e79a7f6b2ebba076300299bf24f03626a6",
     "tests/cb1/test_hdr10plus_diagnostics.py": "fcfee5941468bbb81a25c709fb7053dfa01b16b9a271896e4550c023c784a4e7",
     "tests/cb1/test_hdr10plus_dovi_mode.py": "e8aa0947933b8cfda128e6a14ac63fbf173318b2c79d014c84cfb5ee197099b0",
@@ -929,7 +929,9 @@
     "projects/Generic/patches/linux/linux-9987-lldv-packed-422-12.patch": "bb452fda1c170943e9eeb0a112e39018d201354f4649c93733ccbf75c8392135",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9013-lldv-packed-422-12.patch": "aef614c2c27871f2a26192ff3e803bb1c67d67ef8ec350b40cd00e19825f6f36",
     "packages/mediacenter/kodi/cb1-v2/0070-lldv-v2-422-12-sink.patch": "0a883951d41a59cb3f51446e13fbbb45585c9882f409f4d3f5c404090538ef77",
-    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9015-lldv-packed-neutral-plane.patch": "a663b2e1f8fcc8bc330cbf1694e5186cccd22b5f2eb4c9a24752bea9c9a0b7aa"
+    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9015-lldv-packed-neutral-plane.patch": "a663b2e1f8fcc8bc330cbf1694e5186cccd22b5f2eb4c9a24752bea9c9a0b7aa",
+    "projects/Generic/patches/linux/linux-9988-amd-hdr10-422-12.patch": "9a39ce4fb5feb39ada9f9658f9edb7f6da51126b1b683fdf4a186e6664a4ae92",
+    "packages/mediacenter/kodi/cb1-v2/0071-hdr10-reference-42212.patch": "25935d865eafe7a92aa54e4e9c9f88411a6dc603db8f2fbcabc0ea31612318ac"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
