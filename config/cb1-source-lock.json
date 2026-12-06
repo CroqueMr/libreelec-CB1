@@ -426,7 +426,7 @@
     "tests/cb1/test_audio_information_labels.py": "5c2c90d74f93c50581e1d27c21356b9c1ac122205c6f702692fd8ff003f74fef",
     "tests/cb1/test_audio_information_wiring.py": "e1c3c4570bd19c79fd49447c2bbded7e89abb3380b76d7422530f7506dc702f9",
     "tests/cb1/test_audio_passthrough_diagnostics.py": "5c426ced21fe3871acf681c896921f3acb4a6fc9576a417c4f3b51a12654d784",
-    "tests/cb1/test_audio_passthrough_dialnorm.py": "25579cb69c6614800beb1db7733fa2fb38ff39b2faf7ee156f672db11f26f65d",
+    "tests/cb1/test_audio_passthrough_dialnorm.py": "a4e08c5711492198ff96f561255807dcae7c165f48c8498da42a68bcb858e238",
     "tests/cb1/test_audio_sink_lifecycle.py": "58e7bb2148871a122f2cbcafe530d8e5c56ced1f764ecf6353b524cc53e6b3e6",
     "tests/cb1/test_audio_source_information.py": "1458d4b17f0849cd38a8aaf41258e0ccae24f7dc5d8fc501c5e24d0114d77697",
     "tests/cb1/test_audio_track_bitrate.py": "0e83dd09868b3aedf4d769981703f3069516e5360ea90736d89e446fc1b080ba",
@@ -903,7 +903,8 @@
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9012-lldv-rounded-cta-clock.patch": "8b7006bb6b373fc25ac82fc694931ca5c3a6193c738d6c845bd95183b5d8da63",
     "projects/Generic/patches/linux/linux-9986-lldv-rounded-cta-clock.patch": "55acbc113c73e8c9068211cc51f7906b39a7bdc326daf5af0a7d0dee9c5ea8c7",
     "packages/mediacenter/kodi/cb1-v2/0054-lldv-rounded-cta-clock.patch": "a1731aafae2b1db33312ba502320df96a6851877f86e56cad73d593c624eb979",
-    "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7"
+    "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
+    "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "b668e261bfd8e5d9ba3ad08bc706ed3c0b83ce4e1cfb1f054fb5630f6730218c"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
