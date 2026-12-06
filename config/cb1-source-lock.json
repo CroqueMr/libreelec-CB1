@@ -902,7 +902,8 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0014-studio-video-analyzer.patch": "e18120e62885014eeb5cf315a7510bf187a31e37a3afac2ab2bad30dc617b705",
     "tests/cb1/studio_video_analyzer.cpp": "25a30e8e041601cc2bcd66d71304bb42790df4e71230df4a7a9cc06c89bba945",
     "packages/mediacenter/kodi/cb1-v2/0054-studio-onscreen-fps-test.patch": "0e84707c334e6b1984d93ef54eb0682664c0cb1931cb59bbc3a851d32e64e43b",
-    "packages/mediacenter/kodi/cb1-v2/0055-studio-onscreen-two-cpu-test.patch": "ca98987f640d65f632e877c73e65c5b34900aeacf533cf3aa0b50aeef82dc12d"
+    "packages/mediacenter/kodi/cb1-v2/0055-studio-onscreen-two-cpu-test.patch": "ca98987f640d65f632e877c73e65c5b34900aeacf533cf3aa0b50aeef82dc12d",
+    "packages/mediacenter/kodi/cb1-v2/0056-studio-onscreen-gpu-test.patch": "90ab26607ed94796bc516491200f169657372418ea79c28c1442a5649760e9ee"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

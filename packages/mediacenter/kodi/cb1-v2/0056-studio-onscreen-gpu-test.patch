@@ -1,0 +1,490 @@
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 0cabdd7..9cdab50 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -471,7 +471,7 @@ function startStudio() {
+   let previewRetryAt=0,previewRetried=false,previewContext=null;
+   let live=null,liveBusy=false,receiptWait=null,liveTimer=0,previewTimer=0,previewBusy=false,previewAgain=false,previewPoints=[],previewMarkers={};
+   let circuitChoices=null,circuitReading=false,circuitSwitching=false,circuitReconciling=false,circuitFeedback='';
+-  let stateBusy=false,captureBusy=false,captureFrame=null,seekDragging=false,playerBusy=false,saveBusy=false,openingEditor=false;
++  let stateBusy=false,capturePending=0,captureFrame=null,seekDragging=false,playerBusy=false,saveBusy=false,openingEditor=false;
+   let playbackSettings=null,settingsReading=false,settingsWriting=false;
+   const ruleDrafts=new Map(),ruleBusy=new Set();
+   let log=null,logSource='current',logPaused=false,logBusy=false,logEpoch=0,onConfirm=null;
+@@ -2817,14 +2817,15 @@ function startStudio() {
+   }
+   async function capture(){
+     if(analyzer?.holdsPreview())return;
+-    if(captureBusy||document.hidden||page!=='editor'||circuitPending()||!state.player?.playing)return;
++    const fast = testPreviewPipeline && captureFrame?.gpuPreview && state.playback?.circuit==='dv-dv-master';
++    if(capturePending>=(fast?2:1)||document.hidden||page!=='editor'||circuitPending()||!state.player?.playing)return;
+     const expected=expectedFrame();
+     if(!expected||expected.state!=='presented'){waitCapture('Pending','Waiting for a presented picture');return;}
+-    captureBusy=true;
++    ++capturePending;
+     const serial=state.player.serial,epoch=captureEpoch;
+     const current=()=>page==='editor'&&!analyzer?.holdsPreview()&&!document.hidden&&equalId(serial,state.player?.serial)&&epoch===captureEpoch;
+     try{
+-      const f=await api('capture',{framePeak:tab==='tone'});
++      const f=await api('capture',{framePeak:tab==='tone', ...(fast ? {fastPreview:true} : {})});
+       if(!current())return;
+       if(!captureMatches(f,expectedFrame())||!/^data:image\/jpeg;base64,/.test(f.image)){
+         waitCapture('Updating','Waiting for the current presented picture');return;
+@@ -2833,6 +2834,8 @@ function startStudio() {
+       decoded.src=f.image;
+       await decoded.decode();
+       if(!current()||!captureMatches(f,expectedFrame()))return;
++      if(fast&&captureFrame?.gpuPreview&&captureMatches(captureFrame,expectedFrame())&&
++          BigInt(f.picture)<=BigInt(captureFrame.picture))return;
+       decoded.id='video-frame';decoded.alt=videoFrame.alt;
+       const previousDynamic=captureFrame?.dynamicPeakNits;
+       captureFrame=f;captureSerial=serial;captureFresh=true;
+@@ -2848,7 +2851,7 @@ function startStudio() {
+         if((previousDynamic?.[0]<0)!==(latestDynamic?.[0]<0))renderOutput();
+       }
+     }catch(e){if(current() && e.message!=='capture-busy')waitCapture('Updating',e.message);}
+-    finally{captureBusy=false;}
++    finally{--capturePending;}
+   }
+   function clock(value){
+     if(typeof value!=='number'||!Number.isFinite(value))return '—';
+@@ -3480,8 +3483,10 @@ function startStudio() {
+   setInterval(()=>{if(signedIn&&canRefreshCatalogue())refreshCatalogue(true).catch(()=>{});},5000);
+   setInterval(()=>{if(signedIn)refreshState();},1250);
+   setInterval(()=>{if(signedIn)heartbeat();},1250);
+-  const testOnscreenFps = new URLSearchParams(location.search).get('onscreenFps');
+-  const captureInterval = ['1', '10', '24'].includes(testOnscreenFps) ? 1000 / Number(testOnscreenFps) : 800;
++  const testOptions = new URLSearchParams(location.search);
++  const testOnscreenFps = testOptions.get('onscreenFps');
++  const testPreviewPipeline = testOptions.get('previewPipeline')==='1';
++  const captureInterval = ['1', '10', '12', '24'].includes(testOnscreenFps) ? 1000 / Number(testOnscreenFps) : 800;
+   setInterval(()=>{if(signedIn)capture();},captureInterval);
+   setInterval(()=>{if(signedIn&&page==='logs')loadLog();else if(signedIn&&page==='playback-settings')loadPlaybackSettings();},2000);
+ }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index da6b8a5..d3f86f4 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -26,6 +26,7 @@
+ #include "utils/DVBridgeDiagnosticLog.h"
+ #include "DVBridgeShaders.h"
+ #include "DVBridgeScreenshot.h"
++#include "StudioGpuPreview.h"
+ #include "rendering/capture/CaptureTypes.h"
+ #include "rendering/capture/CaptureService.h"
+ #include "rendering/capture/CaptureReadback.h"
+@@ -2552,6 +2553,7 @@ CDVBridgeGLES::CDVBridgeGLES(bool playerLed) : m_playerLed(playerLed)
+ CDVBridgeGLES::~CDVBridgeGLES()
+ {
+   ClearInheritedGLErrors();
++  m_studioGpuPreview.reset();
+   m_playerLedCpu.reset();
+   cb1_hdr10plus_analysis_destroy(&m_hdr10plusAnalysis);
+   cb1_hdr10plus_analysis_destroy(&m_hdr10plusGradedAnalysis);
+@@ -4184,6 +4186,36 @@ bool CDVBridgeGLES::ReadScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer& out
+   const bool scanout = carrier || sdr || directHDR;
+   const auto framebuffer = scanout ? m_scanoutFramebuffer : GetPQFramebuffer(false);
+   if (!scanout && !framebuffer) return failed("direct-target");
++  float decode[12];
++  pl_matrix3x3 linear{};
++  if (carrier)
++  {
++    dvbridge_carrier_color color{};
++    if (!dvbridge_candidate_color(policy ? policy->candidate : dvbridge_render_candidate(m_renderer), &color))
++      return failed("carrier-color");
++    pl_matrix3x3 rgbToLms{};
++    std::memcpy(rgbToLms.m, color.linear, sizeof(rgbToLms.m));
++    linear={{{3.06441879f,-2.16597676f,.10155818f},
++        {-.65612108f,1.78554118f,-.12943749f},{.01736321f,-.04725154f,1.03004253f}}};
++    pl_matrix3x3_mul(&linear, &rgbToLms);
++    for (unsigned int row = 0; row < 3; ++row)
++    {
++      decode[4 * row + 3] = 0.0f;
++      for (unsigned int col = 0; col < 3; ++col)
++      {
++        decode[4 * row + col] = color.nonlinear[row][col];
++        decode[4 * row + 3] -= color.nonlinear[row][col] * color.offset[col];
++      }
++    }
++    if (deferred && m_gl)
++    {
++      if (!m_studioGpuPreview)
++        m_studioGpuPreview = std::make_unique<StudioGpuPreview>(m_gl->gpu);
++      if (m_studioGpuPreview->Read(framebuffer, m_scanout->params.w, m_scanout->params.h,
++                                   maxWidth, maxHeight, decode, &linear.m[0][0], out))
++        return true;
++    }
++  }
+   GLint previous=0;
+   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&previous);
+   glBindFramebuffer(GL_READ_FRAMEBUFFER,framebuffer);
+@@ -4236,24 +4268,6 @@ bool CDVBridgeGLES::ReadScreenshot(KODI::RENDERING::CAPTURE::ReadbackBuffer& out
+       pixels.format=AV_PIX_FMT_RGBA;
+     }
+     if (pixels.format!=AV_PIX_FMT_RGBA) return failed("unsupported-format",int(pixels.format));
+-    dvbridge_carrier_color color{};
+-    if (!dvbridge_candidate_color(policy ? policy->candidate : dvbridge_render_candidate(m_renderer), &color))
+-      return failed("carrier-color");
+-    pl_matrix3x3 rgbToLms{};
+-    std::memcpy(rgbToLms.m, color.linear, sizeof(rgbToLms.m));
+-    pl_matrix3x3 linear={{{3.06441879f,-2.16597676f,.10155818f},
+-        {-.65612108f,1.78554118f,-.12943749f},{.01736321f,-.04725154f,1.03004253f}}};
+-    pl_matrix3x3_mul(&linear, &rgbToLms);
+-    float decode[12];
+-    for (unsigned int row = 0; row < 3; ++row)
+-    {
+-      decode[4 * row + 3] = 0.0f;
+-      for (unsigned int col = 0; col < 3; ++col)
+-      {
+-        decode[4 * row + col] = color.nonlinear[row][col];
+-        decode[4 * row + 3] -= color.nonlinear[row][col] * color.offset[col];
+-      }
+-    }
+     if (deferred)
+     {
+       std::copy_n(decode, deferred->decode.size(), deferred->decode.begin());
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 75b3d8f..eb6bbbf 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -39,6 +39,7 @@ extern "C"
+ #endif
+ 
+ namespace CB1 { struct GeneratedCurveAdmission; }
++class StudioGpuPreview;
+ class VideoSourceSideData;
+ struct VideoPicture;
+ struct gbm_bo;
+@@ -528,6 +529,7 @@ private:
+   unsigned m_pendingHDR10Fallback{0}, m_hdr10FallbackReason{0};
+   unsigned m_outputBits{8};
+   // All methods, including destruction, require the owning GL context/thread.
++  std::unique_ptr<StudioGpuPreview> m_studioGpuPreview;
+   pl_opengl m_gl = nullptr;
+   pl_log m_log = nullptr;
+   dvbridge_renderer* m_renderer = nullptr;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/StudioGpuPreview.h b/xbmc/cores/VideoPlayer/VideoRenderers/StudioGpuPreview.h
+new file mode 100644
+index 0000000..9b5deea
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/StudioGpuPreview.h
+@@ -0,0 +1,171 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include "rendering/capture/CaptureReadback.h"
++#include "system_gl.h"
++
++#include <algorithm>
++
++extern "C"
++{
++#include <libplacebo/dispatch.h>
++#include <libplacebo/opengl.h>
++#include <libplacebo/shaders/colorspace.h>
++#include <libplacebo/shaders/custom.h>
++}
++
++class StudioGpuPreview
++{
++public:
++  explicit StudioGpuPreview(pl_gpu gpu) : m_gpu(gpu), m_dispatch(pl_dispatch_create(nullptr, gpu)) {}
++
++  ~StudioGpuPreview()
++  {
++    pl_shader_obj_destroy(&m_map);
++    pl_dispatch_destroy(&m_dispatch);
++    pl_tex_destroy(m_gpu, &m_srgb);
++    pl_tex_destroy(m_gpu, &m_carrier);
++  }
++
++  bool Read(unsigned source, int width, int height, unsigned maxWidth, unsigned maxHeight,
++            const float nonLinear[12], const float linear[9],
++            KODI::RENDERING::CAPTURE::ReadbackBuffer& out)
++  {
++    if (!m_dispatch || width < 2 || height < 1 || !maxWidth || !maxHeight)
++      return false;
++    const double scale = std::min({1.0, double(maxWidth) / width, double(maxHeight) / height});
++    const int w = int(width * scale) & ~1;
++    const int h = std::max(1, int(height * scale));
++    // Reuse the exact two-blit carrier sampling used by the CPU preview.
++    if (!w || (width != w && width % (2 * w) != 0))
++      return false;
++
++    const pl_fmt format = pl_find_fmt(m_gpu, PL_FMT_UNORM, 4, 8, 8,
++        static_cast<pl_fmt_caps>(PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE));
++    if (!format)
++      return false;
++    pl_tex_params params{};
++    params.w = w;
++    params.h = h;
++    params.format = format;
++    params.sampleable = true;
++    params.renderable = true;
++    if (!pl_tex_recreate(m_gpu, &m_carrier, &params) || !pl_tex_recreate(m_gpu, &m_srgb, &params))
++      return false;
++    GLuint packedFbo = 0, previewFbo = 0;
++    pl_opengl_unwrap(m_gpu, m_carrier, nullptr, nullptr, &packedFbo);
++    pl_opengl_unwrap(m_gpu, m_srgb, nullptr, nullptr, &previewFbo);
++    if (!packedFbo || !previewFbo)
++      return false;
++
++    GLint read = 0, draw = 0;
++    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
++    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
++    const bool scissor = glIsEnabled(GL_SCISSOR_TEST);
++    if (scissor)
++      glDisable(GL_SCISSOR_TEST);
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, packedFbo);
++    const bool splitPairs = width != w;
++    if (splitPairs)
++    {
++      for (int side = 0; side < 2; ++side)
++        glBlitFramebuffer(1 + side, 0, width + side, height,
++                          side * w / 2, 0, (side + 1) * w / 2, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
++    }
++    else
++      glBlitFramebuffer(0, 0, width, height, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
++    const bool converted = glGetError() == GL_NO_ERROR && Map(w, h, splitPairs, nonLinear, linear);
++    bool ok = false;
++    if (converted)
++    {
++      glBindFramebuffer(GL_READ_FRAMEBUFFER, previewFbo);
++      ok = KODI::RENDERING::CAPTURE::ReadFramebufferRegion(0, 0, w, h, 8, true, out);
++      if (ok)
++        out.studioSrgb = true;
++    }
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
++    if (scissor)
++      glEnable(GL_SCISSOR_TEST);
++    return ok;
++  }
++
++private:
++  bool Map(int w, int h, bool splitPairs, const float nonLinear[12], const float linear[9])
++  {
++    const int split = splitPairs ? w / 2 : 0;
++    const pl_shader_var vars[] = {
++        {pl_var_vec4("nonlinear0"), nonLinear, true},
++        {pl_var_vec4("nonlinear1"), nonLinear + 4, true},
++        {pl_var_vec4("nonlinear2"), nonLinear + 8, true},
++        {pl_var_vec3("linear0"), linear, true},
++        {pl_var_vec3("linear1"), linear + 3, true},
++        {pl_var_vec3("linear2"), linear + 6, true},
++        {pl_var_int("split"), &split, true},
++    };
++    pl_shader_desc carrier{};
++    carrier.desc.name = "carrier";
++    carrier.desc.type = PL_DESC_SAMPLED_TEX;
++    carrier.binding.object = m_carrier;
++    carrier.binding.address_mode = PL_TEX_ADDRESS_CLAMP;
++    carrier.binding.sample_mode = PL_TEX_SAMPLE_NEAREST;
++    pl_custom_shader decode{};
++    decode.header = R"(
++vec3 previewEotf(vec3 q) {
++  q = pow(max(q, vec3(0.0)), vec3(32.0 / 2523.0));
++  return pow(max(q - 3424.0 / 4096.0, vec3(0.0)) /
++             (2413.0 / 128.0 - 2392.0 / 128.0 * q), vec3(16384.0 / 2610.0));
++}
++vec3 previewOetf(vec3 n) {
++  n = pow(clamp(n, 0.0, 1.0), vec3(2610.0 / 16384.0));
++  return pow((3424.0 / 4096.0 + 2413.0 / 128.0 * n) /
++             (1.0 + 2392.0 / 128.0 * n), vec3(2523.0 / 32.0));
++}
++)";
++    decode.description = "Studio carrier decode";
++    decode.body = R"(
++ivec2 cell = ivec2(gl_FragCoord.xy);
++int pair = cell.x / 2;
++int left = split > 0 ? pair : 2 * pair;
++int right = split > 0 ? pair + split : left + 1;
++uvec3 a = uvec3(round(255.0 * texelFetch(carrier, ivec2(left, cell.y), 0).rgb));
++uvec3 b = uvec3(round(255.0 * texelFetch(carrier, ivec2(right, cell.y), 0).rgb));
++uvec3 own = (cell.x & 1) == 0 ? a : b;
++vec4 ycc = vec4(vec3((own.g << 4) | (own.b & 15u), (a.r << 4) | (a.b >> 4),
++                     (b.r << 4) | (b.b >> 4)) / 4096.0, 1.0);
++vec3 light = previewEotf(vec3(dot(nonlinear0, ycc), dot(nonlinear1, ycc), dot(nonlinear2, ycc)));
++color = vec4(previewOetf(vec3(dot(linear0, light), dot(linear1, light), dot(linear2, light))), 1.0);
++)";
++    decode.input = PL_SHADER_SIG_NONE;
++    decode.output = PL_SHADER_SIG_COLOR;
++    decode.descriptors = &carrier;
++    decode.num_descriptors = 1;
++    decode.variables = vars;
++    decode.num_variables = sizeof(vars) / sizeof(vars[0]);
++    decode.output_w = w;
++    decode.output_h = h;
++    pl_dispatch_reset_frame(m_dispatch);
++    auto shader = pl_dispatch_begin(m_dispatch);
++    if (!pl_shader_custom(shader, &decode))
++    {
++      pl_dispatch_abort(m_dispatch, &shader);
++      return false;
++    }
++    auto src = pl_color_space_hdr10;
++    src.hdr.max_luma = 1000.0f;
++    auto dst = pl_color_space_srgb;
++    dst.hdr.max_luma = 100.0f;
++    pl_shader_color_map(shader, &pl_color_map_default_params, src, dst, &m_map, false);
++    pl_dispatch_params pass{};
++    pass.shader = &shader;
++    pass.target = m_srgb;
++    return pl_dispatch_finish(m_dispatch, &pass);
++  }
++
++  pl_gpu m_gpu{};
++  pl_dispatch m_dispatch{};
++  pl_tex m_carrier{};
++  pl_tex m_srgb{};
++  pl_shader_obj m_map{};
++};
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index c2adaed..434788c 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -135,13 +135,13 @@ Json BuildInfo()
+           {"nscaleFast",KODI::VIDEO::UPSCALER::ExternalNScaleVersion(KODI::VIDEO::UPSCALER::EXTERNAL_LAST)}};
+ }
+ 
+-Json Capture(bool framePeak)
++Json Capture(bool framePeak, bool fastPreview)
+ {
+   using namespace KODI::RENDERING::CAPTURE;
+   const auto service=CServiceBroker::GetCaptureService();
+   if(!service) return Error("capture-unavailable");
+   CaptureResult result;
+-  const auto status=service->CaptureStudio(result,framePeak);
++  const auto status=service->CaptureStudio(result,framePeak,fastPreview);
+   if(status!=StudioCaptureStatus::OK) return Error(status==StudioCaptureStatus::BUSY?"capture-busy":"capture-unavailable");
+   if (!result.width || !result.height || result.width > StudioCaptureWidth ||
+       result.height > StudioCaptureHeight || !result.identity.Valid())
+@@ -160,6 +160,8 @@ Json Capture(bool framePeak)
+     {"generation",id.generation},{"stream",id.stream},{"picture",id.picture},{"selectionRevision",id.selectionRevision},
+     {"id",id.profileId},{"profileRevision",id.profileRevision},
+     {"image","data:image/jpeg;base64,"+Base64::Encode(reinterpret_cast<const char*>(encoded),static_cast<unsigned int>(size))}};
++  if (result.studioSrgb)
++    response["gpuPreview"] = true;
+   if(framePeak && std::isfinite(result.frameSourcePeakNits) && result.frameSourcePeakNits>=0)
+     response["frameSourcePeakNits"]=result.frameSourcePeakNits;
+   if(framePeak && std::isfinite(result.frameInputPeakNits) && result.frameInputPeakNits>=0)
+@@ -536,7 +538,11 @@ Json Dispatch(const Json& request)
+     return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
+   if(op=="videoAnalyzer")return ReadVideoAnalyzer(request["seq"].get<uint64_t>(),
+       request.value("picture",uint64_t{}),request.value("freeze",false));
+-  if(op=="capture")return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() && request["framePeak"].get<bool>());
++  if (op == "capture")
++    return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() &&
++                       request["framePeak"].get<bool>(),
++                   request.contains("fastPreview") && request["fastPreview"].is_boolean() &&
++                       request["fastPreview"].get<bool>());
+   if(op=="logRead" || op=="logDownload" || op=="sharePrepare" || op=="shareCreate")return CB1::Studio::HandleStudioLogRequest(request);
+   if(op=="playback")return OnNativeOwner([request]{return PlaybackCommand(request);});
+   if(op=="bypass")return OnNativeOwner([request]{
+diff --git a/xbmc/rendering/capture/CaptureReadback.h b/xbmc/rendering/capture/CaptureReadback.h
+index 54f1b9b..0ecade1 100644
+--- a/xbmc/rendering/capture/CaptureReadback.h
++++ b/xbmc/rendering/capture/CaptureReadback.h
+@@ -34,6 +34,7 @@ struct ReadbackBuffer
+   int stride{0};
+   AVPixelFormat format{AV_PIX_FMT_NONE};
+   bool colorEncodingVerified{true};
++  bool studioSrgb{false};
+ };
+ 
+ //! Read a width x height region of the bound read framebuffer at (x, y) in GL
+diff --git a/xbmc/rendering/capture/CaptureService.cpp b/xbmc/rendering/capture/CaptureService.cpp
+index 5f8657c..21e19d4 100644
+--- a/xbmc/rendering/capture/CaptureService.cpp
++++ b/xbmc/rendering/capture/CaptureService.cpp
+@@ -62,13 +62,28 @@ std::unique_ptr<CCaptureHandle> CCaptureService::Submit(const CaptureSpec& spec,
+   return std::make_unique<CCaptureHandle>(*this, std::move(request));
+ }
+ 
+-StudioCaptureStatus CCaptureService::CaptureStudio(CaptureResult& sdr, bool framePeak)
++StudioCaptureStatus CCaptureService::CaptureStudio(CaptureResult& sdr, bool framePeak,
++                                                   bool fastPreview)
+ {
+   std::unique_lock lock(m_studioLock, std::try_to_lock);
+-  if (!lock || std::chrono::steady_clock::now() < m_studioNext)
++  if (!lock || std::chrono::steady_clock::now() < m_studioNext ||
++      m_fastStudioCaptures.load() >= (fastPreview ? 2u : 1u))
+     return StudioCaptureStatus::BUSY;
+ 
++  // Allow the next GPU capture to wait for its own presentation while the
++  // previous HTTP request is finishing. CPU color conversion remains serial.
++  struct Ticket
++  {
++    std::atomic_uint* active{};
++    ~Ticket() { if (active) --*active; }
++  } ticket;
+   m_studioNext = std::chrono::steady_clock::now() + std::chrono::milliseconds(41);
++  if (fastPreview)
++  {
++    ticket.active = &m_fastStudioCaptures;
++    ++m_fastStudioCaptures;
++    lock.unlock();
++  }
+   CaptureSpec spec{CaptureContent::COMPOSITE, CaptureCadence::ONESHOT, StudioCaptureWidth, StudioCaptureHeight,
+                    CaptureFormat::NATIVE, true, framePeak};
+   auto handle = Submit(spec);
+@@ -81,7 +96,8 @@ StudioCaptureStatus CCaptureService::CaptureStudio(CaptureResult& sdr, bool fram
+     return StudioCaptureStatus::UNAVAILABLE;
+   // The managed tap has already proved this presentation. Decode its owned
+   // carrier here, on the HTTP capture consumer, not before the EGL swap.
+-  if (!DecodeStudioReferenceCarrier(result) || !result.colorEncodingVerified)
++  if ((fastPreview && !result.studioSrgb) ||
++      !DecodeStudioReferenceCarrier(result) || !result.colorEncodingVerified)
+     return StudioCaptureStatus::UNAVAILABLE;
+ 
+   // Ordinary full-range sRGB is already the browser encoding; the same
+diff --git a/xbmc/rendering/capture/CaptureService.h b/xbmc/rendering/capture/CaptureService.h
+index f16e67e..367ee71 100644
+--- a/xbmc/rendering/capture/CaptureService.h
++++ b/xbmc/rendering/capture/CaptureService.h
+@@ -70,7 +70,7 @@ public:
+   std::unique_ptr<CCaptureHandle> Submit(const CaptureSpec& spec, CaptureCallback callback = {});
+ 
+   //! Worker thread only: one low-priority, bounded composite, verified sRGB.
+-  StudioCaptureStatus CaptureStudio(CaptureResult& sdr, bool framePeak = false);
++  StudioCaptureStatus CaptureStudio(CaptureResult& sdr, bool framePeak = false, bool fastPreview = false);
+   bool TakeStudioPeakRequest(bool retry = false);
+   std::shared_ptr<CaptureRequest> StudioPeakRequest();
+ 
+@@ -129,6 +129,7 @@ private:
+ 
+   mutable CCriticalSection m_lock;
+   std::mutex m_studioLock;
++  std::atomic_uint m_fastStudioCaptures{0};
+   SwsContext* m_studioSws{}; // owned by the Studio worker, guarded by m_studioLock
+   std::chrono::steady_clock::time_point m_studioNext{};
+   std::atomic<bool> m_hasPending{false};
+diff --git a/xbmc/rendering/capture/CaptureTypes.h b/xbmc/rendering/capture/CaptureTypes.h
+index cf60f13..50b5026 100644
+--- a/xbmc/rendering/capture/CaptureTypes.h
++++ b/xbmc/rendering/capture/CaptureTypes.h
+@@ -118,6 +118,7 @@ struct CaptureResult
+   float frameOutputPeakNits{-1.0f}; // Sampled film luminance after display processing, before overlays.
+   std::array<float, 3> dynamicPeak{}; // Applied scene peak, fallback mastering peak and scene mean.
+   StudioReferenceCarrier referenceCarrier;
++  bool studioSrgb{false};
+ };
+ 
+ } // namespace CAPTURE
+diff --git a/xbmc/windowing/gbm/StudioManagedCapture.h b/xbmc/windowing/gbm/StudioManagedCapture.h
+index c0b61dc..7c32967 100644
+--- a/xbmc/windowing/gbm/StudioManagedCapture.h
++++ b/xbmc/windowing/gbm/StudioManagedCapture.h
+@@ -55,7 +55,10 @@ public:
+     m_result.stride = pixels.stride;
+     m_result.format = pixels.format;
+     m_result.colorEncodingVerified = pixels.colorEncodingVerified;
+-    m_result.color = GetOutputColorMetadata(window);
++    m_result.studioSrgb = pixels.studioSrgb;
++    m_result.color = pixels.studioSrgb
++        ? ImageColorMetadata{AVCOL_PRI_BT709, AVCOL_TRC_IEC61966_2_1, AVCOL_RANGE_JPEG}
++        : GetOutputColorMetadata(window);
+     m_result.content = CaptureContent::COMPOSITE;
+     m_result.identity = identity;
+     if (m_request->spec.studioPeak)
