@@ -423,7 +423,7 @@
     "tests/cb1/test_atomic_modeset_retry.py": "ef437e15ea54aa2c6b372afec41fdc9dfc05db7ca534709432abbd52a9695716",
     "tests/cb1/test_audio_engine_sample_ownership.py": "45f3bf59024558e570f458d12613f9273dc2a36b341c7264f4b3d310af514ebc",
     "tests/cb1/test_audio_generated_samples.py": "3573ac28af4832564b94cae069a495eb66e2027227d387c9148838ad0b8822bc",
-    "tests/cb1/test_audio_information_labels.py": "5c2c90d74f93c50581e1d27c21356b9c1ac122205c6f702692fd8ff003f74fef",
+    "tests/cb1/test_audio_information_labels.py": "ed9d6d5d8dabcbc12d3fb3c0b692777e09dad851cdbbb8c947e6df6257345d78",
     "tests/cb1/test_audio_information_wiring.py": "e1c3c4570bd19c79fd49447c2bbded7e89abb3380b76d7422530f7506dc702f9",
     "tests/cb1/test_audio_passthrough_diagnostics.py": "5c426ced21fe3871acf681c896921f3acb4a6fc9576a417c4f3b51a12654d784",
     "tests/cb1/test_audio_passthrough_dialnorm.py": "3470c9993aabfc750d3daa768496fc3b308caac0df40b3c6a2a174bb239eaef5",
