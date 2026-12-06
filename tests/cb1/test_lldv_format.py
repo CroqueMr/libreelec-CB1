@@ -793,11 +793,14 @@ int main()
         source = (kodi / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         menu = body(source,
                     'ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n')
-        preference = source[source.index('int LldvMenuPreference('):
-                            source.index('std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved')]
+        preference_start = source.index('int LldvMenuPreference(')
+        preference_end = source.index('\n}', preference_start) + 2
+        preference = source[preference_start:preference_end]
+        details = body(source, 'void SetOutputDisplayDetails(')
         self.assertIn('i <= static_cast<int>(LldvFormat::Y444_12)', menu)
         self.assertIn('selected <= LldvFormat::Y444_12', menu)
-        self.assertIn('dvbridge_lldv_444_bits(display.sink)', menu)
+        self.assertIn('SetOutputDisplayDetails(*dialog, status)', menu)
+        self.assertIn('dvbridge_lldv_444_bits(display.sink)', details)
         self.assertIn('SelectLldvTransport(status, 0, allowModeSwitch)', menu)
         start = menu.index('  const int choice = dialog->GetSelectedItem();')
         finish = menu.index('  return LldvMenuChoice', start)

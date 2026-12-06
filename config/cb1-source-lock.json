@@ -931,7 +931,8 @@
     "packages/mediacenter/kodi/cb1-v2/0070-lldv-v2-422-12-sink.patch": "0a883951d41a59cb3f51446e13fbbb45585c9882f409f4d3f5c404090538ef77",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9015-lldv-packed-neutral-plane.patch": "a663b2e1f8fcc8bc330cbf1694e5186cccd22b5f2eb4c9a24752bea9c9a0b7aa",
     "projects/Generic/patches/linux/linux-9988-amd-hdr10-422-12.patch": "9a39ce4fb5feb39ada9f9658f9edb7f6da51126b1b683fdf4a186e6664a4ae92",
-    "packages/mediacenter/kodi/cb1-v2/0071-hdr10-reference-42212.patch": "25935d865eafe7a92aa54e4e9c9f88411a6dc603db8f2fbcabc0ea31612318ac"
+    "packages/mediacenter/kodi/cb1-v2/0071-hdr10-reference-42212.patch": "25935d865eafe7a92aa54e4e9c9f88411a6dc603db8f2fbcabc0ea31612318ac",
+    "packages/mediacenter/kodi/cb1-v2/0072-display-output-settings.patch": "7fe6bb375ae5de946e52b954abdd6f5204df5842930aa42603f67b621b06a27d"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
