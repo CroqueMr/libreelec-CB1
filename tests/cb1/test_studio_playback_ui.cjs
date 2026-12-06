@@ -72,4 +72,21 @@ assert.match(js,/\$\('capture-status'\)\.hidden=true;/);
 assert.match(js,/class="frame-peak-dot"/);
 assert.match(js,/class="frame-peak-tag"/);
 assert.doesNotMatch(html,/frame-peak-readout|legend-base/);
-assert.match(js,/\['dolby','defaults','upscaling'\]\.includes\(g\.key\)/);
+assert.match(js,/\['dolby','defaults','outputs'\]\.includes\(key\)/);
+
+const {studioOutputSummary}=require(file);
+const current={
+  player:{playing:true},
+  videoInfo:{input:{fps:24000/1001},output:{format:'HDR10',hz:60,committedHz:24000/1001}},
+  audioOutput:{mode:'Passthrough',codec:'TrueHD'}
+};
+const outputSummary=state=>studioOutputSummary(state,x=>x,'en-GB');
+assert.deepEqual(outputSummary(current),{
+  video:'HDR10 \u00b7 23.976 fps \u2192 23.976 Hz',audio:'TrueHD \u00b7 Passthrough'
+});
+assert.deepEqual(outputSummary({...current,player:{playing:false}}),{video:'',audio:''});
+assert.equal(outputSummary({...current,videoInfo:{output:{format:'HDR10',hz:60}}}).video,'');
+assert.equal(outputSummary({...current,audioOutput:{mode:'PCM',channels:'5.1'}}).audio,'PCM 5.1');
+assert.equal(outputSummary({...current,audioOutput:{mode:'Transcoded',codec:'Dolby Digital'}}).audio,
+  'Dolby Digital \u00b7 Transcoded');
+assert.equal(outputSummary({...current,audioOutput:null}).audio,'');

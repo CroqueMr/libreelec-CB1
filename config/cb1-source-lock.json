@@ -666,7 +666,7 @@
     "tests/cb1/test_studio_logs.py": "375a549fc9e4f194149237ac7e3d90146e2d6fc7b4877bd8588fb2f075e28b98",
     "tests/cb1/test_studio_onscreen.cjs": "d56d560c9e05f3ba97388e2fcc99f5cd6f38d6997dcad2da06c3cbe517bb72fb",
     "tests/cb1/test_studio_paste_helper.py": "acf92548cf6a95476ef531de5dc2cef41a2c814c9586ce0a8832c6e11eb065e1",
-    "tests/cb1/test_studio_playback_ui.cjs": "5c1b5bf65260c61df678aab8dab6d75382e31c5166c1504b99310519aef8b368",
+    "tests/cb1/test_studio_playback_ui.cjs": "4cec0a9a1ab31a5893a5a75fd89feb892b8ff241cd50d961b4eaa39bd63a9416",
     "tests/cb1/test_studio_preset.cjs": "fa03ff57533a73364366f74b76436f37b7fdfa9911900d1cdcc36f3a68b3a945",
     "tests/cb1/test_studio_settings.py": "01b6b058b84fccefafda84eb1defe7170ccce45e8cbdb0fbdb058707b27bea22",
     "tests/cb1/test_studio_web.cjs": "781532a8f7cb99f78869b21177fad4c5246499ee95fe136f3bf576ce69a5ab8c",
@@ -906,6 +906,7 @@
     "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
     "packages/mediacenter/kodi/cb1-v2/0055-preserve-truehd-evolution-and-handle-dts-version.patch": "1baea31a00130ebefdfabc3bd7701cba8583f7804947fb2e8134fea9f51e36b2",
     "packages/mediacenter/kodi/cb1-v2/0056-honor-matroska-display-crop.patch": "3042339cd4a44da8d42f2ff72aa40f203de806f99c5b18feb6c504acd368ffa6",
+    "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "ae07da4d0391fce6b54315c218bcb573002a16ce98da10c4521fafe1692f22ce",
     "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4"
   },
   "staging": {
