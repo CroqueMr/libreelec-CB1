@@ -941,7 +941,9 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0018-pack-static-hdr10-422.patch": "cbc798da92fc9c5d5c5596781f27a91ad64fbd144d169a87eb39bf01042cd75e",
     "projects/Generic/patches/linux/linux-9990-intel-hdr10-packed-422-12.patch": "ace01ec6c8da08aded2155651001c42a32d811c392eaf923c6dc6ec551e5c8f7",
     "tests/cb1/test_nvidia_hdr10plus_transport.py": "05734067966a2625b029c43c60ee07e4fbda98b07e5cea6160e4f4da83c0b7be",
-    "packages/mediacenter/kodi/cb1-v2/0075-sdr-auto-source-gamut.patch": "8f6584d93f1fc364622155213c94f83612269907b55d8669dfb298fc3723813a"
+    "packages/mediacenter/kodi/cb1-v2/0075-sdr-auto-source-gamut.patch": "8f6584d93f1fc364622155213c94f83612269907b55d8669dfb298fc3723813a",
+    "packages/mediacenter/kodi/cb1-v2/0076-studio-cie-chromaticity.patch": "fd694ac1ec88757141ccec20a9aa6e2a60a900e53c0bd01b53cf09164446344a",
+    "packages/mediacenter/kodi/cb1-v2/0077-studio-analyzer-drawer.patch": "c118fc77eb1585b0d5e0ce3d2cd6e479d773d001c83a1421b63e07ba767e3344"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
