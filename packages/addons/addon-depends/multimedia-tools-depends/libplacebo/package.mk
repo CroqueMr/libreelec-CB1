@@ -67,6 +67,8 @@ post_unpack() {
       die "libplacebo CB1 Studio video analyzer overlay failed"
     patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-st2094-fixed.patch" ||
       die "libplacebo CB1 fixed ST 2094-10 overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-mastering-peak.patch" ||
+      die "Could not apply the CB1 mastering-peak mapping overlay"
   fi
 }
 
