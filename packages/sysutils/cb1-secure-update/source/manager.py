@@ -252,7 +252,7 @@ class Manager:
 
     def require_idle_transaction(self):
         require(not self.restarting(), "Device restart is already scheduled")
-        require(not (self.base/"intent.json").exists() and not (self.base/"pending").exists(),
+        require(not any((self.base/name).exists() for name in ("intent.json", "pending", "profile-restore")),
                 "An update transaction is already scheduled")
 
     def refresh(self):
@@ -326,7 +326,9 @@ class Manager:
         return (pending/"installing.json").is_file() and (pending/"status").is_file()
 
     def status(self):
-        result = {"current": self.current(), "ready": None, "pending": None}
+        current = self.current()
+        result = {"current": current, "ready": None, "pending": None,
+                  "saved_profile": self.saved_profile(current)}
         try:
             result["pending"] = {"state": "request", **read_json(self.base/"intent.json")}
         except FileNotFoundError:
@@ -345,6 +347,8 @@ class Manager:
             if (pending/"status").is_file():
                 result["pending"] = result["pending"] or {}
                 result["pending"]["detail"] = (pending/"status").read_text()[:200]
+        if (self.base/"profile-restore").is_dir():
+            result["pending"] = {"state": "profile-restore", "id": current["id"]}
         if self.requires_recovery(pending):
             result["recovery_required"] = True
         if (self.base/"last-healthy.json").is_file():
@@ -450,8 +454,33 @@ class Manager:
                 tar.add(self.userdata, arcname="userdata", filter=profile_filter)
             with archive.open("rb") as stream:
                 os.fsync(stream.fileno())
-            write_json(snapshot/"backup.json", {"id": selected, "data_epoch": current["data_epoch"], **describe(archive)})
+            receipt = {"id": selected, "data_epoch": current["data_epoch"], **describe(archive)}
+            write_json(snapshot/"backup.json", receipt)
+            self.preserve_backup(current, receipt["sha256"])
             publish_directory(snapshot, folder/selected)
+
+    def preserve_backup(self, current, replacement_digest):
+        previous = self.restore_archive(current).parent
+        if not (previous/"backup.json").is_file() or not (previous/"userdata.tar").is_file():
+            return
+        saved = describe(previous/"userdata.tar")["sha256"]
+        if saved == replacement_digest:
+            return
+        history = previous.parent/"history"/verified_id(current["id"])
+        history.mkdir(mode=0o700, parents=True, exist_ok=True)
+        destination = history/saved
+        if not destination.exists():
+            # The archive is immutable. A hard link keeps the earlier snapshot
+            # durable without requiring another copy of the media databases.
+            with tempfile.TemporaryDirectory(dir=history) as temp:
+                staged = Path(temp)/"snapshot"
+                staged.mkdir()
+                os.link(previous/"userdata.tar", staged/"userdata.tar")
+                os.link(previous/"backup.json", staged/"backup.json")
+                sync_dir(staged)
+                publish_directory(staged, destination)
+            sync_dir(history.parent)
+            sync_dir(history.parent.parent)
 
     def matching_backup(self, manifest):
         folder = self.base/"backups"/verified_id(manifest["id"])
@@ -460,6 +489,82 @@ class Manager:
         metadata = read_json(folder/"backup.json")
         return (metadata["id"] == manifest["id"] and metadata["data_epoch"] == manifest["data_epoch"]
                 and describe(folder/"userdata.tar") == {k: metadata[k] for k in ("bytes", "sha256")})
+
+    def saved_profile(self, identity):
+        archive = self.restore_archive(identity)
+        receipt = archive.parent/"backup.json"
+        try:
+            metadata = read_json(receipt)
+            digest = metadata["sha256"]
+            if (metadata["id"] == identity["id"] and metadata["data_epoch"] == identity["data_epoch"]
+                    and isinstance(digest, str) and len(digest) == 64
+                    and all(c in "0123456789abcdef" for c in digest)
+                    and archive.stat().st_size == metadata["bytes"]):
+                return {"sha256": digest, "saved_at": int(receipt.stat().st_mtime)}
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return None
+
+    def recover_profile(self, digest):
+        with self.locked():
+            self.require_idle_transaction()
+            manual_update = self.base.parent/".update"
+            require(not manual_update.is_dir() or not any(manual_update.iterdir()),
+                    "A manual update is already staged")
+            current = self.current()
+            profile = self.saved_profile(current)
+            require(profile and digest == profile["sha256"], "Saved settings changed or are unavailable")
+            self.restore_layout()
+            self.require_space(self.backup_size() + self.restore_space(current))
+            intent = self.base/"intent.json"
+            write_json(intent, {"id": current["id"], "data_epoch": current["data_epoch"],
+                                "profile_digest": digest})
+            try:
+                self.service("--no-block", "start", "cb1-update-install.service")
+            except BaseException:
+                intent.unlink(missing_ok=True)
+                sync_dir(self.base)
+                raise
+            return {"scheduled_profile": current["id"]}
+
+    def install_saved_profile(self, intent):
+        current = self.current()
+        profile = self.saved_profile(current)
+        require(current["id"] == intent["id"] and current["data_epoch"] == intent["data_epoch"]
+                and profile and profile["sha256"] == intent["profile_digest"],
+                "Saved settings changed or are unavailable")
+        require(not (self.base/"pending").exists() and not (self.base/"profile-restore").exists(),
+                "Previous update or profile restore has not finished")
+        self.service("stop", "kodi.service")
+        try:
+            self.restore_layout()
+            self.require_space(self.backup_size() + self.restore_space(current))
+            with tempfile.TemporaryDirectory(dir=self.base) as temp:
+                staged = Path(temp)/"profile-restore"
+                staged.mkdir()
+                self.prepare_restore(current, staged/"restore-data")
+                write_json(staged/"restore.json", {
+                    "id": current["id"], "data_epoch": current["data_epoch"],
+                    "previous": f"userdata-before-restore-{time.time_ns()}"})
+                publish_directory(staged, self.base/"profile-restore")
+            self.finish_saved_profile()
+        finally:
+            if not (self.base/"profile-restore").exists():
+                self.service("--no-block", "start", "kodi.service")
+
+    def finish_saved_profile(self):
+        pending = self.base/"profile-restore"
+        if not pending.is_dir():
+            return
+        stored = read_json(pending/"restore.json")
+        current = self.current()
+        require(stored["id"] == current["id"] and stored["data_epoch"] == current["data_epoch"],
+                "Saved settings do not match the running build")
+        if not (pending/"backed-up.json").is_file():
+            self.backup(current)
+            write_json(pending/"backed-up.json", {"id": current["id"]})
+        self.restore(stored, pending/"restore-data")
+        publish_directory(pending, self.base/"last-profile-restore")
 
     def restore_archive(self, identity):
         return self.base/"backups"/verified_id(identity["id"])/"userdata.tar"
@@ -512,6 +617,9 @@ class Manager:
             # Consume once so a failed/restarted service cannot reboot later.
             (self.base/"intent.json").unlink()
             sync_dir(self.base)
+            if "profile_digest" in intent:
+                self.install_saved_profile(intent)
+                return
             self.entry(intent["id"], intent["action"])
             require(not (self.base/"pending").exists(), "Previous update has not been resolved")
             ready = self.base/"ready"
@@ -595,6 +703,7 @@ class Manager:
 
     def postboot(self):
         with self.locked(blocking=True):
+            self.finish_saved_profile()
             pending = self.base/"pending"
             if not (pending/"installed.json").is_file():
                 # If installation completed without a durable success receipt,
@@ -682,6 +791,7 @@ def main():
         command = commands.add_parser(name)
         command.add_argument("id")
         command.add_argument("action", choices=("update", "rollback"))
+    commands.add_parser("recover_profile").add_argument("digest")
     args = parser.parse_args()
     def cancelled(*_):
         raise InterruptedError("Update cancelled")
@@ -689,7 +799,12 @@ def main():
     try:
         manager = Manager()
         method = manager.browse if args.command == "catalogue" else getattr(manager, args.command)
-        result = method(args.id, args.action) if hasattr(args, "id") else method()
+        if hasattr(args, "id"):
+            result = method(args.id, args.action)
+        elif hasattr(args, "digest"):
+            result = method(args.digest)
+        else:
+            result = method()
         if result is not None:
             output(result)
         return 0

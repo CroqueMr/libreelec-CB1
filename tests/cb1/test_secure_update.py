@@ -426,6 +426,132 @@ class SecureUpdate(unittest.TestCase):
         manager.clean()
         self.assertEqual({p.name for p in (manager.base/"cache").iterdir()}, {departed["id"], installed["id"]})
 
+    def test_new_backup_keeps_earlier_settings_for_same_build(self):
+        manager, _ = self.manager()
+        current = manager.current()
+        settings = manager.userdata / "guisettings.xml"
+        library = manager.userdata / "cb1-tone-curves.json"
+        earlier = {"version": 15, "assignments": {"future-circuit": 42}}
+        settings.write_text("settings before rollback")
+        library.write_text(json.dumps(earlier))
+        manager.backup(current)
+        latest = manager.restore_archive(current)
+        first = describe(latest)["sha256"]
+
+        settings.write_text("settings after returning")
+        library.write_text(json.dumps({"version": 13, "assignments": {}}))
+        manager.backup(current)
+
+        prior = manager.base / "backups" / "history" / current["id"] / first / "userdata.tar"
+        self.assertTrue(prior.is_file())
+        self.assertEqual(describe(prior)["sha256"], first)
+        with tarfile.open(prior) as tar:
+            self.assertEqual(tar.extractfile("userdata/guisettings.xml").read(), b"settings before rollback")
+            self.assertEqual(json.load(tar.extractfile("userdata/cb1-tone-curves.json")), earlier)
+        self.assertTrue(manager.matching_backup(current))
+        with tarfile.open(latest) as tar:
+            self.assertEqual(tar.extractfile("userdata/guisettings.xml").read(), b"settings after returning")
+
+    def test_explicit_profile_recovery_preserves_current_settings(self):
+        manager, calls = self.manager()
+        current = manager.current()
+        settings = manager.userdata / "guisettings.xml"
+        profiles = manager.userdata / "cb1-tone-curves.json"
+        saved = {"version": 15, "assignments": {"future-circuit": 42}}
+        settings.write_text("settings from 2.1")
+        profiles.write_text(json.dumps(saved))
+        manager.backup(current)
+        fingerprint = describe(manager.restore_archive(current))["sha256"]
+
+        settings.write_text("settings kept on upgrade")
+        profiles.write_text(json.dumps({"version": 13, "assignments": {}}))
+        self.assertEqual(manager.status()["saved_profile"]["sha256"], fingerprint)
+        manager.recover_profile(fingerprint)
+        self.assertEqual(settings.read_text(), "settings kept on upgrade")
+        manager.install()
+
+        self.assertEqual(settings.read_text(), "settings from 2.1")
+        self.assertEqual(json.loads(profiles.read_text()), saved)
+        with tarfile.open(manager.restore_archive(current)) as archive:
+            self.assertEqual(archive.extractfile("userdata/guisettings.xml").read(), b"settings kept on upgrade")
+        self.assertEqual(manager.current(), current)
+        self.assertNotIn(("--no-block", "reboot"), calls)
+        self.assertFalse((manager.base / "pending").exists())
+
+    def test_profile_recovery_resumes_before_kodi_after_interruption(self):
+        manager, _ = self.manager()
+        settings = manager.userdata / "guisettings.xml"
+        manager.backup(manager.current())
+        fingerprint = describe(manager.restore_archive(manager.current()))["sha256"]
+        settings.write_text("new settings")
+        manager.recover_profile(fingerprint)
+        with patch.object(manager, "restore", side_effect=OSError("interrupted")):
+            with self.assertRaisesRegex(OSError, "interrupted"):
+                manager.install()
+
+        self.assertEqual(settings.read_text(), "new settings")
+        manager.postboot()
+        manager.postboot()
+        self.assertEqual(settings.read_text(), "profile")
+
+    def test_signed_upgrade_rollback_and_recovery_keep_both_generations(self):
+        old = {**json.loads(self.build.read_text()), "id": "CB1-R2.0.0", "data_epoch": 2}
+        new = {**old, "id": "CB1-R2.1.0", "sequence": 11, "data_epoch": 3}
+        self.build.write_text(json.dumps(old))
+        self.manifest.update(id=new["id"], version=new["id"], sequence=11, data_epoch=3)
+        manager, _ = self.manager()
+        settings = manager.userdata / "guisettings.xml"
+        profiles = manager.userdata / "cb1-tone-curves.json"
+        rules = manager.userdata / "cb1-profile-rules.json"
+        previous_library = {"version": 13, "assignments": {"hdr10-native": 7}}
+        new_library = {"version": 15, "assignments": {"future-circuit": 42}}
+        new_rules = {"future-circuit": {"mode": "peak", "default": 42}}
+
+        def switch(target, action):
+            self.manifest.update(id=target["id"], version=target["id"],
+                                 sequence=target["sequence"], data_epoch=target["data_epoch"])
+            self.catalogue["sequence"] += 1
+            self.write_all()
+            manager.refresh()
+            manager.download(target["id"], action)
+            manager.confirm(target["id"], action)
+            manager.install()
+            pending = manager.base / "pending"
+            (pending / "request.json").rename(pending / "installed.json")
+            self.build.write_text(json.dumps(target))
+            manager.postboot()
+            with patch("manager.time.sleep"):
+                manager.healthy()
+
+        settings.write_text("original 2.0 settings")
+        profiles.write_text(json.dumps(previous_library))
+        switch(new, "update")
+        self.assertIsNone(manager.status()["saved_profile"])
+        settings.write_text("my 2.1 settings")
+        profiles.write_text(json.dumps(new_library))
+        rules.write_text(json.dumps(new_rules))
+        switch(old, "rollback")
+        self.assertEqual(settings.read_text(), "original 2.0 settings")
+        self.assertEqual(json.loads(profiles.read_text()), previous_library)
+        self.assertFalse(rules.exists())
+        settings.write_text("edited in 2.0 after rollback")
+
+        switch(new, "update")
+        self.assertEqual(settings.read_text(), "edited in 2.0 after rollback")
+        saved = manager.status()["saved_profile"]
+        with self.assertRaisesRegex(ValueError, "changed or are unavailable"):
+            manager.recover_profile("0" * 64)
+        self.assertIsNone(manager.status()["pending"])
+        manager.recover_profile(saved["sha256"])
+        manager.install()
+        self.assertEqual(settings.read_text(), "my 2.1 settings")
+        self.assertEqual(json.loads(profiles.read_text()), new_library)
+        self.assertEqual(json.loads(rules.read_text()), new_rules)
+        self.assertTrue(manager.matching_backup(old))
+        with tarfile.open(manager.restore_archive(new)) as archive:
+            updated = archive.extractfile("userdata/guisettings.xml")
+            self.assertEqual(updated.read(), b"edited in 2.0 after rollback")
+
     def test_rollback_across_data_epoch_requires_backup(self):
         self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.manifest["sequence"]=9;self.manifest["data_epoch"]=2
         manager,calls=self.manager();manager.refresh();manager.download(self.manifest["id"],"rollback")

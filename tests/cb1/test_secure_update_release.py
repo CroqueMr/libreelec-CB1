@@ -37,6 +37,28 @@ def newc(entries):
     return bytes(data)
 
 
+class BuildProfileCompatibility(unittest.TestCase):
+    def test_candidate_requires_rollback_snapshot_for_older_profile_schema(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            identity = folder / "build.json"
+            key = ROOT / "config/cb1-release/R2.0.0/cb1-update-root.pub"
+            build = json.loads((key.parent / "cb1-update-build.json").read_text())
+            build.update(id="CB1-R2.1.0", sequence=build["sequence"] + 1,
+                         built_at=int(time.time()))
+            validator = ROOT / "packages/sysutils/cb1-secure-update/source/validate_build.py"
+            command = [sys.executable, str(validator), str(key), str(identity), build["id"]]
+
+            identity.write_text(json.dumps(build))
+            rejected = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("data_epoch", rejected.stderr)
+
+            build["data_epoch"] += 1
+            identity.write_text(json.dumps(build))
+            subprocess.run(command, check=True, capture_output=True)
+
+
 class CatalogueCommand(unittest.TestCase):
     def test_permanent_catalogue_accepts_empty_withdrawal(self):
         with tempfile.TemporaryDirectory() as name:
