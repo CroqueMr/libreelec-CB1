@@ -277,6 +277,9 @@ int main(){
         CB1::ToneCurves::Output::HDR10);
  assert(!CB1::ToneCurves::ConfirmCurveHDR10(8,true));
  assert(CB1::ToneCurves::ConfirmCurveHDR10(10,true));
+ assert(CB1::ToneCurves::ConfirmCurveHDR10(8,true,true));
+ assert(!CB1::ToneCurves::ConfirmCurveHDR10(8,false,true));
+ assert(!CB1::ToneCurves::ConfirmCurveHDR10(6,true,true));
  assert(choose(StreamHdrType::HDR_TYPE_NONE,1));
  auto dvExpanded=FrameOutputSettings();
  assert(dvExpanded.sdrSource==SDRSourceMode::DolbyVision);

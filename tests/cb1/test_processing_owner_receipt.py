@@ -93,6 +93,17 @@ int main(int argc,char** argv){
  video.output.stream=5;video.output.picture=20;
  video.output.revision=44; // Profile/cache revision may exceed the selector revision.
  video.output.selectionRevision=31;
+ ProfileTarget calibrated{1000,0,2,{},{},{}};
+ video.output.target=1000;video.output.gamut=2;video.output.bits=8;
+ assert(!CalibratedTargetPresented(calibrated,video.output));
+ video.output.minimumLinkBits=10;
+ assert(!CalibratedTargetPresented(calibrated,video.output));
+ video.output.minimumLinkBits=12;
+ assert(CalibratedTargetPresented(calibrated,video.output));
+ video.output.gamut=1;
+ assert(!CalibratedTargetPresented(calibrated,video.output));
+ video.output.gamut=2;video.output.bits=10;video.output.minimumLinkBits=0;
+ assert(CalibratedTargetPresented(calibrated,video.output));
  SessionRequest receipt{SessionOperation::Receipt,CurveCircuit::Hdr10Rendering,true,0,0,12,31};
  assert(session.Read(receipt).state==SessionState::Presented);
  video.output.selectionRevision=30; // A newer render-cache number cannot prove this selection.

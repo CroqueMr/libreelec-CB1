@@ -643,7 +643,7 @@
     "tests/cb1/sdr_direct_owners.cpp": "8c72cf6111c1cdd08a3e8fb3f4909a4f8be162bd3a0c0acaa679c5cc625290cc",
     "tests/cb1/sdr_direct_provenance.cpp": "c8a16cfc972f8de52093762b80392a857eeea2a20ee17217f3ddd3571454a4b6",
     "tests/cb1/studio_frame_peak.c": "8369d54e7fdc85789790ee5be5ab284e13ae5a5559df112cdea8341deb4c3b1e",
-    "tests/cb1/studio_live_edit.cpp": "a2b9d4154737d116e9e6161154e84d0ebc77ba46201faf52b98e02c4f176e7b3",
+    "tests/cb1/studio_live_edit.cpp": "494975941f58ab5ac89eee4648712a359285fe976bacda94bd90db9d934bea85",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",
     "tests/cb1/studio_owner_queue.cpp": "185fc3a2e910be89e6a7f2760278045d748c6c9a94229458d1cc844d7b575544",
     "tests/cb1/studio_protocol.cpp": "ce71906a6679200fc2877a798a4df0ccd98ef7c6f140cc09b572a18d1ea5cc3d",
@@ -884,7 +884,7 @@
     "tests/cb1/test_process_info_readability.py": "f5caa486af86c2ce5b9d9547532847f72e214a845083fdf0c653dc0b9155a775",
     "tests/cb1/test_process_info_skin_recovery.py": "7ad254e227abb2cc26a5afafeedafeb5151585cc0592ae040bf1d8954439e4dd",
     "tests/cb1/test_process_info_wording.py": "c33411d2594dcac825c92b167ca924035055813614ee854988e676135862e66b",
-    "tests/cb1/test_processing_owner_receipt.py": "f399494599c7a80dec34bd2225adaa931613bb4c0b759908be33becfb5a59d59",
+    "tests/cb1/test_processing_owner_receipt.py": "68ad86b8e587e722ac6d6f790d448ed774173ab0a7d0af9830793d697ba58526",
     "tests/cb1/test_quickswitch_paused_source.py": "5c07678684070e8aa20d03f3c42157d0f3f870b6ae524a01c6c6968d419cc320",
     "tests/cb1/test_quickswitch_skin_resources.py": "3fd23543213505c43d8280ae7c0ec34283c919fb8dc272d0b4eee10a3508f8af",
     "tests/cb1/test_quickswitch_upscalers.py": "aa26014394862a005b129dc2384daf5621a2027854be4f19e270b657e436b46e",
@@ -919,7 +919,7 @@
     "tests/cb1/test_shader_upscaler_sdr10.py": "9d07e1c723ea509c13cf6ed73adeda94977784a8d0e77006749979bf0db313e0",
     "tests/cb1/test_software_dv_import.py": "7723fd59bddcd67fbff91fd72914866a2c2aed3c50e9a3595895c0a4b8a6c805",
     "tests/cb1/test_source_chroma.py": "ea59c3fd2f39a4c4410b2547263466475aa7b9c57645869c76e70c7b837d2fda",
-    "tests/cb1/test_source_preferences.py": "252ab28db9061afb81cc961e6613f9cc069ebf98e4881aa75d1d5e59cd491da6",
+    "tests/cb1/test_source_preferences.py": "3c0079a94898ae1023f2c487eba3fd949b4fa13eaa528dc9405bbc1efaf7fea1",
     "tests/cb1/test_stable_video_settings.py": "302cf83763327c80818b9de863a8b10a02611bfa5de11d5a0f1ed6d9d3e6addf",
     "tests/cb1/test_stage.py": "5156661dd297099360c5819797b2916a2849545e2356b13c769f292f14a0a719",
     "tests/cb1/test_strict_playback_admission.py": "fb52edafd1dca7a6e5514c8fcd39966f4ea046da29666e903d3f5c3a112f94a7",
@@ -958,7 +958,10 @@
     "tools/cb1-update-release.py": "c42e58b5406743a373aefebacdb991990a64f0636624c34cdcaaa6007118743f",
     "packages/mediacenter/kodi/cb1-v2/0083-studio-gpu-onscreen-2fps.patch": "87d4d03b6d3d3cb0b601b437e5f35f77dfb534f1f690363671ec54fb3d0ab31e",
     "packages/mediacenter/kodi/cb1-v2/0084-studio-dual-scope-bank.patch": "a67f9169af9828319fe0f4687af9a1e425f6132654d26e0c631b560ad6701ac1",
-    "docs/cb1/STUDIO-API.md": "96f8166bff684c1d6427b5ad175e12e76e9b7cc53d9c056d77af0621c6cedc6b"
+    "docs/cb1/STUDIO-API.md": "96f8166bff684c1d6427b5ad175e12e76e9b7cc53d9c056d77af0621c6cedc6b",
+    "packages/mediacenter/kodi/cb1-v2/0085-studio-resume-live-edit-after-seek.patch": "55679bd9f7c7281a9797c1b3d861420b7b517e51afe0cddc1e6bc0b9f66f1cc6",
+    "packages/mediacenter/kodi/cb1-v2/0086-hdr10-packed-422-12bit-profile-target.patch": "c3e0179534bc6b80cc485e4dabfa582d1fa5beaeb424a8f44d054b7d16615e4e",
+    "packages/mediacenter/kodi/cb1-v2/0087-studio-observe-accepted-live-edit-frame.patch": "110976aa54327e11a4491efed3ecd60aa1237cac6eb2d3daee4c457a0811de83"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
