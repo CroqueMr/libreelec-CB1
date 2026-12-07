@@ -1,0 +1,22 @@
+From 190d41bf60a56e508e6d4222336f4ca4c00974d0 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 14:23:27 +0100
+Subject: [PATCH] kodi: admit both Studio scope banks in one request
+
+---
+ xbmc/network/httprequesthandler/CB1StudioProtocol.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/xbmc/network/httprequesthandler/CB1StudioProtocol.h b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+index d1fc9c5..3bc97f4 100644
+--- a/xbmc/network/httprequesthandler/CB1StudioProtocol.h
++++ b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+@@ -80,7 +80,7 @@ inline bool DecodeRequestIdentifiers(Json& request)
+     const bool picture = request.contains("picture");
+     const bool freeze = request.contains("freeze");
+     if (rgb && (!request["rgb"].is_string() ||
+-                (request["rgb"] != "input" && request["rgb"] != "output")))
++                (request["rgb"] != "input" && request["rgb"] != "output" && request["rgb"] != "both")))
+       return false;
+     if (picture && !DecodeIdentifier(request["picture"]))
+       return false;

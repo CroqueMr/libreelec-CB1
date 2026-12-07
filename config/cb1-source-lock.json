@@ -646,7 +646,7 @@
     "tests/cb1/studio_live_edit.cpp": "a2b9d4154737d116e9e6161154e84d0ebc77ba46201faf52b98e02c4f176e7b3",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",
     "tests/cb1/studio_owner_queue.cpp": "185fc3a2e910be89e6a7f2760278045d748c6c9a94229458d1cc844d7b575544",
-    "tests/cb1/studio_protocol.cpp": "db58ad421674106b8c5d6cbd2f1271ba8783dd23f86fb3d357d7e03793bb09fd",
+    "tests/cb1/studio_protocol.cpp": "eae2b2a22ddb29f281e25eb0643e283714f561b29bba0bcbed7c803d2b9649bb",
     "tests/cb1/studio_quick_benchmark.cpp": "99ee2118771027c5fa8a751a3cd4e9d68ee883cd183c202780d16ec85fda70bd",
     "tests/cb1/studio_video_analyzer.cpp": "4fff857a1893b3256fc97f3591468e3c6380b33be2a41f2de7f167a25e6ac278",
     "tests/cb1/test_adaptive_names.py": "98029dceea9e85a7aab7ec1b423cea0a6319d30ec50d1658fc1a5fc150292fb3",
@@ -956,7 +956,8 @@
     "tests/cb1/test_windowed_hdr_video.py": "e4e40680aeb45c0f27cc38e850af59641f89e628ece98baa658e6bcfc76f5159",
     "tests/cb1/test_windowed_upscaler_composition.py": "dd2fc6e857ea33b4208e86906291ac631c69d86129fbebcbd18edaad1259793f",
     "tools/cb1-update-release.py": "c42e58b5406743a373aefebacdb991990a64f0636624c34cdcaaa6007118743f",
-    "packages/mediacenter/kodi/cb1-v2/0083-studio-gpu-onscreen-2fps.patch": "87d4d03b6d3d3cb0b601b437e5f35f77dfb534f1f690363671ec54fb3d0ab31e"
+    "packages/mediacenter/kodi/cb1-v2/0083-studio-gpu-onscreen-2fps.patch": "87d4d03b6d3d3cb0b601b437e5f35f77dfb534f1f690363671ec54fb3d0ab31e",
+    "packages/mediacenter/kodi/cb1-v2/0084-studio-dual-scope-bank.patch": "7e8583d498b83acf0384d57bcbba0a1c21831e056d5bfb3e7a15511816185b29"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
