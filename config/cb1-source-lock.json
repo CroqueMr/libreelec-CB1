@@ -977,7 +977,8 @@
     "packages/mediacenter/kodi/cb1-v2/0094-studio-recover-saved-settings.patch": "105105d66fcc7fbb2fb1daf0e51f485e03997652c1aba846806b7ca37fc860a4",
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0002-offer-recovery-of-saved-settings.patch": "d6bfdec14088dd7bf9fb5f970db96effb1dc45d888a9e713d7951bc0947512c5",
     "packages/mediacenter/kodi/cb1-v2/0095-studio-align-onscreen-signal-details.patch": "a764d994391135a2cdb4bfe10ff5dfcf74b4391d8d09b8d38c0783f984e025fd",
-    "packages/mediacenter/kodi/cb1-v2/0096-studio-correct-clipping-overlay-origin.patch": "1b67ad784ae163e63960765660f35c45da7bc2b5bc16da42e98fe1483f53b799"
+    "packages/mediacenter/kodi/cb1-v2/0096-studio-correct-clipping-overlay-origin.patch": "1b67ad784ae163e63960765660f35c45da7bc2b5bc16da42e98fe1483f53b799",
+    "packages/mediacenter/kodi/cb1-v2/0097-studio-simulate-scene-peak.patch": "f91f917b5188e2c50ec23541dc2a5c3152f9b44ec377de095d0c99149a9b245f"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
