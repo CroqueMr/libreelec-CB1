@@ -1,0 +1,90 @@
+From 3e8d6f6c897823736027ee63985da4ca8785fa8e Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 08:02:07 +0100
+Subject: [PATCH] kodi: explain L2 profile bypass in HDR10 LLDV
+
+---
+ addons/resource.language.en_gb/resources/strings.po        | 5 +++++
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/DVProcessingInfo.h  | 1 +
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h | 2 +-
+ xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp     | 1 +
+ xbmc/cores/VideoProcessingInfo.h                           | 2 +-
+ xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp                | 2 +-
+ 6 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index 8b7a870..deba602 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29101,3 +29101,8 @@ msgstr ""
+ msgctxt "#43848"
+ msgid "HLG to Dolby Vision LLDV"
+ msgstr ""
++
++#. CB1 player information display value
++msgctxt "#43849"
++msgid "L2 skipped by profile"
++msgstr ""
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVProcessingInfo.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVProcessingInfo.h
+index 0764691..3de2f61 100755
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVProcessingInfo.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVProcessingInfo.h
+@@ -30,6 +30,7 @@ inline VideoProcessingInfo NativeProcessingInfo(const StreamSnapshot& source)
+   accepted.creativeKnown=output.creativeKnown; accepted.creativeApplied=output.creativeApplied;
+   accepted.creativeEdited=output.creativeEdited; accepted.creativeStatus=output.creativeStatus;
+   accepted.creativeReason=output.creativeReason;
++  accepted.creativeL2BypassedByProfile=output.creativeL2BypassedByProfile;
+   accepted.iptTransport=output.iptTransport;
+   accepted.felUpscaling=output.felUpscaling;
+   accepted.lldv=output.lldv;
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
+index 4945457..fc28ebb 100755
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h
+@@ -65,7 +65,7 @@ struct StreamSnapshot
+     uint32_t sampleCount{};
+     OutputReason reason{OutputReason::None};
+     unsigned minimumLinkBits{};
+-    bool creativeKnown{};
++    bool creativeKnown{}, creativeL2BypassedByProfile{};
+     uint32_t creativeApplied{}, creativeEdited{};
+     int creativeStatus{}, creativeReason{};
+     bool iptTransport{};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 2ee68b5..5116eec 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -5225,6 +5225,7 @@ bool CDVBridgeGLES::Presented(bool success, const Submission& submission)
+     {
+       output.creativeKnown=true; output.creativeApplied=snapshot.creative.applied_levels;
+       output.creativeStatus=snapshot.creative.status; output.creativeReason=snapshot.creative.reason;
++      output.creativeL2BypassedByProfile=snapshot.l2_bypassed_by_profile;
+     }
+   }
+   DVBRIDGE::StreamTelemetry::NativePresented(m_pendingSourceInfo,m_pendingMetadata,output);
+diff --git a/xbmc/cores/VideoProcessingInfo.h b/xbmc/cores/VideoProcessingInfo.h
+index ba31270..418c71a 100644
+--- a/xbmc/cores/VideoProcessingInfo.h
++++ b/xbmc/cores/VideoProcessingInfo.h
+@@ -97,7 +97,7 @@ struct VideoProcessingInfo
+     bool fallback{}, authoredLegacy{};
+     VideoProcessingReason reason{VideoProcessingReason::None};
+     unsigned minimumLinkBits{};
+-    bool creativeKnown{};
++    bool creativeKnown{}, creativeL2BypassedByProfile{};
+     uint32_t creativeApplied{}, creativeEdited{};
+     int creativeStatus{}, creativeReason{};
+     bool iptTransport{};
+diff --git a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+index bcac5ac..0ea81e7 100644
+--- a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
++++ b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+@@ -550,7 +550,7 @@ void CGUIDialogPlayerProcessInfo::RefreshInfo()
+          data.output.creativeStatus==static_cast<int>(VideoCreativeStatus::Neutral) ?
+             Text(41735) :
+          hdr10 ? (data.output.creativeApplied & ((1u<<2)|(1u<<8)) ?
+-            Text(41736) : Text(41737)) :
++            Text(41736) : data.output.creativeL2BypassedByProfile ? Text(43849) : Text(41737)) :
+           data.output.creativeApplied ? Text(41738) :
+           data.output.creativeEdited ? Text(41739) : Text(41740)) :
+         data.output.authoredLegacy || hdr10 ? Text(41741) : Text(41742)) : "");

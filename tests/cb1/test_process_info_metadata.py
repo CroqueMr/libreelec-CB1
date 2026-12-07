@@ -44,6 +44,43 @@ def run(test, program, flags=()):
 
 
 class FormattingTests(unittest.TestCase):
+    def test_hdr10_lldv_distinguishes_profile_bypass_from_an_unmatched_trim(self):
+        program = r'''
+#include "cores/VideoProcessingInfo.h"
+#include <cassert>
+#include <string>
+
+int main()
+{
+  VideoProcessingInfo data{};
+  data.output.effective = 3;
+  data.output.creativeKnown = true;
+  data.output.creativeApplied = 1u << 1;
+  data.output.creativeStatus = static_cast<int>(VideoCreativeStatus::Ready);
+  bool active = true;
+  bool hdr10 = true;
+  std::string label;
+  auto SetProperty = [&](const char*, const std::string& value) { label = value; };
+  auto refresh = [&] { LABEL_STATEMENT };
+  refresh();
+  assert(label == "No compatible trims");
+  data.output.creativeL2BypassedByProfile = true;
+  refresh();
+  assert(label == "L2 skipped by profile");
+  data.output.creativeApplied |= 1u << 2;
+  refresh();
+  assert(label == "Applied locally");
+  data.output.creativeApplied &= ~(1u << 2);
+  hdr10 = false;
+  refresh();
+  assert(label != "L2 skipped by profile");
+  active = false;
+  refresh();
+  assert(label.empty());
+}
+'''.replace('LABEL_STATEMENT', statement('DV.CreativeTrims'))
+        run(self, {'test.cpp': program})
+
     def test_applied_sdr_components_and_profile10_are_truthful(self):
         source = DIALOG.read_text()
         start = source.index('    const bool partialL1 =')

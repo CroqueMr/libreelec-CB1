@@ -1874,3 +1874,7 @@ msgstr "Par pic de mastering"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Utiliser le profil fixe"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "L2 ignoré par le profil"

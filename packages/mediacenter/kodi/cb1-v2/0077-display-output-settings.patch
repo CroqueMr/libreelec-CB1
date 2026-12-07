@@ -371,7 +371,7 @@ index aea905b..cf1655f 100755
                <condition setting="dvbridge.outputmode">6</condition>
 @@ -593,9 +592,8 @@
          </setting>
-         <setting id="dvbridge.hdr10reference42212" type="integer" label="43849" help="43850">
+         <setting id="dvbridge.hdr10reference42212" type="integer" label="43899" help="43850">
            <requirement>HAVE_DVBRIDGE</requirement>
 -          <level>2</level>
 +          <level>3</level><visible>false</visible>

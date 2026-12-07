@@ -1,0 +1,181 @@
+From 074535693fce8c0c0c04db561d516e84863e735d Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 00:27:19 +0100
+Subject: [PATCH] cb1-engine: preserve L3 mean and peak at the display black
+ floor
+
+Floor only an adjusted minimum below zero when preparing a display
+curve. The validated L1/L3 mean and peak still define the curve.
+Keep the existing bounds, L2 compatibility and metadata-export rules.
+---
+ src/cb1_hdr10_expert.c    |  3 +-
+ src/dvbridge_creative.c   | 17 +++++++-
+ src/dvbridge_creative.h   |  3 ++
+ tests/hdr10_expert_plan.c | 82 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 102 insertions(+), 3 deletions(-)
+
+diff --git a/src/cb1_hdr10_expert.c b/src/cb1_hdr10_expert.c
+index adf5d75..b658eb9 100644
+--- a/src/cb1_hdr10_expert.c
++++ b/src/cb1_hdr10_expert.c
+@@ -58,7 +58,8 @@ static bool prepare(struct cb1_hdr10_expert_plan *out,struct dvbridge_cm4_coeffi
+     if(!out || !policy || policy->mode!=DVBRIDGE_MODE_HDR10_EXPERT ||
+        dvbridge_policy_validate(policy)!=DVBRIDGE_POLICY_VALID)return false;
+     struct cb1_hdr10_expert_plan p={0};
+-    enum dvbridge_creative_status status=dvbridge_creative_resolve(&p.creative,metadata,bytes,policy);
++    enum dvbridge_creative_status status=
++        dvbridge_creative_resolve_display_curve(&p.creative,metadata,bytes,policy);
+     if(status==DVBRIDGE_CREATIVE_INVALID || status==DVBRIDGE_CREATIVE_UNSUPPORTED ||
+        !dvbridge_map_color(&p.source,metadata,bytes,paired))return false;
+     const AVDOVIColorMetadata *color=av_dovi_get_color(metadata);
+diff --git a/src/dvbridge_creative.c b/src/dvbridge_creative.c
+index 1409748..9d21eef 100644
+--- a/src/dvbridge_creative.c
++++ b/src/dvbridge_creative.c
+@@ -667,8 +667,8 @@ static bool fit_anchor(struct trim_fit *f,const struct dvbridge_creative_plan *p
+     return dvbridge_creative_cm4_coefficients(&f->c,&basis);
+ }
+ 
+-enum dvbridge_creative_status dvbridge_creative_resolve(struct dvbridge_creative_plan *out,
+-    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++static enum dvbridge_creative_status resolve_creative(struct dvbridge_creative_plan *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy,bool floor_l3_minimum)
+ {
+     if(!out)return DVBRIDGE_CREATIVE_INVALID;
+     *out=(struct dvbridge_creative_plan){.status=DVBRIDGE_CREATIVE_INVALID};
+@@ -756,6 +756,7 @@ enum dvbridge_creative_status dvbridge_creative_resolve(struct dvbridge_creative
+         if(l3){effective[0]+=((int)l3->l3.min_pq_offset-2048)*(4095.0/2048.0);
+             effective[1]+=((int)l3->l3.max_pq_offset-2048)*(4095.0/2048.0);
+             effective[2]+=((int)l3->l3.avg_pq_offset-2048)*(4095.0/2048.0);}
++        if(floor_l3_minimum && effective[0]<0)effective[0]=0;
+         bool invalid=effective[0]<0 || effective[0]>effective[2] || effective[2]>effective[1] || effective[1]>4095;
+         if(policy->mode==DVBRIDGE_MODE_HDR10_EXPERT)
+             invalid|=l1->l1.min_pq>l1->l1.avg_pq || l1->l1.avg_pq>l1->l1.max_pq || l1->l1.max_pq>4095;
+@@ -810,6 +811,18 @@ enum dvbridge_creative_status dvbridge_creative_resolve(struct dvbridge_creative
+     *out=p;return p.status;
+ }
+ 
++enum dvbridge_creative_status dvbridge_creative_resolve(struct dvbridge_creative_plan *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++{
++    return resolve_creative(out,metadata,bytes,policy,false);
++}
++
++enum dvbridge_creative_status dvbridge_creative_resolve_display_curve(struct dvbridge_creative_plan *out,
++    const void *metadata,size_t bytes,const struct dvbridge_policy *policy)
++{
++    return resolve_creative(out,metadata,bytes,policy,true);
++}
++
+ double dvbridge_creative_scene_weight(const struct dvbridge_creative_plan *p)
+ {
+     if(!p->l1_present)return 1;
+diff --git a/src/dvbridge_creative.h b/src/dvbridge_creative.h
+index f600a9d..cb9d435 100644
+--- a/src/dvbridge_creative.h
++++ b/src/dvbridge_creative.h
+@@ -122,6 +122,9 @@ struct dvbridge_creative_plan {
+ };
+ enum dvbridge_creative_status dvbridge_creative_resolve(struct dvbridge_creative_plan *out,
+     const void *metadata, size_t bytes, const struct dvbridge_policy *policy);
++/* A display curve can floor an adjusted scene minimum without dropping its mean and peak. */
++enum dvbridge_creative_status dvbridge_creative_resolve_display_curve(struct dvbridge_creative_plan *out,
++    const void *metadata, size_t bytes, const struct dvbridge_policy *policy);
+ /* Output is a new av_malloc buffer. Caller releases it with av_free. */
+ enum dvbridge_creative_status dvbridge_creative_edit(void **output, size_t *output_bytes,
+     const void *metadata, size_t bytes, const struct dvbridge_creative_plan *plan,
+diff --git a/tests/hdr10_expert_plan.c b/tests/hdr10_expert_plan.c
+index b80e78d..821726d 100644
+--- a/tests/hdr10_expert_plan.c
++++ b/tests/hdr10_expert_plan.c
+@@ -101,8 +101,90 @@ static void player_led_plan(void)
+     av_free(m);
+ }
+ 
++static AVDOVIDmData l3_offsets(unsigned minimum, unsigned maximum, unsigned average)
++{
++    const uint64_t bits = (uint64_t)minimum << 28 | (uint64_t)maximum << 16 |
++                          (uint64_t)average << 4;
++    return (AVDOVIDmData){
++        .level = 3,
++        .l3 = {minimum, maximum, average},
++        .dvbridge_raw_magic = 0x41424456,
++        .dvbridge_original_length = 5,
++        .dvbridge_original_bytes = {bits >> 32, bits >> 24, bits >> 16, bits >> 8, bits},
++    };
++}
++
++static void player_led_preserves_l3_when_minimum_is_below_black(void)
++{
++    size_t bytes;
++    AVDOVIMetadata *m = expert_fixture(&bytes, false);
++    AVDOVIDmData *l1 = av_dovi_get_ext(m, 0), *l3 = av_dovi_get_ext(m, 1);
++    *l1 = (AVDOVIDmData){.level = 1, .l1 = {0, 3696, 2081}};
++    m->num_ext_blocks = 2;
++    const struct dvbridge_policy hdr = {
++        .revision = 1,
++        .mode = DVBRIDGE_MODE_HDR10_EXPERT,
++        .tv = {1000, DVBRIDGE_PANEL_OLED, DVBRIDGE_GAMUT_BT2020},
++    };
++    struct dvbridge_policy lldv = hdr;
++    lldv.mode = DVBRIDGE_MODE_PLAYER_LED;
++    lldv.lldv_edid_generation = 1;
++    lldv.lldv_edid_version = 2;
++    const struct pl_raw_primaries *bt2020 = pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020);
++    const double xy[] = {bt2020->red.x, bt2020->red.y, bt2020->green.x, bt2020->green.y,
++                         bt2020->blue.x, bt2020->blue.y};
++    memcpy(lldv.lldv_primaries, xy, sizeof(xy));
++
++    struct cb1_hdr10_expert_plan video, reference;
++    struct dvbridge_cm4_coefficients cm4;
++    *l3 = l3_offsets(2048, 2048, 2112);
++    assert(cb1_hdr10_expert_prepare(&reference, &hdr, m, bytes, false));
++    assert(reference.creative.analysis[2] == 2209);
++
++    *l3 = l3_offsets(1984, 2048, 2112);
++    assert(cb1_hdr10_expert_prepare(&video, &hdr, m, bytes, false));
++    assert(video.creative.analysis[0] == 0 && video.creative.analysis[2] == 2209);
++    assert(video.tone.input_avg == reference.tone.input_avg && !video.shadow_offset);
++    assert(cb1_player_led_prepare(&video, &cm4, &lldv, m, bytes, false));
++    assert(video.creative.analysis[0] == 0 && video.creative.analysis[2] == 2209);
++    assert(video.tone.input_avg == reference.tone.input_avg && !video.shadow_offset);
++    assert(video.creative.applied_levels & (1u << 3));
++
++    struct dvbridge_creative_plan passthrough;
++    assert(dvbridge_creative_resolve(&passthrough, m, bytes, &hdr) != DVBRIDGE_CREATIVE_INVALID);
++    assert(!passthrough.analysis_valid); /* The HDR10+ metadata builder uses this resolver. */
++
++    *l3 = l3_offsets(1984, 2048, 2048);
++    assert(cb1_player_led_prepare(&video, &cm4, &lldv, m, bytes, false));
++    assert(!video.shadow_offset && !(video.creative.applied_levels & (1u << 3)));
++
++    *l3 = l3_offsets(1984, 2304, 2112);
++    assert(cb1_hdr10_expert_prepare(&video, &hdr, m, bytes, false));
++    assert(video.creative.analysis[1] == 3696 && video.creative.analysis[2] == 2081);
++    assert(!(video.creative.applied_levels & (1u << 3)));
++
++    *l3 = l3_offsets(1984, 2048, 2112);
++    l1->l1.min_pq = 100;
++    assert(cb1_player_led_prepare(&video, &cm4, &lldv, m, bytes, false));
++    assert(video.creative.analysis[0] == 0 && video.creative.analysis[2] == 2209);
++    assert(video.shadow_offset < 0);
++
++    const AVDOVIDmData saved = *l3;
++    *l3 = (AVDOVIDmData){.level = 2, .l2 = {.target_max_pq = 3079, .trim_slope = 2050,
++        .trim_offset = 2048, .trim_power = 2048, .trim_chroma_weight = 2048,
++        .trim_saturation_gain = 2048, .ms_weight = -1}};
++    *av_dovi_get_ext(m, 2) = saved;
++    m->num_ext_blocks = 3;
++    assert(cb1_player_led_prepare(&video, &cm4, &lldv, m, bytes, false));
++    assert(video.creative.backend == DVBRIDGE_CREATIVE_CM29_COMPATIBILITY);
++    assert(video.creative.analysis[0] == 100 && video.creative.analysis[2] == 2081);
++    assert(!(video.creative.applied_levels & (1u << 3)));
++    av_free(m);
++}
++
+ int main(void)
+ {
++    player_led_preserves_l3_when_minimum_is_below_black();
+     player_led_plan();
+     struct dvbridge_policy policy={.revision=1,.mode=DVBRIDGE_MODE_HDR10_EXPERT,
+         .tv={600,DVBRIDGE_PANEL_OLED,DVBRIDGE_GAMUT_BT2020},.expert_black_nits=.005};

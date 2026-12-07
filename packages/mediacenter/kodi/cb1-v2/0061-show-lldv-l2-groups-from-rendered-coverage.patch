@@ -1,0 +1,28 @@
+From d34da30d77a4a1127940a1d224442842505f4f09 Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:03:53 +0100
+Subject: [PATCH] kodi: show L2 groups from the rendered coverage
+
+---
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
+index ca75229..3a620b9 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
+@@ -54,8 +54,9 @@ inline std::optional<StreamSnapshot::Output> PlayerLedOutput(
+   else if (family == l2)
+   {
+-    if (plan.codes[0] != 2048 || plan.codes[1] != 2048 || plan.codes[2] != 2048)
++    if ((plan.l2_coverage.applied & 0x07u) &&
++        (plan.codes[0] != 2048 || plan.codes[1] != 2048 || plan.codes[2] != 2048))
+       groups |= Trims::SOP;
+     // The Expert L2 colour shader gates both controls on non-neutral saturation.
+-    if (plan.codes[4] != 2048) groups |= Trims::Colour;
++    if ((plan.l2_coverage.applied & 0x18u) && plan.codes[4] != 2048) groups |= Trims::Colour;
+   }
+ 
+-- 
+2.43.0
+

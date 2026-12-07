@@ -1914,3 +1914,7 @@ msgstr "LLDV"
 msgctxt "#43844"
 msgid "Circuit defaults"
 msgstr "Réglages du circuit"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "L2 ignoré par le profil"

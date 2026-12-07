@@ -5,11 +5,11 @@ index 8b7a870..e9fc30c 100644
 --- a/addons/resource.language.en_gb/resources/strings.po
 +++ b/addons/resource.language.en_gb/resources/strings.po
 @@ -29101,3 +29101,15 @@ msgstr ""
- msgctxt "#43848"
- msgid "HLG to Dolby Vision LLDV"
+ msgctxt "#43849"
+ msgid "L2 skipped by profile"
  msgstr ""
 +
-+msgctxt "#43849"
++msgctxt "#43899"
 +msgid "- HDR10 HDMI output"
 +msgstr ""
 +
@@ -28,7 +28,7 @@ index 9f8e724..aea905b 100644
            </options></constraints>
            <control type="list" format="string"><usedetails>true</usedetails></control>
          </setting>
-+        <setting id="dvbridge.hdr10reference42212" type="integer" label="43849" help="43850">
++        <setting id="dvbridge.hdr10reference42212" type="integer" label="43899" help="43850">
 +          <requirement>HAVE_DVBRIDGE</requirement>
 +          <level>2</level>
 +          <default>0</default>

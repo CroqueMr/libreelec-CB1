@@ -35,7 +35,7 @@ def english_cpp_lookup(tree):
     strings = catalog(tree)
     cases = ['    case %s: {static const std::string value = %s; return value;}' %
              (i, json.dumps(value, ensure_ascii=False)) for i, value in strings.items()
-             if i == 20478 or 36922 <= i <= 36937 or 40810 <= i <= 41999]
+             if i in (20478, 43849) or 36922 <= i <= 36937 or 40810 <= i <= 41999]
     return ('#include <string>\nconst std::string& Text(unsigned id) {\n  switch (id) {\n' +
             '\n'.join(cases) + '\n  }\n  static const std::string empty; return empty;\n}\n')
 

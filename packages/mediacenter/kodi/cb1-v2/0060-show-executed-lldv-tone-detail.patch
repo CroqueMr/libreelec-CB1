@@ -1,0 +1,66 @@
+From 7898190b7953d7a66c07e926edad77a4d84c5f14 Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:00:02 +0100
+Subject: [PATCH] kodi: show executed LLDV Tone Detail
+
+---
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h | 3 +++
+ xbmc/cores/VideoProcessingInfo.h                           | 2 +-
+ xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp                | 7 +++++++
+ 3 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
+index ca75229..a42ab32 100755
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h
+@@ -42,6 +42,9 @@ inline std::optional<StreamSnapshot::Output> PlayerLedOutput(
+   unsigned groups = 0;
+   if (family == l8)
+   {
++    constexpr unsigned toneDetail = 1u << 5;
++    if (plan.l8_coverage.applied & toneDetail)
++      groups |= Trims::Detail;
+     dvbridge_cm4_coefficients cm4{};
+     if (dvbridge_creative_cm4_coefficients(&cm4, &plan))
+     {
+diff --git a/xbmc/cores/VideoProcessingInfo.h b/xbmc/cores/VideoProcessingInfo.h
+index c656b55..ba31270 100755
+--- a/xbmc/cores/VideoProcessingInfo.h
++++ b/xbmc/cores/VideoProcessingInfo.h
+@@ -66,7 +66,7 @@ struct VideoProcessingInfo
+   } transaction;
+   struct PlayerLed
+   {
+-    enum TrimGroup : unsigned { SOP = 1, Colour = 2, Mid = 4, Clip = 8 };
++    enum TrimGroup : unsigned { SOP = 1, Colour = 2, Mid = 4, Clip = 8, Detail = 16 };
+     std::array<unsigned, 2> scenePQ{}; // effective max/avg after L3
+     unsigned trimGroups{};
+     bool cm4Appended{};
+diff --git a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+index 60e4902..bcac5ac 100755
+--- a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
++++ b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+@@ -37,6 +37,7 @@
+ #include "windowing/WinSystem.h"
+ #include "windowing/GraphicContext.h"
+ #include <algorithm>
++#include <bit>
+ #include <cmath>
+ #include <iterator>
+ #include <vector>
+@@ -201,6 +202,12 @@ std::string LldvTrimText(unsigned levels, unsigned groups)
+   if (groups & Trims::Colour) text += " · " + Text(41617);
+   if (groups & Trims::Mid) text += " · " + Text(41682);
+   if (groups & Trims::Clip) text += " · " + Text(41615);
++  if (groups & Trims::Detail)
++  {
++    text += " · Tone Detail";
++    if (!InfoValueFits(text))
++      return "L8 · Tone Detail +" + std::to_string(std::popcount(groups & ~Trims::Detail));
++  }
+   return text;
+ }
+ 
+-- 
+2.43.0
+

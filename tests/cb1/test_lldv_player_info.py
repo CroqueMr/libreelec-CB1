@@ -24,12 +24,17 @@ class PlayerLedInfoTests(unittest.TestCase):
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlayerLedOutput.h"
 #include "cores/VideoPlayer/CB1ProcessingTarget.h"
 #include <cassert>
+#include <bit>
+
+bool InfoValueFits(const std::string& text) { return text.size() < 36; }
 
 extern "C" bool dvbridge_creative_cm4_coefficients(dvbridge_cm4_coefficients* out,
     const dvbridge_creative_plan* plan)
 {
-  *out={}; out->sop[0]=1.25; out->sop[2]=1; out->chroma_base=out->saturation_gain=1;
-  out->mid_exponent=plan->cm4_weight;
+  *out={}; out->sop[0]=plan->cm4_weight==2 ? 1 : 1.25;
+  out->sop[2]=1; out->chroma_base=out->saturation_gain=1;
+  out->mid_exponent=plan->cm4_weight==2 ? 1 : plan->cm4_weight;
+  out->detail_mix=plan->cm4_weight==2 ? .0375 : 0;
   return true;
 }
 
@@ -157,6 +162,9 @@ int main()
 
   assert(info.AppliedBlocks()[2] && info.AppliedBlocks()[5] && !info.AppliedBlocks()[8]);
   assert(info.TransmittedBlocks().none() && !info.cm4);
+  assert(!info.output.creativeL2BypassedByProfile);
+  source.output.creativeL2BypassedByProfile=true;
+  assert(NativeProcessingInfo(source).output.creativeL2BypassedByProfile);
 
   plan.codes[0]=2048;
   output=outputFor(CB1_MASTER_READY,id,id,false);
@@ -171,6 +179,19 @@ int main()
   output=outputFor(CB1_MASTER_READY,id,id,false);
   assert(output && output->bits==12 && !output->lldv->cm4Appended);
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · SOP · Mid");
+  plan.cm4_weight=2; // Only the Tone Detail coefficient is non-neutral.
+  plan.l8_coverage.present=0x3ff;
+  output=outputFor(CB1_MASTER_READY,id,id,false);
+  assert(output && LldvTrimText(output->creativeApplied,output->lldv->trimGroups).empty());
+  plan.l8_coverage.applied|=1u<<5; // Confirmed by the renderer after the spatial pass.
+  output=outputFor(CB1_MASTER_READY,id,id,false);
+  assert(output && (output->creativeApplied & (1u<<8)));
+  assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · Tone Detail");
+  using Trims = VideoProcessingInfo::PlayerLed;
+  assert(LldvTrimText(1u<<8, Trims::SOP | Trims::Colour | Trims::Mid | Trims::Clip |
+                            Trims::Detail)=="L8 · Tone Detail +4");
+  plan.cm4_weight=1.5; plan.l8_coverage.applied=0xdf;
+  output=outputFor(CB1_MASTER_READY,id,id,false);
   source.output=*output; source.cm4=true;
   for (unsigned profile : {5u,7u,8u})
   {
