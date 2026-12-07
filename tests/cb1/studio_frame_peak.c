@@ -100,6 +100,68 @@ static void profile_case(pl_gpu gpu, pl_dispatch dp, bool quick)
     printf("Managed profile unchanged, three banks read, measured source %.3f nits\n",peak);
     pl_shader_obj_destroy(&state);pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
 }
+static void fixed_sdr_gamut(pl_gpu gpu, pl_dispatch dp)
+{
+    enum { W = 24, H = 8 };
+    // Full-PQ white, green and red each occupy one Studio sampling column.
+    float pixels[H][W][4];
+    for (unsigned y = 0; y < H; y++)
+        for (unsigned x = 0; x < W; x++) {
+            pixels[y][x][0] = x < 8 || x >= 16;
+            pixels[y][x][1] = x < 16;
+            pixels[y][x][2] = x < 8;
+            pixels[y][x][3] = 1;
+        }
+    pl_fmt fmt = pl_find_fmt(gpu, PL_FMT_FLOAT, 4, 32, 32, PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    pl_tex in = pl_tex_create(gpu, pl_tex_params(.w=W, .h=H, .format=fmt, .sampleable=true, .initial_data=pixels));
+    pl_tex out = pl_tex_create(gpu, pl_tex_params(.w=W, .h=H, .format=fmt, .renderable=true, .host_readable=true));
+    assert(in && out);
+    const struct pl_color_space src = {.primaries=PL_COLOR_PRIM_BT_2020, .transfer=PL_COLOR_TRC_PQ,
+        .hdr={.max_luma=1000}};
+    const struct pl_color_space dst = {.primaries=PL_COLOR_PRIM_BT_2020, .transfer=PL_COLOR_TRC_GAMMA24,
+        .hdr={.max_luma=100}};
+    const struct pl_cb1_hdr_mapping bases[] = {
+        {.mode=PL_CB1_BASE_SDR_REFERENCE, .source_peak=1000, .target_peak=100},
+        {.mode=PL_CB1_BASE_BT2446A, .source_peak=1000, .target_peak=100},
+        {.mode=PL_CB1_BASE_ST2094_10, .source_peak=1000, .target_peak=100},
+        {.mode=PL_CB1_BASE_HDR, .source_peak=1000, .target_peak=100,
+         .compressor={.threshold_nits=50, .ratio=4, .knee_stops=.5f}},
+    };
+    pl_shader_obj state = NULL;
+    for (unsigned i = 0; i < sizeof(bases)/sizeof(bases[0]); i++) {
+        const struct pl_cb1_luminance_curve curve = {.hdr_mapping=bases[i]};
+        uint32_t bins[512] = {0};
+        pl_buf buf = pl_buf_create(gpu, pl_buf_params(.size=sizeof(bins), .storable=true,
+                                   .host_readable=true, .initial_data=bins));
+        assert(buf);
+        pl_dispatch_reset_frame(dp);
+        pl_shader sh = pl_dispatch_begin(dp);
+        assert(pl_shader_sample_nearest(sh, pl_sample_src(.tex=in)));
+        pl_shader_color_map_cb1_curve_peak(sh, &pl_color_map_default_params,
+            pl_color_map_args(.src=src, .dst=dst, .state=&state), &curve, buf, NULL);
+        assert(pl_dispatch_finish(dp, pl_dispatch_params(.shader=&sh, .target=out)));
+        assert(pl_tex_download(gpu, pl_tex_transfer_params(.tex=out, .ptr=pixels)));
+        for (unsigned x = 0; x < W; x += 8)
+            for (unsigned c = 0; c < 3; c++)
+                assert(pixels[0][x][c] >= 0 && pixels[0][x][c] < 1.002f);
+        assert(pixels[0][0][0] > .998f && pixels[0][0][1] > .998f && pixels[0][0][2] > .998f);
+        assert(pixels[0][8][1] > pixels[0][8][0] && pixels[0][16][0] > pixels[0][16][1]);
+        assert(pl_buf_read(gpu, buf, 0, bins, sizeof(bins)));
+        uint32_t word = 0;
+        for (unsigned b = 256; b < 512; b++)
+            if (bins[b] > word) word = bins[b];
+        assert(word);
+        word--;
+        float peak;
+        memcpy(&peak, &word, sizeof(peak));
+        assert(fabsf(peak - 100) < .1f);
+        pl_buf_destroy(gpu, &buf);
+    }
+    pl_shader_obj_destroy(&state);
+    pl_tex_destroy(gpu, &out);
+    pl_tex_destroy(gpu, &in);
+}
+
 static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
 {
     enum { W = 128, H = 128 };
@@ -265,6 +327,7 @@ int main(void)
     scope_case(gl->gpu,dp,800,540,(const float[4]){11.3f,40.5f,788.8f,499.2f});
     profile_case(gl->gpu,dp,true);
     profile_case(gl->gpu,dp,false);
+    fixed_sdr_gamut(gl->gpu,dp);
     dynamic_case(gl->gpu,dp,true,true);
     dynamic_case(gl->gpu,dp,true,false);
     dynamic_case(gl->gpu,dp,false,false);

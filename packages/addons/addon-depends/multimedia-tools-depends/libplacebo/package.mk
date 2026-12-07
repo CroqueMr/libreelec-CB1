@@ -69,6 +69,8 @@ post_unpack() {
       die "libplacebo CB1 fixed ST 2094-10 overlay failed"
     patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-mastering-peak.patch" ||
       die "Could not apply the CB1 mastering-peak mapping overlay"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-fixed-sdr-gamut.patch" ||
+      die "Could not apply the CB1 fixed SDR gamut overlay"
   fi
 }
 

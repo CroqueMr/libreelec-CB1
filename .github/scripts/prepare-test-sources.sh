@@ -85,7 +85,7 @@ test -f "$test_root/kodi/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h"
 tar -xf "$test_root/ffmpeg-cb1.tar.gz" -C "$test_root/ffmpeg" --strip-components=1
 tar -xf "$test_root/libplacebo.tar.gz" -C "$test_root/libplacebo" --strip-components=1
 cp -a "$test_root/libplacebo/src/include" "$test_root/libplacebo-legacy-include"
-for overlay in cb1-v2-r130.patch cb1-studio-source-peak.patch cb1-dynamic-compression.patch cb1-studio-dynamic-spline.patch cb1-dynamic-compression-shoulder.patch cb1-lldv-source-black-offset.patch cb1-dynamic-adaptation-speed.patch cb1-studio-video-analyzer.patch cb1-st2094-fixed.patch cb1-mastering-peak.patch; do
+for overlay in cb1-v2-r130.patch cb1-studio-source-peak.patch cb1-dynamic-compression.patch cb1-studio-dynamic-spline.patch cb1-dynamic-compression-shoulder.patch cb1-lldv-source-black-offset.patch cb1-dynamic-adaptation-speed.patch cb1-studio-video-analyzer.patch cb1-st2094-fixed.patch cb1-mastering-peak.patch cb1-fixed-sdr-gamut.patch; do
   patch --batch --forward --fuzz=0 -p1 -d "$test_root/libplacebo" < "${placebo_recipe%/*}/$overlay"
 done
 tar -xf "$test_root/libbluray.tar.gz" -C "$test_root/libbluray" --strip-components=1

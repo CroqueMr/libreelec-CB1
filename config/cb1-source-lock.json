@@ -11,7 +11,7 @@
   "integration_files": {
     ".github/CONTRIBUTING.md": "94c35236c737ec7a4ca16b061d523887c66608bf679d4d94aa93ecee1a61db89",
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
-    ".github/scripts/prepare-test-sources.sh": "a501e8939c7aae915913d0af38e4fd772a91d28355e6cee1e61079d3a21f5cac",
+    ".github/scripts/prepare-test-sources.sh": "45fba4d3cc36dce326e20a8e0dcf4a77c2170d8f1f80ae1f0dd94fb43c8d866d",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
     ".github/workflows/cb1-source-checks.yml": "64f57c8a4a65c11d62752b30f01736e4b44bf8d8fca070a5bd10d228725b70c7",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
@@ -75,7 +75,7 @@
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-source-peak.patch": "be30e83a1e74ca51b9f6b534ec9c44473b361a9239d27ad342b15e7271e5ced2",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-studio-video-analyzer.patch": "61e32200e022babf4c84b4506395a5d495523ad9f8dab0bddddde77c409f424d",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-v2-r130.patch": "3d1677d5fc268f9f802e0f1411c55188853e8a85700bf9bff9805578f3bc07b4",
-    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "35a72c405c73edd386c9366df1c8c328d1e1609c6cb47b62735fd85d8422f8b4",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk": "e0b137ec3b6246df2120ae5560a7711919ac1dc5421368ad9079b720cb5fef88",
     "packages/addons/tools/jre.zulu/package.mk": "fb12aa9f046378d8e2026a2a6c27445c0b2883731937343b7f7029512b3c6378",
     "packages/graphics/mesa/package.mk": "017eb4290807642e41fb854bf211b40005f5c68c19d407a723afda9a439b001a",
     "packages/graphics/nvidia-open-kernel-modules/package.mk": "ddca32440dba462c4a839f1950a7f5703365a7a55ca4c4bc22e3af7c3d0ac764",
@@ -642,7 +642,7 @@
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
     "tests/cb1/sdr_direct_owners.cpp": "8c72cf6111c1cdd08a3e8fb3f4909a4f8be162bd3a0c0acaa679c5cc625290cc",
     "tests/cb1/sdr_direct_provenance.cpp": "c8a16cfc972f8de52093762b80392a857eeea2a20ee17217f3ddd3571454a4b6",
-    "tests/cb1/studio_frame_peak.c": "8369d54e7fdc85789790ee5be5ab284e13ae5a5559df112cdea8341deb4c3b1e",
+    "tests/cb1/studio_frame_peak.c": "eda2fb760479a767117f618e101448d3e631a60612e62214f07bf3d2eebbe31a",
     "tests/cb1/studio_live_edit.cpp": "494975941f58ab5ac89eee4648712a359285fe976bacda94bd90db9d934bea85",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",
     "tests/cb1/studio_owner_queue.cpp": "185fc3a2e910be89e6a7f2760278045d748c6c9a94229458d1cc844d7b575544",
@@ -972,7 +972,8 @@
     "packages/mediacenter/kodi/cb1-v2/0092-align-hlg-and-late-mastering-peak.patch": "a5f9e130be9f18e0d8bf65d617f8734d7f02ac88477c8644c9086dec5314a4c0",
     "packages/mediacenter/kodi/cb1-v2/0093-keep-native-grading-through-multipass-scaling.patch": "15864714406e668994ff3deb47059da89711ee87efbc0541c222cf9bc65f3beb",
     "tests/cb1/test_hdr10_native_shader_upscaler.py": "63f1c2bc015300b607f3bb65218cc29125277cdba82fef0df9da93d2521bfecf",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0027-fall-back-to-frame-mastering-for-dynamic-curves.patch": "fef9de9e932b7380488001b7f9ea9c129041de6492c6d0a376db876d33337f36"
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0027-fall-back-to-frame-mastering-for-dynamic-curves.patch": "fef9de9e932b7380488001b7f9ea9c129041de6492c6d0a376db876d33337f36",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-fixed-sdr-gamut.patch": "df4ff242dcad50668c73222a21ff4e273e46b388c17f4f6710646676644e7150"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
