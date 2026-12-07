@@ -162,6 +162,9 @@ int main()
 
   assert(info.AppliedBlocks()[2] && info.AppliedBlocks()[5] && !info.AppliedBlocks()[8]);
   assert(info.TransmittedBlocks().none() && !info.cm4);
+  assert(!info.output.creativeL2BypassedByProfile);
+  source.output.creativeL2BypassedByProfile=true;
+  assert(NativeProcessingInfo(source).output.creativeL2BypassedByProfile);
 
   plan.codes[0]=2048;
   output=outputFor(CB1_MASTER_READY,id,id,false);

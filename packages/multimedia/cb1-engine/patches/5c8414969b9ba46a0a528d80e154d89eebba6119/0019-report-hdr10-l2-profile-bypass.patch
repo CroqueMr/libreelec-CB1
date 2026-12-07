@@ -1,0 +1,108 @@
+From f911018ea8bbac9f54383b7adc84b5b7ad609042 Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 07:58:46 +0100
+Subject: [PATCH] cb1-engine: publish HDR10 L2 profile bypass
+
+---
+ docs/CREATIVE-MAPPING.md |  8 +++++---
+ src/dvbridge_render.c    | 10 ++++++----
+ src/dvbridge_render.h    |  1 +
+ tests/player_led_curve.c |  8 ++++++++
+ 4 files changed, 20 insertions(+), 7 deletions(-)
+
+diff --git a/docs/CREATIVE-MAPPING.md b/docs/CREATIVE-MAPPING.md
+index 0a0f86c..d585680 100644
+--- a/docs/CREATIVE-MAPPING.md
++++ b/docs/CREATIVE-MAPPING.md
+@@ -177,9 +177,11 @@ processing from quantization error; they do not establish Dolby equivalence.
+ 
+ See [algorithms and metadata](ALGORITHMS.md) for the current equations.
+ 
+-LLDV Reference – HDR10 Output uses raw L1 statistics, without folding L3. Missing
+-or unusable L1 uses valid static source descriptors from the same frame. All-black
+-L1 remains valid. Source metadata is immutable and structural/raw corruption
++On the HDR10 LLDV output, CMv4.0 scene mapping applies valid L3 offsets once.
++The CMv2.9 L2 compatibility path uses raw L1 statistics because its derived
++trims already account for the CMv4.0 offsets. Missing or unusable L1 falls
++back to valid static source descriptors from the same frame. All-black L1
++remains valid. Source metadata is immutable and structural/raw corruption
+ remains invalid. This runtime is separate from the scalar/spatial reference.
+ 
+ The Dolby [trim-controls guide](https://professionalsupport.dolby.com/s/article/The-Dolby-Vision-Trim-Controls)
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index 10e5465..f047d8c 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -602,15 +602,16 @@ static void player_led_detail_receipt(struct dvbridge_creative_plan *plan)
+         plan->reason=DVBRIDGE_CREATIVE_OK;
+ }
+ 
+-static void player_led_l2_receipt(struct dvbridge_creative_plan *plan, bool base_replaced)
++static bool player_led_l2_receipt(struct dvbridge_creative_plan *plan, bool base_replaced)
+ {
+     const unsigned l2=1u<<2;
+-    if(!(plan->applied_levels&l2) || !base_replaced)return;
++    if(!(plan->applied_levels&l2) || !base_replaced)return false;
+ 
+     /* The replacement skips L2 SOP. Only the saturation-gated colour pass remains. */
+     plan->l2_coverage.applied &= plan->codes[4]!=2048 ? 0x18u : 0u;
+     plan->l2_coverage.preserved=plan->l2_coverage.present&~plan->l2_coverage.applied;
+     if(!plan->l2_coverage.applied)plan->applied_levels&=~l2;
++    return !plan->l2_coverage.applied;
+ }
+ 
+ static const uint64_t reference_detail_signature=0x4342314445540001ULL;
+@@ -2258,13 +2259,14 @@ static bool render_picture(struct dvbridge_renderer *r, const struct pl_frame *s
+     }
+     if (r->ready && policy) {
+         if(reference.detail_applied)player_led_detail_receipt(&creative);
+-        if(policy->mode==DVBRIDGE_MODE_HDR10_EXPERT)
++        const bool l2_bypassed_by_profile=policy->mode==DVBRIDGE_MODE_HDR10_EXPERT &&
+             player_led_l2_receipt(&creative,reference.base_replaced);
+         r->reconstructed_color = (struct pl_color_space){.primaries=PL_COLOR_PRIM_BT_2020,.transfer=PL_COLOR_TRC_PQ,
+             .hdr={.prim=*pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020),.min_luma=PL_COLOR_HDR_BLACK,.max_luma=nominal.hdr.max_luma}};
+         r->policy_pending = (struct dvbridge_hdr10_policy_output){.policy=*policy,.nominal_target=nominal,
+             .container=r->reconstructed_color,.hdr10=signal,.geometry=geometry,.creative=creative,
+-            .fel_reconstructed=paired&&mapped.dovi.nlq_active};
++            .fel_reconstructed=paired&&mapped.dovi.nlq_active,
++            .l2_bypassed_by_profile=l2_bypassed_by_profile};
+         r->policy_ready = true;
+     }
+     if(r->ready && direct)r->direct_output=true;
+diff --git a/src/dvbridge_render.h b/src/dvbridge_render.h
+index 0f231ca..4bec617 100644
+--- a/src/dvbridge_render.h
++++ b/src/dvbridge_render.h
+@@ -214,6 +214,7 @@ struct dvbridge_hdr10_policy_output {
+     struct dvbridge_creative_plan creative;
+     bool fel_reconstructed;
+     bool resolved;
++    bool l2_bypassed_by_profile;
+     pl_tex final_target; /* Borrowed caller-owned target; historical token after commit. */
+ };
+ struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu);
+diff --git a/tests/player_led_curve.c b/tests/player_led_curve.c
+index 9516738..4f305c3 100644
+--- a/tests/player_led_curve.c
++++ b/tests/player_led_curve.c
+@@ -560,12 +560,20 @@ static void check_l2_receipt(struct dvbridge_renderer *renderer,const struct dvb
+         trim->l2.trim_saturation_gain=2048;
+         struct dvbridge_creative_plan receipt=render_l2_receipt(renderer,&policy,source,isolated,bytes,target,&filter);
+         assert((receipt.applied_levels&(1u<<2)) && (receipt.l2_coverage.applied&7));
++        if(native)assert(!dvbridge_render_policy_output(renderer)->l2_bypassed_by_profile);
+         receipt=render_l2_receipt(renderer,&policy,source,isolated,bytes,target,&replacement);
+         assert(!(receipt.applied_levels&(1u<<2)) && receipt.l2_coverage.applied==0);
+         assert((receipt.l2_coverage.preserved&7)==7 && receipt.codes[0]!=2048);
++        if(native)assert(dvbridge_render_policy_output(renderer)->l2_bypassed_by_profile);
+         trim->l2.trim_saturation_gain=2304;
+         receipt=render_l2_receipt(renderer,&policy,source,isolated,bytes,target,&replacement);
+         assert((receipt.applied_levels&(1u<<2)) && receipt.l2_coverage.applied==0x18);
++        if(native) {
++            assert(!dvbridge_render_policy_output(renderer)->l2_bypassed_by_profile);
++            isolated->num_ext_blocks=1;
++            render_l2_receipt(renderer,&policy,source,isolated,bytes,target,&replacement);
++            assert(!dvbridge_render_policy_output(renderer)->l2_bypassed_by_profile);
++        }
+     }
+     av_free(isolated);
+ }
