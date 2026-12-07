@@ -1,0 +1,205 @@
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index 219f749..9a8a5ae 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -427,7 +427,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     // The expansion's SDR reference spans nominal white through 109% super-white.
+     const float sdrReferencePeak = expansion || identity || standard ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
+     const float sourcePeak = hdrSource ?
+-        (circuit == CurveCircuit::HlgToSdr ? 1000 :
++        (UsesHlgReference(circuit) ? 1000 :
+          ResolveExpansionSource(dynamic ?
+              (scenePeak > 0 ? scenePeak : advanced.previewDynamicFallbackNits) : advanced.sourcePeakNits)) :
+         (standard || fixedST ? 100 : sdrReferencePeak);
+@@ -457,7 +457,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     }
+     preview.sourcePeak = dynamic && scenePeak > 0 ? scenePeak : sourcePeak;
+     preview.representative = pl_cb1_mastered_base(hdrMapping.mode) ?
+-        hdrSource && advanced.sourcePeakNits <= 0 && circuit != CurveCircuit::HlgToSdr :
++        hdrSource && advanced.sourcePeakNits <= 0 && !UsesHlgReference(circuit) :
+         dynamic ? scenePeak <= 0 :
+         hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+         !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index 2c5894e..f4b8421 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -65,6 +65,12 @@ enum class CurveCircuit
+   SdrExpansionDv,
+ };
+ 
++inline constexpr bool UsesHlgReference(std::optional<CurveCircuit> circuit)
++{
++  return circuit == CurveCircuit::HlgNative || circuit == CurveCircuit::HlgToSdr ||
++         circuit == CurveCircuit::HlgToDv;
++}
++
+ struct CircuitSignature
+ {
+   CurveCircuit circuit;
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index fd0d364..649d2a6 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -155,7 +155,7 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+   config.lutOwner.reset();
+   const auto route = RenderRoute(config.source_hdr, config.output_hdr10);
+   const auto selected = circuit ? circuit : ManagedCircuit(route);
+-  const float sourcePeak = selected == CurveCircuit::HlgToSdr ? 1000.0f : fixedSourcePeak;
++  const float sourcePeak = UsesHlgReference(selected) ? 1000.0f : fixedSourcePeak;
+   const float peak = ConversionOutputPeak(curve, config.target_nits);
+   if (!selected || !SupportsProcessing(*selected, curve) ||
+       !FitsProfileTarget(curve, route, peak,
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index 45a34cc..b120fbd 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -312,8 +312,7 @@ struct OutputSelectors
+ inline std::optional<OutputSelectors> activeOutputSelectors;
+ // File metadata survives rollback of trial output selections.
+ inline FixedTonePeak playbackTonePeak{};
+-inline std::atomic_uint fixedTonePeakFrames{0};
+-inline FixedTonePeak provisionalTonePeak{};
++inline std::atomic<uint64_t> fixedTonePeakToken{};
+ // Latest frame preference revision, protected with its selectors.
+ inline uint64_t frameOutputRevision{};
+ inline uint64_t generatedCurvePresentedRevision{};
+@@ -1163,9 +1162,9 @@ inline void SelectOutputSettings(bool nativeDV = true,
+     }
+     else
+     {
+-      playbackTonePeak = provisionalTonePeak = {};
++      playbackTonePeak = {};
+       // Allow the decoder to expose static metadata after the first queued picture.
+-      fixedTonePeakFrames.store(16, std::memory_order_relaxed);
++      fixedTonePeakToken.store(NextRevision(), std::memory_order_relaxed);
+     }
+     ResolveStartupTransport(defaults, edid);
+     // Snapshot transport availability for the file before opening the decoder.
+@@ -1197,25 +1196,20 @@ inline void SelectOutputSettings(bool nativeDV = true,
+ }
+ 
+ // The fixed mapper keeps the source range over scene changes, seeks and profile switches.
+-inline void CaptureFixedTonePeak(double maxCLL, double mastering)
++inline void CaptureFixedTonePeak(uint64_t token, double maxCLL, double mastering)
+ {
++  const auto peak = ResolveFixedTonePeak(maxCLL, mastering);
++  if (peak.source == FixedTonePeak::Source::Fallback)
++    return;
++
+   std::lock_guard lock(OutputSettingsMutex());
+-  const unsigned remaining = fixedTonePeakFrames.load(std::memory_order_relaxed);
+-  if (!activeOutputSelectors || !remaining)
++  if (!token || token != fixedTonePeakToken.load(std::memory_order_relaxed) || !activeOutputSelectors)
+     return;
+-  const auto peak = ResolveFixedTonePeak(maxCLL, mastering);
+   if (peak.source == FixedTonePeak::Source::Mastering)
+-  {
+-    playbackTonePeak = peak;
+-    fixedTonePeakFrames.store(0, std::memory_order_relaxed);
++    fixedTonePeakToken.store(0, std::memory_order_relaxed);
++  else if (playbackTonePeak.source != FixedTonePeak::Source::Fallback)
+     return;
+-  }
+-  if (peak.source == FixedTonePeak::Source::ContentLight &&
+-      provisionalTonePeak.source == FixedTonePeak::Source::Fallback)
+-    provisionalTonePeak = peak;
+-  if (remaining == 1)
+-    playbackTonePeak = provisionalTonePeak;
+-  fixedTonePeakFrames.store(remaining - 1, std::memory_order_relaxed);
++  playbackTonePeak = peak;
+ }
+ 
+ // Only initial stream admission may seed rules; manual selections use the normal transaction.
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index c4ec00f..9db9d5a 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -197,6 +197,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
+ {
+ #ifdef HAVE_DVBRIDGE
+   m_playbackGeneration=DVBRIDGE::PlaybackNotification::Generation();
++  m_fixedTonePeakToken = DVBRIDGE::fixedTonePeakToken.load(std::memory_order_relaxed);
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   m_diagnosticRender.Reset();
+@@ -894,6 +895,31 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
+   // check for a new picture
+   if (decoderState == CDVDVideoCodec::VC_PICTURE)
+   {
++#ifdef HAVE_DVBRIDGE
++    if (m_picture.videoBuffer && m_fixedTonePeakToken &&
++        m_fixedTonePeakToken == DVBRIDGE::fixedTonePeakToken.load(std::memory_order_relaxed) &&
++        (m_picture.hasDisplayMetadata || m_picture.hasLightMetadata || m_picture.doviMetadata.Size()))
++    {
++      const auto& mastering = m_picture.displayMetadata;
++      const auto& metadata = m_picture.doviMetadata;
++      // The Dolby mastering record belongs to the decoded picture, like static HEVC SEI.
++      const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
++      double maxCLL = m_picture.hasLightMetadata ? m_picture.lightMetadata.MaxCLL : 0;
++      double master = m_picture.hasDisplayMetadata && mastering.has_luminance ?
++          av_q2d(mastering.max_luminance) : 0;
++      if (dvbridge_metadata_bounds(dovi, metadata.Size()))
++      {
++        if (const auto doviPeak = dvbridge_authored_mastering_peak(dovi); doviPeak > 0)
++          master = doviPeak;
++        else if (!(maxCLL > 0 && maxCLL <= 10000))
++        {
++          if (const auto* level = av_dovi_find_level(dovi, 6))
++            maxCLL = level->l6.max_cll;
++        }
++      }
++      DVBRIDGE::CaptureFixedTonePeak(m_fixedTonePeakToken, maxCLL, master);
++    }
++#endif
+     bool hasTimestamp = true;
+ 
+     m_picture.iDuration = frametime;
+@@ -1140,21 +1166,6 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   if (HandleDVPlaybackFailure(pPicture)) return OUTPUT_ABORT;
+-  if (pPicture->videoBuffer && DVBRIDGE::fixedTonePeakFrames.load(std::memory_order_relaxed) &&
+-      (pPicture->color_transfer == AVCOL_TRC_SMPTE2084 || pPicture->hasDisplayMetadata ||
+-       pPicture->hasLightMetadata || pPicture->doviMetadata.Size()))
+-  {
+-    const auto& mastering = pPicture->displayMetadata;
+-    const auto& metadata = pPicture->doviMetadata;
+-    // The Dolby mastering record belongs to the decoded picture, like static HEVC SEI.
+-    const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
+-    const double doviPeak = dvbridge_metadata_bounds(dovi, metadata.Size()) ?
+-        dvbridge_authored_mastering_peak(dovi) : 0;
+-    const double hdrPeak = pPicture->hasDisplayMetadata && mastering.has_luminance ?
+-        av_q2d(mastering.max_luminance) : 0;
+-    DVBRIDGE::CaptureFixedTonePeak(pPicture->hasLightMetadata ? pPicture->lightMetadata.MaxCLL : 0,
+-        doviPeak > 0 ? doviPeak : hdrPeak);
+-  }
+   DVBRIDGE::StreamTelemetry::SourceBits(pPicture->colorBits,pPicture->pixelFormat,pPicture->doviSourceInfo,
+       {static_cast<int>(pPicture->color_primaries),static_cast<int>(pPicture->color_transfer),
+        pPicture->colorPrimariesGuessed,pPicture->color_range==1,pPicture->strDVELType});
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+index b73986d..b067e84 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+@@ -168,6 +168,7 @@ protected:
+   VideoPicture m_picture;
+ #ifdef HAVE_DVBRIDGE
+   uint64_t m_playbackGeneration{};
++  uint64_t m_fixedTonePeakToken{};
+ #endif
+ 
+   EOutputState m_outputSate{OUTPUT_NORMAL};
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index cb8e8a0..d837f48 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2630,8 +2630,8 @@ nlohmann::json CDVPlaybackModes::StudioTargetState()
+   const auto video = cache.GetVideoProcessingInfo();
+   const auto generation = cache.GetVideoProcessingGeneration();
+   const auto sourceType = SourceType();
+-  const bool hlg = sourceType == StreamHdrType::HDR_TYPE_HLG;
+   const auto circuit = VisibleCurve(ActiveCurveCircuit(sourceType,*prefs));
++  const bool hlg = UsesHlgReference(circuit);
+   if (!circuit || !generation || video.informationGeneration != generation ||
+       !video.output.stream || !video.output.picture || !video.output.revision ||
+       video.output.selectionRevision != prefs->revision || !CircuitPresented(*circuit,video))

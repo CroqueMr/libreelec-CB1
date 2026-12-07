@@ -302,25 +302,31 @@ int main(){
  activeOutputSelectors.reset();
  assert(FrameOutputSettings().sdrSource==SDRSourceMode::Native);
  SelectOutputSettings();
- CaptureFixedTonePeak(0,0);
- CaptureFixedTonePeak(1200,0);
+ const auto token=fixedTonePeakToken.load();
+ assert(token);
+ for (int i=0;i<32;++i) CaptureFixedTonePeak(token,0,0);
  assert(FrameOutputSettings().fixedTonePeak.nits==10000);
+ CaptureFixedTonePeak(token,1200,0);
+ assert(FrameOutputSettings().fixedTonePeak.nits==1200);
  const auto previousSelectors=*activeOutputSelectors;
- CaptureFixedTonePeak(1200,4000);
+ for (int i=0;i<32;++i) CaptureFixedTonePeak(token,1500,0);
+ assert(FrameOutputSettings().fixedTonePeak.nits==1200);
+ CaptureFixedTonePeak(token,1200,4000);
  assert(FrameOutputSettings().fixedTonePeak.nits==4000);
  activeOutputSelectors=previousSelectors;
  assert(FrameOutputSettings().fixedTonePeak.nits==4000);
- CaptureFixedTonePeak(600,1600);
+ CaptureFixedTonePeak(token,600,1600);
  assert(FrameOutputSettings().fixedTonePeak.nits==4000);
  SelectOutputSettings(true,true,{},{},{},{},true);
- CaptureFixedTonePeak(600,1600);
+ CaptureFixedTonePeak(token,600,1600);
  assert(FrameOutputSettings().fixedTonePeak.nits==4000);
  SelectOutputSettings();
- CaptureFixedTonePeak(0,2000);
+ const auto nextToken=fixedTonePeakToken.load();
+ assert(nextToken && nextToken!=token);
+ CaptureFixedTonePeak(token,0,4000);
+ assert(FrameOutputSettings().fixedTonePeak.nits==10000);
+ CaptureFixedTonePeak(nextToken,0,2000);
  assert(FrameOutputSettings().fixedTonePeak.nits==2000);
- SelectOutputSettings();
- for(int i=0;i<16;++i) CaptureFixedTonePeak(i ? 0 : 1500,0);
- assert(FrameOutputSettings().fixedTonePeak.nits==1500);
 }
 '''.replace('HEADER', header).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]

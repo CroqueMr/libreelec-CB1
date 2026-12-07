@@ -224,6 +224,21 @@ int main(int argc,char** argv)
   const auto zeroPreview=service.Handle(projector,true);
   assert(zeroPreview["ok"] && zeroPreview["sourcePoints"].front()==Json::array({0,0}));
   assert(std::abs(zeroPreview["sourcePoints"].back()[1].get<float>()-80)<.001f);
+  for (auto circuit : {CurveCircuit::HlgNative, CurveCircuit::HlgToSdr, CurveCircuit::HlgToDv})
+  {
+    Curve p;
+    p.name="HLG reference";
+    p.curveEnabled=false;
+    p.route=Describe(circuit)->route;
+    p.targetNits=p.route==Route::HdrToSdr ? 100.0f : 600.0f;
+    p.advanced=compressor;
+    p.advanced->sourcePeakNits=10000;
+    const auto preview=SampleAdvancedQuick(p,0,100,256,p.targetNits,circuit);
+    assert(preview && preview->sourcePeak==1000);
+    const auto mapping=HdrBase(p,p.targetNits,1000);
+    for (const auto& [x,value] : preview->basePoints)
+      assert(std::abs(value-pl_cb1_hdr_mapping_sample(mapping,x))<.002f);
+  }
   for(const float master : {1000.f,4000.f})
   {
     Curve p;

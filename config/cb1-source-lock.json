@@ -586,7 +586,7 @@
     "tests/cb1/BdjControls.java": "44b02c5b0583fe6282644867ce4e6a3ecdc7a03b4afb00a9f2b9d909730bfdea",
     "tests/cb1/LibblurayJavaHardening.java": "aff5b38bc5846015d5da65721e921f1814e1fcecf54f64fbb26bd48ece613693",
     "tests/cb1/advanced_clf.cpp": "5acc1c5db4c2b0bd87d96f37cc2bb5e7d33d48e26fcede10db33bacb8cc22be8",
-    "tests/cb1/advanced_profiles.cpp": "d79c12e09837efc865b1c4d412acd0f92a87e71a66552588a40b7c6936ad3a13",
+    "tests/cb1/advanced_profiles.cpp": "c0a3a532bbae6c87520e095a07b7d676423c939cf93721a4b9ba237487df95d3",
     "tests/cb1/advanced_tone.cpp": "0799d6568086cff6f0523ef8c974227107e4771cbf733c921151f582a2233c09",
     "tests/cb1/amd_dv_atomic.c": "2cbc351117a7bcfa23f0075e18ff93bb086b116d4899d7e0e5db47c88acc9eef",
     "tests/cb1/amd_dv_versions.c": "d522b2a7136a726de4e8f46356daddfa4c41d1600b1a0391628363483f2336ee",
@@ -883,7 +883,7 @@
     "tests/cb1/test_process_info_pending.py": "1ab0967ec0a7beea3fcb84497a643a73619e136d18857cccb3b23cc9258d3562",
     "tests/cb1/test_process_info_readability.py": "f5caa486af86c2ce5b9d9547532847f72e214a845083fdf0c653dc0b9155a775",
     "tests/cb1/test_process_info_skin_recovery.py": "7ad254e227abb2cc26a5afafeedafeb5151585cc0592ae040bf1d8954439e4dd",
-    "tests/cb1/test_process_info_wording.py": "c33411d2594dcac825c92b167ca924035055813614ee854988e676135862e66b",
+    "tests/cb1/test_process_info_wording.py": "9c3323645d40fed85d7f44ef6cd3ea2c5ea30df9c8f0f9b7af76a767e10b9741",
     "tests/cb1/test_processing_owner_receipt.py": "68ad86b8e587e722ac6d6f790d448ed774173ab0a7d0af9830793d697ba58526",
     "tests/cb1/test_quickswitch_paused_source.py": "5c07678684070e8aa20d03f3c42157d0f3f870b6ae524a01c6c6968d419cc320",
     "tests/cb1/test_quickswitch_skin_resources.py": "3fd23543213505c43d8280ae7c0ec34283c919fb8dc272d0b4eee10a3508f8af",
@@ -919,7 +919,7 @@
     "tests/cb1/test_shader_upscaler_sdr10.py": "9d07e1c723ea509c13cf6ed73adeda94977784a8d0e77006749979bf0db313e0",
     "tests/cb1/test_software_dv_import.py": "7723fd59bddcd67fbff91fd72914866a2c2aed3c50e9a3595895c0a4b8a6c805",
     "tests/cb1/test_source_chroma.py": "ea59c3fd2f39a4c4410b2547263466475aa7b9c57645869c76e70c7b837d2fda",
-    "tests/cb1/test_source_preferences.py": "91271303325d4014b81df8bf8853666774162ce817dff243750687318c026f98",
+    "tests/cb1/test_source_preferences.py": "17b96a28edab027fa4dc4c5a7fde13fb6aafab8e57f760c23b76246b04244d5b",
     "tests/cb1/test_stable_video_settings.py": "302cf83763327c80818b9de863a8b10a02611bfa5de11d5a0f1ed6d9d3e6addf",
     "tests/cb1/test_stage.py": "5156661dd297099360c5819797b2916a2849545e2356b13c769f292f14a0a719",
     "tests/cb1/test_strict_playback_admission.py": "fb52edafd1dca7a6e5514c8fcd39966f4ea046da29666e903d3f5c3a112f94a7",
@@ -966,7 +966,13 @@
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-st2094-fixed.patch": "8a4fb5d205cbb90b2376901ad7cdd9403c0f780d37225e1027bbeb4c9c44dada",
     "packages/mediacenter/kodi/cb1-v2/0089-mastering-peak-profiles.patch": "f43114b9cb00e74af4b537a1497728efbac3bac844913f33d721bf5f49bff1d2",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-mastering-peak.patch": "c8d7a6a8df77a41ccc727cbce46fd0e5195bde0a5e9a066032b46448a397510e",
-    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0026-use-profile-mastering-range.patch": "19c1936996499970f46f4bb114fafbcbcc6f9271c8f051574e2b68206fe32311"
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0026-use-profile-mastering-range.patch": "19c1936996499970f46f4bb114fafbcbcc6f9271c8f051574e2b68206fe32311",
+    "packages/mediacenter/kodi/cb1-v2/0090-hdr10-native-shader-upscaler-profile.patch": "12e530d5fecd0209211c5cb27649aff6167ab878c6f7fc8a06aa696aba278d22",
+    "packages/mediacenter/kodi/cb1-v2/0091-refresh-presented-profile-in-player-info.patch": "0bfdf6130708987ae69b228498dd8b892ce4abf5d068bbee774cb1b5489ee2b4",
+    "packages/mediacenter/kodi/cb1-v2/0092-align-hlg-and-late-mastering-peak.patch": "a5f9e130be9f18e0d8bf65d617f8734d7f02ac88477c8644c9086dec5314a4c0",
+    "packages/mediacenter/kodi/cb1-v2/0093-keep-native-grading-through-multipass-scaling.patch": "15864714406e668994ff3deb47059da89711ee87efbc0541c222cf9bc65f3beb",
+    "tests/cb1/test_hdr10_native_shader_upscaler.py": "63f1c2bc015300b607f3bb65218cc29125277cdba82fef0df9da93d2521bfecf",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0027-fall-back-to-frame-mastering-for-dynamic-curves.patch": "fef9de9e932b7380488001b7f9ea9c129041de6492c6d0a376db876d33337f36"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
