@@ -1,0 +1,86 @@
+diff --git a/xbmc/cores/DataCacheCore.cpp b/xbmc/cores/DataCacheCore.cpp
+--- a/xbmc/cores/DataCacheCore.cpp
++++ b/xbmc/cores/DataCacheCore.cpp
+@@ -148,6 +148,17 @@
+   return m_videoProcessingInfo;
+ }
+ 
++bool CDataCacheCore::UpdateVideoProcessingProfileName(std::string& name)
++{
++  std::unique_lock lock(m_videoPlayerSection);
++  const auto& presented = m_videoProcessingInfo.output.toneCurve;
++  if (name == presented)
++    return false;
++
++  name = presented;
++  return true;
++}
++
+ bool CDataCacheCore::SetVideoSourceSideData(
+     uint64_t generation, std::shared_ptr<const VideoSourceSideData> source)
+ {
+diff --git a/xbmc/cores/DataCacheCore.h b/xbmc/cores/DataCacheCore.h
+--- a/xbmc/cores/DataCacheCore.h
++++ b/xbmc/cores/DataCacheCore.h
+@@ -38,6 +38,7 @@
+   uint64_t GetVideoProcessingGeneration();
+   bool SetVideoProcessingInfo(uint64_t generation, const VideoProcessingInfo& info);
+   VideoProcessingInfo GetVideoProcessingInfo();
++  bool UpdateVideoProcessingProfileName(std::string& name);
+   void SetVideoUpscaler(int method, uint64_t generation);
+   int GetVideoUpscaler();
+   bool SetVideoSourceSideData(uint64_t generation, std::shared_ptr<const VideoSourceSideData> source);
+diff --git a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+--- a/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
++++ b/xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp
+@@ -397,7 +397,8 @@
+         CServiceBroker::GetDataCacheCore().HasVideoHDR10PlusSource()));
+     SetProperty("DV.Mode", data.output.renderingCircuit ? Text(data.output.renderingCircuit) :
+         actualMode.empty() ? Text(40866) : actualMode);
+-    SetProperty("DV.ToneCurve", data.output.toneCurve);
++    m_processingProfileName = data.output.toneCurve;
++    SetProperty("DV.ToneCurve", m_processingProfileName);
+     const int upscaler = CServiceBroker::GetDataCacheCore().GetVideoUpscaler();
+     SetProperty("DV.VideoUpscaler", upscaler < 0 ? "" : KODI::VIDEO::UPSCALER::Name(upscaler));
+     SetProperty("DV.Engine", data.output.engine);
+@@ -654,12 +655,19 @@
+ void CGUIDialogPlayerProcessInfo::Process(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+ {
+ #ifdef HAVE_DVBRIDGE
+-  const bool refresh = DVBRIDGE::EnhancedInfoEnabled() && currentTime >= m_nextRefresh;
++  const bool enhanced = DVBRIDGE::EnhancedInfoEnabled();
++  const bool refresh = enhanced && currentTime >= m_nextRefresh;
+   if (refresh)
+   {
+     m_nextRefresh = currentTime + 500;
+     RefreshInfo();
+   }
++  else if (enhanced && CServiceBroker::GetDataCacheCore()
++                           .UpdateVideoProcessingProfileName(m_processingProfileName))
++  {
++    // A profile can change on a paused picture between the full info refreshes.
++    SetProperty("DV.ToneCurve", m_processingProfileName);
++  }
+ #endif
+   CGUIDialog::Process(currentTime, dirtyregions);
+ #ifdef HAVE_DVBRIDGE
+diff --git a/xbmc/dialogs/GUIDialogPlayerProcessInfo.h b/xbmc/dialogs/GUIDialogPlayerProcessInfo.h
+--- a/xbmc/dialogs/GUIDialogPlayerProcessInfo.h
++++ b/xbmc/dialogs/GUIDialogPlayerProcessInfo.h
+@@ -11,6 +11,8 @@
+ #include "guilib/GUIDialog.h"
+ #ifdef HAVE_DVBRIDGE
+ #include "utils/DVRenderUsage.h"
++
++#include <string>
+ #endif
+ 
+ class CGUIDialogPlayerProcessInfo : public CGUIDialog
+@@ -30,6 +32,7 @@
+   void RefreshInfo();
+   void UpdatePanelHeight();
+   DVBRIDGE::RenderUsage m_renderUsage;
++  std::string m_processingProfileName;
+ #endif
+   unsigned int m_nextRefresh{0};
+ };

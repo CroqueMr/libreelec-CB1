@@ -79,14 +79,17 @@ struct VideoProcessingInfoGUI {
 int main(){
  VideoProcessingInfo data;auto& output=data.output;
  std::map<std::string,std::string> p;
+ std::string m_processingProfileName;
  auto SetProperty=[&](const char* key,const std::string& value){p[key]=value;};
  auto refresh=[&]{const auto active=output.flags;const bool hdr10=false,metadata=false;
  @MODE_PROPERTIES@ CODE };
  output.flags=1;output.hdr10AI=true;output.effective=1;
+ output.toneCurve="Cinema";
  output.aiModel="CB1-L1L3 0.1";output.aiBaseline={12,3079,1000};
  output.aiL1L3={15,3100,1100,2048,2050,2049};
  output.emittedL1Known=true;output.emittedL1={15,3100,1100};refresh();
  assert(p["DV.Mode"]=="40867" && p["DV.ActivePolicy"]=="40867");
+ assert(p["DV.ToneCurve"]=="Cinema");
  assert(p["DV.AIModel"]=="CB1-L1L3 0.1" && p["DV.BeforeAI"]=="12 | 3079 | 1000");
  assert(p["DV.AIL1"]=="15 | 3100 | 1100" && p["DV.OutputL1"]=="15 | 3100 | 1100");
  output.aiModel.clear();output.hdr10PlusDV=true;output.guidedSourceFields=6;refresh();
@@ -100,6 +103,7 @@ int main(){
  output.guidedSourceFields=0;refresh();assert(p["DV.Reconstruction"]=="Min/max/avg: AI");
  assert(p["DV.AIL1"]=="15 | 3100 | 1100");
  output={};refresh();
+ assert(p["DV.ToneCurve"].empty());
  for(const auto* key:{"DV.AIModel","DV.BeforeAI","DV.AIL1","DV.AIL3","DV.OutputL1","DV.Reconstruction"})assert(p[key].empty());
  assert(p["DV.Mode"]=="Kodi Default" && p["DV.ActivePolicy"]==p["DV.Mode"]);
  data.outputType=VideoOutputType::HDR10;refresh();
