@@ -118,6 +118,10 @@ int main(){
  stored->ints["dvbridge.hdr10method"]=1;
  stored->ints["dvbridge.tvgamut"]=2;
  stored->ints["dvbridge.expertgamut"]=2;
+ assert(ResolveFixedTonePeak(1000,4000).nits==1000);
+ assert(ResolveFixedTonePeak(20000,4000).nits==4000);
+ assert(ResolveFixedTonePeak(0,0).source==FixedTonePeak::Source::Fallback);
+ assert(ResolveFixedTonePeak(0,0.5).source==FixedTonePeak::Source::Fallback);
  auto initial=FrameOutputSettings();
  assert(initial.hdr10Source==HDR10SourceMode::ReferenceDV);
  assert(initial.hdr10PlusSource==HDR10SourceMode::HDR10PlusDV);
@@ -294,6 +298,17 @@ int main(){
  assert(SelectOutput(dvExpanded,sdrCaps).route==OutputRoute::Vanilla);
  activeOutputSelectors.reset();
  assert(FrameOutputSettings().sdrSource==SDRSourceMode::Native);
+ SelectOutputSettings();
+ CaptureFixedTonePeak(1200,4000);
+ assert(FrameOutputSettings().fixedTonePeak.nits==1200);
+ CaptureFixedTonePeak(600,4000);
+ assert(FrameOutputSettings().fixedTonePeak.nits==1200);
+ SelectOutputSettings(true,true,{},{},{},{},true);
+ CaptureFixedTonePeak(600,4000);
+ assert(FrameOutputSettings().fixedTonePeak.nits==1200);
+ SelectOutputSettings();
+ CaptureFixedTonePeak(0,2000);
+ assert(FrameOutputSettings().fixedTonePeak.nits==2000);
 }
 '''.replace('HEADER', header).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]

@@ -290,6 +290,38 @@ int main(int argc,char** argv)
     assert(CB1::ToneCurves::detail::DecodeAdvanced(recipe["advanced"]) == profile);
   }
 
+  for (const auto& fixed : {std::pair{Route::HdrToHdr10, 1000.f},
+                            std::pair{Route::HdrToSdr, 100.f},
+                            std::pair{Route::SdrToSdr, 60.f}})
+  {
+    Curve p;
+    p.name="ST 2094-10";
+    p.curveEnabled=false;
+    p.route=fixed.first;
+    p.targetNits=fixed.second;
+    p.advanced.emplace();
+    auto& a=*p.advanced;
+    a.tonalRanges.emplace();
+    a.conversionPreset=true;
+    a.baseCurve=BaseCurve::St2094_10;
+    a.sourcePeakNits=p.route==Route::SdrToSdr ? 0 : 4000;
+    assert(ValidProfile(p));
+    assert(CB1::ToneCurves::detail::DecodeAdvanced(CB1::ToneCurves::detail::EncodeAdvanced(a))->baseCurve==a.baseCurve);
+    const auto peak=p.route==Route::SdrToSdr ? 100.f : 4000.f;
+    const auto mapping=HdrBase(p,p.targetNits,peak);
+    assert(mapping.mode==PL_CB1_BASE_ST2094_10 && mapping.source_peak==peak);
+    assert(pl_cb1_hdr_mapping_valid(mapping));
+    const auto sampled=SampleAdvancedQuick(p,0,std::min(100.f,p.targetNits),1024);
+    assert(sampled && sampled->sourcePeak==peak);
+    const auto points=sampled->basePoints;
+    for (const auto& point : points)
+      assert(std::abs(point[1]-pl_cb1_hdr_mapping_sample(mapping,point[0]))<.001f);
+    assert(std::abs(pl_cb1_hdr_mapping_sample(mapping,peak)-p.targetNits)<.01f);
+  }
+  pl_cb1_hdr_mapping fits{1000,2000,0,{},PL_CB1_BASE_ST2094_10};
+  assert(pl_cb1_hdr_mapping_sample(fits,800)==800);
+  assert(pl_cb1_hdr_mapping_sample(fits,3000)==2000);
+
   struct Standard { BaseCurve base; Route route; pl_cb1_base_mode mode; float target; };
   for (const auto& preset : {Standard{BaseCurve::Bt2408, Route::SdrToHdr10, PL_CB1_BASE_BT2408, 203},
            Standard{BaseCurve::Bt2446AInverse, Route::SdrToHdr10, PL_CB1_BASE_BT2446A_INVERSE, 1000},

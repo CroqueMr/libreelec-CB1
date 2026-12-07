@@ -65,6 +65,8 @@ post_unpack() {
       die "libplacebo CB1 adaptation speed overlay failed"
     patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-studio-video-analyzer.patch" ||
       die "libplacebo CB1 Studio video analyzer overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-st2094-fixed.patch" ||
+      die "libplacebo CB1 fixed ST 2094-10 overlay failed"
   fi
 }
 

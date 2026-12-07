@@ -1,0 +1,483 @@
+From 4b4b32c258418c408d062f2056c6cc148fda0391 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 7 Dec 2026 17:46:20 +0100
+Subject: [PATCH] kodi: add SMPTE ST 2094-10 fixed base mapping
+
+---
+ system/cb1-studio/studio.js                   | 32 +++++++++++-----
+ xbmc/cores/VideoPlayer/CB1AdvancedTone.h      | 14 +++++--
+ xbmc/cores/VideoPlayer/CB1ProcessingService.h |  3 ++
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  | 32 +++++++++++++---
+ xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  | 20 ++++++----
+ .../DVDCodecs/Video/DVOutputSettings.h        | 37 ++++++++++++++++++-
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   |  7 ++++
+ xbmc/dialogs/DVPlaybackModes.cpp              |  5 +++
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  3 +-
+ 9 files changed, 125 insertions(+), 28 deletions(-)
+
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index e59b508..b80d211 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -11,15 +11,17 @@ const isDynamicBase = key => key===dynamicCompression||key===libplaceboCompressi
+ const dynamicBases = [[libplaceboCompression,'Libplacebo Compression'],[dynamicCompression,'CB1 Compression']];
+ const conversionIdentity = 'conversion-identity';
+ const none = ['','None'];
++const st2094 = 'st2094-10';
++const fixedCompression = [st2094, 'SMPTE ST 2094-10'];
+ const profileBases = [
+-  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],...dynamicBases],
++  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],fixedCompression,...dynamicBases],
+   [['bt2408','BT.2408 Direct Mapping',203],['sdr-soft-expansion','CB1 Soft Expansion',600],
+     ['bt2446-a-inverse','BT.2446 A Inverse',1000],['sdr-extended-expansion','CB1 Extended Expansion',1000],
+     ['sdr-to-hdr','CB1 Custom Expansion'],[conversionIdentity,'None']],
+   [['bt2446-a','BT.2446 A',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
+     ['sdr-bright-room','CB1 SDR Bright Room',200,2.2],['hdr-to-sdr','CB1 Custom SDR'],
+-    [conversionIdentity,'None'],...dynamicBases],
+-  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],...dynamicBases]
++    [conversionIdentity,'None'],fixedCompression,...dynamicBases],
++  [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],fixedCompression,...dynamicBases]
+ ];
+ const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
+ const dynamicFields = [
+@@ -34,7 +36,7 @@ const compressorFields = [
+ const sameDestination = route => route===0||route===3;
+ const hasHighlightExpansion = p => sameDestination(p?.route)&&p.advanced?.baseCurve===hdrExpansion&&p.advanced.conversionPreset===true;
+ const usesNativeBase = p => sameDestination(p?.route)&&p.advanced?.conversionPreset===true&&
+-  ([hdrExpansion,hdrCompressor].includes(p.advanced.baseCurve)||isDynamicBase(p.advanced.baseCurve));
++  ([hdrExpansion,hdrCompressor,st2094].includes(p.advanced.baseCurve)||isDynamicBase(p.advanced.baseCurve));
+ const filtersUseSource = p => p?.advanced?.baseCurve===conversionIdentity&&p.advanced.conversionPreset===true;
+ const sdrExpansionSourcePeak = 122.976959;
+ const sourceFilterDomain = (route,peak) => route===1?Math.max(sdrExpansionSourcePeak,peak):10000;
+@@ -778,6 +780,8 @@ function startStudio() {
+   });
+   function presetFitsCircuit(profile,key){
+     if(!profile.advanced?.conversionPreset)return true;
++    if(profile.advanced.baseCurve===st2094)
++      return circuit(key)?.st2094Base===true && circuit(key)?.route===profile.route;
+     if(usesNativeBase(profile)||filtersUseSource(profile))return circuit(key)?.route===profile.route;
+     return profile.route===1?['sdr-hdr10','sdr-expanded-dv'].includes(key):
+       ['hdr10-sdr','hdr10plus-sdr','hlg-sdr','dv-sdr'].includes(key);
+@@ -790,7 +794,9 @@ function startStudio() {
+     const a=profile.advanced;
+     const inheritedPeak=a?.autoPeak&&native&&(native.peak<10000||a.conversionPreset&&!usesNativeBase(profile))?native.peak:null;
+     const base=usesNativeBase(profile);
+-    const displayTarget=base&&native?.circuit==='dv-lldv'?native.peak:null;
++    const fixedST=a?.baseCurve===st2094;
++    const displayTarget=base&&(native?.circuit==='dv-lldv'||
++      fixedST&&native?.circuit==='dv-hdr10-calibrated')?native.peak:null;
+     const managesPeak=base&&['dv-hdr10'].includes(native?.circuit);
+     const peak=displayTarget??(base&&native&&!managesPeak?Math.min(profile.targetNits,native.peak):inheritedPeak??profile.targetNits);
+     const baseDomain=profile.route===0?profile.targetNits:10000;
+@@ -801,7 +807,8 @@ function startStudio() {
+     const dynamicPeak=profile===draft&&isDynamicBase(a?.baseCurve)&&native&&captureFresh&&
+       captureMatches(captureFrame,expectedFrame())&&Array.isArray(captureFrame.dynamicPeakNits)?
+         captureFrame.dynamicPeakNits:undefined;
+-    return {black,white,peak,domain,source:native?.sourcePeak,circuit:native?.circuit,native,inheritedPeak,displayTarget,dynamicPeak};
++    const source=fixedST?(native?.fixedSourcePeak??(profile.route===0?100:1000)):native?.sourcePeak;
++    return {black,white,peak,domain,source,circuit:native?.circuit,native,inheritedPeak,displayTarget,dynamicPeak};
+   }
+   const compressionThresholdLimit=peak=>Math.max(0,Math.floor(nextNits(peak,-1)*100)/100);
+   function nextNits(value,direction){
+@@ -1065,7 +1072,7 @@ function startStudio() {
+     queueSliderLayout();
+     const icon=$('base-compressor-icon');
+     const conversionBase=a?.conversionPreset&&key!==conversionIdentity;
+-    const baseGlyph=id=>isDynamicBase(id)||id===hdrCompressor||draft.route===2&&id&&id!==conversionIdentity
++    const baseGlyph=id=>isDynamicBase(id)||id===hdrCompressor||id===st2094||draft.route===2&&id&&id!==conversionIdentity
+       ?filters.compressor[1]:id===hdrExpansion||draft.route===1&&id&&id!==conversionIdentity
+       ?filters.expansion[1]:'M3 19 21 5';
+     const glyph=baseGlyph(conversionBase?key:'');
+@@ -1119,8 +1126,11 @@ function startStudio() {
+     basePicker.disabled=toneLocked()||!hasTonal();
+     baseFieldsToggle.disabled=toneBusy||circuitSwitching;
+     status('base-curve-status',hasTonal()?(nativeClf?t('Base locked by CLF.'):
+-      isDynamicBase(key)&&ref.dynamicPeak?.[0]<0?t('Fixed compression active.'):
+-      baseOptions.find(b=>b?.key===key&&b.reason)?.reason||''):'');
++      baseOptions.find(b=>b?.key===key&&b.reason)?.reason||
++      (isDynamicBase(key)&&ref.dynamicPeak?.[0]<0?t('Fixed compression active.'):
++        key===st2094?t('Source peak')+' · '+nits(ref.source)+' · '+
++          t(({sdr:'SDR reference',hlg:'HLG reference',mastering:'Mastering peak','content-light':'MaxCLL',
++              fallback:'Fallback'})[ref.native?.fixedSourcePeakKind]??(draft.route===0?'SDR reference':'Fallback')):'')):'');
+   }
+   async function changeTone(edit){
+     if(toneLocked()||!draft?.advanced)return;
+@@ -1362,6 +1372,10 @@ function startStudio() {
+           delete a.peakRollOffNits;
+           if(value===dynamicCompression)
+             a.dynamicCompression={thresholdNits:Math.min(25,compressionThresholdLimit(candidate.targetNits)),strength:.8};
++        }else if(value===st2094){
++          if(a.autoPeak)candidate.targetNits=peak;
++          a.autoPeak=false;
++          delete a.peakRollOffNits;
+         }else if(sameDestination(candidate.route)){
+           if(a.autoPeak)candidate.targetNits=peak<10000?peak:candidate.targetNits<10000?candidate.targetNits:1000;
+           a.autoPeak=false;
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index b296d68..9aaaf6b 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -416,6 +416,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const auto standardBase = StandardConversionBase(draft);
+     const bool standard = standardBase.mode != PL_CB1_BASE_HDR;
+     const bool dynamic = HasDynamicCompression(draft);
++    const bool fixedST = HasSt2094Base(draft);
+     const float scenePeak = advanced.previewDynamicSceneNits.value_or(advanced.sourcePeakNits);
+     const bool expansion = HasSdrExpansionBase(draft) || (!identity &&
+         (circuit == CurveCircuit::SdrExpansionHdr10 || circuit == CurveCircuit::SdrExpansionDv));
+@@ -425,8 +426,10 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     const bool compressor = advanced.baseCurve == BaseCurve::HdrCompressor;
+     // The expansion's SDR reference spans nominal white through 109% super-white.
+     const float sdrReferencePeak = expansion || identity || standard ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
+-    const float sourcePeak = hdrSource ? (standard ? 1000 : ResolveExpansionSource(dynamic ? scenePeak : advanced.sourcePeakNits)) :
+-        (standard ? 100 : sdrReferencePeak);
++    const float sourcePeak = hdrSource ?
++        (standard || (fixedST && circuit == CurveCircuit::HlgToSdr) ? 1000 :
++         ResolveExpansionSource(dynamic ? scenePeak : advanced.sourcePeakNits)) :
++        (standard || fixedST ? 100 : sdrReferencePeak);
+     const float sourceDomain = hdrSource ? SourcePeak(draft.route) :
+         dynamic ? std::max(PL_CB1_SDR_SUPERWHITE_NITS, scenePeak) : sdrReferencePeak;
+     const auto hdrMapping = standard ? standardBase : HdrBase(draft, preview.resolvedPeak,
+@@ -452,7 +455,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+       }
+     }
+     preview.sourcePeak = dynamic && scenePeak > 0 ? scenePeak : sourcePeak;
+-    preview.representative = dynamic ? scenePeak <= 0 :
++    preview.representative = fixedST ? hdrSource && advanced.sourcePeakNits <= 0 :
++        dynamic ? scenePeak <= 0 :
+         hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+         !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+     const bool filters = pl_cb1_processing_quick_active(&processing) || processing.mask;
+@@ -478,7 +482,9 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+         continue;
+       }
+       float y;
+-      if (mapped)
++      if (fixedST)
++        y = pl_cb1_st2094_10_sample(hdrMapping, x, black);
++      else if (mapped)
+         y = std::max(black, pl_cb1_hdr_mapping_sample(hdrMapping, x));
+       else if (compressor && hdrToSdr)
+         y = pl_cb1_compressor_sample(advanced.compressor, x, black, domain);
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index ae71155..4bd59b4 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -439,6 +439,9 @@ private:
+         }
+         if (draft.route != ToneCurves::Route::SdrToHdr10)
+         {
++          const bool supported = !circuit || ToneCurves::SupportsSt2094Base(*circuit);
++          response["bases"].push_back({{"key", "st2094-10"}, {"label", "SMPTE ST 2094-10"},
++              {"enabled", supported}, {"reason", supported ? "" : "Requires a compatible playback circuit."}});
+           addBase("libplacebo-compression", "Libplacebo Compression");
+           addBase("dynamic-compression", "CB1 Compression");
+         }
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index 21482aa..b438bcb 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -147,9 +147,9 @@ enum class BaseCurve
+ {
+   Neutral, HdrToSdr, SdrToHdr, HdrPeakExpansion, HdrCompressor,
+   ConversionIdentity, SdrReference, SdrBrightRoom, SdrSoftExpansion, SdrExtendedExpansion,
+-  Bt2408, Bt2446A, Bt2446AInverse, DynamicCompression, LibplaceboCompression,
++  Bt2408, Bt2446A, Bt2446AInverse, DynamicCompression, LibplaceboCompression, St2094_10,
+ };
+-constexpr unsigned PROFILE_SCHEMA_MAX = 14;
++constexpr unsigned PROFILE_SCHEMA_MAX = 15;
+ inline constexpr size_t MAX_TONAL_RANGES = 4;
+ struct TonalRange
+ {
+@@ -397,10 +397,24 @@ inline bool HasDynamicCompression(const Curve& curve)
+        curve.advanced->baseCurve == BaseCurve::LibplaceboCompression);
+ }
+ 
++inline bool HasSt2094Base(const Curve& curve)
++{
++  return HasConversionPreset(curve) && curve.advanced->baseCurve == BaseCurve::St2094_10;
++}
++
++inline bool SupportsSt2094Base(CurveCircuit circuit)
++{
++  return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::DvToHdr10 ||
++      circuit == CurveCircuit::DvToHdr10Calibrated || circuit == CurveCircuit::DvToLldv ||
++      circuit == CurveCircuit::Hdr10ToSdr || circuit == CurveCircuit::Hdr10PlusToSdr ||
++      circuit == CurveCircuit::DvToSdr || circuit == CurveCircuit::HlgToSdr ||
++      circuit == CurveCircuit::SdrRendering || circuit == CurveCircuit::SdrDefault;
++}
++
+ inline bool UsesNativeBaseMapping(const Curve& curve)
+ {
+   return HasPeakExpansion(curve) || HasHdrPeakCompressor(curve) ||
+-      (HasDynamicCompression(curve) && curve.route != Route::HdrToSdr);
++      ((HasDynamicCompression(curve) || HasSt2094Base(curve)) && curve.route != Route::HdrToSdr);
+ }
+ 
+ inline bool SupportsHdrBaseMapping(CurveCircuit circuit)
+@@ -411,7 +425,8 @@ inline bool SupportsHdrBaseMapping(CurveCircuit circuit)
+ 
+ inline float HdrBaseTarget(const Curve& curve, std::optional<CurveCircuit> circuit, float target)
+ {
+-  if (circuit == CurveCircuit::DvToLldv)
++  if (circuit == CurveCircuit::DvToLldv ||
++      (circuit == CurveCircuit::DvToHdr10Calibrated && HasSt2094Base(curve)))
+     return target;
+   if (circuit == CurveCircuit::Hdr10Rendering || circuit == CurveCircuit::DvToHdr10)
+     return curve.targetNits;
+@@ -420,6 +435,9 @@ inline float HdrBaseTarget(const Curve& curve, std::optional<CurveCircuit> circu
+ 
+ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source = 0)
+ {
++  if (HasSt2094Base(curve))
++    return {curve.route == Route::SdrToSdr ? 100.0f : source > 0 ? source : 1000.0f,
++            target, 0, {}, PL_CB1_BASE_ST2094_10};
+   if (HasDynamicCompression(curve))
+   {
+     const auto& a = *curve.advanced;
+@@ -516,6 +534,8 @@ inline unsigned AdvancedSchema(const Curve& curve)
+ {
+   if (!curve.advanced || !curve.advanced->tonalRanges)
+     return 4;
++  if (HasSt2094Base(curve))
++    return 15;
+   if (HasDynamicCompression(curve))
+     return 14;
+   if (curve.advanced->baseCurve >= BaseCurve::ConversionIdentity ||
+@@ -564,6 +584,8 @@ inline bool ValidAdvanced(const Curve& curve)
+     const bool dynamic = a.baseCurve == BaseCurve::DynamicCompression;
+     const bool spline = a.baseCurve == BaseCurve::LibplaceboCompression;
+     const bool correctBase = a.baseCurve == BaseCurve::Neutral ||
++        (a.baseCurve == BaseCurve::St2094_10 && curve.route != Route::SdrToHdr10 &&
++         a.conversionPreset && !a.autoPeak && !curve.lut && a.peakRollOffNits == 0) ||
+         ((dynamic || spline) && curve.route != Route::SdrToHdr10 && a.conversionPreset &&
+          !a.autoPeak && !curve.lut && a.peakRollOffNits == 0 &&
+          bounded(a.dynamicThresholdNits, 0, std::nextafter(curve.targetNits, 0.0f)) &&
+@@ -899,7 +921,7 @@ inline constexpr std::array RANGE_SHAPES{"standard", "progressive", "late"};
+ inline constexpr std::array BASE_CURVES{"neutral", "hdr-to-sdr", "sdr-to-hdr",
+     "hdr-peak-expansion", "hdr-compressor", "conversion-identity", "sdr-reference",
+     "sdr-bright-room", "sdr-soft-expansion", "sdr-extended-expansion",
+-    "bt2408", "bt2446-a", "bt2446-a-inverse", "dynamic-compression", "libplacebo-compression"};
++    "bt2408", "bt2446-a", "bt2446-a-inverse", "dynamic-compression", "libplacebo-compression", "st2094-10"};
+ 
+ inline Json EncodeAdvanced(const AdvancedSettings& a)
+ {
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index 9250a9d..1295b2e 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -117,7 +117,8 @@ inline bool SupportsProcessing(CurveCircuit circuit, const Curve& profile)
+     return false;
+   if (NeutralProcessingProfile(circuit, profile))
+     return false;
+-  if (UsesNativeBaseMapping(profile) && !SupportsHdrBaseMapping(circuit))
++  if ((UsesNativeBaseMapping(profile) && !SupportsHdrBaseMapping(circuit)) ||
++      (HasSt2094Base(profile) && !SupportsSt2094Base(circuit)))
+     return false;
+   return (!profile.advanced || capabilities.advanced) &&
+       (!profile.curveEnabled || capabilities.curve) &&
+@@ -141,7 +142,8 @@ inline CB1::Processing::Config BaseCurveConfig(bool sourceHdr, bool targetHdr,
+ }
+ 
+ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve,
+-                            bool adjusted, std::optional<CurveCircuit> circuit = std::nullopt)
++                            bool adjusted, std::optional<CurveCircuit> circuit = std::nullopt,
++                            float fixedSourcePeak = 0)
+ {
+   config.num_points = 0;
+   config.profile_id = config.profile_revision = 0;
+@@ -168,6 +170,7 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+     }
+     const float target = HdrBaseTarget(curve, selected, config.target_nits);
+     config.hdr_mapping = HdrBase(curve, target,
++        HasSt2094Base(curve) ? fixedSourcePeak :
+         HasDynamicCompression(curve) ? 0 : curve.advanced->sourcePeakNits);
+     if (!pl_cb1_hdr_mapping_valid(config.hdr_mapping))
+       return false;
+@@ -189,8 +192,9 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_IDENTITY};
+     else if (HasSdrExpansionBase(curve) && (*selected == CurveCircuit::SdrToHdr10))
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_SDR_EXPANSION};
+-    else if (HasDynamicCompression(curve))
+-      config.hdr_mapping = HdrBase(curve, peak);
++    else if (HasDynamicCompression(curve) || HasSt2094Base(curve))
++      config.hdr_mapping = HdrBase(curve, peak,
++          *selected == CurveCircuit::HlgToSdr && HasSt2094Base(curve) ? 1000.0f : fixedSourcePeak);
+     else
+       config.hdr_mapping = StandardConversionBase(curve);
+   }
+@@ -488,7 +492,7 @@ public:
+         draft.neutral)
+       return std::nullopt;
+     config.revision = preferences.revision;
+-    if (!ApplyCurvePoints(config, *draft.profile, true, circuit) ||
++    if (!ApplyCurvePoints(config, *draft.profile, true, circuit, preferences.fixedTonePeak.nits) ||
+         !dvbridge_curve_controls_validate(&config) ||
+         !dvbridge_curve_active(&config))
+       return std::nullopt;
+@@ -524,7 +528,7 @@ public:
+     config.revision = std::max(m_revision, preferences.revision);
+     const auto* curve = m_snapshot.Find(id);
+     if (!curve || (principalOnly && !curve->tweaks.Get(Processing::Tweak::Mapping)) ||
+-        !ApplyCurvePoints(config, *curve, true, circuit) || !dvbridge_curve_controls_validate(&config) ||
++        !ApplyCurvePoints(config, *curve, true, circuit, preferences.fixedTonePeak.nits) || !dvbridge_curve_controls_validate(&config) ||
+         (curve->advanced && !dvbridge_curve_active(&config)))
+       return std::nullopt;
+ 
+@@ -574,7 +578,7 @@ public:
+       config.revision = std::max(m_revision, preferences.revision);
+       auto candidate = config;
+       SetEditorTarget(candidate, *m_preview);
+-      if (!ApplyCurvePoints(candidate, *m_preview, m_adjusted))
++      if (!ApplyCurvePoints(candidate, *m_preview, m_adjusted, std::nullopt, preferences.fixedTonePeak.nits))
+       {
+         m_previewRefused = true;
+         return m_previewAccepted.revision ? m_previewAccepted : config;
+@@ -584,7 +588,7 @@ public:
+     }
+     else if (const auto* curve = m_snapshot.Find(preferences.curveChoices[static_cast<size_t>(route)]))
+     {
+-      if (ApplyCurvePoints(config, *curve, true) && dvbridge_curve_active(&config) && name)
++      if (ApplyCurvePoints(config, *curve, true, std::nullopt, preferences.fixedTonePeak.nits) && dvbridge_curve_active(&config) && name)
+         *name = curve->name;
+     }
+     return config;
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index 3c9b5de..bc4822e 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -65,9 +65,27 @@ inline int PolicyCode(const dvbridge_policy& policy)
+ inline constexpr size_t CURVE_CIRCUIT_COUNT = 24;
+ using CurveChoices = std::array<uint64_t, CURVE_CIRCUIT_COUNT>;
+ 
++struct FixedTonePeak
++{
++  enum class Source { Fallback, ContentLight, Mastering };
++  float nits{1000};
++  Source source{Source::Fallback};
++  bool operator==(const FixedTonePeak&) const = default;
++};
++
++inline FixedTonePeak ResolveFixedTonePeak(double maxCLL, double mastering)
++{
++  if (maxCLL > 0 && maxCLL <= 10000)
++    return {static_cast<float>(maxCLL), FixedTonePeak::Source::ContentLight};
++  if (mastering >= 1 && mastering <= 10000)
++    return {static_cast<float>(mastering), FixedTonePeak::Source::Mastering};
++  return {};
++}
++
+ struct OutputPreferences
+ {
+   CurveChoices curveChoices{};
++  FixedTonePeak fixedTonePeak{};
+   CB1::Studio::FrameDraft studioDraft;
+   bool processingTweaks{true};
+   OutputMode output{OutputMode::Standard};
+@@ -135,7 +153,8 @@ struct OutputPreferences
+     return output == other.output && transport == other.transport && hdr10TransportFallback == other.hdr10TransportFallback &&
+         hdr10Source == other.hdr10Source &&
+         hdr10PlusSource == other.hdr10PlusSource && hlgSource == other.hlgSource &&
+-        processingTweaks == other.processingTweaks && curveHdrPeak == other.curveHdrPeak && curveChoices == other.curveChoices &&
++        processingTweaks == other.processingTweaks && curveHdrPeak == other.curveHdrPeak &&
++        curveChoices == other.curveChoices && fixedTonePeak == other.fixedTonePeak &&
+         sdrSource == other.sdrSource && sdrPreset == other.sdrPreset && sdrGamut == other.sdrGamut &&
+         std::bit_cast<uint64_t>(sdrPeak) == std::bit_cast<uint64_t>(other.sdrPeak) &&
+         std::bit_cast<uint64_t>(sdrGamma) == std::bit_cast<uint64_t>(other.sdrGamma) &&
+@@ -266,6 +285,7 @@ struct OutputSelectors
+   bool authoredAdaptive{}, generatedAdaptive{};
+   bool& AdaptiveFor(bool authored) { return authored ? authoredAdaptive : generatedAdaptive; }
+   CurveChoices curveChoices{};
++  FixedTonePeak fixedTonePeak{};
+   OutputMode output{OutputMode::Standard};
+   OutputTransport transport{OutputTransport::Auto};
+   int requestedTransport{};
+@@ -287,10 +307,12 @@ struct OutputSelectors
+     preferences.hlgSource=hlgSource;
+     preferences.sdrSource=sdrSource;
+     preferences.curveChoices=curveChoices;
++    preferences.fixedTonePeak=fixedTonePeak;
+     preferences.lldvFormat=lldvFormat;
+   }
+ };
+ inline std::optional<OutputSelectors> activeOutputSelectors;
++inline std::atomic_bool fixedTonePeakPending{false};
+ // Latest frame preference revision, protected with its selectors.
+ inline uint64_t frameOutputRevision{};
+ inline uint64_t generatedCurvePresentedRevision{};
+@@ -1134,7 +1156,12 @@ inline void SelectOutputSettings(bool nativeDV = true,
+     if (const auto preset=AdaptiveDefault(false,int(defaults.hdr10Source),generatedPreset); generatedPreset && preset)
+       defaults.hdr10Source = *preset ? HDR10SourceMode::EnhancedDV : HDR10SourceMode::ReferenceDV;
+     if (retryStartup && activeOutputSelectors)
++    {
+       defaults.requestedTransport = activeOutputSelectors->requestedTransport;
++      defaults.fixedTonePeak = activeOutputSelectors->fixedTonePeak;
++    }
++    else
++      fixedTonePeakPending.store(true, std::memory_order_relaxed);
+     ResolveStartupTransport(defaults, edid);
+     // Snapshot transport availability for the file before opening the decoder.
+     switch (defaults.output)
+@@ -1164,6 +1191,14 @@ inline void SelectOutputSettings(bool nativeDV = true,
+   FrameOutputSettings();
+ }
+ 
++// The fixed mapper keeps the source range over scene changes, seeks and profile switches.
++inline void CaptureFixedTonePeak(double maxCLL, double mastering)
++{
++  std::lock_guard lock(OutputSettingsMutex());
++  if (activeOutputSelectors && fixedTonePeakPending.exchange(false, std::memory_order_relaxed))
++    activeOutputSelectors->fixedTonePeak = ResolveFixedTonePeak(maxCLL, mastering);
++}
++
+ // Only initial stream admission may seed rules; manual selections use the normal transaction.
+ inline std::optional<CurveChoices> InitializeStartupPeakChoices(const CurveChoices& choices)
+ {
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index 791b354..db5a528 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -1139,6 +1139,13 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   if (HandleDVPlaybackFailure(pPicture)) return OUTPUT_ABORT;
++  if (pPicture->videoBuffer && DVBRIDGE::fixedTonePeakPending.load(std::memory_order_relaxed))
++  {
++    const auto& mastering = pPicture->displayMetadata;
++    // HEVC can carry static metadata in the bitstream instead of the container.
++    DVBRIDGE::CaptureFixedTonePeak(pPicture->hasLightMetadata ? pPicture->lightMetadata.MaxCLL : 0,
++        pPicture->hasDisplayMetadata && mastering.has_luminance ? av_q2d(mastering.max_luminance) : 0);
++  }
+   DVBRIDGE::StreamTelemetry::SourceBits(pPicture->colorBits,pPicture->pixelFormat,pPicture->doviSourceInfo,
+       {static_cast<int>(pPicture->color_primaries),static_cast<int>(pPicture->color_transfer),
+        pPicture->colorPrimariesGuessed,pPicture->color_range==1,pPicture->strDVELType});
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index 58a497e..11e7d3a 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2651,6 +2651,11 @@ nlohmann::json CDVPlaybackModes::StudioTargetState()
+       {"white",std::min(203.0f,target.peak)},{"gamut",target.gamut},
+       {"sourcePeak",mastering ? Json(video.sourceMax) : light ? Json(video.sourceCLL) : Json()},
+       {"sourcePeakKind",mastering ? "mastering" : light ? "content-light" : "unknown"},
++      {"fixedSourcePeak",route == Route::SdrToSdr ? 100.0f :
++          *circuit == CurveCircuit::HlgToSdr ? 1000.0f : prefs->fixedTonePeak.nits},
++      {"fixedSourcePeakKind",route == Route::SdrToSdr ? "sdr" : *circuit == CurveCircuit::HlgToSdr ? "hlg" :
++          prefs->fixedTonePeak.source == DVBRIDGE::FixedTonePeak::Source::ContentLight ? "content-light" :
++          prefs->fixedTonePeak.source == DVBRIDGE::FixedTonePeak::Source::Mastering ? "mastering" : "fallback"},
+       {"lldvTarget",token[0] ? Json(token) : Json()}};
+ }
+ 
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 166063a..31ea77f 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -534,7 +534,8 @@ Json Catalogue(const Json& request,std::string_view op)
+         break;
+       }
+     circuits.push_back({{"key",c.key},{"route",static_cast<int>(c.route)},{"label",label},{"labelId",labelId},{"source",source},
+-      {"selectable",selectable},{"staticTweaks",tweaks},{"advanced",caps.advanced},{"lut",caps.lut}});
++      {"selectable",selectable},{"staticTweaks",tweaks},{"advanced",caps.advanced},{"lut",caps.lut},
++      {"st2094Base",SupportsSt2094Base(c.circuit)}});
+   }
+   Json descriptors=Json::object();
+   for(const auto& d:DESCRIPTORS)
