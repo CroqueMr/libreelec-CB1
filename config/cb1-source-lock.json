@@ -54,7 +54,7 @@
     "docs/cb1/RELEASE-RC4-PREVIEW-UPDATE3.md": "29c6368b9f8d424e3a56f0fddbfccc714b79762e1ba8a540d712e7f55781ebdb",
     "docs/cb1/RELEASE-RC4-PREVIEW.md": "cb4a86f57b21d6ba3f63c6f1acc30b6f862e90df237c8d386a50002064436a1b",
     "docs/cb1/SOFTWARE-UPDATE.md": "9df12001eb64a74df2e75fe346958418b903ed5fbe01ca70c1519071001e8493",
-    "docs/cb1/STUDIO.md": "4898cb725c814f614eec65cc997d4b0c765d0d9429228b16a306b0088db69375",
+    "docs/cb1/STUDIO.md": "969267d74272ee7c5e020e308ffd3162c2722ff60890f7e603145596379c29e0",
     "docs/cb1/UPSTREAM.md": "ae0c68dbc3c6bed278b11975b60383af4603968b1d166971c34c1c5bbb2f94d1",
     "docs/cb1/VERSIONS.md": "7c6b7b562a857dfe895f57109a4632125e03b4a1b70bb1132d32af1ae02980aa",
     "docs/cb1/XE3-TEST.md": "dc817b38f96fc4b51c52b1710fea31c61a8b87751b9a3ee160a6cb02ff7b49c9",
@@ -646,7 +646,7 @@
     "tests/cb1/studio_live_edit.cpp": "a2b9d4154737d116e9e6161154e84d0ebc77ba46201faf52b98e02c4f176e7b3",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",
     "tests/cb1/studio_owner_queue.cpp": "185fc3a2e910be89e6a7f2760278045d748c6c9a94229458d1cc844d7b575544",
-    "tests/cb1/studio_protocol.cpp": "eae2b2a22ddb29f281e25eb0643e283714f561b29bba0bcbed7c803d2b9649bb",
+    "tests/cb1/studio_protocol.cpp": "ce71906a6679200fc2877a798a4df0ccd98ef7c6f140cc09b572a18d1ea5cc3d",
     "tests/cb1/studio_quick_benchmark.cpp": "99ee2118771027c5fa8a751a3cd4e9d68ee883cd183c202780d16ec85fda70bd",
     "tests/cb1/studio_video_analyzer.cpp": "4fff857a1893b3256fc97f3591468e3c6380b33be2a41f2de7f167a25e6ac278",
     "tests/cb1/test_adaptive_names.py": "98029dceea9e85a7aab7ec1b423cea0a6319d30ec50d1658fc1a5fc150292fb3",
@@ -957,7 +957,8 @@
     "tests/cb1/test_windowed_upscaler_composition.py": "dd2fc6e857ea33b4208e86906291ac631c69d86129fbebcbd18edaad1259793f",
     "tools/cb1-update-release.py": "c42e58b5406743a373aefebacdb991990a64f0636624c34cdcaaa6007118743f",
     "packages/mediacenter/kodi/cb1-v2/0083-studio-gpu-onscreen-2fps.patch": "87d4d03b6d3d3cb0b601b437e5f35f77dfb534f1f690363671ec54fb3d0ab31e",
-    "packages/mediacenter/kodi/cb1-v2/0084-studio-dual-scope-bank.patch": "7e8583d498b83acf0384d57bcbba0a1c21831e056d5bfb3e7a15511816185b29"
+    "packages/mediacenter/kodi/cb1-v2/0084-studio-dual-scope-bank.patch": "a67f9169af9828319fe0f4687af9a1e425f6132654d26e0c631b560ad6701ac1",
+    "docs/cb1/STUDIO-API.md": "96f8166bff684c1d6427b5ad175e12e76e9b7cc53d9c056d77af0621c6cedc6b"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

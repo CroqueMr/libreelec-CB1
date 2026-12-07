@@ -17,7 +17,15 @@ int main()
     Json scopes={{"version",1},{"op","videoAnalyzer"},{"seq","0"},{"rgb",bank}};
     assert(DecodeRequestIdentifiers(scopes));
   }
+  Json lumaOnly={{"version",1},{"op","videoAnalyzer"},{"seq","0"}};
+  assert(DecodeRequestIdentifiers(lumaOnly) && RequestedAnalyzerRgb(lumaOnly)==AnalyzerRgb::None);
+  Json freeze={{"version",1},{"op","videoAnalyzer"},{"seq","0"},{"freeze",true}};
+  assert(!DecodeRequestIdentifiers(freeze));
+  freeze["picture"]="42";
+  assert(DecodeRequestIdentifiers(freeze));
   Json invalidScope={{"version",1},{"op","videoAnalyzer"},{"seq","0"},{"rgb","other"}};
+  assert(!DecodeRequestIdentifiers(invalidScope));
+  invalidScope["rgb"]=42;
   assert(!DecodeRequestIdentifiers(invalidScope));
   Json request={{"version",1},{"op","assign"},{"id","18446744073709551615"},{"profileRevision","9007199254740993"},{"expectedId","0"},{"lldvTarget",Json::array({"42","19","2"})}};
   assert(DecodeIdentifiers(request));

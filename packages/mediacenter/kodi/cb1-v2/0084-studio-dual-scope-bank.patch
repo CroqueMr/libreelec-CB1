@@ -1,22 +1,111 @@
-From 190d41bf60a56e508e6d4222336f4ca4c00974d0 Mon Sep 17 00:00:00 2001
+From dee1dc0621abfa673cd5c4e1217470955b823206 Mon Sep 17 00:00:00 2001
 From: Codex <codex@users.noreply.github.com>
-Date: Mon, 7 Dec 2026 14:23:27 +0100
-Subject: [PATCH] kodi: admit both Studio scope banks in one request
+Date: Mon, 7 Dec 2026 14:26:46 +0100
+Subject: [PATCH] kodi: share the Studio analyzer RGB selection contract
 
 ---
- xbmc/network/httprequesthandler/CB1StudioProtocol.h | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ .../httprequesthandler/CB1StudioProtocol.h    | 19 +++++++++++++++++--
+ .../httprequesthandler/HTTPStudioHandler.cpp  | 15 ++++++++-------
+ 2 files changed, 25 insertions(+), 9 deletions(-)
 
 diff --git a/xbmc/network/httprequesthandler/CB1StudioProtocol.h b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
-index d1fc9c5..3bc97f4 100644
+index d1fc9c5..f67fd7d 100644
 --- a/xbmc/network/httprequesthandler/CB1StudioProtocol.h
 +++ b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
-@@ -80,7 +80,7 @@ inline bool DecodeRequestIdentifiers(Json& request)
+@@ -66,6 +66,22 @@ inline bool DecodeIdentifiers(Json& object)
+   }
+   return true;
+ }
++enum class AnalyzerRgb { None, Input, Output, Both, Invalid };
++
++inline AnalyzerRgb RequestedAnalyzerRgb(const Json& request)
++{
++  const auto bank = request.find("rgb");
++  if (bank == request.end())
++    return AnalyzerRgb::None;
++  if (*bank == "input")
++    return AnalyzerRgb::Input;
++  if (*bank == "output")
++    return AnalyzerRgb::Output;
++  if (*bank == "both")
++    return AnalyzerRgb::Both;
++  return AnalyzerRgb::Invalid;
++}
++
+ inline bool DecodeRequestIdentifiers(Json& request)
+ {
+   // These operations use a bounded symbolic setting identifier, never a
+@@ -79,8 +95,7 @@ inline bool DecodeRequestIdentifiers(Json& request)
+     const bool rgb = request.contains("rgb");
      const bool picture = request.contains("picture");
      const bool freeze = request.contains("freeze");
-     if (rgb && (!request["rgb"].is_string() ||
+-    if (rgb && (!request["rgb"].is_string() ||
 -                (request["rgb"] != "input" && request["rgb"] != "output")))
-+                (request["rgb"] != "input" && request["rgb"] != "output" && request["rgb"] != "both")))
++    if (RequestedAnalyzerRgb(request) == AnalyzerRgb::Invalid)
        return false;
      if (picture && !DecodeIdentifier(request["picture"]))
        return false;
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 731da35..40da7e1 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -57,6 +57,7 @@
+ #endif
+ namespace
+ {
++using CB1::Studio::AnalyzerRgb;
+ using CB1::Studio::Json;
+ std::atomic<uint64_t> studioAccessEpoch{1};
+ bool ValidLocale(std::string_view locale)
+@@ -533,7 +534,7 @@ Json Catalogue(const Json& request,std::string_view op)
+   list["circuits"]=std::move(circuits);list["descriptors"]=std::move(descriptors);
+   return list;
+ }
+-Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::string_view rgb)
++Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, AnalyzerRgb rgb)
+ {
+   using namespace KODI::RENDERING::CAPTURE;
+   const auto stream = DVBRIDGE::StreamTelemetry::Read();
+@@ -543,7 +544,7 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::strin
+   const AnalyzerKey key{cache.GetVideoProcessingGeneration(),
+                         f.stream,f.selectionRevision,f.toneCurveId,f.toneCurveRevision};
+   const auto page = VideoAnalyzer().Read(since, StudioVideoAnalyzer::Clock::now(), key, picture,
+-                                          freeze, !rgb.empty());
++                                          freeze, rgb != AnalyzerRgb::None);
+   auto history = Json::array();
+   for (const auto& p : page.history)
+     history.push_back({{"picture",std::to_string(p.picture)},{"seconds",p.seconds},{"peak",p.measuredPeak},
+@@ -552,9 +553,9 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::strin
+               {"stream",key.stream},{"selectionRevision",key.selection},{"id",key.curve},
+               {"profileRevision",key.revision},{"history",std::move(history)},
+               {"dropped",stream.dropped},{"skipped",stream.skipped}};
+-  const auto scope = [&](const AnalyzerScope& s, std::string_view signal) {
++  const auto scope = [&](const AnalyzerScope& s, AnalyzerRgb signal) {
+     Json data{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
+-    if (!s.pqRgb.empty() && (freeze || rgb == "both" || rgb == signal))
++    if (!s.pqRgb.empty() && (freeze || rgb == AnalyzerRgb::Both || rgb == signal))
+     {
+       // Packed PQ triplets in raster order as little-endian uint32 values.
+       std::string bytes(s.pqRgb.size() * sizeof(uint32_t), '\0');
+@@ -572,10 +573,10 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::strin
+     return data;
+   };
+   if (page.scope && page.scope->input)
+-    result["input"] = scope(*page.scope->input,"input");
++    result["input"] = scope(*page.scope->input,AnalyzerRgb::Input);
+   if (page.scope && page.scope->output)
+   {
+-    result["output"] = scope(*page.scope->output,"output");
++    result["output"] = scope(*page.scope->output,AnalyzerRgb::Output);
+     const float limit = page.scope->outputLimit;
+     if (std::isfinite(limit) && limit > 0)
+       result["output"]["limit"] = limit;
+@@ -629,7 +630,7 @@ Json Dispatch(const Json& request)
+   if(op=="settingsRead" || op=="settingsApply")
+     return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
+   if(op=="videoAnalyzer")return ReadVideoAnalyzer(request["seq"].get<uint64_t>(),
+-      request.value("picture",uint64_t{}),request.value("freeze",false),request.value("rgb",std::string{}));
++      request.value("picture",uint64_t{}),request.value("freeze",false),CB1::Studio::RequestedAnalyzerRgb(request));
+   if (op == "capture")
+     return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() &&
+                        request["framePeak"].get<bool>(),

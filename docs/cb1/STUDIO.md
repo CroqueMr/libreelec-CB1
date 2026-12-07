@@ -36,3 +36,5 @@ Choose **None** to clear an assignment. The **Processing profiles** toggle bypas
 - **System** shows the installed build, engine details and available components, including NScale when installed. It can restart the device and, on signed builds with the updater provisioned, check for updates, display release notes and install an authorized version. [Software update](SOFTWARE-UPDATE.md)
 
 Studio starts with Kodi's language. Select a different browser language from the sidebar.
+
+[Video Analyzer and Onscreen API](STUDIO-API.md).
