@@ -897,6 +897,7 @@
     "packages/mediacenter/kodi/cb1-v2/0051-lldv-source-conversions.patch": "8895d240abd40fde83577e94d843d59edad55ba4ca98a54e219ed62dddadd83a",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-adaptation-speed.patch": "3aeeb1fc40dfc8cf8d937bade9bc64d5c05329c255490c51c0e5b72f69ddba05",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0013-dynamic-adaptation-speed.patch": "7ec3e40d4d5ac1ed8c9e449736979375ca3c575ab42c1f651b42de635fefcff5",
+    "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0020-preserve-neutral-chroma-in-hdr10-lldv.patch": "ed67e9afe5f1b21296a7992322da61146221706c95bba3fa0d2b32a7201d0b8a",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0019-report-hdr10-l2-profile-bypass.patch": "2b0a8cd80f5d5dd89edcf0be23ce11ef07336b038d9313a1b99057a207af19e9",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0018-report-lldv-l2-coverage-after-base-replacement.patch": "353afdc9c894276eeb64acb00d53c8501a9d68201802f97e8272a1cd501696fb",
     "packages/mediacenter/kodi/cb1-v2/0052-studio-dynamic-adaptation-speed.patch": "dc46183a1a5c73e08f6e2410f10bb6586a3ef9953a687ff56c8e10e12ec10339",
