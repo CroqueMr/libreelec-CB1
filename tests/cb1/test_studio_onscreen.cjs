@@ -22,3 +22,10 @@ assert.equal(stableLetterbox(state,'a',0).crop,0);
 assert.equal(stableLetterbox(state,'b',4).crop,0); // new stream
 assert.equal(stableLetterbox(state,'a',2).crop,2); // immediately reveal extra content
 console.log('Onscreen letterbox fixtures passed');
+const {onscreenCaptureInterval}=require(process.argv[2]);
+assert.equal(onscreenCaptureInterval(null,true),500);
+assert.equal(onscreenCaptureInterval(null,false),800);
+assert.equal(onscreenCaptureInterval(null),800);
+assert.equal(onscreenCaptureInterval('10',true),100);
+assert.equal(onscreenCaptureInterval('24',false),1000/24);
+assert.equal(onscreenCaptureInterval('bogus',true),500);

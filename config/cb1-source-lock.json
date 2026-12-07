@@ -932,7 +932,7 @@
     "tests/cb1/test_studio_live_controls.cjs": "5a0b75a0181fe0de41354d2a2faf5ee03e84136276341463f165ce03239d0d53",
     "tests/cb1/test_studio_live_edit.py": "0192006022a8ea6f4067af436ace1ad311f007314b2be2ba64cf584b5c9a8123",
     "tests/cb1/test_studio_logs.py": "375a549fc9e4f194149237ac7e3d90146e2d6fc7b4877bd8588fb2f075e28b98",
-    "tests/cb1/test_studio_onscreen.cjs": "d56d560c9e05f3ba97388e2fcc99f5cd6f38d6997dcad2da06c3cbe517bb72fb",
+    "tests/cb1/test_studio_onscreen.cjs": "4129b810bd2c4316750342e3af396ca6ddaa2d267c950cf3063ce8032bec2bfa",
     "tests/cb1/test_studio_paste_helper.py": "acf92548cf6a95476ef531de5dc2cef41a2c814c9586ce0a8832c6e11eb065e1",
     "tests/cb1/test_studio_playback_ui.cjs": "021315d59a269c4339dd4da3a777e2abdf8dddc243e26e19a656a09c31ffe82f",
     "tests/cb1/test_studio_preset.cjs": "fa03ff57533a73364366f74b76436f37b7fdfa9911900d1cdcc36f3a68b3a945",
@@ -955,7 +955,8 @@
     "tests/cb1/test_vulkan_addons.py": "269250dad60291d670fb2a3778eb89a65c3df0e77068666e0267bb3373c8c0d8",
     "tests/cb1/test_windowed_hdr_video.py": "e4e40680aeb45c0f27cc38e850af59641f89e628ece98baa658e6bcfc76f5159",
     "tests/cb1/test_windowed_upscaler_composition.py": "dd2fc6e857ea33b4208e86906291ac631c69d86129fbebcbd18edaad1259793f",
-    "tools/cb1-update-release.py": "c42e58b5406743a373aefebacdb991990a64f0636624c34cdcaaa6007118743f"
+    "tools/cb1-update-release.py": "c42e58b5406743a373aefebacdb991990a64f0636624c34cdcaaa6007118743f",
+    "packages/mediacenter/kodi/cb1-v2/0083-studio-gpu-onscreen-2fps.patch": "87d4d03b6d3d3cb0b601b437e5f35f77dfb534f1f690363671ec54fb3d0ab31e"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
