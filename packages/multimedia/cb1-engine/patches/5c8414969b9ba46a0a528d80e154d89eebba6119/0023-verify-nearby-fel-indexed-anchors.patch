@@ -1,0 +1,445 @@
+From f36ec5d6cec7e5380fa14836b415e304420cb395 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 17:06:20 +0100
+Subject: [PATCH] Keep packed FEL seek probes within the useful GOP range
+
+---
+ src/dvbridge_fel.c         | 48 +-------------------
+ src/dvbridge_fel_seek.h    | 92 ++++++++++++++++++++++++++++++++++----
+ src/dvbridge_hevc_packet.h | 68 ++++++++++++++++++++++++++++
+ tests/fel_mel_seek.c       | 31 ++++++++++---
+ 4 files changed, 178 insertions(+), 61 deletions(-)
+ create mode 100644 src/dvbridge_hevc_packet.h
+
+diff --git a/src/dvbridge_fel.c b/src/dvbridge_fel.c
+index 996344c..29cccdb 100644
+--- a/src/dvbridge_fel.c
++++ b/src/dvbridge_fel.c
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ /* Split and hardware-decode the enhancement layer; pair surfaces by exact presentation time. */
+ #include "dvbridge_fel.h"
++#include "dvbridge_hevc_packet.h"
+ #include "dvbridge_mel_packet.h"
+ #include <libavcodec/bsf.h>
+ #include <libavutil/common.h>
+@@ -28,53 +29,6 @@ struct picture_order {
+     bool seen, prefix_proven;
+ };
+ 
+-/* dovi_split preserves the EL configuration's NAL framing, independently
+- * of the BL input. Optionally verify exactly one picture in the packet. */
+-static int picture_nal_type(const AVPacket *packet, const AVCodecContext *parameters,
+-                            unsigned *pictures)
+-{
+-    int first = -1;
+-    if (pictures)
+-        *pictures = 0;
+-    if (parameters->extradata_size >= 23 && parameters->extradata[0] == 1) {
+-        const int length_size = (parameters->extradata[21] & 3) + 1;
+-        int i = 0;
+-        for (; i <= packet->size - length_size;) {
+-            uint32_t length = 0;
+-            for (int j = 0; j < length_size; ++j)
+-                length = (length << 8) | packet->data[i++];
+-            if (length < 2 || length > (uint32_t)(packet->size - i))
+-                return -1;
+-            int type = (packet->data[i] >> 1) & 63;
+-            if (type < 32) {
+-                if (!pictures)
+-                    return type;
+-                if (length < 3)
+-                    return -1;
+-                if (first < 0)
+-                    first = type;
+-                *pictures += packet->data[i+2] >> 7;
+-            }
+-            i += length;
+-        }
+-        return i == packet->size ? first : -1;
+-    }
+-    for (int i=0;i+4<packet->size;++i)
+-        if (!packet->data[i] && !packet->data[i+1] && packet->data[i+2]==1) {
+-            int type=(packet->data[i+3]>>1)&63;
+-            if (type < 32) {
+-                if (!pictures)
+-                    return type;
+-                if (i+5 >= packet->size)
+-                    return -1;
+-                if (first < 0)
+-                    first = type;
+-                *pictures += packet->data[i+5] >> 7;
+-            }
+-        }
+-    return first;
+-}
+-
+ static int vcl_type(const AVPacket *packet, const AVCodecContext *parameters)
+ {
+     return picture_nal_type(packet, parameters, NULL);
+diff --git a/src/dvbridge_fel_seek.h b/src/dvbridge_fel_seek.h
+index 512e4c2..a8dd251 100644
+--- a/src/dvbridge_fel_seek.h
++++ b/src/dvbridge_fel_seek.h
+@@ -8,10 +8,21 @@
+ #include <limits.h>
+ #include <stdbool.h>
+ #include <string.h>
++#include "dvbridge_hevc_packet.h"
+ #include "dvbridge_mel_packet.h"
+ 
+ struct dvbridge_seek_key { int64_t pts, position; };
+ 
++static inline bool dvbridge_seek_idr(const AVPacket *packet, const AVCodecContext *codec,
++                                     const AVCodecParserContext *parser)
++{
++    if (parser->key_frame != 1 || parser->output_picture_number != 0)
++        return false;
++    unsigned pictures;
++    const int type = packet_picture_nal_type(packet, codec, &pictures, true);
++    return pictures == 1 && (type == 19 || type == 20);
++}
++
+ /* Header-only bounded random-access probe. The caller must perform its final
+  * av_seek_frame after this probe, including on failure. No pixels are decoded.
+  * Target and result use the selected video stream's time base. */
+@@ -35,28 +46,69 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+     const unsigned window_count = sizeof(windows) / sizeof(*windows);
+     bool retry_mel[sizeof(windows) / sizeof(*windows)] = {0};
+     int64_t deadline = av_gettime_relative() + 3000000;
++    const size_t byte_limit = 256u * 1024u * 1024u;
+     size_t bytes = 0;
+     int64_t found = AV_NOPTS_VALUE;
+     int64_t found_position = -1;
+     int64_t prefix_anchor = AV_NOPTS_VALUE, prefix_position = -1;
+     const AVRational seconds = {1,1};
++    const bool packed_matroska = enhancement < 0 && format->iformat &&
++        !strcmp(format->iformat->name, "matroska,webm");
++    int64_t cue_cursor = target, cue_deadline = 0, indexed_anchor = AV_NOPTS_VALUE;
++    size_t cue_byte_limit = 0;
++    unsigned cues_checked = 0;
++    bool residual_observed = false;
+     // Give the normal shared-key search first use of the existing budget.
+     // Retry an obstructed local window only if that search found no local anchor.
+-    for (unsigned step = 0; step < 2 * window_count; ++step) {
++    for (unsigned step = 0; step < 2 * window_count;) {
+         const bool recover_mel = step >= window_count;
+         const unsigned attempt = step % window_count;
+-        if (recover_mel && !retry_mel[attempt]) continue;
++        if (recover_mel && !retry_mel[attempt]) {
++            ++step;
++            continue;
++        }
+         if (recover_mel && av_gettime_relative() >= deadline) break;
+         const bool prefix = windows[attempt] < 0;
+         int64_t start = prefix ? (stream->start_time == AV_NOPTS_VALUE ? 0 : stream->start_time) :
+             target - av_rescale_q(windows[attempt], seconds, stream->time_base);
+         if (stream->start_time != AV_NOPTS_VALUE && start < stream->start_time)
+             start = stream->start_time;
++        bool indexed = false;
++        // A wide forward probe can spend its I/O budget before reaching a
++        // nearby shared IDR. Verify cues before widening the forward scan.
++        if (!recover_mel && windows[attempt] == 8 && packed_matroska && residual_observed &&
++            indexed_anchor == AV_NOPTS_VALUE && cues_checked < 48) {
++            const int64_t now = av_gettime_relative();
++            if (!cue_deadline && bytes < byte_limit && now < deadline) {
++                const int64_t time_share = (deadline - now) / 2;
++                const size_t byte_share = (byte_limit - bytes) / 2;
++                cue_deadline = now + (time_share < 300000 ? time_share : 300000);
++                cue_byte_limit = bytes + (byte_share < 32u*1024u*1024u ? byte_share : 32u*1024u*1024u);
++            }
++            if (bytes < cue_byte_limit && now < cue_deadline && now < deadline) {
++                const AVIndexEntry *cue =
++                    avformat_index_get_entry_from_timestamp(stream, cue_cursor, AVSEEK_FLAG_BACKWARD);
++                const int64_t cue_floor = target - av_rescale_q(32, seconds, stream->time_base);
++                if (cue && cue->timestamp >= cue_floor && cue->timestamp <= cue_cursor &&
++                    (stream->start_time == AV_NOPTS_VALUE || cue->timestamp >= stream->start_time) &&
++                    cue->timestamp > INT64_MIN && (cue->flags & AVINDEX_KEYFRAME)) {
++                    start = cue->timestamp;
++                    cue_cursor = start - 1;
++                    ++cues_checked;
++                    indexed = true;
++                }
++            }
++        }
++        if (!indexed) {
++            ++step;
++            if (!recover_mel && indexed_anchor != AV_NOPTS_VALUE && start < indexed_anchor)
++                start = indexed_anchor;
++        }
+         const int seek = av_seek_frame(format, video, start, AVSEEK_FLAG_BACKWARD);
+         if (seek < 0) {
+             av_log(format, AV_LOG_DEBUG, "DV seek probe: window=%d start=%lld seek-error=%d\n",
+                    windows[attempt], (long long)start, seek);
+-            if (prefix || recover_mel) continue;
++            if (prefix || recover_mel || indexed) continue;
+             break;
+         }
+         /* Preserve the fast local attempt. A short optional prefix proof supplies
+@@ -64,6 +116,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+         const size_t prefix_bytes = bytes + 32u*1024u*1024u;
+         int64_t window_deadline = av_gettime_relative() + 375000;
+         if (!prefix || window_deadline > deadline) window_deadline = deadline;
++        if (indexed && cue_deadline < window_deadline) window_deadline = cue_deadline;
+         AVBSFContext *split = NULL, *base = NULL;
+         AVCodecParserContext *bp = av_parser_init(AV_CODEC_ID_HEVC);
+         AVCodecParserContext *ep = av_parser_init(AV_CODEC_ID_HEVC);
+@@ -74,7 +127,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+          * random-access interval. Never use the prefix or container flag
+          * to infer local residual-free admission. */
+         int64_t mel_anchor = AV_NOPTS_VALUE;
+-        const bool mel_probe = enhancement < 0 && !prefix;
++        const bool mel_probe = enhancement < 0 && !prefix && !indexed;
+         AVDOVIPacketParser *mel_parser = NULL;
+         const char *mel_rejection = "none", *stop = "probe-init-error";
+         int64_t rejected_pts = AV_NOPTS_VALUE;
+@@ -83,7 +136,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+         struct dvbridge_seek_key keys[2][seek_key_history];
+         unsigned key_count[2] = {0};
+         unsigned passed = 0;
+-        const unsigned demux_limit = prefix ? 1500u : 120000u;
++        const unsigned demux_limit = prefix || indexed ? 1500u : 120000u;
+         if (!bp || !ep || !bc || !ec || !packet || !el ||
+             av_bsf_list_parse_str(enhancement < 0 ? "dovi_split=mode=el" : "hevc_mp4toannexb", &split) < 0 ||
+             avcodec_parameters_copy(split->par_in, enhancement < 0 ? stream->codecpar :
+@@ -107,8 +160,9 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+         /* Dense audio and subtitle tracks consume I/O, but supply no layer keys.
+          * Keep a separate demux ceiling for streams of very small packets. */
+         for (unsigned count = 0, layer_packets = 0;
+-             count < demux_limit && layer_packets < 12000u && bytes < 256u*1024u*1024u &&
+-             (!prefix || bytes < prefix_bytes) && av_gettime_relative() < window_deadline; ++count) {
++             count < demux_limit && layer_packets < 12000u && bytes < byte_limit &&
++             (!prefix || bytes < prefix_bytes) && (!indexed || bytes < cue_byte_limit) &&
++             av_gettime_relative() < window_deadline; ++count) {
+             const int read = av_read_frame(format, packet);
+             if (read < 0) {
+                 stop = read == AVERROR_EOF ? "end-of-input" : "read-error";
+@@ -179,6 +233,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+                 if (!bp) { stop = "bl-parser-reset-failed"; break; }
+                 bp->flags = PARSER_FLAG_COMPLETE_FRAMES;
+             }
++            if (indexed && (pts != start || !(packet->flags & AV_PKT_FLAG_KEY))) break;
+             uint8_t *out; int size;
+             bp->output_picture_number = INT_MIN;
+             if (av_parser_parse2(bp,bc,&out,&size,packet->data,packet->size,
+@@ -213,6 +268,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+                 // A missing or residual-bearing RPU invalidates this interval,
+                 // but a later key can start again without its RPU references.
+                 const enum dvbridge_mel_rpu_status rpu = dvbridge_probe_mel_rpu(&mel_parser, stream->codecpar, packet);
++                residual_observed |= rpu == DVBRIDGE_MEL_RPU_RESIDUAL;
+                 if (rpu != DVBRIDGE_MEL_RPU_VERIFIED) {
+                     mel_rejection = rpu == DVBRIDGE_MEL_RPU_NONE ? "missing-rpu" :
+                         rpu == DVBRIDGE_MEL_RPU_INVALID ? "invalid-rpu" : "residual-rpu";
+@@ -241,11 +297,21 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+                 if (pts == target && mel_anchor == AV_NOPTS_VALUE) { stop = "target-unproved"; break; }
+                 continue;
+             }
++            if (indexed && (!dvbridge_seek_idr(packet, bc, bp) ||
++                            dvbridge_probe_mel_rpu(&mel_parser, stream->codecpar, packet) !=
++                                DVBRIDGE_MEL_RPU_RESIDUAL))
++                break;
+             if (bp->key_frame == 1) base_key = pts;
+             if (av_bsf_send_packet(split, packet) < 0) { stop = "layer-split-error"; break; }
+             while (av_bsf_receive_packet(split, el) >= 0) {
+                 ep->output_picture_number = INT_MIN;
+                 int used = av_parser_parse2(ep,ec,&out,&size,el->data,el->size,pts,el->dts,el->pos);
++                if (indexed) {
++                    if (used == el->size && size > 0 && dvbridge_seek_idr(el, ec, ep))
++                        indexed_anchor = pts;
++                    av_packet_unref(el);
++                    break;
++                }
+                 bool common = bp->key_frame == 1 && ep->key_frame == 1 &&
+                               bp->output_picture_number == ep->output_picture_number;
+                 bool idr = stream->codecpar->video_delay == 0 && ep->key_frame == 1 &&
+@@ -255,6 +321,7 @@ static int64_t dvbridge_fel_seek_point_at(AVFormatContext *format, int video, in
+                 av_packet_unref(el);
+             }
+             av_packet_unref(packet);
++            if (indexed) break;
+             if ((windows[attempt] == 0 && (found != AV_NOPTS_VALUE || mel_anchor == AV_NOPTS_VALUE)) ||
+                 (pts == target && mel_anchor == AV_NOPTS_VALUE) ||
+                 (prefix && found != AV_NOPTS_VALUE)) {
+@@ -267,7 +334,7 @@ cleanup:
+             const int64_t now = av_gettime_relative();
+             if (!strcmp(stop, "limit"))
+                 stop = now >= window_deadline ? "time-budget" :
+-                    bytes >= 256u*1024u*1024u ? "byte-budget" : "packet-budget";
++                    bytes >= byte_limit ? "byte-budget" : "packet-budget";
+             av_log(format, AV_LOG_DEBUG,
+                    "DV MEL seek: window=%d retry=%d target=%lld start=%lld result=%lld stop=%s rejection=%s pts=%lld time-base=%d/%d\n",
+                    windows[attempt], recover_mel, (long long)target, (long long)start, (long long)found,
+@@ -277,15 +344,22 @@ cleanup:
+         av_packet_free(&packet); av_packet_free(&el);
+         av_parser_close(bp); av_parser_close(ep);
+         avcodec_free_context(&bc); avcodec_free_context(&ec); av_bsf_free(&split); av_bsf_free(&base);
++        if (indexed_anchor != AV_NOPTS_VALUE && indexed)
++            av_log(format, AV_LOG_DEBUG, "DV FEL seek: verified paired IDR at indexed timestamp %lld\n",
++                   (long long)indexed_anchor);
+         if (prefix) {
+             prefix_anchor = found;
+             prefix_position = found_position;
+             found = AV_NOPTS_VALUE;
+             found_position = -1;
+         }
+-        if (found != AV_NOPTS_VALUE || av_gettime_relative() >= deadline || bytes >= 256u*1024u*1024u)
++        if (found != AV_NOPTS_VALUE || av_gettime_relative() >= deadline || bytes >= byte_limit)
+             break;
+     }
++    if (indexed_anchor != AV_NOPTS_VALUE && (found == AV_NOPTS_VALUE || indexed_anchor > found)) {
++        found = indexed_anchor;
++        found_position = -1;
++    }
+     if (found == AV_NOPTS_VALUE) {
+         found = prefix_anchor;
+         found_position = prefix_position;
+diff --git a/src/dvbridge_hevc_packet.h b/src/dvbridge_hevc_packet.h
+new file mode 100644
+index 0000000..3ed52de
+--- /dev/null
++++ b/src/dvbridge_hevc_packet.h
+@@ -0,0 +1,68 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#ifndef DVBRIDGE_HEVC_PACKET_H
++#define DVBRIDGE_HEVC_PACKET_H
++
++#include <stdbool.h>
++#include <libavcodec/avcodec.h>
++
++/* dovi_split preserves the EL configuration's NAL framing, independently
++ * of the BL input. Optionally verify exactly one picture in the packet. */
++static inline int packet_picture_nal_type(const AVPacket *packet, const AVCodecContext *parameters,
++                                          unsigned *pictures, bool require_idr)
++{
++    int first = -1;
++    if (pictures)
++        *pictures = 0;
++    if (parameters->extradata_size >= 23 && parameters->extradata[0] == 1) {
++        const int length_size = (parameters->extradata[21] & 3) + 1;
++        int i = 0;
++        for (; i <= packet->size - length_size;) {
++            uint32_t length = 0;
++            for (int j = 0; j < length_size; ++j)
++                length = (length << 8) | packet->data[i++];
++            if (length < 2 || length > (uint32_t)(packet->size - i))
++                return -1;
++            int type = (packet->data[i] >> 1) & 63;
++            if (type < 32) {
++                if (!pictures)
++                    return type;
++                if (length < 3)
++                    return -1;
++                const bool starts_picture = packet->data[i+2] >> 7;
++                if (require_idr && ((type != 19 && type != 20) ||
++                                    (first < 0) != starts_picture || (first >= 0 && type != first)))
++                    return -1;
++                if (first < 0)
++                    first = type;
++                *pictures += starts_picture;
++            }
++            i += length;
++        }
++        return i == packet->size ? first : -1;
++    }
++    for (int i=0;i+4<packet->size;++i)
++        if (!packet->data[i] && !packet->data[i+1] && packet->data[i+2]==1) {
++            int type=(packet->data[i+3]>>1)&63;
++            if (type < 32) {
++                if (!pictures)
++                    return type;
++                if (i+5 >= packet->size)
++                    return -1;
++                const bool starts_picture = packet->data[i+5] >> 7;
++                if (require_idr && ((type != 19 && type != 20) ||
++                                    (first < 0) != starts_picture || (first >= 0 && type != first)))
++                    return -1;
++                if (first < 0)
++                    first = type;
++                *pictures += starts_picture;
++            }
++        }
++    return first;
++}
++
++static inline int picture_nal_type(const AVPacket *packet, const AVCodecContext *parameters,
++                                   unsigned *pictures)
++{
++    return packet_picture_nal_type(packet, parameters, pictures, false);
++}
++#endif
+diff --git a/tests/fel_mel_seek.c b/tests/fel_mel_seek.c
+index d3e3dcb..ee04a3a 100644
+--- a/tests/fel_mel_seek.c
++++ b/tests/fel_mel_seek.c
+@@ -13,7 +13,7 @@ static enum {
+     MEL, FEL, MIXED, UNKNOWN, SHARED, UNPROVED_END, RPU_CONTEXT,
+     LEADING_NONKEY, BROKEN_INITIAL_RPU, MISSING_AFTER_KEY, RESIDUAL_AFTER_KEY,
+     REFERENCE_BEFORE_KEY, UNINDEXED_KEY, REORDERED_PTS,
+-    NO_BL_PICTURE, NO_BL_REFERENCE, NO_BL_RESIDUAL, NO_BL_UNINDEXED, NO_BL_PPS_HISTORY, WIDER_FEL_ANCHOR
++    NO_BL_PICTURE, NO_BL_REFERENCE, NO_BL_RESIDUAL, NO_BL_UNINDEXED, NO_BL_PPS_HISTORY, WIDER_FEL_ANCHOR, INDEXED_FEL
+ } scenario;
+ static int calls, reads;
+ static int64_t start, current_pts;
+@@ -36,8 +36,8 @@ static int test_seek(AVFormatContext *format, int stream, int64_t pts, int flags
+     (void)format; (void)stream; (void)flags;
+     ++calls;
+     reads = 0;
+-    start = pts > 1000 ? pts - 1000 : 0;
+-    if (scenario >= LEADING_NONKEY && pts >= 1198000)
++    start = scenario == INDEXED_FEL ? pts : pts > 1000 ? pts - 1000 : 0;
++    if (scenario >= LEADING_NONKEY && scenario != INDEXED_FEL && pts >= 1198000)
+         start = 1197000; // Both seeks may land early with a sparse index.
+     base_parser = NULL;
+     prior_parameters = false;
+@@ -47,6 +47,16 @@ static int test_seek(AVFormatContext *format, int stream, int64_t pts, int flags
+ static int test_read(AVFormatContext *format, AVPacket *packet)
+ {
+     (void)format;
++    if (scenario == INDEXED_FEL) {
++        if (reads) return AVERROR_EOF;
++        if (start == 1192000) {
++            // Demuxing the audio in the wide window would exhaust the budget.
++            ++reads;
++            packet->stream_index = 1;
++            packet->size = 256 * 1024 * 1024;
++            return 0;
++        }
++    }
+     if (scenario < NO_BL_PICTURE &&
+         reads == (scenario == UNPROVED_END && start ? 2 : scenario >= LEADING_NONKEY ? 6 : 5))
+         return AVERROR_EOF;
+@@ -80,7 +90,10 @@ static int test_parse(AVCodecParserContext *parser, AVCodecContext *codec,
+         (start == 0 || scenario == SHARED || (scenario == NO_BL_RESIDUAL && current_pts == 1199000) ||
+          (scenario == WIDER_FEL_ANCHOR && start == 1191000 && reads == 1));
+     parser->output_picture_number = 0;
+-    if (scenario >= NO_BL_PICTURE && start && current_pts == 1198000 && parser == base_parser)
++    if (scenario == INDEXED_FEL && parser != base_parser)
++        parser->key_frame = start == 0 || current_pts == 1190000;
++    if (scenario >= NO_BL_PICTURE && scenario != INDEXED_FEL && start &&
++        current_pts == 1198000 && parser == base_parser)
+         parser->output_picture_number = INT_MIN; // HEVC parser consumed a non-picture block.
+     if (scenario == NO_BL_PPS_HISTORY && start && parser == base_parser) {
+         if (current_pts == 1198500) prior_parameters = true;
+@@ -125,7 +138,7 @@ static int test_metadata(AVDOVIPacketParser **parser, const AVCodecParameters *p
+         (scenario == MIXED && reads == 1) ||
+         (scenario >= LEADING_NONKEY &&
+          !(((scenario == RESIDUAL_AFTER_KEY || scenario == REFERENCE_BEFORE_KEY) && reads == 2) ||
+-           (scenario == NO_BL_RESIDUAL && current_pts == 1199000) || scenario == WIDER_FEL_ANCHOR));
++           (scenario == NO_BL_RESIDUAL && current_pts == 1199000) || scenario == WIDER_FEL_ANCHOR || scenario == INDEXED_FEL));
+     return (int)size;
+ }
+ 
+@@ -217,5 +230,13 @@ int main(void)
+     calls = 0;
+     assert(dvbridge_fel_seek_point(format, 0, 1200000) == 1191000);
+     assert(calls == 4);
++    // A real Matroska index can locate an independent pair before the audio
++    // in the wide window burns through I/O. A newer BL-only cue must not win.
++    format->iformat = av_find_input_format("matroska");
++    assert(format->iformat);
++    assert(av_add_index_entry(stream, 100, 1190000, 0, 0, AVINDEX_KEYFRAME) >= 0);
++    assert(av_add_index_entry(stream, 200, 1195000, 0, 0, AVINDEX_KEYFRAME) >= 0);
++    scenario = INDEXED_FEL;
++    assert(dvbridge_fel_seek_point(format, 0, 1200000) == 1190000);
+     avformat_free_context(format);
+ }
