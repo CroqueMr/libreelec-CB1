@@ -981,7 +981,7 @@
     "packages/mediacenter/kodi/cb1-v2/0097-studio-simulate-scene-peak.patch": "f91f917b5188e2c50ec23541dc2a5c3152f9b44ec377de095d0c99149a9b245f",
     "packages/mediacenter/kodi/cb1-v2/0098-native-hdr-dtm-lookahead.patch": "e0bebe2a9e86cb54bdfc203641c17ff4eaedfc8067adf2921b14dd199042351a",
     "tests/cb1/native-peak-lookahead.cpp": "8b3c8fa4b53483182d477eef5ff039815771d7c36121789af77e09e2c46cd558",
-    "docs/cb1/DTM-LOOKAHEAD.md": "a6432a468b1517684eb201a9aca13289c9bab73f55af37333ed57f0b8e32d38f",
+    "docs/cb1/DTM-LOOKAHEAD.md": "62eb395ab116df0d3fab729a8c6763d04053bf507bd4049bcf3c8cf191957070",
     "packages/mediacenter/kodi/cb1-v2/0099-dtm-lookahead-profile-and-lifecycle.patch": "4def9ada2e4244075f703f5053e15c883c33f86994c447b3b45a3c370f349494",
     "packages/mediacenter/kodi/cb1-v2/0100-dtm-lookahead-order-and-decoder-eof.patch": "ca9aed2281af754b8261497e0ce18425b9b60e5697a3a99b4b2134d20699706d",
     "packages/mediacenter/kodi/cb1-v2/0101-native-dtm-gpu-qualification.patch": "c0f5c129139d9f28b04e3e1569e69aa519223df4c0b343fa21594cee1ddb2399",
