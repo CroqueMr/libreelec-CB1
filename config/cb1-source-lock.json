@@ -893,7 +893,7 @@
     "tests/cb1/test_release.py": "bb04fa0c07d19f5cd00d13313ec37a25f58762fdfe7503fb0582d1fcdf8db3e9",
     "tests/cb1/test_render_skip_trace.py": "f83abbc078575c0b79a6b20af6a0be07b232893e968a24294b69072cf3c7f046",
     "tests/cb1/test_renderer_output_restore.py": "971210ce3728d6a02f37df895646844760d49e4aaa75ff6552fd98f2c749e150",
-    "tests/cb1/test_rendering_labels.py": "a954a2f2bc98ed59ca8a91cab33a68d606a095f33821b6c56c0e2ac2dcad4014",
+    "tests/cb1/test_rendering_labels.py": "1c3648b646177c243d323d52ae7cae6e31d2efcba72e6bad8d7c8603308f01c8",
     "tests/cb1/test_resume_screensaver.py": "d815aacc1e55344c98e486ba5a9c7c693db22e9c1f27011180b81dde65435234",
     "tests/cb1/test_rx550_transport.py": "5619daae163e5ef6f536851c3b59be76e64c6bba2f59f1501a4520018e5034f7",
     "tests/cb1/test_sdr_applied_metadata.py": "f566e015351f0a03b5b5364d4883c6e8dd8caf1ad5146216cce95e8fdbbe31d2",
@@ -993,6 +993,7 @@
     "packages/mediacenter/kodi/cb1-v2/0104-dtm-lookahead-help.patch": "d3e8f1fb566dee8d7541d3cb1f81ad6c1fcc6b5706b0424575a901c84e4e17ff",
     "packages/mediacenter/kodi/cb1-v2/0105-restart-into-uefi-target.patch": "f3b2fe6dbc08fc22aac548423bb4c25f9d51cad29e271dbe50837837b8175795",
     "packages/mediacenter/kodi/cb1-v2/0106-keep-both-nscale-viewports.patch": "6b6fd1106dce6bd44ece6b27c75fcf0b8669389c73f335cf03904e9487253b97",
+    "packages/mediacenter/kodi/cb1-v2/0107-unify-lldv-rendering-labels.patch": "b90799c1763ae5bbdbff0c9df23c777b8f173a8fb0b1b771e0589b5f702c70fe",
     "tests/cb1/test_nscale_viewport_cache.py": "32649aae3d275e7016c0cd41d09be44c9e5690d5c7c53a14c040514d823ba295",
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0029-verify-nearby-fel-indexed-anchors.patch": "15dfeff73a51967712237a580399b9ca1d8c28fba93751841ce3bed75900462f"
   },
