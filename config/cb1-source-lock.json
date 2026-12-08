@@ -434,6 +434,7 @@
     "projects/Generic/kodi/guisettings.xml": "2704fef2639d7751689d8cd8a5f8ec2a0e87212b261a4c0fc9be72a690ee67a1",
     "projects/Generic/linux/7.4-rc4/linux.x86_64.conf": "13a9c3fe27cd070eca5b890b41d4b03406c6bce11bdcf84106e95b56bb1b9cac",
     "projects/Generic/linux/linux.x86_64.conf": "674d2e8c339076a4f00adf0496a455f9c7ae4c3f0a2dcafe8948f0043db6f21d",
+    "projects/Generic/filesystem/usr/bin/cb1-boot-target": "130be16feeaba1b5dd1a9b5a9ec2110db30f10e1a4211ed015b91c6c71909e71",
     "projects/Generic/options": "378f46b6dedbb1f742035978f5b8910b075bcde056680c382ce9aec10d36600c",
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-06-hevc-picture-clock.patch": "2e89e948d1d4631e6a8161c77af3ea0791348c8ac2eb172ec197afe0a2404bb8",
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-07-mov-dovi-hevc-entry.patch": "aa05e86280c350901336088fb7f894bfac488a597942bc45e6b0681a0ce6ee2d",
@@ -987,7 +988,8 @@
     "packages/mediacenter/kodi/cb1-v2/0101-native-dtm-gpu-qualification.patch": "c0f5c129139d9f28b04e3e1569e69aa519223df4c0b343fa21594cee1ddb2399",
     "packages/mediacenter/kodi/cb1-v2/0102-dtm-gpu-disjoint-guard.patch": "146602fe95efb2840c4a7c1762bb15d38700ba16b411b934cd97b3b0583ea7f7",
     "packages/mediacenter/kodi/cb1-v2/0103-dtm-speed-popover.patch": "7d7ef6024d907f593f1c3e2ff16b642d1d12b40863e1a53c4f26e28fbda2e49d",
-    "packages/mediacenter/kodi/cb1-v2/0104-dtm-lookahead-help.patch": "d3e8f1fb566dee8d7541d3cb1f81ad6c1fcc6b5706b0424575a901c84e4e17ff"
+    "packages/mediacenter/kodi/cb1-v2/0104-dtm-lookahead-help.patch": "d3e8f1fb566dee8d7541d3cb1f81ad6c1fcc6b5706b0424575a901c84e4e17ff",
+    "packages/mediacenter/kodi/cb1-v2/0105-restart-into-uefi-target.patch": "f3b2fe6dbc08fc22aac548423bb4c25f9d51cad29e271dbe50837837b8175795"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
