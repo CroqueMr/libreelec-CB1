@@ -636,7 +636,7 @@
     "tests/cb1/process_info_structure.json": "5979707389a0f3c562116997e74c8d732062541811d9893f372705a09624dbda",
     "tests/cb1/processing_lut.cpp": "a0d2fe978ac653b862fd94f07b91bd4c605b60752c0182eb6209489f394e2a54",
     "tests/cb1/processing_math.c": "2da0de3d8fb4c84ebb8ce090a7ec7f534c7524ce7dbd17fd22a97f365095c890",
-    "tests/cb1/processing_profiles.cpp": "9267d8ba9b8272e4a6709d6e7a45a3ce1e296f3a3d49a1623b64f328664e2481",
+    "tests/cb1/processing_profiles.cpp": "693c6876c643e4e02b8d7cb8d8bc72ff8d7575f87d995182c1513f8759f11c27",
     "tests/cb1/processing_service.cpp": "800bd516b9db8dc983ac16f12ef3323dc6ef41056817b6dc06f41ac869f5a5d5",
     "tests/cb1/quick_math.c": "4be798c770016c455baf03cca0eebcd317550d0d67c9693b9db2e9ab54ba857d",
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
@@ -980,8 +980,12 @@
     "packages/mediacenter/kodi/cb1-v2/0096-studio-correct-clipping-overlay-origin.patch": "1b67ad784ae163e63960765660f35c45da7bc2b5bc16da42e98fe1483f53b799",
     "packages/mediacenter/kodi/cb1-v2/0097-studio-simulate-scene-peak.patch": "f91f917b5188e2c50ec23541dc2a5c3152f9b44ec377de095d0c99149a9b245f",
     "packages/mediacenter/kodi/cb1-v2/0098-native-hdr-dtm-lookahead.patch": "e0bebe2a9e86cb54bdfc203641c17ff4eaedfc8067adf2921b14dd199042351a",
-    "tests/cb1/native-peak-lookahead.cpp": "b95b623ce9a63fff3df8fdc3f30207b7f4b4f92c027ef7c92b2ac5500b0b56f9",
-    "docs/cb1/DTM-LOOKAHEAD.md": "7047b3f16375a949b78326bbbaa574cf455dad80407c675eb30f59ef9968c636"
+    "tests/cb1/native-peak-lookahead.cpp": "8b3c8fa4b53483182d477eef5ff039815771d7c36121789af77e09e2c46cd558",
+    "docs/cb1/DTM-LOOKAHEAD.md": "a6432a468b1517684eb201a9aca13289c9bab73f55af37333ed57f0b8e32d38f",
+    "packages/mediacenter/kodi/cb1-v2/0099-dtm-lookahead-profile-and-lifecycle.patch": "4def9ada2e4244075f703f5053e15c883c33f86994c447b3b45a3c370f349494",
+    "packages/mediacenter/kodi/cb1-v2/0100-dtm-lookahead-order-and-decoder-eof.patch": "ca9aed2281af754b8261497e0ce18425b9b60e5697a3a99b4b2134d20699706d",
+    "packages/mediacenter/kodi/cb1-v2/0101-native-dtm-gpu-qualification.patch": "c0f5c129139d9f28b04e3e1569e69aa519223df4c0b343fa21594cee1ddb2399",
+    "packages/mediacenter/kodi/cb1-v2/0102-dtm-gpu-disjoint-guard.patch": "146602fe95efb2840c4a7c1762bb15d38700ba16b411b934cd97b3b0583ea7f7"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

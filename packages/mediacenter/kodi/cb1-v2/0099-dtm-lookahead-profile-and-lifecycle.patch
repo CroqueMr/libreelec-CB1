@@ -1,0 +1,872 @@
+From 9eea10e8ef739ff419e4273d03aad7f9a5831571 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 07:56:34 +0100
+Subject: [PATCH] kodi: enable native DTM look-ahead by profile
+
+---
+ system/cb1-studio/index.html                  |  31 +-
+ system/cb1-studio/studio-language.js          | 273 ++++++++++++++++++
+ system/cb1-studio/studio.css                  |  24 +-
+ system/cb1-studio/studio.js                   |  38 +--
+ xbmc/cores/VideoPlayer/CB1ProcessingConfig.h  |   1 +
+ xbmc/cores/VideoPlayer/CB1ProcessingService.h |   2 +-
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  |   6 +
+ xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  |   1 +
+ .../HwDecRender/RendererVAAPIGLES.cpp         |   9 +-
+ .../HwDecRender/RendererVAAPIGLES.h           |   2 +
+ .../VideoRenderers/LinuxRendererGLES.cpp      |  24 +-
+ .../VideoRenderers/LinuxRendererGLES.h        |   2 +
+ .../VideoRenderers/NativePeakLookahead.h      |  16 +-
+ .../VideoRenderers/NativeStudioPeak.cpp       |  19 +-
+ .../VideoRenderers/NativeStudioPeak.h         |   3 +-
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp |   3 +
+ xbmc/windowing/gbm/drm/DRMUtils.cpp           |   3 +-
+ xbmc/windowing/gbm/drm/DRMUtils.h             |   2 +
+ 18 files changed, 419 insertions(+), 40 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index fbc64f0..49d2589 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -158,17 +158,20 @@
+                       <input type="number" id="adaptation-speed" min="0.5" max="2" step="0.1"><span>×</span>
+                     </span></div>
+                     <div id="adaptation-speed-help" popover="auto" aria-labelledby="adaptation-speed-title">
+-                      <h3 id="adaptation-speed-title">Adaptation speed</h3>
++                      <h3 id="adaptation-speed-title">DTM response</h3>
+                       <input type="range" id="adaptation-speed-help-range" min="0.5" max="2" step="0.1">
+                       <output id="adaptation-speed-readout" for="adaptation-speed-help-range"></output>
+                       <div class="speed-ends"><span id="adaptation-speed-smoother">Smoother</span>
+                         <span id="adaptation-speed-faster">Faster</span></div>
+-                      <p id="adaptation-speed-example">Example · Peak rises from 400 to 800 nits</p>
++                      <label class="speed-lookahead" for="dtm-look-ahead">
++                        <input type="checkbox" id="dtm-look-ahead" aria-describedby="dtm-look-ahead-scope">
++                        <span data-i18n="Look-ahead">Look-ahead</span>
++                      </label>
++                      <small class="muted" id="dtm-look-ahead-scope" data-i18n="Available on eligible AMD HDR10 Native playback.">Available on eligible AMD HDR10 Native playback.</small>
++                      <p id="adaptation-speed-example">Example · Highlights rise within a shot</p>
+                       <svg id="adaptation-speed-plot" viewBox="0 0 310 131" role="img">
+                         <path class="speed-grid" d="M37 14H304 M37 56H304 M37 98H304 M67 14V98"/>
+                         <path class="speed-measured" d="M37 98H67V14H304"/>
+-                        <path id="adaptation-speed-slow" class="speed-slow"/>
+-                        <path id="adaptation-speed-fast" class="speed-fast"/>
+                         <path id="adaptation-speed-active" class="speed-active"/>
+                         <g text-anchor="end">
+                           <text x="31" y="18">800</text><text x="31" y="60">600</text><text x="31" y="102">400</text>
+@@ -176,14 +179,24 @@
+                         <g text-anchor="middle">
+                           <text x="67" y="113">0</text><text x="126" y="113">2</text><text x="185" y="113">4</text>
+                           <text x="245" y="113">6</text><text x="304" y="113">8</text>
+-                          <text x="185" y="129" id="adaptation-speed-frames">Analysed frames</text>
++                          <text x="185" y="129" id="adaptation-speed-frames">Successive measurements</text>
+                         </g>
+                       </svg>
+                       <div class="speed-legend">
+-                        <span class="speed-slow" id="adaptation-speed-legend-slow">0.5×</span>
+-                        <span class="speed-active" id="adaptation-speed-legend">1.0×</span>
+-                        <span class="speed-fast" id="adaptation-speed-legend-fast">2.0×</span>
+-                        <span class="speed-measured" id="adaptation-speed-measured">Measured peak</span>
++                        <span class="speed-active" id="adaptation-speed-legend">Response at 1.0×</span>
++                        <span class="speed-measured" id="adaptation-speed-measured">Measured highlight peak</span>
++                      </div>
++                      <div class="lookahead-timing">
++                        <p data-i18n="Example for a sampled frame">Example for a sampled frame</p>
++                        <div class="lookahead-lanes">
++                          <span class="lookahead-draw" data-i18n="First draw of frame N">First draw of frame N</span>
++                          <strong class="speed-active" data-i18n="With look-ahead">With look-ahead</strong>
++                          <span class="lookahead-before" data-i18n="Prepare while queued">Prepare while queued</span>
++                          <span class="lookahead-at" data-i18n="Use if ready">Use if ready</span>
++                          <strong data-i18n="Without look-ahead">Without look-ahead</strong>
++                          <span class="lookahead-before"></span>
++                          <span class="lookahead-after" data-i18n="Sample after draw, then use when ready">Sample after draw, then use when ready</span>
++                        </div>
+                       </div>
+                     </div>
+                   </div>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 926b151..28e500a 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -287,3 +287,276 @@ studioNativeEnglish["41271"] = "Choose the colour gamut for SDR output. Auto fol
+     Object.assign(studioTranslations[locale],Object.fromEntries(labels.map((label,index)=>[label,values[index]])));
+   Object.assign(studioTranslations.fr_ca,Object.fromEntries(labels.map(label=>[label,studioTranslations.fr_fr[label]])));
+ }
++
++Object.assign(studioTranslations.fr_fr, {
++  "DTM response": "Réponse du DTM",
++  "Look-ahead": "Anticipation",
++  "Available on eligible AMD HDR10 Native playback.": "Disponible en lecture HDR10 Native compatible sur AMD.",
++  "Example · Highlights rise within a shot": "Exemple · Les hautes lumières montent dans un plan",
++  "Successive measurements": "Mesures successives",
++  "Measured highlight peak": "Pic lumineux mesuré",
++  "Response at {speed}": "Réponse à {speed}",
++  "Response to a brighter peak over successive measurements.": "Réponse à un pic plus élevé au fil des mesures.",
++  "Example for a sampled frame": "Exemple pour une image échantillonnée",
++  "First draw of frame N": "Premier rendu de l’image N",
++  "With look-ahead": "Avec anticipation",
++  "Without look-ahead": "Sans anticipation",
++  "Prepare while queued": "Préparer en file",
++  "Use if ready": "Utiliser si prête",
++  "Sample after draw, then use when ready": "Mesurer après le rendu, puis utiliser dès que la mesure est prête"
++});
++Object.assign(studioTranslations.de_de, {
++  "DTM response": "DTM-Reaktion",
++  "Look-ahead": "Vorausschau",
++  "Available on eligible AMD HDR10 Native playback.": "Auf kompatibler AMD-Hardware bei HDR10 Native verfügbar.",
++  "Example · Highlights rise within a shot": "Beispiel · Spitzlichter werden in einer Szene heller",
++  "Successive measurements": "Aufeinanderfolgende Messungen",
++  "Measured highlight peak": "Gemessene Spitzlichter",
++  "Response at {speed}": "Reaktion bei {speed}",
++  "Response to a brighter peak over successive measurements.": "Reaktion auf eine höhere Lichtspitze über mehrere Messungen.",
++  "Example for a sampled frame": "Beispiel für ein gemessenes Bild",
++  "First draw of frame N": "Erste Darstellung von Bild N",
++  "With look-ahead": "Mit Vorausschau",
++  "Without look-ahead": "Ohne Vorausschau",
++  "Prepare while queued": "In der Warteschlange vorbereiten",
++  "Use if ready": "Verwenden, wenn bereit",
++  "Sample after draw, then use when ready": "Nach der Darstellung messen und verwenden, sobald der Wert vorliegt"
++});
++Object.assign(studioTranslations.es_es, {
++  "DTM response": "Respuesta del DTM",
++  "Look-ahead": "Anticipación",
++  "Available on eligible AMD HDR10 Native playback.": "Disponible en HDR10 Native compatible con AMD.",
++  "Example · Highlights rise within a shot": "Ejemplo · Aumentan las altas luces en un plano",
++  "Successive measurements": "Mediciones sucesivas",
++  "Measured highlight peak": "Pico de luz medido",
++  "Response at {speed}": "Respuesta a {speed}",
++  "Response to a brighter peak over successive measurements.": "Respuesta a un pico mayor en mediciones sucesivas.",
++  "Example for a sampled frame": "Ejemplo para un fotograma medido",
++  "First draw of frame N": "Primer renderizado del fotograma N",
++  "With look-ahead": "Con anticipación",
++  "Without look-ahead": "Sin anticipación",
++  "Prepare while queued": "Preparar en cola",
++  "Use if ready": "Usar si está lista",
++  "Sample after draw, then use when ready": "Medir tras el renderizado y usar cuando esté lista"
++});
++Object.assign(studioTranslations.it_it, {
++  "DTM response": "Risposta DTM",
++  "Look-ahead": "Anticipo",
++  "Available on eligible AMD HDR10 Native playback.": "Disponibile con HDR10 Native compatibile su AMD.",
++  "Example · Highlights rise within a shot": "Esempio · Le alte luci aumentano nella stessa inquadratura",
++  "Successive measurements": "Misurazioni successive",
++  "Measured highlight peak": "Picco misurato",
++  "Response at {speed}": "Risposta a {speed}",
++  "Response to a brighter peak over successive measurements.": "Risposta a un picco più alto nelle misurazioni successive.",
++  "Example for a sampled frame": "Esempio per un fotogramma campionato",
++  "First draw of frame N": "Primo rendering del fotogramma N",
++  "With look-ahead": "Con anticipo",
++  "Without look-ahead": "Senza anticipo",
++  "Prepare while queued": "Prepara in coda",
++  "Use if ready": "Usa se pronta",
++  "Sample after draw, then use when ready": "Misura dopo il rendering e usa quando pronta"
++});
++Object.assign(studioTranslations.ja_jp, {
++  "DTM response": "DTM応答",
++  "Look-ahead": "先読み",
++  "Available on eligible AMD HDR10 Native playback.": "対応するAMDのHDR10 Native再生で利用できます。",
++  "Example · Highlights rise within a shot": "例 · 同じショット内でハイライトが明るくなる",
++  "Successive measurements": "連続測定",
++  "Measured highlight peak": "測定したハイライトのピーク",
++  "Response at {speed}": "{speed}での応答",
++  "Response to a brighter peak over successive measurements.": "より明るいピークに対する連続測定での応答。",
++  "Example for a sampled frame": "測定対象フレームの例",
++  "First draw of frame N": "フレームNの最初の描画",
++  "With look-ahead": "先読みあり",
++  "Without look-ahead": "先読みなし",
++  "Prepare while queued": "キュー内で測定を準備",
++  "Use if ready": "準備できたら使用",
++  "Sample after draw, then use when ready": "描画後に測定し、結果が出たら使用"
++});
++Object.assign(studioTranslations.ko_kr, {
++  "DTM response": "DTM 응답",
++  "Look-ahead": "미리 분석",
++  "Available on eligible AMD HDR10 Native playback.": "지원되는 AMD HDR10 Native 재생에서 사용할 수 있습니다.",
++  "Example · Highlights rise within a shot": "예시 · 한 장면에서 밝은 부분이 더 밝아짐",
++  "Successive measurements": "연속 측정",
++  "Measured highlight peak": "측정된 하이라이트 피크",
++  "Response at {speed}": "{speed} 응답",
++  "Response to a brighter peak over successive measurements.": "연속 측정에서 더 밝은 피크에 대한 응답입니다.",
++  "Example for a sampled frame": "측정한 프레임 예시",
++  "First draw of frame N": "프레임 N의 첫 렌더링",
++  "With look-ahead": "미리 분석 사용",
++  "Without look-ahead": "미리 분석 끔",
++  "Prepare while queued": "대기열에서 준비",
++  "Use if ready": "준비되면 사용",
++  "Sample after draw, then use when ready": "렌더링 후 측정하고 결과가 준비되면 사용"
++});
++Object.assign(studioTranslations.nl_nl, {
++  "DTM response": "DTM-respons",
++  "Look-ahead": "Vooruitkijken",
++  "Available on eligible AMD HDR10 Native playback.": "Beschikbaar bij ondersteunde AMD HDR10 Native-weergave.",
++  "Example · Highlights rise within a shot": "Voorbeeld · Hooglichten worden feller binnen een shot",
++  "Successive measurements": "Opeenvolgende metingen",
++  "Measured highlight peak": "Gemeten hooglichtpiek",
++  "Response at {speed}": "Respons bij {speed}",
++  "Response to a brighter peak over successive measurements.": "Respons op een hogere piek bij opeenvolgende metingen.",
++  "Example for a sampled frame": "Voorbeeld voor een gemeten frame",
++  "First draw of frame N": "Eerste weergave van frame N",
++  "With look-ahead": "Met vooruitkijken",
++  "Without look-ahead": "Zonder vooruitkijken",
++  "Prepare while queued": "Voorbereiden in de wachtrij",
++  "Use if ready": "Gebruiken indien gereed",
++  "Sample after draw, then use when ready": "Na de weergave meten en gebruiken zodra gereed"
++});
++Object.assign(studioTranslations.pl_pl, {
++  "DTM response": "Reakcja DTM",
++  "Look-ahead": "Wyprzedzenie",
++  "Available on eligible AMD HDR10 Native playback.": "Dostępne przy obsługiwanym odtwarzaniu AMD HDR10 Native.",
++  "Example · Highlights rise within a shot": "Przykład · Jasne partie zyskują jasność w ujęciu",
++  "Successive measurements": "Kolejne pomiary",
++  "Measured highlight peak": "Zmierzony szczyt jasności",
++  "Response at {speed}": "Reakcja przy {speed}",
++  "Response to a brighter peak over successive measurements.": "Reakcja na wyższy szczyt w kolejnych pomiarach.",
++  "Example for a sampled frame": "Przykład dla zmierzonej klatki",
++  "First draw of frame N": "Pierwsze wyświetlenie klatki N",
++  "With look-ahead": "Z wyprzedzeniem",
++  "Without look-ahead": "Bez wyprzedzenia",
++  "Prepare while queued": "Przygotuj w kolejce",
++  "Use if ready": "Użyj, jeśli gotowy",
++  "Sample after draw, then use when ready": "Zmierz po wyświetleniu i użyj, gdy pomiar jest gotowy"
++});
++Object.assign(studioTranslations.pt_br, {
++  "DTM response": "Resposta do DTM",
++  "Look-ahead": "Antecipação",
++  "Available on eligible AMD HDR10 Native playback.": "Disponível em reprodução HDR10 Native compatível na AMD.",
++  "Example · Highlights rise within a shot": "Exemplo · As altas luzes aumentam no mesmo plano",
++  "Successive measurements": "Medições sucessivas",
++  "Measured highlight peak": "Pico de brilho medido",
++  "Response at {speed}": "Resposta a {speed}",
++  "Response to a brighter peak over successive measurements.": "Resposta a um pico mais alto ao longo das medições.",
++  "Example for a sampled frame": "Exemplo de um quadro medido",
++  "First draw of frame N": "Primeira renderização do quadro N",
++  "With look-ahead": "Com antecipação",
++  "Without look-ahead": "Sem antecipação",
++  "Prepare while queued": "Preparar na fila",
++  "Use if ready": "Usar se disponível",
++  "Sample after draw, then use when ready": "Medir após renderizar e usar quando estiver pronto"
++});
++Object.assign(studioTranslations.pt_pt, {
++  "DTM response": "Resposta do DTM",
++  "Look-ahead": "Antecipação",
++  "Available on eligible AMD HDR10 Native playback.": "Disponível na reprodução HDR10 Native compatível em AMD.",
++  "Example · Highlights rise within a shot": "Exemplo · As altas luzes aumentam no mesmo plano",
++  "Successive measurements": "Medições sucessivas",
++  "Measured highlight peak": "Pico de brilho medido",
++  "Response at {speed}": "Resposta a {speed}",
++  "Response to a brighter peak over successive measurements.": "Resposta a um pico mais alto ao longo das medições.",
++  "Example for a sampled frame": "Exemplo de um fotograma medido",
++  "First draw of frame N": "Primeira renderização do fotograma N",
++  "With look-ahead": "Com antecipação",
++  "Without look-ahead": "Sem antecipação",
++  "Prepare while queued": "Preparar na fila",
++  "Use if ready": "Usar se disponível",
++  "Sample after draw, then use when ready": "Medir após renderizar e usar quando estiver pronto"
++});
++Object.assign(studioTranslations.ru_ru, {
++  "DTM response": "Отклик DTM",
++  "Look-ahead": "Упреждение",
++  "Available on eligible AMD HDR10 Native playback.": "Доступно при совместимом воспроизведении HDR10 Native на AMD.",
++  "Example · Highlights rise within a shot": "Пример · Светлые участки ярче в пределах сцены",
++  "Successive measurements": "Последовательные измерения",
++  "Measured highlight peak": "Измеренный пик яркости",
++  "Response at {speed}": "Отклик при {speed}",
++  "Response to a brighter peak over successive measurements.": "Отклик на более высокий пик в серии измерений.",
++  "Example for a sampled frame": "Пример для измеряемого кадра",
++  "First draw of frame N": "Первый вывод кадра N",
++  "With look-ahead": "С упреждением",
++  "Without look-ahead": "Без упреждения",
++  "Prepare while queued": "Подготовить в очереди",
++  "Use if ready": "Применить, если готово",
++  "Sample after draw, then use when ready": "Измерить после вывода и применить по готовности"
++});
++Object.assign(studioTranslations.tr_tr, {
++  "DTM response": "DTM tepkisi",
++  "Look-ahead": "Önceden analiz",
++  "Available on eligible AMD HDR10 Native playback.": "Uyumlu AMD HDR10 Native oynatımında kullanılabilir.",
++  "Example · Highlights rise within a shot": "Örnek · Aynı planda parlak alanlar güçlenir",
++  "Successive measurements": "Ardışık ölçümler",
++  "Measured highlight peak": "Ölçülen parlaklık zirvesi",
++  "Response at {speed}": "{speed} tepkisi",
++  "Response to a brighter peak over successive measurements.": "Ardışık ölçümlerde daha parlak bir zirveye verilen tepki.",
++  "Example for a sampled frame": "Ölçülen bir kare örneği",
++  "First draw of frame N": "N karesinin ilk çizimi",
++  "With look-ahead": "Önceden analizle",
++  "Without look-ahead": "Önceden analiz olmadan",
++  "Prepare while queued": "Kuyruktayken hazırla",
++  "Use if ready": "Hazırsa kullan",
++  "Sample after draw, then use when ready": "Çizimden sonra ölç ve hazır olunca kullan"
++});
++Object.assign(studioTranslations.zh_cn, {
++  "DTM response": "DTM 响应",
++  "Look-ahead": "前瞻",
++  "Available on eligible AMD HDR10 Native playback.": "适用于 AMD 上支持的 HDR10 Native 播放。",
++  "Example · Highlights rise within a shot": "示例 · 同一镜头内高光变亮",
++  "Successive measurements": "连续测量",
++  "Measured highlight peak": "测得的高光峰值",
++  "Response at {speed}": "{speed} 时的响应",
++  "Response to a brighter peak over successive measurements.": "连续测量中对更亮峰值的响应。",
++  "Example for a sampled frame": "采样帧示例",
++  "First draw of frame N": "第 N 帧的首次渲染",
++  "With look-ahead": "启用前瞻",
++  "Without look-ahead": "关闭前瞻",
++  "Prepare while queued": "在队列中准备",
++  "Use if ready": "就绪时使用",
++  "Sample after draw, then use when ready": "渲染后测量，就绪时使用"
++});
++Object.assign(studioTranslations.zh_tw, {
++  "DTM response": "DTM 反應",
++  "Look-ahead": "前瞻",
++  "Available on eligible AMD HDR10 Native playback.": "適用於 AMD 上支援的 HDR10 Native 播放。",
++  "Example · Highlights rise within a shot": "範例 · 同一鏡頭內亮部變亮",
++  "Successive measurements": "連續測量",
++  "Measured highlight peak": "測得的亮部峰值",
++  "Response at {speed}": "{speed} 時的反應",
++  "Response to a brighter peak over successive measurements.": "連續測量中對更亮峰值的反應。",
++  "Example for a sampled frame": "取樣影格範例",
++  "First draw of frame N": "第 N 幀首次算圖",
++  "With look-ahead": "開啟前瞻",
++  "Without look-ahead": "關閉前瞻",
++  "Prepare while queued": "在佇列中準備",
++  "Use if ready": "備妥時使用",
++  "Sample after draw, then use when ready": "算圖後測量，備妥時使用"
++});
++Object.assign(studioTranslations.hu_hu, {
++  "DTM response": "DTM-válasz",
++  "Look-ahead": "Előretekintés",
++  "Available on eligible AMD HDR10 Native playback.": "Kompatibilis AMD HDR10 Native lejátszásnál érhető el.",
++  "Example · Highlights rise within a shot": "Példa · A csúcsfények egy snitten belül erősödnek",
++  "Successive measurements": "Egymást követő mérések",
++  "Measured highlight peak": "Mért csúcsfény",
++  "Response at {speed}": "Válasz {speed} sebességnél",
++  "Response to a brighter peak over successive measurements.": "Válasz egy magasabb csúcsra egymást követő mérések során.",
++  "Example for a sampled frame": "Példa egy mintavételezett képkockára",
++  "First draw of frame N": "Az N képkocka első megjelenítése",
++  "With look-ahead": "Előretekintéssel",
++  "Without look-ahead": "Előretekintés nélkül",
++  "Prepare while queued": "Előkészítés a sorban",
++  "Use if ready": "Használat, ha kész",
++  "Sample after draw, then use when ready": "Mérés megjelenítés után, használat ha elkészült"
++});
++Object.assign(studioTranslations.fr_ca, {
++  "DTM response": "Réponse du DTM",
++  "Look-ahead": "Anticipation",
++  "Available on eligible AMD HDR10 Native playback.": "Disponible en lecture HDR10 Native compatible sur AMD.",
++  "Example · Highlights rise within a shot": "Exemple · Les hautes lumières montent dans un plan",
++  "Successive measurements": "Mesures successives",
++  "Measured highlight peak": "Pic lumineux mesuré",
++  "Response at {speed}": "Réponse à {speed}",
++  "Response to a brighter peak over successive measurements.": "Réponse à un pic plus élevé au fil des mesures.",
++  "Example for a sampled frame": "Exemple pour une image échantillonnée",
++  "First draw of frame N": "Premier rendu de l’image N",
++  "With look-ahead": "Avec anticipation",
++  "Without look-ahead": "Sans anticipation",
++  "Prepare while queued": "Préparer en file",
++  "Use if ready": "Utiliser si prête",
++  "Sample after draw, then use when ready": "Mesurer après le rendu, puis utiliser dès que la mesure est prête"
++});
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index c025cf8..94bab9f 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -641,12 +641,32 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #adaptation-speed-info { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
+ #adaptation-speed-control input[type=number] { width:32px; }
+ #adaptation-speed-help {
+-  position:fixed; inset:auto; margin:0; width:min(350px,calc(100vw - 24px));
++  position:fixed; inset:auto; margin:0; width:min(410px,calc(100vw - 24px));
+   padding:12px 14px; color:var(--text); background:var(--panel);
+   border:1px solid var(--line); border-radius:7px; box-shadow:0 6px 18px #0007;
+   overflow:auto;
+ }
+ #adaptation-speed-help h3 { margin:0 0 5px; font-size:.92rem; }
++.speed-lookahead {
++  display:flex; align-items:center; gap:7px; margin:9px 0 2px; width:max-content;
++}
++.speed-lookahead input { accent-color:var(--dynamic-blue); }
++#dtm-look-ahead-scope { display:block; font-size:.73rem; }
++.lookahead-lanes {
++  display:grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr) minmax(0,1fr);
++  align-items:stretch; gap:3px 4px; font-size:.72rem;
++}
++.lookahead-lanes > * { min-width:0; align-self:stretch; text-align:start; padding:3px; }
++.lookahead-draw { grid-column:3; color:var(--muted); border-inline-start:1px dashed var(--line); }
++.lookahead-before { position:relative; color:var(--dynamic-blue); }
++.lookahead-before:not(:empty)::after {
++  content:"→"; display:block; text-align:end; line-height:1; border-bottom:1px solid currentColor;
++}
++.lookahead-at, .lookahead-after { border-inline-start:1px dashed var(--line); }
++.lookahead-at { color:var(--dynamic-blue); }
++.lookahead-after { color:var(--muted); }
++.lookahead-after::after { content:""; display:block; border-bottom:1px dotted currentColor; margin-top:5px; }
++
+ #adaptation-speed-help input[type=range] {
+   width:calc(100% - 61px); height:24px; margin:0 8px 0 0; vertical-align:middle; accent-color:var(--dynamic-blue);
+ }
+@@ -660,8 +680,6 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #adaptation-speed-plot path { fill:none; }
+ #adaptation-speed-plot .speed-grid { stroke:#39464a; stroke-width:1; }
+ #adaptation-speed-help .speed-active { color:var(--dynamic-blue); }
+-#adaptation-speed-help .speed-slow { color:#91adba; stroke-dasharray:4 3; }
+-#adaptation-speed-help .speed-fast { color:#d5e5ec; stroke-dasharray:1.5 3; }
+ #adaptation-speed-help .speed-measured { color:var(--muted); stroke-dasharray:5 4; }
+ #adaptation-speed-plot path:not(.speed-grid) { stroke:currentColor; stroke-width:1.4; }
+ #adaptation-speed-plot path.speed-active { stroke-width:2.4; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 24d3967..5dec588 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1195,7 +1195,8 @@ function startStudio() {
+   bindBaseSteps('output-peak-nits','anchorNits','output peak');
+   bindBaseSteps('expansion-start-nits','anchorNits','expansion start');
+   const speedInput=$('adaptation-speed'),speedInfo=$('adaptation-speed-info'),
+-    speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-help-range');
++    speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-help-range'),
++    lookAhead=$('dtm-look-ahead');
+   const formatSpeed=value=>value.toFixed(1)+'×';
+ 
+   function speedPath(speed){
+@@ -1208,39 +1209,34 @@ function startStudio() {
+     return 'M37 98 L'+points.join(' L');
+   }
+   function renderSpeedExample(value){
+-    const active=$('adaptation-speed-active'),key=String(value);
+-    if(active.dataset.speed===key)return;
++    const active=$('adaptation-speed-active');
+     $('adaptation-speed-readout').value=formatSpeed(value);
+-    $('adaptation-speed-legend').textContent=formatSpeed(value);
++    $('adaptation-speed-legend').textContent=t('Response at {speed}').replace('{speed}',formatSpeed(value));
+     active.setAttribute('d',speedPath(value));
+-    active.dataset.speed=key;
+-    for(const [role,reference] of [['slow',.5],['fast',2]]){
+-      const path=$('adaptation-speed-'+role),label=$('adaptation-speed-legend-'+role);
+-      path.setAttribute('d',speedPath(reference));
+-      if(reference===value)path.setAttribute('display','none');
+-      else path.removeAttribute('display');
+-      label.hidden=reference===value;
+-    }
+   }
+ 
+   function renderSpeed(value,disabled){
+     speedInput.disabled=disabled;
+     speedInfo.disabled=$('adaptation-speed-control').hidden;
+     speedRange.disabled=disabled;
++    lookAhead.disabled=disabled;
++    lookAhead.checked=draft?.lookAhead!==false;
+     speedRange.setAttribute('aria-label',t('Adaptation speed'));
+     const label=speedInput.labels[0];
+     const long=t('Adaptation speed');
+     label.title=long;
+     speedInput.setAttribute('aria-label',long);
+     speedInfo.setAttribute('aria-label',t('How adaptation speed works'));
+-    $('adaptation-speed-title').textContent=long;
++    $('adaptation-speed-title').textContent=t('DTM response');
++    for(const entry of speedHelp.querySelectorAll('[data-i18n]'))
++      entry.textContent=t(entry.dataset.i18n);
+     $('adaptation-speed-smoother').textContent=t('Smoother');
+     $('adaptation-speed-faster').textContent=t('Faster');
+-    $('adaptation-speed-example').textContent=t('Example · Peak rises from 400 to 800 nits');
+-    $('adaptation-speed-frames').textContent=t('Analysed frames');
+-    $('adaptation-speed-measured').textContent=t('Measured peak');
++    $('adaptation-speed-example').textContent=t('Example · Highlights rise within a shot');
++    $('adaptation-speed-frames').textContent=t('Successive measurements');
++    $('adaptation-speed-measured').textContent=t('Measured highlight peak');
+     $('adaptation-speed-plot').setAttribute('aria-label',
+-      t('Response to a brighter peak over successive analysed frames.'));
++      t('Response to a brighter peak over successive measurements.'));
+     if($('adaptation-speed-control').hidden&&speedHelp.matches(':popover-open'))
+       speedHelp.hidePopover();
+     if(document.activeElement===speedRange&&!disabled)return;
+@@ -1275,6 +1271,14 @@ function startStudio() {
+     if(speedHelp.matches(':popover-open'))speedHelp.hidePopover();
+     else openCurvePopover(speedInfo,speedHelp);
+   });
++  bind('dtm-look-ahead',e=>{
++    if(lookAhead.disabled||!isDynamicBase(draft?.advanced?.baseCurve))return;
++    const enabled=e.target.checked;
++    return changeTone(candidate=>{
++      if(enabled)delete candidate.lookAhead;
++      else candidate.lookAhead=false;
++    });
++  },'change');
+   speedHelp.addEventListener('toggle',()=>
+     speedInfo.setAttribute('aria-expanded',String(speedHelp.matches(':popover-open'))));
+ 
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingConfig.h b/xbmc/cores/VideoPlayer/CB1ProcessingConfig.h
+index fd52fbd..2ba4127 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingConfig.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingConfig.h
+@@ -17,5 +17,6 @@ struct Config : dvbridge_curve_config
+ {
+   std::shared_ptr<const Lut1D> lutOwner{};
+   LutXY lldvPrimaries{};
++  bool lookAhead{};
+ };
+ }
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index db88a03..66eea98 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -171,7 +171,7 @@ public:
+   static const char* ReadDraft(Json row, ToneCurves::Curve& profile)
+   {
+     if (!Fields(row, {"name", "route", "targetNits", "curveEnabled", "points", "tweaks"},
+-                {"whiteNits", "blackNits", "gamma", "gamut", "lut", "advanced", "clf"}) ||
++                {"whiteNits", "blackNits", "gamma", "gamut", "lut", "advanced", "clf", "lookAhead"}) ||
+         !ValidName(row["name"]) || !Unsigned(row["route"]) || row["route"] > 3 ||
+         !row["targetNits"].is_number() || !row["curveEnabled"].is_boolean() ||
+         !row["points"].is_array() || !row["tweaks"].is_object())
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index f4b8421..654e85f 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -331,6 +331,7 @@ struct Curve
+   Processing::Tweaks tweaks{};
+   std::shared_ptr<const Processing::Lut1D> lut;
+   std::optional<AdvancedSettings> advanced;
++  bool lookAhead{true};
+ };
+ 
+ inline bool HasConversionPreset(const Curve& curve)
+@@ -1192,6 +1193,9 @@ inline bool Decode(const Json& doc, Snapshot& state)
+     curve.blackNits = row.value("blackNits", -1.0f);
+     curve.gamma = row.value("gamma", 0.0f);
+     curve.gamut = row.value("gamut", 0);
++    if (row.contains("lookAhead") && !row.at("lookAhead").is_boolean())
++      return false;
++    curve.lookAhead = row.value("lookAhead", true);
+     if ((version < 3 && row.contains("lut")) ||
+         (version < 4 && (row.contains("advanced") || row.contains("clf"))) ||
+         (row.contains("lut") && row.contains("clf")))
+@@ -1312,6 +1316,8 @@ inline Json Encode(const Snapshot& state)
+                       {"route", static_cast<unsigned>(curve.route)}, {"targetNits", curve.targetNits},
+                       {"whiteNits", curve.whiteNits}, {"blackNits", curve.blackNits},
+                       {"gamma", curve.gamma}, {"gamut", curve.gamut}, {"points", std::move(points)}};
++    if (!curve.lookAhead)
++      row["lookAhead"] = false;
+     if (!curve.curveEnabled || !curve.tweaks.Neutral())
+     {
+       version=std::max(version,3u);
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index 649d2a6..04bc345 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -152,6 +152,7 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+   config.conversion_preset = false;
+   config.compressor = {};
+   config.hdr_mapping = {};
++  config.lookAhead = adjusted && HasDynamicCompression(curve) && curve.lookAhead;
+   config.lutOwner.reset();
+   const auto route = RenderRoute(config.source_hdr, config.output_hdr10);
+   const auto selected = circuit ? circuit : ManagedCircuit(route);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp
+index d9811ef..3682d7c 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp
+@@ -464,11 +464,16 @@ void CRendererVAAPIGLES::DeleteTexture(int index)
+ }
+ 
+ bool CRendererVAAPIGLES::UploadTexture(int index)
++{
++  return UploadTexture(index, true);
++}
++
++bool CRendererVAAPIGLES::UploadTexture(int index, [[maybe_unused]] bool publishImport)
+ {
+ #ifdef HAVE_DVBRIDGE
+   auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+       CServiceBroker::GetWinSystem());
+-  if (window) window->ObserveDVImport({}, {}, false);
++  if (publishImport && window) window->ObserveDVImport({}, {}, false);
+ #endif
+   if (!m_isVAAPIBuffer)
+   {
+@@ -549,7 +554,7 @@ bool CRendererVAAPIGLES::UploadTexture(int index)
+ 
+   CalculateTextureSourceRects(index, 3);
+ #ifdef HAVE_DVBRIDGE
+-  if (window && buf.doviSourcePicture)
++  if (publishImport && window && buf.doviSourcePicture)
+   {
+     const bool layout = m_vaapiFourcc == VA_FOURCC_NV12 || m_vaapiFourcc == VA_FOURCC_P010 ||
+         m_vaapiFourcc == VA_FOURCC_P012 || m_vaapiFourcc == VA_FOURCC_P016;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.h
+index 1716a54..db5ba3b 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.h
+@@ -79,7 +79,9 @@ protected:
+ 
+   // textures
+   bool UploadTexture(int index) override;
++  bool UploadTexture(int index, bool publishImport);
+ #ifdef HAVE_DVBRIDGE
++  bool UploadNativePeakTexture(int index) override { return UploadTexture(index, false); }
+   bool SupportsNativePeakLookahead() const override
+   {
+     return m_isVAAPIBuffer && m_vaapiFourcc == VA_FOURCC_P010;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index a2d58a0..5c947b1 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2301,6 +2301,7 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
+   }
+   if (m_dvRequested)
+   {
++    ResetNativePeakLookahead();
+     m_reportedUpscaler = -2;
+     const bool rendered = m_currentField == FIELD_FULL && RenderDVBridge(index);
+     AfterRenderHook(index);
+@@ -2689,6 +2690,12 @@ void CLinuxRendererGLES::StageNativeCurve(const NativeCurveDraw& draw, const CPi
+       SampleNativeStudioPeak(draw, buffer);
+   }
+ }
++void CLinuxRendererGLES::ResetNativePeakLookahead()
++{
++  if (m_nativeDynamicPeak && m_nativeDynamicPeak->UsesLookahead())
++    m_nativeDynamicPeak.reset();
++}
++
+ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNativeCurve(
+     const CPictureBuffer& buffer, int field, CB1::Processing::Config* scaledProfile,
+     bool multipass)
+@@ -2704,8 +2711,13 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+   const auto preferences=rawSDR ? *rawSDR : DVBRIDGE::FrameOutputSettings();
+   const auto native = NativeCircuitForFrame(buffer.curveSource, preferences);
+   if (!native)
++  {
++    ResetNativePeakLookahead();
+     return {};
++  }
+   const auto circuit = *native;
++  if (circuit != CurveCircuit::Hdr10Native)
++    ResetNativePeakLookahead();
+   const auto format = DomainForNativeCircuit(circuit);
+   NativeCurveDraw draw{};
+   draw.circuit = circuit;
+@@ -2787,6 +2799,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+   }
+   if (!draw.available)
+   {
++    ResetNativePeakLookahead();
+     RefuseNativeCurve(draw, buffer, requested);
+     return draw;
+   }
+@@ -2799,6 +2812,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+   auto resolved = RunningCurves::Get().ConfiguredCurve(circuit, config, preferences, draw.name);
+   if (!resolved)
+   {
++    ResetNativePeakLookahead();
+     RefuseNativeCurve(draw, buffer, requested);
+     return draw;
+   }
+@@ -2814,10 +2828,12 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+   {
+     if (!m_nativeDynamicPeak)
+       m_nativeDynamicPeak = std::make_unique<NativeDynamicPeak>();
+-    draw.lookahead = PeakLookaheadDepth() && !scaledProfile && !multipass &&
+-        !UsesSinglePassConvolution() &&
++    const bool lookaheadEligible = circuit == CurveCircuit::Hdr10Native &&
++        !scaledProfile && !multipass && !UsesSinglePassConvolution() &&
+         m_fps > 0 && m_fps <= 30 && buffer.curveSource == StreamHdrType::HDR_TYPE_HDR10 &&
+-        !buffer.doviMetadata.Size() && SupportsNativePeakLookahead();
++        !buffer.doviMetadata.Size() && SupportsNativePeakLookahead() &&
++        window->GetDrm() && window->GetDrm()->IsAmdGpu();
++    draw.lookahead = UsePeakLookahead(resolved->lookAhead, lookaheadEligible, PeakLookaheadDepth());
+     base.source_peak = m_nativeDynamicPeak->Begin(buffer.informationGeneration, resolved->revision,
+         {buffer.sourceSerial, buffer.hdr10PlusCurvePts}, base.dynamic.adaptation_speed,
+         draw.lookahead);
+@@ -3152,7 +3168,7 @@ void CLinuxRendererGLES::SampleNativeYuvPeak(const NativeCurveDraw& draw, const
+         queued.m_srcColTransfer == buf.m_srcColTransfer && queued.m_srcBits == buf.m_srcBits &&
+         queued.m_srcTextureBits == buf.m_srcTextureBits &&
+         queued.m_srcFullRange == buf.m_srcFullRange && !m_nativeDynamicPeak->HasSample(future) &&
+-        UploadTexture(slot))
++        UploadNativePeakTexture(slot))
+     {
+       ReplayNativeYuvPeak(draw, queued, false);
+       AfterRenderHook(slot);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 080723b..c6c0495 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -198,6 +198,8 @@ protected:
+   virtual bool RenderDVBridge(int idx);
+   virtual bool BuildDVBridgeLayer(int idx, CDVBridgeGLES::Layer& layer);
+   virtual bool SupportsNativePeakLookahead() const { return false; }
++  virtual bool UploadNativePeakTexture(int index) { return false; }
++  void ResetNativePeakLookahead();
+   void SetNativePeakLookaheadSlot(int index) override { m_nativePeakLookaheadSlot = index; }
+   int m_nativePeakLookaheadSlot{-1};
+   dvbridge_geometry DVBridgeGeometry();
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
+index c3f53cc..464dae1 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
+@@ -14,7 +14,9 @@ constexpr unsigned MAX_PEAK_LOOKAHEAD = 6;
+ 
+ inline unsigned ParsePeakLookahead(const char* setting)
+ {
+-  const std::string_view value = setting ? setting : "";
++  if (!setting)
++    return 2;
++  const std::string_view value = setting;
+   if (value == "2")
+     return 2;
+   if (value == "4")
+@@ -30,6 +32,18 @@ inline unsigned PeakLookaheadDepth()
+   return depth;
+ }
+ 
++inline bool UsePeakLookahead(bool requested, bool eligible, unsigned depth)
++{
++  return requested && eligible && depth > 0;
++}
++
++inline bool TracePeakLookahead()
++{
++  static const bool trace = std::string_view(
++      std::getenv("CB1_DTM_LOOKAHEAD_TRACE") ? std::getenv("CB1_DTM_LOOKAHEAD_TRACE") : "") == "1";
++  return trace;
++}
++
+ inline int PeakLookaheadSlot(const std::deque<int>& queued, unsigned depth)
+ {
+   const size_t lead = std::min<size_t>(queued.size(), depth);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index b4f6f24..b351cda 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -325,7 +325,7 @@ void NativeDynamicPeak::Reset()
+   m_scene = m_presentedScene = {};
+   m_ready.clear();
+   m_pending = m_current = {};
+-  m_generation = m_revision = 0;
++  m_generation = m_revision = m_sceneSerial = m_measuredSerial = 0;
+   m_exactSamples = m_frames = m_cadence = m_width = m_height = 0;
+   m_lookahead = m_pendingFuture = m_sample = m_causalSample = m_exactFrame = m_unavailable = false;
+ }
+@@ -347,9 +347,18 @@ float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, PeakFrame
+   m_sample = advanced && (lookahead || m_causalSample);
+   Collect(adaptationSpeed);
+   if (!lookahead)
++  {
+     m_presentedScene = m_scene;
++    m_measuredSerial = m_sceneSerial;
++  }
+   else if (advanced)
+     PresentLookahead(adaptationSpeed);
++  if (advanced && TracePeakLookahead())
++    CLog::Log(LOGINFO,
++              "CB1 DTM frame: gen={} rev={} serial={} pts={} sample={} ahead={} exact={} peak={} avg={}",
++              m_generation, m_revision, frame.serial, frame.pts,
++              m_unavailable ? 0 : m_measuredSerial, lookahead, lookahead && m_exactFrame,
++              m_unavailable ? 0 : m_presentedScene.mapped_nits, m_presentedScene.average_nits);
+   return m_unavailable ? 0 : m_presentedScene.mapped_nits;
+ }
+ 
+@@ -370,11 +379,13 @@ void NativeDynamicPeak::PresentLookahead(float adaptationSpeed)
+   const auto current = std::find_if(m_ready.begin(), m_ready.end(),
+       [this](const auto& sample) { return sample.frame == m_current; });
+   m_presentedScene = m_scene;
++  m_measuredSerial = m_sceneSerial;
+   ++m_frames;
+   m_exactFrame = current != m_ready.end();
+   if (m_exactFrame)
+   {
+     ++m_exactSamples;
++    m_measuredSerial = current->frame.serial;
+     pl_cb1_update_scene_peak_with_speed(&m_presentedScene, current->histogram.data(),
+                                        adaptationSpeed);
+     bool flash = false;
+@@ -393,7 +404,10 @@ void NativeDynamicPeak::PresentLookahead(float adaptationSpeed)
+       flash = IsIsolatedPeak(m_scene.middle_bin, measured.middle_bin, future.middle_bin);
+     }
+     if (!flash)
++    {
+       m_scene = m_presentedScene;
++      m_sceneSerial = m_measuredSerial;
++    }
+     m_ready.erase(current);
+   }
+   if (m_frames % 120 == 0)
+@@ -431,7 +445,10 @@ void NativeDynamicPeak::Collect(float adaptationSpeed)
+     if (!glUnmapBuffer(GL_PIXEL_PACK_BUFFER))
+       m_unavailable = true;
+     else if (!m_pendingFuture)
++    {
+       DecodeNativeStudioPeak(pixels, m_signal, &m_scene, adaptationSpeed);
++      m_sceneSerial = m_pending.serial;
++    }
+     else if (m_pending.serial >= m_current.serial && m_pending.pts >= m_current.pts)
+     {
+       Measurement measurement{m_pending, {}};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index 6196917..f5a8e38 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -191,6 +191,7 @@ public:
+   float Begin(uint64_t generation, uint64_t revision, PeakFrame frame,
+               float adaptationSpeed, bool lookahead);
+   bool HasSample(PeakFrame frame) const;
++  bool UsesLookahead() const { return m_lookahead; }
+   bool WantsSample() const { return m_sample && !m_fence && !m_unavailable; }
+   bool WantsLookaheadSample() const
+   {
+@@ -220,7 +221,7 @@ private:
+   GLuint m_buffer{};
+   GLsync m_fence{};
+   unsigned m_width{}, m_height{}, m_cadence{};
+-  uint64_t m_generation{}, m_revision{};
++  uint64_t m_generation{}, m_revision{}, m_sceneSerial{}, m_measuredSerial{};
+   NativePeakSignal m_signal{};
+   AVPixelFormat m_format{AV_PIX_FMT_NONE};
+   pl_cb1_scene_peak m_scene{};
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 44a852b..6753490 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -976,6 +976,9 @@ bool CWinSystemGbmGLESContext::CompleteNativeCurveFrame(bool accepted)
+   if (!m_nativeCurveDraw || !NativeCurveFrameCurrent() || (accepted && !NativeCurveSignalMatches()))
+     return false;
+   auto& frame = *m_nativeCurveDraw;
++  if (CB1::ToneCurves::TracePeakLookahead())
++    CLog::Log(LOGINFO, "CB1 DTM presentation: gen={} serial={} accepted={}",
++              frame.generation, frame.serial, accepted);
+   if (accepted)
+   {
+     RecordNativeKodiPQ(frame);
+diff --git a/xbmc/windowing/gbm/drm/DRMUtils.cpp b/xbmc/windowing/gbm/drm/DRMUtils.cpp
+index 2c56375..c47993a 100644
+--- a/xbmc/windowing/gbm/drm/DRMUtils.cpp
++++ b/xbmc/windowing/gbm/drm/DRMUtils.cpp
+@@ -625,7 +625,8 @@ bool CDRMUtils::OpenDrm(bool needConnector)
+         CLog::Log(LOGINFO, "DVBridge driver: name={} version={}.{}.{}", version->name,
+             version->version_major,version->version_minor,version->version_patchlevel);
+ #endif
+-      if (strcmp(version->name, "amdgpu") == 0)
++      m_isAmdGpu = strcmp(version->name, "amdgpu") == 0;
++      if (m_isAmdGpu)
+         m_drm_quirks |= QUIRK_NEEDSPRIMARY | QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT;
+       else if (strcmp(version->name, "nvidia-drm") == 0)
+         m_drm_quirks |= QUIRK_NVIDIA_EGL_GBM;
+diff --git a/xbmc/windowing/gbm/drm/DRMUtils.h b/xbmc/windowing/gbm/drm/DRMUtils.h
+index 8bac8b2..3f65d6d 100644
+--- a/xbmc/windowing/gbm/drm/DRMUtils.h
++++ b/xbmc/windowing/gbm/drm/DRMUtils.h
+@@ -88,6 +88,7 @@ public:
+   // FindGuiPlane never releases a D2P video plane reservation; a caller that
+   // means "video is over" states it here before revalidating the gui plane.
+   void ReleaseVideoPlane() { m_video_plane = nullptr; }
++  bool IsAmdGpu() const { return m_isAmdGpu; }
+   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
+ 
+   std::vector<std::string> GetConnectedConnectorNames();
+@@ -143,6 +144,7 @@ private:
+   const char* m_renderDevicePath{nullptr};
+ 
+   int m_drm_quirks{0};
++  bool m_isAmdGpu{};
+   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
+   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
+   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;
+-- 
+2.43.0
+

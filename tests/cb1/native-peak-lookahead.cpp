@@ -7,7 +7,18 @@
 int main()
 {
   using namespace CB1::ToneCurves;
-  assert(ParsePeakLookahead(nullptr) == 0);
+  assert(ParsePeakLookahead(nullptr) == 2);
+  assert(ParsePeakLookahead("0") == 0);
+  assert(UsePeakLookahead(true, true, 2));
+  assert(!UsePeakLookahead(false, true, 6));
+  assert(!UsePeakLookahead(true, false, 2));
+  assert(!UsePeakLookahead(true, true, 0));
+  assert(UseCausalPeakSample(false, true, 98, 99));
+  assert(UseCausalPeakSample(true, false, 98, 0));
+  assert(UseCausalPeakSample(true, false, 100, 99));
+  assert(!UseCausalPeakSample(true, false, 98, 99));
+  assert(!UseCausalPeakSample(true, false, 99, 99));
+  assert(!UseCausalPeakSample(true, true, 100, 99));
   assert(ParsePeakLookahead("3") == 0);
   assert(ParsePeakLookahead("2") == 2);
   assert(ParsePeakLookahead("4") == 4);

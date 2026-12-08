@@ -57,6 +57,23 @@ int main(int argc, char** argv)
       assert(ValidProfile(dynamic) && AdvancedSchema(dynamic) == 14);
       const auto encoded = CB1::ToneCurves::detail::EncodeAdvanced(*dynamic.advanced);
       assert(CB1::ToneCurves::detail::DecodeAdvanced(encoded) == dynamic.advanced);
+
+      Snapshot library;
+      library.curves.push_back(dynamic);
+      auto document = CB1::ToneCurves::detail::Encode(library);
+      assert(!document.at("curves").at(0).contains("lookAhead"));
+      Snapshot defaultOn;
+      assert(CB1::ToneCurves::detail::Decode(document, defaultOn));
+      assert(defaultOn.curves.front().lookAhead);
+
+      library.curves.front().lookAhead = false;
+      document = CB1::ToneCurves::detail::Encode(library);
+      Snapshot explicitOff;
+      assert(CB1::ToneCurves::detail::Decode(document, explicitOff));
+      assert(!explicitOff.curves.front().lookAhead);
+      document["curves"][0]["lookAhead"] = 0;
+      Snapshot malformed;
+      assert(!CB1::ToneCurves::detail::Decode(document, malformed));
     }
 
     auto spline = dynamic;
