@@ -13,7 +13,8 @@ source = Path(__file__).resolve().parents[2] / 'projects/Generic/filesystem/usr/
 loader = importlib.machinery.SourceFileLoader('cb1_boot_target', str(source))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 boot = importlib.util.module_from_spec(spec)
-loader.exec_module(boot)
+with patch("sys.dont_write_bytecode", True):
+    loader.exec_module(boot)
 
 
 class BootTargetTest(unittest.TestCase):
