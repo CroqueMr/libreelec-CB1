@@ -26,8 +26,8 @@ look-ahead wait while draining at the end of the file. The decoder drains
 hardware frames after real decode progress even if the hardware has no picture
 ready yet. A final frame can use a ready measurement or the standard estimate.
 
-Studio's top graph illustrates Speed over successive measurements. Its timing
-strip uses a single sampled frame and shows relative event order. The rate of
+Studio's graph illustrates Speed over successive measurements. The Look-ahead
+setting explains its effect on scene changes and isolated flashes. The rate of
 fresh measurements and the adaptation rate both affect the response over time.
 
 ## Compatibility and diagnostics
