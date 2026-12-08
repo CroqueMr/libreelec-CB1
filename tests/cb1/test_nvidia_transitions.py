@@ -64,7 +64,7 @@ struct CWinSystemGbm {
   unsigned requeues=0;
   bool StageTransportPreferences(){return true;}
  bool RequeueOutputProperties() {++requeues;return true;}
-  bool FlipDVBridgePage(CDVBridgeState&,bool,bool=false,bool=false,gbm_bo* = nullptr,bool=false);
+  bool FlipDVBridgePage(CDVBridgeState&,bool,bool=false,bool=false,gbm_bo* = nullptr,unsigned=0);
 };
 METHOD
 int main() {

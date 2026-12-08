@@ -19,6 +19,7 @@ class NvidiaBufferRestore(unittest.TestCase):
         ordinary = ordinary[:ordinary.index('    if (!submitted)')]
         ordinary = ordinary[ordinary.index('{') + 1:].replace('return;', 'return false;') + '\nreturn submitted;'
         hdr = present.split('  if (m_hdrConversion)\n', 1)[1]
+        packed422 = re.search(r'const bool packed422 = [^;]+;', hdr).group()
         hdr = hdr[hdr.index('        auto drm ='):hdr.index('      }\n      else if (asynchronous')]
         end = body(context, 'bool CWinSystemGbmGLESContext::EndDVBridge(')
         captured = body(end, 'if (m_dvState.Captured())')
@@ -180,11 +181,12 @@ struct Window {
  bool HDR(std::shared_ptr<gbm_bo> carrier={}){bool presented=false,asynchronous=false;
    // This fixture exercises the circuit without a curve.
    constexpr bool signalChange=false,guardedCurve=false,authoredHDR10=false;
+   @PACKED_422@
    constexpr int gamut=DVBRIDGE_GAMUT_BT709;
    constexpr unsigned sdrDepth=0;
    std::optional<int> m_sdrSignal;
    [[maybe_unused]] bool signalRejected=false;
-   struct {int hdr10plus=0,informationGeneration=1;bool hdr10plusAccepted=false,requireHDR10Plus=false;Source identity{};double hdr10plusSourcePts{};}submitted;
+   struct {int hdr10plus=0,informationGeneration=1;bool hdr10plusAccepted=false,requireHDR10Plus=false;Source identity{};double hdr10plusSourcePts{};unsigned hdr10LinkBits{};}submitted;
    @HDR@
    return presented;
  }
@@ -262,7 +264,7 @@ int main(){
             'ADOPT': body(surface, 'gbm_bo* CGBMUtils::CGBMDevice::CGBMSurface::AdoptTransactionalBuffer('),
             'COMPLETE': body(surface, 'void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer('),
             'END': body(surface, 'void CGBMUtils::CGBMDevice::CGBMSurface::EndTransactionalMode('),
-            'SIGNATURE': signature, 'ORDINARY': ordinary, 'HDR': hdr,
+            'SIGNATURE': signature, 'ORDINARY': ordinary, 'HDR': hdr, 'PACKED_422': packed422,
             'IMMEDIATE': immediate,
             'TRACK': body(context, 'void CWinSystemGbmGLESContext::TrackCB1VideoPage('),
             'TRANSPORT': body(context, 'bool CWinSystemGbmGLESContext::StageTransportPreferences('),

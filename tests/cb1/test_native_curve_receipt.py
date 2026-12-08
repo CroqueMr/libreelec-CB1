@@ -79,7 +79,10 @@ int main(){
 #include <optional>
 #include <string>
 namespace CB1::ToneCurves { enum class CurveCircuit { SdrDefault, Hdr10Native, HlgNative, Hdr10PlusKodiDefault, DvKodiDefault, Hdr10PlusNative, Other };
- bool IsKodiDefaultPQ(CurveCircuit c){return c==CurveCircuit::Hdr10PlusKodiDefault||c==CurveCircuit::DvKodiDefault;} }
+ bool IsKodiDefaultPQ(CurveCircuit c){return c==CurveCircuit::Hdr10PlusKodiDefault||c==CurveCircuit::DvKodiDefault;}
+ bool TracePeakLookahead(){return false;} }
+constexpr int LOGINFO=0;
+struct CLog { template<class... Args> static void Log(int, Args&&...){assert(false);} };
 using Circuit = CB1::ToneCurves::CurveCircuit;
 namespace KODI::UTILS { enum class Eotf { TRADITIONAL_SDR, PQ, HLG }; }
 using Eotf = KODI::UTILS::Eotf;

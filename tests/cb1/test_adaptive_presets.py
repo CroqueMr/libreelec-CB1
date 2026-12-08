@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_native_video_source import TREE
+from test_native_video_source import TREE, fixed_tone_peak
 
 
 class AdaptivePresets(unittest.TestCase):
@@ -27,6 +27,7 @@ enum class HDR10SourceMode { Native };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = decltype(CB1::ToneCurves::Snapshot::assignments);
+""" + fixed_tone_peak(source) + """
 struct OutputPreferences {
   OutputMode output{};
   OutputTransport transport{};

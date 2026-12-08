@@ -60,7 +60,7 @@ int main(){
         self.assertEqual((margin.findtext('default'),margin.findtext('constraints/minimum'),margin.findtext('constraints/maximum')),('20','0','50'))
 
     def test_frame_preferences_exclude_non_authored_modes_and_track_revisions(self):
-        from test_native_video_source import body
+        from test_native_video_source import body, fixed_tone_peak
         repo=Path(__file__).resolve().parents[2]
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         s=(tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
@@ -83,7 +83,9 @@ int main(){
 #include <initializer_list>
 #include <array>
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
-namespace DVBRIDGE { ENUMS using CurveChoices=std::array<uint64_t,8>; struct OutputPreferences PREFERENCES }
+namespace DVBRIDGE { ENUMS using CurveChoices=std::array<uint64_t,8>;
+FIXED_TONE_PEAK
+struct OutputPreferences PREFERENCES }
 int main(){
  using namespace DVBRIDGE;
  OutputPreferences p;
@@ -121,7 +123,7 @@ int main(){
  other.cmv40Trigger=4000;assert(!p.SameValues(other));other=p;
  other.cmv40Headroom=30;assert(!p.SameValues(other));
 }
-'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('SELECTION',selection).replace('REJECTION',rejection).replace('ADMISSION',admission)
+'''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('FIXED_TONE_PEAK', fixed_tone_peak(s)).replace('SELECTION',selection).replace('REJECTION',rejection).replace('ADMISSION',admission)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);(root/'test.cpp').write_text(program)
             prefix=Path(os.environ['FFMPEG_TEST_PREFIX'])
