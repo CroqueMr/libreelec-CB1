@@ -1,0 +1,159 @@
+From 7e917466d6365668bbcff1930eb9f9a4be51baa5 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 8 Dec 2026 19:27:26 +0100
+Subject: [PATCH] Video: retain both NScale viewport specializations
+
+---
+ .../VideoRenderers/ExternalUpscaler.h         | 25 +++++++++++++++++++
+ .../VideoRenderers/LinuxRendererGL.cpp        | 10 ++++----
+ .../VideoRenderers/LinuxRendererGL.h          |  4 +--
+ .../VideoRenderers/LinuxRendererGLES.cpp      | 10 ++++----
+ .../VideoRenderers/LinuxRendererGLES.h        |  4 +--
+ 5 files changed, 39 insertions(+), 14 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/ExternalUpscaler.h b/xbmc/cores/VideoPlayer/VideoRenderers/ExternalUpscaler.h
+index e264727..f6cd839 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/ExternalUpscaler.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/ExternalUpscaler.h
+@@ -6,6 +6,7 @@
+ #include <bitset>
+ #include <cmath>
+ #include <cstdint>
++#include <memory>
+ #include <optional>
+ #include <string>
+ #include <string_view>
+@@ -71,6 +72,30 @@ struct ExternalKey
+   bool operator==(const ExternalKey&) const = default;
+ };
+ 
++// Keep the last two NScale sizes when two video controls share a renderer.
++template<typename Scaler>
++bool ReuseShaderUpscaler(std::array<std::unique_ptr<Scaler>, 2>& slots,
++                        int preset,
++                        const std::optional<ExternalKey>& key)
++{
++  auto& [current, previous] = slots;
++  if (current && current->preset == preset && current->externalKey == key)
++    return true;
++
++  if (key && previous && previous->externalKey == key)
++  {
++    current.swap(previous);
++    return true;
++  }
++
++  if (key && current && current->preset == preset)
++    previous = std::move(current);
++  else
++    previous.reset();
++
++  return false;
++}
++
+ struct ExternalRequest
+ {
+   ExternalKey key;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
+index 4f3ab9b..a5cdda0 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.cpp
+@@ -1526,8 +1526,8 @@ void CLinuxRendererGL::UnInit()
+   if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmDVContext*>(
+           CServiceBroker::GetWinSystem()))
+     outputStopped = window->CancelDeferredOrdinaryVideo();
+-  m_shaderUpscaler.reset();
+-  m_ruleShaderUpscaler.reset();
++  m_shaderUpscaler = {};
++  m_ruleShaderUpscaler = {};
+   m_rcasShader.reset();
+   m_rcasInput.Cleanup();
+   if (m_dvRequested)
+@@ -2817,7 +2817,7 @@ dvbridge_geometry CLinuxRendererGL::DVBridgeGeometry()
+ #ifdef HAVE_DVBRIDGE
+ bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset, bool rule)
+ {
+-  auto& cache = rule ? m_ruleShaderUpscaler : m_shaderUpscaler;
++  auto& slots = rule ? m_ruleShaderUpscaler : m_shaderUpscaler;
+   const auto& buf = m_buffers[index];
+   using namespace KODI::VIDEO::UPSCALER;
+   const bool external = UsesExternalHooks(preset);
+@@ -2870,8 +2870,8 @@ bool CLinuxRendererGL::RenderShaderUpscaler(int index, int preset, bool rule)
+     if (!request)
+       return false;
+   }
+-  if (!cache || cache->preset != preset ||
+-      (request && cache->externalKey != request->key))
++  auto& cache = slots[0];
++  if (!ReuseShaderUpscaler(slots, preset, request ? std::optional{request->key} : std::nullopt))
+   {
+     cache = std::make_unique<ShaderUpscaler>();
+     cache->ready = cache->Load(preset, request);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+index 5c3449c..690ac30 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGL.h
+@@ -196,8 +196,8 @@ protected:
+   dvbridge_geometry DVBridgeGeometry();
+   bool m_dvRequested{false};
+   struct ShaderUpscaler;
+-  std::unique_ptr<ShaderUpscaler> m_shaderUpscaler;
+-  std::unique_ptr<ShaderUpscaler> m_ruleShaderUpscaler;
++  std::array<std::unique_ptr<ShaderUpscaler>, 2> m_shaderUpscaler;
++  std::array<std::unique_ptr<ShaderUpscaler>, 2> m_ruleShaderUpscaler;
+   uint64_t m_shaderPicture{};
+   bool RenderShaderUpscaler(int index, int preset, bool rule);
+   virtual bool HasShaderUpscalerP010(int) const { return false; }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 7330abf..9a7c01d 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -1560,8 +1560,8 @@ void CLinuxRendererGLES::UnInit()
+   m_nativeDynamicPeak.reset();
+   m_acceptedNativeToneCurve.reset();
+   m_nativeCurveKey = m_acceptedNativeCurveKey = m_linkedNativeCurveKey = {};
+-  m_shaderUpscaler.reset();
+-  m_ruleShaderUpscaler.reset();
++  m_shaderUpscaler = {};
++  m_ruleShaderUpscaler = {};
+   m_rcasShader.reset();
+   m_rcasInput.Cleanup();
+   if (m_dvRequested)
+@@ -1929,7 +1929,7 @@ dvbridge_geometry CLinuxRendererGLES::DVBridgeGeometry()
+ #ifdef HAVE_DVBRIDGE
+ bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset, bool rule)
+ {
+-  auto& cache = rule ? m_ruleShaderUpscaler : m_shaderUpscaler;
++  auto& slots = rule ? m_ruleShaderUpscaler : m_shaderUpscaler;
+   const auto& buf = m_buffers[index];
+   using namespace KODI::VIDEO::UPSCALER;
+   const bool external = UsesExternalHooks(preset);
+@@ -1979,8 +1979,8 @@ bool CLinuxRendererGLES::RenderShaderUpscaler(int index, int preset, bool rule)
+     if (!request)
+       return false;
+   }
+-  if (!cache || cache->preset != preset ||
+-      (request && cache->externalKey != request->key))
++  auto& cache = slots[0];
++  if (!ReuseShaderUpscaler(slots, preset, request ? std::optional{request->key} : std::nullopt))
+   {
+     cache = std::make_unique<ShaderUpscaler>();
+     cache->ready = cache->Load(preset, request);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 0c37f9f..00b4048 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -194,8 +194,8 @@ protected:
+   dvbridge_geometry DVBridgeGeometry();
+   bool m_dvRequested{false};
+   struct ShaderUpscaler;
+-  std::unique_ptr<ShaderUpscaler> m_shaderUpscaler;
+-  std::unique_ptr<ShaderUpscaler> m_ruleShaderUpscaler;
++  std::array<std::unique_ptr<ShaderUpscaler>, 2> m_shaderUpscaler;
++  std::array<std::unique_ptr<ShaderUpscaler>, 2> m_ruleShaderUpscaler;
+   uint64_t m_shaderPicture{};
+   bool RenderShaderUpscaler(int index, int preset, bool rule);
+   virtual bool HasShaderUpscalerP010(int) const { return false; }
+-- 
+2.43.0
+
