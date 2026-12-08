@@ -75,14 +75,17 @@ class RenderingLabelsTests(unittest.TestCase):
         labels=dict(re.findall(r'msgctxt "#(\d+)"\s+msgid "([^"\n]*)"',catalog))
         settings=ET.parse(TREE/'system/settings/settings.xml')
         for key,expected in {
+            'dvbridge.sdrsource': [('0','SDR Native'), ('2','Dolby Vision Rendering'),
+                                   ('6','SDR Rendering'), ('7','HDR10 Conversion'),
+                                   ('8','Dolby Vision LLDV Rendering')],
             'dvbridge.hdr10source': [('1','Dolby Vision Rendering'), ('2','Dolby Vision Adaptive HDR Mapping (Legacy)'),
                                      ('0','HDR10 Native'), ('4','SDR Conversion'),
-                                     ('9','HDR10 to Dolby Vision LLDV')],
+                                     ('9','Dolby Vision LLDV Rendering')],
             'dvbridge.hdr10plussource': [('3','Dolby Vision Rendering'), ('5','HDR10+ Native'),
                                          ('0','Kodi Default'), ('4','SDR Conversion'),
-                                         ('10','HDR10+ to Dolby Vision LLDV')],
+                                         ('10','Dolby Vision LLDV Rendering')],
             'dvbridge.hlgsource': [('1','Dolby Vision Rendering'), ('0','HLG Native'), ('2','SDR Conversion'),
-                                   ('11','HLG to Dolby Vision LLDV')],
+                                   ('11','Dolby Vision LLDV Rendering')],
         }.items():
             node=settings.find(f".//setting[@id='{key}']")
             actual=[(option.text,labels[option.get('label')]) for option in node.findall('constraints/options/option')]
