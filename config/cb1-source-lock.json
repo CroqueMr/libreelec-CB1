@@ -11,7 +11,7 @@
   "integration_files": {
     ".github/CONTRIBUTING.md": "94c35236c737ec7a4ca16b061d523887c66608bf679d4d94aa93ecee1a61db89",
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
-    ".github/scripts/prepare-test-sources.sh": "4eec313f077089ff062d10405194733e152d7a84449567f499c76a35f2e2893b",
+    ".github/scripts/prepare-test-sources.sh": "45fba4d3cc36dce326e20a8e0dcf4a77c2170d8f1f80ae1f0dd94fb43c8d866d",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
     ".github/workflows/cb1-source-checks.yml": "3847affcfe205f1e27445a84c11e82d4ab9d70a35e4029dfec05352c90f873f8",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
@@ -614,7 +614,7 @@
     "tests/cb1/dtm_quick_switch.cpp": "0a86dbd7601e7d508eaa87684763e1a985026ac380eb2d22720388dcfef3481d",
     "tests/cb1/dtm_sdr_color.cpp": "ed7689880881b1b0976c2d640b6c6feea6ee587302ce37a45b7bc35519d44059",
     "tests/cb1/dynamic_compression.c": "0c178f54903f757a0c30967ac4d1a9d1a9213da73836178210a2638ebf67dbcf",
-    "tests/cb1/engine-luminance-callback.patch": "ae76ee42b86ebe0910d713f5617f6d4f6ed885de42d21e05218e0c9bce3e078d",
+    "tests/cb1/engine-luminance-callback.patch": "8adf9332ed58f3dc628b98d810dfcfbb897bb87bc295006781ad95dab0234a63",
     "tests/cb1/engine_fixture.py": "e6ab804fc50abbfddc8e86edf05ca5bb1d5de6e6b767b584e7a6d70d2e0fcacd",
     "tests/cb1/gbm_colour_buffer.cpp": "aebec356818d5c3ffb2a5a24c4477a48b334c619d410aeaa70261300b28c4af7",
     "tests/cb1/gbm_colour_owner.cpp": "1be91d98d4b27954482183f07e64976a1471b4c6d117f5b43c5a8d51997a44e7",
