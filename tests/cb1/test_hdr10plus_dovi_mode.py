@@ -293,10 +293,24 @@ int main(){
  ++b.picture;
  assert(s.DescribeHDR10Plus(b,next,6./60,48,&result)==D::Prepare);
  assert(result.raw.l1_avg>2081 && result.source_flags==7 && s.Presented(b,result.id,true));
+ // Enter a darker scene without calculated MaxSCL, then resume ordinary
+ // metadata-only conversion on the next scene without carrying the old peak.
+ auto peakless=std::make_shared<AVDynamicHDRPlus>(*next);
+ auto& dark=peakless->params[0];
+ for(auto& channel:dark.maxscl)channel={0,1};
+ for(unsigned i=0;i<3;i++)dark.distribution_maxrgb[i].percentile={1,10000};
+ dark.average_maxrgb={1,10000};
+ ++b.picture;
+ assert(s.DescribeHDR10Plus(b,peakless,7./60,50,&result)==D::Prepare);
+ assert(result.raw.l1_max==614 && result.raw.l1_avg==614 && s.Presented(b,result.id,true));
+ ++b.picture;
+ assert(s.DescribeHDR10Plus(b,next,8./60,55,&result)==D::Prepare);
+ assert(result.raw.l1_max>2081 && s.Presented(b,result.id,true));
+ const auto lastGood=b.picture;
  auto bad=std::make_shared<AVDynamicHDRPlus>(*next);bad->params[0].maxscl[0].den=0;
- ++b.picture;assert(s.DescribeHDR10Plus(b,bad,7./60,50,&result)==D::Native);
- assert(s.Committed()->id.picture==7);
- assert(s.DescribeHDR10Plus(b,next,7./60,60,&result)==D::Native);
+ ++b.picture;assert(s.DescribeHDR10Plus(b,bad,9./60,60,&result)==D::Native);
+ assert(s.Committed()->id.picture==lastGood);
+ assert(s.DescribeHDR10Plus(b,next,9./60,65,&result)==D::Native);
  assert(!creates && !s.Metrics().gpu_submissions);
  s.ReleaseRetired();assert(!s.Active());
  ++b.stream;assert(s.Begin(reinterpret_cast<pl_gpu>(1),"unused",p,b,0,70,true,true)==CB1_AI_READY);
