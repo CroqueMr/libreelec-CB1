@@ -76,7 +76,6 @@ python3 "$test_root/engine/tools/verify.py"
 for patch_file in packages/multimedia/cb1-engine/patches/"$engine_revision"/*.patch; do
   patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < "$patch_file"
 done
-patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < tests/cb1/engine-luminance-callback.patch
 tar -xf "$test_root/kodi-cb1.tar.gz" -C "$test_root/kodi" --strip-components=1
 for patch_file in packages/mediacenter/kodi/cb1-v2/*.patch; do
   patch --batch --forward --fuzz=0 -p1 -d "$test_root/kodi" < "$patch_file"

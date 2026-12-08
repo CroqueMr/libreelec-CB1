@@ -11,7 +11,7 @@
   "integration_files": {
     ".github/CONTRIBUTING.md": "94c35236c737ec7a4ca16b061d523887c66608bf679d4d94aa93ecee1a61db89",
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
-    ".github/scripts/prepare-test-sources.sh": "45fba4d3cc36dce326e20a8e0dcf4a77c2170d8f1f80ae1f0dd94fb43c8d866d",
+    ".github/scripts/prepare-test-sources.sh": "4eec313f077089ff062d10405194733e152d7a84449567f499c76a35f2e2893b",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
     ".github/workflows/cb1-source-checks.yml": "3847affcfe205f1e27445a84c11e82d4ab9d70a35e4029dfec05352c90f873f8",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
