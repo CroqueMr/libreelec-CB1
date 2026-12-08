@@ -27,6 +27,8 @@ jobs:
           "$RUNNER_TEMP/dtm-profile" "$RUNNER_TEMP/dtm-profile.json"
           g++ -std=c++20 -Wall -Wextra -Werror -I "$KODI_NATIVE_SOURCE_TREE/xbmc" tests/cb1/dtm_quick_switch.cpp -o "$RUNNER_TEMP/dtm-quick-switch"
           "$RUNNER_TEMP/dtm-quick-switch"
+          g++ -std=c++20 -Wall -Wextra -Werror -I "$KODI_NATIVE_SOURCE_TREE/xbmc/cores/VideoPlayer/VideoRenderers" tests/cb1/native-peak-lookahead.cpp -o "$RUNNER_TEMP/native-peak-lookahead"
+          "$RUNNER_TEMP/native-peak-lookahead"
           g++ -std=c++20 -Wall -Wextra -Werror -I "$KODI_NATIVE_SOURCE_TREE/xbmc" tests/cb1/studio_video_analyzer.cpp -o "$RUNNER_TEMP/studio-video-analyzer"
           "$RUNNER_TEMP/studio-video-analyzer"
           for fixture in processing_profiles processing_service processing_lut; do

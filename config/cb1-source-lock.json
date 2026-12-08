@@ -13,7 +13,7 @@
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
     ".github/scripts/prepare-test-sources.sh": "45fba4d3cc36dce326e20a8e0dcf4a77c2170d8f1f80ae1f0dd94fb43c8d866d",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
-    ".github/workflows/cb1-source-checks.yml": "64f57c8a4a65c11d62752b30f01736e4b44bf8d8fca070a5bd10d228725b70c7",
+    ".github/workflows/cb1-source-checks.yml": "3847affcfe205f1e27445a84c11e82d4ab9d70a35e4029dfec05352c90f873f8",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "7817ec07d4e347f24cba6cbf67eee9b2d04a5bbecf67c74b6ca67eabeac9cb9e",
     "README.md": "2a51a648f66637dad44d4652da50e0fbe2fa526526e5679b802867710778085e",
@@ -978,7 +978,10 @@
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0002-offer-recovery-of-saved-settings.patch": "d6bfdec14088dd7bf9fb5f970db96effb1dc45d888a9e713d7951bc0947512c5",
     "packages/mediacenter/kodi/cb1-v2/0095-studio-align-onscreen-signal-details.patch": "a764d994391135a2cdb4bfe10ff5dfcf74b4391d8d09b8d38c0783f984e025fd",
     "packages/mediacenter/kodi/cb1-v2/0096-studio-correct-clipping-overlay-origin.patch": "1b67ad784ae163e63960765660f35c45da7bc2b5bc16da42e98fe1483f53b799",
-    "packages/mediacenter/kodi/cb1-v2/0097-studio-simulate-scene-peak.patch": "f91f917b5188e2c50ec23541dc2a5c3152f9b44ec377de095d0c99149a9b245f"
+    "packages/mediacenter/kodi/cb1-v2/0097-studio-simulate-scene-peak.patch": "f91f917b5188e2c50ec23541dc2a5c3152f9b44ec377de095d0c99149a9b245f",
+    "packages/mediacenter/kodi/cb1-v2/0098-native-hdr-dtm-lookahead.patch": "e0bebe2a9e86cb54bdfc203641c17ff4eaedfc8067adf2921b14dd199042351a",
+    "tests/cb1/native-peak-lookahead.cpp": "b95b623ce9a63fff3df8fdc3f30207b7f4b4f92c027ef7c92b2ac5500b0b56f9",
+    "docs/cb1/DTM-LOOKAHEAD.md": "7047b3f16375a949b78326bbbaa574cf455dad80407c675eb30f59ef9968c636"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
