@@ -811,8 +811,8 @@ int main(){
         check = body(vaapi, 'CDVDVideoCodec::VCReturn CDecoder::Check(')
         check = check[check.index('  if (state == VAAPI_OPEN &&'):check.index('#endif')]
         renderer = (TREE/'xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp').read_text()
-        upload = body(renderer, 'bool CRendererVAAPIGLES::UploadTexture(')
-        publication = upload[upload.index('  if (window && buf.doviSourcePicture)'):upload.rindex('#endif')]
+        upload = body(renderer, 'bool CRendererVAAPIGLES::UploadTexture(int index, [[maybe_unused]] bool publishImport)')
+        publication = upload[upload.index('  if (publishImport && window && buf.doviSourcePicture)'):upload.rindex('#endif')]
         layer = body(renderer, 'bool CRendererVAAPIGLES::BuildDVBridgeLayer(')
         layer_gate = layer[layer.index('  bool hdr10 ='):layer.index('  const bool sdr =')].replace('  bool hdr10 =','  hdr10 =')
         window = (TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
@@ -891,7 +891,7 @@ bool LayerEligible(const Picture& source){
  LAYER_GATE
  return hdr10;
 }
-void Import(Window* window,const Picture& picture){
+void Import(Window* window,const Picture& picture,bool publishImport){
  struct Metadata{DVBRIDGE::SourceBinding Binding()const{return {};}} metadata;
  struct Buffer{const Picture* doviSourcePicture;decltype(metadata) doviMetadata;} buf{&picture,{}};
  constexpr int m_sourceHeight=16;
@@ -937,7 +937,9 @@ int main(){
  // Native presentation publishes identity/geometry before any AI mode is selected.
  assert(current.hdr10Source==HDR10SourceMode::Native);
  assert(!window.Caps(&picture).isHDR10Plus);
- Import(&window,picture);
+ Import(&window,picture,false);
+ assert(!window.Caps(&picture).isHDR10Plus);
+ Import(&window,picture,true);
  auto caps=window.Caps(&picture);
  assert(caps.isHDR10 && caps.hdr10PlusSource && caps.isHDR10Plus);
  picture.iFlags=DVP_FLAG_INTERLACED;assert(!window.Caps(&picture).isHDR10Plus);picture.iFlags=0;

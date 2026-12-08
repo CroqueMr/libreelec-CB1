@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'), 'Set patched Kodi source tree')
 class AdaptiveNamesTests(unittest.TestCase):
     def test_ai_adaptive_uses_the_shared_scene_curve_without_changing_reference(self):
+        from test_native_video_source import fixed_tone_peak
+
         tree = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         source = (tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         enums = source.split('enum class HDR10SourceMode',1)[1].split('// Decoder ingress',1)[0]
@@ -39,6 +41,7 @@ using DVBRIDGE::ConvertedPlayerLed;
 enum class HDR10SourceMode ENUMS
 using CurveChoices = std::array<uint64_t, 8>;
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
+FIXED_TONE_PEAK
 struct OutputPreferences PREFS
 int main() {
   OutputPreferences a; a.output=OutputMode::AdaptiveB; a.peak=2500; a.gamut=2;
@@ -77,7 +80,7 @@ int main() {
   a.output=OutputMode::MasterReference;assert(a.Policy().mode==DVBRIDGE_MODE_MASTER_REFERENCE);
   auto b=a;b.disableL2Trims=false;assert(!a.SameValues(b));
 }
-'''.replace('ENUMS',enums).replace('PREFS',preferences).replace('@@PROBE@@',probe)
+'''.replace('ENUMS',enums).replace('PREFS',preferences).replace('FIXED_TONE_PEAK', fixed_tone_peak(source)).replace('@@PROBE@@',probe)
         core = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))/'src'
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary); (root/'test.cpp').write_text(program)

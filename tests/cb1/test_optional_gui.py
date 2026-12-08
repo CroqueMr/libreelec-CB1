@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from test_native_video_source import TREE
+from test_native_video_source import TREE, fixed_tone_peak
 
 
 class OptionalGUITests(unittest.TestCase):
@@ -31,6 +31,7 @@ enum class HDR10SourceMode ENUMS
 using CurveChoices=std::array<uint64_t,8>;
 #include "utils/SDROutputGamut.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
+FIXED_TONE_PEAK
 struct OutputPreferences PREFS
 #include <cassert>
 int main(){
@@ -40,7 +41,7 @@ int main(){
  b.optimizedDV=false;assert(a.SameValues(b));
  a.optimizedDV=true;assert(!a.SameValues(b));
 }
-'''.replace('ENUMS',enums).replace('PREFS',preferences)
+'''.replace('ENUMS',enums).replace('PREFS',preferences).replace('FIXED_TONE_PEAK', fixed_tone_peak(source))
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'check.cpp').write_text(program)
             built=subprocess.run(['c++','-std=c++20','-I'+str(TREE/'xbmc'),str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)

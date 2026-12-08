@@ -344,7 +344,7 @@ int main(){
 struct Snapshot {
   struct {
     uint64_t stream{1}, picture{10}, revision{3}, selectionRevision{8};
-    unsigned flags{1}, bits{8};
+    unsigned flags{1}, bits{8}, minimumLinkBits{};
     int effective{8}, reason{};
     uint32_t format{1};
     bool fallback{};

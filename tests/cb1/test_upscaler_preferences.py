@@ -81,7 +81,8 @@ int main()
                 self.assertIn("!m_dvRequested && KODI::VIDEO::UPSCALER::Enlarges(", filters)
                 self.assertIn("KODI::VIDEO::UPSCALER::Get(requested)", filters)
                 hook_start=render.index("const int preset =")
-                hook_end=render.index(f"RenderShaderUpscaler({index}, method, rule)", hook_start)
+                call_args = ", rejected" if backend == "GLES" else ""
+                hook_end=render.index(f"RenderShaderUpscaler({index}, method, rule{call_args})", hook_start)
                 dispatch=render[hook_start:hook_end]
                 self.assertNotIn("ProcessingTweaksActive()", dispatch)
                 self.assertIn("KODI::VIDEO::UPSCALER::Get(", dispatch)
@@ -102,7 +103,7 @@ int main()
         for preset in ("VS_SCALINGMETHOD_FSRCNNX", "VS_SCALINGMETHOD_ANIME4K"):
             self.assertIn(preset, self.option_filler())
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp").read_text()
-        self.assertIn("RenderShaderUpscaler(index, method, rule)", renderer)
+        self.assertIn("RenderShaderUpscaler(index, method, rule, rejected)", renderer)
 
     def test_rcas_is_a_separate_preset(self):
         self.assertIn("VS_SCALINGMETHOD_FSR1_RCAS", self.option_filler())

@@ -12,17 +12,17 @@ class FELTerminalTests(unittest.TestCase):
     def test_declared_fel_drain_waits_after_native_base_frame_advances(self):
         source = (TREE / "xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp").read_text()
         base = body(source, "CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(")
-        start = base.index("  const bool continueBaseDrain")
-        end = base.index("#else", start)
+        start = base.index("  const bool terminalDrain")
+        end = base.index("#endif", start) + len("#endif")
         disposition = base[base.index("    return ret == VC_BUFFER && continueBaseDrain"):]
         disposition = disposition.splitlines()[0]
         program = r"""
 #include <cassert>
 #include <memory>
+#define HAVE_DVBRIDGE 1
 enum Result { VC_NONE, VC_BUFFER, VC_PICTURE };
 constexpr unsigned CODEC_BLURAY_NAVIGATION = 1, DVD_CODEC_CTRL_DRAIN = 2, DVD_CODEC_CTRL_POLL = 4;
-bool dvbridge_fel_has_enhancement(const bool*) { return true; }
-Result nativeBaseOutput(bool fel, unsigned epoch, unsigned options, unsigned flags) {
+Result nativeBaseOutput(bool fel, unsigned epoch, unsigned options, unsigned flags, bool m_pHardware = false) {
   std::unique_ptr<bool> m_dvFel = fel ? std::make_unique<bool>() : nullptr;
   auto m_dvLayerEpoch = epoch;
   struct { unsigned codecOptions; } m_hints{options};
@@ -37,6 +37,8 @@ int main() {
   assert(nativeBaseOutput(true, 1, 0, DVD_CODEC_CTRL_DRAIN) == VC_NONE);
   assert(nativeBaseOutput(false, 0, 0, DVD_CODEC_CTRL_DRAIN) == VC_BUFFER);
   assert(nativeBaseOutput(true, 1, 0, DVD_CODEC_CTRL_POLL) == VC_BUFFER);
+  assert(nativeBaseOutput(false, 0, 0, DVD_CODEC_CTRL_DRAIN, true) == VC_NONE);
+  assert(nativeBaseOutput(true, 1, 0, DVD_CODEC_CTRL_DRAIN | DVD_CODEC_CTRL_POLL) == VC_BUFFER);
 }
 """.replace("@PROGRESS@", base[start:end]).replace("@DISPOSITION@", disposition)
         self.compile_run(program)

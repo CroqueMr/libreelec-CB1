@@ -615,7 +615,9 @@ int main(){
   program=program.replace('__ACTUAL_BODY_0_END__',settings)
   program=program.replace('__ACTUAL_BODY_1_END__',selector)
   gate = 'static bool AcceptsBaseToneCurve(const VideoPicture& picture,\n                                 const DVBRIDGE::OutputCapabilities& caps)'
-  program=program.replace('ACTUAL_CURVE_ADMISSION', gate + body(window, gate))
+  gamma = 'static double CurveSdrGamma(float gamma)'
+  program=program.replace('ACTUAL_CURVE_ADMISSION',
+                          gamma + body(window, gamma) + '\n' + gate + body(window, gate))
   program=program.replace('__ACTUAL_BODY_2_END__',body(render,'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(').split('  m_live = true;')[0]+'\nreturn FrameStatus::Ready;}')
   program=program.replace('__ACTUAL_BODY_3_END__',body(window,'int CWinSystemGbmGLESContext::VideoOutputBitDepth('))
   program=program.replace('__ACTUAL_BODY_4_END__',body(window,'bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)'))
