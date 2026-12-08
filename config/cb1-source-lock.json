@@ -991,7 +991,9 @@
     "packages/mediacenter/kodi/cb1-v2/0102-dtm-gpu-disjoint-guard.patch": "146602fe95efb2840c4a7c1762bb15d38700ba16b411b934cd97b3b0583ea7f7",
     "packages/mediacenter/kodi/cb1-v2/0103-dtm-speed-popover.patch": "7d7ef6024d907f593f1c3e2ff16b642d1d12b40863e1a53c4f26e28fbda2e49d",
     "packages/mediacenter/kodi/cb1-v2/0104-dtm-lookahead-help.patch": "d3e8f1fb566dee8d7541d3cb1f81ad6c1fcc6b5706b0424575a901c84e4e17ff",
-    "packages/mediacenter/kodi/cb1-v2/0105-restart-into-uefi-target.patch": "f3b2fe6dbc08fc22aac548423bb4c25f9d51cad29e271dbe50837837b8175795"
+    "packages/mediacenter/kodi/cb1-v2/0105-restart-into-uefi-target.patch": "f3b2fe6dbc08fc22aac548423bb4c25f9d51cad29e271dbe50837837b8175795",
+    "packages/mediacenter/kodi/cb1-v2/0106-keep-both-nscale-viewports.patch": "6b6fd1106dce6bd44ece6b27c75fcf0b8669389c73f335cf03904e9487253b97",
+    "tests/cb1/test_nscale_viewport_cache.py": "32649aae3d275e7016c0cd41d09be44c9e5690d5c7c53a14c040514d823ba295"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
