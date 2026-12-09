@@ -521,9 +521,7 @@ int main()
   assert(readback.active==LldvFormat::Y422_12 && !readback.activeForced);
   assert(readback.driverFormats==LldvBit(LldvFormat::Y422_12));
   assert(!SelectLldvTransport(readback, 0).connectorId);
-  assert(LldvUnavailableLabel(readback, int(LldvFormat::Y422_12), false)==41210);
-  window.m_lldvDisplay.sink.lldv_422_12=true;
-  assert(LldvUnavailableLabel(window.Read(), int(LldvFormat::Y422_12), false)==LLDV_CHOOSE_FORMAT_LABEL);
+  assert(LldvUnavailableLabel(readback, int(LldvFormat::Y422_12), false)==LLDV_CHOOSE_FORMAT_LABEL);
   assert(SelectLldvTransport(window.Read(), LLDV_PACKED_422_12).format==LldvFormat::Y422_12);
   drm.connector.active=1;
   assert(window.Read().active==LldvFormat::Y422_10 && window.Read().activeForced);
@@ -535,10 +533,10 @@ int main()
   assert(readback.packed42212 && readback.rgb16Scanout);
   assert(SelectLldvTransport(readback, 0).rgbScanoutBits==16);
   assert(SelectLldvTransport(readback, LLDV_FORCE_422_10).forced);
-  window.m_lldvDisplay.sink.lldv_422_12=false;
+  window.m_lldvDisplay.sink.lldv_422=false;
   assert(!SelectLldvTransport(window.Read(), 0).connectorId);
   assert(LldvUnavailableLabel(window.Read(), int(LldvFormat::Y422_12), false)==41210);
-  window.m_lldvDisplay.sink.lldv_422_12=true;
+  window.m_lldvDisplay.sink.lldv_422=true;
   drm.connector.active=3;
   assert(window.Read().active==LldvFormat::Y422_12);
   assert(window.Read().activeRgbScanoutBits==16);
@@ -795,11 +793,14 @@ int main()
         source = (kodi / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         menu = body(source,
                     'ChooseLldvFormatInMenu(int saved, bool forCircuit, bool inPlayback)\n')
-        preference = source[source.index('int LldvMenuPreference('):
-                            source.index('std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int saved')]
+        preference_start = source.index('int LldvMenuPreference(')
+        preference_end = source.index('\n}', preference_start) + 2
+        preference = source[preference_start:preference_end]
+        details = body(source, 'void SetOutputDisplayDetails(')
         self.assertIn('i <= static_cast<int>(LldvFormat::Y444_12)', menu)
         self.assertIn('selected <= LldvFormat::Y444_12', menu)
-        self.assertIn('dvbridge_lldv_444_bits(display.sink)', menu)
+        self.assertIn('SetOutputDisplayDetails(*dialog, status)', menu)
+        self.assertIn('dvbridge_lldv_444_bits(display.sink)', details)
         self.assertIn('SelectLldvTransport(status, 0, allowModeSwitch)', menu)
         start = menu.index('  const int choice = dialog->GetSelectedItem();')
         finish = menu.index('  return LldvMenuChoice', start)
@@ -909,10 +910,29 @@ int main()
   const auto caps = [&] { checksum(cta); return dvbridge_parse_edid(edid, sizeof(edid)); };
   auto sink = caps();
   assert(sink.status == DV_EDID_STANDARD && dvbridge_lldv_422(sink));
-  assert(!dvbridge_lldv_422_12(sink));
-  cta[9] |= 1;
-  assert(dvbridge_lldv_422_12(caps()));
-  cta[9] &= ~1;
+  for (unsigned interface = 0; interface < 4; ++interface)
+  {
+    cta[11] = (cta[11] & ~3) | interface;
+    const auto v2 = caps();
+    assert(!v2.lldv_422_12 && dvbridge_lldv_422_12(v2));
+  }
+  cta[11] = lg[11];
+  cta[9] = 0x20;
+  for (unsigned interface = 0; interface < 4; ++interface)
+  {
+    cta[12] = (cta[12] & ~3) | interface;
+    const auto v1 = caps();
+    assert(!v1.lldv_422_12 && dvbridge_lldv_422_12(v1) == (interface == 1));
+  }
+  const auto v1Standard = caps();
+  cta[2] = 19;
+  cta[4] = 0xee;
+  cta[12] = (cta[12] & ~3) | 1;
+  assert(!dvbridge_lldv_422_12(caps()));
+  std::memcpy(cta, lg, sizeof(lg));
+  auto incomplete = sink;
+  incomplete.status = DV_EDID_INVALID;
+  assert(!dvbridge_lldv_422_12(incomplete));
   assert(dvbridge_lldv_444_bits(sink) == 0);
   assert(LldvFormatReason(sink, LldvFormat::Y422_10, 0, true) == LldvReason::Driver);
   assert(LldvFormatReason(sink, LldvFormat::Rgb10, LLDV_422, true) == LldvReason::Display);
@@ -944,11 +964,12 @@ int main()
   auto packed12 = native12;
   packed12.output42212 = false;
   packed12.packed42212 = true;
-  assert(LldvUnavailableLabel(packed12, int(LldvFormat::Y422_12), false) == 41210);
+  assert(LldvUnavailableLabel(packed12, int(LldvFormat::Y422_12), false) == LLDV_CHOOSE_FORMAT_LABEL);
+  packed12.sink = v1Standard;
+  assert(LldvUnavailableLabel(packed12, LLDV_PACKED_422_12, false) == 41210);
+  packed12.sink = sink;
   assert(!SelectLldvTransport(packed12, 0).connectorId);
   assert(SelectLldvTransport(packed12, LLDV_FORCE_422_10).forced);
-  cta[9] |= 1;
-  packed12.sink = caps();
   assert(!SelectLldvTransport(packed12, 0).connectorId);
   assert(!SelectLldvTransport(packed12, int(LldvFormat::Y422_12)).connectorId);
   assert(LldvCanChooseFormat(packed12, false));
@@ -1014,7 +1035,7 @@ int main()
   packed12.currentRejected = LldvTransportBit(SelectLldvTransport(packed12, LLDV_PACKED_422_12));
   assert(LldvUnavailableLabel(packed12, LLDV_PACKED_422_12, false) == LLDV_DRIVER_REJECTED_LABEL);
   assert(!SelectLldvTransport(packed12, 0).connectorId);
-  cta[12] &= ~1;
+  cta[12] &= ~3;
   cta[9] = 0x20; // Short V1 with the LL bit clear, then set.
   sink = caps();
   assert(!dvbridge_lldv_422(sink));

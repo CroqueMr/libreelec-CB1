@@ -280,9 +280,15 @@ int main() {
 '''
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
-            gamut = folder / "windowing/gbm/SDROutputGamut.h"
-            gamut.parent.mkdir(parents=True)
-            gamut.write_text(source("xbmc/windowing/gbm/SDROutputGamut.h"))
+            gamut_header = "windowing/gbm/SDROutputGamut.h"
+            gamut = source(f"xbmc/{gamut_header}")
+            headers = {gamut_header: gamut}
+            if '#include "utils/SDROutputGamut.h"' in gamut:
+                headers["utils/SDROutputGamut.h"] = source("xbmc/utils/SDROutputGamut.h")
+            for name, content in headers.items():
+                target = folder / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content)
             for name, content in {'DRMObject.h': DRM_BOUNDARY, 'DRMConnector.h': '#include "DRMObject.h"\n', 'DRMAtomic.h': '#include "DRMObject.h"\n',
                                   'DVBridgeState.h': header, 'DVBridgeState.cpp': cpp, 'check.cpp': program}.items():
                 (folder / name).write_text(content)

@@ -1,0 +1,666 @@
+From 9e8a7dd199e59349ed6baf96f91c941b0f7a7cd7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 13:22:44 +0100
+Subject: [PATCH] kodi: choose a one-time UEFI restart target in Kodi and
+ Studio
+
+---
+ .../resources/strings.po                      |  40 ++++
+ addons/skin.estuary/xml/DialogButtonMenu.xml  |   6 +
+ system/cb1-studio/index.html                  |   6 +-
+ system/cb1-studio/studio-language.js          |  18 ++
+ system/cb1-studio/studio.css                  |   3 +-
+ system/cb1-studio/studio.js                   |  57 +++++
+ xbmc/GUIInfoManager.cpp                       |   3 +-
+ xbmc/dialogs/CB1BootTargets.cpp               | 212 ++++++++++++++++++
+ xbmc/dialogs/CB1BootTargets.h                 |  14 ++
+ xbmc/dialogs/CMakeLists.txt                   |   4 +
+ xbmc/guilib/guiinfo/GUIInfoLabels.h           |   1 +
+ xbmc/guilib/guiinfo/SystemGUIInfo.cpp         |  10 +
+ xbmc/interfaces/builtins/SystemBuiltins.cpp   |  14 ++
+ .../httprequesthandler/CB1StudioSystem.cpp    |  15 ++
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  12 +
+ 15 files changed, 412 insertions(+), 3 deletions(-)
+ create mode 100644 xbmc/dialogs/CB1BootTargets.cpp
+ create mode 100644 xbmc/dialogs/CB1BootTargets.h
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index 027657c..a09232c 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29194,3 +29194,43 @@ msgstr ""
+ msgctxt "#43870"
+ msgid "This HDMI output cannot verify the selected SDR link depth."
+ msgstr ""
++
++msgctxt "#42800"
++msgid "Restart into…"
++msgstr ""
++
++msgctxt "#42802"
++msgid "This choice applies to the next start only."
++msgstr ""
++
++msgctxt "#42803"
++msgid "No other bootable system found."
++msgstr ""
++
++msgctxt "#42804"
++msgid "The selected boot entry or disk has changed. Open the list again."
++msgstr ""
++
++msgctxt "#42805"
++msgid "The next boot target is already set."
++msgstr ""
++
++msgctxt "#42806"
++msgid "An update or restart is already pending."
++msgstr ""
++
++msgctxt "#42807"
++msgid "Stop playback and restore Live Edit before restarting."
++msgstr ""
++
++msgctxt "#42808"
++msgid "A recording is active or about to start."
++msgstr ""
++
++msgctxt "#42809"
++msgid "Check the next boot target in the firmware before restarting."
++msgstr ""
++
++msgctxt "#42810"
++msgid "The next boot could not be scheduled."
++msgstr ""
+diff --git a/addons/skin.estuary/xml/DialogButtonMenu.xml b/addons/skin.estuary/xml/DialogButtonMenu.xml
+index a028333..c8fd8b0 100644
+--- a/addons/skin.estuary/xml/DialogButtonMenu.xml
++++ b/addons/skin.estuary/xml/DialogButtonMenu.xml
+@@ -55,6 +55,12 @@
+ 						<onclick>Reset()</onclick>
+ 						<visible>System.CanReboot</visible>
+ 					</item>
++					<item>
++						<label>$LOCALIZE[42800]</label>
++						<onclick>Dialog.Close(shutdownmenu)</onclick>
++						<onclick>RestartInto()</onclick>
++						<visible>System.CanRestartInto</visible>
++					</item>
+ 					<item>
+ 						<label>$LOCALIZE[20126] $INFO[system.profilename]</label>
+ 						<onclick>dialog.close(all,true)</onclick>
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 528b56b..970c475 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -319,7 +319,11 @@
+             <a href="https://github.com/CroqueMr/libreelec-CB1" target="_blank" rel="noopener noreferrer">LibreELEC CB1 on GitHub ↗</a>
+           </section>
+           <section class="panel system-restart">
+-            <button type="button" id="system-restart" disabled>Restart device</button>
++            <div class="system-restart-actions">
++              <button type="button" id="system-restart" disabled>Restart device</button>
++              <button type="button" id="system-boot-once" hidden disabled>Restart into…</button>
++            </div>
++            <p id="system-boot-status" class="muted" role="status" hidden></p>
+           </section>
+         </div>
+         <section class="panel system-updates">
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 3424ca7..a0c830c 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -480,3 +480,21 @@ Object.assign(studioTranslations.tr_tr, {"Standard DTM on this playback circuit.
+ Object.assign(studioTranslations.zh_cn, {"Standard DTM on this playback circuit.": "此播放电路使用标准 DTM。"});
+ Object.assign(studioTranslations.zh_tw, {"Standard DTM on this playback circuit.": "此播放電路使用標準 DTM。"});
+ Object.assign(studioTranslations.hu_hu, {"Standard DTM on this playback circuit.": "Normál DTM ezen a lejátszási útvonalon."});
++
++const bootOnceFrench = {
++  'Restart into…': 'Redémarrer vers…',
++  'Boot target': 'Système à démarrer',
++  'This choice applies to the next start only.': 'Ce choix s’applique uniquement au prochain démarrage.',
++  'No other bootable system found.': 'Aucun autre système détecté.',
++  'Restart into another system is unavailable.': 'Le redémarrage vers un autre système est indisponible.',
++  'The selected boot entry or disk has changed. Open the list again.': 'Le disque ou l’entrée de démarrage a changé. Rouvrez la liste.',
++  'The next boot target is already set.': 'Le prochain système de démarrage est déjà défini.',
++  'An update or restart is already pending.': 'Une mise à jour ou un redémarrage est déjà prévu.',
++  'A recording is active or about to start.': 'Un enregistrement est en cours ou va commencer.',
++  'The firmware refused the next boot target.': 'Le firmware a refusé le système choisi.',
++  'The next boot could not be scheduled.': 'Impossible de programmer le redémarrage vers ce système.',
++  'Check the next boot target in the firmware before restarting.': 'Vérifiez le prochain démarrage dans le firmware avant de redémarrer.',
++  'Restart status is unknown. The selected system may still start on the next reboot.': 'État du redémarrage inconnu. Le système choisi peut encore démarrer au prochain redémarrage.'
++};
++Object.assign(studioTranslations.fr_fr, bootOnceFrench);
++Object.assign(studioTranslations.fr_ca, bootOnceFrench);
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 88145f6..736bae0 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -888,7 +888,8 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .system-columns { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); align-items:start; gap:14px; }
+ .system-stack { display:grid; gap:14px; min-width:0; }
+ .system-columns .build-card { max-width:none; }
+-.system-restart { display:flex; justify-content:flex-start; }
++.system-restart-actions { display:flex; flex-wrap:wrap; gap:8px; }
++.system-restart #system-boot-status { margin:8px 0 0; }
+ .system-build-name { color:var(--green); font-weight:700; overflow-wrap:anywhere; }
+ .system-updates .panel-heading { flex-wrap:wrap; gap:10px; }
+ #system-status:empty, #system-version-detail:empty { display:none; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index d56a7e4..77472f8 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -3053,6 +3053,7 @@ function startStudio() {
+     if(page==='system'){
+       const blocked=systemOpening||systemBusy||Boolean(p.playing||live||systemState.pending||systemState.restarting);
+       $('system-restart').disabled=!restartAvailable||blocked;$('system-install').disabled=!systemAvailable||blocked;
++      $('system-boot-once').disabled=!canBootOnce||blocked||bootBusy;
+     }
+   }
+   async function playback(action,value,serial=state.player?.serial){
+@@ -3369,6 +3370,21 @@ function startStudio() {
+     }catch{status('build-status','Could not read build info.');}
+   }
+   let systemEntries=[],systemState={},systemEntry='',systemAvailable=false,restartAvailable=false,systemOpening=false,systemBusy=false,systemMessage='';
++  let canBootOnce=false,bootBusy=false,bootMessage='';
++  const bootReasons={
++    'boot-firmware-unavailable':'Restart into another system is unavailable.',
++    'boot-target-changed':'The selected boot entry or disk has changed. Open the list again.',
++    'boot-next-already-set':'The next boot target is already set.',
++    'system-job-busy':'An update or restart is already pending.',
++    'system-legacy-update-pending':'A manual update is already staged. Use Kodi to continue.',
++    'system-playback-active':'Stop playback before restarting.',
++    'live-edit-active':'Restore Live Edit before continuing.',
++    'boot-pvr-active':'A recording is active or about to start.',
++    'boot-next-rejected':'The firmware refused the next boot target.',
++    'boot-restart-failed':'The next boot could not be scheduled.',
++    'boot-next-still-armed':'Check the next boot target in the firmware before restarting.',
++    'boot-result-unknown':'Restart status is unknown. The selected system may still start on the next reboot.'
++  };
+   const systemReasons={'Unsupported update protocol':'32530','Below security floor':'32531',
+     'Recovery policy must authorize the new security epoch':'32532','Revoked release':'32533','Already installed':'32534'};
+   function releaseLabel(entry){
+@@ -3379,6 +3395,11 @@ function startStudio() {
+     const restartBlocked=state.player?.playing||live||systemState.pending||systemState.restarting;
+     const busy=systemOpening||systemBusy;
+     $('system-restart').disabled=!restartAvailable||busy||Boolean(restartBlocked);
++    $('system-boot-once').hidden=!canBootOnce;
++    $('system-boot-once').disabled=!canBootOnce||busy||bootBusy||Boolean(restartBlocked);
++    $('system-boot-once').textContent=t('Restart into…');
++    $('system-boot-status').hidden=!bootMessage;
++    $('system-boot-status').textContent=t(bootMessage);
+     $('system-check').disabled=!systemAvailable||busy;
+     $('system-discard').hidden=!systemAvailable||systemState.recovery_required||
+       !['rejected','installing'].includes(systemState.pending?.state);
+@@ -3476,6 +3497,11 @@ function startStudio() {
+       const status=await api('systemStatus');
+       systemAvailable=status.available;
+       restartAvailable=status.canRestart??systemAvailable;
++      canBootOnce=status.canBootOnce===true;
++      if(canBootOnce){
++        try{await readBootTargets();}
++        catch(error){bootMessage=bootReasons[error.message]||'Restart into another system is unavailable.';}
++      }else bootMessage='';
+       if(systemAvailable&&!systemBusy){
+         const job=status.job;
+         if(job?.running){
+@@ -3536,6 +3562,37 @@ function startStudio() {
+       }catch(error){systemFailure(error);}
+     });
+   });
++  async function readBootTargets(){
++    const result=await api('systemJob',{command:'boot_targets'});
++    const targets=result.targets||[];
++    bootMessage=targets.length?'':'No other bootable system found.';
++    return targets;
++  }
++  bind('system-boot-once',async()=>{
++    if(bootBusy||$('system-boot-once').disabled)return;
++    bootBusy=true;renderSystem();
++    try{
++      const targets=await readBootTargets();
++      if(!targets.length||page!=='system')return;
++      const options=targets.map(target=>option(target.target,
++        [target.label,target.partition].filter(Boolean).join(' · '))).join('');
++      dialog(t('Restart into…'),field(esc(t('Boot target')),'boot-target',
++        '<select id="boot-target">'+options+'</select>')+
++        '<p>'+esc(t('This choice applies to the next start only.'))+'</p>',t('Restart device'),async()=>{
++        bootBusy=true;renderSystem();
++        try{
++          const result=await api('systemJob',{command:'boot_once',target:$('boot-target').value});
++          if(result.restarting!==true)throw Error('boot-result-unknown');
++          systemState.restarting=true;
++          bootMessage='Restarting…';
++        }catch(error){
++          bootMessage=bootReasons[error.message]||'Restart status is unknown. The selected system may still start on the next reboot.';
++        }finally{bootBusy=false;renderSystem();}
++      });
++    }catch(error){
++      bootMessage=bootReasons[error.message]||'Restart into another system is unavailable.';
++    }finally{bootBusy=false;renderSystem();}
++  });
+   bind('system-restart',()=>dialog(t('Restart device'),'<p>'+esc(t('Restart now'))+'?</p>',t('Restart device'),async()=>{
+     try{
+       applySystemReceipt('restart',await systemJob('restart'));
+diff --git a/xbmc/GUIInfoManager.cpp b/xbmc/GUIInfoManager.cpp
+index 6cab0e9..fa119d2 100644
+--- a/xbmc/GUIInfoManager.cpp
++++ b/xbmc/GUIInfoManager.cpp
+@@ -2073,7 +2073,7 @@ constexpr std::array<InfoMap, 10> weather = {{
+ ///     <p>
+ ///   }
+ // clang-format off
+-constexpr std::array<InfoMap, 76> system_labels = {{
++constexpr std::array<InfoMap, 77> system_labels = {{
+     {"hasnetwork",              SYSTEM_ETHERNET_LINK_ACTIVE},
+     {"hasmediadvd",             SYSTEM_MEDIA_DVD},
+     {"hasmediaaudiocd",         SYSTEM_MEDIA_AUDIO_CD},
+@@ -2094,6 +2094,7 @@ constexpr std::array<InfoMap, 76> system_labels = {{
+     {"cansuspend",              SYSTEM_CAN_SUSPEND},
+     {"canhibernate",            SYSTEM_CAN_HIBERNATE},
+     {"canreboot",               SYSTEM_CAN_REBOOT},
++    {"canrestartinto",          SYSTEM_CAN_RESTART_INTO},
+     {"screensaveractive",       SYSTEM_SCREENSAVER_ACTIVE},
+     {"dpmsactive",              SYSTEM_DPMS_ACTIVE},
+     {"cputemperature",          SYSTEM_CPU_TEMPERATURE}, // labels from here
+diff --git a/xbmc/dialogs/CB1BootTargets.cpp b/xbmc/dialogs/CB1BootTargets.cpp
+new file mode 100644
+index 0000000..f82d816
+--- /dev/null
++++ b/xbmc/dialogs/CB1BootTargets.cpp
+@@ -0,0 +1,212 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#include "CB1BootTargets.h"
++
++#include "ServiceBroker.h"
++#include "dialogs/DVPlaybackModes.h"
++#include "dialogs/GUIDialogOK.h"
++#include "dialogs/GUIDialogSelect.h"
++#include "dialogs/GUIDialogYesNo.h"
++#include "guilib/GUIComponent.h"
++#include "guilib/GUIWindowManager.h"
++#include "powermanagement/PowerManager.h"
++#include "pvr/PVRManager.h"
++#include "pvr/guilib/PVRGUIActionsPowerManagement.h"
++
++#include <algorithm>
++#include <array>
++#include <cerrno>
++#include <chrono>
++#include <fcntl.h>
++#include <nlohmann/json.hpp>
++#include <poll.h>
++#include <spawn.h>
++#include <string>
++#include <sys/wait.h>
++#include <thread>
++#include <unistd.h>
++
++extern char** environ;
++
++namespace CB1::BootTargets
++{
++namespace
++{
++using Json = nlohmann::json;
++constexpr char HELPER[] = "/usr/bin/cb1-boot-target";
++constexpr char EFIVARS[] = "/sys/firmware/efi/efivars";
++
++Json Error(const std::string& reason)
++{
++  return {{"version", 1}, {"ok", false}, {"reason", reason}};
++}
++
++// The helper accepts only a fixed operation and a bounded target token.
++Json Invoke(const char* operation, const char* target = nullptr)
++{
++  using namespace std::chrono;
++  const auto deadline = steady_clock::now() + seconds(6);
++  const auto expiry = std::to_string(duration_cast<milliseconds>(deadline.time_since_epoch()).count());
++  int fd[2];
++  if (pipe2(fd, O_CLOEXEC) != 0)
++    return Error("boot-restart-failed");
++  posix_spawn_file_actions_t actions;
++  int status = posix_spawn_file_actions_init(&actions);
++  const bool initialized = status == 0;
++  if (initialized)
++    status = posix_spawn_file_actions_adddup2(&actions, fd[1], STDOUT_FILENO);
++  pid_t child{};
++  if (!status)
++  {
++    char* argv[] = {const_cast<char*>(HELPER), const_cast<char*>(operation),
++                    const_cast<char*>(target), const_cast<char*>(expiry.c_str()), nullptr};
++    status = posix_spawn(&child, HELPER, &actions, nullptr, argv, environ);
++  }
++  if (initialized)
++    posix_spawn_file_actions_destroy(&actions);
++  close(fd[1]);
++  if (status)
++  {
++    close(fd[0]);
++    return Error("boot-firmware-unavailable");
++  }
++  std::string output;
++  std::array<char, 4096> buffer;
++  pollfd input{fd[0], POLLIN, 0};
++  while (output.size() <= 256 * 1024)
++  {
++    const auto remaining = duration_cast<milliseconds>(deadline - steady_clock::now()).count();
++    if (remaining <= 0)
++      break;
++    const int ready = poll(&input, 1, static_cast<int>(remaining));
++    if (ready < 0 && errno == EINTR)
++      continue;
++    if (ready <= 0)
++      break;
++    const ssize_t length = read(fd[0], buffer.data(), buffer.size());
++    if (length < 0 && errno == EINTR)
++      continue;
++    if (length <= 0)
++      break;
++    output.append(buffer.data(), static_cast<size_t>(length));
++  }
++  close(fd[0]);
++  int exitStatus{};
++  pid_t waited = 0;
++  while (steady_clock::now() < deadline)
++  {
++    waited = waitpid(child, &exitStatus, WNOHANG);
++    if (waited > 0 || (waited < 0 && errno != EINTR))
++      break;
++    std::this_thread::sleep_for(milliseconds(10));
++  }
++  if (waited == 0 || (waited < 0 && errno == EINTR))
++  {
++    // Let the helper finish an EFI transaction even if its caller times out.
++    std::thread([child] {
++      while (waitpid(child, nullptr, 0) < 0 && errno == EINTR)
++      {
++      }
++    }).detach();
++    return Error("boot-result-unknown");
++  }
++  auto result = Json::parse(output, nullptr, false);
++  if (waited != child || !WIFEXITED(exitStatus) || WEXITSTATUS(exitStatus) != 0 || !result.is_object())
++    return Error("boot-result-unknown");
++  result["version"] = 1;
++  return result;
++}
++
++unsigned ReasonLabel(std::string_view reason)
++{
++  if (reason == "boot-target-changed")
++    return 42804;
++  if (reason == "boot-next-already-set")
++    return 42805;
++  if (reason == "system-legacy-update-pending" || reason == "system-job-busy")
++    return 42806;
++  if (reason == "system-playback-active" || reason == "live-edit-active")
++    return 42807;
++  if (reason == "boot-pvr-active")
++    return 42808;
++  if (reason == "boot-next-still-armed" || reason == "boot-result-unknown")
++    return 42809;
++  return 42810;
++}
++
++std::string Label(const Json& item)
++{
++  return item.at("label").get<std::string>() + " · " + item.at("partition").get<std::string>();
++}
++}
++
++bool Available()
++{
++  return access(HELPER, X_OK) == 0 && access(EFIVARS, W_OK) == 0;
++}
++
++bool ValidTarget(std::string_view target)
++{
++  const auto digit = [](char c) { return c >= '0' && c <= '9'; };
++  return target.size() == 69 && target[4] == '-' &&
++      std::all_of(target.begin(), target.begin() + 4,
++                  [&](char c) { return digit(c) || (c >= 'A' && c <= 'F'); }) &&
++      std::all_of(target.begin() + 5, target.end(),
++                  [&](char c) { return digit(c) || (c >= 'a' && c <= 'f'); });
++}
++
++Json List()
++{
++  if (!Available())
++    return {{"version", 1}, {"ok", true}, {"available", false}, {"targets", Json::array()}};
++  return Invoke("list");
++}
++
++Json Restart(std::string_view target)
++{
++  if (!ValidTarget(target))
++    return Error("invalid-request");
++  if (!Available() || !CServiceBroker::GetPowerManager().CanReboot())
++    return Error("boot-firmware-unavailable");
++  if (const auto reason = CDVPlaybackModes::StudioSystemBlocked(); !reason.empty())
++    return Error(reason);
++  if (!CServiceBroker::GetPVRManager().Get<PVR::GUI::PowerManagement>().CanSystemPowerdown(false))
++    return Error("boot-pvr-active");
++
++  // The helper arms BootNext and queues the reboot under the update lock.
++  return Invoke("restart", std::string(target).c_str());
++}
++
++void OpenDialog()
++{
++  const auto result = List();
++  if (!result.value("ok", false))
++  {
++    CGUIDialogOK::ShowAndGetInput(42800, ReasonLabel(result.value("reason", "")));
++    return;
++  }
++  const auto& targets = result.at("targets");
++  if (targets.empty())
++  {
++    CGUIDialogOK::ShowAndGetInput(42800, 42803);
++    return;
++  }
++  auto* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
++  if (!dialog)
++    return;
++  dialog->Reset();
++  dialog->SetHeading(42800);
++  for (const auto& target : targets)
++    dialog->Add(Label(target));
++  dialog->Open();
++  const int selected = dialog->GetSelectedItem();
++  if (selected < 0 || static_cast<size_t>(selected) >= targets.size())
++    return;
++  const auto& target = targets.at(selected);
++  bool cancelled = false;
++  if (!CGUIDialogYesNo::ShowAndGetInput(42800, Label(target), 42802, "", cancelled))
++    return;
++  const auto reply = Restart(target.at("target").get<std::string>());
++  if (!reply.value("ok", false))
++    CGUIDialogOK::ShowAndGetInput(42800, ReasonLabel(reply.value("reason", "")));
++}
++}
+diff --git a/xbmc/dialogs/CB1BootTargets.h b/xbmc/dialogs/CB1BootTargets.h
+new file mode 100644
+index 0000000..5810e5d
+--- /dev/null
++++ b/xbmc/dialogs/CB1BootTargets.h
+@@ -0,0 +1,14 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <nlohmann/json_fwd.hpp>
++#include <string_view>
++
++namespace CB1::BootTargets
++{
++bool Available();
++bool ValidTarget(std::string_view target);
++nlohmann::json List();
++nlohmann::json Restart(std::string_view target);
++void OpenDialog();
++}
+diff --git a/xbmc/dialogs/CMakeLists.txt b/xbmc/dialogs/CMakeLists.txt
+index 843dead..d0d3f6d 100644
+--- a/xbmc/dialogs/CMakeLists.txt
++++ b/xbmc/dialogs/CMakeLists.txt
+@@ -69,6 +69,10 @@ endif()
+ if(ENABLE_DVBRIDGE)
+   list(APPEND SOURCES DVPlaybackModes.cpp)
+   list(APPEND HEADERS DVPlaybackModes.h)
++  if(CORE_SYSTEM_NAME STREQUAL linux)
++    list(APPEND SOURCES CB1BootTargets.cpp)
++    list(APPEND HEADERS CB1BootTargets.h)
++  endif()
+ endif()
+ core_add_library(dialogs)
+ if(ENABLE_DVBRIDGE)
+diff --git a/xbmc/guilib/guiinfo/GUIInfoLabels.h b/xbmc/guilib/guiinfo/GUIInfoLabels.h
+index 8dd163a..d067939 100644
+--- a/xbmc/guilib/guiinfo/GUIInfoLabels.h
++++ b/xbmc/guilib/guiinfo/GUIInfoLabels.h
+@@ -556,6 +556,7 @@ constexpr uint32_t SYSTEM_CAN_POWERDOWN              = 750;
+ constexpr uint32_t SYSTEM_CAN_SUSPEND                = 751;
+ constexpr uint32_t SYSTEM_CAN_HIBERNATE              = 752;
+ constexpr uint32_t SYSTEM_CAN_REBOOT                 = 753;
++constexpr uint32_t SYSTEM_CAN_RESTART_INTO           = 799;
+ constexpr uint32_t SYSTEM_MEDIA_AUDIO_CD             = 754;
+ constexpr uint32_t SYSTEM_PLATFORM_DARWIN_TVOS       = 755;
+ constexpr uint32_t SYSTEM_SUPPORTED_HDR_TYPES        = 756;
+diff --git a/xbmc/guilib/guiinfo/SystemGUIInfo.cpp b/xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+index 1ddcd58..16a9ad2 100644
+--- a/xbmc/guilib/guiinfo/SystemGUIInfo.cpp
++++ b/xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+@@ -18,6 +18,9 @@
+ #include "application/AppParams.h"
+ #include "application/ApplicationComponents.h"
+ #include "application/ApplicationPowerHandling.h"
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++#include "dialogs/CB1BootTargets.h"
++#endif
+ #include "guilib/GUIComponent.h"
+ #include "guilib/GUIWindowManager.h"
+ #include "guilib/guiinfo/GUIInfo.h"
+@@ -553,6 +556,13 @@ bool CSystemGUIInfo::GetBool(bool& value,
+     case SYSTEM_CAN_REBOOT:
+       value = CServiceBroker::GetPowerManager().CanReboot();
+       return true;
++    case SYSTEM_CAN_RESTART_INTO:
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++      value = CB1::BootTargets::Available() && CServiceBroker::GetPowerManager().CanReboot();
++#else
++      value = false;
++#endif
++      return true;
+     case SYSTEM_SCREENSAVER_ACTIVE:
+     case SYSTEM_IS_SCREENSAVER_INHIBITED:
+     case SYSTEM_DPMS_ACTIVE:
+diff --git a/xbmc/interfaces/builtins/SystemBuiltins.cpp b/xbmc/interfaces/builtins/SystemBuiltins.cpp
+index a18e3a3..0116ae9 100644
+--- a/xbmc/interfaces/builtins/SystemBuiltins.cpp
++++ b/xbmc/interfaces/builtins/SystemBuiltins.cpp
+@@ -9,6 +9,9 @@
+ #include "SystemBuiltins.h"
+ 
+ #include "ServiceBroker.h"
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++#include "dialogs/CB1BootTargets.h"
++#endif
+ #include "messaging/ApplicationMessenger.h"
+ #include "utils/StringUtils.h"
+ 
+@@ -89,6 +92,14 @@ static int Reboot(const std::vector<std::string>& params)
+   return 0;
+ }
+ 
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++static int RestartInto(const std::vector<std::string>&)
++{
++  CB1::BootTargets::OpenDialog();
++  return 0;
++}
++#endif
++
+ /*! \brief Restart application.
+  *  \param params (ignored)
+  */
+@@ -262,6 +273,9 @@ CBuiltins::CommandMap CSystemBuiltins::GetOperations() const
+           {"powerdown", {"Powerdown system", 0, Powerdown}},
+           {"quit", {"Quit Kodi", 0, Quit}},
+           {"reboot", {"Reboot the system", 0, Reboot}},
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++          {"restartinto", {"Restart into another UEFI boot entry once", 0, RestartInto}},
++#endif
+           {"reset", {"Reset the system (same as reboot)", 0, Reboot}},
+           {"restart", {"Restart the system (same as reboot)", 0, Reboot}},
+           {"restartapp", {"Restart Kodi", 0, RestartApp}},
+diff --git a/xbmc/network/httprequesthandler/CB1StudioSystem.cpp b/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
+index 0eb3e72..6a20c4c 100644
+--- a/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
++++ b/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
+@@ -1,5 +1,8 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ #include "CB1StudioSystem.h"
++#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++#include "dialogs/CB1BootTargets.h"
++#endif
+ 
+ #include <mutex>
+ #include <thread>
+@@ -196,6 +199,18 @@ bool ValidSystemRequest(const Json& request)
+   if (*command == "status" || *command == "catalogue" || *command == "restart" ||
+       *command == "discard")
+     return request.size() == 3;
++  if (*command == "boot_targets")
++    return request.size() == 3;
++  if (*command == "boot_once")
++  {
++#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++    const auto target = request.find("target");
++    return request.size() == 4 && target != request.end() && target->is_string() &&
++           CB1::BootTargets::ValidTarget(target->get_ref<const std::string&>());
++#else
++    return false;
++#endif
++  }
+   if (*command == "recover_profile")
+   {
+     const auto digest = request.find("digest");
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 05172ec..f65ec05 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -1,6 +1,9 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ #include "HTTPStudioHandler.h"
+ #include "CB1StudioProtocol.h"
++#if defined(HAVE_DVBRIDGE) && defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++#include "dialogs/CB1BootTargets.h"
++#endif
+ #include <atomic>
+ #include "ServiceBroker.h"
+ #include "rendering/RenderSystem.h"
+@@ -617,10 +620,19 @@ Json Dispatch(const Json& request)
+   {
+     auto status=CB1::Studio::SystemStatus();
+     status["canRestart"]=CServiceBroker::GetPowerManager().CanReboot();
++#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++    status["canBootOnce"]=CB1::BootTargets::Available() && status["canRestart"].get<bool>();
++#endif
+     return status;
+   }
+   if(op=="systemJob")
+   {
++#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
++    if(request["command"]=="boot_targets")
++      return CB1::BootTargets::List();
++    if(request["command"]=="boot_once")
++      return OnNativeOwner([request]{return CB1::BootTargets::Restart(request.at("target").get<std::string>());});
++#endif
+     if(request["command"]=="confirm" || request["command"]=="restart" || request["command"]=="recover_profile")
+       return OnNativeOwner([request]{
+         const auto reason=CDVPlaybackModes::StudioSystemBlocked();
+-- 
+2.43.0
+

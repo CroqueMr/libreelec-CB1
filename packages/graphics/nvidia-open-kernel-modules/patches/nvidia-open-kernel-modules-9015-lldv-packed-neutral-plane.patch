@@ -1,0 +1,26 @@
+Subject: [PATCH] nvidia: preserve the packed 12-bit LLDV carrier on R620
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 4a08b08..0293f92 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -863,6 +863,19 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+         plane->color_pipeline)
+         return false;
+ 
++    /* The packed 12-bit mode requires all carrier bytes to reach HDMI unchanged. */
++    if (format == 2) {
++        const struct nv_drm_plane_state *np = to_nv_drm_plane_state_const(plane);
++        const struct nv_drm_crtc_state *nc = to_nv_crtc_state_const(state);
++
++        if (np->input_colorspace != NV_DRM_INPUT_COLOR_SPACE_NONE ||
++            np->hdr_output_metadata || np->lms_ctm || np->lms_to_itp_ctm ||
++            np->itp_to_lms_ctm || np->blend_ctm || np->degamma_lut || np->tmo_lut ||
++            np->degamma_tf > NV_DRM_TRANSFER_FUNCTION_LINEAR || nc->regamma_lut ||
++            nc->regamma_tf > NV_DRM_TRANSFER_FUNCTION_LINEAR)
++            return false;
++    }
++
+     caps = dvbridge_parse_edid((const u8 *)drm_edid_raw(edid), drm_edid_size(edid));
+     return dvbridge_lldv_422(caps) && !caps.legacy_vsif &&
+         (format != 2 || dvbridge_lldv_422_12(caps));

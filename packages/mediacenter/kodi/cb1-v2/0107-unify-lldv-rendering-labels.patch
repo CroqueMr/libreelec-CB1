@@ -1,0 +1,38 @@
+From 43ec79360c1a8d697054a2c805b90f0cfc6cbcf7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 8 Dec 2026 21:49:24 +0100
+Subject: [PATCH] kodi: unify LLDV rendering labels
+
+Use the shared Dolby Vision LLDV Rendering name across the four source selectors. Keep the existing localization IDs used by Kodi and Studio.
+---
+ addons/resource.language.en_gb/resources/strings.po | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index a09232c..e04d2a6 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29087,19 +29087,19 @@ msgid "Circuit defaults"
+ msgstr ""
+ 
+ msgctxt "#43845"
+-msgid "SDR to Dolby Vision LLDV"
++msgid "Dolby Vision LLDV Rendering"
+ msgstr ""
+ 
+ msgctxt "#43846"
+-msgid "HDR10 to Dolby Vision LLDV"
++msgid "Dolby Vision LLDV Rendering"
+ msgstr ""
+ 
+ msgctxt "#43847"
+-msgid "HDR10+ to Dolby Vision LLDV"
++msgid "Dolby Vision LLDV Rendering"
+ msgstr ""
+ 
+ msgctxt "#43848"
+-msgid "HLG to Dolby Vision LLDV"
++msgid "Dolby Vision LLDV Rendering"
+ msgstr ""
+ 
+ #. CB1 player information display value

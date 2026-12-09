@@ -396,6 +396,8 @@ int main()
   assert(ConversionOutputPeak(projector, 200) == 100);
   assert(detail::DecodeAdvanced(detail::EncodeAdvanced(mapping)) == projector.advanced);
   projector.targetNits = 101;
+  assert(ValidProfile(projector) && ConversionOutputPeak(projector, 200) == 101);
+  projector.targetNits = 501;
   assert(!ValidProfile(projector));
   projector.targetNits = 100;
   mapping.baseCurve = BaseCurve::ConversionIdentity;

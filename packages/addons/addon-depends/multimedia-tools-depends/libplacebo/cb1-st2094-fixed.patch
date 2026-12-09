@@ -1,0 +1,96 @@
+From 77e3c2f5bd74b035b8afdca727272d7f9ede04ce Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 7 Dec 2026 17:34:41 +0100
+Subject: [PATCH] libplacebo: sample fixed ST 2094-10 in the principal LUT
+
+---
+ src/include/libplacebo/cb1_processing.h |  8 ++++++++
+ src/shaders/colorspace.c                |  4 +++-
+ src/tone_mapping.c                      | 19 +++++++++++++++++++
+ 3 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
+index 3089414..66d48c5 100644
+--- a/src/include/libplacebo/cb1_processing.h
++++ b/src/include/libplacebo/cb1_processing.h
+@@ -65,6 +65,7 @@ enum pl_cb1_base_mode {
+     PL_CB1_BASE_BT2446A_INVERSE,
+     PL_CB1_BASE_DYNAMIC_COMPRESSION,
+     PL_CB1_BASE_DYNAMIC_LIBPLACEBO,
++    PL_CB1_BASE_ST2094_10,
+ };
+ 
+ struct pl_cb1_dynamic_compression {
+@@ -134,6 +135,7 @@ static inline bool pl_cb1_hdr_peak_expansion(struct pl_cb1_hdr_mapping m)
+ PL_API_BEGIN
+ PL_API float pl_cb1_standard_mapping_sample(enum pl_cb1_base_mode mode, float nits);
+ PL_API float pl_cb1_dynamic_compression_sample(struct pl_cb1_hdr_mapping m, float nits);
++PL_API float pl_cb1_st2094_10_sample(struct pl_cb1_hdr_mapping m, float nits, float black);
+ PL_API_END
+ 
+ static inline bool pl_cb1_hdr_mapping_valid(struct pl_cb1_hdr_mapping m)
+@@ -155,6 +157,10 @@ static inline bool pl_cb1_hdr_mapping_valid(struct pl_cb1_hdr_mapping m)
+     if (m.dynamic.threshold_nits || m.dynamic.strength || m.dynamic.fallback_peak ||
+         m.dynamic.scene_average || m.dynamic.adaptation_speed)
+         return false;
++    if (m.mode == PL_CB1_BASE_ST2094_10)
++        return isfinite(m.source_peak) && m.source_peak > 0 && m.source_peak <= 10000 &&
++            isfinite(m.target_peak) && m.target_peak >= 20 && m.target_peak <= 10000 &&
++            !m.expansion_start && !m.compressor.ratio;
+     if (m.mode != PL_CB1_BASE_HDR) {
+         if (m.source_peak || m.expansion_start || m.compressor.ratio)
+             return false;
+@@ -187,6 +193,8 @@ static inline float pl_cb1_hdr_mapping_sample(struct pl_cb1_hdr_mapping m, float
+         return nits;
+     if (pl_cb1_dynamic_mapping(m.mode))
+         return pl_cb1_dynamic_compression_sample(m, nits);
++    if (m.mode == PL_CB1_BASE_ST2094_10)
++        return pl_cb1_st2094_10_sample(m, nits, 0);
+     if (m.mode == PL_CB1_BASE_IDENTITY)
+         return fminf(nits, m.target_peak);
+     if (m.mode == PL_CB1_BASE_SDR_EXPANSION)
+diff --git a/src/shaders/colorspace.c b/src/shaders/colorspace.c
+index 66de086..61d9156 100644
+--- a/src/shaders/colorspace.c
++++ b/src/shaders/colorspace.c
+@@ -2304,7 +2304,9 @@ static void fill_tone_lut(void *data, const struct sh_lut_params *params)
+             const float pq = (float) i / (p->tone.lut_size - 1);
+             const float input = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, pq);
+             const float corrected = pl_cb1_source_tone_nits(&p->source_tone, input);
+-            const float output = pl_cb1_hdr_mapping_sample(p->hdr_mapping, corrected);
++            const float output = p->hdr_mapping.mode == PL_CB1_BASE_ST2094_10 ?
++                pl_cb1_st2094_10_sample(p->hdr_mapping, corrected, black) :
++                pl_cb1_hdr_mapping_sample(p->hdr_mapping, corrected);
+             values[i] = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, fmaxf(black, output));
+         }
+         return;
+diff --git a/src/tone_mapping.c b/src/tone_mapping.c
+index eb71f9e..bea6c81 100644
+--- a/src/tone_mapping.c
++++ b/src/tone_mapping.c
+@@ -178,6 +178,25 @@ float pl_tone_map_sample(float x, const struct pl_tone_map_params *params)
+     return x;
+ }
+ 
++/* Fixed, luminance-only Annex B.2 with libplacebo's default knee. */
++float pl_cb1_st2094_10_sample(struct pl_cb1_hdr_mapping m, float nits, float black)
++{
++    if (m.source_peak <= m.target_peak)
++        return fminf(m.target_peak, fmaxf(black, nits));
++    const struct pl_tone_map_params params = {
++        .function = &pl_tone_map_st2094_10,
++        .constants = {PL_TONE_MAP_CONSTANTS},
++        .input_scaling = PL_HDR_PQ,
++        .output_scaling = PL_HDR_PQ,
++        .input_max = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.source_peak),
++        .output_min = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, black),
++        .output_max = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, m.target_peak),
++    };
++    const float pq = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, nits);
++    const float mapped = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, pl_tone_map_sample(pq, &params));
++    return fminf(m.target_peak, fmaxf(black, mapped));
++}
++
+ // Rescale from input-absolute to input-relative
+ static inline float rescale_in(float x, const struct pl_tone_map_params *params)
+ {

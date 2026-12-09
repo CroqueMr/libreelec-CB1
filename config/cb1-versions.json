@@ -1,8 +1,8 @@
 {
   "Release": {
-    "version": "CB1-R2.0.0",
-    "tag": "R2.0.0",
-    "image": "LibreELEC-x86_64-13.0-CB1-R2.0.0"
+    "version": "CB1-R2.1.0",
+    "tag": "R2.1.0",
+    "image": "LibreELEC-x86_64-13.0-CB1-R2.1.0"
   },
   "LibreELEC": {
     "version": "13 Beta 1 (12.95.1)",
@@ -43,7 +43,7 @@
     "modified": false
   },
   "CB1": {
-    "version": "2.0",
+    "version": "2.1",
     "revision": "5c8414969b9ba46a0a528d80e154d89eebba6119",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,

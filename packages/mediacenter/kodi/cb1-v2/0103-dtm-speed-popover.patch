@@ -1,0 +1,193 @@
+From 5ab2c4f2ae21e94c5d66c1160b565615c149fca3 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 10:14:59 +0100
+Subject: [PATCH] kodi: clarify DTM speed and look-ahead in Studio
+
+---
+ system/cb1-studio/index.html | 47 +++++++++++++---------
+ system/cb1-studio/studio.css | 77 +++++++++++++++++++++---------------
+ system/cb1-studio/studio.js  |  1 +
+ 3 files changed, 76 insertions(+), 49 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 27a0a48..aabda37 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -158,16 +158,13 @@
+                       <input type="number" id="adaptation-speed" min="0.5" max="2" step="0.1"><span>×</span>
+                     </span></div>
+                     <div id="adaptation-speed-help" popover="auto" aria-labelledby="adaptation-speed-title">
+-                      <h3 id="adaptation-speed-title">DTM response</h3>
++                      <header class="speed-header">
++                        <h3 id="adaptation-speed-title">DTM response</h3>
++                        <output id="adaptation-speed-readout" for="adaptation-speed-help-range">1.0×</output>
++                      </header>
+                       <input type="range" id="adaptation-speed-help-range" min="0.5" max="2" step="0.1">
+-                      <output id="adaptation-speed-readout" for="adaptation-speed-help-range"></output>
+                       <div class="speed-ends"><span id="adaptation-speed-smoother">Smoother</span>
+                         <span id="adaptation-speed-faster">Faster</span></div>
+-                      <label class="speed-lookahead" for="dtm-look-ahead">
+-                        <input type="checkbox" id="dtm-look-ahead" aria-describedby="dtm-look-ahead-scope">
+-                        <span data-i18n="Look-ahead">Look-ahead</span>
+-                      </label>
+-                      <small class="muted" id="dtm-look-ahead-scope" data-i18n="Available on eligible AMD HDR10 Native playback.">Available on eligible AMD HDR10 Native playback.</small>
+                       <p id="adaptation-speed-example">Example · Highlights rise within a shot</p>
+                       <svg id="adaptation-speed-plot" viewBox="0 0 310 131" role="img">
+                         <path class="speed-grid" d="M37 14H304 M37 56H304 M37 98H304 M67 14V98"/>
+@@ -187,18 +184,32 @@
+                         <span class="speed-active" id="adaptation-speed-legend">Response at 1.0×</span>
+                         <span class="speed-measured" id="adaptation-speed-measured">Measured highlight peak</span>
+                       </div>
+-                      <div class="lookahead-timing">
+-                        <p data-i18n="Example for a sampled frame">Example for a sampled frame</p>
+-                        <div class="lookahead-lanes">
+-                          <span class="lookahead-draw" data-i18n="First draw of frame N">First draw of frame N</span>
+-                          <strong class="speed-active" data-i18n="With look-ahead">With look-ahead</strong>
+-                          <span class="lookahead-before" data-i18n="Prepare while queued">Prepare while queued</span>
+-                          <span class="lookahead-at" data-i18n="Use if ready">Use if ready</span>
+-                          <strong data-i18n="Without look-ahead">Without look-ahead</strong>
+-                          <span class="lookahead-before"></span>
+-                          <span class="lookahead-after" data-i18n="Sample after draw, then use when ready">Sample after draw, then use when ready</span>
++                      <section class="lookahead-timing" aria-labelledby="lookahead-title">
++                        <div class="lookahead-setting">
++                          <label class="lookahead-label" for="dtm-look-ahead">
++                            <span id="lookahead-title" data-i18n="Look-ahead">Look-ahead</span>
++                            <input type="checkbox" id="dtm-look-ahead" class="switch" role="switch"
++                                   aria-describedby="dtm-look-ahead-scope">
++                          </label>
++                          <small id="dtm-look-ahead-scope" data-i18n="Available on eligible AMD HDR10 Native playback.">Available on eligible AMD HDR10 Native playback.</small>
+                         </div>
+-                      </div>
++                        <div class="lookahead-diagram" id="adaptation-speed-diagram" role="group">
++                          <div class="lookahead-guide">
++                            <span data-i18n="First draw of frame N">First draw of frame N</span>
++                          </div>
++                          <div class="lookahead-lane lookahead-on">
++                            <strong data-i18n="With look-ahead">With look-ahead</strong>
++                            <div class="lookahead-track" aria-hidden="true"><i></i></div>
++                            <span class="lookahead-earlier" data-i18n="Prepare while queued">Prepare while queued</span>
++                            <span data-i18n="Use if ready">Use if ready</span>
++                          </div>
++                          <div class="lookahead-lane">
++                            <strong data-i18n="Without look-ahead">Without look-ahead</strong>
++                            <div class="lookahead-track" aria-hidden="true"><i></i></div>
++                            <span class="lookahead-later" data-i18n="Sample after draw, then use when ready">Sample after draw, then use when ready</span>
++                          </div>
++                        </div>
++                      </section>
+                     </div>
+                   </div>
+                   <div class="expansion-start-fields" id="sdr-output-gamma-control" hidden>
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 94bab9f..ff4ba31 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -641,39 +641,54 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #adaptation-speed-info { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
+ #adaptation-speed-control input[type=number] { width:32px; }
+ #adaptation-speed-help {
+-  position:fixed; inset:auto; margin:0; width:min(410px,calc(100vw - 24px));
+-  padding:12px 14px; color:var(--text); background:var(--panel);
+-  border:1px solid var(--line); border-radius:7px; box-shadow:0 6px 18px #0007;
++  position:fixed; inset:auto; margin:0; width:min(390px,calc(100vw - 24px));
++  padding:15px 16px; color:var(--text); background:var(--panel);
++  border:1px solid var(--line); border-radius:8px; box-shadow:0 10px 24px #0006;
+   overflow:auto;
+ }
+-#adaptation-speed-help h3 { margin:0 0 5px; font-size:.92rem; }
+-.speed-lookahead {
+-  display:flex; align-items:center; gap:7px; margin:9px 0 2px; width:max-content;
+-}
+-.speed-lookahead input { accent-color:var(--dynamic-blue); }
+-#dtm-look-ahead-scope { display:block; font-size:.73rem; }
+-.lookahead-lanes {
+-  display:grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr) minmax(0,1fr);
+-  align-items:stretch; gap:3px 4px; font-size:.72rem;
+-}
+-.lookahead-lanes > * { min-width:0; align-self:stretch; text-align:start; padding:3px; }
+-.lookahead-draw { grid-column:3; color:var(--muted); border-inline-start:1px dashed var(--line); }
+-.lookahead-before { position:relative; color:var(--dynamic-blue); }
+-.lookahead-before:not(:empty)::after {
+-  content:"→"; display:block; text-align:end; line-height:1; border-bottom:1px solid currentColor;
+-}
+-.lookahead-at, .lookahead-after { border-inline-start:1px dashed var(--line); }
+-.lookahead-at { color:var(--dynamic-blue); }
+-.lookahead-after { color:var(--muted); }
+-.lookahead-after::after { content:""; display:block; border-bottom:1px dotted currentColor; margin-top:5px; }
+-
+-#adaptation-speed-help input[type=range] {
+-  width:calc(100% - 61px); height:24px; margin:0 8px 0 0; vertical-align:middle; accent-color:var(--dynamic-blue);
++.speed-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
++#adaptation-speed-help h3 { margin:0; font-size:1rem; }
++#adaptation-speed-readout {
++  padding:2px 6px; border-radius:4px; background:var(--active); color:var(--dynamic-blue);
++  font-weight:650; font-variant-numeric:tabular-nums;
+ }
+-#adaptation-speed-readout { font-size:.85rem; font-variant-numeric:tabular-nums; }
+-.speed-ends { display:flex; justify-content:space-between; color:var(--muted); font-size:.73rem; }
+-#adaptation-speed-help p {
+-  margin:7px 0 4px; padding-top:7px; border-top:1px solid var(--line); color:var(--muted);
++#adaptation-speed-help input[type=range] {
++  display:block; width:100%; height:24px; margin:5px 0 0;
++}
++.speed-ends { display:flex; justify-content:space-between; color:var(--muted); font-size:.75rem; }
++#adaptation-speed-example {
++  margin:12px 0 5px; padding-top:9px; border-top:1px solid var(--line);
++  color:var(--muted); font-size:.77rem;
++}
++.lookahead-timing { margin-top:12px; padding-top:9px; border-top:1px solid var(--line); }
++.lookahead-setting { display:flex; flex-direction:column; gap:1px; }
++.lookahead-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.86rem; font-weight:650; }
++.lookahead-label .switch { flex:none; margin:0; }
++#dtm-look-ahead-scope { color:var(--muted); font-size:.73rem; }
++.lookahead-diagram { display:grid; gap:6px; margin-top:10px; font-size:.73rem; line-height:1.28; }
++.lookahead-guide { text-align:center; color:var(--muted); }
++.lookahead-lane { display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; color:var(--muted); }
++.lookahead-lane strong { grid-column:1/-1; color:var(--text); }
++.lookahead-earlier { text-align:end; }
++.lookahead-track { position:relative; grid-column:1/-1; height:12px; }
++.lookahead-track::before {
++  content:""; position:absolute; inset:50% 0 auto; border-top:1px solid var(--line);
++}
++.lookahead-track::after {
++  content:""; position:absolute; inset:1px auto 1px 50%; border-inline-start:1px solid var(--muted);
++}
++.lookahead-track i { position:absolute; top:50%; right:0; left:50%; border-top:2px dashed var(--muted); }
++.lookahead-on { color:var(--dynamic-blue); }
++.lookahead-on .lookahead-track i { inset-inline:0 50%; border-color:currentColor; border-top-style:solid; }
++.lookahead-on .lookahead-track::after {
++  inset:50% auto auto 50%; width:7px; height:7px; transform:translate(-50%,-38%);
++  border:0; border-radius:50%; background:currentColor;
++}
++.lookahead-later { grid-column:2; }
++@media (max-width:600px) {
++  #adaptation-speed-help { padding:11px 13px; }
++  #adaptation-speed-example, .lookahead-timing { margin-top:8px; padding-top:7px; }
++  .lookahead-diagram { gap:3px; margin-top:7px; }
+ }
+ #adaptation-speed-plot { display:block; width:100%; min-width:0; }
+ #adaptation-speed-plot text { fill:var(--muted); font-size:11px; }
+@@ -684,7 +699,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #adaptation-speed-plot path:not(.speed-grid) { stroke:currentColor; stroke-width:1.4; }
+ #adaptation-speed-plot path.speed-active { stroke-width:2.4; }
+ .speed-legend { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:5px; font-size:.73rem; }
+-.speed-legend span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
++.speed-legend span { display:inline-flex; align-items:center; gap:4px; min-width:0; }
+ .speed-legend span::before { content:""; width:12px; border-top:2px solid currentColor; }
+ .speed-legend span:not(.speed-active)::before { border-top-style:dashed; }
+ @container (max-width:810px) {
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index a9dfa58..803a2c9 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1236,6 +1236,7 @@ function startStudio() {
+     $('adaptation-speed-smoother').textContent=t('Smoother');
+     $('adaptation-speed-faster').textContent=t('Faster');
+     $('adaptation-speed-example').textContent=t('Example · Highlights rise within a shot');
++    $('adaptation-speed-diagram').setAttribute('aria-label',t('Example for a sampled frame'));
+     $('adaptation-speed-frames').textContent=t('Successive measurements');
+     $('adaptation-speed-measured').textContent=t('Measured highlight peak');
+     $('adaptation-speed-plot').setAttribute('aria-label',
+-- 
+2.43.0
+

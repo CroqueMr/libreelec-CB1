@@ -1,0 +1,75 @@
+From 358c5633b4c85d4370223112da0f40a08962934e Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 6 Dec 2026 12:15:29 +0100
+Subject: [PATCH] kodi: test two CPU workers for Onscreen color conversion
+
+---
+ xbmc/rendering/capture/CaptureConvert.cpp     |  3 ++
+ .../capture/StudioReferenceCarrier.h          | 30 +++++++++++++++++--
+ 2 files changed, 30 insertions(+), 3 deletions(-)
+
+diff --git a/xbmc/rendering/capture/CaptureConvert.cpp b/xbmc/rendering/capture/CaptureConvert.cpp
+index b942d3e..dddc30e 100644
+--- a/xbmc/rendering/capture/CaptureConvert.cpp
++++ b/xbmc/rendering/capture/CaptureConvert.cpp
+@@ -211,6 +211,9 @@ bool ConvertColorManaged(const CaptureResult& result,
+           colorMetadataReady = false;
+       }
+ 
++      // The serialized Studio worker owns and reuses this context.
++      if (context && !*context)
++        sws->threads = 2;
+       sws->flags = SWS_BILINEAR;
+       // stated explicitly: the default intent is relative colorimetric, which clips
+       sws->intent = SWS_INTENT_PERCEPTUAL;
+diff --git a/xbmc/rendering/capture/StudioReferenceCarrier.h b/xbmc/rendering/capture/StudioReferenceCarrier.h
+index da33d9c..3e4b9a6 100644
+--- a/xbmc/rendering/capture/StudioReferenceCarrier.h
++++ b/xbmc/rendering/capture/StudioReferenceCarrier.h
+@@ -4,6 +4,8 @@
+ #include "CaptureTypes.h"
+ #include "cores/VideoPlayer/VideoRenderers/DVBridgeScreenshot.h"
+ 
++#include <future>
++
+ namespace KODI::RENDERING::CAPTURE
+ {
+ // Operate exclusively on owned CPU pixels and copied matrices. No renderer,
+@@ -21,9 +23,31 @@ inline bool DecodeStudioReferenceCarrier(CaptureResult& result)
+   const auto raw = result.pixels;
+   CScopedCapturePixels source(*raw);
+   auto rgb = std::make_unique<uint8_t[]>(static_cast<size_t>(result.width) * result.height * 8);
+-  if (!DVBRIDGE::DecodeReferenceScreenshot(source.data(), result.width, result.height,
+-          result.referenceCarrier.decode.data(), result.referenceCarrier.linear.data(),
+-          reinterpret_cast<uint16_t*>(rgb.get())))
++  const auto* carrier = source.data();
++  auto* pixels = reinterpret_cast<uint16_t*>(rgb.get());
++  const unsigned rows = result.height / 2;
++  const size_t split = static_cast<size_t>(result.width) * rows * 4;
++  const auto decode = [&](const uint8_t* input, unsigned height, uint16_t* output) {
++    return DVBRIDGE::DecodeReferenceScreenshot(input, result.width, height,
++        result.referenceCarrier.decode.data(), result.referenceCarrier.linear.data(), output);
++  };
++  std::future<bool> lower;
++  if (rows)
++  {
++    try
++    {
++      lower = std::async(std::launch::async, [&] {
++        return decode(carrier + split, result.height - rows, pixels + split);
++      });
++    }
++    catch (const std::system_error&)
++    {
++      // Keep the preview available if the second worker cannot start.
++    }
++  }
++  if (!decode(carrier, lower.valid() ? rows : result.height, pixels))
++    return false;
++  if (lower.valid() && !lower.get())
+     return false;
+   result.pixels = std::make_shared<CHeapCapturePixels>(std::move(rgb));
+   result.stride = -static_cast<int>(result.width * 8);
+-- 
+2.43.0
+

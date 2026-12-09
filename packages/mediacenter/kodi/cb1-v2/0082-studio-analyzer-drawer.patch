@@ -1,0 +1,928 @@
+From 518d3a32fab52b22ec536878e0038ed16f43fe85 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:05:51 +0100
+Subject: [PATCH] kodi: integrate the Studio analyzer drawer
+
+Keep the R2.0 editor hierarchy and move the four live scopes below the editor. Reuse existing measurements for the waveform and chromaticity while the drawer is open.
+---
+ system/cb1-studio/index.html                  | 126 ++++----
+ system/cb1-studio/studio-analyzer.js          | 168 +++-------
+ system/cb1-studio/studio-language.js          |   4 +
+ system/cb1-studio/studio.css                  | 294 ++++++------------
+ system/cb1-studio/studio.js                   |  45 ++-
+ .../httprequesthandler/HTTPStudioHandler.cpp  |   2 +-
+ 6 files changed, 225 insertions(+), 414 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 182be19..10f2006 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -131,8 +131,7 @@
+                       <button id="adaptation-speed-info" type="button" class="setting-info-trigger"
+                               aria-controls="adaptation-speed-help" aria-expanded="false"><span>i</span></button>
+                     </div>
+-                    <input type="range" id="adaptation-speed-range" min="0.5" max="2" step="0.1">
+-                    <div class="recipe-adjust"><span class="recipe-value">
++                                        <div class="recipe-adjust"><span class="recipe-value">
+                       <input type="number" id="adaptation-speed" min="0.5" max="2" step="0.1"><span>×</span>
+                     </span></div>
+                     <div id="adaptation-speed-help" popover="auto" aria-labelledby="adaptation-speed-title">
+@@ -187,9 +186,8 @@
+         <section id="tweak-panel" class="panel tweaks" hidden><div class="panel-heading"><h2 id="tweak-title"></h2><button id="reset-group">Reset group</button></div><div id="reference-controls" hidden></div><div id="tweak-controls"></div><div id="clf-controls" hidden></div></section>
+         </div>
+         <section class="panel onscreen" id="onscreen">
+-          <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><button id="analyzer-toggle" type="button" aria-pressed="false">Analyzer</button><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
+-          <div class="onscreen-stage">
+-            <div id="onscreen-info" class="onscreen-info">
++          <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
++          <div id="onscreen-info" class="onscreen-info">
+               <div class="onscreen-info-side">
+                 <span id="onscreen-input-label">Input</span><strong id="onscreen-input-format">Nothing playing</strong>
+                 <span id="onscreen-input-mode"></span><span id="onscreen-input-detail"></span>
+@@ -198,82 +196,70 @@
+                 <span id="onscreen-output-label">Output</span><strong id="onscreen-output-format">&#8212;</strong>
+                 <span id="onscreen-output-mode"></span><span id="onscreen-output-detail"></span>
+               </div>
+-            </div>
+-            <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
+-            <div id="analyzer-sidebar" hidden></div>
+-          </div>
+-          <div class="onscreen-transport">
+-            <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+-            <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
+           </div>
+-          <div class="onscreen-comparison">
+-            <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div><span class="muted view-format">SDR browser view</span></div>
+-            <div class="comparison-switch">
+-              <span class="control-label">Compare</span>
+-              <div class="comparison-controls">
+-                <div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div>
+-                <button id="compare-reference-trigger" type="button" aria-controls="compare-reference-menu" aria-expanded="false" aria-label="Change comparison references" title="Change comparison references" hidden><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.8l.6-2.7L8.7 1l2.2 2.2-6.1 6.1L2 9.8Zm5.3-7.4 2.2 2.2"/></svg></button>
+-              </div>
+-              <div class="comparison-slots" aria-label="Saved comparison profiles">
+-                <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
+-                <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
++          <div class="onscreen-player">
++            <div class="onscreen-stage">
++              <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
++            </div>
++            <div class="onscreen-transport">
++              <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
++              <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
++            </div>
++            <div class="onscreen-comparison">
++              <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div></div>
++              <div class="comparison-switch">
++                <span class="control-label">Compare</span>
++                <div class="comparison-controls">
++                  <div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div>
++                  <button id="compare-reference-trigger" type="button" aria-controls="compare-reference-menu" aria-expanded="false" aria-label="Change comparison references" title="Change comparison references"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.8l.6-2.7L8.7 1l2.2 2.2-6.1 6.1L2 9.8Zm5.3-7.4 2.2 2.2"/></svg></button>
++                </div>
+               </div>
+             </div>
+           </div>
+           <div id="compare-reference-menu" popover="auto" role="dialog" aria-labelledby="compare-reference-title">
+             <h3 id="compare-reference-title">Compare references</h3>
+-          </div>
+-          <section id="video-analyzer" class="video-analyzer" aria-labelledby="analyzer-title" hidden>
+-            <header class="analyzer-heading">
+-              <h2 id="analyzer-title">Video Analyzer</h2>
+-              <div class="analyzer-readings" aria-label="Input to output luminance in nits">
+-                <span>Peak <b id="analyzer-input-peak">—</b> → <b id="analyzer-output-peak">—</b> nits</span>
+-                <span>Mean <b id="analyzer-input-mean">—</b> → <b id="analyzer-output-mean">—</b> nits</span>
+-              </div>
+-              <div class="analyzer-mask-controls">
+-                <button id="analyzer-highlight-mask" aria-pressed="false" title="Show estimated highlight clipping"><span>Highlight clipping</span><b id="analyzer-highlight-percent">—</b></button>
+-                <button id="analyzer-shadow-mask" aria-pressed="false" title="Show estimated shadow clipping"><span>Shadow clipping</span><b id="analyzer-shadow-percent">—</b></button>
+-              </div>
+-              <div class="analyzer-window-controls">
+-                <div class="segmented" role="group" aria-label="Measurement mode"><button id="analyzer-live" aria-pressed="true">Live</button><button id="analyzer-freeze" aria-pressed="false">Freeze</button></div>
+-                <button id="analyzer-detach" class="text-button" type="button" aria-label="Detach analyzer" aria-pressed="false">↗</button>
+-                <button id="analyzer-close" class="text-button" type="button" aria-label="Close analyzer">×</button>
++              <div class="comparison-slots" aria-label="Saved comparison profiles">
++                <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
++                <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
+               </div>
+-              <span id="analyzer-status" class="muted" role="status" hidden></span>
+-            </header>
++          </div>
++        </section>
++        <section id="video-analyzer" class="panel video-analyzer" aria-label="Video Analyzer">
++          <header class="analyzer-heading">
++            <h2><button id="analyzer-toggle" type="button" aria-expanded="false" aria-controls="analyzer-body">Video Analyzer</button></h2>
++            <div id="analyzer-readings" class="analyzer-readings" aria-label="Input to output luminance in nits" hidden>
++              <span>Peak <b id="analyzer-input-peak">—</b> → <b id="analyzer-output-peak">—</b> nits</span>
++              <span>Mean <b id="analyzer-input-mean">—</b> → <b id="analyzer-output-mean">—</b> nits</span>
++              <button id="analyzer-highlight-mask" aria-pressed="false" title="Show estimated highlight clipping"><span>Highlight clipping</span> <b id="analyzer-highlight-percent">—</b></button>
++              <button id="analyzer-shadow-mask" aria-pressed="false" title="Show estimated shadow clipping"><span>Shadow clipping</span> <b id="analyzer-shadow-percent">—</b></button>
++            </div>
++            <div id="analyzer-window-controls" class="segmented" role="group" aria-label="Measurement mode" hidden>
++              <button id="analyzer-live" aria-pressed="true">Live</button><button id="analyzer-freeze" aria-pressed="false">Freeze</button>
++            </div>
++            <button id="analyzer-chevron" type="button" aria-label="Video Analyzer" aria-expanded="false" aria-controls="analyzer-body"><i aria-hidden="true"></i></button>
++          </header>
++          <div id="analyzer-body" hidden>
++            <span id="analyzer-status" class="muted" role="status" hidden></span>
+             <div class="analyzer-chart-list">
+-              <div class="analyzer-chart">
+-                <div class="analyzer-chart-heading">
+-                  <h3>Scope <small id="analyzer-scope-unit" class="muted"></small></h3>
+-                  <div class="analyzer-legend" id="analyzer-waveform-legend">
+-                    <span class="analyzer-key luma-key">Y</span>
+-                    <span class="analyzer-key red-key" hidden>R</span><span class="analyzer-key green-key" hidden>G</span><span class="analyzer-key blue-key" hidden>B</span>
+-                    <span class="analyzer-key source-key histogram-key" hidden>Input</span><span class="analyzer-key dynamic-key histogram-key" hidden>Output</span>
+-                    <span class="analyzer-key cie-key cie-709" hidden>BT.709</span><span class="analyzer-key cie-key cie-p3" hidden>P3</span><span class="analyzer-key cie-key cie-2020" hidden>BT.2020</span>
+-                  </div>
+-                  <div class="analyzer-chart-controls">
+-                    <div class="segmented analyzer-scope-segments" role="group" aria-label="Scope"><button id="analyzer-waveform" aria-pressed="true">Waveform</button><button id="analyzer-histogram" aria-pressed="false">Histogram</button><button id="analyzer-cie" aria-pressed="false">CIE Plot</button></div>
+-                    <select id="waveform-view" aria-label="Waveform view"><option value="luma">Luma</option><option value="overlay">RGB Overlay</option><option value="parade">RGB Parade</option></select>
+-                    <select id="analyzer-domain" aria-label="Signal to analyse"><option value="input">Input</option><option value="output" selected>Output</option></select>
+-                    <select id="analyzer-histogram-scale" aria-label="Scope scale"><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
+-                  </div>
+-                </div>
+-                <canvas id="analyzer-scope" aria-label="Video signal scope"></canvas>
+-              </div>
+-              <div class="analyzer-chart analyzer-history">
+-                <div class="analyzer-chart-heading">
+-                  <h3>Luminance history <small class="muted">nits</small></h3>
+-                  <div class="analyzer-legend"><span class="analyzer-key source-key">Measured peak</span><span class="analyzer-key dynamic-key">DTM peak</span><span class="analyzer-key gap-key">Missing sample</span></div>
+-                  <div class="analyzer-chart-controls">
+-                    <select id="analyzer-scale" aria-label="History scale"><option value="100">100 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
+-                  </div>
+-                </div>
++              <section class="analyzer-chart">
++                <header><h3>Histogram <small>nits / %</small></h3><select id="analyzer-histogram-scale" aria-label="Histogram scale"><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select></header>
++                <canvas id="analyzer-histogram" aria-label="Input and output luminance histogram"></canvas>
++              </section>
++              <section class="analyzer-chart">
++                <header><h3>Luminance <small>nits</small></h3><select id="analyzer-scale" aria-label="History scale"><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select></header>
+                 <canvas id="analyzer-history" aria-label="Frame by frame input luminance in nits"></canvas>
+-              </div>
++              </section>
++              <section class="analyzer-chart">
++                <header><h3>Waveform <small id="analyzer-scope-unit"></small></h3><select id="waveform-view" aria-label="Waveform view"><option value="luma">Luma</option><option value="overlay">RGB Overlay</option><option value="parade" selected>RGB Parade</option></select></header>
++                <canvas id="analyzer-waveform" aria-label="Video signal waveform"></canvas>
++              </section>
++              <section class="analyzer-chart">
++                <header><h3>Chromaticity <small>CIE 1931 xy</small></h3><select id="analyzer-domain" aria-label="Signal to analyse"><option value="input">Input</option><option value="output" selected>Output</option></select></header>
++                <div class="analyzer-chromaticity"><canvas id="analyzer-chromaticity" aria-label="CIE 1931 xy chromaticity"></canvas><div class="analyzer-gamut-legend" aria-label="Reference gamuts"><span>BT.709</span><span>P3-D65</span><span>BT.2020</span></div></div>
++              </section>
+             </div>
+-          </section>
++          </div>
+         </section>
+-
+       </div>
+       <span id="live-status" role="status"></span>
+     </section>
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+index 738ebde..3824a76 100644
+--- a/system/cb1-studio/studio-analyzer.js
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -123,31 +123,24 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+   const byId = id => document.getElementById(id);
+   const panel = byId('video-analyzer');
+   if (!panel) return;
+-  const dock = panel.parentElement;
+-  const toggle = byId('analyzer-toggle');
++  const body = byId('analyzer-body');
++  const statusBar = byId('analyzer-readings');
++  const controls = byId('analyzer-window-controls');
++  const toggles = [byId('analyzer-toggle'), byId('analyzer-chevron')];
+   const status = byId('analyzer-status');
+-  const graph = byId('analyzer-scope');
++  const histogram = byId('analyzer-histogram');
++  const waveform = byId('analyzer-waveform');
++  const chromaticity = byId('analyzer-chromaticity');
+   const histogramScale = byId('analyzer-histogram-scale');
+   const scopeDomain = byId('analyzer-domain');
+   const waveformView = byId('waveform-view');
+-  const waveformLegend = byId('analyzer-waveform-legend');
+   const scopeUnit = byId('analyzer-scope-unit');
+-  const scopePeaks = {waveform:1000, histogram:1000};
+   const traceColours = ['#ff564a','#5af386','#6999ff'];
+   // Reproject measured luminance to the 100-nit BT.1886 reference signal.
+   const sdrLevels = pqLinear.map(linear=>Math.min(1,(100*linear)**(1/2.4)));
+   const density = document.createElement('canvas');
+   density.width = 64;
+   const densityContext = density.getContext('2d');
+-  const sidebar = byId('analyzer-sidebar');
+-  const stage = dock.querySelector('.onscreen-stage');
+-  const comparison = dock.querySelector('.onscreen-comparison');
+-  const signalInfo = byId('onscreen-info');
+-  const viewButtons = comparison.querySelector('.compare');
+-  const referenceButtons = comparison.querySelector('.comparison-switch');
+-  const referenceSlots = referenceButtons.querySelector('.comparison-slots');
+-  const referenceTrigger = byId('compare-reference-trigger');
+-  const referenceMenu = byId('compare-reference-menu');
+   const timeline = byId('analyzer-history');
+   const overlay = byId('analyzer-overlay');
+   const maskButtons = [byId('analyzer-highlight-mask'),byId('analyzer-shadow-mask')];
+@@ -156,11 +149,10 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+   const freeze = byId('analyzer-freeze');
+   const live = byId('analyzer-live');
+   const resize = new ResizeObserver(draw);
+-  resize.observe(graph);
+-  resize.observe(timeline);
++  for (const canvas of [histogram, timeline, waveform, chromaticity]) resize.observe(canvas);
+ 
+-  let running = false, frozen = false, detached = false, pending = false;
+-  let mode = 'waveform', domain = 'output', last = {};
++  let running = false, frozen = false, pending = false;
++  let cieDomain='output', last={};
+   let sequence = '0', context = '', selectionKey = '', points = [], queue = [];
+   let timer = 0, animation = 0, epoch = 0, nextDraw = 0;
+   const colours = {source:'#a9d7f3', output:'#79e3a0', grid:'#364044', text:'#b1bec5'};
+@@ -215,9 +207,11 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+   }
+ 
+   function signal() {
+-    return preview().signals?.[domain];
++    return preview().signals?.[waveformDomain()];
+   }
+ 
++  const waveformDomain = () => last.output || !last.input ? 'output' : 'input';
++
+   function drawRgbTrace(plot, raster, columns, channel, start, width, limit, sdr, lumaWeights) {
+     const {ctx,top,bottom} = plot;
+     const px=window.devicePixelRatio || 1;
+@@ -250,7 +244,7 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+   function drawWaveform(plot, sdr, gamut) {
+     const {ctx,left,right,top,bottom} = plot;
+     const width=right-left;
+-    const peak=Number(histogramScale.value);
++    const peak=Number(byId('analyzer-scale').value);
+     const limit=sdr?1:Math.round(pqSignal(peak)*1023)/1023;
+     ctx.fillStyle='#101517';
+     ctx.fillRect(left,top,width,bottom-top);
+@@ -266,7 +260,7 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+         grid(plot,nits(tick),lastY);
+       }
+     }
+-    const scope=last[domain];
++    const scope=last[waveformDomain()];
+     const view=waveformView.value;
+     const raster=studioRgbRaster(scope);
+     const columns=scope?.rgbWidth;
+@@ -317,31 +311,11 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+     }
+   }
+ 
+-  function drawScope() {
+-    const plot = viewport(graph);
+-    if (!plot) return;
+-    const {ctx,left,right,top,bottom} = plot;
+-    const width = right-left, height = bottom-top;
+-    if (mode === 'cie') {
+-      scopeUnit.textContent='CIE 1931 xy';
+-      scopeUnit.title='';
+-      histogramScale.hidden=true;
+-      drawCiePlot(plot,last[domain],colours);
+-      return;
+-    }
+-    if (mode === 'waveform') {
+-      const current=signal();
+-      const sdr=current?.format==='SDR';
+-      scopeUnit.textContent=sdr?'IRE':'nits';
+-      scopeUnit.title=sdr?translate('SDR reference · 100 IRE at 100 nits (BT.1886)'):'';
+-      histogramScale.hidden=sdr;
+-      drawWaveform(plot,sdr,current?.gamut);
+-      return;
+-    }
+-
+-    scopeUnit.textContent='nits / %';
+-    scopeUnit.title=translate('Luminance in nits · percentage of sampled pixels');
+-    histogramScale.hidden=false;
++  function drawHistogram() {
++    const plot=viewport(histogram);
++    if(!plot)return;
++    const {ctx,left,right,top,bottom}=plot;
++    const width=right-left,height=bottom-top;
+     const traces = [last.input?.histogram,last.output?.histogram].map(bins=>{
+       if(!bins) return [];
+       const sum = bins.reduce((a,b)=>a+Number(b),0);
+@@ -482,8 +456,19 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+ 
+   function draw() {
+     if (!running) return;
+-    drawScope();
++    drawHistogram();
+     drawHistory();
++    const wave=viewport(waveform), cie=viewport(chromaticity);
++    const current=signal();
++    const sdr=current?.format==='SDR';
++    const domain=waveformDomain();
++    scopeUnit.textContent=(sdr?'IRE':'nits')+' · '+translate(domain==='input'?'Input':'Output');
++    if(wave) drawWaveform(wave,sdr,current?.gamut);
++    if(cie) {
++      const useInput=cieDomain==='input' || (!studioCieMatrix(last.output) && studioCieMatrix(last.input));
++      scopeDomain.value=useInput?'input':'output';
++      drawCiePlot(cie,last[scopeDomain.value],colours);
++    }
+     for(const key of ['input','output']) {
+       byId('analyzer-'+key+'-peak').textContent=nits(last[key]?.peak);
+       byId('analyzer-'+key+'-mean').textContent=nits(last[key]?.mean);
+@@ -541,11 +526,10 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+       const {frame,show}=preview();
+       const requestMask=show && frame?.picture && performance.now()-maskTime>260;
+       if(requestMask) maskTime=performance.now();
+-      const rgb = mode==='cie' || (mode==='waveform' &&
+-        (waveformView.value!=='luma' || signal()?.format==='SDR')) ? domain : null;
+-      const result=await api('videoAnalyzer',{seq:sequence,
+-        ...(requestMask ? {picture:frame.picture} : {}),
+-        ...(rgb ? {rgb} : {})});
++      const rgb=waveformDomain()==='input' ? 'input' :
++        cieDomain==='input' || (last.output && !studioCieMatrix(last.output)) ? 'both' : 'output';
++      const result=await api('videoAnalyzer',{seq:sequence,rgb,
++        ...(requestMask ? {picture:frame.picture} : {})});
+       if(token!==epoch || !running || frozen || !choice.matches(result)) return;
+       const key=[result.generation,result.stream,result.selectionRevision,result.id,result.profileRevision].join(':');
+       if(key!==context){reset();context=key;}
+@@ -557,48 +541,22 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+         while(points.length>360) points.shift();
+       }
+       if(result.input || result.output || result.history.length) last={input:result.input,output:result.output};
+-      const scope=last[domain];
+-      setStatus(scope ? (mode==='cie' && !studioCieMatrix(scope) ? 'Waiting for chromaticity data' :
+-        rgb === domain && !scope.rgbSamples ? 'Waiting for RGB measurements' : choice.reason) :
+-        'Waiting for signal measurements');
++      setStatus(last.input || last.output ? choice.reason : 'Waiting for signal measurements');
+       draw();
+     } catch (error) {
+       if(token===epoch) setStatus('Analysis unavailable');
+     } finally {pending=false;}
+   }
+ 
+-  function setDocked(value) {
+-    dock.classList.toggle('analyzer-docked',value);
+-    sidebar.hidden=!value;
+-    if(value){
+-      sidebar.append(signalInfo,viewButtons,referenceButtons);
+-      referenceMenu.append(referenceSlots);
+-      referenceTrigger.hidden=false;
+-    } else {
+-      if(referenceMenu.matches(':popover-open'))referenceMenu.hidePopover();
+-      referenceTrigger.hidden=true;
+-      referenceButtons.append(referenceSlots);
+-      stage.prepend(signalInfo);
+-      comparison.append(viewButtons,referenceButtons);
+-    }
+-  }
+-
+   function open(value) {
++    if(value===running)return;
+     ++epoch;
+     running=value;
+-    panel.hidden=!value;
+-    setDocked(value);
+-    toggle.setAttribute('aria-pressed',String(value));
++    body.hidden=statusBar.hidden=controls.hidden=!value;
++    for(const toggle of toggles)toggle.setAttribute('aria-expanded',String(value));
+     clearInterval(timer);cancelAnimationFrame(animation);
+-    if(!value) {
+-      reset();overlay.hidden=true;
+-      panel.classList.remove('detached');
+-      if(detached) dock.append(panel);
+-      detached=false;
+-      byId('analyzer-detach').setAttribute('aria-pressed','false');
+-      return;
+-    }
+-    reset();
++    reset();overlay.hidden=true;
++    if(!value)return;
+     selectionKey='';
+     setStatus('');
+     frozen=false;
+@@ -610,17 +568,7 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+     animation=requestAnimationFrame(animate);
+   }
+ 
+-  toggle.onclick=()=>open(!running);
+-  byId('analyzer-close').onclick=()=>{open(false);toggle.focus();};
+-  byId('analyzer-detach').onclick=()=>{
+-    detached=!detached;
+-    (detached?document.body:dock).append(panel);
+-    panel.classList.toggle('detached',detached);
+-    setDocked(!detached);
+-    byId('analyzer-detach').setAttribute('aria-pressed',String(detached));
+-    byId('analyzer-detach').focus();
+-    draw();
+-  };
++  for(const toggle of toggles)toggle.onclick=()=>open(!running);
+   freeze.onclick=async ()=>{
+     const choice=syncSelection();
+     const {frame,show}=preview();
+@@ -652,34 +600,10 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+     if(!frozen) return;
+     ++epoch;reset();resume();poll();
+   };
+-  function updateScope() {
+-    waveformLegend.querySelector('.luma-key').hidden=mode!=='waveform' || waveformView.value!=='luma';
+-    for(const key of waveformLegend.querySelectorAll('.red-key,.green-key,.blue-key'))
+-      key.hidden=mode!=='waveform' || waveformView.value==='luma';
+-    for(const key of waveformLegend.querySelectorAll('.histogram-key'))
+-      key.hidden=mode!=='histogram';
+-    for(const key of waveformLegend.querySelectorAll('.cie-key'))
+-      key.hidden=mode!=='cie';
+-    draw();
+-    poll();
+-  }
+-
+-  scopeDomain.onchange=event=>{domain=event.target.value;updateScope();};
+-  waveformView.onchange=updateScope;
+-  histogramScale.onchange=event=>{scopePeaks[mode]=event.target.value;draw();};
++  scopeDomain.onchange=()=>{cieDomain=scopeDomain.value;draw();poll();};
++  waveformView.onchange=draw;
++  histogramScale.onchange=draw;
+   byId('analyzer-scale').onchange=draw;
+-  const modes=['waveform','histogram','cie'];
+-  for(const name of modes) {
+-    byId('analyzer-'+name).onclick=()=>{
+-      mode=name;
+-      scopeDomain.hidden = mode === 'histogram';
+-      waveformView.hidden = mode !== 'waveform';
+-      if(mode!=='cie')histogramScale.value=scopePeaks[mode];
+-      for(const other of modes)
+-        byId('analyzer-'+other).setAttribute('aria-pressed',String(other===mode));
+-      updateScope();
+-    };
+-  }
+   for(const button of maskButtons)button.onclick=()=>{
+     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+     drawMask();
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 567f7a6..c5097e4 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -5,6 +5,10 @@ const studioLocales=["af_za","am_et","ar_sa","ast_es","az_az","be_by","bg_bg","b
+ const studioNativeEnglish={"42656":"SDR Native","40810":"CB1 - Dolby Vision engine","40811":"Dolby Vision default playback","40812":"Dolby Vision Reference","40813":"HDR10 / HDR10+ conversion","40814":"Kodi Default","40815":"Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback.","42815":"Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback. Master Reference retains full processing precision. Reference uses optimized 16-bit storage for custom profiles when supported and allows FEL filter selection.","40816":"Enhanced player information","40817":"Use enhanced player information when pressing O. Disable to use Kodi's original information panel.","40818":"Player information","40819":"Dolby Vision : Adaptive HDR Mapping","42819":"Dolby Vision : Adaptive HDR Mapping (Legacy)","40820":" - HDR10 conversion method","40821":"HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display.","40922":"HDR10+ Conversion","40923":"No HDR10+ via HDMI","40925":"Disable L2 trims","40926":"Reference and Master Reference only. L8 trims remain active.","42926":"Applies to Reference, Master Reference and LLDV Reference. L8 trims remain active.","40822":"HDR10 Rendering","40823":"HDR10 LLDV Reference","40829":" - TV peak luminance (nits)","40830":"Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings.","40831":" - TV panel type","40832":"Optional TV panel type. Peak luminance and color gamut define the manual profile.","40833":"Unset","40834":"OLED","40835":"LCD","40836":" - TV color gamut","40837":"Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration.","40838":"BT709","40839":"P3-D65","40840":"BT2020","40841":"No Dolby Vision output","40842":"No HDR10 output","40843":"GPU processing unavailable","40844":"Mode unavailable for source","40845":"Configure the TV profile","40846":"Output activation failed","40847":"Display restore failed","40848":"Link minimum","40849":"Output availability","40850":"Atomic output result","40851":"Unavailable","40852":"{}-bit minimum","40853":" - Configure TV profile","40854":"Set peak and gamut for Expert or Adaptive HDR Mapping.","40857":"Show playback mode at start","40900":"Asynchronous frame preparation","40901":"Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video.","40858":"Show the accepted playback mode once when a video starts.","40863":"Playback mode","40864":"Disable TV dynamic tone mapping","40865":"HDR10 default playback","40866":"Kodi Default","40867":"Dolby Vision Rendering","40868":"Dolby Vision Adaptive HDR Mapping","42868":"Dolby Vision Adaptive HDR Mapping (Legacy)","40870":"Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback.","40876":"Quick Switch","40877":"Pending","40878":"Selected","40879":"Output","40880":"Dolby Vision Adaptive HDR","42880":"Dolby Vision Adaptive HDR (Legacy)","40881":"Master Reference is recommended over LLDV.","40907":"FEL upscaling","40908":"FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used.","42908":"FEL upscaling: VAAPI, GPU bilinear or Master GPU. Master Reference always uses Master GPU. If VAAPI is unavailable, GPU bilinear is used.","40909":"Bilinear (GPU)","40995":"Reference (GPU)","42995":"Master (GPU)","40911":"Set HDR target peak","40912":"Set HDR target gamut","40910":"VAAPI","40913":"Dolby Vision Master Reference","40914":"Dolby Vision : Adaptive HDR Mapping","42914":"Dolby Vision Adaptive HDR Mapping (Legacy)","40915":"Insufficient rendering headroom. Switching to Dolby Vision Reference.","40916":" - Master Reference output","40917":"Preferred TV-Led transport. Profile 5 remains direct IPT.","40918":"YCbCr","40919":"IPT-PQc2","40920":"Allow Master Reference to switch to Reference","40921":"Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict.","40971":"Pixels unchanged. No HDR10+ curve or saturation.","41012":"HDR10+ default playback","41013":"Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback.","41014":"HDR10+ Native","40970":"Dolby Vision Rendering","40940":"Bitmap subtitles (PGS/DVB)","40941":"Bitmap subtitle authoring","40942":"Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded.","40943":"Auto (native interpretation)","40944":"SDR (BT.709)","40945":"HDR PQ (BT.2020)","40946":"Bitmap subtitle position","40947":"Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged.","40948":"Original placement","40949":"Bottom of video","40950":"Top of video","40951":"Bottom of screen","40952":"Top of screen","40953":"Manual offset","40954":"Bitmap subtitle vertical offset","40955":"Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback.","40956":"Bitmap subtitle size","40957":"100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen.","40958":"SDR-authored bitmap brightness","40959":"SDR-authored bitmap saturation","40960":"PQ-authored bitmap brightness","40961":"PQ-authored bitmap saturation","40962":"Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged.","40980":"Add CM4.0 metadata","40981":"Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only.","42981":"Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Applies to Reference, Master and Player Led.","40982":"Only if source has no L2 trims","40983":"Always","40984":"Auto","40985":"Auto 2","40986":" - CM4.0 Auto trigger","40987":"Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify.","40988":"Source","40989":"1000 nits","40990":"2000 nits","40991":"4000 nits","40992":"10000 nits","40993":"CM4.0 Auto 2 headroom (%)","40994":"Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify.","41030":" - HDR10 rendering peak brightness","41031":"Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping.","41032":" - HDR10 rendering display black level","41033":"Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut.","41034":"OLED (0 nits)","41035":"LCD / Mini-LED (0.005 nits)","41036":"Projector (0.05 nits)","41037":"Custom","41038":" - HDR10 rendering custom black level (nits)","41039":"0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset.","41040":" - HDR10 rendering target color gamut","41041":"Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut.","41100":"Optimized GUI rendering","41101":"Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path.","41120":"Use encoded frame as Dolby Vision active area","41121":"Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed.","41130":"SDR Conversion","41131":"HLG default playback","41132":"Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target.","41133":" - HDR/DV to SDR target","41134":"BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor.","41135":"Reference (100 nits / gamma 2.4)","41136":"Bright room (200 nits / gamma 2.2)","41137":"Custom / Projector","41138":" - SDR target peak (nits)","41139":" - SDR target gamma","41142":"Checking rendering support","41141":"Check SDR target settings","41140":" - SDR target black (nits)","41200":"LLDV output format","41201":"Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing.","41202":"Automatic","41203":"YCbCr 4:2:2 · 10 bits","41204":"YCbCr 4:2:2 · 12 bits","41205":"RGB 4:4:4 · 10 bits","41206":"RGB 4:4:4 · 12 bits","41207":"YCbCr 4:4:4 · 10 bits","41208":"YCbCr 4:4:4 · 12 bits","41209":"No valid display data","41210":"Not advertised by the display for LLDV","41211":"Not qualified by driver","41212":"HDMI mode unsupported","41213":"No compatible format","41214":"Active on HDMI","41215":"Available as a format preference","41216":"HDMI transport uses 12-bit fields","41217":"4:2:2 · 10-bit · Forced · experimental","41218":"Active · forced · experimental","41221":"Dolby Vision LLDV Reference","41222":"No compatible LLDV output at this timing","41223":"Requires 10-bit HDMI","41224":"Dolby Vision picture metadata is missing or unusable.","41225":"CB1 log detail","41226":"Normal","41227":"Enhanced","41228":"Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately.","41270":"SDR output gamut","41271":"Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion.","41272":"BT.709","41273":"BT.2020","41274":"The display does not advertise the selected BT.2020 format.","41275":"BT.2020 is unavailable for the current HDMI output.","41276":"Dolby Vision active area","41280":"Display EDID unavailable","41281":"Display EDID incomplete","41282":"Display EDID invalid","41283":"TV does not announce Dolby Vision","41284":"Unsupported or ambiguous Dolby Vision EDID block","41285":"TV does not announce Low-Latency Dolby Vision","41286":"Invalid LLDV luminance in EDID","41287":"Invalid LLDV primaries in EDID","41288":"LLDV","41289":"Available","41290":"EDID","41291":"LLDV only","41292":"TV-led + LLDV","41293":"TV-led only","41294":"Peak / black","41295":"EDID primaries","41296":"Driver transport","41298":"Driver rejected format","41299":"HDMI timing","41320":"Display details","41321":"LLDV available","41322":"LLDV unavailable","41323":"Dolby Vision EDID","41324":"TV modes","41325":"Peak luminance","41326":"Black level","41327":"Red x/y","41328":"Green x/y","41329":"Blue x/y","41330":"EDID size","41331":"Forced · experimental","41332":"Not advertised by TV","41334":"HDR10+ needs 10-bit output","41335":"Driver lacks HDR10+","41336":"TV lacks HDR10+","41337":"HDR10+ packet not sent","41338":"HDR10+ metadata unsupported","41339":"4:2:2 · Forced, experimental","41340":"Choose a compatible HDMI format","41341":"EDID RGB / YCbCr 4:4:4","41342":"Packed · experimental","41345":"TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required).","41344":"Dolby Vision Player-led","41343":"EDID primaries adjusted to BT.2020 gamut.","41300":"Invalid EDID target gamut","41301":"Kodi default","41302":"Upscaler – 1080p and above","41303":"Upscaler – Below 1080p","41304":"Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings.","41305":"Upscaler","41306":"FSR 1 (EASU)","41260":"Disable dialogue normalization for Dolby Digital / Dolby Digital Plus","41261":"Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged.","41264":"Disable dialogue normalization for Dolby TrueHD Atmos","41265":"Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams.","41266":"Disable dialogue normalization for DTS / DTS-HD","41267":"Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams.","41307":"FSRCNNX x2","41308":"Anime4K Fast","41309":"FSR 1 (EASU + RCAS)","41310":"HDR10 Native","41311":"HLG Native","41500":"Treat Dolby Vision + HDR10+ as","41501":"Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video.","41502":"Dolby Vision","41503":"HDR10+","41504":"Unsupported frame rate ({} fps)","41505":"{} fps too high for LLDV. HDR10","41506":"This display requires LLDV. Select LLDV Reference.","41510":"SDR default playback","41511":"SDR : Native","41512":"Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits).","43512":"Choose native SDR, fixed HDR10 or Dolby Vision expansion, or a curve-managed SDR/HDR10 output.","42600":"SDR default playback","42601":"Processing profiles…","42602":"SDR Rendering","42603":"HDR10 Rendering","42604":"HDR10 curve target peak","42605":"This output needs an available GPU and a compatible display mode.","42606":"Input","42607":"Output","42608":"Circuit","42609":"Tone mapping curve","42610":"Load curve…","42611":"Save changes","42612":"Save as new","42613":"Set as playback curve","42614":"Circuit default","42615":"Curve name","42616":"Target peak (nits)","42617":"Edit control point","42618":"Source luminance (nits)","42619":"Output luminance (nits)","42620":"The curve could not be saved. Check the name or the control points.","42621":"Duplicate curve name.","42622":"Adjusted","42623":"OK to compare · Back to the editor","42624":"Applying curve...","42625":"Processing profiles","42626":"Default","42627":"The profile or display mode is no longer available.","42628":"Profile does not match the display target.","42629":"HDR10 Conversion","42630":"Processing profiles ›","42631":"This circuit keeps its own tone mapping.","42632":"‹ Circuits","42633":"Default processing profile","42634":"Start this circuit to detect its display target.","42635":"Processing profiles","42636":"Processing profiles ›","42637":"Display target checked at playback","42638":"Static HDR10 output required","42639":"HDR10-compatible base layer required","42640":"Static HDR10 output unconfirmed","42641":"10-bit HDR10 link unconfirmed","42642":"Curve unavailable for this video layout","42660":"HDR10+ curve testing is disabled","42661":"HDR10+ output could not confirm this frame","42662":"Authored HDR10+ guidance requires the original image","42663":"Enable processing profiles","42664":"Apply optional processing profiles. Off keeps the selected circuit and remembered profiles without applying their adjustments.","42665":"Processing profiles · Bypassed","42666":"Adjustments unavailable for this circuit","42667":"Neutral profile — select Default","42668":"Native tone mapping retained","42669":"No highlight headroom","42670":"Peak exceeds display target","42671":"Calibration LUT target mismatch","42672":"- Processing profile","42673":"Display target unavailable","42674":"Profile conversion","42675":"Profile target (nits)","42676":"Invalid target for this conversion.","42677":"Advanced preset","42678":"Open shadows","42679":"Soft highlights","42680":"Open shadows + soft highlights","42681":"Deep shadows","42682":"Copy settings from","42683":"Choose settings to copy","42684":"Quick Tone Mapping — shadows","42685":"Quick Tone Mapping — highlights","42686":"Reference levels","42688":"These settings are not compatible with the destination profile.","42689":"Could not save this profile.","42690":"SDR to SDR","42691":"SDR to HDR","42692":"HDR to SDR","42693":"HDR to HDR","42694":"Luminance","42695":"Color","42696":"Calibration","42697":"CLF 1D","42698":"Create from preset","42699":"Legacy curve editor","42700":"Rename","42701":"Duplicate","42702":"Copy adjustments into new profile","42703":"Delete","42704":"Delete this profile and remove its saved assignments?","42705":"Display target changed. Select the profile again.","42706":"Activate CB1 Studio","42707":"Allow remote control from CB1 Studio using the authenticated Kodi web server.","42708":"Set a password to connect to CB1 Studio.","42709":"A password is required to connect. Enable remote control?","42710":"Circuit profiles","42711":"Assign a saved processing profile to any supported playback circuit. This does not change the default playback circuit.","42712":"Adaptive preset assignment is not available here.","42713":"Connection URL","42714":"Open this address in a browser and sign in with your Kodi web server credentials.","42715":"Change password","42716":"CB1 Studio uses the Kodi web server and its shared credentials. Other remote clients may need to sign in again. Continue?","42717":"This changes the Kodi web server password for all remote clients. Continue?","42718":"Web server unavailable","42719":"No network address","42720":"CB1 Studio could not be activated. Check the Kodi web server settings.","42721":"CB1 Studio could not restore all web server settings. Check Services > Control.","42722":"The password could not be saved. Check the Kodi web server settings.","42723":"Password updated. Reconnect using your new password.","42724":"Web server settings changed. Please try again.","42725":"Set a new Kodi web server password. You do not need to know the old password.","42726":"The previous password could not be restored. Check Kodi web server credentials.","42727":"Enable legacy circuits","42728":"Show legacy rendering circuits without custom processing profile support. Disabling restores normal defaults for the next playback.","42729":"Static","42730":"By mastering peak","42731":"Mastering peak rules","42732":"Add threshold","42733":"Threshold in nits","42734":"Use static profile","42735":"No profile","42736":"Unknown mastering peak","42737":"Up to {} nits","42738":"Over {} and up to {} nits","42739":"Above {} nits","42740":"All known mastering peaks","42741":"Enter a whole number from {} to {} nits.","42742":"Rules changed elsewhere. Reopen this circuit to edit the latest rules.","42743":"Profile unavailable","42744":"{:g} nits","42745":"Above the last threshold","42746":"Remove threshold","42747":"Processing profile","42748":"By mastering peak · {} thresholds","42749":"Profile selection","42750":"Profiles","41513":"Reset CB1 settings to defaults","41514":"Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged.","41515":"Reset all CB1 settings to their defaults? Your TV profile will be kept.","41516":"Stop playback before resetting CB1 settings.","41517":"CB1 settings could not be reset.","41518":"Upscalers","41519":"Circuits","41520":"Applies to this video only.","41521":"No upscaling at the current resolution.","41522":"Requires native SDR8 or HDR10 10-bit.","41523":"Requires Dolby Vision Master Reference.","41524":"Requires more than 1.3× enlargement.","41525":"Not supported by the current renderer.","41526":"Video size unavailable.","41527":"Source format not supported.","41528":"Insufficient memory for Dolby Vision analysis.","41529":"Insufficient memory for Dolby Vision analysis. Using native video output.","41600":"1 target · {} nits","41601":"1: {} nits · {} custom","41602":"AI model","41603":"AI-generated L1/L3","41604":"As authored in the file","41605":"Aspect ratio","41606":"Audio","41607":"Average MaxRGB","41608":"Before AI min/max/avg","41609":"Bezier curve","41610":"Bilinear GPU","41611":"Bitrate","41612":"Blue xy","41613":"Buffers V / A","41614":"Cinema","41615":"Clip","41616":"Codec / decoder","41617":"Colour","41618":"Committed source","41619":"Consider Reference","41620":"Creative trims","41621":"Curve reference","41622":"DV L1 min/max/avg","41623":"DV L3 min/max/avg","41624":"DV metadata generation","41625":"Data","41626":"Decoded surface","41627":"Decoder","41628":"Default","41629":"Deinterlacing","41630":"Display mapping","41631":"Display output","41632":"Dolby Vision · TV-Led","41633":"Drop / skip","41634":"Error / retry / restored","41635":"Expansion target","41636":"FEL / upscaling","41637":"Fallback","41638":"File metadata","41639":"Format","41640":"Framebuffer","41641":"Framebuffer / link min","41642":"Full FEL","41643":"Game","41644":"Gamut / peak / gamma","41645":"Green xy","41646":"HDMI format","41647":"HDR10+ max · min/avg AI","41648":"HDR10+ max · min/avg est.","41649":"HDR10+ max/avg · min est.","41650":"HDR10+ metadata","41651":"HDR10+ v{} / {} windows","41652":"HDR10+ · unavailable","41653":"HDR10+ · window 1/{}","41654":"Input","41655":"Kodi output","41656":"L1 PQ max/avg","41657":"L1 PQ min/max/avg","41658":"L1 nits max/avg","41659":"L1 nits min/max/avg","41660":"L10 target displays","41661":"L11 content type","41662":"L2 trim targets","41663":"L254 DM mode / version","41664":"L255 run mode / version","41665":"L3 offset max/avg","41666":"L3 offset min/max/avg","41667":"L4 anchor PQ / power","41668":"L6 max","41669":"L6 max / min","41670":"L8 trim targets","41671":"L9 source primaries","41672":"Layers","41673":"Levels","41674":"Mapping metadata","41675":"Mapping target","41676":"Mastering max","41677":"Mastering max / min","41678":"Mastering min","41679":"Measured L1 / neutral L3","41680":"Memory","41681":"Metadata","41682":"Mid","41683":"Min/max/avg: AI","41684":"Min/max/avg: estimated","41685":"Mode change","41686":"Native Kodi rendering","41687":"No","41688":"No FEL","41689":"No audio","41690":"No audio track","41691":"None","41692":"Not active","41693":"Out L1 min/max/avg","41694":"Output channels","41695":"Pixel format","41696":"Player cache","41697":"Processing","41698":"Profile / level","41699":"Red xy","41700":"Reference GPU","41701":"Render engine","41702":"Render warning","41703":"Rendering","41704":"Saturation mapping","41705":"Scanout container","41706":"Sent codec","41707":"Sent to TV","41708":"Signal","41709":"Source HDR metadata","41710":"Source HDR10+ metadata","41711":"Source metadata","41712":"Source reference","41713":"Sport","41714":"Stream","41715":"Target display","41716":"Temperature","41717":"Transport","41718":"Type {}","41719":"Used by CB1","41720":"Useful / HDMI bits","41721":"User-generated","41722":"Version / CM","41723":"Video","41724":"Yes","41725":"authored","41726":"mixed","41727":"reference mode","41728":"{} anchors · knee {:.3f} / {:.3f}","41729":"{} custom · #{}–#{}","41730":"{} displays · {}–{} nits · {}","41731":"{} targets · {}–{} nits","41732":"{} · version {}","41733":"{}: {}–{} nits · {} custom","41734":"Treatment unavailable","41735":"Neutral","41736":"Applied locally","41737":"No compatible trims","41738":"Metadata-guided expansion","41739":"Metadata adjusted for TV","41740":"Original metadata","41741":"Not applied","41742":"Forwarded to TV","41743":"HDR10 fallback","41744":"HDR10+ curve from L8","41745":"HDR10+ curve from L2","41746":"HDR10+ scene curve","41747":"Statistics only","41748":"CM4 added locally","41749":"RPU source max","41750":"Compatibility fallback","41751":"TV-Led / IPT-PQc2 tunnel","41752":"TV-Led / YCbCr tunnel","41753":"Assumed","41754":"Full","41755":"Limited","41756":"Grayscale","41346":"Upscaling rule","41347":"Choose one rule for selecting the upscaler. Changes apply when the next video opens.","41348":"Same filter","41349":"By resolution","41350":"By video frame rate","41351":"By folder","41352":"Default upscaler","41353":"Used with Same filter, or when the selected rule does not provide an available upscaler.","41354":"30 fps or lower","41355":"Above 30 fps","41356":"Uses the frame rate of the source video. The default upscaler is used if it is unknown.","41357":"Folder upscaler","41313":"Applies to the selected Kodi folder and its subfolders. Useful for 2D anime.","41317":"Choose folder"};
+ 
+ const studioFrenchAdjustments = {
++  'Video Analyzer':'Analyseur vidéo', 'Histogram':'Histogramme', 'Luminance':'Luminance',
++  'Chromaticity':'Chromaticité', 'Waveform':'Forme d’onde', 'Histogram scale':'Échelle de l’histogramme',
++  'Waveform view':'Vue de la forme d’onde', 'History scale':'Échelle de l’historique',
++  'Reference gamuts':'Gamuts de référence', 'Measurement mode':'Mode de mesure',
+   'CIE Plot':'Diagramme CIE',
+   'Waiting for chromaticity data':'En attente des données de chromaticité',
+   'Curve adjustments':'Réglages de la courbe', 'Adjustments only':'Réglages seuls',
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 8508095..b16b16e 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1,6 +1,6 @@
+ :root {
+   color-scheme: dark;
+-  --studio-scale:.9; --studio-height:calc(100dvh / var(--studio-scale));
++  --studio-scale:1; --studio-height:calc(100dvh / var(--studio-scale));
+   zoom:var(--studio-scale);
+   --bg:#0c0f11; --bar:#111518; --panel:#181c1f; --line:#31373b;
+   --text:#f1f4f6; --muted:#a8b4bb; --green:#67e28e; --active:#272d30;
+@@ -83,7 +83,7 @@ main { min-width:0; padding:32px 26px 40px 24px; }
+ .editor-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:16px; }
+ .graph, .onscreen { padding:11px 15px 9px; display:flex; flex-direction:column; }
+ .graph-controls { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; }
+-.graph-controls :is(select,button) { inline-size:7.25rem; min-height:34px; padding:4px 8px; font-size:.84rem; }
++.graph-zoom :is(select,button) { inline-size:7.25rem; block-size:34px; min-height:34px; padding:4px 8px; font-size:.84rem; }
+ #output-peak-status:empty, #expansion-status:empty, #base-curve-status:empty, #circuit-status:empty { display:none; }
+ .graph-zoom { border-top:1px solid var(--line); padding-top:7px; }
+ .graph-zoom button[aria-pressed=true] { border-color:var(--green); color:var(--green); background:var(--active); }
+@@ -521,6 +521,8 @@ dialog h2 { font-size:1.6rem; }
+ }
+ 
+ #curve-graph .frame-peak-dot { fill:#e8f0ed; }
++#curve-graph .frame-peak-readout { pointer-events:none; font-size:12px; }
++#curve-graph .frame-peak-readout .frame-peak-label { fill:var(--dynamic-blue);font-weight:650; }
+ #curve-graph .frame-peak-tag { pointer-events:none; }
+ #curve-graph .frame-peak-tag rect { fill:#202824; stroke:#52645a; }
+ #curve-graph .frame-peak-tag text { fill:#e9eeeb; font-size:11.5px; font-weight:650; font-variant-numeric:tabular-nums; }
+@@ -638,7 +640,6 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ }
+ #adaptation-speed-info { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
+ #adaptation-speed-control input[type=number] { width:32px; }
+-#adaptation-speed-range { width:68px; margin:0; accent-color:var(--dynamic-blue); }
+ #adaptation-speed-help {
+   position:fixed; inset:auto; margin:0; width:min(350px,calc(100vw - 24px));
+   padding:12px 14px; color:var(--text); background:var(--panel);
+@@ -674,8 +675,6 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   .recipe-line:has(#adaptation-speed-control:not([hidden])) .recipe-value input { width:29px; }
+   #editor .recipe-line:has(#adaptation-speed-control:not([hidden])) .tonal-step { width:14px; }
+   #dynamic-compression-controls { gap:6px; }
+-  #adaptation-speed-range { display:none; }
+-  #base-fields[popover] #adaptation-speed-range { display:block; }
+ }
+ .recipe-row p { margin:3px 6px; font-size:.79rem; }
+ .recipe-row p:empty { display:none; }
+@@ -1034,199 +1033,100 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #editor .compact-sliders .compressor-field:has(input[type=range]) { grid-template-columns:1fr; }
+ #editor .compact-sliders .compressor-field label { white-space:normal; overflow-wrap:anywhere; }
+ 
+-/* Keep the undocked preview in its usual layout. */
+-.onscreen-stage, .onscreen-transport, .onscreen-comparison { display:contents; }
++#editor {min-width:0;grid-template-columns:minmax(0,1fr)}
++#editor .editor-grid {
++  grid-template-columns:repeat(2,minmax(0,1fr));
++  grid-template-rows:minmax(0,1fr) auto;
++}
++#editor .editor-work #graph-panel {min-height:0}
++#editor #curve-graph {min-height:120px}
++#graph-panel .panel-heading, #onscreen > .panel-heading {
++  min-height:37px;padding-bottom:7px;margin-bottom:0;border-bottom:1px solid var(--line);
++}
++#graph-panel .graph-readout {justify-content:flex-end}
++#onscreen .onscreen-info {column-gap:18px}
++#onscreen .onscreen-info-side {
++  grid-template-columns:max-content minmax(0,1fr);grid-template-rows:repeat(3,auto);gap:2px 8px;
++}
++#onscreen .onscreen-info-side > :is(span:first-child,strong) {grid-column:1/-1;margin:0}
+ #onscreen .onscreen-actions .frame-segments {
+-  display:grid; grid-template-columns:repeat(2,minmax(78px,1fr)); align-items:center;
+-  width:auto; height:33px; padding-block:2px; box-sizing:border-box;
+-}
+-#onscreen .onscreen-actions .frame-segments::before { inset-block:2px; }
+-#onscreen .onscreen-actions :is(#analyzer-toggle,#frame-crop,#frame-fit) {
+-  box-sizing:border-box; min-width:78px; height:27px; min-height:27px; padding:2px 6px;
+-  font-size:.81rem; line-height:1.2; flex:1 0 auto; display:inline-flex; align-items:center;
+-  justify-content:center; text-align:center; white-space:nowrap;
+-}
+-#analyzer-toggle[aria-pressed=true] { color:var(--green); background:var(--active); }
+-#onscreen.analyzer-docked { overflow:auto; container-type:inline-size; }
+-@media (min-width:1201px) {
+-  #editor .editor-grid:has(.analyzer-docked) { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+-}
+-.analyzer-docked .onscreen-stage {
+-  --video-height:clamp(155px,32vh,350px);
+-  --sidebar-width:clamp(166px,27%,254px);
+-  --stage-gap:12px;
+-  display:grid; gap:var(--stage-gap); flex:none;
+-  grid-template-columns:
+-    minmax(0,min(calc(var(--frame-ratio,1.7777778) * var(--video-height)),
+-                 calc(100% - var(--sidebar-width) - var(--stage-gap))))
+-    minmax(0,1fr);
+-}
+-#editor .analyzer-docked #picture {
+-  height:auto; min-height:0; max-height:var(--video-height); flex:none;
+-  aspect-ratio:var(--frame-ratio,1.7777778); align-self:start; justify-items:start;
+-}
+-#analyzer-sidebar {
+-  display:grid; grid-template-columns:minmax(0,1fr);
+-  align-content:space-between; row-gap:12px; min-width:0;
+-}
+-#analyzer-sidebar .onscreen-info {
+-  grid-row:span 2; grid-template:subgrid / max-content minmax(0,1fr);
+-  column-gap:18px; padding:0;
+-}
+-#analyzer-sidebar .onscreen-info-side {
+-  grid-column:1/-1; grid-template-columns:subgrid; grid-template-rows:auto;
+-  gap:4px normal; align-items:baseline; padding-bottom:6px; border-bottom:1px solid var(--line);
+-}
+-#analyzer-sidebar .onscreen-info-side > span:nth-child(n+3) { grid-column:2; }
+-#analyzer-sidebar .onscreen-info-side strong { margin:0; }
+-#analyzer-sidebar .compare {
+-  display:grid; grid-template-columns:minmax(0,1fr);
+-  margin:0; padding:0; border:0; gap:6px;
+-}
+-#analyzer-sidebar .view-segments { width:100%; height:34px; }
+-#editor #analyzer-sidebar .view-segments button {
+-  display:inline-flex; align-items:center; justify-content:center;
+-  padding:0 4px; min-height:0; line-height:1.2;
+-}
+-#analyzer-sidebar .view-format { display:none; }
+-.comparison-controls { display:contents; }
+-#editor #analyzer-sidebar .comparison-switch {
+-  grid-template-columns:minmax(0,1fr); gap:6px; margin:0; padding:0; border:0;
+-}
+-#analyzer-sidebar .comparison-controls {
+-  display:flex; gap:3px; align-items:center; min-width:0; padding:3px;
+-  border:1px solid var(--line); border-radius:7px; background:var(--bar);
+-}
+-#editor #analyzer-sidebar .profile-segments {
+-  flex:1; height:26px; padding:0; border:0; border-radius:4px;
+-}
+-#editor #analyzer-sidebar .profile-segments button { padding:3px 4px; min-height:0; }
+-#analyzer-sidebar .profile-segments::before { inset:0 auto 0 0; width:calc(100% / var(--count)); }
+-#editor #compare-reference-trigger {
+-  flex:0 0 26px; height:26px; min-height:0; padding:4px;
+-  display:grid; place-items:center; border-radius:4px; color:var(--muted);
+-}
+-#compare-reference-trigger svg { width:13px; height:13px; }
+-#editor #compare-reference-trigger[aria-expanded=true] { color:var(--green); background:var(--active); }
+-#compare-reference-menu {
+-  position:fixed; inset:auto; margin:0; width:min(246px,calc(100vw - 24px));
+-  overflow:auto; padding:9px 12px; color:var(--text); background:var(--panel);
+-  border:1px solid var(--line); border-radius:7px; box-shadow:0 12px 24px -8px #000b;
+-}
+-#compare-reference-menu h3 { font-size:.86rem; font-weight:650; margin:2px 0 7px; }
+-#editor #compare-reference-menu .comparison-slots { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; padding:0; border:0; }
+-#editor #compare-reference-menu .compare-slot { grid-template-columns:37px minmax(0,1fr); gap:2px 8px; }
+-#compare-reference-menu .compare-slot > span { color:#83c5cc; font-weight:650; font-size:.79rem; }
+-#compare-reference-menu .compare-slot + .compare-slot > span { color:#d5b379; }
+-#editor #compare-reference-menu select {
+-  min-height:30px; background:var(--active); color:var(--text); border-color:transparent;
+-  border-radius:5px; font-size:.81rem; font-weight:550;
+-}
+-@media (pointer:coarse) {
+-  #editor #analyzer-sidebar .profile-segments, #editor #compare-reference-trigger { height:38px; }
+-  #editor #compare-reference-trigger { flex-basis:38px; }
+-  #editor #compare-reference-menu select { min-height:44px; }
+-}
+-.analyzer-docked .onscreen-transport {
+-  display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:3px; flex:none;
+-}
+-.analyzer-docked .time-row { display:contents; }
+-.analyzer-docked .player-actions { order:-1; flex:0 0 auto; gap:4px; margin:0; }
+-.analyzer-docked .player-actions button { padding:3px 7px; min-height:27px; }
+-.analyzer-docked #timeline { flex:1; min-width:50px; margin:0; }
+-.analyzer-docked :is(#elapsed,#duration) { font-size:.72rem; white-space:nowrap; }
+-.analyzer-docked #duration { order:1; }
+-.video-analyzer {
+-  --analyzer-control-height:28px;
+-  min-width:0; margin-top:4px; padding-top:5px; border-top:1px solid var(--line);
+-}
+-.video-analyzer.detached {
+-  position:fixed; z-index:20; inset:auto 20px 20px auto; width:min(820px,calc(100vw - 40px));
+-  max-width:calc(100vw - 16px); min-width:min(340px,calc(100vw - 16px)); max-height:80vh;
+-  overflow:auto; resize:both; background:var(--panel); border:1px solid var(--line);
+-  border-radius:8px; padding:12px; box-shadow:0 6px 26px #0009;
+-}
+-.analyzer-heading, .analyzer-readings, .analyzer-mask-controls, .analyzer-window-controls,
+-.analyzer-chart-controls, .analyzer-legend {
+-  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+-}
+-.analyzer-heading { min-height:32px; padding-bottom:4px; column-gap:9px; }
+-.analyzer-heading h2 { margin:0; font-size:.91rem; white-space:nowrap; }
+-.analyzer-readings { font-size:.74rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+-.analyzer-readings b { color:var(--text); }
+-.analyzer-readings span { white-space:nowrap; }
+-.analyzer-window-controls { margin-left:auto; }
+-#analyzer-status { flex:1 0 100%; font-size:.75rem; }
+-.video-analyzer .segmented { height:var(--analyzer-control-height); padding:2px; box-sizing:border-box; }
+-.video-analyzer .segmented::before { inset:2px auto 2px 2px; width:calc((100% - 4px) / var(--count)); }
+-.video-analyzer .segmented button, #editor .video-analyzer .segmented button {
+-  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+-  padding:0 6px; font-size:.77rem; line-height:1.2;
+-}
+-.analyzer-scope-segments { --count:3; }
+-.video-analyzer .analyzer-window-controls .segmented { min-width:108px; }
+-.video-analyzer .text-button, .analyzer-mask-controls button {
+-  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+-  gap:5px; height:var(--analyzer-control-height); min-height:0; padding:2px 5px; line-height:1.2; font-size:.74rem;
+-}
+-.analyzer-window-controls > .text-button {
+-  width:var(--analyzer-control-height); padding:0; font-size:.86rem;
+-  border:1px solid var(--line); border-radius:5px; background:var(--bar);
+-}
+-.analyzer-window-controls > .text-button:hover,
+-.analyzer-window-controls > .text-button[aria-pressed=true] {
+-  background:var(--active); text-decoration:none;
+-}
+-.analyzer-window-controls > .text-button[aria-pressed=true] { color:var(--green); }
+-.analyzer-mask-controls b { min-inline-size:5.5ch; text-align:end; font-variant-numeric:tabular-nums; }
+-.analyzer-docked .video-analyzer:not([hidden]) { display:flex; flex:1 0 auto; flex-direction:column; }
+-.analyzer-chart-list { display:grid; flex:1; gap:17px; }
+-.analyzer-chart { display:flex; flex-direction:column; min-width:0; }
+-.analyzer-chart canvas { flex:1 0 auto; }
+-.analyzer-history { border-top:1px solid #6c7a80; padding-top:6px; }
+-.analyzer-chart-heading {
+-  display:grid; grid-template-columns:145px minmax(0,1fr) auto; align-items:center;
+-  gap:4px 7px; margin-bottom:3px; min-height:29px;
+-}
+-.analyzer-chart-heading h3 { margin:0; font-size:.83rem; }
+-.analyzer-chart-heading h3 small { font-size:.72rem; font-weight:400; margin-inline-start:4px; white-space:nowrap; }
+-.analyzer-chart-controls { justify-content:flex-end; gap:4px; }
+-.analyzer-chart-controls select {
+-  width:auto; min-width:0; height:var(--analyzer-control-height); min-height:0;
+-  padding:2px 5px; font-size:.77rem; line-height:1.2;
+-}
+-.analyzer-legend { gap:3px 7px; font-size:.71rem; }
+-.analyzer-key { display:inline-flex; align-items:center; white-space:nowrap; gap:3px; }
+-.analyzer-key::before { content:""; display:block; width:10px; height:2px; background:currentColor; }
+-.analyzer-key.source-key { color:#a9d7f3; }
+-.analyzer-key.dynamic-key { color:#79e3a0; }
+-.analyzer-key.luma-key { color:#d4e5e9; }
+-.analyzer-key.cie-709 { color:#a0e9ca; }
+-.analyzer-key.cie-p3 { color:#e4bddd; }
+-.analyzer-key.cie-2020 { color:#a5c9f3; }
+-.analyzer-key.red-key { color:#ff787c; }
+-.analyzer-key.green-key { color:#7ee4a7; }
+-.analyzer-key.blue-key { color:#7da9ff; }
+-.analyzer-key.gap-key::before { width:6px; height:6px; background:#adbec580; }
+-#analyzer-scope, #analyzer-history { display:block; width:100%; height:clamp(130px,17vh,220px); }
+-#analyzer-history { height:clamp(120px,14vh,185px); }
+-.analyzer-docked #analyzer-scope { height:clamp(124px,16vh,205px); }
+-.analyzer-docked #analyzer-history { height:clamp(106px,13vh,170px); }
+-@container (max-width:660px) {
+-  .analyzer-chart-heading { grid-template-columns:145px minmax(0,1fr); }
+-  .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
+-}
+-@container (max-width:460px) {
+-  .analyzer-docked .onscreen-stage { grid-template-columns:minmax(0,1fr); }
+-  #analyzer-sidebar .onscreen-info { grid-row:auto; grid-template: auto / repeat(2,minmax(0,1fr)); gap:12px; }
+-  #analyzer-sidebar .onscreen-info-side { grid-column:auto; grid-template-columns:max-content minmax(0,1fr); column-gap:10px; }
+-}
+-@media (max-width:900px) {
+-  #editor:has(.analyzer-docked) { grid-template-columns:minmax(0,1fr); }
+-}
+-@media (max-width:600px) {
+-  .video-analyzer.detached .analyzer-chart-heading { grid-template-columns:145px minmax(0,1fr); }
+-  .video-analyzer.detached .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
++  display:grid;grid-template-columns:repeat(2,minmax(76px,1fr));width:max-content;height:34px;
++}
++.onscreen-player {display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0}
++.onscreen-stage {margin:0 auto;width:100%;flex:none}
++#editor #onscreen #picture {width:100%;height:auto;min-height:0;aspect-ratio:var(--frame-ratio,16/9)}
++.onscreen-transport {display:grid;grid-template-columns:1fr;gap:4px;flex:none}
++.onscreen-transport .time-row {display:flex;justify-content:space-between;font-size:.8rem;margin:0}
++.onscreen-transport .player-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
++#editor .onscreen-transport #timeline {height:17px}
++#editor .onscreen .onscreen-comparison {
++  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;
++  padding-top:7px;margin-top:0;border-top:1px solid var(--line);
++}
++#editor .onscreen-comparison :is(.compare,.comparison-switch) {
++  display:flex;align-items:center;flex-wrap:nowrap;gap:7px;margin:0;padding:0;border:0;
++}
++#editor .onscreen-comparison .control-label {flex:0 0 auto}
++#editor .onscreen-comparison .comparison-controls {display:flex;align-items:center;gap:6px}
++#editor .onscreen-comparison :is(.view-segments,.profile-segments) {width:max-content;height:34px}
++#editor .onscreen-comparison .profile-segments {display:grid;grid-template-columns:repeat(3,minmax(67px,1fr))}
++#editor .onscreen-comparison .profile-segments button {font-size:.875rem;padding-inline:8px}
++#editor .onscreen-comparison .profile-segments button:disabled {opacity:.78}
++#compare-reference-trigger {width:34px;height:34px;padding:0;display:grid;place-items:center;flex:none}
++#compare-reference-trigger svg {width:15px;height:15px}
++#compare-reference-menu {margin:0;padding:12px;width:min(23rem,calc(100vw - 20px));border-radius:8px}
++#compare-reference-menu .comparison-slots {margin-top:8px}
++#compare-reference-menu .compare-slot {align-items:center}
++#compare-reference-menu .compare-slot small {grid-column:2}
++
++#video-analyzer {grid-column:1/-1;min-width:0;padding:0 12px}
++.analyzer-heading {display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-height:36px}
++.analyzer-heading h2 {margin:0;font-size:1rem}
++#analyzer-toggle {padding:2px 0;min-height:32px;text-align:left;background:none;border:0;font:inherit;font-weight:700}
++#analyzer-chevron {width:28px;height:25px;min-height:0;margin-inline-start:auto;padding:0;display:grid;place-items:center}
++#analyzer-chevron i {width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(2px) rotate(225deg)}
++#analyzer-chevron[aria-expanded=true] i {transform:translateY(-2px) rotate(45deg)}
++.analyzer-readings {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 12px;flex:1;font-size:.8rem;color:var(--muted)}
++.analyzer-readings b {color:var(--text);font-variant-numeric:tabular-nums}
++.analyzer-readings button {min-height:24px;padding:2px 6px;font-size:inherit}
++#analyzer-window-controls {height:27px}
++#analyzer-window-controls button {padding:0 7px;font-size:.8rem}
++#analyzer-body {border-top:1px solid var(--line);padding-bottom:6px}
++#analyzer-status {font-size:.8rem}
++.analyzer-chart-list {display:grid;grid-template-columns:1.24fr 1fr 1.42fr .94fr;min-width:0}
++.analyzer-chart {display:grid;grid-template-rows:minmax(28px,auto) minmax(0,1fr);min-width:0;padding:0 10px}
++.analyzer-chart + .analyzer-chart {border-inline-start:1px solid var(--line)}
++.analyzer-chart:first-child {padding-inline-start:0}
++.analyzer-chart:last-child {padding-inline-end:0}
++.analyzer-chart header {display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
++.analyzer-chart h3 {margin:0;font-size:.88rem}
++.analyzer-chart h3 small {font-size:.74rem;font-weight:400;color:var(--muted);white-space:nowrap;margin-inline-start:3px}
++.analyzer-chart header select {min-height:24px;padding:2px 5px;font-size:.73rem;font-weight:600}
++.analyzer-chart canvas {display:block;width:100%;height:clamp(125px,14.4dvh,174px)}
++.analyzer-chromaticity {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px}
++.analyzer-gamut-legend {display:grid;gap:6px;color:var(--muted);font-size:.66rem;white-space:nowrap}
++.analyzer-gamut-legend span {display:flex;align-items:center;gap:5px}
++.analyzer-gamut-legend span::before {content:"";width:10px;border-bottom:1px solid #a0e9ca}
++.analyzer-gamut-legend span:nth-child(2)::before {border-bottom:1px dashed #e4bddd}
++.analyzer-gamut-legend span:nth-child(3)::before {border-bottom:1px dashed #a5c9f3}
++
++@media(min-width:1201px) and (min-height:840px) {
++  body.editing .shell {grid-template-columns:224px minmax(0,1fr)}
++  #editor .onscreen-player {flex:1;container-type:size}
++  #editor .onscreen-stage {width:min(100%,calc(max(140px,100cqh - 126px) * var(--frame-ratio,1.7778)))}
++  #editor .onscreen-transport {margin-inline:0}
++}
++@media(max-width:1200px), (max-height:839px) {
++  .onscreen-player {gap:8px;margin-block:5px 0}
++  .analyzer-chart-list {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:7px}
++  .analyzer-chart:nth-child(3) {padding-inline-start:0;border-inline-start:0}
++}
++@media(max-width:600px) {
++  .analyzer-chart-list {grid-template-columns:minmax(0,1fr)}
++  .analyzer-chart {padding:0}
++  .analyzer-chart + .analyzer-chart {border-inline-start:0;border-top:1px solid var(--line)}
++  .analyzer-readings {order:4;flex-basis:100%;justify-content:flex-start}
++  #editor .onscreen-comparison {margin-top:5px}
+ }
+ #analyzer-overlay { position:absolute; inset-inline:0; width:100%; pointer-events:none; image-rendering:pixelated; }
+ #analyzer-highlight-mask { color:#ffb1a9; border-color:#56413e; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index d54f668..325eca1 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1165,9 +1165,7 @@ function startStudio() {
+   bindBaseSteps('output-peak-nits','anchorNits','target peak');
+   bindBaseSteps('expansion-start-nits','anchorNits','expansion start');
+   const speedInput=$('adaptation-speed'),speedInfo=$('adaptation-speed-info'),
+-    speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-range'),
+-    speedHelpRange=$('adaptation-speed-help-range');
+-  const speedRanges=[speedRange,speedHelpRange];
++    speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-help-range');
+   const formatSpeed=value=>value.toFixed(1)+'×';
+ 
+   function speedPath(speed){
+@@ -1198,10 +1196,8 @@ function startStudio() {
+   function renderSpeed(value,disabled){
+     speedInput.disabled=disabled;
+     speedInfo.disabled=$('adaptation-speed-control').hidden;
+-    for(const slider of speedRanges){
+-      slider.disabled=disabled;
+-      slider.setAttribute('aria-label',t('Adaptation speed'));
+-    }
++    speedRange.disabled=disabled;
++    speedRange.setAttribute('aria-label',t('Adaptation speed'));
+     const label=speedInput.labels[0];
+     const long=t('Adaptation speed');
+     label.title=long;
+@@ -1217,9 +1213,9 @@ function startStudio() {
+       t('Response to a brighter peak over successive analysed frames.'));
+     if($('adaptation-speed-control').hidden&&speedHelp.matches(':popover-open'))
+       speedHelp.hidePopover();
+-    if(speedRanges.includes(document.activeElement)&&!disabled)return;
++    if(document.activeElement===speedRange&&!disabled)return;
+     if(document.activeElement!==speedInput)speedInput.value=value.toFixed(1);
+-    for(const slider of speedRanges)slider.value=value;
++    speedRange.value=value;
+     syncBaseSteps(speedInput,value);
+     renderSpeedExample(value);
+   }
+@@ -1231,23 +1227,20 @@ function startStudio() {
+     if(!Number.isFinite(value))value=draft.advanced.adaptationSpeed??1;
+     value=Math.round(Math.max(.5,Math.min(2,value))*10)/10;
+     speedInput.value=value.toFixed(1);
+-    for(const slider of speedRanges)slider.value=value;
++    speedRange.value=value;
+     syncBaseSteps(speedInput,value);
+     renderSpeedExample(value);
+     if(value!==(draft.advanced.adaptationSpeed??1))
+       void changeTone(candidate=>{candidate.advanced.adaptationSpeed=value;});
+   }
+   bind('adaptation-speed',e=>setAdaptationSpeed(e.target.valueAsNumber),'change');
+-  for(const slider of speedRanges){
+-    slider.addEventListener('input',()=>{
+-      const value=slider.valueAsNumber;
+-      speedInput.value=value.toFixed(1);
+-      for(const other of speedRanges)if(other!==slider)other.value=value;
+-      syncBaseSteps(speedInput,value);
+-      renderSpeedExample(value);
+-    });
+-    slider.addEventListener('change',()=>setAdaptationSpeed(slider.valueAsNumber));
+-  }
++  speedRange.addEventListener('input',()=>{
++    const value=speedRange.valueAsNumber;
++    speedInput.value=value.toFixed(1);
++    syncBaseSteps(speedInput,value);
++    renderSpeedExample(value);
++  });
++  speedRange.addEventListener('change',()=>setAdaptationSpeed(speedRange.valueAsNumber));
+   bind('adaptation-speed-info',()=>{
+     if(speedHelp.matches(':popover-open'))speedHelp.hidePopover();
+     else openCurvePopover(speedInfo,speedHelp);
+@@ -2073,7 +2066,8 @@ function startStudio() {
+       $('scene-dark-values').textContent=sceneValues(...range[0]);
+       $('scene-bright-values').textContent=sceneValues(...range[1]);
+     }
+-    svg+='<text x="'+left+'" y="12">'+esc(outputLabel)+'</text><text x="'+(left+width/2)+'" y="'+(layout.height-6)+'" text-anchor="middle">'+esc(inputLabel)+'</text><line class="axis" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'"/><line class="axis" x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'"/>';
++    const outputLabelY=(top+bottom)/2;
++    svg+='<text x="12" y="'+outputLabelY+'" text-anchor="middle" transform="rotate(-90 12 '+outputLabelY+')">'+esc(outputLabel)+'</text><text x="'+(left+width/2)+'" y="'+(layout.height-6)+'" text-anchor="middle">'+esc(inputLabel)+'</text><line class="axis" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'"/><line class="axis" x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'"/>';
+     const coordinates=points=>points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ');
+     svg+='<defs><clipPath id="curve-clip"><rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+height+'"/></clipPath></defs><g clip-path="url(#curve-clip)">';
+     const base=sourceAxis&&draft.advanced?.tonalRanges?.length?ctx?.basePoints:null;
+@@ -2130,8 +2124,11 @@ function startStudio() {
+     if(framePoint){
+       const [input,output]=framePoint;
+       const value=num(input)+' → '+num(output)+' nits';
+-      svg+='<circle class="frame-peak-dot" cx="'+x(input).toFixed(2)+'" cy="'+y(output).toFixed(2)+'" r="3.25"/>'+
+-        '<g class="frame-peak-tag"><rect height="36" rx="4"/>'+
++      svg+='<circle class="frame-peak-dot" cx="'+x(input).toFixed(2)+'" cy="'+y(output).toFixed(2)+'" r="3.25"/>';
++      if(dynamic){
++        svg+='<text class="frame-peak-readout" x="'+(right-3)+'" y="'+(bottom-10)+'" text-anchor="end">'+
++          '<tspan class="frame-peak-label">'+esc(t('Peak brightness'))+'</tspan> · '+esc(value)+'</text>';
++      }else svg+='<g class="frame-peak-tag"><rect height="36" rx="4"/>'+
+         '<text class="frame-peak-label" x="8" y="14">'+esc(t('Peak brightness'))+'</text>'+
+         '<text x="8" y="30">'+esc(value)+'</text></g>';
+     }
+@@ -2142,7 +2139,7 @@ function startStudio() {
+     if(graphMarkup!==svg){
+       graph.innerHTML=svg;
+       graphMarkup=svg;
+-      if(framePoint)positionPeakTag(graph,peakCurve,layout,max,outputMax);
++      if(framePoint&&!dynamic)positionPeakTag(graph,peakCurve,layout,max,outputMax);
+       drawGraphHover=attachGraphHover(graph,points,layout,max,outputMax);
+       drawGraphHover?.();
+     }
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 250a3cd..731da35 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -554,7 +554,7 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::strin
+               {"dropped",stream.dropped},{"skipped",stream.skipped}};
+   const auto scope = [&](const AnalyzerScope& s, std::string_view signal) {
+     Json data{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
+-    if (!s.pqRgb.empty() && (freeze || rgb == signal))
++    if (!s.pqRgb.empty() && (freeze || rgb == "both" || rgb == signal))
+     {
+       // Packed PQ triplets in raster order as little-endian uint32 values.
+       std::string bytes(s.pqRgb.size() * sizeof(uint32_t), '\0');
+-- 
+2.43.0
+

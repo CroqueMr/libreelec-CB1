@@ -212,7 +212,7 @@ int main(){
         text=(diagnostics.TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         start=text.index('bool CWinSystemGbmGLESContext::ConfigureHDR10Conversion(')
         start=text.index('    if (m_dvSelection.policy.mode == DVBRIDGE_MODE_HDR10PLUS)',start)
-        end=text.index('    if (m_hdrDeepColorPrevious)',start)
+        end=text.index('    if (m_dvSelection.hdr10Reference42212)',start)
         diagnostics.DiagnosticsRuntime().run_cpp(r'''
 #include <cassert>
 #include <string>

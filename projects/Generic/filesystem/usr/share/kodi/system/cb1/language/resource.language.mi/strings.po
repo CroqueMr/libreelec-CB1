@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "Awhe tae putanga SDR"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Kōwhiria te awhe tae mō te purei ataata SDR. Ka pupuri te Aunoa i te SDR taketake e tautokona ana, ā, ka whakamahi i te BT.709 mō te tahuri ki SDR."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "Ka whai te aratau aunoa i te awhe tae o te pūtake, tae atu ki te hurihanga ki SDR. Ki te kore a BT.2020 e wātea, ka whakamahia a BT.709."
 
 msgctxt "#41272"
 msgid "BT.709"

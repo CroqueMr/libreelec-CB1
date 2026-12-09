@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "Гаммаи рангҳои барориши SDR"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Гаммаи рангҳоро барои пахши видеои SDR интихоб кунед. Худкор SDR-и аслии дастгиришавандаро нигоҳ медорад ва барои табдил ба SDR BT.709-ро истифода мебарад."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "Ҳолати худкор ҳудуди рангҳои манбаъро, аз ҷумла ҳангоми табдил ба SDR, нигоҳ медорад. Агар BT.2020 дастнорас бошад, BT.709 истифода мешавад."
 
 msgctxt "#41272"
 msgid "BT.709"

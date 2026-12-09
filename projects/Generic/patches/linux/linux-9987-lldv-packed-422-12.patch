@@ -1,0 +1,175 @@
+Subject: [PATCH] drm: offer packed 12-bit LLDV on qualifying Intel and AMD HDMI links
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 219c9af..f9f14e3 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -2053,7 +2053,7 @@ int amdgpu_dm_connector_atomic_set_property(struct drm_connector *connector,
+ 		return -EINVAL;
+ 
+ 	if (property == to_amdgpu_dm_connector(connector)->lldv_format_property) {
+-		if (val != 0 && val != 1 && val != AMDGPU_LLDV_RGB10_LAB && val != AMDGPU_LLDV_444_10)
++		if (val > AMDGPU_LLDV_444_10)
+ 			return -EINVAL;
+ 		dm_new_state->lldv_format = val;
+ 		return 0;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 56384ee..e37b2a2 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -118,6 +118,7 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 		static const struct drm_prop_enum_list formats[] = {
+ 			{ 0, "Off" },
+ 			{ 1, "YCbCr 4:2:2 10 bits forced" },
++			{ AMDGPU_LLDV_PACKED12, "YCbCr 4:2:2 12 bits packed" },
+ 			{ AMDGPU_LLDV_RGB10_LAB, "YCbCr 4:2:2 10 bits RGB10 lab" },
+ 			{ AMDGPU_LLDV_444_10, "YCbCr 4:4:4 10 bits RGB10" },
+ 		};
+@@ -133,7 +134,7 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 		connector->lldv_format_property = drm_property_create_enum(connector->base.dev,
+ 			DRM_MODE_PROP_ATOMIC, "CB1_LLDV_FORMAT", formats,
+ 			dv_lldv_native_supported(ctx->dce_version) ?
+-			ARRAY_SIZE(formats) - !connector->lldv_native_formats_property : 2);
++			ARRAY_SIZE(formats) - !connector->lldv_native_formats_property : 3);
+ 		if (connector->lldv_format_property)
+ 			drm_object_attach_property(&connector->base.base,
+ 					connector->lldv_format_property, 0);
+@@ -331,11 +332,12 @@ static bool dv_sink_supported(const struct dvbridge_sink_caps *caps,
+ }
+ 
+ static bool lldv_sink_supported(const struct dvbridge_sink_caps *caps,
+-			       const struct drm_display_mode *mode)
++			       const struct drm_display_mode *mode, u8 format)
+ {
+ 	const unsigned int vic = drm_match_cea_mode(mode);
+ 
+ 	return dvbridge_lldv_422(*caps) && !caps->legacy_vsif &&
++		(format != AMDGPU_LLDV_PACKED12 || dvbridge_lldv_422_12(*caps)) &&
+ 		drm_dvbridge_lldv_timing(vic, mode->clock);
+ }
+ 
+@@ -427,7 +429,7 @@ int amdgpu_dm_dv_configure_stream(struct dc_stream_state *stream,
+ 		.requested = amdgpu_dm_dv_transport(state),
+ 		.lab_enabled = (lldv || dv_standard) && stream->ctx &&
+ 			(rx550 || dv_display_supported(stream->ctx->dce_version)),
+-		.sink_standard = lldv ? lldv_sink_supported(&caps, mode) :
++		.sink_standard = lldv ? lldv_sink_supported(&caps, mode, state->lldv_format) :
+ 			dv_sink_supported(&caps, mode),
+ 		.hdmi = stream->signal == SIGNAL_TYPE_HDMI_TYPE_A &&
+ 			connector->display_info.is_hdmi && connector->display_info.has_hdmi_infoframe,
+@@ -451,7 +453,8 @@ int amdgpu_dm_dv_configure_stream(struct dc_stream_state *stream,
+ 	if (rx550 && !dv_rx550_mode(mode, lldv))
+ 		return -EOPNOTSUPP;
+ 	if (state->hdr10_deep_color || (lldv && (state->dv_standard ||
+-	    (state->lldv_format != 1 && !native) || state->base.hdr10plus_metadata)))
++	    (!native && state->lldv_format != 1 && state->lldv_format != AMDGPU_LLDV_PACKED12) ||
++	    state->base.hdr10plus_metadata)))
+ 		return -EINVAL;
+ 	if (native) {
+ 		const struct drm_display_info *info = &connector->display_info;
+@@ -699,6 +702,7 @@ int amdgpu_dm_dv_atomic_check(struct drm_atomic_commit *state)
+ 		    stream->timing.display_color_depth != (native ? COLOR_DEPTH_101010 : COLOR_DEPTH_888) || stream->timing.flags.DSC)
+ 			return -EINVAL;
+ 		for_each_new_connector_in_state(state, connector, con, j) {
++			const u8 format = to_dm_connector_state(con)->lldv_format;
+ 			const struct dc_edid *edid = dv_stream_edid(stream);
+ 			const struct dvbridge_sink_caps caps = dvbridge_parse_edid(
+ 				edid ? edid->raw_edid : NULL, edid ? edid->length : 0);
+@@ -709,21 +713,21 @@ int amdgpu_dm_dv_atomic_check(struct drm_atomic_commit *state)
+ 			/* The validated DC stream must retain the exact requested transport. */
+ 			if (native &&
+ 			    (!dv_lldv_native_mode(&connector->display_info, caps, &cs->mode,
+-				to_dm_connector_state(con)->lldv_format) ||
++				format) ||
+ 			     stream->timing.pixel_encoding !=
+-				(to_dm_connector_state(con)->lldv_format == AMDGPU_LLDV_444_10 ?
++				(format == AMDGPU_LLDV_444_10 ?
+ 				 PIXEL_ENCODING_YCBCR444 : PIXEL_ENCODING_YCBCR422) ||
+ 			     stream->timing.pix_clk_100hz != cs->mode.clock * 10))
+ 				return -EINVAL;
+ 
+ 			if (connector->connector_type != DRM_MODE_CONNECTOR_HDMIA ||
+ 			    (stream->dv_low_latency ?
+-			     (!lldv_sink_supported(&caps, &cs->mode) ||
+-			      (!native && to_dm_connector_state(con)->lldv_format != 1) ||
++			     (!lldv_sink_supported(&caps, &cs->mode, format) ||
++			      (!native && format != 1 && format != AMDGPU_LLDV_PACKED12) ||
+ 			      to_dm_connector_state(con)->dv_standard) :
+ 			     (!dv_sink_supported(&caps, &cs->mode) ||
+ 			      !to_dm_connector_state(con)->dv_standard ||
+-			      to_dm_connector_state(con)->lldv_format)) ||
++			      format)) ||
+ 			    to_dm_connector_state(con)->hdr10_deep_color ||
+ 			    con->hdr10plus_metadata || con->hdr_output_metadata || con->colorspace ||
+ 			    con->max_requested_bpc != (native ? 10 : 8) ||
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
+index 593392e..0da665c 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
+@@ -5,6 +5,7 @@
+ #include "amdgpu_dm.h"
+ 
+ /* Separate from the legacy RGB8 carrier consumed by released players. */
++#define AMDGPU_LLDV_PACKED12 2
+ #define AMDGPU_LLDV_RGB10_LAB 3
+ #define AMDGPU_LLDV_444_10 4
+ 
+diff --git a/drivers/gpu/drm/i915/display/intel_hdmi.c b/drivers/gpu/drm/i915/display/intel_hdmi.c
+index 04d555d..a96b12d 100644
+--- a/drivers/gpu/drm/i915/display/intel_hdmi.c
++++ b/drivers/gpu/drm/i915/display/intel_hdmi.c
+@@ -2709,7 +2709,7 @@ int intel_hdmi_compute_config(struct intel_encoder *encoder,
+ 
+ 		/* CTA VIC 93–95 share the 297 MHz link. VIC 94 has no fractional mode. */
+ 		if (lldv && (caps.legacy_vsif ||
+-		    (lldv == 2 && !display->platform.alderlake_p_alderlake_n) ||
++		    (lldv == 2 && !dvbridge_lldv_422_12(caps)) ||
+ 		    !drm_dvbridge_lldv_timing(drm_match_cea_mode(adjusted_mode),
+ 					      adjusted_mode->clock)))
+ 			return -EOPNOTSUPP;
+@@ -3069,15 +3069,15 @@ intel_hdmi_add_properties(struct intel_hdmi *intel_hdmi, struct drm_connector *_
+ 			drm_object_attach_property(&_connector->base, connector->dv_lab_property, 0);
+ 	}
+ 
+-	/* Keep the qualified 12-bit mode on Alder Lake-N. Other HDMI paths
+-	 * expose the experimental forced carrier when explicitly enabled. */
+ 	if (intel_lldv_lab_enabled(display)) {
+-		static const struct drm_prop_enum_list formats[] = {
++		/* Keep the qualified Alder Lake-N enum and distinguish newly added carriers. */
++		const struct drm_prop_enum_list formats[] = {
+ 			{ 0, "Off" }, { 1, "YCbCr 4:2:2 10 bits forced" },
+-			{ INTEL_LLDV_RGB10, "RGB 10 bits RGB10" }, { 2, "YCbCr 4:2:2 12 bits" },
++			{ 2, display->platform.alderlake_p_alderlake_n ?
++				"YCbCr 4:2:2 12 bits" : "YCbCr 4:2:2 12 bits packed" },
++			{ INTEL_LLDV_RGB10, "RGB 10 bits RGB10" },
+ 		};
+-		const int count = display->platform.alderlake_p_alderlake_n ? ARRAY_SIZE(formats) :
+-			DISPLAY_VER(display) >= 11 ? 3 : 2;
++		const int count = ARRAY_SIZE(formats) - (DISPLAY_VER(display) < 11);
+ 
+ 		connector->lldv_format_property = drm_property_create_enum(display->drm,
+ 			DRM_MODE_PROP_ATOMIC, "CB1_LLDV_FORMAT", formats, count);
+diff --git a/include/drm/drm_dvbridge_edid.h b/include/drm/drm_dvbridge_edid.h
+index c919789..06c7833 100644
+--- a/include/drm/drm_dvbridge_edid.h
++++ b/include/drm/drm_dvbridge_edid.h
+@@ -48,7 +48,9 @@ static inline bool dvbridge_lldv_422(struct dvbridge_sink_caps caps)
+ 
+ static inline bool dvbridge_lldv_422_12(struct dvbridge_sink_caps caps)
+ {
+-	return dvbridge_lldv_422(caps) && caps.lldv_422_12;
++	/* The Low Latency interface carries 12-bit YCbCr 4:2:2. The
++	 * explicit YCbCr 4:2:2 bit describes standard Dolby Vision. */
++	return dvbridge_lldv_422(caps);
+ }
+ 
+ static inline unsigned int dvbridge_lldv_444_bits(struct dvbridge_sink_caps caps)
+@@ -132,7 +134,7 @@ dvbridge_parse_edid(const unsigned char *edid, size_t size)
+ 						return result;
+ 					/* Long V1 and short V1 without LL use HDMI-1.4b
+ 					 * signaling, not the modern Dolby-OUI packet. */
+-					result.lldv_422 = len == 11 && (data[7] & 1);
++					result.lldv_422 = len == 11 && (data[7] & 3) == 1;
+ 					result.legacy_vsif = !result.lldv_422;
+ 					result.supports_2160p60 = (data[4] & 2) != 0;
+ 					break;

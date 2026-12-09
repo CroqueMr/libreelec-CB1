@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "Gam màu đầu ra SDR"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Chọn gam màu khi phát video SDR. Tự động giữ SDR nguyên bản được hỗ trợ và dùng BT.709 cho chuyển đổi SDR."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "Chế độ tự động giữ dải màu của nguồn, kể cả khi chuyển đổi sang SDR. Nếu không dùng được BT.2020, đầu ra sẽ dùng BT.709."
 
 msgctxt "#41272"
 msgid "BT.709"

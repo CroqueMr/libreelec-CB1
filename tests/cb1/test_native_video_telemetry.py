@@ -12,7 +12,7 @@ class TelemetryLifecycleTests(unittest.TestCase):
         self.assertTrue('SetVideoProcessingGeneration' in codec,'decoder epoch binding is missing')
         failure_tree=Path(__file__).parent/'before' if os.environ.get('TEST_OLD_FAILURE_PATHS') else TREE
         render=(failure_tree/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
-        present=body(render,'bool CDVBridgeGLES::Presented(bool success, const Submission& submission)')
+        present=body(render,'bool CDVBridgeGLES::Presented(bool success, const Submission& submission')
         failed=body(present,'if (!committed)')
         win=(failure_tree/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         if os.environ.get('TEST_OLD_RESTORE_PATH'):

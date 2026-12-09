@@ -1,0 +1,116 @@
+Subject: [PATCH] nvidia: validate exact native HDR10 YCbCr422 at 12 bpc
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 0293f92..cdd1abf 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -469,7 +469,8 @@ static int nv_drm_connector_atomic_set_property(
+         to_nv_drm_connector_state(state);
+ 
+     if (property == nv_dev->cb1_deep_color_property) {
+-        if (val > 1) return -EINVAL;
++        if (val > (connector->connector_type == DRM_MODE_CONNECTOR_HDMIA ? 2 : 1))
++            return -EINVAL;
+         nv_connector_state->cb1_deep_color = val;
+         return 0;
+     }
+@@ -906,6 +907,7 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+         to_nv_drm_connector_state(old_connector_state);
+     const bool tv_led =
+         nv_drm_connector_cb1_tv_led(nv_new_connector_state->hdmi_vsif_metadata);
++    const bool exact422 = nv_new_connector_state->cb1_deep_color == 2;
+     struct drm_crtc *crtc = new_connector_state->crtc;
+     static const enum NvKmsAllmMode allmModeMap[] = {
+         [NV_DRM_ALLM_MODE_DISABLED]        = NVKMS_ALLM_MODE_DISABLED,
+@@ -953,7 +955,7 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+ 
+     {
+         const bool active = new_connector_state->hdr10plus_metadata != NULL;
+-        const bool deep = nv_new_connector_state->cb1_deep_color;
++        const u8 deep = nv_new_connector_state->cb1_deep_color;
+         struct NvKmsCb1Hdr *hdr = &req_config->modeSetConfig.cb1Hdr;
+         if (active) {
+             struct drm_plane_state *primary =
+@@ -976,6 +978,12 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+                 (new_connector_state->colorspace != DRM_MODE_COLORIMETRY_BT2020_RGB &&
+                  new_connector_state->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC)) return -EINVAL;
+         }
++        if (exact422 &&
++            (active || nv_new_connector_state->lldv_format || nv_new_connector_state->hdmi_vsif_metadata ||
++             new_connector_state->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC ||
++             new_connector_state->max_requested_bpc != 12 ||
++             !(connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR422))))
++            return -EINVAL;
+         hdr->specified = NV_TRUE;
+         hdr->enabled = active;
+         hdr->deepColor = deep;
+@@ -1009,6 +1017,8 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+     /* An independent connector update must not reinterpret a retained Dolby tunnel. */
+     if (tv_led)
+         nvkms_fmt = NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_FORMAT_RGB;
++    else if (exact422)
++        nvkms_fmt = NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_FORMAT_YCbCr422;
+     req_config->flags.colorFormatChanged |=
+         req_config->modeSetConfig.colorFormat != nvkms_fmt;
+     req_config->modeSetConfig.colorFormat = nvkms_fmt;
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.h b/kernel-open/nvidia-drm/nvidia-drm-connector.h
+index ba5f5b0..657fc31 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.h
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.h
+@@ -95,7 +95,7 @@ static inline struct nv_drm_connector *to_nv_connector(
+ }
+ 
+ struct nv_drm_connector_state {
+-       bool cb1_deep_color;
++       u8 cb1_deep_color;
+        struct drm_connector_state base;
+        enum nv_drm_dithering_mode dithering_mode;
+        enum nv_drm_connector_color_format color_format;
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+index 07185a4..a9e2166 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+@@ -815,8 +815,10 @@ static int nv_drm_create_properties(struct nv_drm_device *nv_dev)
+             {0, "disabled"}, {1, "commit-coupled active"}, {2, "fault"}};
+         nv_dev->cb1_hdr10plus_status_property = drm_property_create_enum(nv_dev->dev,
+             0, "CB1_HDR10PLUS_STATUS", states, ARRAY_SIZE(states));
+-        nv_dev->cb1_deep_color_property = drm_property_create_bool(nv_dev->dev,
+-            0, "DVBRIDGE_HDR10_DEEP_COLOR");
++        static const struct drm_prop_enum_list deep_color[] = {
++            {0, "Off"}, {1, "Auto deep color"}, {2, "YCbCr 4:2:2 12 bits"}};
++        nv_dev->cb1_deep_color_property = drm_property_create_enum(nv_dev->dev,
++            0, "DVBRIDGE_HDR10_DEEP_COLOR", deep_color, ARRAY_SIZE(deep_color));
+         if (!nv_dev->cb1_hdr10plus_status_property || !nv_dev->cb1_deep_color_property)
+             return -ENOMEM;
+     }
+diff --git a/src/common/inc/nvkms-cb1-hdr.h b/src/common/inc/nvkms-cb1-hdr.h
+index 54c1b8e..254feec 100644
+--- a/src/common/inc/nvkms-cb1-hdr.h
++++ b/src/common/inc/nvkms-cb1-hdr.h
+@@ -5,7 +5,8 @@
+ 
+ /* These are private kernel-client intents, not public NVKMS ioctl fields. */
+ struct NvKmsCb1Hdr {
+-    NvBool specified, enabled, deepColor;
++    NvBool specified, enabled;
++    NvU8 deepColor; /* 0 disabled, 1 minimum 10 bpc, 2 exact YCbCr422 12 bpc */
+     NvU8 packet[31];
+ };
+ enum {
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+index 889a853..791fee5 100644
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -213,6 +213,12 @@ NvBool nvCb1HdrValidate(const NVDpyEvoRec *dpy,
+                         flip->hdmiVsifMetadata.payloadSize);
+         info = &normalized;
+     }
++    if (config->deepColor == 2 &&
++        (!nvDpyIsHdmiEvo(dpy) || nvDpyUsesDPLib(dpy) || !dpy->parsedEdid.valid ||
++         dpy->pConnectorEvo->signalFormat != NVKMS_CONNECTOR_SIGNAL_FORMAT_TMDS ||
++         color->format != NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422 ||
++         color->bpc != 12 || flip->hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084))
++        return NV_FALSE;
+     if ((config->deepColor || config->enabled) && color->bpc < 10) return NV_FALSE;
+     if (config->deepColor && (!flip->hdrInfoFrame.enabled ||
+         (flip->hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084 &&

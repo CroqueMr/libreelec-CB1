@@ -173,6 +173,7 @@ enum class HDR10SourceMode { Native };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = std::array<uint64_t, 8>;
+FIXED_TONE_PEAK
 struct OutputPreferences {
     OutputMode output{};
     OutputTransport transport{};
@@ -292,6 +293,9 @@ int main()
     return passed ? 0 : 1;
 }
 """
+        from test_native_video_source import fixed_tone_peak
+
+        program = program.replace("FIXED_TONE_PEAK", fixed_tone_peak(settings))
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / "lldv-switch"
             subprocess.run(
@@ -382,6 +386,7 @@ enum class HDR10SourceMode { Native, HDR10 };
 enum class HLGSourceMode { Native };
 enum class SDRSourceMode { Native };
 using CurveChoices = std::array<uint64_t, 8>;
+FIXED_TONE_PEAK
 struct OutputPreferences {
     OutputMode output{};
     OutputTransport transport{};
@@ -750,6 +755,9 @@ int main()
     assert(!ApplyCurvePoints(raw, curve, true) && !dvbridge_curve_active(&raw));
 }
 """
+        from test_native_video_source import fixed_tone_peak
+
+        program = program.replace("FIXED_TONE_PEAK", fixed_tone_peak(settings))
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "probe.cpp"
             binary = Path(tmp) / "probe"

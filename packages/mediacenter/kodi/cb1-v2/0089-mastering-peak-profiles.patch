@@ -1,0 +1,844 @@
+From 5bfc3f93766c6287f6f7c55e587bc9b5cae224b7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 7 Dec 2026 19:49:38 +0100
+Subject: [PATCH] kodi: lock playback input peak and fit CB1 profiles to the
+ master
+
+---
+ system/cb1-studio/index.html                  |  13 +-
+ system/cb1-studio/studio-language.js          |  14 ++
+ system/cb1-studio/studio.css                  |  16 +-
+ system/cb1-studio/studio.js                   | 154 ++++++++++--------
+ xbmc/cores/VideoPlayer/CB1AdvancedTone.h      |  12 +-
+ xbmc/cores/VideoPlayer/CB1ProcessingService.h |   9 +-
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  |  32 +++-
+ xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  |  11 +-
+ .../DVDCodecs/Video/DVOutputSettings.h        |  39 +++--
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   |  15 +-
+ xbmc/dialogs/DVPlaybackModes.cpp              |   8 +-
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp |  21 ++-
+ 12 files changed, 224 insertions(+), 120 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 10f2006..27bb1c9 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -98,8 +98,13 @@
+           </div>
+           <svg id="curve-graph" viewBox="0 0 620 360" role="img" aria-label="Input and output luminance in nits"></svg>
+           <div class="graph-controls graph-zoom">
+-            <label class="compact">Input zoom <select id="graph-input-zoom" aria-label="Input zoom"></select></label>
+-            <label class="compact">Output zoom <select id="graph-output-zoom" aria-label="Output zoom"></select></label>
++            <label class="input-peak-name" for="graph-input-zoom">Input peak</label>
++            <div class="segmented input-peak-mode" role="group" aria-label="Input peak mode">
++              <button id="input-peak-auto" type="button" aria-pressed="true">Auto</button>
++              <button id="input-peak-manual" type="button" aria-pressed="false">Manual</button>
++            </div>
++            <select id="graph-input-zoom" aria-label="Input peak in nits" aria-describedby="input-peak-metadata" disabled></select>
++            <span id="input-peak-metadata" class="input-peak-metadata"></span>
+             <button id="graph-near-black" aria-pressed="false" title="Set both axes to 10 nits">Near black</button>
+           </div>
+         </section>
+@@ -119,8 +124,8 @@
+                 <button id="base-fields-toggle" type="button" aria-controls="base-fields" aria-expanded="false" aria-label="Adjust base mapping" hidden>Adjust</button>
+                 <div class="recipe-fields" id="base-fields">
+                   <div class="output-peak-fields">
+-                    <label class="compact" for="output-peak-nits">Target peak</label>
+-                    <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="output-peak-nits" min="20" max="10000" step="any" aria-label="Target peak in nits" aria-describedby="output-peak-source output-peak-status"><span>nits</span></span></div>
++                    <label class="compact" for="output-peak-nits">Output peak</label>
++                    <div class="recipe-adjust"><span class="recipe-value"><input type="number" id="output-peak-nits" min="20" max="10000" step="any" aria-label="Output peak in nits" aria-describedby="output-peak-source output-peak-status"><span>nits</span></span></div>
+                     <span id="output-peak-source" class="muted"></span>
+                   </div>
+                   <div id="compressor-controls" class="compressor-fields" hidden></div>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index c5097e4..fff5ab9 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -4,7 +4,21 @@ const studioTranslations={"de_de":{"32500":"CB1-Softwareupdate","32501":"Aktuell
+ const studioLocales=["af_za","am_et","ar_sa","ast_es","az_az","be_by","bg_bg","bs_ba","ca_es","cs_cz","cy_gb","da_dk","de_de","el_gr","en_au","en_gb","en_nz","en_us","eo","es_ar","es_es","es_mx","et_ee","eu_es","fa_af","fa_ir","fi_fi","fo_fo","fr_ca","fr_fr","gl_es","he_il","hi_in","hr_hr","hu_hu","hy_am","id_id","is_is","it_it","ja_jp","ko_kr","lt_lt","lv_lv","mi","mk_mk","ml_in","mn_mn","ms_my","mt_mt","my_mm","nb_no","nl_nl","pl_pl","pt_br","pt_pt","ro_ro","ru_ru","si_lk","sk_sk","sl_si","sq_al","sr_rs","sr_rs@latin","sv_se","szl","ta_in","te_in","tg_tj","th_th","tr_tr","uk_ua","uz_uz","vi_vn","zh_cn","zh_tw"];
+ const studioNativeEnglish={"42656":"SDR Native","40810":"CB1 - Dolby Vision engine","40811":"Dolby Vision default playback","40812":"Dolby Vision Reference","40813":"HDR10 / HDR10+ conversion","40814":"Kodi Default","40815":"Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback.","42815":"Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback. Master Reference retains full processing precision. Reference uses optimized 16-bit storage for custom profiles when supported and allows FEL filter selection.","40816":"Enhanced player information","40817":"Use enhanced player information when pressing O. Disable to use Kodi's original information panel.","40818":"Player information","40819":"Dolby Vision : Adaptive HDR Mapping","42819":"Dolby Vision : Adaptive HDR Mapping (Legacy)","40820":" - HDR10 conversion method","40821":"HDR10 Rendering uses source metadata. LLDV Reference : HDR10 Output maps to the configured display peak, black level and gamut. HDR10+ sends picture statistics and representable trims to a compatible display.","40922":"HDR10+ Conversion","40923":"No HDR10+ via HDMI","40925":"Disable L2 trims","40926":"Reference and Master Reference only. L8 trims remain active.","42926":"Applies to Reference, Master Reference and LLDV Reference. L8 trims remain active.","40822":"HDR10 Rendering","40823":"HDR10 LLDV Reference","40829":" - TV peak luminance (nits)","40830":"Enter a known TV peak, 1 to 10000 nits. This is a processing reference, not measured TV light. LLDV Reference : HDR10 Output has its own display calibration settings.","40831":" - TV panel type","40832":"Optional TV panel type. Peak luminance and color gamut define the manual profile.","40833":"Unset","40834":"OLED","40835":"LCD","40836":" - TV color gamut","40837":"Use P3-D65 for most HDR TVs; choose a known alternative when appropriate. This selects gamut, not a separate whitepoint or measured calibration.","40838":"BT709","40839":"P3-D65","40840":"BT2020","40841":"No Dolby Vision output","40842":"No HDR10 output","40843":"GPU processing unavailable","40844":"Mode unavailable for source","40845":"Configure the TV profile","40846":"Output activation failed","40847":"Display restore failed","40848":"Link minimum","40849":"Output availability","40850":"Atomic output result","40851":"Unavailable","40852":"{}-bit minimum","40853":" - Configure TV profile","40854":"Set peak and gamut for Expert or Adaptive HDR Mapping.","40857":"Show playback mode at start","40900":"Asynchronous frame preparation","40901":"Prepare at most one next CB1 frame while the current frame is presented. Native and fallback playback stay unchanged. Applies to the next video.","40858":"Show the accepted playback mode once when a video starts.","40863":"Playback mode","40864":"Disable TV dynamic tone mapping","40865":"HDR10 default playback","40866":"Kodi Default","40867":"Dolby Vision Rendering","40868":"Dolby Vision Adaptive HDR Mapping","42868":"Dolby Vision Adaptive HDR Mapping (Legacy)","40870":"Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback.","40876":"Quick Switch","40877":"Pending","40878":"Selected","40879":"Output","40880":"Dolby Vision Adaptive HDR","42880":"Dolby Vision Adaptive HDR (Legacy)","40881":"Master Reference is recommended over LLDV.","40907":"FEL upscaling","40908":"FEL upscaling: VAAPI, GPU bilinear or Reference GPU. Master Reference always uses Reference GPU. If VAAPI is unavailable, GPU bilinear is used.","42908":"FEL upscaling: VAAPI, GPU bilinear or Master GPU. Master Reference always uses Master GPU. If VAAPI is unavailable, GPU bilinear is used.","40909":"Bilinear (GPU)","40995":"Reference (GPU)","42995":"Master (GPU)","40911":"Set HDR target peak","40912":"Set HDR target gamut","40910":"VAAPI","40913":"Dolby Vision Master Reference","40914":"Dolby Vision : Adaptive HDR Mapping","42914":"Dolby Vision Adaptive HDR Mapping (Legacy)","40915":"Insufficient rendering headroom. Switching to Dolby Vision Reference.","40916":" - Master Reference output","40917":"Preferred TV-Led transport. Profile 5 remains direct IPT.","40918":"YCbCr","40919":"IPT-PQc2","40920":"Allow Master Reference to switch to Reference","40921":"Switch when sustained rendering headroom is insufficient. Off keeps Master Reference strict.","40971":"Pixels unchanged. No HDR10+ curve or saturation.","41012":"HDR10+ default playback","41013":"Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback.","41014":"HDR10+ Native","40970":"Dolby Vision Rendering","40940":"Bitmap subtitles (PGS/DVB)","40941":"Bitmap subtitle authoring","40942":"Auto keeps native interpretation. Choose SDR or PQ when needed. Reselect the subtitle track or reopen playback to apply. Disc menus are excluded.","40943":"Auto (native interpretation)","40944":"SDR (BT.709)","40945":"HDR PQ (BT.2020)","40946":"Bitmap subtitle position","40947":"Move the complete bitmap subtitle block relative to native video or screen geometry. Text subtitles and disc menu graphics are unchanged.","40948":"Original placement","40949":"Bottom of video","40950":"Top of video","40951":"Bottom of screen","40952":"Top of screen","40953":"Manual offset","40954":"Bitmap subtitle vertical offset","40955":"Positive values move bitmap subtitles upwards. The complete block stays within the screen. Zero preserves the chosen position. With Manual offset, the subtitleshiftup and subtitleshiftdown actions change this value during playback.","40956":"Bitmap subtitle size","40957":"100% preserves original size. Multiline bitmaps scale as one block; oversized blocks are limited to fit the screen.","40958":"SDR-authored bitmap brightness","40959":"SDR-authored bitmap saturation","40960":"PQ-authored bitmap brightness","40961":"PQ-authored bitmap saturation","40962":"Adjust only bitmap subtitles in their authoring domain before composition. 100% preserves original colours. Changes apply while paused too. Text subtitles, disc menus and movie pixels are unchanged.","40980":"Add CM4.0 metadata","40981":"Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Reference and Master only.","42981":"Adds CM4 metadata without changing video pixels or removing L2 trims. TV rendering may change. Applies to Reference, Master and Player Led.","40982":"Only if source has no L2 trims","40983":"Always","40984":"Auto","40985":"Auto 2","40986":" - CM4.0 Auto trigger","40987":"Source: append when the TV peak covers the mastering peak. Other choices use a fixed mastering limit. Sources without L2 always qualify.","40988":"Source","40989":"1000 nits","40990":"2000 nits","40991":"4000 nits","40992":"10000 nits","40993":"CM4.0 Auto 2 headroom (%)","40994":"Append while L1 peak fits the TV peak plus this margin. Requires TV peak brightness. Sources without L2 always qualify.","41030":" - HDR10 rendering peak brightness","41031":"Enter the measured peak manually: 50 to 10000 nits, in 0.1-nit steps. Zero means not configured. Disable additional tone mapping on the display when comparing this player-led mapping.","41032":" - HDR10 rendering display black level","41033":"Estimated display black floor. Custom overrides the estimate without changing peak brightness or gamut.","41034":"OLED (0 nits)","41035":"LCD / Mini-LED (0.005 nits)","41036":"Projector (0.05 nits)","41037":"Custom","41038":" - HDR10 rendering custom black level (nits)","41039":"0 to 0.5 nit, in 0.0001-nit steps. This value is remembered independently of the selected black-level preset.","41040":" - HDR10 rendering target color gamut","41041":"Nominal rendering volume. HDMI output remains BT.2020 PQ. Selecting BT.2020 does not imply that the display covers the entire gamut.","41100":"Optimized GUI rendering","41101":"Reduce GUI compositing work during Dolby Vision playback on supported GPUs. Movie pixels and metadata are unchanged; very small GUI differences are possible. Off retains the existing rendering path.","41120":"Use encoded frame as Dolby Vision active area","41121":"Ignore Level 5 margins only for files already cropped without matching metadata. Kodi zoom and placement still apply. Off preserves the authored active area; no automatic aspect-ratio correction is performed.","41130":"SDR Conversion","41131":"HLG default playback","41132":"Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target.","41133":" - HDR/DV to SDR target","41134":"BT.709 target for HDR10, HDR10+ and Dolby Vision to SDR conversion only. Native SDR playback is unchanged. Custom values set peak luminance, gamma and black floor.","41135":"Reference (100 nits / gamma 2.4)","41136":"Bright room (200 nits / gamma 2.2)","41137":"Custom / Projector","41138":" - SDR target peak (nits)","41139":" - SDR target gamma","41142":"Checking rendering support","41141":"Check SDR target settings","41140":" - SDR target black (nits)","41200":"LLDV output format","41201":"Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing.","41202":"Automatic","41203":"YCbCr 4:2:2 · 10 bits","41204":"YCbCr 4:2:2 · 12 bits","41205":"RGB 4:4:4 · 10 bits","41206":"RGB 4:4:4 · 12 bits","41207":"YCbCr 4:4:4 · 10 bits","41208":"YCbCr 4:4:4 · 12 bits","41209":"No valid display data","41210":"Not advertised by the display for LLDV","41211":"Not qualified by driver","41212":"HDMI mode unsupported","41213":"No compatible format","41214":"Active on HDMI","41215":"Available as a format preference","41216":"HDMI transport uses 12-bit fields","41217":"4:2:2 · 10-bit · Forced · experimental","41218":"Active · forced · experimental","41221":"Dolby Vision LLDV Reference","41222":"No compatible LLDV output at this timing","41223":"Requires 10-bit HDMI","41224":"Dolby Vision picture metadata is missing or unusable.","41225":"CB1 log detail","41226":"Normal","41227":"Enhanced","41228":"Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately.","41270":"SDR output gamut","41271":"Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion.","41272":"BT.709","41273":"BT.2020","41274":"The display does not advertise the selected BT.2020 format.","41275":"BT.2020 is unavailable for the current HDMI output.","41276":"Dolby Vision active area","41280":"Display EDID unavailable","41281":"Display EDID incomplete","41282":"Display EDID invalid","41283":"TV does not announce Dolby Vision","41284":"Unsupported or ambiguous Dolby Vision EDID block","41285":"TV does not announce Low-Latency Dolby Vision","41286":"Invalid LLDV luminance in EDID","41287":"Invalid LLDV primaries in EDID","41288":"LLDV","41289":"Available","41290":"EDID","41291":"LLDV only","41292":"TV-led + LLDV","41293":"TV-led only","41294":"Peak / black","41295":"EDID primaries","41296":"Driver transport","41298":"Driver rejected format","41299":"HDMI timing","41320":"Display details","41321":"LLDV available","41322":"LLDV unavailable","41323":"Dolby Vision EDID","41324":"TV modes","41325":"Peak luminance","41326":"Black level","41327":"Red x/y","41328":"Green x/y","41329":"Blue x/y","41330":"EDID size","41331":"Forced · experimental","41332":"Not advertised by TV","41334":"HDR10+ needs 10-bit output","41335":"Driver lacks HDR10+","41336":"TV lacks HDR10+","41337":"HDR10+ packet not sent","41338":"HDR10+ metadata unsupported","41339":"4:2:2 · Forced, experimental","41340":"Choose a compatible HDMI format","41341":"EDID RGB / YCbCr 4:4:4","41342":"Packed · experimental","41345":"TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required).","41344":"Dolby Vision Player-led","41343":"EDID primaries adjusted to BT.2020 gamut.","41300":"Invalid EDID target gamut","41301":"Kodi default","41302":"Upscaler – 1080p and above","41303":"Upscaler – Below 1080p","41304":"Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings.","41305":"Upscaler","41306":"FSR 1 (EASU)","41260":"Disable dialogue normalization for Dolby Digital / Dolby Digital Plus","41261":"Keep the original decoded level by neutralizing dialogue normalization in supported AC-3 and E-AC-3 passthrough streams. Dolby Digital Plus Atmos is passed through unchanged.","41264":"Disable dialogue normalization for Dolby TrueHD Atmos","41265":"Neutralize dialogue normalization for the Atmos presentation in supported Dolby TrueHD passthrough streams.","41266":"Disable dialogue normalization for DTS / DTS-HD","41267":"Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams.","41307":"FSRCNNX x2","41308":"Anime4K Fast","41309":"FSR 1 (EASU + RCAS)","41310":"HDR10 Native","41311":"HLG Native","41500":"Treat Dolby Vision + HDR10+ as","41501":"Choose the default input format for HEVC Dolby Vision Profile 7 and 8.1 videos with verified HDR10+ metadata. The setting applies when opening a video.","41502":"Dolby Vision","41503":"HDR10+","41504":"Unsupported frame rate ({} fps)","41505":"{} fps too high for LLDV. HDR10","41506":"This display requires LLDV. Select LLDV Reference.","41510":"SDR default playback","41511":"SDR : Native","41512":"Choose native SDR or expand SDR to HDR10 (1000 nits) or Dolby Vision (600 nits).","43512":"Choose native SDR, fixed HDR10 or Dolby Vision expansion, or a curve-managed SDR/HDR10 output.","42600":"SDR default playback","42601":"Processing profiles…","42602":"SDR Rendering","42603":"HDR10 Rendering","42604":"HDR10 curve target peak","42605":"This output needs an available GPU and a compatible display mode.","42606":"Input","42607":"Output","42608":"Circuit","42609":"Tone mapping curve","42610":"Load curve…","42611":"Save changes","42612":"Save as new","42613":"Set as playback curve","42614":"Circuit default","42615":"Curve name","42616":"Target peak (nits)","42617":"Edit control point","42618":"Source luminance (nits)","42619":"Output luminance (nits)","42620":"The curve could not be saved. Check the name or the control points.","42621":"Duplicate curve name.","42622":"Adjusted","42623":"OK to compare · Back to the editor","42624":"Applying curve...","42625":"Processing profiles","42626":"Default","42627":"The profile or display mode is no longer available.","42628":"Profile does not match the display target.","42629":"HDR10 Conversion","42630":"Processing profiles ›","42631":"This circuit keeps its own tone mapping.","42632":"‹ Circuits","42633":"Default processing profile","42634":"Start this circuit to detect its display target.","42635":"Processing profiles","42636":"Processing profiles ›","42637":"Display target checked at playback","42638":"Static HDR10 output required","42639":"HDR10-compatible base layer required","42640":"Static HDR10 output unconfirmed","42641":"10-bit HDR10 link unconfirmed","42642":"Curve unavailable for this video layout","42660":"HDR10+ curve testing is disabled","42661":"HDR10+ output could not confirm this frame","42662":"Authored HDR10+ guidance requires the original image","42663":"Enable processing profiles","42664":"Apply optional processing profiles. Off keeps the selected circuit and remembered profiles without applying their adjustments.","42665":"Processing profiles · Bypassed","42666":"Adjustments unavailable for this circuit","42667":"Neutral profile — select Default","42668":"Native tone mapping retained","42669":"No highlight headroom","42670":"Peak exceeds display target","42671":"Calibration LUT target mismatch","42672":"- Processing profile","42673":"Display target unavailable","42674":"Profile conversion","42675":"Profile target (nits)","42676":"Invalid target for this conversion.","42677":"Advanced preset","42678":"Open shadows","42679":"Soft highlights","42680":"Open shadows + soft highlights","42681":"Deep shadows","42682":"Copy settings from","42683":"Choose settings to copy","42684":"Quick Tone Mapping — shadows","42685":"Quick Tone Mapping — highlights","42686":"Reference levels","42688":"These settings are not compatible with the destination profile.","42689":"Could not save this profile.","42690":"SDR to SDR","42691":"SDR to HDR","42692":"HDR to SDR","42693":"HDR to HDR","42694":"Luminance","42695":"Color","42696":"Calibration","42697":"CLF 1D","42698":"Create from preset","42699":"Legacy curve editor","42700":"Rename","42701":"Duplicate","42702":"Copy adjustments into new profile","42703":"Delete","42704":"Delete this profile and remove its saved assignments?","42705":"Display target changed. Select the profile again.","42706":"Activate CB1 Studio","42707":"Allow remote control from CB1 Studio using the authenticated Kodi web server.","42708":"Set a password to connect to CB1 Studio.","42709":"A password is required to connect. Enable remote control?","42710":"Circuit profiles","42711":"Assign a saved processing profile to any supported playback circuit. This does not change the default playback circuit.","42712":"Adaptive preset assignment is not available here.","42713":"Connection URL","42714":"Open this address in a browser and sign in with your Kodi web server credentials.","42715":"Change password","42716":"CB1 Studio uses the Kodi web server and its shared credentials. Other remote clients may need to sign in again. Continue?","42717":"This changes the Kodi web server password for all remote clients. Continue?","42718":"Web server unavailable","42719":"No network address","42720":"CB1 Studio could not be activated. Check the Kodi web server settings.","42721":"CB1 Studio could not restore all web server settings. Check Services > Control.","42722":"The password could not be saved. Check the Kodi web server settings.","42723":"Password updated. Reconnect using your new password.","42724":"Web server settings changed. Please try again.","42725":"Set a new Kodi web server password. You do not need to know the old password.","42726":"The previous password could not be restored. Check Kodi web server credentials.","42727":"Enable legacy circuits","42728":"Show legacy rendering circuits without custom processing profile support. Disabling restores normal defaults for the next playback.","42729":"Static","42730":"By mastering peak","42731":"Mastering peak rules","42732":"Add threshold","42733":"Threshold in nits","42734":"Use static profile","42735":"No profile","42736":"Unknown mastering peak","42737":"Up to {} nits","42738":"Over {} and up to {} nits","42739":"Above {} nits","42740":"All known mastering peaks","42741":"Enter a whole number from {} to {} nits.","42742":"Rules changed elsewhere. Reopen this circuit to edit the latest rules.","42743":"Profile unavailable","42744":"{:g} nits","42745":"Above the last threshold","42746":"Remove threshold","42747":"Processing profile","42748":"By mastering peak · {} thresholds","42749":"Profile selection","42750":"Profiles","41513":"Reset CB1 settings to defaults","41514":"Restore CB1 settings to their defaults while retaining your TV profile. Other Kodi settings are unchanged.","41515":"Reset all CB1 settings to their defaults? Your TV profile will be kept.","41516":"Stop playback before resetting CB1 settings.","41517":"CB1 settings could not be reset.","41518":"Upscalers","41519":"Circuits","41520":"Applies to this video only.","41521":"No upscaling at the current resolution.","41522":"Requires native SDR8 or HDR10 10-bit.","41523":"Requires Dolby Vision Master Reference.","41524":"Requires more than 1.3× enlargement.","41525":"Not supported by the current renderer.","41526":"Video size unavailable.","41527":"Source format not supported.","41528":"Insufficient memory for Dolby Vision analysis.","41529":"Insufficient memory for Dolby Vision analysis. Using native video output.","41600":"1 target · {} nits","41601":"1: {} nits · {} custom","41602":"AI model","41603":"AI-generated L1/L3","41604":"As authored in the file","41605":"Aspect ratio","41606":"Audio","41607":"Average MaxRGB","41608":"Before AI min/max/avg","41609":"Bezier curve","41610":"Bilinear GPU","41611":"Bitrate","41612":"Blue xy","41613":"Buffers V / A","41614":"Cinema","41615":"Clip","41616":"Codec / decoder","41617":"Colour","41618":"Committed source","41619":"Consider Reference","41620":"Creative trims","41621":"Curve reference","41622":"DV L1 min/max/avg","41623":"DV L3 min/max/avg","41624":"DV metadata generation","41625":"Data","41626":"Decoded surface","41627":"Decoder","41628":"Default","41629":"Deinterlacing","41630":"Display mapping","41631":"Display output","41632":"Dolby Vision · TV-Led","41633":"Drop / skip","41634":"Error / retry / restored","41635":"Expansion target","41636":"FEL / upscaling","41637":"Fallback","41638":"File metadata","41639":"Format","41640":"Framebuffer","41641":"Framebuffer / link min","41642":"Full FEL","41643":"Game","41644":"Gamut / peak / gamma","41645":"Green xy","41646":"HDMI format","41647":"HDR10+ max · min/avg AI","41648":"HDR10+ max · min/avg est.","41649":"HDR10+ max/avg · min est.","41650":"HDR10+ metadata","41651":"HDR10+ v{} / {} windows","41652":"HDR10+ · unavailable","41653":"HDR10+ · window 1/{}","41654":"Input","41655":"Kodi output","41656":"L1 PQ max/avg","41657":"L1 PQ min/max/avg","41658":"L1 nits max/avg","41659":"L1 nits min/max/avg","41660":"L10 target displays","41661":"L11 content type","41662":"L2 trim targets","41663":"L254 DM mode / version","41664":"L255 run mode / version","41665":"L3 offset max/avg","41666":"L3 offset min/max/avg","41667":"L4 anchor PQ / power","41668":"L6 max","41669":"L6 max / min","41670":"L8 trim targets","41671":"L9 source primaries","41672":"Layers","41673":"Levels","41674":"Mapping metadata","41675":"Mapping target","41676":"Mastering max","41677":"Mastering max / min","41678":"Mastering min","41679":"Measured L1 / neutral L3","41680":"Memory","41681":"Metadata","41682":"Mid","41683":"Min/max/avg: AI","41684":"Min/max/avg: estimated","41685":"Mode change","41686":"Native Kodi rendering","41687":"No","41688":"No FEL","41689":"No audio","41690":"No audio track","41691":"None","41692":"Not active","41693":"Out L1 min/max/avg","41694":"Output channels","41695":"Pixel format","41696":"Player cache","41697":"Processing","41698":"Profile / level","41699":"Red xy","41700":"Reference GPU","41701":"Render engine","41702":"Render warning","41703":"Rendering","41704":"Saturation mapping","41705":"Scanout container","41706":"Sent codec","41707":"Sent to TV","41708":"Signal","41709":"Source HDR metadata","41710":"Source HDR10+ metadata","41711":"Source metadata","41712":"Source reference","41713":"Sport","41714":"Stream","41715":"Target display","41716":"Temperature","41717":"Transport","41718":"Type {}","41719":"Used by CB1","41720":"Useful / HDMI bits","41721":"User-generated","41722":"Version / CM","41723":"Video","41724":"Yes","41725":"authored","41726":"mixed","41727":"reference mode","41728":"{} anchors · knee {:.3f} / {:.3f}","41729":"{} custom · #{}–#{}","41730":"{} displays · {}–{} nits · {}","41731":"{} targets · {}–{} nits","41732":"{} · version {}","41733":"{}: {}–{} nits · {} custom","41734":"Treatment unavailable","41735":"Neutral","41736":"Applied locally","41737":"No compatible trims","41738":"Metadata-guided expansion","41739":"Metadata adjusted for TV","41740":"Original metadata","41741":"Not applied","41742":"Forwarded to TV","41743":"HDR10 fallback","41744":"HDR10+ curve from L8","41745":"HDR10+ curve from L2","41746":"HDR10+ scene curve","41747":"Statistics only","41748":"CM4 added locally","41749":"RPU source max","41750":"Compatibility fallback","41751":"TV-Led / IPT-PQc2 tunnel","41752":"TV-Led / YCbCr tunnel","41753":"Assumed","41754":"Full","41755":"Limited","41756":"Grayscale","41346":"Upscaling rule","41347":"Choose one rule for selecting the upscaler. Changes apply when the next video opens.","41348":"Same filter","41349":"By resolution","41350":"By video frame rate","41351":"By folder","41352":"Default upscaler","41353":"Used with Same filter, or when the selected rule does not provide an available upscaler.","41354":"30 fps or lower","41355":"Above 30 fps","41356":"Uses the frame rate of the source video. The default upscaler is used if it is unknown.","41357":"Folder upscaler","41313":"Applies to the selected Kodi folder and its subfolders. Useful for 2D anime.","41317":"Choose folder"};
+ 
++Object.assign(studioTranslations.de_de,{
++  'Input peak':'Eingangsspitze', 'Input peak mode':'Eingangsspitzenmodus',
++  'Input peak in nits':'Eingangsspitze in Nits', 'Output peak':'Ausgangsspitze',
++  'Output peak in nits':'Ausgangsspitze in Nits', 'Detached preview':'Separate Vorschau',
++  'Waiting for playback metadata':'Warte auf Wiedergabemetadaten',
++  'Simulation':'Simulation', 'SDR reference':'SDR-Referenz', 'HLG reference':'HLG-Referenz',
++  'BT.2446 A (Adapted)':'BT.2446 A (adaptiert)',
++});
+ const studioFrenchAdjustments = {
++  'Input peak':'Pic d’entrée', 'Input peak mode':'Mode du pic d’entrée',
++  'Input peak in nits':'Pic d’entrée en nits', 'Output peak':'Pic de sortie',
++  'Output peak in nits':'Pic de sortie en nits', 'Detached preview':'Aperçu indépendant',
++  'Waiting for playback metadata':'En attente des métadonnées de lecture',
++  'Simulation':'Simulation', 'SDR reference':'Référence SDR', 'HLG reference':'Référence HLG',
++  'BT.2446 A (Adapted)':'BT.2446 A (adapté)',
+   'Video Analyzer':'Analyseur vidéo', 'Histogram':'Histogramme', 'Luminance':'Luminance',
+   'Chromaticity':'Chromaticité', 'Waveform':'Forme d’onde', 'Histogram scale':'Échelle de l’histogramme',
+   'Waveform view':'Vue de la forme d’onde', 'History scale':'Échelle de l’historique',
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index b16b16e..45e8866 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -86,7 +86,11 @@ main { min-width:0; padding:32px 26px 40px 24px; }
+ .graph-zoom :is(select,button) { inline-size:7.25rem; block-size:34px; min-height:34px; padding:4px 8px; font-size:.84rem; }
+ #output-peak-status:empty, #expansion-status:empty, #base-curve-status:empty, #circuit-status:empty { display:none; }
+ .graph-zoom { border-top:1px solid var(--line); padding-top:7px; }
+-.graph-zoom button[aria-pressed=true] { border-color:var(--green); color:var(--green); background:var(--active); }
++#graph-near-black { margin-inline-start:auto; }
++#graph-near-black[aria-pressed=true] { border-color:var(--green); color:var(--green); background:var(--active); }
++.input-peak-name { font-size:.86rem; font-weight:650; }
++.input-peak-metadata { color:var(--muted); font-size:.83rem; }
++#graph-input-zoom:disabled { opacity:1; color:var(--text); }
+ #frame-input-peak { color:#bcd9ea; }
+ #frame-output-peak { color:#eed098; }
+ #curve-graph { display:block; width:100%; flex:1; min-height:240px; }
+@@ -1090,7 +1094,15 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .analyzer-readings b {color:var(--text);font-variant-numeric:tabular-nums}
+ .analyzer-readings button {min-height:24px;padding:2px 6px;font-size:inherit}
+ #analyzer-window-controls {height:27px}
+-#analyzer-window-controls button {padding:0 7px;font-size:.8rem}
++#editor :is(.input-peak-mode,#analyzer-window-controls) {
++  display:inline-grid; grid-auto-flow:column; grid-auto-columns:1fr;
++  inline-size:max-content; max-inline-size:100%; flex:none;
++}
++#editor #analyzer-window-controls[hidden] {display:none}
++#editor :is(.input-peak-mode,#analyzer-window-controls) button {
++  inline-size:auto; min-inline-size:78px; block-size:auto; min-block-size:0; padding-inline:13px;
++}
++#editor #analyzer-window-controls button {font-size:.8rem}
+ #analyzer-body {border-top:1px solid var(--line);padding-bottom:6px}
+ #analyzer-status {font-size:.8rem}
+ .analyzer-chart-list {display:grid;grid-template-columns:1.24fr 1fr 1.42fr .94fr;min-width:0}
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index b80d211..c5c444d 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -18,7 +18,7 @@ const profileBases = [
+   [['bt2408','BT.2408 Direct Mapping',203],['sdr-soft-expansion','CB1 Soft Expansion',600],
+     ['bt2446-a-inverse','BT.2446 A Inverse',1000],['sdr-extended-expansion','CB1 Extended Expansion',1000],
+     ['sdr-to-hdr','CB1 Custom Expansion'],[conversionIdentity,'None']],
+-  [['bt2446-a','BT.2446 A',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
++  [['bt2446-a','BT.2446 A (Adapted)',100,2.4],['sdr-reference','CB1 SDR Reference',100,2.4],
+     ['sdr-bright-room','CB1 SDR Bright Room',200,2.2],['hdr-to-sdr','CB1 Custom SDR'],
+     [conversionIdentity,'None'],fixedCompression,...dynamicBases],
+   [none,[hdrExpansion,'CB1 Custom Expansion'],[hdrCompressor,'CB1 Custom Compression'],fixedCompression,...dynamicBases]
+@@ -41,6 +41,7 @@ const filtersUseSource = p => p?.advanced?.baseCurve===conversionIdentity&&p.adv
+ const sdrExpansionSourcePeak = 122.976959;
+ const sourceFilterDomain = (route,peak) => route===1?Math.max(sdrExpansionSourcePeak,peak):10000;
+ const expansionStartDefault = 250;
++const simulatedSourcePeak = 1000;
+ function canAttachLive(start,current) {
+   return current.page==='editor' && !current.hidden && equalId(start.id,current.id) && start.circuit===current.circuit;
+ }
+@@ -494,7 +495,8 @@ function startStudio() {
+   let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
+   const pendingPresets={};
+   let selectedSlot=0,references=[null,null],referenceEpoch=[0,0],referenceErrors=['',''];
+-  let toneBusy=false,toneFeedback='',expansionFeedback='',baseOptions=[],fitProfileGraph=false;
++  let toneBusy=false,toneFeedback='',expansionFeedback='',baseOptions=[];
++  let manualInputPeak=simulatedSourcePeak,inputPeakManual=false;
+   let previewRetryAt=0,previewRetried=false,previewContext=null;
+   let live=null,liveBusy=false,receiptWait=null,liveTimer=0,previewTimer=0,previewBusy=false,previewAgain=false,previewPoints=[],previewMarkers={};
+   let circuitChoices=null,circuitReading=false,circuitSwitching=false,circuitReconciling=false,circuitFeedback='';
+@@ -746,9 +748,8 @@ function startStudio() {
+     const active=state.player?.playing?circuit(state.playback?.circuit):null;
+     editCircuit=active?.route===draft.route?active.key:'';
+     dynamic=null;tab='tone';setFrameFit(true);previewPoints=[];previewMarkers={};previewContext=null;
+-    baseOptions=[];toneFeedback='';expansionFeedback='';fitProfileGraph=hasTonal();
+-    graphToggles.fill(true);nearBlackPrevious=null;graphView='source';graphZoom={};
+-    setGraphZoom(graphDefaultZoom(null,'source'));
++    baseOptions=[];toneFeedback='';expansionFeedback='';
++    graphToggles.fill(true);nearBlack=false;graphView='source';
+     transitionUnits.shadow=draft.advanced?.shadowRelative?'percent':'nits';
+     transitionUnits.highlight=draft.advanced?.highlightRelative?'percent':'nits';showPage('editor');
+     renderComparisonOptions();renderEditor();await updateCaps();queuePreview();updatePlayer();refreshCircuits();
+@@ -768,7 +769,7 @@ function startStudio() {
+     $('profile-name').textContent=draft.name;
+     all('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+     $('graph-panel').hidden=tab!=='tone';$('tone-controls').hidden=tab!=='tone';$('tweak-panel').hidden=tab==='tone';
+-    renderOutput();renderQuick();renderTweaks();renderLive();renderGraph();
++    renderInputPeak();renderOutput();renderQuick();renderTweaks();renderLive();renderGraph();
+   }
+   document.querySelector('.tabs').addEventListener('click',e=>{
+     const next=e.target.closest('[data-tab]')?.dataset.tab;
+@@ -786,6 +787,24 @@ function startStudio() {
+     return profile.route===1?['sdr-hdr10','sdr-expanded-dv'].includes(key):
+       ['hdr10-sdr','hdr10plus-sdr','hlg-sdr','dv-sdr'].includes(key);
+   }
++  function inputPeakFor(profile){
++    const hdr=profile.route>=2,playing=Boolean(state.player?.playing||live);
++    const locked=state.player?.playing!==false||playing||!hdr;
++    if(!hdr)return {locked,peak:100,kind:'SDR reference'};
++    if(!playing)return {locked,peak:!locked&&inputPeakManual?manualInputPeak:simulatedSourcePeak,kind:'Simulation'};
++    const active=state.playback?.circuit,target=state.target;
++    const detached=Boolean(!circuitSwitching&&active&&(active!==editCircuit||!presetFitsCircuit(profile,editCircuit)));
++    const route=target?.route??circuit(active)?.route;
++    if(detached&&Number.isInteger(route)&&route<2)
++      return {locked,peak:simulatedSourcePeak,kind:'Simulation',detached};
++    const peak=target?.fixedSourcePeak;
++    if(circuitSwitching||!active||target?.circuit!==active||!target.available||!Number.isFinite(peak)||peak<=0||peak>10000){
++      if(detached)return {locked,peak:simulatedSourcePeak,kind:'Simulation',detached};
++      return {locked,kind:'Waiting for playback metadata'};
++    }
++    const kind=({mastering:'Mastering peak','content-light':'MaxCLL',fallback:'Fallback',hlg:'HLG reference'})[target.fixedSourcePeakKind];
++    return {locked,peak,kind:kind??'Video metadata',detached};
++  }
+   function currentRef(profile=draft){
+     const target=state.target;
+     const native=!circuitSwitching&&state.player?.playing&&target?.circuit===editCircuit&&target.available&&
+@@ -807,8 +826,8 @@ function startStudio() {
+     const dynamicPeak=profile===draft&&isDynamicBase(a?.baseCurve)&&native&&captureFresh&&
+       captureMatches(captureFrame,expectedFrame())&&Array.isArray(captureFrame.dynamicPeakNits)?
+         captureFrame.dynamicPeakNits:undefined;
+-    const source=fixedST?(native?.fixedSourcePeak??(profile.route===0?100:1000)):native?.sourcePeak;
+-    return {black,white,peak,domain,source,circuit:native?.circuit,native,inheritedPeak,displayTarget,dynamicPeak};
++    const input=inputPeakFor(profile);
++    return {black,white,peak,domain,source:input.peak,input,circuit:native?.circuit,native,inheritedPeak,displayTarget,dynamicPeak};
+   }
+   const compressionThresholdLimit=peak=>Math.max(0,Math.floor(nextNits(peak,-1)*100)/100);
+   function nextNits(value,direction){
+@@ -1028,7 +1047,7 @@ function startStudio() {
+     const ref=currentRef(),peak=resolvedTonePeak(ref),hdr=draft.route===1||draft.route===3;
+     if(number!==document.activeElement)number.value=ref.displayTarget??(inherited?peak:draft.targetNits);
+     number.min=hdr?50:20;number.max=hdr?10000:500;
+-    number.disabled=Boolean(!a||toneLocked()||clf||fixed||ref.displayTarget!==null);
++    number.disabled=Boolean(!a||toneLocked()||clf||fixed&&draft.route===1||ref.displayTarget!==null);
+     syncBaseSteps(number);
+     const gamma=$('sdr-output-gamma'),showGamma=draft.route===2&&hasTonal()&&Boolean(a?.conversionPreset);
+     $('sdr-output-gamma-control').hidden=!showGamma;
+@@ -1127,10 +1146,7 @@ function startStudio() {
+     baseFieldsToggle.disabled=toneBusy||circuitSwitching;
+     status('base-curve-status',hasTonal()?(nativeClf?t('Base locked by CLF.'):
+       baseOptions.find(b=>b?.key===key&&b.reason)?.reason||
+-      (isDynamicBase(key)&&ref.dynamicPeak?.[0]<0?t('Fixed compression active.'):
+-        key===st2094?t('Source peak')+' · '+nits(ref.source)+' · '+
+-          t(({sdr:'SDR reference',hlg:'HLG reference',mastering:'Mastering peak','content-light':'MaxCLL',
+-              fallback:'Fallback'})[ref.native?.fixedSourcePeakKind]??(draft.route===0?'SDR reference':'Fallback')):'')):'');
++      (isDynamicBase(key)&&ref.dynamicPeak?.[0]<0?t('Fixed compression active.'):'')):'');
+   }
+   async function changeTone(edit){
+     if(toneLocked()||!draft?.advanced)return;
+@@ -1150,7 +1166,7 @@ function startStudio() {
+           draft.advanced.autoPeak!==candidate.advanced.autoPeak;
+       draft=candidate;
+       if(baseChanged||previousPeak!==draft.targetNits)renderComparisonOptions();
+-      markDirty({result,levels,fit:baseChanged||previousPeak!==draft.targetNits});
++      markDirty({result,levels});
+     }catch(e){if(draft===origin&&version===draftVersion)toneFeedback='Change refused · '+e.message;}
+     finally{toneBusy=false;if(draft){renderOutput();renderQuick();renderLive();}}
+   }
+@@ -1176,7 +1192,7 @@ function startStudio() {
+       });
+     }
+   }
+-  bindBaseSteps('output-peak-nits','anchorNits','target peak');
++  bindBaseSteps('output-peak-nits','anchorNits','output peak');
+   bindBaseSteps('expansion-start-nits','anchorNits','expansion start');
+   const speedInput=$('adaptation-speed'),speedInfo=$('adaptation-speed-info'),
+     speedHelp=$('adaptation-speed-help'),speedRange=$('adaptation-speed-help-range');
+@@ -1263,7 +1279,11 @@ function startStudio() {
+     speedInfo.setAttribute('aria-expanded',String(speedHelp.matches(':popover-open'))));
+ 
+   bind('output-peak-nits',async e=>{
+-    const t=e.target,restore=()=>{t.value=draft.advanced?.autoPeak?resolvedTonePeak(currentRef()):draft.targetNits;syncBaseSteps(t);};
++    const t=e.target,restore=()=>{
++      const ref=currentRef();
++      t.value=ref.displayTarget??(draft.advanced?.autoPeak?resolvedTonePeak(ref):draft.targetNits);
++      syncBaseSteps(t);
++    };
+     if(t.disabled||!t.validity.valid||!Number.isFinite(t.valueAsNumber)){restore();return;}
+     if(draft.advanced.referenceWhiteNits>t.valueAsNumber){
+       status('output-peak-status','Set reference white below the requested output peak.');
+@@ -1786,25 +1806,19 @@ function startStudio() {
+       slider.setAttribute('aria-valuetext',display);
+     }else return;markDirty();
+   }
+-  function acceptEditablePreview(r,ref,version,fit=false){
++  function acceptEditablePreview(r,ref,version){
+     baseOptions=Array.isArray(r.bases)?r.bases:[];
+     previewPoints=r.points;
+     previewContext={version,inputStage:r.scope==='source-to-output-luminance'?'source':'post',basePoints:r.basePoints,resolvedPeak:r.resolvedPeakNits,
+       sourcePeak:r.sourcePeakNits,baseKey:draft.advanced?.baseCurve,scene:ref.dynamicPeak,
+       sourcePoints:r.sourcePoints,outputPoints:r.outputPoints,points:r.points};
+     previewMarkers=hasTonal()?{}:{shadow:r.shadowEndNits,highlight:r.highlightStartNits};
+-    if(fit||fitProfileGraph){
+-      const zoom=graphDefaultZoom(previewContext);
+-      if(nearBlackPrevious)nearBlackPrevious=zoom;
+-      else setGraphZoom(zoom);
+-    }
+-    fitProfileGraph=false;
+   }
+   const sceneRanges={hdr:[[400,15],[1000,120]],sdr:[[60,8],[100,35]]};
+   let sceneRangePreview=null;
+   function sceneRangeKey(ref){
+-    const mastering=ref.dynamicPeak?.[1]??(draft.route===0?100:1000);
+-    return JSON.stringify([draftVersion,ref.black,ref.white,ref.peak,ref.domain,ref.circuit,mastering]);
++    const mastering=ref.dynamicPeak?.[1]??ref.source;
++    return JSON.stringify([draftVersion,ref.black,ref.white,ref.peak,ref.domain,ref.circuit,ref.source,mastering]);
+   }
+   async function sampleSceneRange(profile,ref){
+     if(tab!=='tone'||graphMode()!=='source'||!isDynamicBase(profile.advanced?.baseCurve))return;
+@@ -1812,7 +1826,7 @@ function startStudio() {
+     if(sceneRangePreview?.profile===profile&&sceneRangePreview.key===key&&
+        (sceneRangePreview.samples||Date.now()<sceneRangePreview.retryAt))return;
+     const range=sceneRanges[profile.route===0?'sdr':'hdr'];
+-    const mastering=ref.dynamicPeak?.[1]??range[1][0];
++    const mastering=ref.dynamicPeak?.[1]??ref.source??range[1][0];
+     const current=()=>page==='editor'&&draft===profile&&sceneRangeKey(currentRef())===key;
+     try{
+       const samples=[];
+@@ -1836,8 +1850,7 @@ function startStudio() {
+     previewVersion++;previewRetryAt=0;previewRetried=retry;
+     const editableLevels=currentRef();
+     if(sample&&referenceSampleKey(draft,sample.levels)===referenceSampleKey(draft,editableLevels))
+-      acceptEditablePreview(sample.result,editableLevels,previewVersion,sample.fit);
+-    else if(sample?.fit)fitProfileGraph=true;
++      acceptEditablePreview(sample.result,editableLevels,previewVersion);
+     for(let i=0;i<2;i++){
+       const r=references[i];if(!r?.profile)continue;
+       const levels=currentRef(r.profile);
+@@ -1851,9 +1864,9 @@ function startStudio() {
+   function sampleProfile(profile,levels){
+     const args={profile:copy(profile),blackNits:levels.black,inheritedWhiteNits:levels.white,domainNits:levels.domain,samples:256};
+     if(levels.circuit)args.circuit=levels.circuit;
+-    if(isDynamicBase(profile.advanced?.baseCurve)){
+-      if(levels.dynamicPeak)args.dynamicPeakNits=levels.dynamicPeak;
+-    }else if((profile.route===2||profile.route===3)&&Number.isFinite(levels.source)&&levels.source>0&&levels.source<=10000)
++    if(isDynamicBase(profile.advanced?.baseCurve)&&levels.dynamicPeak)
++      args.dynamicPeakNits=levels.dynamicPeak;
++    if(profile.route>=2&&Number.isFinite(levels.source))
+       args.sourcePeakNits=levels.source;
+     return api('previewQuick',args);
+   }
+@@ -1907,12 +1920,34 @@ function startStudio() {
+     finally{previewBusy=false;if(previewAgain){previewAgain=false;requestPreview();}}
+   }
+   const graphScales=[1,5,10,20,50,80,100,120,150,200,300,400,600,800,1000,1500,2000,3000,4000,6000,10000];
+-  const graphInputs=['graph-input-zoom','graph-output-zoom'];
++  const graphInput=$('graph-input-zoom'),inputAuto=$('input-peak-auto'),inputManual=$('input-peak-manual');
+   const graphButtons=['graph-neutral','legend-ref-1','legend-ref-2'];
+   const graphToggles=[true,true,true];
+-  let nearBlackPrevious=null,graphView='source',graphZoom={};
+-  const setGraphZoom=zoom=>graphInputs.forEach((id,index)=>{$(id).value=zoom[index];});
+-  const zoomScale=n=>String(graphScales.find(scale=>scale>=n)??graphScales.at(-1));
++  let nearBlack=false,graphView='source';
++  function renderInputPeak(input=inputPeakFor(draft)){
++    const {locked,peak,kind,detached}=input,manual=!locked&&inputPeakManual;
++    inputAuto.disabled=inputManual.disabled=locked;
++    inputAuto.setAttribute('aria-pressed',String(!manual));
++    inputManual.setAttribute('aria-pressed',String(manual));
++    graphInput.disabled=!manual;
++    const choices=!Number.isFinite(peak)?['']:manual?graphScales:[peak];
++    const options=choices.map(n=>option(n,n===''?'—':nits(n))).join('');
++    if(graphInput.dataset.options!==options){
++      graphInput.innerHTML=options;graphInput.dataset.options=options;
++    }
++    graphInput.value=peak??'';
++    $('input-peak-metadata').textContent=(detached?t('Detached preview')+' · ':'')+t(kind);
++  }
++  for(const [button,manual] of [[inputAuto,false],[inputManual,true]])button.addEventListener('click',()=>{
++    if(!draft||inputPeakFor(draft).locked||inputPeakManual===manual)return;
++    inputPeakManual=manual;
++    renderInputPeak();queuePreview();
++  });
++  bind('graph-input-zoom',()=>{
++    if(!draft||inputPeakFor(draft).locked||!inputPeakManual||!graphScales.includes(Number(graphInput.value)))return;
++    manualInputPeak=Number(graphInput.value);
++    renderInputPeak();queuePreview();
++  },'change');
+   function graphMode(){
+     const ctx=previewContext;
+     if(graphView==='source'&&(ctx?.sourcePoints?.length||ctx?.inputStage==='source'))return 'source';
+@@ -1924,48 +1959,27 @@ function startStudio() {
+     return sample?.[mode==='source'?'sourcePoints':'outputPoints']??
+       (sample?.inputStage===mode?sample.points:null);
+   }
+-  function graphDefaultZoom(ctx,mode=graphMode()){
+-    const sourceFilters=filtersUseSource(draft),peak=ctx?.resolvedPeak??currentRef().peak;
+-    const output=mode==='post'&&sourceFilters?sourceFilterDomain(draft.route,peak):peak;
+-    let input=output;
+-    if(mode==='source'){
+-      if(draft.route===0)input=isDynamicBase(draft.advanced?.baseCurve)?sdrExpansionSourcePeak:100;
+-      else if(draft.route===1)input=Math.max(sdrExpansionSourcePeak,ctx?.sourcePeak??0);
+-      else if(draft.route===2)input=1000;
+-      else input=sourceFilters||isDynamicBase(draft.advanced?.baseCurve)?10000:ctx?.sourcePeak??1000;
+-    }
+-    return [input,output].map((n,index)=>graphZoom[mode]?.[index]??zoomScale(n));
++  function graphLimits(ctx,sourceAxis){
++    if(nearBlack)return [10,10];
++    const ref=currentRef(),peak=resolvedTonePeak(ref);
++    const output=!sourceAxis&&filtersUseSource(draft)?sourceFilterDomain(draft.route,peak):peak;
++    if(!sourceAxis)return [output,output];
++    if(draft.route===0)return [isDynamicBase(draft.advanced?.baseCurve)?sdrExpansionSourcePeak:100,output];
++    if(draft.route===1)return [Math.max(sdrExpansionSourcePeak,ctx?.sourcePeak??0),output];
++    return [ref.source??ctx?.sourcePeak??simulatedSourcePeak,output];
+   }
+   for(const [id,mode] of [['graph-source','source'],['graph-output','post']])bind(id,()=>{
+     if(!draft||$(id).disabled||graphMode()===mode)return;
+-    graphView=mode;nearBlackPrevious=null;
+-    setGraphZoom(graphDefaultZoom(previewContext,mode));
++    graphView=mode;nearBlack=false;
+     if(mode==='source'&&isDynamicBase(draft.advanced?.baseCurve))queuePreview();
+     else {renderGraph();renderComparisons();}
+   });
+-  for(const [index,id] of graphInputs.entries()){
+-    $(id).innerHTML=graphScales.map(value=>option(value,graphNits(value))).join('');
+-    bind(id,()=>{
+-      const other=1-index;
+-      if(nearBlackPrevious)$(graphInputs[other]).value=nearBlackPrevious[other];
+-      nearBlackPrevious=null;
+-      (graphZoom[graphMode()]??=[])[index]=$(id).value;
+-      renderGraph();
+-    },'change');
+-  }
+   for(const [index,id] of graphButtons.entries())bind(id,()=>{
+     graphToggles[index]=!graphToggles[index];
+     renderGraph();
+   });
+   bind('graph-near-black',()=>{
+-    if(nearBlackPrevious){
+-      graphInputs.forEach((id,index)=>{$(id).value=nearBlackPrevious[index];});
+-      nearBlackPrevious=null;
+-    }else{
+-      nearBlackPrevious=graphInputs.map(id=>$(id).value);
+-      graphInputs.forEach(id=>{$(id).value='10';});
+-    }
+-    renderGraph();
++    nearBlack=!nearBlack;renderGraph();
+   });
+   const curveGraph=$('curve-graph');
+   let graphPointer=null,drawGraphHover=null;
+@@ -2053,9 +2067,9 @@ function startStudio() {
+     $('graph-output').disabled=!ctx?.outputPoints?.length&&ctx?.inputStage==='source';
+     $('graph-source').setAttribute('aria-pressed',String(sourceAxis));
+     $('graph-output').setAttribute('aria-pressed',String(!sourceAxis));
+-    const [max,outputMax]=graphInputs.map(id=>Number($(id).value)),graph=$('curve-graph');
++    const [max,outputMax]=graphLimits(ctx,sourceAxis),graph=$('curve-graph');
+     graphButtons.forEach((id,index)=>$(id).setAttribute('aria-pressed',String(graphToggles[index])));
+-    $('graph-near-black').setAttribute('aria-pressed',String(Boolean(nearBlackPrevious)));
++    $('graph-near-black').setAttribute('aria-pressed',String(nearBlack));
+     if(!Number.isFinite(max)||max<=0||!Number.isFinite(outputMax)||outputMax<=0){graph.replaceChildren();graphMarkup='';drawGraphHover=null;return;}
+     const layout=graphAxis(max,graph.clientWidth,matchMedia('(min-width:1201px) and (min-height:840px)').matches?graph.clientHeight:0,outputMax,languageTag);
+     const {left,top,plotWidth:width,plotHeight:height,labels,inputLabels}=layout;
+@@ -3451,7 +3465,7 @@ function startStudio() {
+         }
+         const fresh=currentRef();
+         if(JSON.stringify(refs)!==JSON.stringify(fresh)||(!previous.ok&&references.some(r=>r?.profile))){
+-          queuePreview();
++          renderInputPeak(fresh.input);queuePreview();
+           if(!$('quick-controls').contains(document.activeElement))renderQuick();
+           if(!$('graph-panel').contains(document.activeElement)&&!$('output-controls').contains(document.activeElement))renderOutput();
+           if(tab==='calibration'&&!$('reference-controls').contains(document.activeElement))renderReferenceControls();
+@@ -3478,7 +3492,7 @@ function startStudio() {
+       state={};clearCapture('Unavailable','Connection lost');renderCircuits();
+       if(page==='playback-settings')renderCurrentOutput();
+       if(page==='display'){renderDisplay();renderOutputSettings();renderActiveSignal();}
+-      if(page==='editor'){circuitChoices=null;circuitReconciling=false;for(let i=0;i<2;i++)invalidateReference(i,'Connection lost.');updatePlayer();renderLive();}
++      if(page==='editor'){circuitChoices=null;circuitReconciling=false;renderInputPeak();for(let i=0;i<2;i++)invalidateReference(i,'Connection lost.');updatePlayer();renderLive();}
+     }finally{stateBusy=false;}
+   }
+   const logText=()=>log?new TextDecoder().decode(log.bytes):'';
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index 9aaaf6b..219f749 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -427,8 +427,9 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     // The expansion's SDR reference spans nominal white through 109% super-white.
+     const float sdrReferencePeak = expansion || identity || standard ? PL_CB1_SDR_SUPERWHITE_NITS : 100.0f;
+     const float sourcePeak = hdrSource ?
+-        (standard || (fixedST && circuit == CurveCircuit::HlgToSdr) ? 1000 :
+-         ResolveExpansionSource(dynamic ? scenePeak : advanced.sourcePeakNits)) :
++        (circuit == CurveCircuit::HlgToSdr ? 1000 :
++         ResolveExpansionSource(dynamic ?
++             (scenePeak > 0 ? scenePeak : advanced.previewDynamicFallbackNits) : advanced.sourcePeakNits)) :
+         (standard || fixedST ? 100 : sdrReferencePeak);
+     const float sourceDomain = hdrSource ? SourcePeak(draft.route) :
+         dynamic ? std::max(PL_CB1_SDR_SUPERWHITE_NITS, scenePeak) : sdrReferencePeak;
+@@ -455,7 +456,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+       }
+     }
+     preview.sourcePeak = dynamic && scenePeak > 0 ? scenePeak : sourcePeak;
+-    preview.representative = fixedST ? hdrSource && advanced.sourcePeakNits <= 0 :
++    preview.representative = pl_cb1_mastered_base(hdrMapping.mode) ?
++        hdrSource && advanced.sourcePeakNits <= 0 && circuit != CurveCircuit::HlgToSdr :
+         dynamic ? scenePeak <= 0 :
+         hdrExpansion ? (hdrSource && !advanced.sourcePeakNits) || !mapped :
+         !standard && !compressor && !expansion && !identity && !nativeHdr && draft.route != Route::SdrToSdr;
+@@ -482,8 +484,8 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+         continue;
+       }
+       float y;
+-      if (fixedST)
+-        y = pl_cb1_st2094_10_sample(hdrMapping, x, black);
++      if (pl_cb1_mastered_base(hdrMapping.mode))
++        y = pl_cb1_mastered_mapping_sample(hdrMapping, x, black);
+       else if (mapped)
+         y = std::max(black, pl_cb1_hdr_mapping_sample(hdrMapping, x));
+       else if (compressor && hdrToSdr)
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index 4bd59b4..db88a03 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -388,13 +388,16 @@ private:
+         draft.advanced->previewDynamicFallbackNits = fallback;
+         draft.advanced->previewDynamicAverageNits = std::min(average, *draft.advanced->previewDynamicSceneNits);
+       }
+-      else if (request.contains("sourcePeakNits") && !ToneCurves::HasDynamicCompression(draft) &&
++      else if (request.contains("sourcePeakNits") &&
+           (draft.route == ToneCurves::Route::HdrToSdr || draft.route == ToneCurves::Route::HdrToHdr10))
+       {
+         const auto nits = request["sourcePeakNits"].get<float>();
+         if (!std::isfinite(nits) || nits <= 0 || nits > 10000)
+           return Error("invalid-source-peak");
+-        draft.advanced->sourcePeakNits = nits;
++        if (ToneCurves::HasDynamicCompression(draft))
++          draft.advanced->previewDynamicFallbackNits = nits;
++        else
++          draft.advanced->sourcePeakNits = nits;
+       }
+       const auto preview = m_preview(draft, black, white, request["samples"].get<size_t>(), domain, circuit);
+       if (!preview) return Error("invalid-target");
+@@ -413,7 +416,7 @@ private:
+         };
+         if (draft.route == ToneCurves::Route::HdrToSdr)
+         {
+-          addBase("bt2446-a", "BT.2446 A");
++          addBase("bt2446-a", "BT.2446 A (Adapted)");
+           addBase("sdr-reference", "CB1 SDR Reference");
+           addBase("sdr-bright-room", "CB1 SDR Bright Room");
+           addBase("hdr-to-sdr", "CB1 Custom SDR Conversion");
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index b438bcb..2c5894e 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -354,7 +354,6 @@ inline pl_cb1_hdr_mapping StandardConversionBase(const Curve& curve)
+   switch (curve.advanced->baseCurve)
+   {
+     case BaseCurve::Bt2408: return {0, 203, 0, {}, PL_CB1_BASE_BT2408};
+-    case BaseCurve::Bt2446A: return {0, 100, 0, {}, PL_CB1_BASE_BT2446A};
+     case BaseCurve::Bt2446AInverse: return {0, 1000, 0, {}, PL_CB1_BASE_BT2446A_INVERSE};
+     default: return {};
+   }
+@@ -386,7 +385,7 @@ inline bool HasPeakExpansion(const Curve& curve)
+ 
+ inline bool HasHdrPeakCompressor(const Curve& curve)
+ {
+-  return (curve.route == Route::HdrToHdr10 || curve.route == Route::SdrToSdr) && HasConversionPreset(curve) &&
++  return HasConversionPreset(curve) && curve.route != Route::SdrToHdr10 &&
+       curve.advanced->baseCurve == BaseCurve::HdrCompressor;
+ }
+ 
+@@ -413,7 +412,7 @@ inline bool SupportsSt2094Base(CurveCircuit circuit)
+ 
+ inline bool UsesNativeBaseMapping(const Curve& curve)
+ {
+-  return HasPeakExpansion(curve) || HasHdrPeakCompressor(curve) ||
++  return HasPeakExpansion(curve) || (HasHdrPeakCompressor(curve) && curve.route != Route::HdrToSdr) ||
+       ((HasDynamicCompression(curve) || HasSt2094Base(curve)) && curve.route != Route::HdrToSdr);
+ }
+ 
+@@ -438,6 +437,20 @@ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source
+   if (HasSt2094Base(curve))
+     return {curve.route == Route::SdrToSdr ? 100.0f : source > 0 ? source : 1000.0f,
+             target, 0, {}, PL_CB1_BASE_ST2094_10};
++  if (curve.route == Route::HdrToSdr && HasConversionPreset(curve))
++  {
++    switch (curve.advanced->baseCurve)
++    {
++      case BaseCurve::Bt2446A:
++        return {source > 0 ? source : 1000.0f, target, 0, {}, PL_CB1_BASE_BT2446A};
++      case BaseCurve::SdrReference:
++      case BaseCurve::SdrBrightRoom:
++      case BaseCurve::HdrToSdr:
++        return {source > 0 ? source : 1000.0f, target, 0, {}, PL_CB1_BASE_SDR_REFERENCE};
++      default:
++        break;
++    }
++  }
+   if (HasDynamicCompression(curve))
+   {
+     const auto& a = *curve.advanced;
+@@ -457,7 +470,8 @@ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source
+     return {source, target, curve.advanced->expansionStartNits, {}, PL_CB1_BASE_HDR};
+   }
+   if (HasHdrPeakCompressor(curve))
+-    return {0, target, 0, curve.advanced->compressor, PL_CB1_BASE_HDR};
++    return {curve.route == Route::SdrToSdr ? 0 : source > 0 ? source : 1000.0f, target, 0,
++            curve.advanced->compressor, PL_CB1_BASE_HDR};
+   return {};
+ }
+ 
+@@ -465,8 +479,9 @@ inline float ConversionOutputPeak(const Curve& curve, float circuitPeak)
+ {
+   if (!HasConversionPreset(curve) || UsesNativeBaseMapping(curve))
+     return circuitPeak;
+-  if (const float fixed = FixedBasePeak(curve.advanced->baseCurve))
+-    return fixed;
++  if (curve.route == Route::SdrToHdr10)
++    if (const float fixed = FixedBasePeak(curve.advanced->baseCurve))
++      return fixed;
+   return curve.advanced->autoPeak ? circuitPeak : curve.targetNits;
+ }
+ 
+@@ -592,8 +607,9 @@ inline bool ValidAdvanced(const Curve& curve)
+          bounded(a.dynamicStrength, 0, 1)) ||
+         (a.baseCurve == BaseCurve::ConversionIdentity && a.conversionPreset && !a.autoPeak &&
+          (curve.route == Route::SdrToHdr10 || curve.route == Route::HdrToSdr)) ||
+-        (fixed && a.conversionPreset && !a.autoPeak && curve.targetNits == fixed &&
+-         (sdrFixed ? curve.route == Route::HdrToSdr : curve.route == Route::SdrToHdr10)) ||
++        (fixed && a.conversionPreset && !a.autoPeak &&
++         (sdrFixed ? curve.route == Route::HdrToSdr :
++                     curve.route == Route::SdrToHdr10 && curve.targetNits == fixed)) ||
+         (a.baseCurve == BaseCurve::HdrToSdr && curve.route == Route::HdrToSdr) ||
+         (a.baseCurve == BaseCurve::SdrToHdr && curve.route == Route::SdrToHdr10) ||
+         (a.baseCurve == BaseCurve::HdrCompressor && a.conversionPreset &&
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index 1295b2e..fd0d364 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -155,6 +155,7 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+   config.lutOwner.reset();
+   const auto route = RenderRoute(config.source_hdr, config.output_hdr10);
+   const auto selected = circuit ? circuit : ManagedCircuit(route);
++  const float sourcePeak = selected == CurveCircuit::HlgToSdr ? 1000.0f : fixedSourcePeak;
+   const float peak = ConversionOutputPeak(curve, config.target_nits);
+   if (!selected || !SupportsProcessing(*selected, curve) ||
+       !FitsProfileTarget(curve, route, peak,
+@@ -169,16 +170,13 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+       config.sdr_white_nits = std::min(config.sdr_white_nits, config.target_nits);
+     }
+     const float target = HdrBaseTarget(curve, selected, config.target_nits);
+-    config.hdr_mapping = HdrBase(curve, target,
+-        HasSt2094Base(curve) ? fixedSourcePeak :
+-        HasDynamicCompression(curve) ? 0 : curve.advanced->sourcePeakNits);
++    config.hdr_mapping = HdrBase(curve, target, HasDynamicCompression(curve) ? 0 : sourcePeak);
+     if (!pl_cb1_hdr_mapping_valid(config.hdr_mapping))
+       return false;
+   }
+   else if (HasConversionPreset(curve) && adjusted)
+   {
+     config.conversion_preset = true;
+-    config.compressor = curve.advanced->compressor;
+     config.target_nits = peak;
+     if (FixedBasePeak(curve.advanced->baseCurve) && curve.route == Route::HdrToSdr)
+     {
+@@ -192,9 +190,8 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_IDENTITY};
+     else if (HasSdrExpansionBase(curve) && (*selected == CurveCircuit::SdrToHdr10))
+       config.hdr_mapping = {0, peak, 0, {}, PL_CB1_BASE_SDR_EXPANSION};
+-    else if (HasDynamicCompression(curve) || HasSt2094Base(curve))
+-      config.hdr_mapping = HdrBase(curve, peak,
+-          *selected == CurveCircuit::HlgToSdr && HasSt2094Base(curve) ? 1000.0f : fixedSourcePeak);
++    else if (curve.route == Route::HdrToSdr)
++      config.hdr_mapping = HdrBase(curve, peak, HasDynamicCompression(curve) ? 0 : sourcePeak);
+     else
+       config.hdr_mapping = StandardConversionBase(curve);
+   }
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index bc4822e..45a34cc 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -68,17 +68,17 @@ using CurveChoices = std::array<uint64_t, CURVE_CIRCUIT_COUNT>;
+ struct FixedTonePeak
+ {
+   enum class Source { Fallback, ContentLight, Mastering };
+-  float nits{1000};
++  float nits{10000};
+   Source source{Source::Fallback};
+   bool operator==(const FixedTonePeak&) const = default;
+ };
+ 
+ inline FixedTonePeak ResolveFixedTonePeak(double maxCLL, double mastering)
+ {
+-  if (maxCLL > 0 && maxCLL <= 10000)
+-    return {static_cast<float>(maxCLL), FixedTonePeak::Source::ContentLight};
+   if (mastering >= 1 && mastering <= 10000)
+     return {static_cast<float>(mastering), FixedTonePeak::Source::Mastering};
++  if (maxCLL > 0 && maxCLL <= 10000)
++    return {static_cast<float>(maxCLL), FixedTonePeak::Source::ContentLight};
+   return {};
+ }
+ 
+@@ -285,7 +285,6 @@ struct OutputSelectors
+   bool authoredAdaptive{}, generatedAdaptive{};
+   bool& AdaptiveFor(bool authored) { return authored ? authoredAdaptive : generatedAdaptive; }
+   CurveChoices curveChoices{};
+-  FixedTonePeak fixedTonePeak{};
+   OutputMode output{OutputMode::Standard};
+   OutputTransport transport{OutputTransport::Auto};
+   int requestedTransport{};
+@@ -307,12 +306,14 @@ struct OutputSelectors
+     preferences.hlgSource=hlgSource;
+     preferences.sdrSource=sdrSource;
+     preferences.curveChoices=curveChoices;
+-    preferences.fixedTonePeak=fixedTonePeak;
+     preferences.lldvFormat=lldvFormat;
+   }
+ };
+ inline std::optional<OutputSelectors> activeOutputSelectors;
+-inline std::atomic_bool fixedTonePeakPending{false};
++// File metadata survives rollback of trial output selections.
++inline FixedTonePeak playbackTonePeak{};
++inline std::atomic_uint fixedTonePeakFrames{0};
++inline FixedTonePeak provisionalTonePeak{};
+ // Latest frame preference revision, protected with its selectors.
+ inline uint64_t frameOutputRevision{};
+ inline uint64_t generatedCurvePresentedRevision{};
+@@ -1054,6 +1055,7 @@ inline OutputPreferences FrameOutputSettings(bool hdr10Plus = false, bool hlg =
+   auto next = ReadOutputTuning();
+   // Only selectors belong to the file. Calibration and tuning stay live.
+   (activeOutputSelectors ? *activeOutputSelectors : ReadDefaultOutputSelectors()).Apply(next);
++  if (activeOutputSelectors) next.fixedTonePeak = playbackTonePeak;
+   next.processingTweaks=ProcessingTweaksEnabled();
+   if (!next.processingTweaks) next.curveChoices.fill(0);
+   next.revision = previous.revision;
+@@ -1158,10 +1160,13 @@ inline void SelectOutputSettings(bool nativeDV = true,
+     if (retryStartup && activeOutputSelectors)
+     {
+       defaults.requestedTransport = activeOutputSelectors->requestedTransport;
+-      defaults.fixedTonePeak = activeOutputSelectors->fixedTonePeak;
+     }
+     else
+-      fixedTonePeakPending.store(true, std::memory_order_relaxed);
++    {
++      playbackTonePeak = provisionalTonePeak = {};
++      // Allow the decoder to expose static metadata after the first queued picture.
++      fixedTonePeakFrames.store(16, std::memory_order_relaxed);
++    }
+     ResolveStartupTransport(defaults, edid);
+     // Snapshot transport availability for the file before opening the decoder.
+     switch (defaults.output)
+@@ -1195,8 +1200,22 @@ inline void SelectOutputSettings(bool nativeDV = true,
+ inline void CaptureFixedTonePeak(double maxCLL, double mastering)
+ {
+   std::lock_guard lock(OutputSettingsMutex());
+-  if (activeOutputSelectors && fixedTonePeakPending.exchange(false, std::memory_order_relaxed))
+-    activeOutputSelectors->fixedTonePeak = ResolveFixedTonePeak(maxCLL, mastering);
++  const unsigned remaining = fixedTonePeakFrames.load(std::memory_order_relaxed);
++  if (!activeOutputSelectors || !remaining)
++    return;
++  const auto peak = ResolveFixedTonePeak(maxCLL, mastering);
++  if (peak.source == FixedTonePeak::Source::Mastering)
++  {
++    playbackTonePeak = peak;
++    fixedTonePeakFrames.store(0, std::memory_order_relaxed);
++    return;
++  }
++  if (peak.source == FixedTonePeak::Source::ContentLight &&
++      provisionalTonePeak.source == FixedTonePeak::Source::Fallback)
++    provisionalTonePeak = peak;
++  if (remaining == 1)
++    playbackTonePeak = provisionalTonePeak;
++  fixedTonePeakFrames.store(remaining - 1, std::memory_order_relaxed);
+ }
+ 
+ // Only initial stream admission may seed rules; manual selections use the normal transaction.
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index db5a528..c4ec00f 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -16,6 +16,7 @@
+ #include "utils/DVBridgeOverlayTrace.h"
+ #include "utils/StringUtils.h"
+ #include "windowing/gbm/WinSystemGbmDVContext.h"
++#include "dvbridge_metadata_bounds.h"
+ #endif
+ 
+ #include "DVDCodecs/DVDCodecUtils.h"
+@@ -1139,12 +1140,20 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   if (HandleDVPlaybackFailure(pPicture)) return OUTPUT_ABORT;
+-  if (pPicture->videoBuffer && DVBRIDGE::fixedTonePeakPending.load(std::memory_order_relaxed))
++  if (pPicture->videoBuffer && DVBRIDGE::fixedTonePeakFrames.load(std::memory_order_relaxed) &&
++      (pPicture->color_transfer == AVCOL_TRC_SMPTE2084 || pPicture->hasDisplayMetadata ||
++       pPicture->hasLightMetadata || pPicture->doviMetadata.Size()))
+   {
+     const auto& mastering = pPicture->displayMetadata;
+-    // HEVC can carry static metadata in the bitstream instead of the container.
++    const auto& metadata = pPicture->doviMetadata;
++    // The Dolby mastering record belongs to the decoded picture, like static HEVC SEI.
++    const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
++    const double doviPeak = dvbridge_metadata_bounds(dovi, metadata.Size()) ?
++        dvbridge_authored_mastering_peak(dovi) : 0;
++    const double hdrPeak = pPicture->hasDisplayMetadata && mastering.has_luminance ?
++        av_q2d(mastering.max_luminance) : 0;
+     DVBRIDGE::CaptureFixedTonePeak(pPicture->hasLightMetadata ? pPicture->lightMetadata.MaxCLL : 0,
+-        pPicture->hasDisplayMetadata && mastering.has_luminance ? av_q2d(mastering.max_luminance) : 0);
++        doviPeak > 0 ? doviPeak : hdrPeak);
+   }
+   DVBRIDGE::StreamTelemetry::SourceBits(pPicture->colorBits,pPicture->pixelFormat,pPicture->doviSourceInfo,
+       {static_cast<int>(pPicture->color_primaries),static_cast<int>(pPicture->color_transfer),
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index 11e7d3a..cb8e8a0 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2629,7 +2629,9 @@ nlohmann::json CDVPlaybackModes::StudioTargetState()
+   auto& cache = CServiceBroker::GetDataCacheCore();
+   const auto video = cache.GetVideoProcessingInfo();
+   const auto generation = cache.GetVideoProcessingGeneration();
+-  const auto circuit = VisibleCurve(ActiveCurveCircuit(SourceType(),*prefs));
++  const auto sourceType = SourceType();
++  const bool hlg = sourceType == StreamHdrType::HDR_TYPE_HLG;
++  const auto circuit = VisibleCurve(ActiveCurveCircuit(sourceType,*prefs));
+   if (!circuit || !generation || video.informationGeneration != generation ||
+       !video.output.stream || !video.output.picture || !video.output.revision ||
+       video.output.selectionRevision != prefs->revision || !CircuitPresented(*circuit,video))
+@@ -2652,8 +2654,8 @@ nlohmann::json CDVPlaybackModes::StudioTargetState()
+       {"sourcePeak",mastering ? Json(video.sourceMax) : light ? Json(video.sourceCLL) : Json()},
+       {"sourcePeakKind",mastering ? "mastering" : light ? "content-light" : "unknown"},
+       {"fixedSourcePeak",route == Route::SdrToSdr ? 100.0f :
+-          *circuit == CurveCircuit::HlgToSdr ? 1000.0f : prefs->fixedTonePeak.nits},
+-      {"fixedSourcePeakKind",route == Route::SdrToSdr ? "sdr" : *circuit == CurveCircuit::HlgToSdr ? "hlg" :
++          hlg ? 1000.0f : prefs->fixedTonePeak.nits},
++      {"fixedSourcePeakKind",route == Route::SdrToSdr ? "sdr" : hlg ? "hlg" :
+           prefs->fixedTonePeak.source == DVBRIDGE::FixedTonePeak::Source::ContentLight ? "content-light" :
+           prefs->fixedTonePeak.source == DVBRIDGE::FixedTonePeak::Source::Mastering ? "mastering" : "fallback"},
+       {"lldvTarget",token[0] ? Json(token) : Json()}};
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 2c3b55d..44a852b 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -578,6 +578,13 @@ bool FinishOutputCurveSwitch(uint64_t generation, uint64_t revision, bool presen
+ } // namespace
+ 
+ #ifdef HAVE_DVBRIDGE
++static double CurveSdrGamma(float gamma)
++{
++  if (gamma == 2.2f) return 2.2;
++  if (gamma == 2.4f) return 2.4;
++  return std::clamp<double>(gamma, 1.8, 2.8);
++}
++
+ bool CWinSystemGbmGLESContext::HDR10PlusCurveLab()
+ {
+   return CB1::ToneCurves::HDR10PlusCurveLabEnabled();
+@@ -3542,8 +3549,7 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const Video
+           return {DVBRIDGE::OutputRoute::Vanilla, {}, DVBRIDGE::OutputReason::SDRTargetInvalid};
+         if (!hdr)
+         {
+-          const double gamma = config.sdr_gamma == 2.2f ? 2.2 :
+-              config.sdr_gamma == 2.4f ? 2.4 : config.sdr_gamma;
++          const double gamma = CurveSdrGamma(config.sdr_gamma);
+           if (config.gamut == DVBRIDGE_GAMUT_BT2020 &&
+               (m_sdrBT2020Rejected || GetSDRBT2020Support() != SDRBT2020Support::Available))
+             return {DVBRIDGE::OutputRoute::Vanilla, {}, DVBRIDGE::OutputReason::SDRTargetInvalid};
+@@ -5770,9 +5776,14 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+       if (authoredCurve && authoredCurve->conversion_preset && policy.mode == DVBRIDGE_MODE_SDR)
+       {
+         double peak, gamma, black;
+-        if (dvbridge_sdr_target(&policy.sdr, &peak, &gamma, &black) &&
+-            peak != authoredCurve->target_nits)
+-          policy.sdr = {DVBRIDGE_SDR_CUSTOM, authoredCurve->target_nits, gamma, black, policy.sdr.gamut};
++        if (dvbridge_sdr_target(&policy.sdr, &peak, &gamma, &black))
++        {
++          const double profileGamma = authoredCurve->sdr_gamma ? CurveSdrGamma(authoredCurve->sdr_gamma) : gamma;
++          if (peak != authoredCurve->target_nits || gamma != profileGamma ||
++              black != authoredCurve->black_nits)
++            policy.sdr = {DVBRIDGE_SDR_CUSTOM, authoredCurve->target_nits, profileGamma,
++                          authoredCurve->black_nits, policy.sdr.gamut};
++        }
+       }
+       const bool mappingRefused = nativeRegrade && authoredCurve &&
+           !dvbridge_reference_curve_mapping_supported(metadata.Data(),metadata.Size(),&*authoredCurve);

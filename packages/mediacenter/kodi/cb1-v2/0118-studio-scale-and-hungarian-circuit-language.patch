@@ -1,0 +1,50 @@
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1,6 +1,6 @@
+ :root {
+   color-scheme: dark;
+-  --studio-scale:1; --studio-height:calc(100dvh / var(--studio-scale));
++  --studio-scale:.9; --studio-height:calc(100dvh / var(--studio-scale));
+   zoom:var(--studio-scale);
+   --bg:#0c0f11; --bar:#111518; --panel:#181c1f; --line:#31373b;
+   --text:#f1f4f6; --muted:#a8b4bb; --green:#67e28e; --active:#272d30;
+@@ -1214,7 +1214,7 @@
+ #editor .tonal-slider input[type=range]::-moz-range-thumb { width:12px;height:12px; }
+ 
+ @media (min-width:1201px) and (min-height:840px) {
+-  :root { --studio-scale:1.05; }
++  :root { --studio-scale:.945; }
+   #graph-panel .panel-heading h2,#onscreen > .panel-heading h2 { font-size:1.356rem; }
+   #editor #onscreen .onscreen-info { column-gap:0;padding-block:8px; }
+   #onscreen .onscreen-info-side {
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -64,12 +64,12 @@
+ 
+ Object.assign(studioTranslations.hu_hu ??= {}, {
+   'Playback':'Lejátszás', 'Playback Settings':'Lejátszási beállítások',
+-  'Circuit':'Útvonal', 'Circuit Profiles':'Útvonalprofilok',
+-  'Default circuit':'Alapértelmezett útvonal', 'Processing profile':'Feldolgozási profil',
+-  'Choose how processing profiles are assigned to each circuit.':'Válaszd ki, hogyan legyenek hozzárendelve a feldolgozási profilok az egyes útvonalakhoz.',
+-  'Default circuits apply to the next playback. Assign profiles in Circuit Profiles.':'Az alapértelmezett útvonalak a következő lejátszásra érvényesek. A profilokat az Útvonalprofilok menüben rendelheted hozzá.',
++  'Circuit':'Lejátszási lánc', 'Circuit Profiles':'Lejátszási lánc profiljai',
++  'Default circuit':'Alapértelmezett lejátszási lánc', 'Processing profile':'Feldolgozási profil',
++  'Choose how processing profiles are assigned to each circuit.':'Válaszd ki, hogyan rendeld hozzá a feldolgozási profilokat az egyes lejátszási láncokhoz.',
++  'Default circuits apply to the next playback. Assign profiles in Circuit Profiles.':'Az alapértelmezett lejátszási láncok a következő lejátszásra érvényesek. A profilokat a Lejátszási lánc profiljai menüben rendelheted hozzá.',
+   'Profile and playback routes differ.':'A profil útvonala eltér a lejátszás útvonalától.',
+-  'This preset requires a compatible conversion circuit.':'Ehhez az előbeállításhoz kompatibilis konverziós útvonal szükséges.',
++  'This preset requires a compatible conversion circuit.':'Ehhez az előbeállításhoz kompatibilis konverziós lejátszási lánc szükséges.',
+   'Dolby Vision TV-Led':'Dolby Vision TV-led', 'TV-led Dolby Vision':'Dolby Vision TV-led',
+   'Dolby Vision LLDV':'Dolby Vision Player-Led (LLDV)',
+   'LLDV output compatibility':'LLDV-kimenet kompatibilitása',
+@@ -479,7 +479,7 @@
+ Object.assign(studioTranslations.tr_tr, {"Standard DTM on this playback circuit.": "Bu oynatma devresinde standart DTM kullanılır."});
+ Object.assign(studioTranslations.zh_cn, {"Standard DTM on this playback circuit.": "此播放电路使用标准 DTM。"});
+ Object.assign(studioTranslations.zh_tw, {"Standard DTM on this playback circuit.": "此播放電路使用標準 DTM。"});
+-Object.assign(studioTranslations.hu_hu, {"Standard DTM on this playback circuit.": "Normál DTM ezen a lejátszási útvonalon."});
++Object.assign(studioTranslations.hu_hu, {"Standard DTM on this playback circuit.": "Normál DTM ezen a lejátszási láncon."});
+ 
+ const bootOnceFrench = {
+   'Restart into…': 'Redémarrer vers…',

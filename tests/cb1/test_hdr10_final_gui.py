@@ -20,12 +20,17 @@ class HDR10FinalGUI(unittest.TestCase):
                              r'metadata, geometry, preferences,\s*(.*?), &policy, allowAsync', source, re.S)
         self.assertIsNotNone(argument)
         program = ('#include <cassert>\n'
-                   'bool direct(bool overlayFree,bool nativeSubtitles,bool m_hdrConversion,bool capturing,bool optimized=true)'
-                   '{struct{bool optimizedGUI;}preferences{optimized};return ' + argument[1] + ';}\n'
+                   'bool direct(bool overlayFree,bool nativeSubtitles,bool m_hdrConversion,bool capturing,'
+                   'bool optimized=true,unsigned hdr10Reference42212=0)'
+                   '{struct{bool optimizedGUI;}preferences{optimized};'
+                   'struct{unsigned hdr10Reference42212;}m_dvSelection{hdr10Reference42212};'
+                   'return ' + argument[1] + ';}\n'
                    'int main(){assert(direct(false,false,true,false));'
                    'assert(!direct(false,false,true,true));assert(direct(false,false,true,false,false));'
                    'assert(!direct(false,false,false,false));'
-                   'assert(direct(true,false,false,false));assert(direct(false,true,false,false));}\n')
+                   'assert(direct(true,false,false,false));assert(direct(false,true,false,false));'
+                   'assert(direct(true,false,true,false,true,12));'
+                   'assert(!direct(true,true,true,false,true,8));}\n')
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary)
             (path / 'check.cpp').write_text(program)

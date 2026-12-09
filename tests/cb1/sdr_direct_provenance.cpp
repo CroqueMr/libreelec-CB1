@@ -118,7 +118,7 @@ static void raw_sources(){
   CDVBridgeGLES r;setup(r);DVBRIDGE::OutputPreferences prefs;prefs.output=DVBRIDGE::OutputMode::SDR;prefs.hdr10Source=DVBRIDGE::HDR10SourceMode::SDR;prefs.revision=23;auto policy=prefs.Policy();
   auto before=directCalls;CDVMetadataBuffer empty;
   assert(r.PrepareFrame(layer,nullptr,empty,{8,8,0,0,8,8,8,8},prefs,true,&policy,false)==CDVBridgeGLES::FrameStatus::Ready);
-  assert(directCalls==before+1&&r.ResolveHDR10(false)&&r.Presented(true,r.m_submission));
+  assert(directCalls==before+1&&r.ResolveHDR10(false,false)&&r.Presented(true,r.m_submission));
   const auto&out=DVBRIDGE::StreamTelemetry::accepted.output;
   unsigned used=metadataCase==1?5:metadataCase==2||metadataCase==10?0:metadataCase==3||metadataCase==5?25:3;
   assert(out.sdrHDRInputUsed==used&&out.effective==8&&out.requested==8);

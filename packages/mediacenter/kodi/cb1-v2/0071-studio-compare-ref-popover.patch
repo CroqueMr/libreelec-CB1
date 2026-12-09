@@ -1,0 +1,429 @@
+From 29fb1a834038a936c93806a90209069abee60000 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 17:18:47 +0100
+Subject: [PATCH] kodi: group Studio references and follow the presented
+ profile in scopes
+
+---
+ system/cb1-studio/index.html         | 20 ++++++---
+ system/cb1-studio/studio-analyzer.js | 63 ++++++++++++++++++++--------
+ system/cb1-studio/studio-language.js | 21 ++++++++++
+ system/cb1-studio/studio.css         | 48 +++++++++++++++++----
+ system/cb1-studio/studio.js          | 47 ++++++++++++++++++---
+ 5 files changed, 163 insertions(+), 36 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index cfab8d3..2c21365 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -200,7 +200,7 @@
+               </div>
+             </div>
+             <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
+-            <div id="analyzer-sidebar" hidden><details id="analyzer-compare" open><summary>Compare</summary></details></div>
++            <div id="analyzer-sidebar" hidden></div>
+           </div>
+           <div class="onscreen-transport">
+             <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+@@ -208,10 +208,20 @@
+           </div>
+           <div class="onscreen-comparison">
+             <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div><span class="muted view-format">SDR browser view</span></div>
+-            <div class="comparison-switch"><span class="control-label">Compare</span><div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div><div class="comparison-slots" aria-label="Saved comparison profiles">
+-              <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
+-              <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
+-            </div></div>
++            <div class="comparison-switch">
++              <span class="control-label">Compare</span>
++              <div class="comparison-controls">
++                <div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div>
++                <button id="compare-reference-trigger" type="button" aria-controls="compare-reference-menu" aria-expanded="false" aria-label="Change comparison references" title="Change comparison references" hidden><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.8l.6-2.7L8.7 1l2.2 2.2-6.1 6.1L2 9.8Zm5.3-7.4 2.2 2.2"/></svg></button>
++              </div>
++              <div class="comparison-slots" aria-label="Saved comparison profiles">
++                <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
++                <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
++              </div>
++            </div>
++          </div>
++          <div id="compare-reference-menu" popover="auto" role="dialog" aria-labelledby="compare-reference-title">
++            <h3 id="compare-reference-title">Compare references</h3>
+           </div>
+           <section id="video-analyzer" class="video-analyzer" aria-labelledby="analyzer-title" hidden>
+             <header class="analyzer-heading">
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+index 0913a8a..f504bf2 100644
+--- a/system/cb1-studio/studio-analyzer.js
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -1,7 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ 'use strict';
+ 
+-function connectVideoAnalyzer(api, visible, translate, preview) {
++function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+   const byId = id => document.getElementById(id);
+   const panel = byId('video-analyzer');
+   if (!panel) return;
+@@ -26,12 +26,14 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   density.width = 64;
+   const densityContext = density.getContext('2d');
+   const sidebar = byId('analyzer-sidebar');
+-  const details = byId('analyzer-compare');
+   const stage = dock.querySelector('.onscreen-stage');
+   const comparison = dock.querySelector('.onscreen-comparison');
+   const signalInfo = byId('onscreen-info');
+   const viewButtons = comparison.querySelector('.compare');
+   const referenceButtons = comparison.querySelector('.comparison-switch');
++  const referenceSlots = referenceButtons.querySelector('.comparison-slots');
++  const referenceTrigger = byId('compare-reference-trigger');
++  const referenceMenu = byId('compare-reference-menu');
+   const timeline = byId('analyzer-history');
+   const overlay = byId('analyzer-overlay');
+   const maskButtons = [byId('analyzer-highlight-mask'),byId('analyzer-shadow-mask')];
+@@ -45,7 +47,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+ 
+   let running = false, frozen = false, detached = false, pending = false;
+   let mode = 'waveform', domain = 'output', last = {};
+-  let sequence = '0', context = '', points = [], queue = [];
++  let sequence = '0', context = '', selectionKey = '', points = [], queue = [];
+   let timer = 0, animation = 0, epoch = 0, nextDraw = 0;
+   const colours = {source:'#a9d7f3', output:'#79e3a0', grid:'#364044', text:'#b1bec5'};
+   const nits = value => value >= 0 ? new Intl.NumberFormat(undefined,{maximumFractionDigits:value<1?2:0}).format(value) : '—';
+@@ -349,11 +351,35 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   }
+ 
+   function reset() {
+-    sequence='0'; context=''; points=[]; queue=[]; last={}; clipping=null;maskTime=0;
++    sequence='0'; context=''; points=[]; queue=[]; last={}; clipping=null;maskTime=0;nextDraw=0;
++  }
++
++  function resume() {
++    if(!frozen)return;
++    frozen=false;
++    live.setAttribute('aria-pressed','true');
++    freeze.setAttribute('aria-pressed','false');
++    animation=requestAnimationFrame(animate);
++  }
++
++  function syncSelection() {
++    if(!running)return null;
++    const choice=selection();
++    if(choice.key===selectionKey)return choice;
++    selectionKey=choice.key;
++    ++epoch;
++    reset();
++    resume();
++    freeze.disabled=!choice.matches;
++    setStatus(choice.reason || 'Waiting for signal measurements');
++    draw();
++    return choice;
+   }
+ 
+   async function poll() {
+-    if (!running || frozen || document.hidden || !visible() || pending) return;
++    if (!running || document.hidden || !visible()) return;
++    const choice=syncSelection();
++    if (!choice.matches || frozen || pending) return;
+     pending=true;
+     const token=epoch;
+     try {
+@@ -365,7 +391,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       const result=await api('videoAnalyzer',{seq:sequence,
+         ...(requestMask ? {picture:frame.picture} : {}),
+         ...(rgb ? {rgb} : {})});
+-      if(token!==epoch || !running || frozen) return;
++      if(token!==epoch || !running || frozen || !choice.matches(result)) return;
+       const key=[result.generation,result.stream,result.selectionRevision,result.id,result.profileRevision].join(':');
+       if(key!==context){reset();context=key;}
+       sequence=result.seq;
+@@ -377,7 +403,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       }
+       if(result.input || result.output || result.history.length) last={input:result.input,output:result.output};
+       setStatus(last[domain] ? (rgb === domain && !last[domain].rgbSamples
+-        ? 'Waiting for RGB measurements' : '') : 'Waiting for signal measurements');
++        ? 'Waiting for RGB measurements' : choice.reason) : 'Waiting for signal measurements');
+       draw();
+     } catch (error) {
+       if(token===epoch) setStatus('Analysis unavailable');
+@@ -388,9 +414,13 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     dock.classList.toggle('analyzer-docked',value);
+     sidebar.hidden=!value;
+     if(value){
+-      sidebar.prepend(signalInfo,viewButtons);
+-      details.append(referenceButtons);
++      sidebar.append(signalInfo,viewButtons,referenceButtons);
++      referenceMenu.append(referenceSlots);
++      referenceTrigger.hidden=false;
+     } else {
++      if(referenceMenu.matches(':popover-open'))referenceMenu.hidePopover();
++      referenceTrigger.hidden=true;
++      referenceButtons.append(referenceSlots);
+       stage.prepend(signalInfo);
+       comparison.append(viewButtons,referenceButtons);
+     }
+@@ -412,6 +442,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       return;
+     }
+     reset();
++    selectionKey='';
+     setStatus('');
+     frozen=false;
+     live.setAttribute('aria-pressed','true');
+@@ -434,10 +465,11 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     draw();
+   };
+   freeze.onclick=async ()=>{
+-    if(frozen) return;
++    const choice=syncSelection();
++    const {frame,show}=preview();
++    if(frozen || !show || !choice?.matches?.(frame))return;
+     const token=++epoch;
+     frozen=true;
+-    const {frame,show}=preview();
+     if(queue.length) points.push(...queue.splice(0));
+     if(show && frame?.picture)
+       points=points.filter(p=>BigInt(p.picture)<=BigInt(frame.picture));
+@@ -445,12 +477,11 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     live.setAttribute('aria-pressed','false'); freeze.setAttribute('aria-pressed','true');
+     setStatus('Frozen');
+     last={};
+-    if(!show || !frame?.picture) {draw();return;}
+     clipping=null;
+     draw();
+     try {
+       const match=await api('videoAnalyzer',{seq:sequence,picture:frame.picture,freeze:true});
+-      if(token!==epoch) return;
++      if(token!==epoch || !choice.matches(match)) return;
+       const key=[match.generation,match.stream,match.selectionRevision,match.id,match.profileRevision].join(':');
+       if(key!==[frame.generation,frame.stream,frame.selectionRevision,frame.id,frame.profileRevision].join(':'))return;
+       last={input:match.input,output:match.output};
+@@ -462,9 +493,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   };
+   live.onclick=()=>{
+     if(!frozen) return;
+-    ++epoch; frozen=false; reset();
+-    live.setAttribute('aria-pressed','true'); freeze.setAttribute('aria-pressed','false');
+-    poll();animation=requestAnimationFrame(animate);
++    ++epoch;reset();resume();poll();
+   };
+   function updateScope() {
+     waveformLegend.querySelector('.luma-key').hidden=mode!=='waveform' || waveformView.value!=='luma';
+@@ -495,6 +524,6 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+     drawMask();
+   };
+-  return {close:()=>open(false),holdsPreview:()=>running&&frozen&&visible(),
++  return {close:()=>open(false),syncSelection,holdsPreview:()=>running&&frozen&&visible(),
+           refreshMask:()=>{if(running)drawMask();}};
+ }
+\ No newline at end of file
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 1db44b3..d75449e 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -201,3 +201,24 @@ for (const [locales, labels] of [
+   const keys=['CB1 Custom Expansion','CB1 Custom Compression','Highlight Expansion'];
+   for(const locale of locales)keys.forEach((key,i)=>{(studioTranslations[locale]??={})[key]=labels[i];});
+ }
++
++for(const [locale, title, action] of [
++  ['de_de','Vergleichsreferenzen','Vergleichsreferenzen ändern'],
++  ['es_es','Referencias de comparación','Cambiar referencias de comparación'],
++  ['fr_fr','Références de comparaison','Modifier les références de comparaison'],
++  ['fr_ca','Références de comparaison','Modifier les références de comparaison'],
++  ['hu_hu','Összehasonlítási referenciák','Összehasonlítási referenciák módosítása'],
++  ['it_it','Riferimenti di confronto','Modifica i riferimenti di confronto'],
++  ['ja_jp','比較用リファレンス','比較用リファレンスを変更'],
++  ['ko_kr','비교 참조 프로필','비교 참조 프로필 변경'],
++  ['nl_nl','Vergelijkingsreferenties','Vergelijkingsreferenties wijzigen'],
++  ['pl_pl','Profile porównawcze','Zmień profile porównawcze'],
++  ['pt_br','Referências de comparação','Alterar referências de comparação'],
++  ['pt_pt','Referências de comparação','Alterar referências de comparação'],
++  ['ru_ru','Профили для сравнения','Изменить профили для сравнения'],
++  ['tr_tr','Karşılaştırma referansları','Karşılaştırma referanslarını değiştir'],
++  ['zh_cn','对比参考配置','更改对比参考配置'],
++  ['zh_tw','比較參考設定檔','變更比較參考設定檔'],
++]){
++  Object.assign(studioTranslations[locale],{'Compare references':title,'Change comparison references':action});
++}
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 80cc5cc..f2e7285 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1020,10 +1020,10 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #analyzer-toggle[aria-pressed=true] { color:var(--green); background:var(--active); }
+ #onscreen.analyzer-docked { overflow:auto; container-type:inline-size; }
+ .analyzer-docked .onscreen-stage {
+-  display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,24%); gap:12px; flex:none;
++  display:grid; grid-template-columns:minmax(0,1fr) minmax(166px,29%); gap:12px; flex:none;
+ }
+ #editor .analyzer-docked #picture {
+-  height:clamp(150px,23vh,272px); min-height:0; aspect-ratio:auto; flex:none;
++  height:clamp(150px,23vh,272px); min-height:0; aspect-ratio:auto; flex:none; justify-items:start;
+ }
+ #analyzer-sidebar { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:7px; min-width:0; }
+ #analyzer-sidebar .onscreen-info { grid-template-columns:max-content minmax(0,1fr); gap:8px 6px; padding:3px 0 0; }
+@@ -1035,12 +1035,44 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #analyzer-sidebar .onscreen-info-side strong { margin:0; }
+ #analyzer-sidebar .compare { margin:0; padding:0; border:0; justify-content:flex-start; flex-wrap:wrap; gap:4px; }
+ #analyzer-sidebar .view-segments { width:100%; max-width:187px; }
+-#analyzer-sidebar .view-format, #analyzer-compare .control-label { display:none; }
+-#editor #analyzer-compare:not([open]) > .comparison-switch { display:none; }
+-#analyzer-compare { font-size:.81rem; }
+-#analyzer-compare summary { width:max-content; cursor:pointer; padding:4px 7px; color:var(--text); }
+-#editor #analyzer-compare .comparison-switch, #editor #analyzer-compare .comparison-slots {
+-  grid-template-columns:minmax(0,1fr); border:0; padding:0;
++#analyzer-sidebar .view-format { display:none; }
++.comparison-controls { display:contents; }
++#editor #analyzer-sidebar .comparison-switch {
++  grid-template-columns:minmax(0,1fr); gap:5px; margin:0; padding:0; border:0;
++}
++#analyzer-sidebar .comparison-controls {
++  display:flex; gap:3px; align-items:center; min-width:0; padding:3px;
++  border:1px solid var(--line); border-radius:7px; background:var(--bar);
++}
++#editor #analyzer-sidebar .profile-segments {
++  flex:1; height:26px; padding:0; border:0; border-radius:4px;
++}
++#editor #analyzer-sidebar .profile-segments button { padding:3px 4px; min-height:0; }
++#analyzer-sidebar .profile-segments::before { inset:0 auto 0 0; width:calc(100% / var(--count)); }
++#editor #compare-reference-trigger {
++  flex:0 0 26px; height:26px; min-height:0; padding:4px;
++  display:grid; place-items:center; border-radius:4px; color:var(--muted);
++}
++#compare-reference-trigger svg { width:13px; height:13px; }
++#editor #compare-reference-trigger[aria-expanded=true] { color:var(--green); background:var(--active); }
++#compare-reference-menu {
++  position:fixed; inset:auto; margin:0; width:min(246px,calc(100vw - 24px));
++  overflow:auto; padding:9px 12px; color:var(--text); background:var(--panel);
++  border:1px solid var(--line); border-radius:7px; box-shadow:0 12px 24px -8px #000b;
++}
++#compare-reference-menu h3 { font-size:.86rem; font-weight:650; margin:2px 0 7px; }
++#editor #compare-reference-menu .comparison-slots { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; padding:0; border:0; }
++#editor #compare-reference-menu .compare-slot { grid-template-columns:37px minmax(0,1fr); gap:2px 8px; }
++#compare-reference-menu .compare-slot > span { color:#83c5cc; font-weight:650; font-size:.79rem; }
++#compare-reference-menu .compare-slot + .compare-slot > span { color:#d5b379; }
++#editor #compare-reference-menu select {
++  min-height:30px; background:var(--active); color:var(--text); border-color:transparent;
++  border-radius:5px; font-size:.81rem; font-weight:550;
++}
++@media (pointer:coarse) {
++  #editor #analyzer-sidebar .profile-segments, #editor #compare-reference-trigger { height:38px; }
++  #editor #compare-reference-trigger { flex-basis:38px; }
++  #editor #compare-reference-menu select { min-height:44px; }
+ }
+ .analyzer-docked .onscreen-transport {
+   display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:3px; flex:none;
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 89a7148..181cf71 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -113,12 +113,15 @@ function stableLetterbox(previous,key,detected) {
+     return {key,crop:Math.min(old.pending,detected),pending:null};
+   return {...old,pending:detected};
+ }
+-function captureMatches(f,r) {
+-  return r?.state==='presented' && f.stream && String(f.stream)!=='0' && f.picture && String(f.picture)!=='0' &&
++function presentedContextMatches(f,r) {
++  return r?.state==='presented' && f?.stream && String(f.stream)!=='0' &&
+     equalId(f.generation,r.generation) && equalId(f.selectionRevision,r.revision) &&
+     equalId(f.id,r.effectiveId??r.profileId) && equalId(f.profileRevision,r.effectiveProfileRevision??r.profileRevision) &&
+     (r.stream==null||equalId(f.stream,r.stream));
+ }
++function captureMatches(f,r) {
++  return Boolean(f?.picture && String(f.picture)!=='0' && presentedContextMatches(f,r));
++}
+ function framePeakMarker(frame,receipt,max,field='frameInputPeakNits') {
+   const peak=frame?.[field];
+   if(!frame||!Number.isFinite(peak)||peak<0||!Number.isFinite(max)||max<=0||!captureMatches(frame,receipt))return null;
+@@ -463,7 +466,7 @@ function startStudio() {
+       $('video-analyzer').classList.contains('detached')),t,()=>({
+         frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0, signals:state.videoInfo,
+         show:captureFresh && !videoFrame.hidden && videoFrame.src===captureFrame?.image
+-      })):null;
++      }),analyzerSelection):null;
+   let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
+   const pendingPresets={};
+   let selectedSlot=0,references=[null,null],referenceEpoch=[0,0],referenceErrors=['',''];
+@@ -823,14 +826,17 @@ function startStudio() {
+     }
+     renderComparisons();
+   }
++  const compareReferenceTrigger=$('compare-reference-trigger'),compareReferenceMenu=$('compare-reference-menu');
+   function renderComparisons(){
+     if(!draft)return;
+     const locked=saveBusy||openingEditor||live?.receipt.restoring||presetPending()||toneBusy||circuitSwitching;
+     $('compare-view-editable').setAttribute('aria-pressed',String(selectedSlot===0));
+     $('compare-view-editable').disabled=Boolean(locked);
++    const referenceLocked=Boolean(locked||!draft.advanced||draft.curveEnabled);
++    compareReferenceTrigger.disabled=referenceLocked;
+     for(let i=0;i<2;i++){
+       const r=references[i],slot=i+1,button=$('compare-view-'+slot);
+-      $('compare-ref-'+slot).disabled=Boolean(locked||!draft.advanced||draft.curveEnabled);
++      $('compare-ref-'+slot).disabled=referenceLocked;
+       button.disabled=Boolean(locked||!referenceReady(i));
+       button.setAttribute('aria-pressed',String(selectedSlot===slot));
+       button.title=r?.profile?.name||'No saved reference';
+@@ -885,6 +891,16 @@ function startStudio() {
+       }
+     }
+   }
++  bind('compare-reference-trigger',()=>{
++    if(compareReferenceMenu.matches(':popover-open')){compareReferenceMenu.hidePopover();return;}
++    openCurvePopover(compareReferenceTrigger,compareReferenceMenu,true);
++    compareReferenceMenu.querySelector('select:not(:disabled)')?.focus({preventScroll:true});
++  });
++  compareReferenceMenu.addEventListener('toggle',()=>
++    compareReferenceTrigger.setAttribute('aria-expanded',String(compareReferenceMenu.matches(':popover-open'))));
++  window.addEventListener('resize',()=>{
++    if(compareReferenceMenu.matches(':popover-open'))compareReferenceMenu.hidePopover();
++  });
+   bind('compare-ref-1',e=>loadReference(0,e.target.value),'change');
+   bind('compare-ref-2',e=>loadReference(1,e.target.value),'change');
+   bind('compare-view-editable',()=>chooseView(0));
+@@ -1443,11 +1459,12 @@ function startStudio() {
+     return filter;
+   }
+   const studioZoom=()=>Number(getComputedStyle(document.documentElement).zoom)||1;
+-  function openCurvePopover(toggle,menu){
++  function openCurvePopover(toggle,menu,alignEnd=false){
+     const rect=toggle.getBoundingClientRect(),zoom=studioZoom();
+     menu.style.maxHeight='';
+     menu.showPopover({source:toggle});
+-    menu.style.left=Math.max(8,Math.min(rect.left/zoom,document.documentElement.clientWidth/zoom-menu.offsetWidth-8))+'px';
++    const left=alignEnd?rect.right/zoom-menu.offsetWidth:rect.left/zoom;
++    menu.style.left=Math.max(8,Math.min(left,document.documentElement.clientWidth/zoom-menu.offsetWidth-8))+'px';
+     const above=rect.top/zoom-8,below=(window.innerHeight-rect.bottom)/zoom-8;
+     const up=below<menu.offsetHeight&&above>below;
+     menu.style.maxHeight=Math.max(up?above:below,32)+'px';
+@@ -2613,6 +2630,7 @@ function startStudio() {
+     $('export-json').disabled=Boolean(selectedSlot||pending);
+     $('remove-profile').disabled=Boolean(selectedSlot||live||liveBusy||saveBusy||openingEditor||pending);
+     renderComparisons();
++    analyzer?.syncSelection();
+   }
+   function setReceipt(r){
+     if(!live)return;
+@@ -2809,6 +2827,23 @@ function startStudio() {
+     if(live)return livePresented()?live.receipt:null;
+     return state.observation??state.playback;
+   }
++  function analyzerSelection(){
++    const receipt=expectedFrame();
++    const profile=selectedSlot?references[selectedSlot-1]:row;
++    const matchesSaved=equalId(profile?.id,receipt?.effectiveId??receipt?.profileId) &&
++      equalId(profile?.revision,receipt?.effectiveProfileRevision??receipt?.profileRevision) &&
++      (selectedSlot!==0||!dirty);
++    const matches=state.player?.playing && receipt?.state==='presented' && (live||matchesSaved)
++      ? result=>presentedContextMatches(result,receipt) : null;
++    const reason=!state.player?.playing?'Nothing playing':
++      receipt?.state!=='presented'?'Waiting for a presented picture':
++      !matches?(selectedSlot?'Return to Editable to start Live Edit.':'Start live edit'):
++      live&&!receipt.adjusted?'Original on TV':'';
++    const key=[state.player?.serial,intentVersion,receipt?.generation,receipt?.stream,receipt?.revision,
++      receipt?.effectiveId??receipt?.profileId,receipt?.effectiveProfileRevision??receipt?.profileRevision,
++      receipt?.adjusted,Boolean(matches),reason].join(':');
++    return {key,matches,reason};
++  }
+   function verifyFrame(){
+     if(captureFrame&&!equalId(captureSerial,state.player?.serial))
+       clearCapture('Pending','Waiting for the new title');

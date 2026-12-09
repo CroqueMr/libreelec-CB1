@@ -211,7 +211,7 @@ int main(int argc,char** argv)
   const auto projectorPreview=service.Handle(projector,true);
   assert(projectorPreview["ok"] && projectorPreview["sourcePeakNits"]==1000);
   assert(projectorPreview["sourcePoints"].back()[0]==10000 &&
-         projectorPreview["sourcePoints"].back()[1].get<float>()<80);
+         std::abs(projectorPreview["sourcePoints"].back()[1].get<float>()-80)<.001f);
   assert(projectorPreview["outputPoints"].back()==Json::array({80,80}));
 
   // Zero is a live threshold in both the base and the post-mapping filter.
@@ -223,7 +223,48 @@ int main(int argc,char** argv)
   projector["blackNits"]=0;
   const auto zeroPreview=service.Handle(projector,true);
   assert(zeroPreview["ok"] && zeroPreview["sourcePoints"].front()==Json::array({0,0}));
-  assert(zeroPreview["sourcePoints"].back()[1].get<float>()<80);
+  assert(std::abs(zeroPreview["sourcePoints"].back()[1].get<float>()-80)<.001f);
+  for (auto circuit : {CurveCircuit::HlgNative, CurveCircuit::HlgToSdr, CurveCircuit::HlgToDv})
+  {
+    Curve p;
+    p.name="HLG reference";
+    p.curveEnabled=false;
+    p.route=Describe(circuit)->route;
+    p.targetNits=p.route==Route::HdrToSdr ? 100.0f : 600.0f;
+    p.advanced=compressor;
+    p.advanced->sourcePeakNits=10000;
+    const auto preview=SampleAdvancedQuick(p,0,100,256,p.targetNits,circuit);
+    assert(preview && preview->sourcePeak==1000);
+    const auto mapping=HdrBase(p,p.targetNits,1000);
+    for (const auto& [x,value] : preview->basePoints)
+      assert(std::abs(value-pl_cb1_hdr_mapping_sample(mapping,x))<.002f);
+  }
+  for(const float master : {1000.f,4000.f})
+  {
+    Curve p;
+    p.name="HDR compressor";
+    p.curveEnabled=false;
+    p.route=Route::HdrToSdr;
+    p.targetNits=80;
+    p.advanced=compressor;
+    p.advanced->compressor.threshold_nits=100;
+    const auto mapping=HdrBase(p,80,master);
+    assert(pl_cb1_hdr_mapping_valid(mapping) && mapping.compressor.threshold_nits==100);
+    assert(AdvancedTargetUsable(p,AdvancedTargetStatus(p,80,0,80,nullptr,CurveCircuit::Hdr10ToSdr)));
+    assert(pl_cb1_hdr_mapping_sample(mapping,250)<pl_cb1_hdr_mapping_sample(mapping,750));
+    const auto y=pl_cb1_hdr_mapping_sample(mapping,1000);
+    assert(master==1000 ? std::abs(y-80)<.001f : y<80);
+  }
+
+  compressor={};
+  compressor.baseCurve=BaseCurve::LibplaceboCompression;
+  compressor.conversionPreset=true;
+  compressor.tonalRanges.emplace();
+  recipe["advanced"]=CB1::ToneCurves::detail::EncodeAdvanced(compressor);
+  projector["sourcePeakNits"]=4000;
+  const auto dynamicSimulation=service.Handle(projector,true);
+  assert(dynamicSimulation["ok"] && dynamicSimulation["sourcePeakNits"]==4000);
+  assert(dynamicSimulation["representative"]);
 
   // The SDR detector's quantised peak can exceed nominal white.
   for (const auto base : {BaseCurve::DynamicCompression, BaseCurve::LibplaceboCompression})
@@ -290,10 +331,68 @@ int main(int argc,char** argv)
     assert(CB1::ToneCurves::detail::DecodeAdvanced(recipe["advanced"]) == profile);
   }
 
+  for (const auto& fixed : {std::pair{Route::HdrToHdr10, 1000.f},
+                            std::pair{Route::HdrToSdr, 100.f},
+                            std::pair{Route::SdrToSdr, 60.f}})
+  {
+    Curve p;
+    p.name="ST 2094-10";
+    p.curveEnabled=false;
+    p.route=fixed.first;
+    p.targetNits=fixed.second;
+    p.advanced.emplace();
+    auto& a=*p.advanced;
+    a.tonalRanges.emplace();
+    a.conversionPreset=true;
+    a.baseCurve=BaseCurve::St2094_10;
+    a.sourcePeakNits=p.route==Route::SdrToSdr ? 0 : 4000;
+    assert(ValidProfile(p));
+    assert(CB1::ToneCurves::detail::DecodeAdvanced(CB1::ToneCurves::detail::EncodeAdvanced(a))->baseCurve==a.baseCurve);
+    const auto peak=p.route==Route::SdrToSdr ? 100.f : 4000.f;
+    const auto mapping=HdrBase(p,p.targetNits,peak);
+    assert(mapping.mode==PL_CB1_BASE_ST2094_10 && mapping.source_peak==peak);
+    assert(pl_cb1_hdr_mapping_valid(mapping));
+    const auto sampled=SampleAdvancedQuick(p,0,std::min(100.f,p.targetNits),1024);
+    assert(sampled && sampled->sourcePeak==peak);
+    const auto points=sampled->basePoints;
+    for (const auto& point : points)
+      assert(std::abs(point[1]-pl_cb1_hdr_mapping_sample(mapping,point[0]))<.001f);
+    assert(std::abs(pl_cb1_hdr_mapping_sample(mapping,peak)-p.targetNits)<.01f);
+  }
+  pl_cb1_hdr_mapping fits{1000,2000,0,{},PL_CB1_BASE_ST2094_10};
+  assert(pl_cb1_hdr_mapping_sample(fits,800)==800);
+  assert(pl_cb1_hdr_mapping_sample(fits,3000)==2000);
+
+  for (const auto base : {BaseCurve::Bt2446A, BaseCurve::SdrReference,
+                          BaseCurve::SdrBrightRoom, BaseCurve::HdrToSdr, BaseCurve::St2094_10})
+  {
+    Curve p;
+    p.name="Master peak";
+    p.curveEnabled=false;
+    p.route=Route::HdrToSdr;
+    p.targetNits=120;
+    p.advanced.emplace();
+    p.advanced->tonalRanges.emplace();
+    p.advanced->conversionPreset=true;
+    p.advanced->baseCurve=base;
+    assert(ValidProfile(p));
+    assert(ConversionOutputPeak(p,100)==120);
+    const auto bright=HdrBase(p,120,4000);
+    const auto dim=HdrBase(p,120,1000);
+    assert(pl_cb1_hdr_mapping_active(bright) && pl_cb1_hdr_mapping_valid(bright));
+    const auto y=[&](float x) { return pl_cb1_hdr_mapping_sample(bright,x); };
+    assert(y(1000)<y(2000) && y(2000)<y(4000));
+    assert(y(1000)<pl_cb1_hdr_mapping_sample(dim,1000) && y(4000)<=120.001f);
+    p.advanced->sourcePeakNits=4000;
+    const auto preview=SampleAdvancedQuick(p,0,100,1024,120);
+    assert(preview && std::abs(preview->sourcePeak-4000)<.01f);
+    for(const auto& [x,value]:preview->basePoints)
+      assert(std::abs(value-y(x))<.002f);
+  }
+
   struct Standard { BaseCurve base; Route route; pl_cb1_base_mode mode; float target; };
   for (const auto& preset : {Standard{BaseCurve::Bt2408, Route::SdrToHdr10, PL_CB1_BASE_BT2408, 203},
-           Standard{BaseCurve::Bt2446AInverse, Route::SdrToHdr10, PL_CB1_BASE_BT2446A_INVERSE, 1000},
-           Standard{BaseCurve::Bt2446A, Route::HdrToSdr, PL_CB1_BASE_BT2446A, 100}})
+           Standard{BaseCurve::Bt2446AInverse, Route::SdrToHdr10, PL_CB1_BASE_BT2446A_INVERSE, 1000}})
   {
     Curve p;
     p.name="Standard conversion";

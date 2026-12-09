@@ -19,6 +19,12 @@ int main()
   assert(edit.Revise(50,1,60,second,t));
   assert(!edit.Revise(50,1,61,draft,t));
   assert(edit.Frame().profile==second && edit.Frame().revision==60);
+  assert(edit.MatchesPresentation(4,10,60,0,60,10));
+  assert(!edit.presented); // Onscreen observation is read-only.
+  assert(!edit.MatchesPresentation(4,10,59,0,60,10));
+  assert(!edit.MatchesPresentation(4,10,60,1,60,10));
+  assert(!edit.MatchesPresentation(4,10,60,0,60,0));
+  assert(!edit.AwaitingTarget(false));
   assert(!edit.Presented(4,10,59,0,60,10));
   assert(!edit.Presented(4,10,60,1,60,10));
   assert(edit.Presented(4,10,60,0,60,11));
@@ -32,6 +38,8 @@ int main()
   assert(edit.Begin(70,20,4,2,3,7,draft,t));
   assert(edit.Compare(70,1,71,false,t));
   assert(!edit.Presented(4,10,71,0,0,20));
+  assert(edit.MatchesPresentation(4,10,71,3,7,19));
+  assert(!edit.MatchesPresentation(4,10,71,0,71,19));
   assert(edit.Presented(4,10,71,3,7,20));
   assert(edit.Revise(70,2,72,second,t));
   assert(edit.Check(20,4,t));
@@ -40,6 +48,9 @@ int main()
   assert(edit.Begin(80,20,4,2,0,0,draft,t));
   assert(edit.Check(20,5,t) && edit.suspended); // seek/new generation invalidates stale receipt.
   assert(!edit.Frame().revision);
+  assert(edit.AwaitingTarget(false));
+  assert(!edit.AwaitingTarget(true));
+  assert(!edit.MatchesPresentation(5,10,80,0,80,20));
   assert(!edit.Presented(4,10,80,0,80,20));
   assert(edit.Resume(5,81));
   assert(edit.Frame().revision==81);

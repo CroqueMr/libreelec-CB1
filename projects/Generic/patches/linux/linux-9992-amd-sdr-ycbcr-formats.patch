@@ -1,0 +1,259 @@
+Subject: [PATCH] drm/amd: validate explicit SDR HDMI encoding and depth
+
+Expose guarded RGB and YCbCr 4:4:4 SDR modes. Check the actual stream
+encoding and per-format EDID depth after HDMI timing negotiation.
+Keep automatic wide-gamut SDR and HDR/Dolby Vision paths unchanged.
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+index b76f325..eb1f346 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+@@ -1110,8 +1110,22 @@ enum amdgpu_sdr_hdmi_mode {
+ 	AMDGPU_SDR_BT2020_AUTO = 1,
+ 	AMDGPU_SDR_RGB_8,
+ 	AMDGPU_SDR_RGB_10,
++	AMDGPU_SDR_YUV444_AUTO,
++	AMDGPU_SDR_YUV444_8,
++	AMDGPU_SDR_YUV444_10,
++	AMDGPU_SDR_RGB_AUTO,
+ };
+ 
++static inline bool amdgpu_dm_sdr_is_explicit(u8 mode)
++{
++	return mode >= AMDGPU_SDR_RGB_8;
++}
++
++static inline bool amdgpu_dm_sdr_is_ycbcr(u8 mode)
++{
++	return mode >= AMDGPU_SDR_YUV444_AUTO && mode <= AMDGPU_SDR_YUV444_10;
++}
++
+ static inline bool amdgpu_dm_sdr_uses_deep_color(u8 mode)
+ {
+ 	return mode == AMDGPU_SDR_BT2020_AUTO || mode == AMDGPU_SDR_RGB_10;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 69c4dc7..cd021e5 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -769,12 +769,16 @@ amdgpu_dm_get_output_color_space(const struct dc_crtc_timing *dc_crtc_timing,
+ 		else
+ 			color_space = COLOR_SPACE_YCBCR601;
+ 		break;
+-	case DRM_MODE_COLORIMETRY_BT709_YCC:
+-		if (dc_crtc_timing->flags.Y_ONLY)
++	case DRM_MODE_COLORIMETRY_BT709_YCC: {
++		const struct dm_connector_state *dm_state = to_dm_connector_state(connector_state);
++
++		if (dc_crtc_timing->flags.Y_ONLY ||
++		    amdgpu_dm_sdr_is_ycbcr(dm_state->sdr_bt2020_deep_color))
+ 			color_space = COLOR_SPACE_YCBCR709_LIMITED;
+ 		else
+ 			color_space = COLOR_SPACE_YCBCR709;
+ 		break;
++	}
+ 	case DRM_MODE_COLORIMETRY_OPRGB:
+ 		color_space = COLOR_SPACE_ADOBERGB;
+ 		break;
+@@ -2041,7 +2045,7 @@ int amdgpu_dm_connector_atomic_set_property(struct drm_connector *connector,
+ 
+ 	if (to_amdgpu_dm_connector(connector)->sdr_bt2020_deep_color_property &&
+ 	    property == to_amdgpu_dm_connector(connector)->sdr_bt2020_deep_color_property) {
+-		if (val > AMDGPU_SDR_RGB_10)
++		if (val > AMDGPU_SDR_RGB_AUTO)
+ 			return -EINVAL;
+ 		dm_new_state->sdr_bt2020_deep_color = val;
+ 		return 0;
+@@ -2622,6 +2626,9 @@ amdgpu_dm_create_validate_stream_for_sink(struct drm_connector *connector,
+ 	/* SDR and HDR use the same encoding-specific CTA deep-color capabilities. */
+ 	deep_tmds = amdgpu_dm_hdr10_tmds(drm_state, signal) ||
+ 		amdgpu_dm_sdr_uses_deep_color(dm_state->sdr_bt2020_deep_color);
++	if (amdgpu_dm_sdr_is_explicit(dm_state->sdr_bt2020_deep_color) &&
++	    drm_mode_is_420_only(info, drm_mode))
++		return NULL;
+ 	if (deep_tmds && drm_mode_is_420_only(info, drm_mode) && drm_state->color_format &&
+ 	    drm_state->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR420)
+ 		return NULL;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 24fd920..cb42d28 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -74,7 +74,7 @@ void amdgpu_dm_sdr_bt2020_attach(struct amdgpu_dm_connector *connector)
+ 		connector->sdr_bt2020_deep_color_property =
+ 			drm_property_create_range(connector->base.dev, DRM_MODE_PROP_ATOMIC,
+ 						  "CB1_SDR_BT2020_DEEP_COLOR",
+-						  0, AMDGPU_SDR_RGB_10);
++						  0, AMDGPU_SDR_RGB_AUTO);
+ 		if (connector->sdr_bt2020_deep_color_property)
+ 			drm_object_attach_property(&connector->base.base,
+ 						   connector->sdr_bt2020_deep_color_property, 0);
+@@ -255,21 +255,42 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+ 	return 0;
+ }
+ 
+-static unsigned int amdgpu_dm_sdr_rgb_depth(u8 mode)
++static unsigned int amdgpu_dm_sdr_exact_depth(u8 mode)
+ {
+-	if (mode == AMDGPU_SDR_RGB_8)
++	if (mode == AMDGPU_SDR_RGB_8 || mode == AMDGPU_SDR_YUV444_8)
+ 		return 8;
+-	if (mode == AMDGPU_SDR_RGB_10)
++	if (mode == AMDGPU_SDR_RGB_10 || mode == AMDGPU_SDR_YUV444_10)
+ 		return 10;
+ 	return 0;
+ }
+ 
++static bool amdgpu_dm_sdr_depth_supported(const struct drm_display_info *info,
++					bool ycbcr, unsigned int depth)
++{
++	const u8 modes = ycbcr ? info->edid_hdmi_ycbcr444_dc_modes :
++				info->edid_hdmi_rgb444_dc_modes;
++
++	switch (depth) {
++	case 8:
++		return true;
++	case 10:
++		return modes & DRM_EDID_HDMI_DC_30;
++	case 12:
++		return modes & DRM_EDID_HDMI_DC_36;
++	case 16:
++		return modes & DRM_EDID_HDMI_DC_48;
++	default:
++		return false;
++	}
++}
++
+ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ {
+ 	const struct drm_connector_state *con = &state->base;
+-	const unsigned int depth = amdgpu_dm_sdr_rgb_depth(state->sdr_bt2020_deep_color);
++	const u8 mode = state->sdr_bt2020_deep_color;
++	const unsigned int depth = amdgpu_dm_sdr_exact_depth(mode);
+ 
+-	if (!state->sdr_bt2020_deep_color)
++	if (!mode)
+ 		return 0;
+ 	if (!con->connector || !con->crtc ||
+ 	    con->connector->connector_type != DRM_MODE_CONNECTOR_HDMIA ||
+@@ -279,8 +300,16 @@ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ 	    state->hdr10_deep_color || amdgpu_dm_dv_transport(state) ||
+ 	    con->hdr_output_metadata || con->hdr10plus_metadata)
+ 		return -EINVAL;
+-	if (depth)
+-		return con->max_requested_bpc == depth &&
++	if (amdgpu_dm_sdr_is_ycbcr(mode))
++		return (!depth || con->max_requested_bpc == depth) &&
++		       con->color_format == DRM_CONNECTOR_COLOR_FORMAT_YCBCR444 &&
++		       (con->connector->display_info.color_formats &
++			BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444)) &&
++		       (con->colorspace == DRM_MODE_COLORIMETRY_BT709_YCC ||
++			con->colorspace == DRM_MODE_COLORIMETRY_BT2020_YCC) ? 0 : -EINVAL;
++	if (depth || mode == AMDGPU_SDR_RGB_AUTO)
++		return (depth ? con->max_requested_bpc == depth :
++			con->color_format == DRM_CONNECTOR_COLOR_FORMAT_RGB444) &&
+ 		       (con->colorspace == DRM_MODE_COLORIMETRY_DEFAULT ||
+ 			con->colorspace == DRM_MODE_COLORIMETRY_BT2020_RGB) ? 0 : -EINVAL;
+ 	if (con->max_requested_bpc < 10 ||
+@@ -294,10 +323,12 @@ int amdgpu_dm_sdr_bt2020_validate(const struct dm_connector_state *state)
+ bool amdgpu_dm_sdr_bt2020_stream_valid(const struct dm_connector_state *state,
+ 				      const struct dc_stream_state *stream)
+ {
+-	const unsigned int exact = amdgpu_dm_sdr_rgb_depth(state->sdr_bt2020_deep_color);
++	const u8 mode = state->sdr_bt2020_deep_color;
++	const unsigned int exact = amdgpu_dm_sdr_exact_depth(mode);
++	const bool ycbcr = amdgpu_dm_sdr_is_ycbcr(mode);
+ 	unsigned int depth;
+ 
+-	if (!state->sdr_bt2020_deep_color)
++	if (!mode)
+ 		return true;
+ 	if (amdgpu_dm_sdr_bt2020_validate(state) || !stream ||
+ 	    stream->dv_standard || stream->dv_low_latency || stream->dv_native_lldv ||
+@@ -319,8 +350,25 @@ bool amdgpu_dm_sdr_bt2020_stream_valid(const struct dm_connector_state *state,
+ 
+ 	depth = stream->timing.display_color_depth == COLOR_DEPTH_888 ? 8 :
+ 		amdgpu_dm_hdr10_depth(stream->timing.display_color_depth);
+-	if (exact) {
+-		if (depth != exact || stream->timing.pixel_encoding != PIXEL_ENCODING_RGB)
++
++	/* A deep-colour candidate can be reduced after the initial EDID check. */
++	if ((ycbcr || mode == AMDGPU_SDR_RGB_AUTO) &&
++	    (depth > state->base.max_requested_bpc ||
++	     !amdgpu_dm_sdr_depth_supported(&state->base.connector->display_info, ycbcr, depth)))
++		return false;
++
++	if (ycbcr) {
++		if (stream->timing.pixel_encoding != PIXEL_ENCODING_YCBCR444 ||
++		    (exact && depth != exact))
++			return false;
++		if (state->base.colorspace == DRM_MODE_COLORIMETRY_BT709_YCC)
++			return stream->output_color_space == COLOR_SPACE_YCBCR709_LIMITED;
++		return stream->output_color_space == COLOR_SPACE_2020_YCBCR_LIMITED &&
++		       stream->out_transfer_func.tf != TRANSFER_FUNCTION_GAMMA22;
++	}
++	if (exact || mode == AMDGPU_SDR_RGB_AUTO) {
++		if (stream->timing.pixel_encoding != PIXEL_ENCODING_RGB ||
++		    (exact && depth != exact))
+ 			return false;
+ 		if (state->base.colorspace == DRM_MODE_COLORIMETRY_DEFAULT)
+ 			return stream->output_color_space == COLOR_SPACE_SRGB ||
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c b/drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c
+index 04a0e26..1b91671 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c
+@@ -525,16 +525,29 @@ static void dm_test_output_color_space_bt601(struct kunit *test)
+ static void dm_test_output_color_space_bt709(struct kunit *test)
+ {
+ 	struct dc_crtc_timing timing = {};
+-	struct drm_connector_state state = {};
++	struct dm_connector_state state = {};
+ 
+ 	timing.flags.Y_ONLY = 0;
+-	state.colorspace = DRM_MODE_COLORIMETRY_BT709_YCC;
++	state.base.colorspace = DRM_MODE_COLORIMETRY_BT709_YCC;
+ 
+-	KUNIT_EXPECT_EQ(test, (int)amdgpu_dm_get_output_color_space(&timing, &state,
++	KUNIT_EXPECT_EQ(test, (int)amdgpu_dm_get_output_color_space(&timing, &state.base,
+ 								    SIGNAL_TYPE_HDMI_TYPE_A),
+ 			(int)COLOR_SPACE_YCBCR709);
+ }
+ 
++static void dm_test_output_color_space_sdr_ycbcr444(struct kunit *test)
++{
++	struct dc_crtc_timing timing = { .pixel_encoding = PIXEL_ENCODING_YCBCR444 };
++	struct dm_connector_state state = {
++		.base.colorspace = DRM_MODE_COLORIMETRY_BT709_YCC,
++		.sdr_bt2020_deep_color = AMDGPU_SDR_YUV444_10,
++	};
++
++	KUNIT_EXPECT_EQ(test, (int)amdgpu_dm_get_output_color_space(&timing, &state.base,
++								    SIGNAL_TYPE_HDMI_TYPE_A),
++			 (int)COLOR_SPACE_YCBCR709_LIMITED);
++}
++
+ /**
+  * dm_test_output_color_space_bt709_y_only - Test Output color space bt709 y only
+  * @test: The KUnit test context
+@@ -542,12 +555,12 @@ static void dm_test_output_color_space_bt709(struct kunit *test)
+ static void dm_test_output_color_space_bt709_y_only(struct kunit *test)
+ {
+ 	struct dc_crtc_timing timing = {};
+-	struct drm_connector_state state = {};
++	struct dm_connector_state state = {};
+ 
+ 	timing.flags.Y_ONLY = 1;
+-	state.colorspace = DRM_MODE_COLORIMETRY_BT709_YCC;
++	state.base.colorspace = DRM_MODE_COLORIMETRY_BT709_YCC;
+ 
+-	KUNIT_EXPECT_EQ(test, (int)amdgpu_dm_get_output_color_space(&timing, &state,
++	KUNIT_EXPECT_EQ(test, (int)amdgpu_dm_get_output_color_space(&timing, &state.base,
+ 								    SIGNAL_TYPE_HDMI_TYPE_A),
+ 			(int)COLOR_SPACE_YCBCR709_LIMITED);
+ }
+@@ -10055,6 +10068,7 @@ static struct kunit_case amdgpu_dm_connector_tests[] = {
+ 	KUNIT_CASE(dm_test_output_color_space_bt601),
+ 	KUNIT_CASE(dm_test_output_color_space_bt709),
+ 	KUNIT_CASE(dm_test_output_color_space_bt709_y_only),
++	KUNIT_CASE(dm_test_output_color_space_sdr_ycbcr444),
+ 	KUNIT_CASE(dm_test_output_color_space_oprgb),
+ 	KUNIT_CASE(dm_test_output_color_space_bt2020_rgb),
+ 	KUNIT_CASE(dm_test_output_color_space_bt2020_rgb_limited),

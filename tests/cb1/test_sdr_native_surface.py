@@ -32,7 +32,8 @@ extern "C" {
 #include <libplacebo/renderer.h>
 #include "dvbridge_gl_pack.h"
 }
-constexpr int LOGINFO=1;
+constexpr int LOGINFO=1, LOGERROR=2;
+struct CLog { template<class... T> static void Log(T...) {} };
 namespace DVBRIDGE {bool DiagnosticsEnabled(){return false;}template<class... T>void DiagnosticLog(T...) {}}
 constexpr char DVBRIDGE_VERTEX[]=R"SHADER(VERTEX)SHADER";
 constexpr char DVBRIDGE_FRAGMENT[]=R"SHADER(FRAGMENT)SHADER";
@@ -53,12 +54,12 @@ struct CDVBridgeGLES {
  };
  std::shared_ptr<Context> m_context;pl_opengl m_gl{};pl_log m_log{};pl_renderer m_renderer{};
  dvbridge_gl_packer* m_packer{};pl_tex m_scanout{};
- bool m_hdr10=false,m_pending=false,m_prepared=false,m_live=true,m_playerLed=false;
+ bool m_hdr10=false,m_hdr10Packed=false,m_pending=false,m_prepared=false,m_live=true,m_playerLed=false;
  struct {void reset(){}} m_playerLedCpu;
  unsigned m_scanoutFramebuffer=99,m_outputBits=0;struct{}m_failedIdentity;
  bool Failure(const char*){return false;}
- bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context={},bool sdr=false,unsigned framebuffer=0) INITIALIZE
- bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0) REBIND
+ bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context={},bool sdr=false,unsigned framebuffer=0,bool packed422=false) INITIALIZE
+ bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0,bool packed422=false) REBIND
  ~CDVBridgeGLES(){if(m_scanout)pl_tex_destroy(m_gl->gpu,&m_scanout);if(m_packer)dvbridge_gl_packer_destroy(m_packer);}
 };
 int main(){
@@ -78,7 +79,7 @@ int main(){
  glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw);glBindFramebuffer(GL_READ_FRAMEBUFFER,read);
  {
   CDVBridgeGLES sdr;assert(sdr.Initialize(true,true,{},true));
-  assert(sdr.m_hdr10 && sdr.m_scanout && sdr.m_outputBits==8 && sdr.m_scanoutFramebuffer==0);
+  assert(sdr.m_hdr10 && !sdr.m_hdr10Packed && sdr.m_scanout && sdr.m_outputBits==8 && sdr.m_scanoutFramebuffer==0);
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER,draw);glBindFramebuffer(GL_READ_FRAMEBUFFER,read);
   assert(sdr.RebindOutputSurface(true,true));
   GLint current{};glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&current);assert(current==int(draw));
@@ -86,6 +87,9 @@ int main(){
   sdr.m_pending=true;assert(!sdr.RebindOutputSurface(true,true));sdr.m_pending=false;
   sdr.m_prepared=true;assert(!sdr.RebindOutputSurface(true,true));sdr.m_prepared=false;
   CDVBridgeGLES hdr;assert(!hdr.Initialize(true,true)); // Native HDR still requires >=10 bits.
+  CDVBridgeGLES packed;assert(packed.Initialize(true,true,{},false,0,true));
+  assert(packed.m_hdr10 && packed.m_hdr10Packed && packed.m_outputBits==8);
+  assert(packed.RebindOutputSurface(true,true) && !packed.m_hdr10Packed);
   CDVBridgeGLES dv;assert(dv.Initialize(true,false));assert(dv.m_scanout && dv.m_outputBits==8);
   GLuint rgb10{}, target{};
   glGenTextures(1,&rgb10);
@@ -153,11 +157,11 @@ int main(){
         program=r'''
 #include <cassert>
 #include <initializer_list>
-constexpr int GL_FRAMEBUFFER=1,GL_FRAMEBUFFER_COMPLETE=2,GL_LINEAR=3,GL_UNSIGNED_NORMALIZED=4;
+constexpr int GL_FRAMEBUFFER=1,GL_FRAMEBUFFER_COMPLETE=2,GL_LINEAR=3,GL_UNSIGNED_NORMALIZED=4,GL_SRGB=5;
 int status=GL_FRAMEBUFFER_COMPLETE;
 int glCheckFramebufferStatus(int){return status;}
 bool pl_opengl_wrap(int,const int*){return true;}
-bool admit(bool hdr10,bool sdr,int red,int green,int blue,int samples=0,int encoding=GL_LINEAR,bool m_playerLed=false,int componentType=0){
+bool admit(bool hdr10,bool sdr,int red,int green,int blue,int samples=0,int encoding=GL_LINEAR,bool m_playerLed=false,int componentType=0,bool packed422=false){
  struct{int gpu=0;}gl,*m_gl=&gl;int output=0;bool candidate=false;
  ADMISSION
  return candidate;
@@ -171,6 +175,9 @@ int main(){
   assert(admit(false,false,bits,bits,bits,0,GL_LINEAR,true,GL_UNSIGNED_NORMALIZED)
       ==(bits==8||bits==10||bits==16));
  }
+ assert(admit(true,false,8,8,8,0,GL_LINEAR,false,0,true));
+ assert(admit(true,false,8,8,8,0,GL_SRGB,false,0,true));
+ assert(!admit(true,false,8,8,8,0,GL_SRGB));
  assert(!admit(true,true,7,8,8));assert(!admit(true,true,8,7,8));assert(!admit(true,true,8,8,7));
  assert(!admit(true,true,32,32,32));
  assert(!admit(true,true,8,8,8,4));assert(!admit(true,true,8,8,8,0,0));

@@ -1,0 +1,1603 @@
+From 28adb1ef1dc23e9427c8ca4a9d142b0d3807d807 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 18:00:08 +0100
+Subject: [PATCH] kodi: add live video analysis to CB1 Studio
+
+---
+ system/cb1-studio/index.html                  |  41 ++-
+ system/cb1-studio/studio-analyzer.js          | 311 ++++++++++++++++++
+ system/cb1-studio/studio.css                  |  40 +++
+ system/cb1-studio/studio.js                   |  12 +-
+ .../VideoRenderers/DVBridgeGLES.cpp           | 127 ++++++-
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.h |  19 +-
+ .../VideoRenderers/LinuxRendererGLES.cpp      |  18 +-
+ .../VideoRenderers/LinuxRendererGLES.h        |   2 +-
+ .../VideoRenderers/NativeStudioPeak.cpp       | 183 +++++++++++
+ .../VideoRenderers/NativeStudioPeak.h         |  48 ++-
+ .../httprequesthandler/CB1StudioProtocol.h    |  15 +-
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  45 ++-
+ xbmc/rendering/capture/StudioVideoAnalyzer.h  | 259 +++++++++++++++
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp |  19 +-
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.h  |   5 +
+ 15 files changed, 1118 insertions(+), 26 deletions(-)
+ create mode 100644 system/cb1-studio/studio-analyzer.js
+ create mode 100644 xbmc/rendering/capture/StudioVideoAnalyzer.h
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 7f8e2db..5f2f9fa 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -6,6 +6,7 @@
+   <title>CB1 Studio</title>
+   <link rel="stylesheet" href="/cb1/studio.css">
+   <script src="/cb1/studio-language.js" defer></script>
++  <script src="/cb1/studio-analyzer.js" defer></script>
+   <script src="/cb1/studio.js" defer></script>
+ </head>
+ <body>
+@@ -186,7 +187,7 @@
+         <section id="tweak-panel" class="panel tweaks" hidden><div class="panel-heading"><h2 id="tweak-title"></h2><button id="reset-group">Reset group</button></div><div id="reference-controls" hidden></div><div id="tweak-controls"></div><div id="clf-controls" hidden></div></section>
+         </div>
+         <section class="panel onscreen" id="onscreen">
+-          <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
++          <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><button id="analyzer-toggle" type="button" aria-pressed="false">Analyzer</button><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
+           <div id="onscreen-info" class="onscreen-info">
+             <div class="onscreen-info-side">
+               <span id="onscreen-input-label">Input</span><strong id="onscreen-input-format">Nothing playing</strong>
+@@ -197,7 +198,7 @@
+               <span id="onscreen-output-mode"></span><span id="onscreen-output-detail"></span>
+             </div>
+           </div>
+-          <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden></div><div id="capture-placeholder">No capture available</div></div>
++          <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
+           <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+           <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
+           <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div><span class="muted view-format">SDR browser view</span></div>
+@@ -205,6 +206,42 @@
+             <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
+             <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
+           </div></div>
++          <section id="video-analyzer" class="video-analyzer" aria-labelledby="analyzer-title" hidden>
++            <header class="analyzer-heading">
++              <h2 id="analyzer-title">Video Analyzer</h2>
++              <span id="analyzer-status" class="muted" role="status"></span>
++              <div class="segmented" role="group" aria-label="Measurement mode"><button id="analyzer-live" aria-pressed="true">Live</button><button id="analyzer-freeze" aria-pressed="false">Freeze</button></div>
++              <button id="analyzer-detach" class="text-button" type="button" aria-label="Detach analyzer" aria-pressed="false">↗</button>
++              <button id="analyzer-close" class="text-button" type="button" aria-label="Close analyzer">×</button>
++            </header>
++            <div class="analyzer-scope-row">
++              <div>
++                <div class="analyzer-scope-tools">
++                  <div class="segmented" role="group" aria-label="Scope"><button id="analyzer-waveform" aria-pressed="true">Waveform</button><button id="analyzer-histogram" aria-pressed="false">Histogram</button></div>
++                  <select id="analyzer-domain" aria-label="Signal to analyse"><option value="input">Input</option><option value="output" selected>Output</option></select>
++                </div>
++                <canvas id="analyzer-scope" aria-label="Luminance scope"></canvas>
++              </div>
++              <div class="analyzer-side">
++                <table><thead><tr><th>Luminance (nits)</th><th>Input</th><th>Output</th></tr></thead>
++                  <tbody><tr><th scope="row">Peak</th><td id="analyzer-input-peak">—</td><td id="analyzer-output-peak">—</td></tr>
++                  <tr><th scope="row">Mean</th><td id="analyzer-input-mean">—</td><td id="analyzer-output-mean">—</td></tr></tbody>
++                </table>
++                <div class="analyzer-mask-controls">
++                  <button id="analyzer-highlight-mask" aria-pressed="false" title="Estimated highlight clipping"><span>Highlight clip</span><b id="analyzer-highlight-percent">—</b></button>
++                  <button id="analyzer-shadow-mask" aria-pressed="false" title="Estimated shadow clipping"><span>Black clip</span><b id="analyzer-shadow-percent">—</b></button>
++                </div>
++              </div>
++            </div>
++            <div class="analyzer-scope-row analyzer-history">
++              <div><h3>Luminance history · Input nits</h3><canvas id="analyzer-history" aria-label="Frame by frame history"></canvas></div>
++              <div class="analyzer-side">
++                <div class="analyzer-scope-tools"><span class="analyzer-key source-key">Measured peak</span><span class="analyzer-key dynamic-key">DTM peak</span></div>
++                <div class="analyzer-scope-tools"><span class="analyzer-key gap-key">Missing sample</span><span>Drops <b id="analyzer-drops">0</b> · Skips <b id="analyzer-skips">0</b></span></div>
++                <select id="analyzer-scale" aria-label="History scale"><option value="100">100 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
++              </div>
++            </div>
++          </section>
+         </section>
+ 
+       </div>
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+new file mode 100644
+index 0000000..831b96b
+--- /dev/null
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -0,0 +1,311 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++'use strict';
++
++function connectVideoAnalyzer(api, visible, translate, preview) {
++  const byId = id => document.getElementById(id);
++  const panel = byId('video-analyzer');
++  if (!panel) return;
++  const dock = panel.parentElement;
++  const toggle = byId('analyzer-toggle');
++  const status = byId('analyzer-status');
++  const graph = byId('analyzer-scope');
++  const timeline = byId('analyzer-history');
++  const overlay = byId('analyzer-overlay');
++  const maskButtons = [byId('analyzer-highlight-mask'),byId('analyzer-shadow-mask')];
++  let clipping = null;
++  let maskTime = 0;
++  const freeze = byId('analyzer-freeze');
++  const live = byId('analyzer-live');
++  const resize = new ResizeObserver(draw);
++  resize.observe(graph);
++  resize.observe(timeline);
++
++  let running = false, frozen = false, detached = false, pending = false;
++  let mode = 'waveform', domain = 'output', last = {};
++  let sequence = '0', context = '', points = [], queue = [];
++  let previousDrops = null, previousSkips = null, drops = 0, skips = 0;
++  let timer = 0, animation = 0, epoch = 0, nextDraw = 0;
++  const colours = {source:'#a9d7f3', output:'#79e3a0', grid:'#364044', text:'#b1bec5'};
++  const nits = value => value >= 0 ? new Intl.NumberFormat(undefined,{maximumFractionDigits:value<1?2:0}).format(value) : '—';
++
++  function viewport(canvas) {
++    const {width,height} = canvas.getBoundingClientRect();
++    if (!width || !height) return null;
++    const px = window.devicePixelRatio || 1;
++    const pixelWidth = Math.round(width * px), pixelHeight = Math.round(height * px);
++    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
++    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
++    const ctx = canvas.getContext('2d');
++    ctx.setTransform(px,0,0,px,0,0);
++    ctx.clearRect(0,0,width,height);
++    ctx.font = '11px system-ui,sans-serif';
++    ctx.fillStyle = colours.text;
++    return {ctx,left:36,right:width-9,top:8,bottom:height-16};
++  }
++
++  function grid(plot,label,y) {
++    const {ctx,left,right} = plot;
++    ctx.strokeStyle = colours.grid;
++    ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
++    ctx.fillStyle = colours.text; ctx.textAlign = 'right'; ctx.fillText(label,left-5,y+3);
++  }
++
++  function drawScope() {
++    const plot = viewport(graph);
++    if (!plot) return;
++    const {ctx,left,right,top,bottom} = plot;
++    const width = right-left, height = bottom-top;
++    if (mode === 'waveform') {
++      const scope = last[domain];
++      if (!scope?.waveform) return;
++      const rowWidth = width/64, rowHeight = height/40;
++      for (const [label,unit] of [['0',0],['0.1',2/7],['10',4/7],['1,000',6/7]]) {
++        grid(plot,label,bottom-height*unit);
++      }
++      ctx.fillStyle = domain==='input' ? colours.source : colours.output;
++      for (let i=0;i<scope.waveform.length;++i) {
++        const count = scope.waveform[i];
++        if (!count) continue;
++        ctx.globalAlpha=Math.min(.94,Math.sqrt(count)*.18);
++        ctx.fillRect(left+(i%64)*rowWidth,bottom-(Math.floor(i/64)+1)*rowHeight,rowWidth+.5,rowHeight+.5);
++      }
++      ctx.globalAlpha=1;
++      ctx.fillStyle=colours.text; ctx.textAlign='left'; ctx.fillText('0%',left,bottom+13);
++      ctx.textAlign='right'; ctx.fillText('100%',right,bottom+13);
++      return;
++    }
++
++    const traces = [last.input?.histogram,last.output?.histogram].map(bins=>{
++      if(!bins) return [];
++      const sum = bins.reduce((a,b)=>a+Number(b),0);
++      return bins.map(n=>sum?100*n/sum:0);
++    });
++    const maximum = Math.max(10,Math.ceil(Math.max(...traces.flat())/10)*10);
++    for(const level of [0,maximum/2,maximum]) grid(plot,level+'%',bottom-height*level/maximum);
++    for(const [index,bins] of traces.entries()) {
++      ctx.strokeStyle=index===0?colours.source:colours.output;
++      ctx.beginPath();
++      bins.forEach((v,i)=>ctx.lineTo(left+i*width/63,bottom-height*v/maximum));
++      ctx.stroke();
++    }
++    ctx.fillStyle=colours.text;ctx.textAlign='center';
++    for (const [label,position] of [['0',0],['0.01',1/7],['1',3/7],['100',5/7],['10,000',1]]) {
++      ctx.textAlign=position===0?'left':position===1?'right':'center';
++      ctx.fillText(label,left+position*width,bottom+13);
++    }
++  }
++
++  function drawHistory() {
++    const plot = viewport(timeline);
++    if (!plot) return;
++    const {ctx,left,right,top,bottom} = plot;
++    const horizon = 5, height = bottom-top, width = right-left;
++    const end = points.at(-1)?.seconds;
++    const limit = Number(byId('analyzer-scale').value);
++    const x = t => right - (end-t)*width/horizon;
++    const y = n => bottom - Math.min(1,n/limit)*height;
++    [0,limit/2,limit].forEach(value=>grid(plot,nits(value),y(value)));
++    ctx.fillStyle=colours.text;ctx.textAlign='center';
++    for(let i=0;i<=horizon;i++){
++      ctx.textAlign=i===0?'right':i===horizon?'left':'center';
++      ctx.fillText(i?'−'+i+'s':translate('Now'),right-i*width/horizon,bottom+13);
++    }
++    if (!Number.isFinite(end)) return;
++
++    ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
++    const shown=points.filter(p=>end-p.seconds<=horizon);
++    const sourceField='peak';
++    for(const [field,colour] of [[sourceField,colours.source],['dtm',colours.output]]) {
++      ctx.beginPath();ctx.strokeStyle=colour;
++      let previous=null;
++      for(const point of shown){
++        if(point[field]<0) {
++          if(field===sourceField){
++            ctx.fillStyle='#adbec54d';
++            ctx.fillRect(x(point.seconds)-1,top,2,height);
++          }
++          previous=null; continue;
++        }
++        const adjacent=previous && BigInt(point.picture)===BigInt(previous.picture)+1n;
++        if(adjacent) ctx.lineTo(x(point.seconds),y(point[field]));
++        else ctx.moveTo(x(point.seconds),y(point[field]));
++        previous=point;
++      }
++      ctx.stroke();
++    }
++    ctx.restore();
++  }
++
++  function drawMask() {
++    const {frame,picture,bars,show} = preview();
++    const matching = show && clipping && clipping.picture===frame.picture &&
++      clipping.key===[frame.generation,frame.stream,frame.selectionRevision,frame.id,frame.profileRevision].join(':');
++    const active = maskButtons.map(b=>b.getAttribute('aria-pressed')==='true');
++    overlay.hidden = !matching || !active.some(Boolean);
++    byId('analyzer-highlight-percent').textContent=matching && clipping.valid
++      ? (100*clipping.highlights/clipping.valid).toFixed(2)+'%' : '—';
++    byId('analyzer-shadow-percent').textContent=matching && clipping.valid
++      ? (100*clipping.shadows/clipping.valid).toFixed(2)+'%' : '—';
++    if(overlay.hidden || !picture.naturalHeight) return;
++    const rect=picture.getBoundingClientRect();
++    const parent=picture.parentElement.getBoundingClientRect();
++    const scale=rect.height/picture.naturalHeight;
++    overlay.style.top=(rect.top-parent.top+bars*scale)+'px';
++    overlay.style.height=((picture.naturalHeight-bars*2)*scale)+'px';
++    overlay.width=clipping.width;
++    overlay.height=clipping.height;
++    const ctx=overlay.getContext('2d');
++    ctx.clearRect(0,0,overlay.width,overlay.height);
++    for(let i=0;i<clipping.cells.length;i++){
++      const index=Number(clipping.cells[i])-1;
++      if(index<0 || !active[index]) continue;
++      ctx.fillStyle=index===0?'#ff646ebb':'#699affbb';
++      ctx.fillRect(i%overlay.width,Math.floor(i/overlay.width),1,1);
++    }
++  }
++
++  function draw() {
++    if (!running) return;
++    drawScope();
++    drawHistory();
++    for(const key of ['input','output']) {
++      byId('analyzer-'+key+'-peak').textContent=nits(last[key]?.peak);
++      byId('analyzer-'+key+'-mean').textContent=nits(last[key]?.mean);
++    }
++    byId('analyzer-drops').textContent=String(drops);
++    byId('analyzer-skips').textContent=String(skips);
++    drawMask();
++  }
++
++  function animate(now) {
++    if (!running || frozen) return;
++    if (queue.length && now >= nextDraw) {
++      const point=queue.shift();
++      const lastPoint=points.at(-1);
++      if(lastPoint && point.seconds<lastPoint.seconds) points=[];
++      points.push(point);
++      while(points.length>360) points.shift();
++      nextDraw=queue.length ? Math.max(now-16,nextDraw)+Math.max(10,Math.min(42,(queue[0].seconds-point.seconds)*1000)) : 0;
++      drawHistory();
++    }
++    animation=requestAnimationFrame(animate);
++  }
++
++  function reset() {
++    sequence='0'; context=''; points=[]; queue=[]; last={}; clipping=null;maskTime=0;
++    previousDrops=previousSkips=null; drops=skips=0;
++  }
++
++  async function poll() {
++    if (!running || frozen || document.hidden || !visible() || pending) return;
++    pending=true;
++    const token=epoch;
++    try {
++      const {frame,show}=preview();
++      const requestMask=show && frame?.picture && performance.now()-maskTime>260;
++      if(requestMask) maskTime=performance.now();
++      const result=await api('videoAnalyzer',requestMask ? {seq:sequence,picture:frame.picture} : {seq:sequence});
++      if(token!==epoch || !running || frozen) return;
++      const key=[result.generation,result.stream,result.selectionRevision,result.id,result.profileRevision].join(':');
++      if(key!==context){reset();context=key;}
++      sequence=result.seq;
++      if(result.clipping)clipping={...result.clipping,key};
++      if(previousDrops!==null && result.dropped>=previousDrops) drops+=result.dropped-previousDrops;
++      if(previousSkips!==null && result.skipped>=previousSkips) skips+=result.skipped-previousSkips;
++      previousDrops=result.dropped;previousSkips=result.skipped;
++      if(result.history.length){
++        queue.push(...result.history);
++        if(queue.length>24) points.push(...queue.splice(0,queue.length-6));
++        while(points.length>360) points.shift();
++        last={input:result.input,output:result.output};
++      }
++      status.textContent=translate(last[domain]?'Sampled picture':'Waiting for signal measurements');
++      draw();
++    } catch (error) {
++      if(token===epoch) status.textContent=translate('Analysis unavailable');
++    } finally {pending=false;}
++  }
++
++  function open(value) {
++    ++epoch;
++    running=value;
++    panel.hidden=!value;
++    toggle.setAttribute('aria-pressed',String(value));
++    clearInterval(timer);cancelAnimationFrame(animation);
++    if(!value) {
++      reset();overlay.hidden=true;
++      panel.classList.remove('detached');
++      if(detached) dock.append(panel);
++      detached=false;
++      return;
++    }
++    reset();
++    frozen=false;
++    live.setAttribute('aria-pressed','true');
++    freeze.setAttribute('aria-pressed','false');
++    draw();
++    poll();
++    timer=setInterval(poll,120);
++    animation=requestAnimationFrame(animate);
++  }
++
++  toggle.onclick=()=>open(!running);
++  byId('analyzer-close').onclick=()=>{open(false);toggle.focus();};
++  byId('analyzer-detach').onclick=()=>{
++    detached=!detached;
++    (detached?document.body:dock).append(panel);
++    panel.classList.toggle('detached',detached);
++    byId('analyzer-detach').setAttribute('aria-pressed',String(detached));
++    byId('analyzer-detach').focus();
++    draw();
++  };
++  freeze.onclick=async ()=>{
++    if(frozen) return;
++    const token=++epoch;
++    frozen=true;
++    const {frame,show}=preview();
++    if(queue.length) points.push(...queue.splice(0));
++    if(show && frame?.picture)
++      points=points.filter(p=>BigInt(p.picture)<=BigInt(frame.picture));
++    cancelAnimationFrame(animation);
++    live.setAttribute('aria-pressed','false'); freeze.setAttribute('aria-pressed','true');
++    status.textContent=translate('Frozen');
++    last={};
++    if(!show || !frame?.picture) {draw();return;}
++    clipping=null;
++    draw();
++    try {
++      const match=await api('videoAnalyzer',{seq:sequence,picture:frame.picture,freeze:true});
++      if(token!==epoch) return;
++      const key=[match.generation,match.stream,match.selectionRevision,match.id,match.profileRevision].join(':');
++      if(key!==[frame.generation,frame.stream,frame.selectionRevision,frame.id,frame.profileRevision].join(':'))return;
++      last={input:match.input,output:match.output};
++      if(match.clipping)clipping={...match.clipping,key};
++      draw();
++    } catch (error) {
++      if(token===epoch)status.textContent=translate('Frozen · no matching measurement');
++    }
++  };
++  live.onclick=()=>{
++    if(!frozen) return;
++    ++epoch; frozen=false; reset();
++    live.setAttribute('aria-pressed','true'); freeze.setAttribute('aria-pressed','false');
++    poll();animation=requestAnimationFrame(animate);
++  };
++  byId('analyzer-domain').onchange=event=>{domain=event.target.value;draw();};
++  byId('analyzer-scale').onchange=draw;
++  for(const name of ['waveform','histogram']) {
++    byId('analyzer-'+name).onclick=()=>{
++      mode=name;
++      for(const other of ['waveform','histogram'])
++        byId('analyzer-'+other).setAttribute('aria-pressed',String(other===mode));
++      draw();
++    };
++  }
++  for(const button of maskButtons)button.onclick=()=>{
++    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
++    drawMask();
++  };
++  return {close:()=>open(false),holdsPreview:()=>running&&frozen&&visible(),
++          refreshMask:()=>{if(running)drawMask();}};
++}
+\ No newline at end of file
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 6e23fd2..18495d8 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1025,3 +1025,43 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #editor .tonal-slider .tonal-number, #editor .compressor-field .recipe-adjust { justify-self:start; width:max-content; }
+ #editor .compact-sliders .compressor-field:has(input[type=range]) { grid-template-columns:1fr; }
+ #editor .compact-sliders .compressor-field label { white-space:normal; overflow-wrap:anywhere; }
++
++.video-analyzer { min-width:0; margin-top:9px; padding-top:7px; border-top:1px solid var(--line); }
++.video-analyzer.detached { position:fixed; z-index:20; inset:auto 20px 20px auto; width:min(660px,calc(100vw - 40px)); max-width:calc(100vw - 16px); min-width:min(340px,calc(100vw - 16px)); max-height:80vh; overflow:auto; resize:both; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; box-shadow:0 6px 26px #0009; }
++.analyzer-heading,.analyzer-scope-tools { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
++.analyzer-heading { margin-bottom:5px; }
++.analyzer-heading h2 { margin:0 auto 0 0; font-size:1rem; }
++.analyzer-heading .text-button { padding-inline:5px; min-height:24px; }
++#analyzer-status { font-size:.75rem; }
++.analyzer-scope-row { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:10px; }
++.analyzer-side { border-left:1px solid var(--line); padding-left:10px; align-self:stretch; font-size:.78rem; min-width:0; }
++.analyzer-side table { width:100%; text-align:right; font-variant-numeric:tabular-nums; border-collapse:collapse; }
++.analyzer-side th:first-child { text-align:left; }
++.analyzer-side th,.analyzer-side td { padding:3px 0; }
++.analyzer-side select,.analyzer-scope-tools select { width:auto; min-width:0; padding-block:2px; min-height:25px; }
++.analyzer-scope-tools { justify-content:space-between; }
++.analyzer-history { border-top:1px solid var(--line); margin-top:4px; padding-top:5px; }
++.analyzer-history h3 { margin:0; font-size:.82rem; }
++.analyzer-history .analyzer-scope-tools { justify-content:flex-start; margin-block:3px; }
++.analyzer-key { display:inline-flex; align-items:center; white-space:nowrap; gap:3px; }
++.analyzer-key::before { content:""; display:block; width:10px; height:2px; background:currentColor; }
++.analyzer-key.source-key { color:#a9d7f3; }
++.analyzer-key.dynamic-key { color:#79e3a0; }
++.analyzer-key.gap-key::before { width:6px; height:7px; background:#adbec580; }
++#analyzer-scope,#analyzer-history { display:block; width:100%; height:104px; }
++#analyzer-history { height:62px; }
++#analyzer-toggle[aria-pressed=true] { color:var(--green); background:var(--active); }
++#onscreen:has(.video-analyzer:not([hidden]):not(.detached)) { overflow:auto; }
++@media (max-width:680px) {
++  .analyzer-scope-row { grid-template-columns:minmax(0,1fr); }
++  .analyzer-side { border-left:0; padding-left:0; }
++  .analyzer-heading h2 { flex:1 0 100%; }
++}
++
++#analyzer-overlay { position:absolute; inset-inline:0; width:100%; pointer-events:none; image-rendering:pixelated; }
++.analyzer-mask-controls { display:grid; gap:4px; padding-top:4px; }
++.analyzer-mask-controls button { display:flex; text-align:left; justify-content:space-between; align-items:center; gap:6px; min-height:22px; padding:2px 6px; font-size:.75rem; }
++#analyzer-highlight-mask { color:#ffb1a9; border-color:#56413e; }
++#analyzer-shadow-mask { color:#afc6ff; border-color:#3e4a62; }
++#analyzer-highlight-mask[aria-pressed=true] { background:#44282b; }
++#analyzer-shadow-mask[aria-pressed=true] { background:#263651; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 314e335..8c0110f 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -476,6 +476,12 @@ function startStudio() {
+     if(!ok)throw Error('Copy unavailable. Select the text manually or download the log.');
+   }
+   const initialState={};let catalogue={profiles:[],assignments:{},circuits:[],descriptors:{}},state=initialState,page='profiles',tab='tone';
++  const analyzer=typeof connectVideoAnalyzer==='function' ?
++    connectVideoAnalyzer(api,()=>signedIn && (page==='editor' ||
++      $('video-analyzer').classList.contains('detached')),t,()=>({
++        frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0,
++        show:captureFresh && !videoFrame.hidden && videoFrame.src===captureFrame?.image
++      })):null;
+   let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
+   const pendingPresets={};
+   let selectedSlot=0,references=[null,null],referenceEpoch=[0,0],referenceErrors=['',''];
+@@ -2772,6 +2778,7 @@ function startStudio() {
+     const c=fullFrame?0:frameCrop?.crop||0,active=h-2*c;
+     picture.style.setProperty('--frame-ratio',String(w/active));
+     picture.style.setProperty('--frame-top',(-100*c/active)+'%');
++    analyzer?.refreshMask();
+   }
+   function readFrameCrop(){
+     if(!captureFrame||videoFrame.src!==captureFrame.image||videoFrame.hidden)return;
+@@ -2805,6 +2812,7 @@ function startStudio() {
+     status('capture-status',label);
+     $('capture-status').title=reason;
+     if(page==='editor'&&tab==='tone')renderGraph();
++    analyzer?.refreshMask();
+   }
+   function waitCapture(label,reason){
+     if(!captureFrame||!equalId(captureSerial,state.player?.serial)){clearCapture(label,reason);return;}
+@@ -2826,12 +2834,13 @@ function startStudio() {
+       waitCapture('Updating','Waiting for the current playback picture');
+   }
+   async function capture(){
++    if(analyzer?.holdsPreview())return;
+     if(captureBusy||document.hidden||page!=='editor'||circuitPending()||!state.player?.playing)return;
+     const expected=expectedFrame();
+     if(!expected||expected.state!=='presented'){waitCapture('Pending','Waiting for a presented picture');return;}
+     captureBusy=true;
+     const serial=state.player.serial,epoch=captureEpoch;
+-    const current=()=>page==='editor'&&!document.hidden&&equalId(serial,state.player?.serial)&&epoch===captureEpoch;
++    const current=()=>page==='editor'&&!analyzer?.holdsPreview()&&!document.hidden&&equalId(serial,state.player?.serial)&&epoch===captureEpoch;
+     try{
+       const f=await api('capture',{framePeak:tab==='tone'});
+       if(!current())return;
+@@ -3484,6 +3493,7 @@ function startStudio() {
+     if(signedIn)await refreshCatalogue();
+   }
+   async function signOut(){
++    analyzer?.close();
+     guardEditorTransition();
+     const button=$('sign-out');
+     if(button.disabled)return;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 2ee68b5..da6b8a5 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -2,6 +2,11 @@
+ #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+ #include "cores/VideoPlayer/CB1ToneCurveColor.h"
+ #include "DVBridgeGLES.h"
++
++#include "cores/VideoPlayer/Interface/TimingConstants.h"
++#include "rendering/capture/StudioVideoAnalyzer.h"
++
++#include <bit>
+ #ifdef CB1_HAS_HDR10_AI
+ #include "cores/VideoPlayer/CB1ToneCurveRuntime.h"
+ #include "GeneratedCurveAdmission.h"
+@@ -2054,7 +2059,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareHDR10AIFrame(const Layer& base,
+   m_aiGuidance = guidance;
+   m_pendingMetadata = {};
+   m_pendingIdentity = {prediction.id.stream,prediction.id.picture,prediction.id.revision};
+-  BeginStudioPeak();
++  BeginStudioPeak(base.pts);
+   m_pendingInfo = CDVPlaybackInfo::HDMI;
+   m_dvPolicyActive = true;
+   m_guiComposed = m_prepared = m_packed = m_pending = false;
+@@ -3173,7 +3178,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   m_pendingSDRHDRInputUsed = 0;
+   m_pendingSDRHDRInputValues = {};
+   m_pendingIdentity = {base.binding.stream,base.binding.picture,revision};
+-  BeginStudioPeak(true);
++  BeginStudioPeak(base.pts, true);
+   const auto requested = convertedPlayerLed ? policy : expansion ? preferences.SDRExpansionPolicy() :
+       !base.sourceInfo.profile && policy.mode == DVBRIDGE_MODE_SDR ?
+       preferences.HDR10Policy() : preferences.Policy();
+@@ -3518,7 +3523,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareCurveFrame(
+   m_pendingMetadata={};
+   m_hdr10plusMetadata.reset();
+   m_pendingIdentity={base.binding.stream,base.binding.picture,config.revision};
+-  BeginStudioPeak(true);
++  BeginStudioPeak(base.pts, true);
+   m_prepared=m_packed=m_pending=m_direct=false;
+   dvbridge_gl_frame imported{};
+   if (!ImportDVLayer(&imported,m_gl->gpu,base,nullptr,true))
+@@ -3550,6 +3555,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareCurveFrame(
+ 
+ void CDVBridgeGLES::Cancel()
+ {
++  FinishStudioAnalyzer(false);
+   m_overlayRefreshRevision = 0;
+   m_committedDirectRegrade = false;
+   m_playerLedCpu.reset();
+@@ -3794,8 +3800,14 @@ KODI::RENDERING::CAPTURE::StudioFrameIdentity CDVBridgeGLES::StudioScreenshotIde
+           m_pendingCurveId, m_pendingCurveRevision};
+ }
+ 
+-void CDVBridgeGLES::BeginStudioPeak(bool source)
++void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)
+ {
++  using namespace KODI::RENDERING::CAPTURE;
++  if (VideoAnalyzer().Active() || !m_analyzerReceipts.empty())
++    CollectStudioAnalyzer();
++  m_analyzerSeconds =
++      std::chrono::duration<double>(StudioVideoAnalyzer::Clock::now().time_since_epoch()).count();
++  m_analyzerPending = VideoAnalyzer().Active() && std::isfinite(pts);
+   // A managed picture may have been prepared before a Studio request arrived.
+   // Bind the attempt to the request and actual picture; a later preparation
+   // may replace an unsubmitted one while that same request is still latched.
+@@ -3805,8 +3817,105 @@ void CDVBridgeGLES::BeginStudioPeak(bool source)
+     dvbridge_renderer_begin_studio_peak(m_renderer, nullptr);
+   m_studioPeakRequest = requested;
+   m_studioPeakIdentity = requested ? m_pendingIdentity : dvbridge_identity{};
+-  dvbridge_renderer_begin_studio_peak_for_domain(m_renderer, requested ? &m_pendingIdentity : nullptr,
+-                                                source);
++  if (!m_analyzerPending || !dvbridge_renderer_begin_studio_analyzer(m_renderer, &m_pendingIdentity))
++    dvbridge_renderer_begin_studio_peak_for_domain(m_renderer, requested ? &m_pendingIdentity : nullptr,
++                                                  source);
++}
++
++void CDVBridgeGLES::FinishStudioAnalyzer(bool accepted, float target, bool pagePending)
++{
++  using namespace KODI::RENDERING::CAPTURE;
++  if (!m_analyzerPending)
++    return;
++  const bool sampled = dvbridge_renderer_finish_studio_analyzer(m_renderer, accepted);
++  if (sampled && accepted && VideoAnalyzer().Active())
++  {
++    const auto id = StudioScreenshotIdentity();
++    const float dtm = StudioDynamicPeak()[0];
++    m_analyzerReceipts.push_back({m_pendingIdentity, id, m_analyzerSeconds,
++                                 dtm > 0 ? dtm : -1.0f, target,
++                                 !m_hdr10 && !m_playerLed && m_effectiveMode != DVBRIDGE_MODE_SDR,pagePending});
++    if (m_analyzerReceipts.size() > 8)
++    {
++      const auto& lost = m_analyzerReceipts.front();
++      const auto& f = lost.presented;
++      if (!lost.pagePending)
++        VideoAnalyzer().Publish({f.generation,f.stream,f.selectionRevision,f.profileId,f.profileRevision},
++                              {f.picture,lost.seconds,-1,-1,lost.dtm}, {});
++      m_analyzerReceipts.erase(m_analyzerReceipts.begin());
++    }
++  }
++  m_analyzerPending = false;
++}
++
++void CDVBridgeGLES::ConfirmStudioAnalyzerPage()
++{
++  // The window retires the only in-flight atomic page before submitting another.
++  // Drain here, when the confirmation for the submitted renderer identity is final.
++  if (m_analyzerReceipts.empty())
++    return;
++  for (auto& sample : m_analyzerReceipts)
++    sample.pagePending = false;
++  CollectStudioAnalyzer();
++}
++
++void CDVBridgeGLES::CollectStudioAnalyzer()
++{
++  using namespace KODI::RENDERING::CAPTURE;
++  std::array<uint32_t, PL_CB1_SCOPE_WORDS> words;
++  dvbridge_identity id{};
++  while (std::none_of(m_analyzerReceipts.begin(), m_analyzerReceipts.end(),
++                     [](const auto& receipt) { return receipt.pagePending; }) &&
++         dvbridge_renderer_read_studio_analyzer(m_renderer, &id, words.data(), words.size()))
++  {
++    const auto found = std::find_if(m_analyzerReceipts.begin(), m_analyzerReceipts.end(),
++        [&id](const auto& receipt) { return dvbridge_identity_equal(&receipt.identity, &id); });
++    if (found == m_analyzerReceipts.end())
++      continue;
++    if (found->pagePending)
++    {
++      m_analyzerReceipts.erase(found);
++      continue;
++    }
++
++    const auto decode = [&words](unsigned offset) {
++      AnalyzerImage image{PL_CB1_SCOPE_WIDTH, PL_CB1_SCOPE_HEIGHT, {}};
++      image.luminance.reserve(PL_CB1_SCOPE_PIXELS);
++      for (unsigned i = 0; i < PL_CB1_SCOPE_PIXELS; ++i)
++        image.luminance.push_back(words[offset+i] ? std::bit_cast<float>(words[offset+i]-1u) : -1.0f);
++      return image;
++    };
++    const auto& f = found->presented;
++    const auto source = decode(768);
++    const auto output = found->tvLed ? AnalyzerImage{} : decode(768 + PL_CB1_SCOPE_PIXELS);
++    const auto in = AnalyzeStudioImage(source);
++    const auto out = AnalyzeStudioImage(output);
++    const AnalyzerKey key{f.generation,f.stream,f.selectionRevision,f.profileId,f.profileRevision};
++    for (auto skipped = m_analyzerReceipts.begin(); skipped != found; ++skipped)
++    {
++      if (skipped->pagePending)
++        continue;
++      const auto& previous = skipped->presented;
++      VideoAnalyzer().Publish({previous.generation,previous.stream,previous.selectionRevision,
++                               previous.profileId,previous.profileRevision},
++                              {previous.picture,skipped->seconds,-1,-1,skipped->dtm}, {});
++    }
++    AnalyzerScopes scopes;
++    if (in.peak >= 0)
++      scopes.input = in;
++    if (out.peak >= 0)
++      scopes.output = out;
++    const auto peak = [&words](unsigned bank) {
++      const auto begin = words.begin() + bank * 256;
++      const uint32_t encoded = *std::max_element(begin,begin+256);
++      return encoded ? std::bit_cast<float>(encoded-1u) : -1.0f;
++    };
++    VideoAnalyzer().Publish(key, {f.picture,found->seconds,peak(2),
++                                  found->tvLed ? -1.0f : peak(1),found->dtm}, scopes,
++                            StudioVideoAnalyzer::Clock::now(),
++                            CompareStudioImages(source,output,found->target));
++    m_analyzerReceipts.erase(m_analyzerReceipts.begin(), found + 1);
++  }
+ }
+ 
+ std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> CDVBridgeGLES::StudioPeakAttempt() const
+@@ -4752,6 +4861,8 @@ bool CDVBridgeGLES::ConfirmPlayerLed(const PlayerLedFrame& frame,
+       frame.transport, connector, frame.plan, frame.fel, frame.fel);
+   CountPresentation(output.has_value(), id.stream, frame.decoded.picture);
+   if (!output) return Failure("player-led-presentation");
++  if (dvbridge_identity_equal(&m_pendingIdentity,&id))
++    FinishStudioAnalyzer(true,static_cast<float>(frame.plan.policy.tv.peak_nits));
+   m_hasCommitted = true;
+   m_committedBinding = frame.decoded;
+   m_committedMode = DVBRIDGE_MODE_PLAYER_LED;
+@@ -4860,6 +4971,7 @@ bool CDVBridgeGLES::Presented(bool success)
+ {
+   if (m_live) return Presented(success,m_submission);
+   const bool committed = success && m_prepared && m_packed && dvbridge_render_commit(m_renderer);
++  FinishStudioAnalyzer(committed);
+   CountPresentation(committed);
+   if (!committed && m_prepared) Failure("presentation");
+   if (committed)
+@@ -4893,7 +5005,7 @@ bool CDVBridgeGLES::Presented(bool success)
+   return committed;
+ }
+ 
+-bool CDVBridgeGLES::Presented(bool success, const Submission& submission)
++bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool pagePending)
+ {
+   if (!m_live) return Presented(success);
+   // A delayed callback must not consume or cancel a newer resolve.
+@@ -4942,6 +5054,7 @@ bool CDVBridgeGLES::Presented(bool success, const Submission& submission)
+               submission.target,submission.resolveSerial) :
+           dvbridge_render_policy_commit(m_renderer,&submission.identity,submission.target)) :
+           dvbridge_render_commit(m_renderer));
++  FinishStudioAnalyzer(committed, peak, pagePending);
+   CountPresentation(committed);
+   if (!committed)
+   {
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 0c9bec4..75b3d8f 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -9,6 +9,7 @@
+ #include "utils/DVBridgeDiagnosticState.h"
+ #include "utils/Geometry.h"
+ #include "cores/VideoSettings.h"
++#include "rendering/capture/CaptureTypes.h"
+ #include "cores/VideoProcessingInfo.h"
+ #include <chrono>
+ #include <optional>
+@@ -283,7 +284,8 @@ public:
+     m_hdr10plusVersion = supported;
+   }
+   bool AsyncPreparationActive() const { return m_live && m_hasCommitted && m_asyncEligible; }
+-  bool Presented(bool success, const Submission& submission);
++  bool Presented(bool success, const Submission& submission, bool pagePending = false);
++  void ConfirmStudioAnalyzerPage();
+ #ifdef CB1_HAS_HDR10_AI
+   bool GeneratedCurvePresented(const Submission& submission);
+   std::optional<DVBRIDGE::GeneratedCurveSelection> GeneratedPage(const Submission& submission) const;
+@@ -456,7 +458,20 @@ private:
+   dvbridge_identity m_pendingIdentity{};
+   dvbridge_identity m_studioPeakIdentity{};
+   std::weak_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> m_studioPeakRequest;
+-  void BeginStudioPeak(bool source = false);
++  void BeginStudioPeak(double pts, bool source = false);
++  void CollectStudioAnalyzer();
++  void FinishStudioAnalyzer(bool accepted, float target = 0, bool pagePending = false);
++  struct AnalyzerReceipt
++  {
++    dvbridge_identity identity;
++    KODI::RENDERING::CAPTURE::StudioFrameIdentity presented;
++    double seconds;
++    float dtm, target;
++    bool tvLed, pagePending;
++  };
++  std::vector<AnalyzerReceipt> m_analyzerReceipts;
++  double m_analyzerSeconds{};
++  bool m_analyzerPending{};
+   dvbridge_identity m_failedIdentity{};
+   DVBRIDGE::OutputPreferences m_requested;
+   DVBRIDGE::CurveRecipe m_pendingRecipe{};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 7330abf..ef159a4 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2464,7 +2464,7 @@ bool CLinuxRendererGLES::NativeStudioPeakRequested() const
+ void CLinuxRendererGLES::SampleNativeStudioPeak(const NativeCurveDraw& draw,
+                                                const CPictureBuffer& buffer,
+                                                const std::function<bool(const float*)>& replay,
+-                                               bool studio)
++                                               bool studio, bool analyzer)
+ {
+   using namespace CB1::ToneCurves;
+   using KODI::UTILS::Eotf;
+@@ -2522,6 +2522,20 @@ void CLinuxRendererGLES::SampleNativeStudioPeak(const NativeCurveDraw& draw,
+   const auto [span, black] = KODI::WINDOWING::GBM::SDROutputRange(
+       !m_fullRange, sdrGamutConversion ? window->GetOutputBitDepth() : 10);
+   const NativePeakSignal signal{domain, wide, black, span};
++  if (analyzer)
++  {
++    const bool sameTransfer = !draw.pixelsChanged && !m_toneMap &&
++        ((domain == NativeCurveDomain::Pq2020 && buffer.m_srcColTransfer == AVCOL_TRC_SMPTE2084) ||
++         (domain == NativeCurveDomain::Hlg2020 && buffer.m_srcColTransfer == AVCOL_TRC_ARIB_STD_B67) ||
++         (domain == NativeCurveDomain::Sdr709 && buffer.curveSource == StreamHdrType::HDR_TYPE_NONE &&
++          !sdrGamutConversion));
++    window->StageNativeAnalyzer({buffer.informationGeneration,buffer.informationGeneration,
++                                 draw.selectionRevision,draw.curveId,draw.profileRevision},
++                                {buffer.sourceSerial,buffer.hdr10PlusCurvePts / DVD_TIME_BASE,
++                                 -1,-1,draw.dynamicPeak[0] > 0 ? draw.dynamicPeak[0] : -1},
++                                region,signal,sameTransfer);
++    return;
++  }
+   const float input = ReadNativeStudioPeak(region, signal, replay,
+       m_nativeDynamicPeak.get(), studio);
+   if (!studio)
+@@ -2545,6 +2559,8 @@ void CLinuxRendererGLES::StageNativeCurve(const NativeCurveDraw& draw, const CPi
+     window->StageNativeToneCurve(buffer.informationGeneration, buffer.sourceSerial,
+         draw.selectionRevision, draw.curveId, draw.profileRevision, draw.name, draw.circuit,
+         draw.pixelsChanged, draw.available, draw.resourceRevision);
++    if (sample && KODI::RENDERING::CAPTURE::VideoAnalyzer().Active())
++      SampleNativeStudioPeak(draw, buffer, {}, false, true);
+     if (sample && !draw.pixelsChanged && NativeStudioPeakRequested())
+       SampleNativeStudioPeak(draw, buffer);
+   }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 0c37f9f..095d3bc 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -307,7 +307,7 @@ protected:
+   bool NativeStudioPeakRequested() const;
+   void SampleNativeStudioPeak(const NativeCurveDraw& draw, const CPictureBuffer& buffer,
+                               const std::function<bool(const float*)>& replay = {},
+-                              bool studio = true);
++                              bool studio = true, bool analyzer = false);
+   void AbandonNativeCurveFrame();
+   bool EnsureNativeCurveShader(int domain);
+   std::unique_ptr<NativeToneCurve> m_nativeToneCurve, m_acceptedNativeToneCurve;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index 9fe9c7e..ab44e59 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -124,6 +124,189 @@ float ReadNativeStudioPeak(const int (&region)[4], const NativePeakSignal& signa
+   const bool clean = glGetError() == GL_NO_ERROR;
+   return ok && clean ? DecodeNativeStudioPeak(pixels, signal) : -1.0f;
+ }
++namespace
++{
++constexpr int SCOPE_WIDTH = 96;
++constexpr int SCOPE_HEIGHT = 54;
++constexpr size_t SCOPE_BYTES = SCOPE_WIDTH * SCOPE_HEIGHT * 4;
++}
++
++NativeVideoAnalyzer::~NativeVideoAnalyzer()
++{
++  Reset();
++}
++
++void NativeVideoAnalyzer::Reset()
++{
++  if (m_pending)
++    glDeleteSync(m_pending);
++  if (m_buffer)
++    glDeleteBuffers(1, &m_buffer);
++  if (m_fbo)
++    glDeleteFramebuffers(1, &m_fbo);
++  if (m_texture)
++    glDeleteTextures(1, &m_texture);
++  m_pending = nullptr;
++  m_buffer = m_fbo = m_texture = 0;
++  m_depth = 0;
++  m_point = {};
++  m_confirmed = false;
++}
++
++void NativeVideoAnalyzer::Collect()
++{
++  using namespace KODI::RENDERING::CAPTURE;
++  if (!m_pending)
++    return;
++
++  const GLenum status = glClientWaitSync(m_pending, 0, 0);
++  if (status == GL_TIMEOUT_EXPIRED)
++    return;
++
++  glDeleteSync(m_pending);
++  m_pending = nullptr;
++  if (status == GL_WAIT_FAILED || !m_confirmed || !VideoAnalyzer().Active())
++    return;
++
++  GLint previous = 0;
++  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous);
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, m_buffer);
++  ReadbackBuffer pixels;
++  if (const auto* data = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, SCOPE_BYTES, GL_MAP_READ_BIT))
++  {
++    pixels.pixels = std::make_unique<uint8_t[]>(SCOPE_BYTES);
++    std::memcpy(pixels.pixels.get(), data, SCOPE_BYTES);
++    if (!glUnmapBuffer(GL_PIXEL_PACK_BUFFER))
++      pixels.pixels.reset();
++  }
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, previous);
++  pixels.width = SCOPE_WIDTH;
++  pixels.height = SCOPE_HEIGHT;
++  pixels.stride = SCOPE_WIDTH * 4;
++  pixels.format = m_depth > 8 ? AV_PIX_FMT_X2BGR10LE : AV_PIX_FMT_RGBA;
++
++  AnalyzerScopes scopes;
++  AnalyzerImage image;
++  if (DecodeNativeStudioPeak(pixels, m_signal, nullptr, 1.0f, &image) >= 0)
++  {
++    scopes.output = AnalyzeStudioImage(image);
++    m_point.outputPeak = scopes.output->peak;
++    if (m_identical)
++    {
++      scopes.input = scopes.output;
++      m_point.measuredPeak = m_point.outputPeak;
++    }
++  }
++  VideoAnalyzer().Publish(m_key, m_point, scopes);
++}
++
++void NativeVideoAnalyzer::Queue(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,
++                                KODI::RENDERING::CAPTURE::AnalyzerPoint point,
++                                const int (&region)[4], const NativePeakSignal& signal,
++                                bool passthrough)
++{
++  Collect();
++  if (m_pending || (m_key == key && m_point.picture == point.picture) ||
++      region[2] <= 0 || region[3] <= 0)
++    return;
++
++  GLint depth{}, read{}, draw{}, texture{}, pack{}, packState[4]{};
++  const GLenum packFields[]{GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
++  glGetIntegerv(GL_RED_BITS, &depth);
++  if (depth < 8)
++    return;
++  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
++  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
++  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
++  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
++  for (unsigned i = 0; i < 4; ++i)
++    glGetIntegerv(packFields[i], &packState[i]);
++  if (glGetError() != GL_NO_ERROR)
++    return;
++
++  if (m_depth != depth)
++  {
++    Reset();
++    glGenTextures(1, &m_texture);
++    glGenFramebuffers(1, &m_fbo);
++    glGenBuffers(1, &m_buffer);
++    if (m_texture && m_fbo && m_buffer)
++    {
++      glBindTexture(GL_TEXTURE_2D, m_texture);
++      glTexStorage2D(GL_TEXTURE_2D, 1, depth > 8 ? GL_RGB10_A2 : GL_RGBA8,
++                     SCOPE_WIDTH, SCOPE_HEIGHT);
++      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_fbo);
++      glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture, 0);
++      glBindBuffer(GL_PIXEL_PACK_BUFFER, m_buffer);
++      glBufferData(GL_PIXEL_PACK_BUFFER, SCOPE_BYTES, nullptr, GL_STREAM_READ);
++      if (glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE &&
++          glGetError() == GL_NO_ERROR)
++        m_depth = depth;
++    }
++  }
++
++  if (m_depth == depth)
++  {
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, draw);
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_fbo);
++    const bool scissor = glIsEnabled(GL_SCISSOR_TEST);
++    if (scissor)
++      glDisable(GL_SCISSOR_TEST);
++    glBlitFramebuffer(region[0], region[1], region[0]+region[2], region[1]+region[3],
++                      0, 0, SCOPE_WIDTH, SCOPE_HEIGHT, GL_COLOR_BUFFER_BIT, GL_NEAREST);
++    if (scissor)
++      glEnable(GL_SCISSOR_TEST);
++
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, m_fbo);
++    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_buffer);
++    for (unsigned i = 0; i < 4; ++i)
++      glPixelStorei(packFields[i], i == 0 ? 4 : 0);
++
++    GLint format = GL_RGBA;
++    GLint type = GL_UNSIGNED_BYTE;
++    if (depth > 8)
++    {
++      glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_FORMAT, &format);
++      glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_TYPE, &type);
++    }
++    if (format == GL_RGBA && type == (depth > 8 ? GL_UNSIGNED_INT_2_10_10_10_REV : GL_UNSIGNED_BYTE))
++    {
++      glReadPixels(0, 0, SCOPE_WIDTH, SCOPE_HEIGHT, GL_RGBA, type, nullptr);
++      if (glGetError() == GL_NO_ERROR)
++        m_pending = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
++    }
++  }
++
++  glBindTexture(GL_TEXTURE_2D, texture);
++  glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
++  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
++  glBindBuffer(GL_PIXEL_PACK_BUFFER, pack);
++  for (unsigned i = 0; i < 4; ++i)
++    glPixelStorei(packFields[i], packState[i]);
++  glGetError();
++
++  if (!m_pending)
++    return;
++  m_key = key;
++  m_point = point;
++  m_signal = signal;
++  m_identical = passthrough;
++  m_confirmed = false;
++}
++
++void NativeVideoAnalyzer::Presented(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,
++                                    uint64_t picture, bool accepted)
++{
++  if (m_key == key && m_point.picture == picture)
++  {
++    m_confirmed = accepted;
++    if (accepted)
++      m_point.seconds = std::chrono::duration<double>(
++          KODI::RENDERING::CAPTURE::StudioVideoAnalyzer::Clock::now().time_since_epoch()).count();
++    Collect();
++  }
++}
++
+ NativeDynamicPeak::~NativeDynamicPeak()
+ {
+   Reset();
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index 6935ad3..a242c85 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -3,6 +3,7 @@
+ 
+ #include "VideoShaders/NativeCurveDomain.h"
+ #include "rendering/capture/CaptureReadback.h"
++#include "rendering/capture/StudioVideoAnalyzer.h"
+ 
+ #include <libplacebo/cb1_processing.h>
+ #include <GLES3/gl3.h>
+@@ -27,7 +28,8 @@ struct NativePeakSignal
+ 
+ // Decode actual sampled RGB into the native curve's display-referred nits.
+ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuffer& pixels,
+-                                    const NativePeakSignal& signal, pl_cb1_scene_peak* scene = nullptr, float adaptationSpeed = 1.0f)
++                                    const NativePeakSignal& signal, pl_cb1_scene_peak* scene = nullptr, float adaptationSpeed = 1.0f,
++                                    KODI::RENDERING::CAPTURE::AnalyzerImage* analyzer = nullptr)
+ {
+   using Shaders::GLES::NativeCurveDomain;
+   if (!pixels.pixels || !pixels.width || !pixels.height || signal.span <= 0 ||
+@@ -67,6 +69,12 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+   const float kr = signal.wide ? 0.2627f : 0.2126f;
+   const float kb = signal.wide ? 0.0593f : 0.0722f;
+   const float kg = 1.0f - kr - kb;
++  if (analyzer)
++  {
++    analyzer->width = pixels.width;
++    analyzer->height = pixels.height;
++    analyzer->luminance.resize(pixels.width * pixels.height);
++  }
+   float peak = 0.0f;
+   std::array<uint32_t, PL_CB1_DYNAMIC_BINS> bins{};
+   for (unsigned y = 0; y < pixels.height; ++y)
+@@ -94,13 +102,17 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+         g = p[1];
+         b = p[2];
+       }
+-      const float y = kr * linear[r] + kg * linear[g] + kb * linear[b];
+-      peak = std::max(peak, y);
+-      if (scene)
++      const float luma = kr * linear[r] + kg * linear[g] + kb * linear[b];
++      peak = std::max(peak, luma);
++      if (scene || analyzer)
+       {
+-        const float nits = signal.domain == NativeCurveDomain::Pq2020 ? y * 10000.0f :
+-            signal.domain == NativeCurveDomain::Hlg2020 ? 1000.0f * std::pow(y, 1.2f) :
+-            y * 100.0f;
++        const float nits = signal.domain == NativeCurveDomain::Pq2020 ? luma * 10000.0f :
++            signal.domain == NativeCurveDomain::Hlg2020 ? 1000.0f * std::pow(luma, 1.2f) :
++            luma * 100.0f;
++        if (analyzer)
++          analyzer->luminance[(pixels.height-y-1)*pixels.width+x] = nits;
++        if (!scene)
++          continue;
+         if (nits > .001f)
+           ++bins[1 + static_cast<unsigned>(std::clamp(std::floor(8 * std::log2(nits)) +
+               80.0f, 0.0f, float(PL_CB1_DYNAMIC_BINS - 2)))];
+@@ -118,6 +130,28 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+   return peak * 100.0f;
+ }
+ 
++class NativeVideoAnalyzer
++{
++public:
++  ~NativeVideoAnalyzer();
++  void Reset();
++  void Queue(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,
++             KODI::RENDERING::CAPTURE::AnalyzerPoint point,
++             const int (&region)[4], const NativePeakSignal& signal, bool passthrough);
++  void Presented(const KODI::RENDERING::CAPTURE::AnalyzerKey& key, uint64_t picture,
++                 bool accepted);
++
++private:
++  void Collect();
++
++  GLuint m_texture{}, m_fbo{}, m_buffer{};
++  GLsync m_pending{};
++  GLint m_depth{};
++  KODI::RENDERING::CAPTURE::AnalyzerKey m_key;
++  KODI::RENDERING::CAPTURE::AnalyzerPoint m_point;
++  NativePeakSignal m_signal{};
++  bool m_identical{}, m_confirmed{};
++};
+ class NativeDynamicPeak
+ {
+ public:
+diff --git a/xbmc/network/httprequesthandler/CB1StudioProtocol.h b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+index 01b0107..d5ea05e 100644
+--- a/xbmc/network/httprequesthandler/CB1StudioProtocol.h
++++ b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+@@ -22,8 +22,8 @@ inline constexpr std::array<std::string_view,26> SERVICE_OPERATIONS{
+   "list","profile","advancedPreset","importSettings","previewQuick","importClf","exportClf",
+   "create","update","duplicate","delete","capabilities","assign","saveProfileRules","resolve","validate","state","apply","receipt","cancel",
+   "liveStart","liveUpdate","liveCompare","liveRestore","liveReceipt","liveSave"};
+-inline constexpr std::array<std::string_view,14> STUDIO_OPERATIONS{
+-  "studioState","catalogue","capture","playback","bypass","logRead","logDownload","sharePrepare","shareCreate","settingsRead","settingsApply","buildInfo","circuitChoices","circuitSwitch"};
++inline constexpr std::array<std::string_view,15> STUDIO_OPERATIONS{
++  "studioState","catalogue","capture","videoAnalyzer","playback","bypass","logRead","logDownload","sharePrepare","shareCreate","settingsRead","settingsApply","buildInfo","circuitChoices","circuitSwitch"};
+ inline bool ServiceOperation(std::string_view op)
+ { return std::find(SERVICE_OPERATIONS.begin(),SERVICE_OPERATIONS.end(),op)!=SERVICE_OPERATIONS.end(); }
+ inline bool AllowedOperation(std::string_view op)
+@@ -72,6 +72,17 @@ inline bool DecodeRequestIdentifiers(Json& request)
+   // profile ID. Keep the existing numeric identifier contract everywhere else.
+   const auto op=request.value("op",std::string{});
+   if (op=="settingsRead" || op=="buildInfo") return request.size()==2;
++  if (op=="videoAnalyzer")
++  {
++    if (!request.contains("seq") || !DecodeIdentifier(request["seq"]))
++      return false;
++    if (request.size()==3)
++      return true;
++    if (!request.contains("picture") || !DecodeIdentifier(request["picture"]))
++      return false;
++    return request.size()==4 || (request.size()==5 && request.contains("freeze") &&
++                                request["freeze"].is_boolean());
++  }
+   if (op=="settingsApply")
+     return request.size()==6 && request.contains("id") && request["id"].is_string() &&
+            request["id"].get_ref<const std::string&>().size()<=64 &&
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index defcae2..aed7290 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -24,6 +24,7 @@
+ #include "cores/AudioEngine/Utils/AEUtil.h"
+ #include "cores/VideoSourceSideData.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
++#include "cores/VideoPlayer/DVDCodecs/Video/DVStreamTelemetry.h"
+ #include "windowing/WinSystem.h"
+ #include "windowing/GraphicContext.h"
+ #ifdef HAVE_GBM
+@@ -44,6 +45,7 @@
+ #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h"
+ #include "rendering/capture/CaptureService.h"
++#include "rendering/capture/StudioVideoAnalyzer.h"
+ #include "rendering/capture/CaptureConvert.h"
+ #include "guilib/FFmpegImage.h"
+ #include "guilib/TextureFormats.h"
+@@ -78,7 +80,7 @@ bool IsStudioAsset(const std::string& path)
+ {
+   return path == "/cb1" || path == "/cb1/" || path == "/cb1/index.html" ||
+       path == "/cb1/studio.js" || path == "/cb1/studio.css" ||
+-      path == "/cb1/studio-language.js" || LocaleAsset(path);
++      path == "/cb1/studio-language.js" || path == "/cb1/studio-analyzer.js" || LocaleAsset(path);
+ }
+ Json Error(const char* reason) { return {{"version",1},{"ok",false},{"reason",reason}}; }
+ #if defined(HAVE_DVBRIDGE)
+@@ -502,6 +504,41 @@ Json Catalogue(const Json& request,std::string_view op)
+   list["circuits"]=std::move(circuits);list["descriptors"]=std::move(descriptors);
+   return list;
+ }
++Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze)
++{
++  using namespace KODI::RENDERING::CAPTURE;
++  const auto stream = DVBRIDGE::StreamTelemetry::Read();
++  auto& cache = CServiceBroker::GetDataCacheCore();
++  const auto info = cache.GetVideoProcessingInfo();
++  const auto& f = info.output;
++  const AnalyzerKey key{cache.GetVideoProcessingGeneration(),
++                        f.stream,f.selectionRevision,f.toneCurveId,f.toneCurveRevision};
++  const auto page = VideoAnalyzer().Read(since, StudioVideoAnalyzer::Clock::now(), key, picture, freeze);
++  auto history = Json::array();
++  for (const auto& p : page.history)
++    history.push_back({{"picture",std::to_string(p.picture)},{"seconds",p.seconds},{"peak",p.measuredPeak},
++                       {"output",p.outputPeak},{"dtm",p.dtmPeak}});
++  Json result{{"version",1},{"ok",true},{"seq",page.sequence},{"generation",key.generation},
++              {"stream",key.stream},{"selectionRevision",key.selection},{"id",key.curve},
++              {"profileRevision",key.revision},{"history",std::move(history)},
++              {"dropped",stream.dropped},{"skipped",stream.skipped}};
++  const auto scope = [](const AnalyzerScope& s) {
++    return Json{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
++  };
++  if (page.scope && page.scope->input)
++    result["input"] = scope(*page.scope->input);
++  if (page.scope && page.scope->output)
++    result["output"] = scope(*page.scope->output);
++  if (page.clipping)
++  {
++    const auto& mask = *page.clipping;
++    result["clipping"] = {{"picture",picture},{"width",mask.width},{"height",mask.height},
++                          {"valid",mask.valid},{"highlights",mask.highlights},{"shadows",mask.shadows},
++                          {"cells",mask.cells}};
++  }
++  return result;
++}
++
+ Json Dispatch(const Json& request)
+ {
+   const auto op=request.value("op",std::string{});
+@@ -540,6 +577,8 @@ Json Dispatch(const Json& request)
+   }
+   if(op=="settingsRead" || op=="settingsApply")
+     return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
++  if(op=="videoAnalyzer")return ReadVideoAnalyzer(request["seq"].get<uint64_t>(),
++      request.value("picture",uint64_t{}),request.value("freeze",false));
+   if(op=="capture")return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() && request["framePeak"].get<bool>());
+   if(op=="logRead" || op=="logDownload" || op=="sharePrepare" || op=="shareCreate")return CB1::Studio::HandleStudioLogRequest(request);
+   if(op=="playback")return OnNativeOwner([request]{return PlaybackCommand(request);});
+@@ -583,7 +622,10 @@ void CHTTPStudioHandler::SetOwnerAccess(bool allowed)
+ {
+ #if defined(HAVE_DVBRIDGE)
+   if (!allowed)
++  {
+     studioAccessEpoch.fetch_add(1, std::memory_order_relaxed);
++    KODI::RENDERING::CAPTURE::VideoAnalyzer().Reset();
++  }
+   studioOwnerQueue.SetAccess(allowed);
+ #endif
+ }
+@@ -721,6 +763,7 @@ MHD_RESULT CHTTPStudioHandler::HandleRequest()
+   if(path=="/cb1" || path=="/cb1/" || path=="/cb1/index.html"){asset="index.html";type="text/html; charset=utf-8";}
+   else if(path=="/cb1/studio.js"){asset="studio.js";type="text/javascript; charset=utf-8";}
+   else if(path=="/cb1/studio.css"){asset="studio.css";type="text/css; charset=utf-8";}
++  else if(path=="/cb1/studio-analyzer.js"){asset="studio-analyzer.js";type="text/javascript; charset=utf-8";}
+   else if(path=="/cb1/studio-language.js"){asset="studio-language.js";type="text/javascript; charset=utf-8";}
+   else if(LocaleAsset(path)){asset=path.substr(LOCALE_PREFIX.size(),path.size()-LOCALE_PREFIX.size()-3);type="text/plain; charset=utf-8";}
+   else return Reply("Not found","text/plain",MHD_HTTP_NOT_FOUND);
+diff --git a/xbmc/rendering/capture/StudioVideoAnalyzer.h b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+new file mode 100644
+index 0000000..db09459
+--- /dev/null
++++ b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+@@ -0,0 +1,259 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <atomic>
++#include <chrono>
++#include <cmath>
++#include <cstdint>
++#include <deque>
++#include <mutex>
++#include <optional>
++#include <string>
++#include <vector>
++
++namespace KODI::RENDERING::CAPTURE
++{
++struct AnalyzerKey
++{
++  uint64_t generation{}, stream{}, selection{}, curve{}, revision{};
++  bool operator==(const AnalyzerKey&) const = default;
++};
++
++struct AnalyzerImage
++{
++  // Raster order, normalized to the active picture. Negative samples are missing.
++  unsigned width{}, height{};
++  std::vector<float> luminance;
++};
++
++struct AnalyzerScope
++{
++  static constexpr unsigned Bins = 64;
++  static constexpr unsigned Columns = 64;
++  static constexpr unsigned Levels = 40;
++  std::array<unsigned, Bins> histogram{};
++  std::array<unsigned, Columns * Levels> waveform{};
++  float peak{-1}, mean{-1};
++};
++
++inline AnalyzerScope AnalyzeStudioImage(const AnalyzerImage& image)
++{
++  AnalyzerScope scope;
++  if (!image.width || !image.height || image.luminance.size() != image.width * image.height)
++    return scope;
++
++  double sum = 0;
++  unsigned count = 0;
++  for (unsigned i = 0; i < image.luminance.size(); ++i)
++  {
++    const float nits = image.luminance[i];
++    if (!std::isfinite(nits) || nits < 0)
++      continue;
++
++    scope.peak = std::max(scope.peak, nits);
++    sum += nits;
++    ++count;
++    // Keep signal black in its own bin. The others cover 0.001 to 10000 nits.
++    const float normalized = (std::log10(std::max(nits, 0.001f)) + 3.0f) / 7.0f;
++    const unsigned bin = nits == 0 ? 0 : 1 + std::min(62u, unsigned(normalized * 63));
++    ++scope.histogram[bin];
++    const unsigned column = (i % image.width) * AnalyzerScope::Columns / image.width;
++    const unsigned level = std::min(AnalyzerScope::Levels - 1,
++                                    unsigned(normalized * AnalyzerScope::Levels));
++    ++scope.waveform[level * AnalyzerScope::Columns + column];
++  }
++  if (count)
++    scope.mean = static_cast<float>(sum / count);
++  return scope;
++}
++
++struct AnalyzerScopes
++{
++  std::optional<AnalyzerScope> input, output;
++};
++
++struct AnalyzerClipping
++{
++  unsigned width{}, height{}, valid{}, highlights{}, shadows{};
++  std::string cells;
++};
++
++inline std::optional<AnalyzerClipping> CompareStudioImages(const AnalyzerImage& input,
++                                                           const AnalyzerImage& output,
++                                                           float target)
++{
++  const auto count = input.width * input.height;
++  if (!input.width || !input.height || !std::isfinite(target) || target <= 0 ||
++      input.width != output.width || input.height != output.height ||
++      input.luminance.size() != count || output.luminance.size() != count)
++    return {};
++
++  AnalyzerClipping mask{input.width,input.height,0,0,0,std::string(count,'0')};
++  const float high = target - std::max(0.005f, target * .0001f);
++  for (unsigned i = 0; i < count; ++i)
++  {
++    const float from = input.luminance[i], to = output.luminance[i];
++    if (!std::isfinite(from) || !std::isfinite(to) || from < 0 || to < 0)
++      continue;
++
++    ++mask.valid;
++    const auto atLimit = [high](float nits) { return nits >= high ? '1' : nits <= .001f ? '2' : '0'; };
++    const char limit = atLimit(to);
++    if (limit == '0')
++      continue;
++
++    // Reaching a bound is expected. Evidence of collapse requires a
++    // different source luminance at a nearby sample mapped to the same bound.
++    const std::array<unsigned,4> neighbors{i % input.width ? i-1 : i,
++        i % input.width + 1 < input.width ? i+1 : i, i >= input.width ? i-input.width : i,
++        i+input.width < count ? i+input.width : i};
++    for (const unsigned peer : neighbors)
++    {
++      const float otherFrom = input.luminance[peer], otherTo = output.luminance[peer];
++      const float difference = std::max(limit == '2' ? .005f : .03f, from*.01f);
++      if (peer != i && otherFrom >= 0 && otherTo >= 0 && std::isfinite(otherFrom) &&
++          std::isfinite(otherTo) && std::abs(otherFrom-from) >= difference &&
++          atLimit(otherTo) == limit && std::abs(otherTo-to) <= .002f)
++      {
++        mask.cells[i] = limit;
++        if (limit == '1')
++          ++mask.highlights;
++        else
++          ++mask.shadows;
++        break;
++      }
++    }
++  }
++  return mask.valid ? std::optional{std::move(mask)} : std::nullopt;
++}
++
++struct AnalyzerPoint
++{
++  uint64_t picture{};
++  double seconds{};
++  float measuredPeak{-1}, outputPeak{-1}, dtmPeak{-1};
++  uint64_t sequence{};
++};
++
++class StudioVideoAnalyzer
++{
++public:
++  using Clock = std::chrono::steady_clock;
++
++  struct Page
++  {
++    uint64_t sequence{};
++    std::vector<AnalyzerPoint> history;
++    std::optional<AnalyzerScopes> scope;
++    std::optional<AnalyzerClipping> clipping;
++  };
++
++  bool Active(Clock::time_point now = Clock::now()) const
++  {
++    return now.time_since_epoch().count() < m_until.load(std::memory_order_relaxed);
++  }
++
++  Page Read(uint64_t since, Clock::time_point now, const AnalyzerKey& current,
++            uint64_t picture = 0, bool freeze = false)
++  {
++    std::unique_lock lock(m_mutex);
++    m_until.store((now + std::chrono::milliseconds(750)).time_since_epoch().count(),
++                  std::memory_order_relaxed);
++    if (m_key != current)
++    {
++      m_key = current;
++      m_history.clear();
++      m_masks.clear();
++      m_scopes.clear();
++      m_scope.reset();
++    }
++
++    Page page;
++    page.sequence = m_sequence;
++    for (const auto& point : m_history)
++      if (point.sequence > since)
++        page.history.push_back(point);
++    if (freeze)
++    {
++      for (const auto& [serial, scope] : m_scopes)
++        if (serial == picture)
++        {
++          page.scope = scope;
++          break;
++        }
++    }
++    else if (!page.history.empty())
++      page.scope = m_scope;
++    if (picture)
++      for (const auto& [serial, mask] : m_masks)
++        if (serial == picture)
++        {
++          page.clipping = mask;
++          break;
++        }
++    return page;
++  }
++
++  void Publish(const AnalyzerKey& key,
++               AnalyzerPoint point,
++               std::optional<AnalyzerScopes> scope,
++               Clock::time_point now = Clock::now(),
++               std::optional<AnalyzerClipping> mask = {})
++  {
++    if (!Active(now) || !key.generation || !point.picture || !std::isfinite(point.seconds))
++      return;
++
++    std::unique_lock lock(m_mutex);
++    if (m_key != key || !Active(now) ||
++        (!m_history.empty() && point.picture <= m_history.back().picture))
++      return;
++
++    point.sequence = ++m_sequence;
++    m_history.push_back(point);
++    if (m_history.size() > 360)
++      m_history.pop_front();
++    if (scope)
++    {
++      m_scopes.emplace_back(point.picture, *scope);
++      if (m_scopes.size() > 96)
++        m_scopes.pop_front();
++    }
++    m_scope = std::move(scope);
++    if (mask)
++    {
++      m_masks.emplace_back(point.picture, std::move(*mask));
++      if (m_masks.size() > 96)
++        m_masks.pop_front();
++    }
++  }
++
++  void Reset()
++  {
++    std::unique_lock lock(m_mutex);
++    m_until.store(0, std::memory_order_relaxed);
++    m_history.clear();
++    m_masks.clear();
++    m_scopes.clear();
++    m_key = {};
++    m_scope.reset();
++  }
++
++private:
++  std::atomic<Clock::duration::rep> m_until{};
++  std::mutex m_mutex;
++  AnalyzerKey m_key;
++  uint64_t m_sequence{};
++  std::deque<AnalyzerPoint> m_history;
++  std::deque<std::pair<uint64_t,AnalyzerClipping>> m_masks;
++  std::deque<std::pair<uint64_t,AnalyzerScopes>> m_scopes;
++  std::optional<AnalyzerScopes> m_scope;
++};
++
++inline StudioVideoAnalyzer& VideoAnalyzer()
++{
++  static StudioVideoAnalyzer analyzer;
++  return analyzer;
++}
++} // namespace KODI::RENDERING::CAPTURE
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 5a9b6cd..bc2dc9f 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -975,6 +975,9 @@ bool CWinSystemGbmGLESContext::CompleteNativeCurveFrame(bool accepted)
+     if (frame.circuit==CB1::ToneCurves::CurveCircuit::Hdr10PlusNative && !frame.pixelsChanged)
+       frame.reason=HDR10PlusCurveBlocked(frame.generation,frame.selectionRevision) ? m_plusBlockedReason : m_plusUIReason.load();
+   }
++  if (KODI::RENDERING::CAPTURE::VideoAnalyzer().Active())
++    m_nativeAnalyzer.Presented({frame.generation,frame.generation,frame.selectionRevision,
++                                frame.curveId,frame.profileRevision},frame.serial,accepted);
+   const bool finished = FinishOutputCurveSwitch(frame.generation, frame.selectionRevision, accepted);
+   if (accepted)
+   {
+@@ -1295,7 +1298,7 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+       else if (asynchronous || pascal)
+         std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)->FlipPageTransactional(nullptr);
+     }
+-    const bool confirmed = m_dvBridge && m_dvBridge->Presented(presented,submitted);
++    const bool confirmed = m_dvBridge && m_dvBridge->Presented(presented,submitted,m_cb1PageSource.Valid());
+     if (submitted.requireHDR10Plus && confirmed) m_plusBlockedGeneration=0;
+     if (submitted.requireHDR10Plus && !confirmed)
+     {
+@@ -1489,7 +1492,7 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+       }
+       else if (asynchronous) drm->FlipPageTransactional(nullptr);
+     }
+-    const bool studioConfirmed = m_dvBridge && m_dvBridge->Presented(presented,submitted);
++    const bool studioConfirmed = m_dvBridge && m_dvBridge->Presented(presented,submitted,m_cb1PageSource.Valid());
+     if (studioConfirmed)
+     {
+       if (m_studioCapturePending)
+@@ -2088,6 +2091,8 @@ bool CWinSystemGbmGLESContext::CompleteDVBridgePage(int timeoutMs)
+     m_dvModeSwitchDeferred = drm && drm->CanWaitForCB1Page();
+     return false;
+   }
++  if (m_dvBridge)
++    m_dvBridge->ConfirmStudioAnalyzerPage();
+   if (m_cb1PageSource.Valid())
+   {
+     m_cb1DisplayedSource = m_cb1PageSource;
+@@ -5249,6 +5254,13 @@ KODI::RENDERING::CAPTURE::StudioFrameIdentity KODI::WINDOWING::GBM::StudioScreen
+   return gbm ? gbm->StudioScreenshotIdentity() : KODI::RENDERING::CAPTURE::StudioFrameIdentity{};
+ }
+ 
++void CWinSystemGbmGLESContext::StageNativeAnalyzer(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,
++    KODI::RENDERING::CAPTURE::AnalyzerPoint point, const int (&region)[4],
++    const CB1::ToneCurves::NativePeakSignal& signal, bool passthrough)
++{
++  m_nativeAnalyzer.Queue(key, point, region, signal, passthrough);
++}
++
+ void CWinSystemGbmGLESContext::StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id,
+     float inputNits, float outputNits, std::array<float, 3> dynamic)
+ {
+@@ -6350,6 +6362,9 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
+     std::lock_guard lock(m_dvCapabilityMutex);
+     m_dvOutputTimings.clear();
+   }
++#ifdef HAVE_DVBRIDGE
++  m_nativeAnalyzer.Reset();
++#endif
+   if (!CWinSystemGbmEGLContext::DestroyWindowSystem()) return false;
+   std::lock_guard lock(m_dvCapabilityMutex);
+   const auto generation = m_dvCapabilities.generation + 1;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index 32269dd..a245e34 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -22,6 +22,7 @@
+ #ifdef HAVE_DVBRIDGE
+ #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+ #include "StudioManagedCapture.h"
++#include "cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h"
+ #include "drm/DVBridgeState.h"
+ #include "ModeChangeHold.h"
+@@ -252,6 +253,9 @@ public:
+   float StudioSourcePeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
+   float StudioOutputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
+   std::array<float, 3> StudioDynamicPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const;
++  void StageNativeAnalyzer(const KODI::RENDERING::CAPTURE::AnalyzerKey& key,
++      KODI::RENDERING::CAPTURE::AnalyzerPoint point, const int (&region)[4],
++      const CB1::ToneCurves::NativePeakSignal& signal, bool passthrough);
+   void StageNativeStudioPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id,
+                             float inputNits, float outputNits, std::array<float, 3> dynamic);
+   bool IsDVBridgeScreenshotSDR() const
+@@ -420,6 +424,7 @@ private:
+     std::array<float, 3> dynamic;
+   };
+   std::optional<NativeStudioPeaks> m_nativeStudioPeak;
++  CB1::ToneCurves::NativeVideoAnalyzer m_nativeAnalyzer;
+   std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;
+   bool RetireDVContext();
+   bool ComposeDVPQGUI();

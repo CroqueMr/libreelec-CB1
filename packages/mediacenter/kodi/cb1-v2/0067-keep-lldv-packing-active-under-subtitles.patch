@@ -1,0 +1,69 @@
+From 7f4f0eb3457df82045126ccf751315e5d50bfa3a Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 15:27:14 +0100
+Subject: [PATCH] Keep LLDV packing active under subtitles
+
+---
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.cpp    |  4 +++-
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp     | 14 +++++++++-----
+ 2 files changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 2ee68b5..e703215 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -4471,10 +4471,12 @@ bool CDVBridgeGLES::PreparePlayerLed(const pl_frame& source, const CDVMetadataBu
+       auto& cpu = *m_playerLedCpu;
+       if (const auto slot = cpu.Reserve())
+       {
++        const auto* gui = m_nativeOverlayEnabled ? &m_nativeOverlay : nullptr;
+         if (dvbridge_render_player_led_host_curve(m_renderer, &policy, &source, metadata.Data(),
+               metadata.Size(), pts, elPts, cpu.scratch, cpu.slots[*slot].host,
+-              &m_playerLedPlan, cpu.slots[*slot].activeRows, curve) == CB1_MASTER_READY)
++              &m_playerLedPlan, cpu.slots[*slot].activeRows, gui, curve) == CB1_MASTER_READY)
+         {
++          m_guiComposed = gui != nullptr;
+           cpu.prepared = slot;
+           return true;
+         }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 5a9b6cd..da1963f 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -5521,10 +5521,14 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+                 (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
+           : overlayVisible;
+   m_dvBridge->SetOverlayVisibility(overlayVisible, requiresFullRaster);
++  // A subtitle-only draw can stay in the packed carrier across cue changes.
++  const bool playerLedSubtitles = m_dvBridge->PlayerLed() && enhancement && subtitlesOnly &&
++      !m_dvOverlayRequiresFullRaster;
+   // Prime the subtitle shader once; empty frames retain the lean native shader.
+   // Captures and PQ subtitles still use the separate composition pass.
+-  const bool playerLedGui = m_dvBridge->PlayerLed() && !capturing && fullGUI &&
+-      !m_dvOverlays && !m_dvPQSubtitleDraws && GetOutputBitDepth() == 8 &&
++  const bool playerLedGui = m_dvBridge->PlayerLed() && !capturing &&
++      (playerLedSubtitles || (fullGUI && !m_dvOverlays && !m_dvPQSubtitleDraws)) &&
++      GetOutputBitDepth() == 8 &&
+       GetGfxContext().GetStereoMode() == RenderStereoMode::OFF &&
+       (!capture || capture->TakeActive(KODI::RENDERING::CAPTURE::CaptureContent::VIDEO).empty());
+   const bool nativeOverlay = !m_hdrConversion &&
+@@ -5535,8 +5539,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+       nativeOverlay ? (pqSubtitles ? m_dvPQSubtitleFbo.Texture() : m_guiFbo.Texture()) : 0,
+       nativeOverlay ? m_compositeShader->GetDegammaTexture() : 0,
+       nativeOverlay ? m_compositeShader->GetTransferTexture() : 0,
+-      fullGUI && !enhancedSubtitles ? CRect(0,0,m_nWidth,m_nHeight) : m_dvSubtitleBounds,
+-      fullGUI && !enhancedSubtitles ? m_dvGUIContentGeneration : m_dvSubtitleContent,
++      fullGUI && !enhancedSubtitles && !playerLedSubtitles ? CRect(0,0,m_nWidth,m_nHeight) : m_dvSubtitleBounds,
++      fullGUI && !enhancedSubtitles && !playerLedSubtitles ? m_dvGUIContentGeneration : m_dvSubtitleContent,
+       pqSubtitles, true);
+   if (std::getenv("CB1_PRESENTATION_AUDIT"))
+   {
+@@ -5722,7 +5726,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+   }
+   const bool allowAsync = CB1AsyncAvailable() && !capturing;
+   m_dvBridge->EnablePlayerLedCpu(m_dvBridge->PlayerLed() && GetOutputBitDepth() == 8 &&
+-      allowAsync && overlayFree &&
++      allowAsync && (overlayFree || (playerLedSubtitles && nativeSubtitles)) &&
+       enhancement && player && player->GetPlaySpeed() == 1 && m_GBM ?
+       m_GBM->GetDevice().Get() : nullptr, studioCapture && !capturing);
+ #ifdef CB1_HAS_HDR10_AI

@@ -1,0 +1,66 @@
+Subject: [PATCH] nvidia: expose packed 12-bit LLDV on R580 HDMI
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index aa977f6..6956f4c 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -310,7 +310,7 @@ static int nv_cb1_set_property(struct drm_connector *c, struct drm_connector_sta
+     struct nv_drm_device *d = to_nv_device(c->dev);
+     struct nv_cb1_connector_state *ns = nv_cb1_state(s);
+     if (p == d->cb1_lldv_format_property) {
+-        if (val > 2) return -EINVAL;
++        if (val > 3) return -EINVAL;
+         ns->lldv_format = val;
+         return 0;
+     }
+@@ -575,7 +575,8 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+     const struct drm_edid *edid = nv_connector->edid;
+     const struct drm_display_mode *mode = &state->mode;
+     struct dvbridge_sink_caps caps;
+-    const bool native = nv_cb1_state((struct drm_connector_state *)conn)->lldv_format == 2;
++    const u8 format = nv_cb1_state((struct drm_connector_state *)conn)->lldv_format;
++    const bool native = format == 2;
+     const struct drm_plane_state *plane =
+         drm_atomic_get_new_plane_state(commit, crtc->primary);
+ 
+@@ -607,11 +608,13 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+         plane->color_pipeline)
+         return false;
+ 
+-    if (native) {
++    if (native && !nv_drm_native_lldv_422(connector))
++        return false;
++    if (native || format == 3) {
+         const struct nv_drm_plane_state *np = to_nv_drm_plane_state_const(plane);
+         const struct nv_drm_crtc_state *nc = to_nv_crtc_state_const(state);
+-        if (!nv_drm_native_lldv_422(connector) ||
+-            np->input_colorspace != NV_DRM_INPUT_COLOR_SPACE_NONE ||
++
++        if (np->input_colorspace != NV_DRM_INPUT_COLOR_SPACE_NONE ||
+             np->hdr_output_metadata || np->lms_ctm || np->lms_to_itp_ctm ||
+             np->itp_to_lms_ctm || np->blend_ctm || np->degamma_lut || np->tmo_lut ||
+             np->degamma_tf > NV_DRM_TRANSFER_FUNCTION_LINEAR || nc->regamma_lut ||
+@@ -619,7 +622,8 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+             return false;
+     }
+     caps = dvbridge_parse_edid((const u8 *)drm_edid_raw(edid), drm_edid_size(edid));
+-    return dvbridge_lldv_422(caps) && !caps.legacy_vsif;
++    return dvbridge_lldv_422(caps) && !caps.legacy_vsif &&
++           (format != 3 || dvbridge_lldv_422_12(caps));
+ }
+ 
+ static int
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+index 3ce137d..9d2c3bb 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+@@ -664,7 +664,8 @@ static int nv_drm_create_properties(struct nv_drm_device *nv_dev)
+     {
+         static const struct drm_prop_enum_list formats[] = {
+             {0, "Off"}, {1, "YCbCr 4:2:2 10 bits forced"},
+-            {2, "YCbCr 4:2:2 10 bits RGB10 lab"}
++            {2, "YCbCr 4:2:2 10 bits RGB10 lab"},
++            {3, "YCbCr 4:2:2 12 bits packed"}
+         };
+         nv_dev->cb1_lldv_format_property = drm_property_create_enum(nv_dev->dev,
+             DRM_MODE_PROP_ATOMIC, "CB1_LLDV_FORMAT", formats, ARRAY_SIZE(formats));

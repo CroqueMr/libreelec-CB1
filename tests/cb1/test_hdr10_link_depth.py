@@ -39,6 +39,7 @@ class HDR10LinkDepthTests(unittest.TestCase):
 #define HAVE_DVBRIDGE
 extern "C" {
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 }
@@ -133,12 +134,26 @@ using std::uint64_t;
 constexpr std::array<uint64_t,4> MAX_BPC_VALUES{0,8,10,12};
 constexpr auto MAX_BPC="max bpc";
 constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
+constexpr auto SDR_HDMI_FORMAT="CB1_SDR_HDMI_FORMAT";
+constexpr auto HDR10_DEEP_COLOR="DVBRIDGE_HDR10_DEEP_COLOR";
 struct Connector {
-  bool guard=false; uint64_t current=8;
+  bool guard=false, packedHDR10=false;
+  uint64_t current=8, hdr10Guard=0, sdrFormat=0;
   std::string GetType() const { return "HDMI-A"; }
   bool SupportsProperty(const char*) const { return true; }
   std::optional<uint64_t> GetPropertyValue(std::string s) const
-  { return s==SDR_BT2020_DEEP_COLOR ? guard : current; }
+  {
+    if (s==SDR_BT2020_DEEP_COLOR) return guard;
+    if (s==SDR_HDMI_FORMAT) return sdrFormat;
+    if (s==HDR10_DEEP_COLOR) return hdr10Guard;
+    return current;
+  }
+  std::optional<uint64_t> GetPropertyEnumValue(std::string property, std::string label) const
+  {
+    if (property==HDR10_DEEP_COLOR && label=="YCbCr 4:2:2 12 bits packed" && packedHDR10)
+      return 2;
+    return {};
+  }
   std::optional<std::pair<uint64_t,uint64_t>> GetRangePropertyLimits(const char*) const
   { return std::pair<uint64_t,uint64_t>{8,16}; }
 };
@@ -149,6 +164,7 @@ struct Snapshot {
   std::optional<uint64_t> Before(std::string s) const {
     if (!Captured()) return {};
     if (s==SDR_BT2020_DEEP_COLOR) return wasWide;
+    if (s==SDR_HDMI_FORMAT) return 0;
     return before;
   }
 };
@@ -167,8 +183,18 @@ int main() {
   w.m_cb1ConnectorState.before.reset(); w.m_maxBpc=0;
   w.drm.c.guard=true; w.drm.c.current=10;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
-  w.drm.c.guard=false; w.drm.c.current=8;
+  w.drm.c.guard=false; w.drm.c.sdrFormat=5;
+  w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
+  w.drm.c.sdrFormat=0; w.drm.c.current=8;
   w.m_dvState.before=10; w.m_dvState.wasWide=true; w.m_cb1ConnectorState.before=8;
+  w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
+  w.m_dvState.before.reset();
+  w.m_cb1ConnectorState.before=12;
+  w.drm.c.hdr10Guard=2;
+  w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
+  w.drm.c.packedHDR10=true;
+  w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==12);
+  w.drm.c.hdr10Guard=0;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
 }
 """.replace("@EFFECTIVE@", effective).replace("@REFRESH@", methods[0])
