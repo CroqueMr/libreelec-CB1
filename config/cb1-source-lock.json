@@ -16,7 +16,7 @@
     ".github/workflows/cb1-source-checks.yml": "3847affcfe205f1e27445a84c11e82d4ab9d70a35e4029dfec05352c90f873f8",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "1d7820275d5317a80cd778cc765c5dcc00212a115af00b644f786fff109c2b4e",
-    "README.md": "98a8bc3ab932a3884a289dca50ebc6de5e06fd9fbfa8bd0e701a56ac29d66e2e",
+    "README.md": "de83e750c6aa8b8ae25736c052fa7236654f1f966ab4ce2eaafc1ee25311c17b",
     "config/cb1-patch-index.json": "9dd3d1950f3e7f47da2af4e42f622bd2650e5320019a7be3d7ce07a1a18695c0",
     "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
