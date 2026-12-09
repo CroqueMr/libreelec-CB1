@@ -183,6 +183,8 @@
     "packages/mediacenter/kodi/cb1-v2/0057-studio-native-output-controls.patch": "a4610b0a5464c1d962143c27da636c0155556415c1396811c792ef7a765968b4",
     "packages/mediacenter/kodi/cb1-v2/0058-pass-the-reported-lldv-trim-gamut.patch": "8ae0a3c34650e2f287a4829e7fdcd7591d30291fa17b1b2030c20fe2fbfe59ab",
     "packages/mediacenter/kodi/cb1-v2/0059-preserve-reported-lldv-primaries-for-trims.patch": "1f4fc6ba3c5730f1eaa0e70990c585e869985a277170b15265ad094685b64b4c",
+    "packages/mediacenter/kodi/cb1-v2/0114-fix-xbmcgui-action-ne-comparison.patch": "bbf9626a6099c4f64f958808333326947fad6d5e36a1fe6f8b2e00034967170e",
+    "tests/cb1/test_action_richcompare.py": "34d10700d141d0a1bc5c0c2f7e21573aa20a2b483ef9c39c7a202cddeacc6827",
     "packages/mediacenter/kodi/cb1-v2/0060-show-executed-lldv-tone-detail.patch": "37c7809c1dba53ed9f264d8f2b8c8b33c1193ea4ee0c45a460851478fcf8b1cc",
     "packages/mediacenter/kodi/cb1-v2/0061-show-lldv-l2-groups-from-rendered-coverage.patch": "734bcf25a448f10074374d5880a4848f66852b525830e5e76868aa2476c9361e",
     "packages/mediacenter/kodi/cb1-v2/0062-explain-hdr10-lldv-l2-profile-bypass.patch": "384615ccd1588e2fa18b71d556b5df88a7113ba825dec0d8862fcafb5adf84ae",
