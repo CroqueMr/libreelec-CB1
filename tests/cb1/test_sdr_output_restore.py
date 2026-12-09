@@ -25,11 +25,19 @@ class SDRRestoreTests(unittest.TestCase):
 #include <string>
 #include <map>
 #include <vector>
+#include <chrono>
+#include "windowing/gbm/TVLedEdidRecovery.h"
+using KODI::WINDOWING::GBM::CTVLedEdidRecovery;
+using namespace std::chrono_literals;
+struct CLog{template<class...T>static void Log(T...){}};
 constexpr int DVBRIDGE_DV_IDLE=0,DVBRIDGE_DV_FAILED=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16;
 constexpr int DVBRIDGE_MODE_PLAYER_LED=8;
 constexpr int LOGINFO=0;
 namespace DVBRIDGE {
  bool BetaExtensiveDiagnosticsEnabled(){return false;}
+ uint64_t DiagnosticNowMs(){return 1;}
+ struct OutputPreferences{uint64_t revision=1;};
+ OutputPreferences FrameOutputSettings(){return {};}
  template<class... T>bool DiagnosticLog(T...){return false;}
  enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};
  enum class OutputReason{None,ProcessingPending,RestoreFailed,ActivationFailed,TVLedModeRejected};
@@ -54,7 +62,7 @@ struct CDRMAtomic:DRM{
  bool AddProperty(void*,const char* name,uint64_t value){request[name]=value;return true;}
  void AllowModeset(){}
  unsigned DVActivationFailures(){return failures;}int DVActivationError(){return EINVAL;}
- void FailDVActivation(int){++failures;}bool CanRetryDVActivation(bool){return true;}bool DVActivationModeTestRejected(){return false;}
+ void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}bool CanRetryDVActivation(bool){return true;}bool DVActivationModeTestRejected(){return false;}
  bool FlipPageTransactional(void*,bool){++commits;attempts.push_back(request);request.clear();return accept;}
 };
 struct CDVBridgeState{enum class Backend{KERNEL,NVIDIA};bool captured=true;
@@ -72,6 +80,9 @@ struct Surface{Surface& GetDevice(){return *this;}Surface& GetSurface(){return *
  void EndTransactionalMode(){}};
 struct Picture{int color_transfer=16;struct{unsigned informationGeneration=1;}doviSourceInfo;};
 struct Window{
+ CTVLedEdidRecovery m_tvLedEdidRecovery;
+ struct {void Set(std::chrono::milliseconds){}} m_lldvEdidRefresh;
+ CTVLedEdidRecovery::Result PollTVLedEdid(){return CTVLedEdidRecovery::Result::Failed;}
  bool CanPresentNativeCurve(){return true;}
  bool CompleteNativeCurveFrame(bool){return false;}
  template<class F>bool SubmitNativeCurveRestore(CDRMAtomic&,F submit){return submit();}
@@ -250,7 +261,7 @@ int main(int argc,char**argv){
             code, binary = root / 'check.cpp', root / 'check'
             code.write_text(program)
             built = subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
-                                    '-fsanitize=address,undefined', str(code), '-o', str(binary)],
+                                    '-fsanitize=address,undefined', '-I'+str(TREE/'xbmc'), str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             for scenario in ('ordinary', 'stop', 'completion', 'recovery', 'fence', 'rebind', 'poll',
@@ -322,6 +333,7 @@ struct CWinSystemGbmEGLContext{
  bool destroyOK=true;bool DestroyWindow(){return destroyOK;}
 };
 struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
+ struct {void Stop(){}} m_tvLedEdidRecovery;
  bool CanPresentNativeCurve(){return true;}
  bool CompleteNativeCurveFrame(bool){return false;}
  template<class F>bool SubmitNativeCurveRestore(CDRMAtomic&,F submit){return submit();}

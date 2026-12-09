@@ -477,7 +477,7 @@ struct CServiceBroker {static Settings* GetSettingsComponent(){static Settings s
 struct Timer {int deadline=0,sets=0;void Set(std::chrono::milliseconds d){deadline=now+d.count();++sets;}
  bool IsTimePast(){return now>=deadline;}};
 using namespace std::chrono_literals;
-namespace DVBRIDGE {enum class OutputRoute {NativeDV,PlayerLed};}
+namespace DVBRIDGE {enum class OutputRoute {NativeDV,PlayerLed}; uint64_t DiagnosticNowMs(){return 0;}}
 struct Resource {int resets=0;void OnResetDisplay(){++resets;}};
 struct Window {
  CHeldModeAnnouncement m_modeAnnouncement;CModeChangeHold m_modeHold;
@@ -490,6 +490,7 @@ struct Window {
  void PresentFrame(bool,bool){}
  void RefreshHDR10LinkDepth(){}
  bool PendingDVStartupEdid() const {return false;}
+ struct {bool Polling(uint64_t) const {return false;}} m_tvLedEdidRecovery;
  bool GetDisplayInfo() const {return false;}
  bool RefreshDisplayInfoForVideo(){return false;}
  void RefreshDVOutputCapabilities(){}
