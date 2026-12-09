@@ -178,7 +178,7 @@ static void *drm_property_create_range(void *dev,int flags,const char *name,unsi
  (void)dev;
  assert(min==0);
  if (!strcmp(name,"CB1_SDR_BT2020_DEEP_COLOR")) {
-  assert(flags==DRM_MODE_PROP_ATOMIC && max==3);
+  assert(flags==DRM_MODE_PROP_ATOMIC && max==AMDGPU_SDR_RGB_AUTO);
   ++sdr_properties;
   return &sdr_properties;
  }

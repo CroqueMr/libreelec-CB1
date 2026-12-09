@@ -48,10 +48,12 @@ class HDR10Transport(unittest.TestCase):
         depth = format_stream.split('stream->out_transfer_func.tf = TRANSFER_FUNCTION_SRGB;', 1)[1]
         depth = depth.split('stream->output_color_space =', 1)[0]
         sdr = (root/'amdgpu_dm.h').read_text()
-        helpers = [function(sdr,'amdgpu_dm_sdr_uses_deep_color'),
-                   function(dv,'amdgpu_dm_sdr_rgb_depth')]
+        sdr_mode = re.search(r'enum amdgpu_sdr_hdmi_mode\s*\{[^}]+};', sdr).group()
+        helpers = [function(sdr, name) for name in ('amdgpu_dm_sdr_is_explicit',
+                   'amdgpu_dm_sdr_is_ycbcr', 'amdgpu_dm_sdr_uses_deep_color')]
         helpers.extend(function(dv,name) for name in ('amdgpu_dm_hdr10_validate',
                    'amdgpu_dm_hdr10_depth','amdgpu_dm_hdr10_422_12_accepted','amdgpu_dm_hdr10_atomic_check',
+                   'amdgpu_dm_sdr_exact_depth','amdgpu_dm_sdr_depth_supported',
                    'amdgpu_dm_sdr_bt2020_validate','amdgpu_dm_sdr_bt2020_stream_valid',
                    'amdgpu_dm_sdr_bt2020_atomic_check'))
         helpers.extend(function(source,name) for name in ('amdgpu_dm_hdr10_tmds',
@@ -65,9 +67,7 @@ class HDR10Transport(unittest.TestCase):
 #include <stdint.h>
 #define EINVAL 22
 #define AMDGPU_HDR10_422_12 2
-#define AMDGPU_SDR_BT2020_AUTO 1
-#define AMDGPU_SDR_RGB_8 2
-#define AMDGPU_SDR_RGB_10 3
+@@SDR_MODE@@
 #define DRM_FORMAT_ABGR16161616 0x38344241
 #define DRM_MODE_FLAG_INTERLACE 1
 #define DRM_MODE_FLAG_DBLSCAN 2
@@ -94,9 +94,10 @@ enum { DRM_MODE_CONNECTOR_HDMIA=1, DRM_MODE_CONNECTOR_WRITEBACK, DRM_MODE_CONNEC
  DRM_CONNECTOR_COLOR_FORMAT_YCBCR420, DISPLAY_DONGLE_DP_HDMI_CONVERTER,
  DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2, DRM_EDID_HDMI_DC_48=4,
  DRM_EDID_YCBCR420_DC_30=1, DRM_EDID_YCBCR420_DC_36=2, DRM_EDID_YCBCR420_DC_48=4,
- DRM_MODE_COLORIMETRY_DEFAULT=0, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC, HDMI_EOTF_SMPTE_ST2084=2,
+ DRM_MODE_COLORIMETRY_DEFAULT=0, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC,
+ DRM_MODE_COLORIMETRY_BT709_YCC, HDMI_EOTF_SMPTE_ST2084=2,
  HDMI_EOTF_TRADITIONAL_GAMMA_SDR=0, COLOR_SPACE_SRGB=3, COLOR_SPACE_2020_RGB_LIMITEDRANGE,
- COLOR_SPACE_2020_RGB_FULLRANGE, COLOR_SPACE_2020_YCBCR_LIMITED, COLOR_SPACE_SRGB_LIMITED,
+ COLOR_SPACE_2020_RGB_FULLRANGE, COLOR_SPACE_2020_YCBCR_LIMITED, COLOR_SPACE_SRGB_LIMITED, COLOR_SPACE_YCBCR709_LIMITED,
  TRANSFER_FUNCTION_SRGB=0, TRANSFER_FUNCTION_PQ, TRANSFER_FUNCTION_HLG, TRANSFER_FUNCTION_HLG12,
  TRANSFER_FUNCTION_GAMMA22 };
 struct drm_display_info { unsigned color_formats; int bpc,max_tmds_clock; bool is_hdmi,has_hdmi_infoframe;
@@ -416,7 +417,7 @@ int main(void)
  state.sdr_bt2020_deep_color=false; cs.active=true;
  assert(amdgpu_dm_sdr_bt2020_atomic_check(&commit)==0);
 }
-'''.replace('@@HELPERS@@','\n'.join(helpers)).replace('@@SELECTOR@@',selector)
+'''.replace('@@SDR_MODE@@', sdr_mode).replace('@@HELPERS@@','\n'.join(helpers)).replace('@@SELECTOR@@',selector)
         .replace('@@ADMISSION@@',admission).replace('@@DEPTH@@',depth))
 
 
@@ -530,6 +531,7 @@ int main(void)
 #include <stdbool.h>
 #include <stddef.h>
 #define EINVAL 22
+#define BIT(n) (1U << (n))
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
 #define DIV_ROUND_CLOSEST(a,b) (((a)+(b)/2)/(b))
@@ -540,15 +542,15 @@ typedef unsigned char u8;
 #define drm_dbg_kms(d,...) ((void)(d))
 #define drm_info(...) ((void)0)
 #define __ratelimit(p) ((void)(p),false)
-enum intel_output_format { INTEL_OUTPUT_FORMAT_RGB, INTEL_OUTPUT_FORMAT_YCBCR420 };
+enum intel_output_format { INTEL_OUTPUT_FORMAT_RGB, INTEL_OUTPUT_FORMAT_YCBCR420, INTEL_OUTPUT_FORMAT_YCBCR444 };
 enum drm_mode_status { MODE_OK, MODE_NO_420, MODE_BAD };
-enum { DRM_MODE_FLAG_DBLCLK=1, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC=2,
+enum { DRM_OUTPUT_COLOR_FORMAT_YCBCR444=1, DRM_MODE_FLAG_DBLCLK=1, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC=2,
  HDMI_EOTF_SMPTE_ST2084=2, DRM_EDID_YCBCR420_DC_30=1, DRM_EDID_YCBCR420_DC_36=2,
  DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2 };
 struct hdr_output_metadata { int metadata_type; struct {int metadata_type,eotf;} hdmi_metadata_type1; };
 struct drm_property_blob { size_t length; void *data; };
 struct drm_hdmi_info {unsigned y420_dc_modes;};
-struct drm_display_info {struct drm_hdmi_info hdmi;unsigned edid_hdmi_rgb444_dc_modes;
+struct drm_display_info {struct drm_hdmi_info hdmi;unsigned edid_hdmi_rgb444_dc_modes,edid_hdmi_ycbcr444_dc_modes,color_formats;
  int max_tmds_clock;bool also420,only420;};
 struct drm_connector {struct drm_display_info display_info;bool ycbcr_420_allowed;};
 struct intel_connector {struct drm_connector base;int dv_log_limit;};
