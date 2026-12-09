@@ -1,5 +1,5 @@
 <p>
-  <img src="docs/cb1/images/libreelec-cb1-studio-header.png" alt="LibreELEC × CB1. Precision video processing for Kodi, with Dolby Vision Master Reference, CB1 Studio and CB1 NScale." width="100%">
+  <img src="docs/cb1/images/libreelec-cb1-studio-header.png" alt="LibreELEC × CB1. Precision video player for Kodi, with Dolby Vision Master Reference, CB1 Studio and CB1 NScale." width="100%">
 </p>
 
 <picture>
