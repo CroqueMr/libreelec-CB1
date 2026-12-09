@@ -936,7 +936,9 @@
     "tests/cb1/test_nscale_viewport_cache.py": "32649aae3d275e7016c0cd41d09be44c9e5690d5c7c53a14c040514d823ba295",
     "packages/mediacenter/kodi/cb1-v2/0064-recover-tv-led-edid.patch": "7af408a0406f318fa5aa84f91c475c521bff046c4ce172fbe0b9f653cac60d71",
     "tests/cb1/test_tvled_edid.py": "6a4b3005fad512e49a640fabc66a18994db52851249f8f10080b6a4e8ea64f40",
-    "tests/cb1/tvled_edid_recovery.cpp": "d3812b143676ac936682d29f7d2827d40b47e3bc80a07444e9b0276af06ef36b"
+    "tests/cb1/tvled_edid_recovery.cpp": "d3812b143676ac936682d29f7d2827d40b47e3bc80a07444e9b0276af06ef36b",
+    "packages/mediacenter/kodi/cb1-v2/0068-fix-audio-start-pts-interpolated.patch": "63c03ef3a9ee416474da8e36a17e54777847d20e6d44b59a54ac7e4d0e3f4fdc",
+    "tests/cb1/test_audio_start_pts.py": "242fc78beda0ba5fed2dd928d6a0ee6c6cdad015196bc0a2c8a01bb04e3e109c"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
