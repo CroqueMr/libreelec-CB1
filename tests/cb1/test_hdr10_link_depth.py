@@ -134,15 +134,17 @@ using std::uint64_t;
 constexpr std::array<uint64_t,4> MAX_BPC_VALUES{0,8,10,12};
 constexpr auto MAX_BPC="max bpc";
 constexpr auto SDR_BT2020_DEEP_COLOR="CB1_SDR_BT2020_DEEP_COLOR";
+constexpr auto SDR_HDMI_FORMAT="CB1_SDR_HDMI_FORMAT";
 constexpr auto HDR10_DEEP_COLOR="DVBRIDGE_HDR10_DEEP_COLOR";
 struct Connector {
   bool guard=false, packedHDR10=false;
-  uint64_t current=8, hdr10Guard=0;
+  uint64_t current=8, hdr10Guard=0, sdrFormat=0;
   std::string GetType() const { return "HDMI-A"; }
   bool SupportsProperty(const char*) const { return true; }
   std::optional<uint64_t> GetPropertyValue(std::string s) const
   {
     if (s==SDR_BT2020_DEEP_COLOR) return guard;
+    if (s==SDR_HDMI_FORMAT) return sdrFormat;
     if (s==HDR10_DEEP_COLOR) return hdr10Guard;
     return current;
   }
@@ -162,6 +164,7 @@ struct Snapshot {
   std::optional<uint64_t> Before(std::string s) const {
     if (!Captured()) return {};
     if (s==SDR_BT2020_DEEP_COLOR) return wasWide;
+    if (s==SDR_HDMI_FORMAT) return 0;
     return before;
   }
 };
@@ -180,7 +183,9 @@ int main() {
   w.m_cb1ConnectorState.before.reset(); w.m_maxBpc=0;
   w.drm.c.guard=true; w.drm.c.current=10;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
-  w.drm.c.guard=false; w.drm.c.current=8;
+  w.drm.c.guard=false; w.drm.c.sdrFormat=5;
+  w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
+  w.drm.c.sdrFormat=0; w.drm.c.current=8;
   w.m_dvState.before=10; w.m_dvState.wasWide=true; w.m_cb1ConnectorState.before=8;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==8);
   w.m_dvState.before.reset();
