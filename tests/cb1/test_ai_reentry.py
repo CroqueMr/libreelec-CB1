@@ -444,7 +444,7 @@ inline void ClearInheritedGLErrors() {}
 #include <string>
 #define CB1_HAS_HDR10_AI
 void cb1_hdr10plus_analysis_reset(int){}
-unsigned sceneClears=0;
+unsigned sceneClears=0, analyzerCancels=0;
 void cb1_hdr10plus_analysis_clear_scene(int handle){if(handle) ++sceneClears;}
 void dvbridge_render_dv_policy_cancel(int){}
 void dvbridge_render_policy_cancel(int){}
@@ -467,14 +467,15 @@ struct Renderer{
  uint64_t m_pendingCurveId=6,m_pendingCurveRevision=7;float m_pendingCurveTarget=1000;
  struct Submission{int sequence;}m_submission{12};
  void ClearFELPrefetch(){}void Summary(const char*){}
+ void FinishStudioAnalyzer(bool accepted){assert(!accepted);++analyzerCancels;}
  void Reset() RESET
  void Cancel() CANCEL
 };
 int main(){
  for(bool active:{false,true}){
-  const auto previousSceneClears=sceneClears;
+  const auto previousSceneClears=sceneClears, previousAnalyzerCancels=analyzerCancels;
   Renderer r;r.m_dvPolicyActive=active;r.Reset();
-  assert(sceneClears==previousSceneClears+1);
+  assert(sceneClears==previousSceneClears+1 && analyzerCancels==previousAnalyzerCancels+1);
   assert(!r.m_pending && !r.m_prepared && !r.m_packed);
   assert(!r.m_asyncEligible && !r.m_submission.sequence);
   assert(!r.m_committedDirectRegrade && !r.m_pendingHDR10NativeProfile);

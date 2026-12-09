@@ -106,7 +106,11 @@ class LocalizationTests(unittest.TestCase):
         language = (studio / 'studio-language.js').read_text(encoding='utf8')
         self.assertIn("esc(t('HDMI format'))", browser)
         self.assertIn("studioSignalLabels(video,languageTag,t)", browser)
-        self.assertIn("'Circuit Profiles':'Útvonalprofilok'", language)
+        self.assertEqual(strings[41519], 'Lejátszási lánc')
+        self.assertTrue(strings[41347].startswith('Válassz '))
+        self.assertIn("BT.709", strings[41271])
+        self.assertIn("'Circuit':'Lejátszási lánc'", language)
+        self.assertIn("'Circuit Profiles':'Lejátszási lánc profiljai'", language)
         self.assertIn("'Dolby Vision LLDV':'Dolby Vision Player-Led (LLDV)'", language)
 
     def test_localized_panel_ids_and_font_provenance(self):

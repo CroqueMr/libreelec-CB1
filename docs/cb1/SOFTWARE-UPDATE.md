@@ -23,6 +23,13 @@ An eligible older version in **Available versions** is marked **Rollback**. It f
 
 To switch builds manually, put a compatible LibreELEC update archive in `/storage/.update` and restart. The manual path uses LibreELEC's compatibility and integrity checks and does not require a CB1 signature. A pending OTA installation takes priority on that boot. A separate USB installer uses its normal installation procedure.
 
+### Preserve settings when switching between R2.0 and R2.1
+
+- A signed update from R2.0.0 keeps the current settings and saves a backup for R2.0.0. Circuit assignments refer to stable identifiers. Changing a displayed name preserves the assignment.
+- A signed rollback across these versions restores the verified R2.0.0 backup before Kodi starts. Settings and profiles saved in R2.1, including assignments to R2.1-only circuits, remain in the R2.1 backup.
+- Updating to the same R2.1 build again keeps changes made in R2.0 by default. To recover the earlier R2.1 settings, stop playback and select **Restore saved settings** under **Settings → LibreELEC → Updates** or **System → Software updates** in Studio. Kodi saves the current settings before restoring the complete snapshot and restarting Kodi. Reconnect to Studio with the password stored in the restored settings.
+- Restoring replaces the active Kodi userdata as a unit. The updater retains both versions of the settings and earlier replaced snapshots under `/storage/.cb1-update/backups/`. For a manual switch using `/storage/.update`, back up userdata separately and restore the snapshot compatible with the target version before starting Kodi.
+
 ## How Kodi verifies an update
 
 The updater reads the public GitHub release list and the signed catalogue. The catalogue authorizes which builds Kodi can offer. Kodi checks the selected build's signed manifest and archive before installation. Downloads and installations require confirmation.
@@ -65,7 +72,7 @@ The same native verifier and upstream Minisign are installed in the initramfs. A
 
 Before updating, with Kodi stopped, the manager backs up userdata (including profiles, databases and add-on settings; thumbnails are reproducible cache and excluded). Media and other storage files are untouched. A rollback across `data_epoch` requires a matching verified profile snapshot. Space for both the current backup and the full restore is checked before confirmation and again after Kodi stops. The destination profile is extracted and synced on storage before arming the update; postboot uses resumable same-filesystem renames before Kodi starts and preserves the previous userdata directory. A profile located on another filesystem or itself mounted is refused before a rollback that would restore it. Installed add-on binaries and externally located files are not snapshotted. Unknown profile file types are refused instead of silently omitting data. After the new build and Kodi service have started, the verified archive is retained in cache; this is a boot-health receipt, not a claim that every video format has been tested. Archive and backup retention consume storage. Explicit cleanup removes only older authenticated update cache entries, retaining the current and most recent previous healthy archive and all profile backups. No user media are removed to make room.
 
-The R2 series uses a new data epoch for Studio profiles and playback assignments. A signed rollback from R2 to R1 requires the verified R1 userdata snapshot captured on upgrade.
+R2.0 uses data epoch 2. R2.1 requires data epoch 3 because its newer Studio profile formats cannot be opened by R2.0. Bump the data epoch when a release can write userdata that a supported rollback target cannot read. A signed rollback across data epochs requires the verified snapshot captured on upgrade.
 
 This is not Secure Boot, A/B or a defense against an attacker controlling root, the bootloader, or the complete storage medium. A deliberate hard factory reset/reformat removes persistent trust history. A client that has already accepted newer metadata rejects an older epoch or sequence. A fresh install or a client that has never seen the replacement can accept older signed metadata, including while disconnected. A permanent catalogue does not guarantee that the server delivered the latest revision. An inaccurate device clock does not affect metadata acceptance. Power loss during in-place flash replacement can prevent boot: keep a trusted external recovery image. No automatic rollback or guarantee of recovery from a broken kernel is claimed.
 

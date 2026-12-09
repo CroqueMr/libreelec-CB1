@@ -1,0 +1,819 @@
+From 62ae1f245bfeab8fd1808760a887800a37b2f7d4 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 16:30:47 +0100
+Subject: [PATCH] kodi: add compact Studio scopes with RGB waveform
+
+---
+ system/cb1-studio/index.html                  | 104 +++++++-----
+ system/cb1-studio/studio-analyzer.js          | 155 ++++++++++++++----
+ system/cb1-studio/studio.css                  | 135 +++++++++++----
+ .../VideoRenderers/DVBridgeGLES.cpp           |  13 +-
+ .../VideoRenderers/NativeStudioPeak.h         |  22 ++-
+ .../httprequesthandler/CB1StudioProtocol.h    |  14 +-
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  18 +-
+ xbmc/rendering/capture/StudioVideoAnalyzer.h  |  39 ++++-
+ 8 files changed, 371 insertions(+), 129 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 2d2f661..84dbf28 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -188,58 +188,76 @@
+         </div>
+         <section class="panel onscreen" id="onscreen">
+           <div class="panel-heading"><h2>Onscreen</h2><div class="onscreen-status"><span id="frame-badge" class="badge" hidden></span><span id="capture-status" class="status">Unavailable</span></div><div class="onscreen-actions"><button id="analyzer-toggle" type="button" aria-pressed="false">Analyzer</button><div class="segmented frame-segments" role="group" aria-label="Frame fit"><button id="frame-crop" aria-pressed="false" title="Crop black bars in the browser">Crop</button><button id="frame-fit" aria-pressed="true" title="Show the full uncropped capture">Full frame</button></div></div></div>
+-          <div id="onscreen-info" class="onscreen-info">
+-            <div class="onscreen-info-side">
+-              <span id="onscreen-input-label">Input</span><strong id="onscreen-input-format">Nothing playing</strong>
+-              <span id="onscreen-input-mode"></span><span id="onscreen-input-detail"></span>
+-            </div>
+-            <div class="onscreen-info-side">
+-              <span id="onscreen-output-label">Output</span><strong id="onscreen-output-format">&#8212;</strong>
+-              <span id="onscreen-output-mode"></span><span id="onscreen-output-detail"></span>
++          <div class="onscreen-stage">
++            <div id="onscreen-info" class="onscreen-info">
++              <div class="onscreen-info-side">
++                <span id="onscreen-input-label">Input</span><strong id="onscreen-input-format">Nothing playing</strong>
++                <span id="onscreen-input-mode"></span><span id="onscreen-input-detail"></span>
++              </div>
++              <div class="onscreen-info-side">
++                <span id="onscreen-output-label">Output</span><strong id="onscreen-output-format">&#8212;</strong>
++                <span id="onscreen-output-mode"></span><span id="onscreen-output-detail"></span>
++              </div>
+             </div>
++            <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
++            <div id="analyzer-sidebar" hidden><details id="analyzer-compare"><summary>Compare</summary></details></div>
++          </div>
++          <div class="onscreen-transport">
++            <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
++            <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
++          </div>
++          <div class="onscreen-comparison">
++            <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div><span class="muted view-format">SDR browser view</span></div>
++            <div class="comparison-switch"><span class="control-label">Compare</span><div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div><div class="comparison-slots" aria-label="Saved comparison profiles">
++              <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
++              <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
++            </div></div>
+           </div>
+-          <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
+-          <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+-          <div class="player-actions"><button data-play="back" disabled>−10s</button><button data-play="pause" disabled>Pause</button><button data-play="forward" disabled>+10s</button><button data-play="stop" disabled>Stop</button><button id="more-player" class="mobile-only">More</button></div>
+-          <div class="compare"><span class="control-label">View</span><div class="segmented view-segments" role="group" aria-label="View"><button id="original" aria-pressed="false" disabled>Original</button><button id="adjusted" aria-pressed="false" disabled>Adjusted</button></div><span class="muted view-format">SDR browser view</span></div>
+-          <div class="comparison-switch"><span class="control-label">Compare</span><div class="segmented profile-segments" role="group" aria-label="Adjusted profile"><button id="compare-view-editable" aria-pressed="true">Editable</button><button id="compare-view-1" aria-pressed="false" disabled>Ref 1</button><button id="compare-view-2" aria-pressed="false" disabled>Ref 2</button></div><div class="comparison-slots" aria-label="Saved comparison profiles">
+-            <label class="compare-slot"><span>Ref 1</span><select id="compare-ref-1" aria-label="Reference 1"><option value="">None</option></select><small id="compare-ref-status-1" role="status"></small></label>
+-            <label class="compare-slot"><span>Ref 2</span><select id="compare-ref-2" aria-label="Reference 2"><option value="">None</option></select><small id="compare-ref-status-2" role="status"></small></label>
+-          </div></div>
+           <section id="video-analyzer" class="video-analyzer" aria-labelledby="analyzer-title" hidden>
+             <header class="analyzer-heading">
+               <h2 id="analyzer-title">Video Analyzer</h2>
+-              <span id="analyzer-status" class="muted" role="status"></span>
+-              <div class="segmented" role="group" aria-label="Measurement mode"><button id="analyzer-live" aria-pressed="true">Live</button><button id="analyzer-freeze" aria-pressed="false">Freeze</button></div>
+-              <button id="analyzer-detach" class="text-button" type="button" aria-label="Detach analyzer" aria-pressed="false">↗</button>
+-              <button id="analyzer-close" class="text-button" type="button" aria-label="Close analyzer">×</button>
++              <div class="analyzer-readings" aria-label="Input to output luminance in nits">
++                <span>Peak <b id="analyzer-input-peak">—</b> → <b id="analyzer-output-peak">—</b> nits</span>
++                <span>Mean <b id="analyzer-input-mean">—</b> → <b id="analyzer-output-mean">—</b> nits</span>
++              </div>
++              <div class="analyzer-mask-controls">
++                <button id="analyzer-highlight-mask" aria-pressed="false" title="Show estimated highlight clipping"><span>Highlight clipping</span><b id="analyzer-highlight-percent">—</b></button>
++                <button id="analyzer-shadow-mask" aria-pressed="false" title="Show estimated shadow clipping"><span>Shadow clipping</span><b id="analyzer-shadow-percent">—</b></button>
++              </div>
++              <div class="analyzer-window-controls">
++                <div class="segmented" role="group" aria-label="Measurement mode"><button id="analyzer-live" aria-pressed="true">Live</button><button id="analyzer-freeze" aria-pressed="false">Freeze</button></div>
++                <button id="analyzer-detach" class="text-button" type="button" aria-label="Detach analyzer" aria-pressed="false">↗</button>
++                <button id="analyzer-close" class="text-button" type="button" aria-label="Close analyzer">×</button>
++              </div>
++              <span id="analyzer-status" class="muted" role="status" hidden></span>
+             </header>
+-            <div class="analyzer-scope-row">
+-              <div>
+-                <div class="analyzer-scope-tools">
+-                  <div class="segmented" role="group" aria-label="Scope"><button id="analyzer-waveform" aria-pressed="true">Waveform</button><button id="analyzer-histogram" aria-pressed="false">Histogram</button></div>
+-                  <select id="analyzer-domain" aria-label="Signal to analyse"><option value="input">Input</option><option value="output" selected>Output</option></select>
+-                  <select id="analyzer-histogram-scale" aria-label="Histogram scale" hidden><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
++            <div class="analyzer-chart-list">
++              <div class="analyzer-chart">
++                <div class="analyzer-chart-heading">
++                  <h3>Scope</h3>
++                  <div class="analyzer-legend" id="analyzer-waveform-legend">
++                    <span class="analyzer-key luma-key">Y</span>
++                    <span class="analyzer-key red-key" hidden>R</span><span class="analyzer-key green-key" hidden>G</span><span class="analyzer-key blue-key" hidden>B</span>
++                    <span class="analyzer-key source-key" hidden>Input</span><span class="analyzer-key dynamic-key" hidden>Output</span>
++                  </div>
++                  <div class="analyzer-chart-controls">
++                    <div class="segmented" role="group" aria-label="Scope"><button id="analyzer-waveform" aria-pressed="true">Waveform</button><button id="analyzer-histogram" aria-pressed="false">Histogram</button></div>
++                    <select id="waveform-view" aria-label="Waveform view"><option value="luma">Luma</option><option value="overlay">RGB Overlay</option><option value="parade">RGB Parade</option></select>
++                    <select id="analyzer-domain" aria-label="Signal to analyse"><option value="input">Input</option><option value="output" selected>Output</option></select>
++                    <select id="analyzer-histogram-scale" aria-label="Scope scale"><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
++                  </div>
+                 </div>
+-                <canvas id="analyzer-scope" aria-label="Luminance scope"></canvas>
++                <canvas id="analyzer-scope" aria-label="Video signal scope"></canvas>
+               </div>
+-              <div class="analyzer-side">
+-                <table><thead><tr><th>Luminance (nits)</th><th>Input</th><th>Output</th></tr></thead>
+-                  <tbody><tr><th scope="row">Peak</th><td id="analyzer-input-peak">—</td><td id="analyzer-output-peak">—</td></tr>
+-                  <tr><th scope="row">Mean</th><td id="analyzer-input-mean">—</td><td id="analyzer-output-mean">—</td></tr></tbody>
+-                </table>
+-                <div class="analyzer-mask-controls">
+-                  <button id="analyzer-highlight-mask" aria-pressed="false" title="Estimated highlight clipping"><span>Highlight clip</span><b id="analyzer-highlight-percent">—</b></button>
+-                  <button id="analyzer-shadow-mask" aria-pressed="false" title="Estimated shadow clipping"><span>Black clip</span><b id="analyzer-shadow-percent">—</b></button>
++              <div class="analyzer-chart analyzer-history">
++                <div class="analyzer-chart-heading">
++                  <h3>Luminance history</h3>
++                  <div class="analyzer-legend"><span class="analyzer-key source-key">Measured peak</span><span class="analyzer-key dynamic-key">DTM peak</span><span class="analyzer-key gap-key">Missing sample</span></div>
++                  <div class="analyzer-chart-controls">
++                    <select id="analyzer-scale" aria-label="History scale"><option value="100">100 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
++                  </div>
+                 </div>
+-              </div>
+-            </div>
+-            <div class="analyzer-scope-row analyzer-history">
+-              <div><h3>Luminance history · Input nits</h3><canvas id="analyzer-history" aria-label="Frame by frame history"></canvas></div>
+-              <div class="analyzer-side">
+-                <div class="analyzer-scope-tools"><span class="analyzer-key source-key">Measured peak</span><span class="analyzer-key dynamic-key">DTM peak</span></div>
+-                <div class="analyzer-scope-tools"><span class="analyzer-key gap-key">Missing sample</span><span>Drops <b id="analyzer-drops">0</b> · Skips <b id="analyzer-skips">0</b></span></div>
+-                <select id="analyzer-scale" aria-label="History scale"><option value="100">100 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
++                <canvas id="analyzer-history" aria-label="Frame by frame input luminance in nits"></canvas>
+               </div>
+             </div>
+           </section>
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+index 364b214..9f63132 100644
+--- a/system/cb1-studio/studio-analyzer.js
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -11,6 +11,20 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   const graph = byId('analyzer-scope');
+   const histogramScale = byId('analyzer-histogram-scale');
+   const scopeDomain = byId('analyzer-domain');
++  const waveformView = byId('waveform-view');
++  const waveformLegend = byId('analyzer-waveform-legend');
++  const scopePeaks = {waveform:1000, histogram:1000};
++  const traceColours = [[255,103,109],[114,224,153],[103,153,255]];
++  const density = document.createElement('canvas');
++  density.width = 64;
++  const densityContext = density.getContext('2d');
++  const sidebar = byId('analyzer-sidebar');
++  const details = byId('analyzer-compare');
++  const stage = dock.querySelector('.onscreen-stage');
++  const comparison = dock.querySelector('.onscreen-comparison');
++  const signalInfo = byId('onscreen-info');
++  const viewButtons = comparison.querySelector('.compare');
++  const referenceButtons = comparison.querySelector('.comparison-switch');
+   const timeline = byId('analyzer-history');
+   const overlay = byId('analyzer-overlay');
+   const maskButtons = [byId('analyzer-highlight-mask'),byId('analyzer-shadow-mask')];
+@@ -25,7 +39,6 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   let running = false, frozen = false, detached = false, pending = false;
+   let mode = 'waveform', domain = 'output', last = {};
+   let sequence = '0', context = '', points = [], queue = [];
+-  let previousDrops = null, previousSkips = null, drops = 0, skips = 0;
+   let timer = 0, animation = 0, epoch = 0, nextDraw = 0;
+   const colours = {source:'#a9d7f3', output:'#79e3a0', grid:'#364044', text:'#b1bec5'};
+   const nits = value => value >= 0 ? new Intl.NumberFormat(undefined,{maximumFractionDigits:value<1?2:0}).format(value) : '—';
+@@ -52,28 +65,77 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     ctx.fillStyle = colours.text; ctx.textAlign = 'right'; ctx.fillText(label,left-5,y+3);
+   }
+ 
++  function setStatus(message) {
++    status.textContent = message ? translate(message) : '';
++    status.hidden = !message;
++  }
++
++  function pqSignal(nits) {
++    const p = (nits / 10000) ** (2610 / 16384);
++    return ((3424 / 4096 + 2413 / 128 * p) / (1 + 2392 / 128 * p)) ** (2523 / 32);
++  }
++
++  function drawDensity(plot, bins, width, left, limit, colour) {
++    const rows = bins.length / density.width;
++    if (!rows) return;
++    if (density.height !== rows) density.height = rows;
++    const image = densityContext.createImageData(density.width,rows);
++    for (let i=0; i<bins.length; ++i) {
++      if (!bins[i]) continue;
++      const j = ((rows-1-Math.floor(i/density.width))*density.width + i%density.width)*4;
++      image.data.set(colour,j);
++      image.data[j+3] = Math.min(236,Math.round(46*Math.sqrt(bins[i])));
++    }
++    densityContext.putImageData(image,0,0);
++    plot.ctx.drawImage(density,0,rows*(1-limit),density.width,rows*limit,
++                      left,plot.top,width,plot.bottom-plot.top);
++  }
++
++  function drawWaveform(plot) {
++    const {ctx,left,right,top,bottom} = plot;
++    const peak = Number(histogramScale.value);
++    const limit = pqSignal(peak);
++    const y = value => bottom - (bottom-top)*pqSignal(value)/limit;
++    grid(plot,nits(peak),top);
++    let lastY = top;
++    for (const tick of [10000,4000,2000,1000,400,200,100,20,1,.1,0]) {
++      if (tick >= peak || y(tick)-lastY<15 || (tick && bottom-y(tick)<15)) continue;
++      lastY=y(tick);
++      grid(plot,nits(tick),lastY);
++    }
++    const scope = last[domain];
++    const width = right-left;
++    ctx.fillStyle = colours.text;
++    if (waveformView.value === 'luma') {
++      if (scope?.waveform) drawDensity(plot,scope.waveform,width,left,limit,[212,229,233]);
++    } else if (scope?.rgbWaveform) {
++      if (waveformView.value === 'parade') {
++        const channelWidth = (width-12)/3;
++        for (const [channel,bins] of scope.rgbWaveform.entries()) {
++          const start = left + channel * (channelWidth+6);
++          drawDensity(plot,bins,channelWidth,start,limit,traceColours[channel]);
++          ctx.textAlign='center';
++          ctx.fillText(['R','G','B'][channel],start+channelWidth/2,bottom+13);
++        }
++        return;
++      }
++      ctx.globalCompositeOperation='lighter';
++      ctx.globalAlpha=.72;
++      scope.rgbWaveform.forEach((bins,channel)=>drawDensity(plot,bins,width,left,limit,traceColours[channel]));
++      ctx.globalCompositeOperation='source-over';
++      ctx.globalAlpha=1;
++    }
++    ctx.textAlign='left'; ctx.fillText('0%',left,bottom+13);
++    ctx.textAlign='right'; ctx.fillText('100%',right,bottom+13);
++  }
++
+   function drawScope() {
+     const plot = viewport(graph);
+     if (!plot) return;
+     const {ctx,left,right,top,bottom} = plot;
+     const width = right-left, height = bottom-top;
+     if (mode === 'waveform') {
+-      const scope = last[domain];
+-      if (!scope?.waveform) return;
+-      const rowWidth = width/64, rowHeight = height/40;
+-      for (const [label,unit] of [['0',0],['0.1',2/7],['10',4/7],['1,000',6/7]]) {
+-        grid(plot,label,bottom-height*unit);
+-      }
+-      ctx.fillStyle = domain==='input' ? colours.source : colours.output;
+-      for (let i=0;i<scope.waveform.length;++i) {
+-        const count = scope.waveform[i];
+-        if (!count) continue;
+-        ctx.globalAlpha=Math.min(.94,Math.sqrt(count)*.18);
+-        ctx.fillRect(left+(i%64)*rowWidth,bottom-(Math.floor(i/64)+1)*rowHeight,rowWidth+.5,rowHeight+.5);
+-      }
+-      ctx.globalAlpha=1;
+-      ctx.fillStyle=colours.text; ctx.textAlign='left'; ctx.fillText('0%',left,bottom+13);
+-      ctx.textAlign='right'; ctx.fillText('100%',right,bottom+13);
++      drawWaveform(plot);
+       return;
+     }
+ 
+@@ -188,8 +250,6 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       byId('analyzer-'+key+'-peak').textContent=nits(last[key]?.peak);
+       byId('analyzer-'+key+'-mean').textContent=nits(last[key]?.mean);
+     }
+-    byId('analyzer-drops').textContent=String(drops);
+-    byId('analyzer-skips').textContent=String(skips);
+     drawMask();
+   }
+ 
+@@ -209,7 +269,6 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+ 
+   function reset() {
+     sequence='0'; context=''; points=[]; queue=[]; last={}; clipping=null;maskTime=0;
+-    previousDrops=previousSkips=null; drops=skips=0;
+   }
+ 
+   async function poll() {
+@@ -220,32 +279,47 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       const {frame,show}=preview();
+       const requestMask=show && frame?.picture && performance.now()-maskTime>260;
+       if(requestMask) maskTime=performance.now();
+-      const result=await api('videoAnalyzer',requestMask ? {seq:sequence,picture:frame.picture} : {seq:sequence});
++      const rgb = mode==='waveform' && waveformView.value!=='luma' ? domain : null;
++      const result=await api('videoAnalyzer',{seq:sequence,
++        ...(requestMask ? {picture:frame.picture} : {}),
++        ...(rgb ? {rgb} : {})});
+       if(token!==epoch || !running || frozen) return;
+       const key=[result.generation,result.stream,result.selectionRevision,result.id,result.profileRevision].join(':');
+       if(key!==context){reset();context=key;}
+       sequence=result.seq;
+       if(result.clipping)clipping={...result.clipping,key};
+-      if(previousDrops!==null && result.dropped>=previousDrops) drops+=result.dropped-previousDrops;
+-      if(previousSkips!==null && result.skipped>=previousSkips) skips+=result.skipped-previousSkips;
+-      previousDrops=result.dropped;previousSkips=result.skipped;
+       if(result.history.length){
+         queue.push(...result.history);
+         if(queue.length>24) points.push(...queue.splice(0,queue.length-6));
+         while(points.length>360) points.shift();
+-        last={input:result.input,output:result.output};
+       }
+-      status.textContent=translate(last[domain]?'Sampled picture':'Waiting for signal measurements');
++      if(result.input || result.output || result.history.length) last={input:result.input,output:result.output};
++      setStatus(last[domain] ? (rgb === domain && !last[domain].rgbWaveform
++        ? 'Waiting for RGB measurements' : '') : 'Waiting for signal measurements');
+       draw();
+     } catch (error) {
+-      if(token===epoch) status.textContent=translate('Analysis unavailable');
++      if(token===epoch) setStatus('Analysis unavailable');
+     } finally {pending=false;}
+   }
+ 
++  function setDocked(value) {
++    dock.classList.toggle('analyzer-docked',value);
++    sidebar.hidden=!value;
++    if(value){
++      sidebar.prepend(signalInfo,viewButtons);
++      details.append(referenceButtons);
++    } else {
++      details.open=false;
++      stage.prepend(signalInfo);
++      comparison.append(viewButtons,referenceButtons);
++    }
++  }
++
+   function open(value) {
+     ++epoch;
+     running=value;
+     panel.hidden=!value;
++    setDocked(value);
+     toggle.setAttribute('aria-pressed',String(value));
+     clearInterval(timer);cancelAnimationFrame(animation);
+     if(!value) {
+@@ -253,9 +327,11 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       panel.classList.remove('detached');
+       if(detached) dock.append(panel);
+       detached=false;
++      byId('analyzer-detach').setAttribute('aria-pressed','false');
+       return;
+     }
+     reset();
++    setStatus('');
+     frozen=false;
+     live.setAttribute('aria-pressed','true');
+     freeze.setAttribute('aria-pressed','false');
+@@ -271,6 +347,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     detached=!detached;
+     (detached?document.body:dock).append(panel);
+     panel.classList.toggle('detached',detached);
++    setDocked(!detached);
+     byId('analyzer-detach').setAttribute('aria-pressed',String(detached));
+     byId('analyzer-detach').focus();
+     draw();
+@@ -285,7 +362,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       points=points.filter(p=>BigInt(p.picture)<=BigInt(frame.picture));
+     cancelAnimationFrame(animation);
+     live.setAttribute('aria-pressed','false'); freeze.setAttribute('aria-pressed','true');
+-    status.textContent=translate('Frozen');
++    setStatus('Frozen');
+     last={};
+     if(!show || !frame?.picture) {draw();return;}
+     clipping=null;
+@@ -299,7 +376,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       if(match.clipping)clipping={...match.clipping,key};
+       draw();
+     } catch (error) {
+-      if(token===epoch)status.textContent=translate('Frozen · no matching measurement');
++      if(token===epoch)setStatus('Frozen · no matching measurement');
+     }
+   };
+   live.onclick=()=>{
+@@ -308,17 +385,29 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     live.setAttribute('aria-pressed','true'); freeze.setAttribute('aria-pressed','false');
+     poll();animation=requestAnimationFrame(animate);
+   };
+-  scopeDomain.onchange=event=>{domain=event.target.value;draw();};
+-  histogramScale.onchange=draw;
++  function updateScope() {
++    waveformLegend.querySelector('.luma-key').hidden=mode!=='waveform' || waveformView.value!=='luma';
++    for(const key of waveformLegend.querySelectorAll('.red-key,.green-key,.blue-key'))
++      key.hidden=mode!=='waveform' || waveformView.value==='luma';
++    for(const key of waveformLegend.querySelectorAll('.source-key,.dynamic-key'))
++      key.hidden=mode!=='histogram';
++    draw();
++    poll();
++  }
++
++  scopeDomain.onchange=event=>{domain=event.target.value;updateScope();};
++  waveformView.onchange=updateScope;
++  histogramScale.onchange=event=>{scopePeaks[mode]=event.target.value;draw();};
+   byId('analyzer-scale').onchange=draw;
+   for(const name of ['waveform','histogram']) {
+     byId('analyzer-'+name).onclick=()=>{
+       mode=name;
+       scopeDomain.hidden = mode === 'histogram';
+-      histogramScale.hidden = mode !== 'histogram';
++      waveformView.hidden = mode === 'histogram';
++      histogramScale.value = scopePeaks[mode];
+       for(const other of ['waveform','histogram'])
+         byId('analyzer-'+other).setAttribute('aria-pressed',String(other===mode));
+-      draw();
++      updateScope();
+     };
+   }
+   for(const button of maskButtons)button.onclick=()=>{
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 2e049c1..d0026ca 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1009,41 +1009,118 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #editor .compact-sliders .compressor-field:has(input[type=range]) { grid-template-columns:1fr; }
+ #editor .compact-sliders .compressor-field label { white-space:normal; overflow-wrap:anywhere; }
+ 
+-.video-analyzer { min-width:0; margin-top:9px; padding-top:7px; border-top:1px solid var(--line); }
+-.video-analyzer.detached { position:fixed; z-index:20; inset:auto 20px 20px auto; width:min(660px,calc(100vw - 40px)); max-width:calc(100vw - 16px); min-width:min(340px,calc(100vw - 16px)); max-height:80vh; overflow:auto; resize:both; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; box-shadow:0 6px 26px #0009; }
+-.analyzer-heading,.analyzer-scope-tools { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+-.analyzer-heading { margin-bottom:5px; }
+-.analyzer-heading h2 { margin:0 auto 0 0; font-size:1rem; }
+-.analyzer-heading .text-button { padding-inline:5px; min-height:24px; }
+-#analyzer-status { font-size:.75rem; }
+-.analyzer-scope-row { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:10px; }
+-.analyzer-side { border-left:1px solid var(--line); padding-left:10px; align-self:stretch; font-size:.78rem; min-width:0; }
+-.analyzer-side table { width:100%; text-align:right; font-variant-numeric:tabular-nums; border-collapse:collapse; }
+-.analyzer-side th:first-child { text-align:left; }
+-.analyzer-side th,.analyzer-side td { padding:3px 0; }
+-.analyzer-side select,.analyzer-scope-tools select { width:auto; min-width:0; padding-block:2px; min-height:25px; }
+-.analyzer-scope-tools { justify-content:space-between; }
+-.analyzer-history { border-top:1px solid var(--line); margin-top:4px; padding-top:5px; }
+-.analyzer-history h3 { margin:0; font-size:.82rem; }
+-.analyzer-history .analyzer-scope-tools { justify-content:flex-start; margin-block:3px; }
++/* Keep the undocked preview in its usual layout. */
++.onscreen-stage, .onscreen-transport, .onscreen-comparison { display:contents; }
++#onscreen .onscreen-actions .frame-segments { width:auto; height:33px; box-sizing:border-box; }
++#onscreen .onscreen-actions :is(#analyzer-toggle,#frame-crop,#frame-fit) {
++  box-sizing:border-box; min-width:78px; height:27px; min-height:27px; padding:2px 6px;
++  font-size:.81rem; line-height:1.2; flex:1 0 auto; display:inline-flex; align-items:center;
++  justify-content:center; text-align:center; white-space:nowrap;
++}
++#analyzer-toggle[aria-pressed=true] { color:var(--green); background:var(--active); }
++#onscreen.analyzer-docked { overflow:auto; container-type:inline-size; }
++.analyzer-docked .onscreen-stage {
++  display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,24%); gap:12px; flex:none;
++}
++#editor .analyzer-docked #picture {
++  height:clamp(150px,23vh,272px); min-height:0; aspect-ratio:auto; flex:none;
++}
++#analyzer-sidebar { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:7px; min-width:0; }
++#analyzer-sidebar .onscreen-info { grid-template-columns:1fr; gap:8px; padding:3px 0 0; }
++#analyzer-sidebar .onscreen-info-side {
++  grid-template-columns:max-content minmax(0,1fr); grid-template-rows:auto;
++  gap:2px 6px; align-items:baseline; padding-bottom:6px; border-bottom:1px solid var(--line);
++}
++#analyzer-sidebar .onscreen-info-side > span:nth-child(n+3) { grid-column:2; }
++#analyzer-sidebar .onscreen-info-side strong { margin:0; }
++#analyzer-sidebar .compare { margin:0; padding:0; border:0; justify-content:flex-start; flex-wrap:wrap; gap:4px; }
++#analyzer-sidebar .view-segments { width:100%; max-width:187px; }
++#analyzer-sidebar .view-format, #analyzer-compare .control-label { display:none; }
++#editor #analyzer-compare:not([open]) > .comparison-switch { display:none; }
++#analyzer-compare { font-size:.81rem; }
++#analyzer-compare summary { width:max-content; cursor:pointer; padding:4px 7px; color:var(--text); }
++#editor #analyzer-compare .comparison-switch, #editor #analyzer-compare .comparison-slots {
++  grid-template-columns:minmax(0,1fr); border:0; padding:0;
++}
++.analyzer-docked .onscreen-transport {
++  display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:3px; flex:none;
++}
++.analyzer-docked .time-row { display:contents; }
++.analyzer-docked .player-actions { order:-1; flex:0 0 auto; gap:4px; margin:0; }
++.analyzer-docked .player-actions button { padding:3px 7px; min-height:27px; }
++.analyzer-docked #timeline { flex:1; min-width:50px; margin:0; }
++.analyzer-docked :is(#elapsed,#duration) { font-size:.72rem; white-space:nowrap; }
++.analyzer-docked #duration { order:1; }
++.video-analyzer { min-width:0; margin-top:4px; padding-top:5px; border-top:1px solid var(--line); }
++.video-analyzer.detached {
++  position:fixed; z-index:20; inset:auto 20px 20px auto; width:min(820px,calc(100vw - 40px));
++  max-width:calc(100vw - 16px); min-width:min(340px,calc(100vw - 16px)); max-height:80vh;
++  overflow:auto; resize:both; background:var(--panel); border:1px solid var(--line);
++  border-radius:8px; padding:12px; box-shadow:0 6px 26px #0009;
++}
++.analyzer-heading, .analyzer-readings, .analyzer-mask-controls, .analyzer-window-controls,
++.analyzer-chart-controls, .analyzer-legend {
++  display:flex; align-items:center; flex-wrap:wrap; gap:6px;
++}
++.analyzer-heading { min-height:32px; padding-bottom:4px; column-gap:9px; }
++.analyzer-heading h2 { margin:0; font-size:.91rem; white-space:nowrap; }
++.analyzer-readings { font-size:.74rem; color:var(--muted); font-variant-numeric:tabular-nums; }
++.analyzer-readings b { color:var(--text); }
++.analyzer-readings span { white-space:nowrap; }
++.analyzer-window-controls { margin-left:auto; }
++#analyzer-status { flex:1 0 100%; font-size:.75rem; }
++.video-analyzer .segmented { height:28px; padding:2px; box-sizing:border-box; }
++.video-analyzer .segmented::before { inset:2px auto 2px 2px; width:calc((100% - 4px) / var(--count)); }
++.video-analyzer .segmented button, #editor .video-analyzer .segmented button {
++  display:inline-flex; align-items:center; justify-content:center; text-align:center;
++  padding:0 6px; font-size:.77rem; line-height:1.2;
++}
++.video-analyzer .analyzer-window-controls .segmented { min-width:108px; }
++.video-analyzer .text-button, .analyzer-mask-controls button {
++  display:inline-flex; align-items:center; justify-content:center; text-align:center;
++  gap:5px; min-width:23px; min-height:25px; padding:2px 5px; line-height:1.2; font-size:.74rem;
++}
++.analyzer-mask-controls b { min-inline-size:5.5ch; text-align:end; font-variant-numeric:tabular-nums; }
++.analyzer-docked .video-analyzer:not([hidden]) { display:flex; flex:1 0 auto; flex-direction:column; }
++.analyzer-chart-list { display:grid; flex:1; gap:17px; }
++.analyzer-chart { display:flex; flex-direction:column; min-width:0; }
++.analyzer-chart canvas { flex:1 0 auto; }
++.analyzer-history { border-top:1px solid #6c7a80; padding-top:6px; }
++.analyzer-chart-heading {
++  display:grid; grid-template-columns:126px minmax(0,1fr) auto; align-items:center;
++  gap:4px 7px; margin-bottom:3px; min-height:29px;
++}
++.analyzer-chart-heading h3 { margin:0; font-size:.83rem; }
++.analyzer-chart-controls { justify-content:flex-end; gap:4px; }
++.analyzer-chart-controls select { width:auto; min-width:0; padding:2px 5px; min-height:25px; font-size:.77rem; }
++.analyzer-legend { gap:3px 7px; font-size:.71rem; }
+ .analyzer-key { display:inline-flex; align-items:center; white-space:nowrap; gap:3px; }
+ .analyzer-key::before { content:""; display:block; width:10px; height:2px; background:currentColor; }
+ .analyzer-key.source-key { color:#a9d7f3; }
+ .analyzer-key.dynamic-key { color:#79e3a0; }
+-.analyzer-key.gap-key::before { width:6px; height:7px; background:#adbec580; }
+-#analyzer-scope,#analyzer-history { display:block; width:100%; height:104px; }
+-#analyzer-history { height:62px; }
+-#analyzer-toggle[aria-pressed=true] { color:var(--green); background:var(--active); }
+-#onscreen:has(.video-analyzer:not([hidden]):not(.detached)) { overflow:auto; }
+-@media (max-width:680px) {
+-  .analyzer-scope-row { grid-template-columns:minmax(0,1fr); }
+-  .analyzer-side { border-left:0; padding-left:0; }
+-  .analyzer-heading h2 { flex:1 0 100%; }
++.analyzer-key.luma-key { color:#d4e5e9; }
++.analyzer-key.red-key { color:#ff787c; }
++.analyzer-key.green-key { color:#7ee4a7; }
++.analyzer-key.blue-key { color:#7da9ff; }
++.analyzer-key.gap-key::before { width:6px; height:6px; background:#adbec580; }
++#analyzer-scope, #analyzer-history { display:block; width:100%; height:clamp(130px,17vh,220px); }
++#analyzer-history { height:clamp(120px,14vh,185px); }
++@container (max-width:660px) {
++  .analyzer-chart-heading { grid-template-columns:126px minmax(0,1fr); }
++  .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
++}
++@container (max-width:460px) {
++  .analyzer-docked .onscreen-stage { grid-template-columns:minmax(0,1fr); }
++  #analyzer-sidebar .onscreen-info { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
++}
++@media (max-width:900px) {
++  #editor:has(.analyzer-docked) { grid-template-columns:minmax(0,1fr); }
++}
++@media (max-width:600px) {
++  .video-analyzer.detached .analyzer-chart-heading { grid-template-columns:126px minmax(0,1fr); }
++  .video-analyzer.detached .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
+ }
+-
+ #analyzer-overlay { position:absolute; inset-inline:0; width:100%; pointer-events:none; image-rendering:pixelated; }
+-.analyzer-mask-controls { display:grid; gap:4px; padding-top:4px; }
+-.analyzer-mask-controls button { display:flex; text-align:left; justify-content:space-between; align-items:center; gap:6px; min-height:22px; padding:2px 6px; font-size:.75rem; }
+ #analyzer-highlight-mask { color:#ffb1a9; border-color:#56413e; }
+ #analyzer-shadow-mask { color:#afc6ff; border-color:#3e4a62; }
+ #analyzer-highlight-mask[aria-pressed=true] { background:#44282b; }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 25f89cd..e3ee263 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -3880,16 +3880,21 @@ void CDVBridgeGLES::CollectStudioAnalyzer()
+       continue;
+     }
+ 
+-    const auto decode = [&words](unsigned offset) {
++    const auto decode = [&words](unsigned bank) {
+       AnalyzerImage image{PL_CB1_SCOPE_WIDTH, PL_CB1_SCOPE_HEIGHT, {}};
+       image.luminance.reserve(PL_CB1_SCOPE_PIXELS);
+       for (unsigned i = 0; i < PL_CB1_SCOPE_PIXELS; ++i)
+-        image.luminance.push_back(words[offset+i] ? std::bit_cast<float>(words[offset+i]-1u) : -1.0f);
++      {
++        const auto encoded = words[768 + bank + i];
++        image.luminance.push_back(encoded ? std::bit_cast<float>(encoded - 1u) : -1.0f);
++      }
++      const auto rgb = words.begin() + PL_CB1_SCOPE_RGB_START + bank;
++      image.pqRgb.assign(rgb, rgb + PL_CB1_SCOPE_PIXELS);
+       return image;
+     };
+     const auto& f = found->presented;
+-    const auto source = decode(768);
+-    const auto output = found->tvLed ? AnalyzerImage{} : decode(768 + PL_CB1_SCOPE_PIXELS);
++    const auto source = decode(0);
++    const auto output = found->tvLed ? AnalyzerImage{} : decode(PL_CB1_SCOPE_PIXELS);
+     const auto in = AnalyzeStudioImage(source);
+     const auto out = AnalyzeStudioImage(output);
+     const AnalyzerKey key{f.generation,f.stream,f.selectionRevision,f.profileId,f.profileRevision};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index a242c85..4568cf3 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -32,6 +32,7 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+                                     KODI::RENDERING::CAPTURE::AnalyzerImage* analyzer = nullptr)
+ {
+   using Shaders::GLES::NativeCurveDomain;
++  using namespace KODI::RENDERING::CAPTURE;
+   if (!pixels.pixels || !pixels.width || !pixels.height || signal.span <= 0 ||
+       signal.domain == NativeCurveDomain::None)
+     return -1.0f;
+@@ -48,7 +49,11 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+     return -1.0f;
+   const float black = std::round(signal.black * maxCode);
+   const float white = std::round((signal.black + signal.span) * maxCode);
++  if (white <= black)
++    return -1.0f;
+   std::vector<float> linear(maxCode + 1);
++  const bool hlg = signal.domain == NativeCurveDomain::Hlg2020;
++  std::vector<unsigned> pq(analyzer && !hlg ? maxCode + 1 : 0);
+   for (unsigned i = 0; i <= maxCode; ++i)
+   {
+     const float code = std::clamp((i - black) / (white - black), 0.0f, 1.0f);
+@@ -65,6 +70,9 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+     }
+     else
+       linear[i] = std::pow(code, 2.4f);
++    if (!pq.empty())
++      pq[i] = signal.domain == NativeCurveDomain::Pq2020 ?
++          static_cast<unsigned>(std::lround(code * 1023.0f)) : EncodeStudioPq(linear[i] * 100.0f);
+   }
+   const float kr = signal.wide ? 0.2627f : 0.2126f;
+   const float kb = signal.wide ? 0.0593f : 0.0722f;
+@@ -74,6 +82,7 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+     analyzer->width = pixels.width;
+     analyzer->height = pixels.height;
+     analyzer->luminance.resize(pixels.width * pixels.height);
++    analyzer->pqRgb.resize(pixels.width * pixels.height);
+   }
+   float peak = 0.0f;
+   std::array<uint32_t, PL_CB1_DYNAMIC_BINS> bins{};
+@@ -110,7 +119,18 @@ inline float DecodeNativeStudioPeak(const KODI::RENDERING::CAPTURE::ReadbackBuff
+             signal.domain == NativeCurveDomain::Hlg2020 ? 1000.0f * std::pow(luma, 1.2f) :
+             luma * 100.0f;
+         if (analyzer)
+-          analyzer->luminance[(pixels.height-y-1)*pixels.width+x] = nits;
++        {
++          const size_t index = size_t(pixels.height - y - 1) * pixels.width + x;
++          analyzer->luminance[index] = nits;
++          if (hlg)
++          {
++            const float units = luma > 0.0f ? nits / luma : 0.0f;
++            analyzer->pqRgb[index] = PackStudioRgb(EncodeStudioPq(linear[r] * units),
++                EncodeStudioPq(linear[g] * units), EncodeStudioPq(linear[b] * units));
++          }
++          else
++            analyzer->pqRgb[index] = PackStudioRgb(pq[r], pq[g], pq[b]);
++        }
+         if (!scene)
+           continue;
+         if (nits > .001f)
+diff --git a/xbmc/network/httprequesthandler/CB1StudioProtocol.h b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+index d5ea05e..d1fc9c5 100644
+--- a/xbmc/network/httprequesthandler/CB1StudioProtocol.h
++++ b/xbmc/network/httprequesthandler/CB1StudioProtocol.h
+@@ -76,12 +76,16 @@ inline bool DecodeRequestIdentifiers(Json& request)
+   {
+     if (!request.contains("seq") || !DecodeIdentifier(request["seq"]))
+       return false;
+-    if (request.size()==3)
+-      return true;
+-    if (!request.contains("picture") || !DecodeIdentifier(request["picture"]))
++    const bool rgb = request.contains("rgb");
++    const bool picture = request.contains("picture");
++    const bool freeze = request.contains("freeze");
++    if (rgb && (!request["rgb"].is_string() ||
++                (request["rgb"] != "input" && request["rgb"] != "output")))
+       return false;
+-    return request.size()==4 || (request.size()==5 && request.contains("freeze") &&
+-                                request["freeze"].is_boolean());
++    if (picture && !DecodeIdentifier(request["picture"]))
++      return false;
++    return (!freeze || (picture && request["freeze"].is_boolean())) &&
++           request.size() == 3u + rgb + picture + freeze;
+   }
+   if (op=="settingsApply")
+     return request.size()==6 && request.contains("id") && request["id"].is_string() &&
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 434788c..b541d2d 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -463,7 +463,7 @@ Json Catalogue(const Json& request,std::string_view op)
+   list["circuits"]=std::move(circuits);list["descriptors"]=std::move(descriptors);
+   return list;
+ }
+-Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze)
++Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::string_view rgb)
+ {
+   using namespace KODI::RENDERING::CAPTURE;
+   const auto stream = DVBRIDGE::StreamTelemetry::Read();
+@@ -472,7 +472,8 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze)
+   const auto& f = info.output;
+   const AnalyzerKey key{cache.GetVideoProcessingGeneration(),
+                         f.stream,f.selectionRevision,f.toneCurveId,f.toneCurveRevision};
+-  const auto page = VideoAnalyzer().Read(since, StudioVideoAnalyzer::Clock::now(), key, picture, freeze);
++  const auto page = VideoAnalyzer().Read(since, StudioVideoAnalyzer::Clock::now(), key, picture,
++                                          freeze, !rgb.empty());
+   auto history = Json::array();
+   for (const auto& p : page.history)
+     history.push_back({{"picture",std::to_string(p.picture)},{"seconds",p.seconds},{"peak",p.measuredPeak},
+@@ -481,13 +482,16 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze)
+               {"stream",key.stream},{"selectionRevision",key.selection},{"id",key.curve},
+               {"profileRevision",key.revision},{"history",std::move(history)},
+               {"dropped",stream.dropped},{"skipped",stream.skipped}};
+-  const auto scope = [](const AnalyzerScope& s) {
+-    return Json{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
++  const auto scope = [&](const AnalyzerScope& s, std::string_view signal) {
++    Json data{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
++    if (s.rgbWaveform && (freeze || rgb == signal))
++      data["rgbWaveform"] = *s.rgbWaveform;
++    return data;
+   };
+   if (page.scope && page.scope->input)
+-    result["input"] = scope(*page.scope->input);
++    result["input"] = scope(*page.scope->input,"input");
+   if (page.scope && page.scope->output)
+-    result["output"] = scope(*page.scope->output);
++    result["output"] = scope(*page.scope->output,"output");
+   if (page.clipping)
+   {
+     const auto& mask = *page.clipping;
+@@ -537,7 +541,7 @@ Json Dispatch(const Json& request)
+   if(op=="settingsRead" || op=="settingsApply")
+     return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
+   if(op=="videoAnalyzer")return ReadVideoAnalyzer(request["seq"].get<uint64_t>(),
+-      request.value("picture",uint64_t{}),request.value("freeze",false));
++      request.value("picture",uint64_t{}),request.value("freeze",false),request.value("rgb",std::string{}));
+   if (op == "capture")
+     return Capture(request.contains("framePeak") && request["framePeak"].is_boolean() &&
+                        request["framePeak"].get<bool>(),
+diff --git a/xbmc/rendering/capture/StudioVideoAnalyzer.h b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+index db09459..8f58041 100644
+--- a/xbmc/rendering/capture/StudioVideoAnalyzer.h
++++ b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+@@ -26,15 +26,30 @@ struct AnalyzerImage
+   // Raster order, normalized to the active picture. Negative samples are missing.
+   unsigned width{}, height{};
+   std::vector<float> luminance;
++  // One PQ RGB triplet per raster sample. Zero marks an absent sample.
++  std::vector<uint32_t> pqRgb{};
+ };
+ 
++inline unsigned EncodeStudioPq(float nits)
++{
++  const float v = std::pow(std::clamp(nits, 0.0f, 10000.0f) / 10000.0f, 0.1593017578125f);
++  return static_cast<unsigned>(std::lround(1023.0f * std::pow(
++      (0.8359375f + 18.8515625f * v) / (1.0f + 18.6875f * v), 78.84375f)));
++}
++
++inline uint32_t PackStudioRgb(unsigned red, unsigned green, unsigned blue)
++{
++  return 1u + (red | (green << 10) | (blue << 20));
++}
++
+ struct AnalyzerScope
+ {
+   static constexpr unsigned Bins = 64;
+   static constexpr unsigned Columns = 64;
+-  static constexpr unsigned Levels = 40;
++  static constexpr unsigned Levels = 80;
+   std::array<unsigned, Bins> histogram{};
+-  std::array<unsigned, Columns * Levels> waveform{};
++  std::array<uint16_t, Columns * Levels> waveform{};
++  std::optional<std::array<std::array<uint16_t, Columns * Levels>, 3>> rgbWaveform;
+   float peak{-1}, mean{-1};
+ };
+ 
+@@ -46,6 +61,7 @@ inline AnalyzerScope AnalyzeStudioImage(const AnalyzerImage& image)
+ 
+   double sum = 0;
+   unsigned count = 0;
++  const bool rgbAvailable = image.pqRgb.size() == image.luminance.size();
+   for (unsigned i = 0; i < image.luminance.size(); ++i)
+   {
+     const float nits = image.luminance[i];
+@@ -60,9 +76,18 @@ inline AnalyzerScope AnalyzeStudioImage(const AnalyzerImage& image)
+     const unsigned bin = nits == 0 ? 0 : 1 + std::min(62u, unsigned(normalized * 63));
+     ++scope.histogram[bin];
+     const unsigned column = (i % image.width) * AnalyzerScope::Columns / image.width;
+-    const unsigned level = std::min(AnalyzerScope::Levels - 1,
+-                                    unsigned(normalized * AnalyzerScope::Levels));
+-    ++scope.waveform[level * AnalyzerScope::Columns + column];
++    const auto cell = [column](unsigned pq) {
++      return (pq * AnalyzerScope::Levels / 1024) * AnalyzerScope::Columns + column;
++    };
++    ++scope.waveform[cell(EncodeStudioPq(nits))];
++    if (rgbAvailable && image.pqRgb[i])
++    {
++      if (!scope.rgbWaveform)
++        scope.rgbWaveform.emplace();
++      const uint32_t rgb = image.pqRgb[i] - 1u;
++      for (unsigned channel = 0; channel < 3; ++channel)
++        ++(*scope.rgbWaveform)[channel][cell((rgb >> (channel * 10)) & 1023u)];
++    }
+   }
+   if (count)
+     scope.mean = static_cast<float>(sum / count);
+@@ -156,7 +181,7 @@ public:
+   }
+ 
+   Page Read(uint64_t since, Clock::time_point now, const AnalyzerKey& current,
+-            uint64_t picture = 0, bool freeze = false)
++            uint64_t picture = 0, bool freeze = false, bool latestScope = false)
+   {
+     std::unique_lock lock(m_mutex);
+     m_until.store((now + std::chrono::milliseconds(750)).time_since_epoch().count(),
+@@ -184,7 +209,7 @@ public:
+           break;
+         }
+     }
+-    else if (!page.history.empty())
++    else if (latestScope || !page.history.empty())
+       page.scope = m_scope;
+     if (picture)
+       for (const auto& [serial, mask] : m_masks)

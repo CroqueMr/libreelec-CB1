@@ -173,7 +173,7 @@ void TestProjectorFallback()
         ):
             self.assertTrue(statement in code, statement)
         runtime = read(RUNTIME)
-        self.assertTrue("ApplyCurvePoints(config, *curve, true)" in runtime)
+        self.assertTrue("ApplyCurvePoints(config, *curve, true, circuit, preferences.fixedTonePeak.nits)" in runtime)
         self.assertTrue("preferences.curveChoices[signature - CIRCUITS.data()]" in runtime)
 
     def test_single_correction_in_each_existing_variant(self):

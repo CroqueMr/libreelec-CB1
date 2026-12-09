@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from test_native_video_source import TREE, body
 
@@ -94,6 +95,38 @@ int main()
         self.assertIn('else if (id=="dvbridge.cmv40headroom") visible=settings.GetInt("dvbridge.cmv40")==4;', item)
         self.assertIn("else visible=true;", item)
         self.assertIn("setting->IsEnabled() && visible && blocked.empty()", item)
+
+    def test_sdr_hdmi_format_and_depth_share_the_native_inventory_and_apply_gate(self):
+        settings = ET.parse(TREE / "system/settings/settings.xml")
+        for key, options in [
+            ("sdrhdmiformat", {"0": "40984", "1": "36928", "2": "36929"}),
+            ("sdrhdmidepth", {"0": "40984", "8": "43868", "10": "43869"}),
+        ]:
+            with self.subTest(key=key):
+                item = settings.find(f".//setting[@id='dvbridge.{key}']")
+                self.assertIsNotNone(item)
+                self.assertEqual(item.findtext("default"), "0")
+                self.assertEqual({row.text: row.attrib["label"] for row in
+                                  item.findall("constraints/options/option")}, options)
+        native = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
+        read = body(native, "StudioJson SettingsRead(")
+        apply = body(native, "nlohmann::json CDVPlaybackModes::StudioSettingsRequest(")
+        show = body(native, "void ShowOutputFormats()")
+        available = body(native, "int SDRHDMISettingUnavailableReason(")
+        self.assertIn('if (!selection)', available)
+        self.assertIn('return 0;', available)
+        self.assertIn('id==SDR_HDMI_FORMAT_SETTING ? selection : settings.GetInt(SDR_HDMI_FORMAT_SETTING)', available)
+        self.assertIn('id==SDR_HDMI_DEPTH_SETTING ? selection : settings.GetInt(SDR_HDMI_DEPTH_SETTING)', available)
+        self.assertIn('GetSDRHDMIFormatUnavailableReason(format,depth)', available)
+        self.assertIn('option["enabled"]=!reason;', read)
+        self.assertIn('option["experimental"]=true;', read)
+        self.assertIn('id==SDR_HDMI_FORMAT_SETTING && selection==2', read)
+        self.assertIn('SDRHDMISettingUnavailableReason(settings,id,selection)', read)
+        reread = 'SDRHDMISettingUnavailableReason(*settings,id,value.get<unsigned>())'
+        self.assertLess(apply.index('stop-playback-to-change-display'), apply.index(reread))
+        self.assertLess(apply.index(reread), apply.index('PersistSettings('))
+        self.assertIn('CDVPlaybackModes::StudioSettingsRequest(', show)
+        self.assertIn('option.value("experimental",false)', show)
 
     def test_native_owner_and_positive_inventory(self):
         handler = (TREE / "xbmc/network/httprequesthandler/HTTPStudioHandler.cpp").read_text()

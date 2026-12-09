@@ -18,3 +18,8 @@ if (set(build) != fields or build["schema"] != 1 or build["repo"] != 1388186965
         or any(type(build[field]) is not int or build[field] <= 0 for field in ("sequence", "security_epoch", "data_epoch", "built_at"))
         or build["built_at"] > int(time.time()) + 300):
     raise SystemExit("Invalid secure CB1 build identity")
+
+# R2.0.0 (epoch 2) cannot read profile schemas above 13. This writer can
+# persist newer schemas, so rollback needs the saved compatible userdata.
+if build["data_epoch"] < 3:
+    raise SystemExit("Secure CB1 data_epoch must be at least 3 for this profile writer")

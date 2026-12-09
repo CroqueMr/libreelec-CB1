@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "SDR-kimenet színgamutja"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Válaszd ki az SDR-videók lejátszásához használt színgamutot. Az Automatikus megőrzi a támogatott natív SDR-t, és BT.709-et használ SDR-átalakításhoz."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "Válaszd ki az SDR-kimenet színtartományát. Az automatikus mód a forrás színtartományát követi SDR-re alakításkor is. Ha a BT.2020 nem érhető el, a kimenet BT.709-et használ."
 
 msgctxt "#41272"
 msgid "BT.709"
@@ -1121,7 +1121,7 @@ msgstr "Felskálázás"
 
 msgctxt "#41519"
 msgid "Circuits"
-msgstr "Útvonalak"
+msgstr "Lejátszási lánc"
 
 msgctxt "#41520"
 msgid "Applies to this video only."
@@ -1853,7 +1853,7 @@ msgstr "Felskálázási szabály"
 
 msgctxt "#41347"
 msgid "Choose one rule for selecting the upscaler. Changes apply when the next video opens."
-msgstr "Válasszon egy szabályt a felskálázó kiválasztásához. A módosítás a következő videó megnyitásakor lép életbe."
+msgstr "Válassz egy szabályt a felskálázó kiválasztásához. A módosítás a következő videó megnyitásakor lép életbe."
 
 msgctxt "#41348"
 msgid "Same filter"

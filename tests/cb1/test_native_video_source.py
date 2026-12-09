@@ -19,6 +19,10 @@ def body(text, signature):
     return text[start:end]
 
 
+def fixed_tone_peak(settings):
+    return 'struct FixedTonePeak ' + body(settings, 'struct FixedTonePeak') + ';'
+
+
 def player_led_selector():
     """Extract the shared selector alongside the smaller route probes."""
     source = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text()

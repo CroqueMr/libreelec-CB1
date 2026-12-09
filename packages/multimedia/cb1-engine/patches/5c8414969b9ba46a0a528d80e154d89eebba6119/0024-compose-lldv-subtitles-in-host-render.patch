@@ -1,0 +1,213 @@
+From 2c50b3fd7430a57f9c994332459b4858fb91b5ba Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 15:27:14 +0100
+Subject: [PATCH] Compose LLDV subtitles in the host render
+
+---
+ src/dvbridge_render.c    | 44 ++++++++++++++++++++++++++--------
+ src/dvbridge_render.h    |  3 ++-
+ tests/player_led_curve.c | 51 +++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 86 insertions(+), 12 deletions(-)
+
+diff --git a/src/dvbridge_render.c b/src/dvbridge_render.c
+index ce45c5f..68a63e2 100644
+--- a/src/dvbridge_render.c
++++ b/src/dvbridge_render.c
+@@ -2596,14 +2596,17 @@ static bool player_led_gui(pl_shader shader, const struct player_led_render *r)
+ {
+     const struct dvbridge_policy *policy = &r->plan.creative.policy;
+     const struct pl_raw_primaries gamut = cb1_display_primaries(policy);
++    const bool pq = r->gui->input_pq;
+     const pl_matrix3x3 matrix = pl_get_color_mapping_matrix(
+-        pl_raw_primaries_get(PL_COLOR_PRIM_BT_709), &gamut, PL_INTENT_RELATIVE_COLORIMETRIC);
++        pl_raw_primaries_get(pq ? PL_COLOR_PRIM_BT_2020 : PL_COLOR_PRIM_BT_709),
++        &gamut, PL_INTENT_RELATIVE_COLORIMETRIC);
+     float columns[3][3];
+     for (int row=0; row<3; row++)
+         for (int column=0; column<3; column++)
+             columns[column][row] = matrix.m[row][column];
+-    const float scale = 203.0f / policy->tv.peak_nits;
++    const float scale = (pq ? 10000.0f : 203.0f) / policy->tv.peak_nits;
+     const struct pl_shader_var vars[] = {
++        {.var=pl_var_vec4("ll_gui_rect"), .data=r->gui->rect, .dynamic=true},
+         {.var=pl_var_mat3("ll_gui_matrix"), .data=columns, .dynamic=true},
+         {.var=pl_var_float("ll_gui_scale"), .data=&scale, .dynamic=true},
+     };
+@@ -2615,20 +2618,34 @@ static bool player_led_gui(pl_shader shader, const struct player_led_render *r)
+     };
+     return pl_shader_custom(shader,&(struct pl_custom_shader){
+         .input=PL_SHADER_SIG_COLOR,.output=PL_SHADER_SIG_COLOR,
+-        .variables=vars,.num_variables=2,.descriptors=desc,.num_descriptors=2,
++        .variables=vars,.num_variables=3,.descriptors=desc,.num_descriptors=2,
+         .description="Blend Kodi GUI in display-linear RGB",
++        .prelude=pq ? "#define CB1_LLDV_GUI_PQ 1\n" : NULL,
+         .header="vec4 ll_gui_blend(vec4 video,ivec2 pix){\n"
++                "  if(all(lessThan(ll_gui_rect.xy,ll_gui_rect.zw)) &&\n"
++                "     (any(lessThan(vec2(pix),ll_gui_rect.xy)) ||\n"
++                "      any(greaterThanEqual(vec2(pix),ll_gui_rect.zw))))return video;\n"
+                 "  pix.y=textureSize(ll_gui_input,0).y-1-pix.y;\n"
+                 "  vec4 ui=texelFetch(ll_gui_input,pix,0);\n"
+                 "  if(ui.a==0.0)return video;\n"
++                "#ifdef CB1_LLDV_GUI_PQ\n"
++                "  vec3 q=pow(clamp(ui.rgb/ui.a,0.0,1.0),vec3(32.0/2523.0));\n"
++                "  vec3 rgb=pow(max(q-3424.0/4096.0,0.0)/(2413.0/128.0-(2392.0/128.0)*q),\n"
++                "               vec3(16384.0/2610.0));\n"
++                "#else\n"
+                 "  float red=textureLod(ll_gui_degamma,vec2(ui.r,.5),0.0).r;\n"
+                 "  vec3 rgb=vec3(red);\n"
+                 "  if(ui.r!=ui.g || ui.r!=ui.b){\n"
+                 "    rgb.g=textureLod(ll_gui_degamma,vec2(ui.g,.5),0.0).r;\n"
+                 "    rgb.b=textureLod(ll_gui_degamma,vec2(ui.b,.5),0.0).r;\n"
+                 "  }\n"
++                "#endif\n"
+                 "  rgb=clamp(ll_gui_matrix*rgb*ll_gui_scale,0.0,1.0);\n"
++                "#ifdef CB1_LLDV_GUI_PQ\n"
++                "  return vec4(mix(video.rgb,rgb,ui.a),video.a);\n"
++                "#else\n"
+                 "  return vec4(mix(clamp(video.rgb,0.0,1.0),rgb,ui.a),video.a);\n"
++                "#endif\n"
+                 "}\n"
+                 "#define CB1_LLDV_FINISH(color) ll_gui_blend((color),ivec2(gl_FragCoord.xy))\n",
+     });
+@@ -2838,7 +2855,7 @@ static enum cb1_master_status render_player_led(struct dvbridge_renderer *r,
+         config->target_nits!=(float)policy->tv.peak_nits || !dvbridge_curve_controls_validate(config) ||
+         !quick_matches_display(config,policy)))
+         return CB1_MASTER_INVALID;
+-    if(gui && (!gui->texture || !gui->degamma || gui->input_pq ||
++    if(gui && (!gui->texture || !gui->degamma ||
+         gui->texture->params.w != target->params.w || gui->texture->params.h != target->params.h))
+         return CB1_MASTER_UNSUPPORTED;
+     struct pl_cb1_luminance_curve points = dvbridge_curve_active(config) ? luminance_curve(config,1) :
+@@ -2864,11 +2881,18 @@ static enum cb1_master_status render_player_led(struct dvbridge_renderer *r,
+     const struct pl_hook *hooks[]={&hook,&detail_hook};
+     if(!(render.curve && pl_cb1_hdr_mapping_active(render.curve->hdr_mapping)))
+         render.detail=player_led_detail_strength(&render.plan,&render.cm4);
+-    const int active_rows[]={area[1],area[3]};
++    int active_rows[]={area[1],area[3]};
++    if(host && gui){
++        // The CPU packer treats rows outside this range as black.
++        const bool bounded=gui->rect[1]<gui->rect[3];
++        active_rows[0]=bounded?(int)fminf(active_rows[0],gui->rect[1]):0;
++        active_rows[1]=bounded?(int)fmaxf(active_rows[1],gui->rect[3]):h;
++    }
+     if(render.plan.shadow_only && render.curve && pl_cb1_hdr_mapping_active(render.curve->hdr_mapping))
+         render.plan.creative.applied_levels&=~(1u<<3);
+     int count=render.detail?2:1;
+-    const int *prune=gui || render.detail?NULL:active_rows;
++    const bool full_gui=gui && !host;
++    const int *prune=full_gui || render.detail?NULL:active_rows;
+     enum cb1_master_status status=cb1_master_reconstruct_hooks(r->renderer,source,metadata,bytes,
+         pts,el_pts,target,hooks,count,prune,host);
+     if (r->studio_scope_active) {
+@@ -2877,7 +2901,7 @@ static enum cb1_master_status render_player_led(struct dvbridge_renderer *r,
+         render.detail=0;
+         render.detail_applied=render.rendered=false;
+         count=1;
+-        prune=gui?NULL:active_rows;
++        prune=full_gui?NULL:active_rows;
+         pl_renderer_reset_errors(r->renderer,NULL);
+         status=cb1_master_reconstruct(r->renderer,source,metadata,bytes,
+             pts,el_pts,target,&hook,prune,host);
+@@ -2948,10 +2972,10 @@ enum cb1_master_status dvbridge_render_player_led_gui(struct dvbridge_renderer *
+ enum cb1_master_status dvbridge_render_player_led_host_curve(struct dvbridge_renderer *r,
+     const struct dvbridge_policy *policy,const struct pl_frame *source,const void *metadata,
+     size_t bytes,double pts,double el_pts,pl_tex scratch,pl_buf host,struct dvbridge_creative_plan *applied,
+-    unsigned active_rows[2],const struct dvbridge_curve_config *curve)
++    unsigned active_rows[2],const struct dvbridge_native_overlay *gui,const struct dvbridge_curve_config *curve)
+ {
+     if(!host)return CB1_MASTER_INVALID;
+-    return render_player_led(r,policy,source,metadata,bytes,pts,el_pts,scratch,host,applied,active_rows,NULL,curve);
++    return render_player_led(r,policy,source,metadata,bytes,pts,el_pts,scratch,host,applied,active_rows,gui,curve);
+ }
+ 
+ enum cb1_master_status dvbridge_render_player_led_host(struct dvbridge_renderer *r,
+@@ -2960,7 +2984,7 @@ enum cb1_master_status dvbridge_render_player_led_host(struct dvbridge_renderer
+     unsigned active_rows[2])
+ {
+     return dvbridge_render_player_led_host_curve(r,policy,source,metadata,bytes,pts,el_pts,scratch,host,
+-        applied,active_rows,NULL);
++        applied,active_rows,NULL,NULL);
+ }
+ 
+ static struct pl_hook_res player_led_source_output(void *priv,const struct pl_hook_params *p)
+diff --git a/src/dvbridge_render.h b/src/dvbridge_render.h
+index 0f231ca..d6da060 100644
+--- a/src/dvbridge_render.h
++++ b/src/dvbridge_render.h
+@@ -108,7 +108,8 @@ enum cb1_master_status dvbridge_render_player_led_gui_curve(struct dvbridge_rend
+ enum cb1_master_status dvbridge_render_player_led_host_curve(struct dvbridge_renderer *renderer,
+     const struct dvbridge_policy *policy,const struct pl_frame *source,const void *metadata,
+     size_t bytes,double pts,double el_pts,pl_tex scratch,pl_buf host,struct dvbridge_creative_plan *applied,
+-    unsigned active_rows[2],const struct dvbridge_curve_config *curve);
++    unsigned active_rows[2],const struct dvbridge_native_overlay *gui,
++    const struct dvbridge_curve_config *curve);
+ /* Fit the linear movie into the final raster, returning source on identity.
+  * The caller owns the optional fitted texture. */
+ /* Map an ordinary source once to the EDID target, producing display-linear
+diff --git a/tests/player_led_curve.c b/tests/player_led_curve.c
+index f799a52..ed647e3 100644
+--- a/tests/player_led_curve.c
++++ b/tests/player_led_curve.c
+@@ -535,12 +535,61 @@ int main(int argc,char **argv)
+                 output,&adjusted,selected)==CB1_MASTER_READY);
+             reference_read(gpu,output,0,0,8,1,b);
+             assert(dvbridge_render_player_led_host_curve(renderer,&policy,&fhd,meta,bytes,1,NAN,
+-                scratch,host,&adjusted,rows,selected)==CB1_MASTER_READY);
++                scratch,host,&adjusted,rows,NULL,selected)==CB1_MASTER_READY);
+             glFinish();
+             assert(rows[0]==0 && rows[1]==2160);
+             const float *first_row=(const float *)host->data;
+             for(unsigned i=0;i<32;i++) assert(fabsf(first_row[i]-b[i])<1e-5f);
+         }
++
++        /* An overlay in the bottom bar extends the host rows without exposing
++         * a line on the other side. Test straight SDR and premultiplied PQ. */
++        const unsigned saved_count=meta->num_ext_blocks;
++        *av_dovi_get_ext(meta,meta->num_ext_blocks++)=(AVDOVIDmData){.level=5,.l5={
++            .top_offset=180,.bottom_offset=180}};
++        const int subtitle_y=2100, subtitle_x=4;
++        const size_t components=(size_t)3840*2160*4;
++        const size_t pixel=((size_t)(2159-subtitle_y)*3840+subtitle_x)*4;
++        const float lut[]={0,1};
++        pl_tex degamma=pl_tex_create(gpu,pl_tex_params(.w=2,.h=1,
++            .format=pl_find_named_fmt(gpu,"r16f"),.sampleable=true,.initial_data=lut));
++        assert(degamma);
++        for(unsigned pq=0;pq<2;pq++){
++            void *pixels=calloc(components,pq?sizeof(float):sizeof(uint8_t));
++            assert(pixels);
++            if(pq){
++                float *d=pixels;
++                d[pixel]=d[pixel+1]=d[pixel+2]=.25f; // 0.5 PQ encoded at 50% coverage
++                d[pixel+3]=.5f;
++            }else{
++                uint8_t *d=pixels;
++                d[pixel]=d[pixel+1]=d[pixel+2]=255;
++                d[pixel+3]=128;
++            }
++            pl_tex overlay=pl_tex_create(gpu,pl_tex_params(.w=3840,.h=2160,
++                .format=pl_find_named_fmt(gpu,pq?"rgba16f":"rgba8"),
++                .sampleable=true,.initial_data=pixels));
++            free(pixels);
++            assert(overlay);
++            const struct dvbridge_native_overlay ui={.texture=overlay,.degamma=degamma,
++                .input_pq=pq,.rect={subtitle_x,subtitle_y,subtitle_x+2,subtitle_y+1}};
++            assert(dvbridge_render_player_led_host_curve(renderer,&policy,&fhd,meta,bytes,1,NAN,
++                scratch,host,&adjusted,rows,&ui,NULL)==CB1_MASTER_READY);
++            glFinish();
++            assert(rows[0]==180 && rows[1]==subtitle_y+1);
++            const float *data=(const float*)host->data;
++            const size_t at=((size_t)subtitle_y*3840+subtitle_x)*4;
++            const float expected=pq? .5f*pl_hdr_rescale(PL_HDR_PQ,PL_HDR_NITS,.5f)/policy.tv.peak_nits :
++                203.0f*(128.0f/255.0f)/policy.tv.peak_nits;
++            for(unsigned c=0;c<3;c++){
++                assert(fabsf(data[at+c]-expected)<.0008f);
++                assert(data[at+4+c]==0);
++            }
++            pl_tex_destroy(gpu,&overlay);
++        }
++        pl_tex_destroy(gpu,&degamma);
++        meta->num_ext_blocks=saved_count;
++
+         pl_buf buf=host;
+         pl_buf_destroy(gpu,&buf);
+         pl_tex_destroy(gpu,&scratch);

@@ -1,0 +1,213 @@
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index e04d2a6..f02c903 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29180,19 +29180,35 @@ msgid "SDR HDMI format"
+ msgstr ""
+ 
+ msgctxt "#43867"
+-msgid "Choose the RGB link depth for SDR playback and conversions. Kodi uses Auto if the HDMI mode cannot carry the selection."
++msgid "Choose the HDMI colour format for SDR playback and conversions. Kodi uses Auto if the selected combination is unavailable."
+ msgstr ""
+ 
+ msgctxt "#43868"
+-msgid "RGB 4:4:4 · 8-bit"
++msgid "8-bit"
+ msgstr ""
+ 
+ msgctxt "#43869"
+-msgid "RGB 4:4:4 · 10-bit"
++msgid "10-bit"
+ msgstr ""
+ 
+ msgctxt "#43870"
+-msgid "This HDMI output cannot verify the selected SDR link depth."
++msgid "The graphics driver cannot verify this SDR format and bit depth."
++msgstr ""
++
++msgctxt "#43871"
++msgid "The connected display does not advertise this SDR format or bit depth."
++msgstr ""
++
++msgctxt "#43872"
++msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
++msgstr ""
++
++msgctxt "#43873"
++msgid "SDR HDMI bit depth"
++msgstr ""
++
++msgctxt "#43874"
++msgid "Choose an exact SDR HDMI bit depth, or use Auto to let the driver negotiate. With HDMI format set to Auto, an exact bit depth uses RGB."
+ msgstr ""
+ 
+ msgctxt "#42800"
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 77472f8..b5256c5 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -3103,6 +3103,7 @@ function startStudio() {
+       'playback-switch-pending':'Wait for the current playback switch to finish.',
+       'active-lldv-use-kodi':'Stop playback before changing the LLDV format, or use Kodi.',
+       'lldv-format-unavailable':'The selected format is not available on the current display.',
++      'sdr-format-unavailable':'The selected SDR format and bit depth are unavailable in the current HDMI mode.',
+       'gamut-unavailable':'The selected gamut is not available on the current display.',
+       'save-failed':'Kodi could not save the preference. The previous value was restored.',
+       'rollback-failed':'Kodi could not restore every value. Review the refreshed settings.',
+@@ -3250,7 +3251,9 @@ function startStudio() {
+     if(item.scope==='transport'){
+       renderPlaybackSettings();
+       const selected=item.options?.find(o=>JSON.stringify(o.value)===JSON.stringify(value));
+-      const warning=selected?.experimental||selected?.forced?'<p class="muted">This format uses the experimental forced transport. Verify your display accepts it.</p>':'';
++      const warningText=selected?.forced?'This format uses the experimental forced transport. Verify your display accepts it.':
++        selected?.experimental?'This HDMI format is experimental. Verify your display accepts it.':'';
++      const warning=warningText?'<p class="muted">'+esc(t(warningText))+'</p>':'';
+       dialog('Change HDMI format?','<p>Save '+esc(selected?.label||item.label)+' for the next playback.</p>'+warning,'Apply',()=>savePlaybackSetting(snapshot,item,value));
+       return;
+     }
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index 27ee5bc..68a64f4 100755
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -498,7 +498,17 @@
+           <constraints><options><option label="41135">0</option><option label="41136">1</option><option label="41137">2</option></options></constraints>
+           <control type="list" format="string" />
+         </setting>
+-        <setting id="dvbridge.sdrhdmidepth" type="integer" label="43866" help="43867">
++        <setting id="dvbridge.sdrhdmiformat" type="integer" label="43866" help="43867">
++          <requirement>HAVE_DVBRIDGE</requirement>
++          <level>3</level><visible>false</visible><default>0</default>
++          <constraints><options>
++            <option label="40984">0</option>
++            <option label="36928">1</option>
++            <option label="36929">2</option>
++          </options></constraints>
++          <control type="list" format="string" />
++        </setting>
++        <setting id="dvbridge.sdrhdmidepth" type="integer" label="43873" help="43874">
+           <requirement>HAVE_DVBRIDGE</requirement>
+           <level>3</level><visible>false</visible><default>0</default>
+           <constraints><options>
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index d837f48..d12652a 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -2673,10 +2673,14 @@ struct StudioSetting
+   const char* scope;
+ };
+ 
++constexpr auto SDR_HDMI_FORMAT_SETTING = "dvbridge.sdrhdmiformat";
++constexpr auto SDR_HDMI_DEPTH_SETTING = "dvbridge.sdrhdmidepth";
++
+ constexpr StudioSetting STUDIO_SETTINGS[] = {
+     {"output-formats","dvbridge.outputtransport","next"},
+     {"output-formats","dvbridge.hdr10reference42212","transport"},
+-    {"output-formats","dvbridge.sdrhdmidepth","transport"},
++    {"output-formats",SDR_HDMI_FORMAT_SETTING,"transport"},
++    {"output-formats",SDR_HDMI_DEPTH_SETTING,"transport"},
+     {"output-formats","dvbridge.masteroutput","live"},
+     {"dolby","dvbridge.disablel2","live"}, {"dolby","dvbridge.cmv40","live"},
+     {"dolby","dvbridge.cmv40trigger","live"}, {"dolby","dvbridge.cmv40headroom","live"},
+@@ -2986,6 +2990,31 @@ StudioJson DefaultItem(const CSettings& settings, const StudioDefault& entry,
+   return row;
+ }
+ 
++bool IsSDRHDMISetting(std::string_view id)
++{
++  return id==SDR_HDMI_FORMAT_SETTING || id==SDR_HDMI_DEPTH_SETTING;
++}
++
++int SDRHDMISettingUnavailableReason(const CSettings& settings, std::string_view id, unsigned selection)
++{
++  // Either preference can always return to Auto, even if the other is unsupported.
++  if (!selection)
++    return 0;
++#if defined(HAVE_GBM) && defined(HAVE_DVBRIDGE)
++  if (const auto* window=dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(
++          CServiceBroker::GetWinSystem()))
++  {
++    const unsigned format=id==SDR_HDMI_FORMAT_SETTING ? selection : settings.GetInt(SDR_HDMI_FORMAT_SETTING);
++    const unsigned depth=id==SDR_HDMI_DEPTH_SETTING ? selection : settings.GetInt(SDR_HDMI_DEPTH_SETTING);
++    return window->GetSDRHDMIFormatUnavailableReason(format,depth);
++  }
++#else
++  static_cast<void>(settings);
++  static_cast<void>(id);
++#endif
++  return 43870;
++}
++
+ StudioJson SDRGamutItem(const CSettings& settings,const std::string& blocked)
+ {
+   const StudioSetting entry{"output-formats","dvbridge.sdrgamutvalue","live"};
+@@ -3079,8 +3108,7 @@ StudioJson SettingsRead(const CSettings& settings,const std::string& context,
+       if (std::string_view(entry.group)==key)
+       {
+         const bool displaySetting = std::string_view(entry.scope)=="display" ||
+-            std::string_view(entry.id)=="dvbridge.hdr10reference42212" ||
+-            std::string_view(entry.id)=="dvbridge.sdrhdmidepth";
++            std::string_view(entry.id)=="dvbridge.hdr10reference42212" || IsSDRHDMISetting(entry.id);
+         auto row=NativeItem(settings,entry,playing && displaySetting ? "stop-playback-to-change-display" : blocked);
+         if (!row.is_null() && playing)
+         {
+@@ -3101,30 +3129,25 @@ StudioJson SettingsRead(const CSettings& settings,const std::string& context,
+       for (auto& row : items)
+       {
+         const auto id=row["id"].get<std::string>();
+-        const int label=id=="dvbridge.outputtransport" ? 43855 :
+-            id=="dvbridge.hdr10reference42212" ? 43856 :
+-            id=="dvbridge.sdrhdmidepth" ? 43866 : 43857;
+-        row["labelId"]=label;
+-        row["label"]=StudioStrings().Get(label);
+-        if (id=="dvbridge.sdrhdmidepth")
++        if (IsSDRHDMISetting(id))
+         {
+           for (auto& option : row["options"])
+           {
+-            const unsigned depth=option["value"].get<unsigned>();
+-            if (!depth)
+-              continue;
+-            bool available=false;
+-#ifdef HAVE_GBM
+-            if (const auto* window=dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(
+-                    CServiceBroker::GetWinSystem()))
+-              available=window->SupportsSDRHDMIDepth(depth);
+-#endif
+-            option["enabled"]=available;
+-            if (!available)
+-              option["reason"]=StudioStrings().Get(43870);
++            const auto selection=option["value"].get<unsigned>();
++            const auto reason=SDRHDMISettingUnavailableReason(settings,id,selection);
++            option["enabled"]=!reason;
++            if (id==SDR_HDMI_FORMAT_SETTING && selection==2)
++              option["experimental"]=true;
++            if (reason)
++              option["reason"]=StudioStrings().Get(reason);
+           }
++          continue;
+         }
+-        else if (id=="dvbridge.hdr10reference42212")
++        const int label=id=="dvbridge.outputtransport" ? 43855 :
++            id=="dvbridge.hdr10reference42212" ? 43856 : 43857;
++        row["labelId"]=label;
++        row["label"]=StudioStrings().Get(label);
++        if (id=="dvbridge.hdr10reference42212")
+         {
+           bool supported=false;
+ #ifdef HAVE_GBM
+@@ -3266,12 +3289,14 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
+   const auto freshDisplay=ReadLldvConnector();
+   if (SettingsContext(profile,freshDisplay)!=context) return StudioSettingError("stale-display");
+   if (const auto blocked=SettingsBlocked();!blocked.empty()) return StudioSettingError(blocked);
+-  if (item["scope"]=="display" || id=="dvbridge.hdr10reference42212" || id=="dvbridge.sdrhdmidepth")
++  if (item["scope"]=="display" || id=="dvbridge.hdr10reference42212" || IsSDRHDMISetting(id))
+   {
+     const auto player=CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+     if (player && player->IsPlayingVideo())
+       return StudioSettingError("stop-playback-to-change-display");
+   }
++  if (IsSDRHDMISetting(id) && SDRHDMISettingUnavailableReason(*settings,id,value.get<unsigned>()))
++    return StudioSettingError("sdr-format-unavailable");
+   if (id=="sdr.gamut" && value==1 && SDRBT2020Unavailable())
+     return StudioSettingError("gamut-unavailable");
+   if (id=="lldv.format")

@@ -3,9 +3,14 @@
 #include <mutex>
 #include <queue>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include "utils/DVBridgeLldv.h"
+#include "windowing/gbm/SDROutputGamut.h"
+using KODI::WINDOWING::GBM::SDRHDMIColorFormatName;
+using KODI::WINDOWING::GBM::SDRHDMIExactDepth;
 constexpr uint32_t DRM_FORMAT_XRGB8888=1, DRM_FORMAT_ARGB8888=2;
 constexpr uint32_t DRM_FORMAT_XRGB2101010=3, DRM_FORMAT_ARGB2101010=4;
 constexpr uint32_t DRM_FORMAT_XBGR2101010=5, DRM_FORMAT_ABGR2101010=6;
@@ -140,9 +145,16 @@ struct Window {
   std::shared_ptr<Surface> m_GBM=std::make_shared<Surface>();
   std::shared_ptr<Bridge> m_videoLayerBridge;
   bool m_nativeSDRActive=false,m_nativeSDRSubmitted=false,m_nativeSDRRejected=false,nativeStageOK=true;
+  unsigned m_nativeSDRFormat{},m_nativeSDRFormatSubmitted{};
+  bool m_nativeSDRRetryAuto=false;
+  std::optional<uint64_t> m_nativeSDRColorFormatBefore;
+  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
+  std::pair<uint64_t,std::string> SDRBT2020OutputKey() const {return {m_lldvEdidGeneration,"mode"};}
+  bool RejectSDRHDMIFormat(unsigned format) @REJECT_FORMAT@
   std::optional<uint64_t> m_queuedColorspace;
   bool StageNativeSDRSignal(bool rendered, bool& wideTransition) {
-    wideTransition=rendered && m_nativeSDRActive && static_cast<CDRMAtomic&>(*m_DRM).range;
+    wideTransition=rendered && (m_nativeSDRActive || m_nativeSDRFormat) &&
+        static_cast<CDRMAtomic&>(*m_DRM).range;
     return nativeStageOK;
   }
   bool ConnectorPreferencesAllowed(){return true;}
@@ -209,6 +221,21 @@ int main(){
   window.m_nativeSDRActive=false;drm->range=true;drm->accept=true;
   window.FlipPage(true,false,true);
   assert(displayed!=previousWide && !window.m_nativeSDRSubmitted);
+  auto* previousNative=displayed;
+  window.m_nativeSDRFormat=10;
+  window.m_nativeSDRColorFormatBefore=3;
+  drm->range=true;drm->accept=false;
+  assert(!window.FlipPage(true,false,true,{}) && displayed==previousNative && previousNative->locked);
+  assert(window.m_sdrHDMIRejected &&
+         std::get<2>(*window.m_sdrHDMIRejected)==10 && !window.m_nativeSDRFormatSubmitted &&
+         window.m_nativeSDRRetryAuto);
+  drm->range=true;drm->accept=true;
+  assert(window.FlipPage(true,false,true,{}) && window.m_nativeSDRFormatSubmitted==10 &&
+         !window.m_nativeSDRRetryAuto);
+  window.m_nativeSDRFormat=0;
+  drm->range=true;
+  assert(window.FlipPage(true,false,true,{}) && !window.m_nativeSDRFormatSubmitted &&
+         !window.m_nativeSDRColorFormatBefore);
   auto* acceptedNative=displayed;
   drm->stageHDR=false;
   assert(!window.FlipPage(true,false,true,{},true,99) && displayed==acceptedNative && acceptedNative->locked);

@@ -27,11 +27,11 @@ class SDRDirectIntegration(unittest.TestCase):
         cls = 'struct Picture;\nusing VideoPicture = Picture;\nclass CDVBridgeGLES\n'+body(header,'class CDVBridgeGLES\n').replace('private:', 'public:')+';'
         signatures = (
             re.search(r'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame\([^)]*\)', renderer).group(),
-            'void CDVBridgeGLES::BeginStudioPeak(bool source)',
+            'void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)',
             'std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> CDVBridgeGLES::StudioPeakAttempt() const',
             'bool CDVBridgeGLES::PlayerLedCpuPending() const',
-            'bool CDVBridgeGLES::ResolveHDR10(bool limited)',
-            'bool CDVBridgeGLES::Presented(bool success, const Submission& submission)',
+            'bool CDVBridgeGLES::ResolveHDR10(bool limited, bool packed422)',
+            'bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool pagePending)',
             'void CDVBridgeGLES::PreparedAudit(std::string_view sdr)')
         methods = '\n'.join(sig+body(renderer,sig) for sig in signatures)
         demux = (TREE/'xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp').read_text()
@@ -142,7 +142,7 @@ struct Renderer {
  enum class FrameStatus {Ready,Failed};
  struct Context {bool fenceOK=true;unsigned fences=0;bool FenceLastUse(){++fences;return fenceOK;}}context,*m_context=&context;
  int token=1,*m_renderer=&token,m_scanout=1;unsigned m_outputBits=8;
- bool m_hdr10Limited=false,m_directUsable=true,m_asyncEligible=true,m_direct=false,m_prepared=false,m_pending=false;
+ bool m_hdr10Limited=false,m_hdr10Packed=false,m_directUsable=true,m_asyncEligible=true,m_direct=false,m_prepared=false,m_pending=false;
  Identity m_pendingIdentity;
  int m_auditPreparedSerial=0,m_auditSerial=0;
  void Failure(const char*){}

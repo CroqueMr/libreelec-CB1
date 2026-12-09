@@ -14,12 +14,21 @@ class StudioCapture(unittest.TestCase):
         owner = (TREE / "xbmc/windowing/gbm/StudioManagedCapture.h").read_text()
         program = r'''
 #include <cassert>
+#include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <mutex>
 #include <vector>
 #include <array>
+enum { AVCOL_PRI_BT709=1, AVCOL_TRC_IEC61966_2_1=13, AVCOL_RANGE_JPEG=2 };
+struct ImageColorMetadata { int primaries{},transfer{},range{}; };
 namespace KODI::RENDERING::CAPTURE {
+struct StudioVideoAnalyzer {
+ using Clock=std::chrono::steady_clock;
+ bool Active()const{return false;}
+};
+StudioVideoAnalyzer VideoAnalyzer(){return {};}
 enum class CaptureState { PENDING, LATCHED, IN_FLIGHT, DONE, FAILED };
 enum class CaptureContent { COMPOSITE };
 struct Spec { bool studio{true},studioPeak{true}; unsigned width{4},height{2}; };
@@ -32,7 +41,7 @@ struct StudioFrameIdentity {
 struct StudioReferenceCarrier {bool pending{};};
 struct ReadbackBuffer {
  std::unique_ptr<unsigned char[]> pixels;unsigned width{},height{};int stride{},format{};
- bool colorEncodingVerified{};
+ bool colorEncodingVerified{},studioSrgb{};
 };
 struct CHeapCapturePixels {
  explicit CHeapCapturePixels(std::unique_ptr<unsigned char[]> p):pixels(std::move(p)){}
@@ -40,8 +49,9 @@ struct CHeapCapturePixels {
 };
 struct CaptureResult {
  std::shared_ptr<CHeapCapturePixels> pixels;
- unsigned width{},height{}; int stride{},format{},color{};
- bool colorEncodingVerified{};CaptureContent content{}; StudioFrameIdentity identity{};
+ unsigned width{},height{}; int stride{},format{};
+ ImageColorMetadata color;
+ bool colorEncodingVerified{},studioSrgb{};CaptureContent content{}; StudioFrameIdentity identity{};
  StudioReferenceCarrier referenceCarrier;float frameSourcePeakNits{-1},frameInputPeakNits{-1},frameOutputPeakNits{-1};
  std::array<float,2> dynamicPeak{};
 };
@@ -64,16 +74,23 @@ struct dvbridge_identity {uint64_t stream{},picture{},revision{};};
 bool dvbridge_identity_equal(const dvbridge_identity* a,const dvbridge_identity* b) EQUAL
 void dvbridge_renderer_begin_studio_peak(int,const dvbridge_identity*){}
 void dvbridge_renderer_begin_studio_peak_for_domain(int,const dvbridge_identity*,bool){}
+bool dvbridge_renderer_begin_studio_analyzer(int,const dvbridge_identity*){assert(false);return false;}
 struct CDVBridgeGLES {
  int m_renderer{};dvbridge_identity m_pendingIdentity{1,1,1},m_studioPeakIdentity{};
  std::weak_ptr<CaptureRequest> m_studioPeakRequest;
  unsigned reads{},sourceReads{},peakReads{},outputReads{};
- void BeginStudioPeak(bool source=false) PREPARE
+ bool gpuPreview{};
+ std::vector<int> m_analyzerReceipts;
+ double m_analyzerSeconds{};
+ bool m_analyzerPending{};
+ void CollectStudioAnalyzer(){assert(false);}
+ void BeginStudioPeak(double pts,bool source=false) PREPARE
  std::shared_ptr<CaptureRequest> StudioPeakAttempt()const ATTEMPT
  StudioFrameIdentity StudioScreenshotIdentity()const{return {static_cast<unsigned>(m_pendingIdentity.picture)};}
  bool ReadScaledScreenshot(ReadbackBuffer& pixels,unsigned w,unsigned h,StudioReferenceCarrier*){
   ++reads;pixels.pixels=std::make_unique<unsigned char[]>(w*h*4);
-  pixels.width=w;pixels.height=h;pixels.stride=w*4;pixels.colorEncodingVerified=true;return true;
+  pixels.width=w;pixels.height=h;pixels.stride=w*4;pixels.colorEncodingVerified=true;
+  pixels.studioSrgb=gpuPreview;return true;
  }
  float StudioSourcePeak(){++sourceReads;return 280;}
  float StudioInputPeak(){++peakReads;return 250;}
@@ -81,7 +98,7 @@ struct CDVBridgeGLES {
  std::array<float,2> StudioDynamicPeak(){return {275,1000};}
 };
 struct CWinSystemBase {};
-int GetOutputColorMetadata(CWinSystemBase&){return 1;}
+ImageColorMetadata GetOutputColorMetadata(CWinSystemBase&){return {9,16,1};}
 enum { LOGDEBUG };struct CLog{static void Log(auto...){}};
 struct Owner {
  std::shared_ptr<CaptureRequest> m_request;
@@ -91,12 +108,12 @@ struct Owner {
 };
 int main(){
  auto& service=CServiceBroker::service;CDVBridgeGLES renderer;CWinSystemBase window;Owner owner;
- renderer.BeginStudioPeak(); // Real async prepared frame predates the request.
+ renderer.BeginStudioPeak(1.0); // Real async prepared frame predates the request.
  auto first=service.Request();
  owner.Begin(window,renderer,1);
  service.FrameComplete();
  assert(!owner.m_request && first->state==CaptureState::LATCHED && !renderer.reads && !renderer.peakReads);
- ++renderer.m_pendingIdentity.picture;renderer.BeginStudioPeak();
+ ++renderer.m_pendingIdentity.picture;renderer.BeginStudioPeak(1.0);
  owner.Begin(window,renderer,2);
  assert(owner.m_request==first && first->state==CaptureState::IN_FLIGHT && owner.m_sequence==2);
  assert(owner.m_result.identity.picture==2 && owner.m_result.frameSourcePeakNits==280 &&
@@ -104,31 +121,36 @@ int main(){
         owner.m_result.frameOutputPeakNits==180 && owner.m_result.dynamicPeak[0]==275 &&
         owner.m_result.dynamicPeak[1]==1000 && renderer.reads==1 &&
         renderer.sourceReads==1 && renderer.peakReads==1 && renderer.outputReads==1);
+ assert(!owner.m_result.studioSrgb && owner.m_result.color.primaries==9);
  owner.Finish(true);
  // A new request must not claim the old sample even with exactly the same identity.
  auto second=service.Request();
  owner.Begin(window,renderer,3);
  service.FrameComplete();
  assert(!owner.m_request && second->state==CaptureState::LATCHED && renderer.peakReads==1);
- renderer.BeginStudioPeak();++renderer.m_pendingIdentity.revision;
+ renderer.BeginStudioPeak(1.0);++renderer.m_pendingIdentity.revision;
  owner.Begin(window,renderer,4);
  assert(!owner.m_request && second->state==CaptureState::LATCHED && renderer.peakReads==1);
- renderer.BeginStudioPeak();owner.Begin(window,renderer,5);
+ renderer.BeginStudioPeak(1.0);owner.Begin(window,renderer,5);
  assert(owner.m_request==second && owner.m_sequence==5 && renderer.peakReads==2);
  owner.Finish(true);
  // First latched ordinary screenshot owns the capture service, even with a peak behind it.
  auto ordinary=service.Request(false,false),third=service.Request();third->state=CaptureState::PENDING;
- ++renderer.m_pendingIdentity.picture;renderer.BeginStudioPeak();owner.Begin(window,renderer,6);
+ ++renderer.m_pendingIdentity.picture;renderer.BeginStudioPeak(1.0);owner.Begin(window,renderer,6);
  assert(!owner.m_request && third->state==CaptureState::PENDING && renderer.peakReads==2);
  ordinary->state=CaptureState::DONE;third->state=CaptureState::LATCHED;
- renderer.BeginStudioPeak();owner.Begin(window,renderer,7);
+ renderer.BeginStudioPeak(1.0);owner.Begin(window,renderer,7);
  assert(owner.m_request==third && renderer.peakReads==3);owner.Finish(true);
  // A regular Studio capture is independent from the peak request's attempt.
+ renderer.gpuPreview=true;
  auto regular=service.Request(true,false);owner.Begin(window,renderer,8);
  assert(owner.m_request==regular && renderer.reads==4 && renderer.peakReads==3);
  assert(owner.m_result.frameSourcePeakNits==-1 && owner.m_result.frameInputPeakNits==-1 &&
         owner.m_result.frameOutputPeakNits==-1 && owner.m_result.dynamicPeak[1]==0 &&
-        renderer.sourceReads==3 && renderer.outputReads==3);owner.Finish(true);
+        renderer.sourceReads==3 && renderer.outputReads==3);
+ assert(owner.m_result.studioSrgb && owner.m_result.color.primaries==AVCOL_PRI_BT709 &&
+        owner.m_result.color.transfer==AVCOL_TRC_IEC61966_2_1 && owner.m_result.color.range==AVCOL_RANGE_JPEG);
+ owner.Finish(true);
 }
 '''
         policy = (Path(os.environ["CB1_TEST_ENGINE"]) / "src/dvbridge_policy.c").read_text()
@@ -137,7 +159,7 @@ int main(){
             "CLAIM": body(capture, "CCaptureService::ClaimStudio()"),
             "FRAME_COMPLETE": body(capture, "void CCaptureService::FrameComplete()"),
             "EQUAL": body(policy, "bool dvbridge_identity_equal("),
-            "PREPARE": body(bridge, "void CDVBridgeGLES::BeginStudioPeak(bool source)"),
+            "PREPARE": body(bridge, "void CDVBridgeGLES::BeginStudioPeak("),
             "ATTEMPT": body(bridge, "CDVBridgeGLES::StudioPeakAttempt() const"),
             "BEGIN": body(owner, "void Begin("),
         }.items():
@@ -322,7 +344,7 @@ int main(){
 struct Snapshot {
   struct {
     uint64_t stream{1}, picture{10}, revision{3}, selectionRevision{8};
-    unsigned flags{1}, bits{8};
+    unsigned flags{1}, bits{8}, minimumLinkBits{};
     int effective{8}, reason{};
     uint32_t format{1};
     bool fallback{};

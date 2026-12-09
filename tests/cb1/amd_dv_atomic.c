@@ -20,6 +20,7 @@ enum {DRM_PLANE_TYPE_PRIMARY=1,DRM_PLANE_TYPE_CURSOR,DRM_FORMAT_XRGB8888,DRM_FOR
       COLOR_DEPTH_888,DRM_MODE_CONNECTOR_HDMIA,DRM_HDMI_BROADCAST_RGB_FULL,RMX_OFF,
       DRM_FORMAT_XRGB2101010,DRM_FORMAT_XBGR2101010,DITHER_OPTION_TRUN8,DITHER_OPTION_TRUN10,
       COLOR_SPACE_2020_YCBCR_LIMITED,PIXEL_ENCODING_YCBCR422,COLOR_DEPTH_101010};
+#define AMDGPU_LLDV_PACKED12 2
 enum {DCE_VERSION_11_2=1,AMDGPU_LLDV_RGB10_LAB=3,AMDGPU_LLDV_444_10=4};
 enum {DRM_OUTPUT_COLOR_FORMAT_YCBCR422=2,DRM_OUTPUT_COLOR_FORMAT_YCBCR444=1,
       DRM_EDID_HDMI_DC_30=16,PIXEL_ENCODING_YCBCR444=88};
@@ -149,7 +150,13 @@ static void check_transport(bool low_latency){
  REJECT(con.base.hdr10plus_metadata,&con);REJECT(con.dv_standard,low_latency);
  REJECT(con.lldv_format,low_latency?0:1);
  if (low_latency) {
-  REJECT(con.lldv_format,2);REJECT(cs.base.mode.vic,97);
+  con.lldv_format=AMDGPU_LLDV_PACKED12;
+  assert(!amdgpu_dm_dv_atomic_check(&atomic));
+  REJECT(con.lldv_format,AMDGPU_LLDV_RGB10_LAB);
+  REJECT(con.lldv_format,0);
+  REJECT(con.base.max_requested_bpc,12);
+  con.lldv_format=1;
+  REJECT(cs.base.mode.vic,97);
   REJECT(cs.base.mode.clock,594000);
  }
  REJECT(con.base.max_requested_bpc,10);REJECT(connector.connector_type,999);

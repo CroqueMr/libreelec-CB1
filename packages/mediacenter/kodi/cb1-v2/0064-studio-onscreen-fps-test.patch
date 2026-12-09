@@ -1,0 +1,49 @@
+From db62389d2e5a5c6463ac71e6fdfb1d88f406e84b Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 6 Dec 2026 12:03:18 +0100
+Subject: [PATCH] kodi: probe Studio Onscreen capture rates
+
+---
+ system/cb1-studio/studio.js               | 6 ++++--
+ xbmc/rendering/capture/CaptureService.cpp | 2 +-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 6f5fff6..0cabdd7 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -2847,7 +2847,7 @@ function startStudio() {
+         queuePreview();
+         if((previousDynamic?.[0]<0)!==(latestDynamic?.[0]<0))renderOutput();
+       }
+-    }catch(e){if(current())waitCapture('Updating',e.message);}
++    }catch(e){if(current() && e.message!=='capture-busy')waitCapture('Updating',e.message);}
+     finally{captureBusy=false;}
+   }
+   function clock(value){
+@@ -3480,6 +3480,8 @@ function startStudio() {
+   setInterval(()=>{if(signedIn&&canRefreshCatalogue())refreshCatalogue(true).catch(()=>{});},5000);
+   setInterval(()=>{if(signedIn)refreshState();},1250);
+   setInterval(()=>{if(signedIn)heartbeat();},1250);
+-  setInterval(()=>{if(signedIn)capture();},800);
++  const testOnscreenFps = new URLSearchParams(location.search).get('onscreenFps');
++  const captureInterval = ['1', '10', '24'].includes(testOnscreenFps) ? 1000 / Number(testOnscreenFps) : 800;
++  setInterval(()=>{if(signedIn)capture();},captureInterval);
+   setInterval(()=>{if(signedIn&&page==='logs')loadLog();else if(signedIn&&page==='playback-settings')loadPlaybackSettings();},2000);
+ }
+diff --git a/xbmc/rendering/capture/CaptureService.cpp b/xbmc/rendering/capture/CaptureService.cpp
+index 1cfe01c..5f8657c 100644
+--- a/xbmc/rendering/capture/CaptureService.cpp
++++ b/xbmc/rendering/capture/CaptureService.cpp
+@@ -68,7 +68,7 @@ StudioCaptureStatus CCaptureService::CaptureStudio(CaptureResult& sdr, bool fram
+   if (!lock || std::chrono::steady_clock::now() < m_studioNext)
+     return StudioCaptureStatus::BUSY;
+ 
+-  m_studioNext = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
++  m_studioNext = std::chrono::steady_clock::now() + std::chrono::milliseconds(41);
+   CaptureSpec spec{CaptureContent::COMPOSITE, CaptureCadence::ONESHOT, StudioCaptureWidth, StudioCaptureHeight,
+                    CaptureFormat::NATIVE, true, framePeak};
+   auto handle = Submit(spec);
+-- 
+2.43.0
+

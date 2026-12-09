@@ -65,9 +65,9 @@ struct OutputPreferences {
  bool allowMasterFallback=true,hdr10TransportFallback=false;int method=2;dvbridge_mode mode=DVBRIDGE_MODE_HDR10PLUS;
  double peak=1000;int panel=0,gamut=2,lldvFormat=0;
  bool ProfileValid(int=0)const PROFILE
- dvbridge_policy Policy()const{return {.revision=1,.mode=mode};}
+ dvbridge_policy Policy(bool=false)const{return {.revision=1,.mode=mode};}
  dvbridge_policy SDRExpansionPolicy()const{return {}; }
- dvbridge_policy HDR10PolicyFor(HDR10SourceMode)const{return Policy();}
+ dvbridge_policy HDR10PolicyFor(HDR10SourceMode,bool=false)const{return Policy();}
  HDR10SourceMode HLGMode()const{return HDR10SourceMode::Native;}
  auto HDR10Mode(bool)const{return hdr10Source;}
 };

@@ -808,8 +808,8 @@ msgid "SDR output gamut"
 msgstr "SDR-uitvoerkleurspektrum"
 
 msgctxt "#41271"
-msgid "Choose the colour gamut for SDR video playback. Auto preserves supported native SDR and uses BT.709 for SDR conversion."
-msgstr "Kies die kleurspektrum vir SDR-videoafspeel. Outo behou ondersteunde inheemse SDR en gebruik BT.709 vir SDR-omskakeling."
+msgid "Choose the colour gamut for SDR output. Auto follows the source gamut, including during conversion to SDR. If BT.2020 is unavailable, the output uses BT.709."
+msgstr "Outo volg die bron se kleuromvang, ook by omskakeling na SDR. As BT.2020 nie beskikbaar is nie, word BT.709 gebruik."
 
 msgctxt "#41272"
 msgid "BT.709"

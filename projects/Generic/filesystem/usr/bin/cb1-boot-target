@@ -1,0 +1,211 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-only
+import fcntl
+import hashlib
+import json
+import os
+import re
+import signal
+import struct
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+EFI = Path('/sys/firmware/efi/efivars')
+SYS_BLOCK = Path('/sys/dev/block')
+UDEV = Path('/run/udev/data')
+UPDATE = Path('/storage/.cb1-update')
+MANUAL = Path('/storage/.update')
+GLOBAL = '8be4df61-93ca-11d2-aa0d-00e098032b8c'
+SYSTEMCTL = '/usr/bin/systemctl'
+TOKEN = re.compile(r'[0-9A-F]{4}-[0-9a-f]{64}')
+
+
+class Refusal(Exception):
+    pass
+
+
+def var(name):
+    try:
+        with (EFI / f'{name}-{GLOBAL}').open('rb') as stream:
+            data = stream.read(65537)
+    except FileNotFoundError:
+        return None
+    if data and not 4 <= len(data) <= 65536:
+        raise Refusal('boot-firmware-unavailable')
+    return data[4:]
+
+
+def partitions():
+    result = {}
+    for node in SYS_BLOCK.iterdir():
+        if not (node / 'partition').exists():
+            continue
+        try:
+            part_number = int((node / 'partition').read_text())
+            device = node.resolve(strict=True)
+            disk_sequence = int((device.parent / 'diskseq').read_text())
+            with (UDEV / f'b{node.name}').open(encoding='utf-8', errors='replace') as stream:
+                guid = next((line.removeprefix("E:ID_PART_ENTRY_UUID=").strip().lower() for line in stream
+                             if line.startswith('E:ID_PART_ENTRY_UUID=')), '')
+        except (FileNotFoundError, ValueError):
+            continue
+        if guid:
+            result.setdefault((guid, part_number), []).append((device.name, disk_sequence))
+    return result
+
+
+def parse_entry(data):
+    if len(data) < 12:
+        return None
+    attributes, size = struct.unpack_from('<IH', data)
+    if not attributes & 1 or attributes & 0x1f00:
+        return None
+    tail = next((i for i in range(6, len(data) - 1, 2) if data[i:i+2] == b'\0\0'), None)
+    if tail is None:
+        return None
+    path = data[tail+2:tail+2+size]
+    if len(path) != size:
+        return None
+    label = ''.join(ch for ch in data[6:tail].decode('utf-16-le', errors='replace') if ch.isprintable())
+    offset = 0
+    found = None
+    while offset + 4 <= len(path):
+        kind, subtype, length = struct.unpack_from('<BBH', path, offset)
+        if length < 4 or offset + length > len(path):
+            return None
+        if kind == 0x7f:
+            if subtype == 0xff and length == 4 and offset + length == len(path):
+                return (label.strip()[:100], *found) if found else None
+            return None  # Multiple alternative device paths are ambiguous.
+        if (kind, subtype, length) == (4, 1, 42):
+            if found is not None:
+                return None
+            number = struct.unpack_from('<I', path, offset+4)[0]
+            signature = path[offset+24:offset+40]
+            signature_type = path[offset+41]
+            if signature_type == 2:
+                guid = str(uuid.UUID(bytes_le=signature))
+            elif signature_type == 1:
+                guid = f'{int.from_bytes(signature[:4], "little"):08x}-{number:02x}'
+            else:
+                return None
+            found = (guid, number)
+        offset += length
+    return None
+
+
+def targets():
+    current, order = var('BootCurrent'), var('BootOrder')
+    if current is None or len(current) != 2 or not order or len(order) % 2:
+        raise Refusal('boot-firmware-unavailable')
+    attached = partitions()
+    options = []
+    for (number,) in dict.fromkeys(struct.iter_unpack('<H', order)):
+        if struct.pack('<H', number) == current:
+            continue
+        raw = var(f'Boot{number:04X}')
+        if not raw or not (entry := parse_entry(raw)):
+            continue
+        label, guid, index = entry
+        names = attached.get((guid, index), ())
+        if len(names) != 1:
+            continue
+        name, disk_sequence = names[0]
+        identity = hashlib.sha256(raw + b'\0' + f'{name}:{disk_sequence}'.encode()).hexdigest()
+        options.append({'target': f'{number:04X}-{identity}', 'label': label or f'Boot {number:04X}',
+                        'partition': name})
+    return options
+
+
+def boot_id():
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+
+
+def run_command(*args):
+    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+
+
+def restart(token, deadline):
+    if TOKEN.fullmatch(token) is None:
+        raise Refusal('invalid-request')
+    UPDATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (UPDATE / 'transaction.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Refusal('system-job-busy') from None
+        marker = UPDATE / 'restart-boot-id'
+        current_boot = boot_id()
+        if marker.exists() and marker.read_text() == current_boot:
+            raise Refusal('system-job-busy')
+        if any((UPDATE / name).exists() for name in ('intent.json', 'pending', 'profile-restore')):
+            raise Refusal('system-job-busy')
+        if MANUAL.exists() and next(MANUAL.iterdir(), None) is not None:
+            raise Refusal('system-legacy-update-pending')
+        if not any(item['target'] == token for item in targets()):
+            raise Refusal('boot-target-changed')
+        if var('BootNext') is not None:
+            raise Refusal('boot-next-already-set')
+        expected = struct.pack('<H', int(token[:4], 16))
+        destination = EFI / f'BootNext-{GLOBAL}'
+        owned = False
+        if time.monotonic_ns() // 1_000_000 >= deadline:
+            raise Refusal('boot-restart-failed')
+        marker.write_text(current_boot)
+        try:
+            # efivarfs takes the attributes and UINT16 value in one write.
+            fd = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o644)
+            owned = True
+            with os.fdopen(fd, 'wb', buffering=0) as stream:
+                value = struct.pack('<I', 7) + expected
+                if stream.write(value) != len(value):
+                    raise Refusal('boot-next-rejected')
+            if var('BootNext') != expected:
+                raise Refusal('boot-next-rejected')
+            if time.monotonic_ns() // 1_000_000 >= deadline:
+                raise Refusal('boot-restart-failed')
+            run_command(SYSTEMCTL, '--no-block', 'reboot')
+        except subprocess.TimeoutExpired as failure:
+            # systemd may already have accepted the reboot request.
+            raise Refusal('boot-result-unknown') from failure
+        except (OSError, subprocess.SubprocessError, Refusal) as failure:
+            try:
+                if owned and var('BootNext') in (expected, b''):
+                    destination.unlink()
+                    if var('BootNext') is not None:
+                        raise Refusal('boot-next-still-armed')
+            except (OSError, Refusal):
+                raise Refusal('boot-next-still-armed') from failure
+            marker.unlink(missing_ok=True)
+            if isinstance(failure, Refusal):
+                raise
+            if isinstance(failure, FileExistsError) and not owned:
+                raise Refusal('boot-next-already-set') from failure
+            raise Refusal('boot-restart-failed') from failure
+    return {'restarting': True}
+
+
+def main(args):
+    try:
+        available = os.access(EFI, os.W_OK)
+        if args == ['list']:
+            result = {'available': available, 'targets': targets() if available else []}
+        elif (len(args) == 3 and args[0] == 'restart' and available and
+              re.fullmatch(r'[0-9]{1,16}', args[2])):
+            # Finish the firmware transaction if Kodi exits while dispatching the reboot.
+            signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT})
+            result = restart(args[1], int(args[2]))
+        else:
+            raise Refusal('boot-firmware-unavailable')
+        return {'ok': True, **result}
+    except Refusal as fault:
+        return {'ok': False, 'reason': str(fault)}
+    except OSError:
+        return {'ok': False, 'reason': 'boot-firmware-unavailable'}
+
+
+if __name__ == '__main__':
+    print(json.dumps(main(sys.argv[1:])), flush=True)

@@ -91,7 +91,7 @@ Master Reference retains its requested circuit when rendering headroom is low.
 Presentation-margin diagnostics remain available. GUI, capture, pause and
 discontinuous pictures are excluded from those measurements.
 
-**HDR/DV to SDR target** configures Dolby Vision, HDR10, HDR10+ and HLG conversion to SDR. It does not change native SDR playback. **SDR output gamut** selects BT.709 (default) or accepted BT.2020 for SDR output, including native SDR.
+**HDR/DV to SDR target** configures Dolby Vision, HDR10, HDR10+ and HLG conversion to SDR. It does not change native SDR playback. **SDR output gamut** defaults to Auto and follows the source gamut for native SDR and SDR conversion.
 
 ## FEL upscaling and frame preparation
 
@@ -254,10 +254,11 @@ build version, CPU/GPU, display and HDMI route. No automatic upload is performed
 
 SDR Rendering reconstructs the original Dolby Vision base, applicable enhancement/FEL
 and RPU before mapping to SDR. HDR10/HDR10+ use their original decoded image.
-**SDR output gamut** defaults to BT.709. BT.2020 is available when the active HDMI
-driver and display advertise BT.2020 RGB. If the output rejects it, playback
-renders a fresh BT.709 frame. Player Process Info shows the accepted gamut, peak
-and gamma. The output carries no Dolby Vision, HDR10 or HDR10+ metadata.
+**SDR output gamut** defaults to Auto. BT.2020 sources stay in BT.2020, including
+HDR or Dolby Vision converted to SDR. BT.709 sources stay in BT.709. The two fixed
+settings select the output gamut regardless of the source. When the HDMI driver
+or display cannot carry BT.2020, playback renders a fresh BT.709 frame. Player
+Process Info shows the accepted gamut, peak and gamma. The output carries no Dolby Vision, HDR10 or HDR10+ metadata.
 
 The independent SDR target offers Reference (100 nits, gamma 2.4), Bright room
 (200 nits, gamma 2.2), or Custom / Projector. Custom peak is 20–500 nits,

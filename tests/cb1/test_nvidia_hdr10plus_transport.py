@@ -467,12 +467,13 @@ int main(void){
 #include "timing/nvtiming.h"
 #define FALSE NV_FALSE
 enum {NVKMS_MAIN_LAYER=0,NVKMS_INFOFRAME_EOTF_ST2084=2,NVKMS_INFOFRAME_EOTF_HLG=3,
- NVKMS_OUTPUT_COLORIMETRY_BT2100=2,NVKMS_VRR_TYPE_NONE=0,NVKMS_CONNECTOR_SIGNAL_FORMAT_TMDS=2};
+ NVKMS_OUTPUT_COLORIMETRY_BT2100=2,NVKMS_VRR_TYPE_NONE=0,NVKMS_CONNECTOR_SIGNAL_FORMAT_TMDS=2,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422=4};
 typedef struct {struct {int supportsGenericSharedInfoFrames;}caps;int ada,swAcr;} NVDevEvoRec;
 typedef struct {NVDevEvoRec*pDevEvo;} NVDispEvoRec;
 typedef struct {NVDispEvoRec*pDispEvo;int hdmi,dp;struct {int signalFormat;}*pConnectorEvo;
  struct {int valid;NVT_EDID_INFO info;}parsedEdid;} NVDpyEvoRec;
-typedef struct {unsigned bpc;int colorimetry;} NVDpyAttributeColor;
+typedef struct {unsigned bpc;int colorimetry,format;} NVDpyAttributeColor;
 typedef struct {int hdmi3D;struct {int type;}vrr;} NVHwModeTimingsEvo;
 typedef struct {NVT_VIDEO_INFOFRAME_CTRL ctrl;NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL vendorSpecificCtrl;
  struct {int EnableVRR;}empCtrl;} NVDispHeadInfoFrameStateEvoRec;
@@ -490,7 +491,7 @@ int main(void){
  d.parsedEdid.valid=1;d.parsedEdid.info.ext861.valid.hdr10Plus=1;
  d.parsedEdid.info.hdr_static_metadata_info.static_metadata_type=1;
  d.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=1;
- NVDpyAttributeColor color={12,2};NVHwModeTimingsEvo timing={0};
+ NVDpyAttributeColor color={12,2,0};NVHwModeTimingsEvo timing={0};
  NVDispHeadInfoFrameStateEvoRec info={0};NVFlipEvoHwState flip={.hdrInfoFrame={1,2},.layer={{.pSurfaceEvo={(void*)1}}}};
  struct NvKmsCb1Hdr c={.specified=1,.enabled=1,.deepColor=1};NvU32 slot;
  c.packet[0]=0x81;c.packet[1]=1;c.packet[2]=27;c.packet[4]=0x8b;c.packet[5]=0x84;c.packet[6]=0x90;c.packet[30]=0x40;
@@ -529,6 +530,14 @@ int main(void){
  flip.hdrInfoFrame.enabled=0;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  c.deepColor=0;assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  assert(nvCb1HdrValidate(NULL,NULL,NULL,NULL,NULL,&c,0,&slot)&&slot==0);
+ flip.hdrInfoFrame.enabled=1;flip.hdrInfoFrame.eotf=2;
+ c.deepColor=2;color.bpc=12;color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422;
+ assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ color.bpc=10;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));color.bpc=12;
+ color.format=0;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422;
+ flip.hdrInfoFrame.eotf=3;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:

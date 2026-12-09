@@ -126,6 +126,7 @@ struct CLinuxRendererGLES:CBaseRenderer {
  void ClearBackBuffer(){++clears;} void DrawBlackBars(){} void UpdateActiveArea(int){} void ManageRenderArea(){}
  bool UploadTexture(int){++uploadCalls;return upload;}
  bool RenderHook(int){return false;} void UpdateVideoFilter(){}
+ void CheckVideoParameters(int index){assert(index==0);}
  bool RenderSinglePass(int,int){++draws;return true;} bool RenderToFBO(int,int){++draws;return beginFbo;}
  bool RenderFromFBO(){return finishFbo;} void AfterRenderHook(int){++afterCalls;}
  bool Render(unsigned,int);

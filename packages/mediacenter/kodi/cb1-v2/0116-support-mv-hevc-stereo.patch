@@ -1,19 +1,10 @@
-From 2ec7d47479b9ed955a3bf416d8fdb4946d14a881 Mon Sep 17 00:00:00 2001
+From 42fafbe14061595139517c3d8a0b2d854ae5c96b Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
-Date: Wed, 9 Dec 2026 14:43:39 +0100
-Subject: [PATCH] VideoPlayer: decode and render MV-HEVC stereo
+Date: Wed, 9 Dec 2026 14:55:16 +0100
+Subject: [PATCH] VideoPlayer: decode and render MV-HEVC stereo on R2.2
 
-Port Hades v1.3.2 two-view detection, in-band parameter recovery,
-metadata-preserving packing and per-eye Dolby Vision reconstruction.
-
-Reopen from the first base random-access packet only. Use decoded eye
-order, discard unmatched timestamps and preserve the base view in 2D
-when the second view cannot be produced. Keep the existing MVC path.
-
-Use the real GBM 3D mode list. P20.0 reconstructs per eye through EGL
-and libplacebo, with HDR10 when the output can carry PQ at 10 bits or an
-SDR fallback. P20.4 uses the compatible HLG base. Keep both out of native
-Dolby Vision transport admission and TV-led recovery.
+Carry the Hades-derived MV-HEVC port from CB1 #495 and retire the
+candidate's native DTM look-ahead state before the dedicated P20 draw.
 
 Based-on: LibreELEC Hades v1.3.2 (7ec96f132bbe886883edcd80c178c5222bf28e5e)
 Original changes: Hades 9112, 9207, 9208, 9211, 9286 and 9287
@@ -31,7 +22,7 @@ Original changes: Hades 9112, 9207, 9208, 9211, 9286 and 9287
  xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h   | 542 ++++++++++++++++++
  xbmc/cores/VideoPlayer/VideoPlayer.cpp        |   3 +-
  .../VideoPlayer/VideoRenderers/CMakeLists.txt |   4 +-
- .../VideoRenderers/LinuxRendererGLES.cpp      | 157 +++++
+ .../VideoRenderers/LinuxRendererGLES.cpp      | 158 +++++
  .../VideoRenderers/LinuxRendererGLES.h        |   4 +
  .../VideoRenderers/P20GLESRenderer.cpp        | 306 ++++++++++
  .../VideoRenderers/P20GLESRenderer.h          |  70 +++
@@ -41,7 +32,7 @@ Original changes: Hades 9112, 9207, 9208, 9211, 9286 and 9287
  xbmc/windowing/gbm/WinSystemGbmGLContext.cpp  |  23 +-
  .../windowing/gbm/WinSystemGbmGLESContext.cpp |  78 ++-
  xbmc/windowing/gbm/WinSystemGbmGLESContext.h  |   1 +
- 23 files changed, 1671 insertions(+), 18 deletions(-)
+ 23 files changed, 1672 insertions(+), 18 deletions(-)
  create mode 100644 xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.cpp
  create mode 100644 xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.h
  create mode 100644 xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h
@@ -108,7 +99,7 @@ index da574ad..83c9903 100644
  if(TARGET ffmpeg::libpostproc)
    list(APPEND SOURCES DVDVideoPPFFmpeg.cpp)
 diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
-index e336f4c..1820029 100644
+index 778eb50..7bfad3a 100644
 --- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
 +++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
 @@ -506,12 +506,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
@@ -152,7 +143,7 @@ index e336f4c..1820029 100644
      // next drain hw accel or filter
      if (m_pHardware)
      {
-@@ -1347,6 +1359,10 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+@@ -1348,6 +1360,10 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
  
      return ret == VC_BUFFER && continueBaseDrain ? VC_NONE : ret;
    }
@@ -163,7 +154,7 @@ index e336f4c..1820029 100644
    // process filters for sw decoding
    else
    {
-@@ -1404,6 +1420,48 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+@@ -1405,6 +1421,48 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
    return VC_NONE;
  }
  
@@ -212,7 +203,7 @@ index e336f4c..1820029 100644
  void CDVDVideoCodecFFmpeg::UpdateDropControl(int64_t pts)
  {
    if (m_pCodecContext->skip_frame > AVDISCARD_DEFAULT)
-@@ -1476,6 +1534,8 @@ void CDVDVideoCodecFFmpeg::Reset()
+@@ -1477,6 +1535,8 @@ void CDVDVideoCodecFFmpeg::Reset()
  
    m_filters = "";
    m_multiviewPairer.Reset();
@@ -221,7 +212,7 @@ index e336f4c..1820029 100644
    FilterClose();
    m_dropCtrl.Reset(false);
  }
-@@ -1693,6 +1753,17 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
+@@ -1694,6 +1754,17 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
    pVideoPicture->qscale_type = 0;
  
    pVideoPicture->hdrType = m_hints.hdrType;
@@ -270,10 +261,10 @@ index b8b5b98..8026ca6 100644
    std::string m_stereoMode; //!< mode the packed frame is in, empty when not stereoscopic
  
 diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
-index 7a11a91..7cc2474 100644
+index 06127ee..ca2fbba 100644
 --- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
 +++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
-@@ -25,6 +25,8 @@ struct OutputSelection
+@@ -27,6 +27,8 @@ struct OutputSelection
  
  inline bool WantsPlayerLedResolution(const OutputPreferences& prefs, const VideoPicture* picture)
  {
@@ -1364,7 +1355,7 @@ index 965674e..a1cb482 100644
    if(CB1_ENABLE_HDR10_AI)
      list(APPEND SOURCES HDR10AISource.cpp)
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
-index 9a7c01d..8aa4ab5 100644
+index e1f305a..68edd4d 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
 @@ -10,6 +10,8 @@
@@ -1483,7 +1474,7 @@ index 9a7c01d..8aa4ab5 100644
    }
    else buf.doviSourcePicture.reset();
  #endif
-@@ -1555,6 +1629,7 @@ void CLinuxRendererGLES::UnInit()
+@@ -1564,6 +1638,7 @@ void CLinuxRendererGLES::UnInit()
    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
            CServiceBroker::GetWinSystem()))
      outputStopped = window->CancelDeferredOrdinaryVideo();
@@ -1491,7 +1482,7 @@ index 9a7c01d..8aa4ab5 100644
    m_nativeCurveDomain = 0;
    m_nativeToneCurve.reset();
    m_nativeDynamicPeak.reset();
-@@ -1690,6 +1765,8 @@ bool CLinuxRendererGLES::BuildDVBridgeLayer(int index, CDVBridgeGLES::Layer& lay
+@@ -1702,6 +1777,8 @@ bool CLinuxRendererGLES::BuildDVBridgeLayer(int index, CDVBridgeGLES::Layer& lay
    if (!buffer.doviSourcePicture || m_textureTarget!=GL_TEXTURE_2D || m_renderOrientation!=0)
      return false;
    const auto& source=*buffer.doviSourcePicture;
@@ -1500,7 +1491,7 @@ index 9a7c01d..8aa4ab5 100644
    const bool hdr10 = !source.doviSourceInfo.profile && source.doviSourceBinding.Valid() &&
        DVBRIDGE::IsHDR10Family(source.hdrType);
    const bool sdr = source.doviSourceBinding.Valid() && !source.doviSourceInfo.profile &&
-@@ -1864,6 +1941,74 @@ bool CLinuxRendererGLES::HDR10AIFrameCommitted() const
+@@ -1876,6 +1953,74 @@ bool CLinuxRendererGLES::HDR10AIFrameCommitted() const
  }
  #endif
  
@@ -1575,12 +1566,13 @@ index 9a7c01d..8aa4ab5 100644
  bool CLinuxRendererGLES::RenderDVBridge(int index)
  {
    auto* window=dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-@@ -2193,6 +2338,18 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
+@@ -2300,6 +2445,19 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
        return false;
      }
    }
 +  if (m_p20IPT)
 +  {
++    ResetNativePeakLookahead();
 +    const bool rendered = RenderP20(index);
 +    AfterRenderHook(index);
 +    if (rendered && window)
@@ -1593,12 +1585,12 @@ index 9a7c01d..8aa4ab5 100644
 +  }
    if (m_dvRequested)
    {
-     m_reportedUpscaler = -2;
+     ResetNativePeakLookahead();
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
-index 00b4048..f3e6ec6 100644
+index df621db..05d1e7f 100644
 --- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
 +++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
-@@ -191,6 +191,10 @@ protected:
+@@ -197,6 +197,10 @@ protected:
    // Failure is terminal for this frame: never silently use the ordinary shader.
    virtual bool RenderDVBridge(int idx);
    virtual bool BuildDVBridgeLayer(int idx, CDVBridgeGLES::Layer& layer);
@@ -1606,9 +1598,9 @@ index 00b4048..f3e6ec6 100644
 +  bool RenderP20(int index);
 +  bool m_p20IPT{false};
 +  std::unique_ptr<class CP20GLESRenderer> m_p20Renderer;
-   dvbridge_geometry DVBridgeGeometry();
-   bool m_dvRequested{false};
-   struct ShaderUpscaler;
+   virtual bool SupportsNativePeakLookahead() const { return false; }
+   virtual bool UploadNativePeakTexture(int index) { return false; }
+   void ResetNativePeakLookahead();
 diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp
 new file mode 100644
 index 0000000..ff931a7
@@ -2014,7 +2006,7 @@ index 34992fb..196d3fb 100644
    virtual void FinishModeChange(RESOLUTION res){}
    virtual void FinishWindowResize(int newWidth, int newHeight) {ResizeWindow(newWidth, newHeight, -1, -1);}
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
-index e891e54..9d55b1e 100644
+index 6d20ee4..eb28c26 100644
 --- a/xbmc/windowing/gbm/WinSystemGbm.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
 @@ -472,6 +472,10 @@ void CWinSystemGbm::UpdateResolutions()
@@ -2029,10 +2021,10 @@ index e891e54..9d55b1e 100644
    {
      CDisplaySettings::GetInstance().ClearCustomResolutions();
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
-index 6da26d8..3935975 100644
+index 383f926..d44534a 100644
 --- a/xbmc/windowing/gbm/WinSystemGbm.h
 +++ b/xbmc/windowing/gbm/WinSystemGbm.h
-@@ -100,6 +100,10 @@ public:
+@@ -101,6 +101,10 @@ public:
    {
      return m_bluray3DDisplayCapabilities.load();
    }
@@ -2043,7 +2035,7 @@ index 6da26d8..3935975 100644
  
    bool UseLimitedColor() override;
  
-@@ -330,6 +334,7 @@ private:
+@@ -338,6 +342,7 @@ private:
    bool m_scanoutYuv{false};
    // Claim no 3D display formats until an entire DRM mode enumeration proves them.
    std::atomic<uint32_t> m_bluray3DDisplayCapabilities{0};
@@ -2052,10 +2044,10 @@ index 6da26d8..3935975 100644
    std::optional<hdr_output_metadata> m_hdrWire;
    KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
-index b0347d0..7189a0d 100644
+index 456c7a8..0dae3c5 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
-@@ -1862,7 +1862,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+@@ -1897,7 +1897,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
          stream.dovi.bl_present_flag, stream.dovi.el_present_flag, stream.dovi.rpu_present_flag);
      StreamTelemetry::StaticMetadata(stream.masteringMetadata.get(), stream.contentLightMetadata.get());
    }
@@ -2064,7 +2056,7 @@ index b0347d0..7189a0d 100644
        (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
        stream.interlaced,!stream.stereo_mode.empty());
    if (eligible) DVBRIDGE::DiagnosticCandidate();
-@@ -1876,7 +1876,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+@@ -1911,7 +1911,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
  
  bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
  {
@@ -2073,7 +2065,7 @@ index b0347d0..7189a0d 100644
        (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
        stream.interlaced,!stream.stereo_mode.empty());
  }
-@@ -1884,7 +1884,7 @@ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
+@@ -1919,7 +1919,7 @@ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
  bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
  {
    auto* window = dynamic_cast<CWinSystemGbmGLContext*>(CServiceBroker::GetWinSystem());
@@ -2082,7 +2074,7 @@ index b0347d0..7189a0d 100644
    const auto selected = window->SelectedDVOutput(picture);
    if (selected.route != OutputRoute::Vanilla) return true;
    if (selected.reason != OutputReason::ProcessingPending &&
-@@ -1992,6 +1992,9 @@ bool CWinSystemGbmGLContext::WaitForCommittedTVLedEdid(const VideoPicture& pictu
+@@ -2026,6 +2026,9 @@ bool CWinSystemGbmGLContext::WaitForCommittedTVLedEdid(const VideoPicture& pictu
          m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
        m_tvLedEdidRecovery.Finish();
    }
@@ -2092,7 +2084,7 @@ index b0347d0..7189a0d 100644
    if (TVLedEdidAbsent() &&
        (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
        owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
-@@ -2415,6 +2418,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLContext::GetDVOutputCapabilities(
+@@ -2450,6 +2453,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLContext::GetDVOutputCapabilities(
    caps.isHDR10Plus = caps.hdr10PlusSource && picture->sourceSideData &&
        picture->sourceSideData->Generation() == picture->doviSourceInfo.informationGeneration &&
        picture->sourceSideData->Serial() && picture->sourceSideData->HDR10Plus();
@@ -2111,7 +2103,7 @@ index b0347d0..7189a0d 100644
    if (caps.stereoSource) return caps;
    if (caps.isSDR)
    {
-@@ -2537,6 +2552,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPi
+@@ -2572,6 +2587,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPi
  DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPicture* picture,
      const DVBRIDGE::OutputPreferences& preferences, DVBRIDGE::OutputCapabilities& caps) const
  {
@@ -2121,10 +2113,10 @@ index b0347d0..7189a0d 100644
        picture->doviSourceBinding : picture->doviMetadata.Binding()) : DVBRIDGE::SourceBinding{};
    auto reason = DVBRIDGE::OutputReason::None;
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
-index 8d726a5..7d421e9 100644
+index f5fd98d..d1b38f6 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
-@@ -2263,6 +2263,19 @@ int CWinSystemGbmGLESContext::StageNativeHDR10Plus()
+@@ -2310,6 +2310,19 @@ int CWinSystemGbmGLESContext::StageNativeHDR10Plus()
  }
  #endif
  
@@ -2144,7 +2136,7 @@ index 8d726a5..7d421e9 100644
  bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
  {
    float gamma = 2.4f;
-@@ -2372,6 +2385,26 @@ bool CWinSystemGbmGLESContext::CanReuseGuiComposite() const
+@@ -2419,6 +2432,26 @@ bool CWinSystemGbmGLESContext::CanReuseGuiComposite() const
  #endif
  }
  
@@ -2171,7 +2163,7 @@ index 8d726a5..7d421e9 100644
  bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
  {
  #ifdef HAVE_DVBRIDGE
-@@ -2506,8 +2539,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
+@@ -2553,8 +2586,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
    // Clear only when the FBO holds stale content; idle frames are already clean.
    if (!m_guiFboClean)
    {
@@ -2181,7 +2173,7 @@ index 8d726a5..7d421e9 100644
      m_guiFboClean = true;
    }
  #ifdef HAVE_DVBRIDGE
-@@ -2550,8 +2582,7 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
+@@ -2597,8 +2629,7 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
    // never called. Without this clear, letterbox areas retain stale content
    // from the swap chain when the display resolution doesn't change between
    // GUI and video playback.
@@ -2191,7 +2183,7 @@ index 8d726a5..7d421e9 100644
  }
  
  // CompositeGui is the last GL operation in the frame (called just before EndRender).
-@@ -2661,6 +2692,16 @@ void CWinSystemGbmGLESContext::CompositeGui()
+@@ -2708,6 +2739,16 @@ void CWinSystemGbmGLESContext::CompositeGui()
    }
  #endif
  
@@ -2208,7 +2200,7 @@ index 8d726a5..7d421e9 100644
    glActiveTexture(GL_TEXTURE0);
    glBindTexture(GL_TEXTURE_2D, m_guiFbo.Texture());
  
-@@ -2747,6 +2788,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
+@@ -2794,6 +2835,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
  
    glDisableVertexAttribArray(posLoc);
    glDisableVertexAttribArray(texLoc);
@@ -2221,7 +2213,7 @@ index 8d726a5..7d421e9 100644
  
  #ifdef HAVE_DVBRIDGE
    if (dvComposite)
-@@ -2783,7 +2830,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+@@ -2830,7 +2877,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
          stream.dovi.bl_present_flag, stream.dovi.el_present_flag, stream.dovi.rpu_present_flag);
      StreamTelemetry::StaticMetadata(stream.masteringMetadata.get(), stream.contentLightMetadata.get());
    }
@@ -2230,7 +2222,7 @@ index 8d726a5..7d421e9 100644
        (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
        stream.interlaced,!stream.stereo_mode.empty());
    if (eligible) DVBRIDGE::DiagnosticCandidate();
-@@ -2797,7 +2844,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+@@ -2844,7 +2891,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
  
  bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
  {
@@ -2239,7 +2231,7 @@ index 8d726a5..7d421e9 100644
        (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
        stream.interlaced,!stream.stereo_mode.empty());
  }
-@@ -2810,7 +2857,7 @@ bool CWinSystemGbmGLESContext::ToneCurvePreviewActive()
+@@ -2857,7 +2904,7 @@ bool CWinSystemGbmGLESContext::ToneCurvePreviewActive()
  bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
  {
    auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
@@ -2248,7 +2240,7 @@ index 8d726a5..7d421e9 100644
    const auto selected = window->SelectedDVOutput(picture);
    if (selected.route != OutputRoute::Vanilla) return true;
    if (picture && window->ToneCurvePreviewActive())
-@@ -2920,6 +2967,9 @@ bool CWinSystemGbmGLESContext::WaitForCommittedTVLedEdid(const VideoPicture& pic
+@@ -2966,6 +3013,9 @@ bool CWinSystemGbmGLESContext::WaitForCommittedTVLedEdid(const VideoPicture& pic
          m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
        m_tvLedEdidRecovery.Finish();
    }
@@ -2258,7 +2250,7 @@ index 8d726a5..7d421e9 100644
    if (TVLedEdidAbsent() &&
        (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
        owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
-@@ -3398,6 +3448,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLESContext::GetDVOutputCapabilities(
+@@ -3445,6 +3495,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLESContext::GetDVOutputCapabilities(
    caps.isHDR10Plus = caps.hdr10PlusSource && picture->sourceSideData &&
        picture->sourceSideData->Generation() == picture->doviSourceInfo.informationGeneration &&
        picture->sourceSideData->Serial() && picture->sourceSideData->HDR10Plus();
@@ -2277,7 +2269,7 @@ index 8d726a5..7d421e9 100644
    if (caps.stereoSource) return caps;
    if (caps.isSDR)
    {
-@@ -3520,6 +3582,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const Video
+@@ -3567,6 +3629,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const Video
  DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const VideoPicture* picture,
      const DVBRIDGE::OutputPreferences& preferences, DVBRIDGE::OutputCapabilities& caps) const
  {
@@ -2287,10 +2279,10 @@ index 8d726a5..7d421e9 100644
        picture->doviSourceBinding : picture->doviMetadata.Binding()) : DVBRIDGE::SourceBinding{};
    auto reason = DVBRIDGE::OutputReason::None;
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
-index 39de9f2..f31101c 100644
+index a672beb..19b53a2 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
-@@ -104,6 +104,7 @@ public:
+@@ -105,6 +105,7 @@ public:
  
    // GUI compositing for HDR
    bool SetGuiCompositing(int colorTransfer) override;

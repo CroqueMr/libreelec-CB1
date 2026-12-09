@@ -1,0 +1,90 @@
+From 9860214c673521559cfce2eec60cbdaaabbd463d Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 7 Dec 2026 16:26:23 +0100
+Subject: [PATCH] Studio: report accepted draft frames in Onscreen
+
+---
+ xbmc/cores/VideoPlayer/CB1StudioLiveEdit.h    | 12 ++++++---
+ .../httprequesthandler/HTTPStudioHandler.cpp  | 27 +++++++++++++++----
+ 2 files changed, 31 insertions(+), 8 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/CB1StudioLiveEdit.h b/xbmc/cores/VideoPlayer/CB1StudioLiveEdit.h
+index 978bbf7..67d4a2c 100644
+--- a/xbmc/cores/VideoPlayer/CB1StudioLiveEdit.h
++++ b/xbmc/cores/VideoPlayer/CB1StudioLiveEdit.h
+@@ -177,8 +177,8 @@ public:
+ 
+   // Only the native accepted-frame cache can supply these values. The caller
+   // has already verified the effective route and target.
+-  bool Presented(uint64_t gen, uint64_t stream, uint64_t selection, uint64_t id,
+-                 uint64_t profileRevision, uint64_t picture)
++  bool MatchesPresentation(uint64_t gen, uint64_t stream, uint64_t selection, uint64_t id,
++                           uint64_t profileRevision, uint64_t picture) const
+   {
+     if (!Active() || suspended || gen != generation || !stream || !picture || selection != revision)
+       return false;
+@@ -186,7 +186,13 @@ public:
+     const uint64_t expectedId = adjusted && !restoring ? 0 : originalId;
+     const uint64_t expectedRevision = creative ? revision :
+         adjusted && !restoring ? 0 : originalRevision;
+-    if (id != expectedId || profileRevision != expectedRevision)
++    return id == expectedId && profileRevision == expectedRevision;
++  }
++
++  bool Presented(uint64_t gen, uint64_t stream, uint64_t selection, uint64_t id,
++                 uint64_t profileRevision, uint64_t picture)
++  {
++    if (!MatchesPresentation(gen, stream, selection, id, profileRevision, picture))
+       return false;
+     presented = picture;
+     presentedStream = stream;
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index 7bacabb..166063a 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -256,7 +256,9 @@ Json ObservationState(const Json& playback, const Json& player)
+ {
+   if (!player.value("playing",false)) return {{"state","unavailable"}};
+   if (playback.value("state",std::string{})=="presented") return playback;
+-  const bool readOnly=playback.value("reason",std::string{})=="no-active-circuit";
++  const auto reason=playback.value("reason",std::string{});
++  const bool readOnly=reason=="no-active-circuit";
++  const bool live=reason=="live-edit-active";
+   auto& cache=CServiceBroker::GetDataCacheCore();
+   const auto generation=cache.GetVideoProcessingGeneration();
+   const auto prefs=DVBRIDGE::InspectOutputSettings();
+@@ -265,15 +267,30 @@ Json ObservationState(const Json& playback, const Json& player)
+   const bool hlgFallback=info.outputType==VideoOutputType::SDR &&
+       output.nativeCurveCircuit==static_cast<int>(CB1::ToneCurves::CurveCircuit::HlgNative) &&
+       playback.value("state",std::string{})=="configured";
+-  if (!readOnly && !hlgFallback) return playback;
++  if (!readOnly && !hlgFallback && !live) return playback;
+   if (!prefs || !generation || info.informationGeneration!=generation ||
+       !output.stream || !output.picture || !output.revision || !output.selectionRevision ||
+-      output.selectionRevision!=prefs->revision || output.toneCurveId || output.toneCurveRevision ||
+-      generation!=cache.GetVideoProcessingGeneration())
++      output.selectionRevision!=prefs->revision)
++    return {{"state","pending"}};
++  if (live)
++  {
++    std::lock_guard lock(DVBRIDGE::OutputSettingsMutex());
++    const auto& edit=DVBRIDGE::studioEdit;
++    if (!edit.presented || edit.presentedStream!=output.stream ||
++        DVBRIDGE::frameOutputRevision!=prefs->revision ||
++        prefs->studioDraft.revision!=output.selectionRevision ||
++        edit.Expired(CB1::Studio::LiveEdit::Clock::now()) ||
++        !edit.MatchesPresentation(generation,output.stream,output.selectionRevision,
++                                  output.toneCurveId,output.toneCurveRevision,output.picture))
++      return {{"state","pending"}};
++  }
++  else if (output.toneCurveId || output.toneCurveRevision)
++    return {{"state","pending"}};
++  if (generation!=cache.GetVideoProcessingGeneration())
+     return {{"state","pending"}};
+   return {{"state","presented"},{"generation",generation},{"stream",output.stream},
+     {"picture",output.picture},{"revision",output.selectionRevision},
+-    {"effectiveId",0},{"effectiveProfileRevision",0}};
++    {"effectiveId",output.toneCurveId},{"effectiveProfileRevision",output.toneCurveRevision}};
+ }
+ const char* StudioGamut(int primaries)
+ {

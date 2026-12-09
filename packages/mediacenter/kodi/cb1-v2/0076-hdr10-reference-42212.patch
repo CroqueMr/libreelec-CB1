@@ -1,0 +1,531 @@
+Subject: [PATCH] kodi: offer experimental 12-bit HDMI for HDR10 LLDV Reference
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index 8b7a870..e9fc30c 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29101,3 +29101,15 @@ msgstr ""
+ msgctxt "#43849"
+ msgid "L2 skipped by profile"
+ msgstr ""
++
++msgctxt "#43899"
++msgid "- HDR10 HDMI output"
++msgstr ""
++
++msgctxt "#43850"
++msgid "Choose the HDMI format for HDR10 LLDV Reference. Uses Auto when the display, driver or current mode cannot use 12-bit 4:2:2."
++msgstr ""
++
++msgctxt "#43851"
++msgid "YCbCr 4:2:2 12 bits · Experimental"
++msgstr ""
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index 9f8e724..aea905b 100644
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -591,6 +591,17 @@
+           </options></constraints>
+           <control type="list" format="string"><usedetails>true</usedetails></control>
+         </setting>
++        <setting id="dvbridge.hdr10reference42212" type="integer" label="43899" help="43850">
++          <requirement>HAVE_DVBRIDGE</requirement>
++          <level>2</level>
++          <default>0</default>
++          <dependencies><dependency type="visible"><and><condition setting="dvbridge.outputmode" operator="is">1</condition><condition setting="dvbridge.hdr10method" operator="is">1</condition></and></dependency></dependencies>
++          <constraints><options>
++            <option label="16316">0</option>
++            <option label="43851">1</option>
++          </options></constraints>
++          <control type="list" format="string" />
++        </setting>
+         <setting id="dvbridge.expertpeak" type="number" label="41030" help="41031">
+           <requirement>HAVE_DVBRIDGE</requirement><level>0</level><default>0</default>
+           <dependencies><dependency type="visible"><and><condition setting="dvbridge.outputmode" operator="is">1</condition><condition setting="dvbridge.hdr10method" operator="is">1</condition></and></dependency></dependencies>
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
+index 99426c3..fd61ade 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
+@@ -21,6 +21,7 @@ struct OutputSelection
+   unsigned lldvRgbScanoutBits{8};
+   std::optional<CB1::Processing::Config> curve{};
+   std::string curveName{};
++  bool hdr10Reference42212{};
+ };
+ 
+ inline bool WantsPlayerLedResolution(const OutputPreferences& prefs, const VideoPicture* picture)
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index 120a59e..ec44a9c 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -83,6 +83,7 @@ struct OutputPreferences
+   double peak{0};
+   double expertPeak{}, expertBlack{};
+   int expertGamut{};
++  bool hdr10Reference42212{};
+   int lldvFormat{};
+   bool hdr10TransportFallback{};
+   bool optimizedDV{true};
+@@ -147,6 +148,7 @@ struct OutputPreferences
+         processingOptimizations == other.processingOptimizations &&
+         ((output!=OutputMode::HDR10 || method!=1) ||
+          (expertPeak == other.expertPeak && expertBlack == other.expertBlack && expertGamut == other.expertGamut)) &&
++        hdr10Reference42212 == other.hdr10Reference42212 &&
+         (transport!=OutputTransport::LLDV || lldvFormat==other.lldvFormat) &&
+         std::bit_cast<uint64_t>(peak) == std::bit_cast<uint64_t>(other.peak);
+   }
+@@ -963,6 +965,7 @@ inline OutputPreferences ReadOutputTuning()
+     {
+       next.expertPeak=settings->GetNumber("dvbridge.expertpeak");
+       next.expertGamut=settings->GetInt("dvbridge.expertgamut");
++      next.hdr10Reference42212=settings->GetInt("dvbridge.hdr10reference42212")==1;
+       const int black=settings->GetInt("dvbridge.expertblack");
+       next.expertBlack=black==0 ? 0 : black==1 ? 0.005 : black==2 ? 0.05 :
+           black==3 ? settings->GetNumber("dvbridge.expertblackcustom") : -1;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+index 2fb0e39..ecf972e 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+@@ -149,6 +149,27 @@ bool CWinSystemGbmEGLContext::HasLldvRgb10Scanout() const
+   });
+ }
+ 
++bool CWinSystemGbmEGLContext::SupportsHDR10Reference42212() const
++{
++  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
++  const auto* display = GetDisplayInfo();
++  return m_hdr10Reference42212Rejected != SDRBT2020OutputKey() &&
++      connector && connector->IsConnected() &&
++      connector->GetType() == "HDMI-A" && display && display->SupportsYCbCr422() &&
++      display->SupportsColorimetry(KODI::UTILS::Colorimetry::BT2020_YCC) &&
++      connector->GetPropertyEnumValue("DVBRIDGE_HDR10_DEEP_COLOR", "YCbCr 4:2:2 12 bits") == 2 &&
++      connector->GetPropertyEnumValue("color format", "YUV 4:2:2").has_value() &&
++      HasLldvRgb16Scanout();
++}
++
++bool CWinSystemGbmEGLContext::RejectHDR10Reference42212(bool requested)
++{
++  if (!requested) return false;
++  m_hdr10Reference42212Rejected = SDRBT2020OutputKey();
++  CLog::Log(LOGWARNING, "CB1 HDR10 Reference: experimental 4:2:2 12-bit output refused; retrying Auto");
++  return true;
++}
++
+ bool CWinSystemGbmEGLContext::FloatOutputUsable() const
+ {
+   if (m_floatOutputBlocked || m_renderableType == EGL_OPENGL_BIT || !m_DRM) return false;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+index 781e144..8540ae3 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+@@ -63,6 +63,9 @@ protected:
+   bool InitWindowSystemEGL(EGLint renderableType, EGLint apiType);
+   bool ChooseEGLConfig(EGLint renderableType, int bitDepth = 8);
+   bool FloatOutputUsable() const;
++  bool SupportsHDR10Reference42212() const;
++  bool RejectHDR10Reference42212(bool requested);
++  std::optional<std::pair<uint64_t, std::string>> m_hdr10Reference42212Rejected;
+   bool HasLldvRgb16Scanout() const override;
+   bool HasLldvRgb10Scanout() const override;
+   void CheckFloatOutput(bool accepted);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index e3347f7..db66799 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -629,6 +629,15 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+     };
+     if (!StageCB1ConnectorPreferences(false))
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++      {
++        if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
++          drm->DiscardPendingColorRequest();
++        m_dvActivating = m_dvSuperseded = true;
++        RejectDVOutputSurface();
++        DiscardDVBridgeFrame();
++        return;
++      }
+       if (m_sdrConversion && m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+           SDRBT2020DeepColorSupported())
+       {
+@@ -699,8 +708,8 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+         }
+         const bool valid = drm && bo && signalReady &&
+             (m_sdrConversion || (drm->GetConnector()->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR") ?
+-             drm->AddProperty(drm->GetConnector(), "DVBRIDGE_HDR10_DEEP_COLOR", 1) :
+-             FloatOutputUsable()));
++             drm->AddProperty(drm->GetConnector(), "DVBRIDGE_HDR10_DEEP_COLOR",
++                 m_dvSelection.hdr10Reference42212 ? 2 : 1) : FloatOutputUsable()));
+         if (drm) drm->StageHDR10Plus(submitted.hdr10plus, submitted.informationGeneration);
+         AnnounceCB1Mode(true);
+         const bool nvidiaRestore = m_dvState.CapturedBackend() == CDVBridgeState::Backend::NVIDIA;
+@@ -742,6 +751,8 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+     }
+     if (presented)
+     {
++      if (m_dvSelection.hdr10Reference42212 && HasPendingDVOutputSurface())
++        CLog::Log(LOGINFO, "CB1 HDR10 Reference: HDMI 4:2:2 12-bit accepted with a 16-bit drawable");
+       CompleteDVOutputSurface(true);
+       m_dvActivating = false;
+       if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)) drm->SetDVActivationPending(false);
+@@ -749,6 +760,10 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+     }
+     else
+     {
++      if (m_dvSelection.hdr10Reference42212 &&
++          (HasPendingDVOutputSurface() || m_dvActivating) &&
++          RejectHDR10Reference42212(true))
++        m_dvActivating = m_dvSuperseded = true;
+       if (signalRejected)
+       {
+         failWideSDR(); // Retire the rejected gamut without failing the SDR circuit.
+@@ -1916,7 +1931,7 @@ int CWinSystemGbmGLContext::VideoOutputBitDepth(const VideoPicture* picture) con
+   if (selection.route == DVBRIDGE::OutputRoute::PlayerLed)
+     return selection.lldvRgbScanoutBits;
+   return selection.route == DVBRIDGE::OutputRoute::NativeDV ? 8 :
+-      selection.route == DVBRIDGE::OutputRoute::HDR10 ? 10 :
++      selection.route == DVBRIDGE::OutputRoute::HDR10 ? (selection.hdr10Reference42212 ? 16 : 10) :
+       selection.route == DVBRIDGE::OutputRoute::SDR ?
+           (selection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+            SDRBT2020DeepColorSupported() && !m_sdrBT2020Rejected &&
+@@ -2480,6 +2495,9 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPi
+   }
+ #endif
+   if (reason != DVBRIDGE::OutputReason::None) result.reason = reason;
++  result.hdr10Reference42212 = preferences.hdr10Reference42212 && caps.isDV &&
++      result.route == DVBRIDGE::OutputRoute::HDR10 && result.policy.mode == DVBRIDGE_MODE_HDR10_EXPERT &&
++      SupportsHDR10Reference42212();
+   return result;
+ }
+ 
+@@ -2701,6 +2719,7 @@ void CWinSystemGbmGLContext::ResetDVActivation(const VideoPicture* picture)
+     m_dvFailedStream = m_dvFailedPolicy = 0;
+   }
+   m_sdrBT2020Rejected = false;
++  m_hdr10Reference42212Rejected.reset();
+   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)) drm->ResetDVActivation();
+ }
+ 
+@@ -2723,7 +2742,7 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+   {
+     m_dvConfiguredOutput.reset();
+     m_dvRecoveryPending = false;
+-    if (m_sdrBT2020Rejected)
++    if (m_sdrBT2020Rejected || m_hdr10Reference42212Rejected)
+     {
+       std::lock_guard lock(m_dvCapabilityMutex);
+       m_dvActivationReason = DVBRIDGE::OutputReason::None;
+@@ -2991,7 +3010,8 @@ bool CWinSystemGbmGLContext::ConfigureHDR10Conversion(const VideoPicture& pictur
+   if (!CaptureCB1ConnectorPreferences()) return false;
+   // Every rejected setup after this point must restore ordinary HDR/color state.
+   m_failedHDR10SetupRestore = true;
+-  SetColorimetry(&output);
++  SetColorimetryForOutput(&output, false,
++      m_dvSelection.hdr10Reference42212 ? std::optional{true} : std::nullopt);
+   if (!SetHDR(&output))
+     return false;
+   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+@@ -2999,7 +3019,8 @@ bool CWinSystemGbmGLContext::ConfigureHDR10Conversion(const VideoPicture& pictur
+   if (!connector)
+     return false;
+   const auto previous = connector->GetPropertyValue("DVBRIDGE_HDR10_DEEP_COLOR");
+-  if (previous ? !drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR", 1) : !FloatOutputUsable())
++  const uint64_t guard = m_dvSelection.hdr10Reference42212 ? 2 : 1;
++  if (previous ? !drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR", guard) : !FloatOutputUsable())
+     return false;
+   // A replacement source still belongs to the original converted transport.
+   if (!m_hdrDeepColorPrevious)
+@@ -3034,7 +3055,9 @@ bool CWinSystemGbmGLContext::ConfigureHDR10Conversion(const VideoPicture& pictur
+           m_dvSelection.policy.mode == DVBRIDGE_MODE_HDR10_EXPERT ? "Expert" : "Basic",
+         session.target.hdr.max_luma, sdrExpansion ? "CB1-SDR-target" : session.output.level6 ? "RPU-L6" : "RPU-source-PQ",
+         GetOutputBitDepth(), UseLimitedColor() ? "limited" : "full");
+-    if (m_hdrDeepColorPrevious)
++    if (m_dvSelection.hdr10Reference42212)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 HDR10 Reference: requested HDMI 4:2:2 at exactly 12 bits");
++    else if (m_hdrDeepColorPrevious)
+       DVBRIDGE::DiagnosticLog(LOGINFO, "DVBridge HDR10: link minimum=10 bits; native HDMI bandwidth and format validation retained");
+     else
+       DVBRIDGE::DiagnosticLog(LOGINFO, "DVBridge HDR10: framebuffer_bits={} link_depth=driver-selected wire_depth=unknown", GetOutputBitDepth());
+@@ -3124,6 +3147,7 @@ bool CWinSystemGbmGLContext::CaptureCB1ConnectorPreferences()
+ std::optional<bool> CWinSystemGbmGLContext::TransportLimitedColor() const
+ {
+   if (m_cb1RestoringPreferences) return m_cb1OrdinaryLimitedRange;
++  if (m_dvSelection.hdr10Reference42212) return false;
+   // When the driver owns RGB quantization, give it full-range pixels.
+   if ((m_sdrConversion || (m_hdrConversion && m_hdr10AutoColorFormat)) &&
+       m_cb1ConnectorState.Before("Broadcast RGB"))
+@@ -3155,9 +3179,19 @@ bool CWinSystemGbmGLContext::StageCB1ConnectorPreferences(bool restore)
+                         !m_cb1ConnectorState.Before("Broadcast RGB")))
+       return false;
+   }
++  const bool exact = !restore && m_hdrConversion && m_dvSelection.hdr10Reference42212;
++  if (exact)
++  {
++    colorFormat = drm ? drm->GetConnector()->GetPropertyEnumValue("color format", "YUV 4:2:2") :
++                        std::nullopt;
++    if (!colorFormat || !m_cb1ConnectorState.Before("color format") ||
++        !m_cb1ConnectorState.Before("max bpc"))
++      return false;
++  }
+   const bool staged = drm && m_cb1ConnectorState.Stage(*drm, restore,
+-      m_sdrConversion || colorFormat ? m_cb1LimitedBroadcastRange : std::nullopt,
+-      colorFormat, wideSDRMaxBpc);
++      !exact && (m_sdrConversion || colorFormat) ? m_cb1LimitedBroadcastRange : std::nullopt,
++      colorFormat, wideSDRMaxBpc) &&
++      (!exact || drm->AddProperty(drm->GetConnector(), "max bpc", 12));
+   m_convertedSDRYuv422 = staged && wideSDRMaxBpc && colorFormat;
+   return staged;
+ }
+@@ -3221,7 +3255,8 @@ bool CWinSystemGbmGLContext::BeginDVBridge()
+   const int dvDrawableDepth = playerLed ? m_dvSelection.lldvRgbScanoutBits : 8;
+   const int sdrDepth = sdr && m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+       SDRBT2020DeepColorSupported() ? 10 : 8;
+-  if (sdr ? GetOutputBitDepth() < sdrDepth : hdr10 ? GetOutputBitDepth() < 10 :
++  if (m_dvSelection.hdr10Reference42212 ? GetOutputBitDepth() != 16 :
++      sdr ? GetOutputBitDepth() < sdrDepth : hdr10 ? GetOutputBitDepth() < 10 :
+       GetOutputBitDepth() != dvDrawableDepth)
+     return failure("output-format", "drawable-depth");
+   if (m_renderableType != EGL_OPENGL_BIT) return failure("output-format", "egl-renderable");
+@@ -3382,6 +3417,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
+     UseDVOutputSurfaceTransaction(false);
+     if (!staged)
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++        m_dvActivating = m_dvSuperseded = true;
+       if (m_dvRecoveryPending && m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+           m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 && SDRBT2020DeepColorSupported())
+       {
+@@ -3602,6 +3639,7 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+   if (HasPendingDVOutputSurface() &&
+       (m_dvPendingStream != binding.stream || m_dvPendingPolicy != preferences.revision ||
+        m_dvSelection.route != selection.route || m_dvSelection.policy.mode != selection.policy.mode ||
++       m_dvSelection.hdr10Reference42212 != selection.hdr10Reference42212 ||
+        m_dvSelection.lldvEdidGeneration != selection.lldvEdidGeneration ||
+        m_dvSelection.lldvRgbScanoutBits != selection.lldvRgbScanoutBits ||
+        (selection.route == DVBRIDGE::OutputRoute::SDR && SDRBT2020DeepColorSupported() &&
+@@ -3675,12 +3713,14 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+   const bool matchedSDRDepth = m_dvSelection.route != DVBRIDGE::OutputRoute::SDR ||
+       !SDRBT2020DeepColorSupported() ||
+       GetOutputBitDepth() == (m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 ? 10 : 8);
+-  if (m_dvConfiguredOutput == m_dvSelection.policy.mode && !m_dvOutputRetiring && matchedPlayerLedDepth && matchedSDRDepth &&
++  const bool matchedHDR10Depth = m_dvSelection.route != DVBRIDGE::OutputRoute::HDR10 ||
++      m_dvSelection.hdr10Reference42212 == (GetOutputBitDepth() == 16 && !HasFloatOutput());
++  if (m_dvConfiguredOutput == m_dvSelection.policy.mode && !m_dvOutputRetiring && matchedPlayerLedDepth && matchedSDRDepth && matchedHDR10Depth &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::Vanilla || m_dvState.Captured() || m_hdrConversion))
+     return m_dvSelection.route != DVBRIDGE::OutputRoute::SDR ||
+         SetGuiCompositing(AVCOL_TRC_GAMMA22);
+   const bool requested = DVBridgeRequested(&picture);
+-  if (requested && m_dvBridge && !HasPendingDVOutputSurface() && matchedPlayerLedDepth && matchedSDRDepth &&
++  if (requested && m_dvBridge && !HasPendingDVOutputSurface() && matchedPlayerLedDepth && matchedSDRDepth && matchedHDR10Depth &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed) == m_dvBridge->PlayerLed() &&
+       (m_dvState.Captured() || m_hdrConversion) &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR) == m_sdrConversion &&
+@@ -3705,6 +3745,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+         ConfigureHDR10Conversion(picture) : BeginDVBridge();
+     if (!ready)
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++        m_dvActivating = m_dvSuperseded = true;
+       if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+           m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 && SDRBT2020DeepColorSupported())
+       {
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 7b9f882..eb09d77 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -1183,6 +1183,15 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+     };
+     if (!StageCB1ConnectorPreferences(false))
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++      {
++        if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
++          drm->DiscardPendingColorRequest();
++        m_dvActivating = m_dvSuperseded = true;
++        RejectDVOutputSurface();
++        DiscardDVBridgeFrame();
++        return;
++      }
+       if (m_sdrConversion && m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+           SDRBT2020DeepColorSupported())
+       {
+@@ -1271,7 +1280,8 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+         {
+           auto* connector = drm->GetConnector();
+           const bool hasGuard = connector && connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR");
+-          const bool guarded = hasGuard && drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR", 1);
++          const bool guarded = hasGuard && drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR",
++              m_dvSelection.hdr10Reference42212 ? 2 : 1);
+           // The drawable must preserve PQ precision. Only KMS can attest the link minimum.
+           valid = guardedCurve || authoredHDR10 ?
+               CB1::ToneCurves::ConfirmCurveHDR10(GetOutputBitDepth(),guarded)
+@@ -1330,6 +1340,8 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+     }
+     if (presented)
+     {
++      if (m_dvSelection.hdr10Reference42212 && HasPendingDVOutputSurface())
++        CLog::Log(LOGINFO, "CB1 HDR10 Reference: HDMI 4:2:2 12-bit accepted with a 16-bit drawable");
+       CompleteDVOutputSurface(true);
+       m_dvActivating = false;
+       if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)) drm->SetDVActivationPending(false);
+@@ -1337,6 +1349,10 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+     }
+     else
+     {
++      if (m_dvSelection.hdr10Reference42212 &&
++          (HasPendingDVOutputSurface() || m_dvActivating) &&
++          RejectHDR10Reference42212(true))
++        m_dvActivating = m_dvSuperseded = true;
+       if (signalRejected)
+       {
+         failWideSDR(); // Retire the rejected gamut without failing the SDR circuit.
+@@ -2849,7 +2865,7 @@ int CWinSystemGbmGLESContext::VideoOutputBitDepth(const VideoPicture* picture) c
+   if (selection.route == DVBRIDGE::OutputRoute::PlayerLed)
+     return selection.lldvRgbScanoutBits;
+   return selection.route == DVBRIDGE::OutputRoute::NativeDV ? 8 :
+-      selection.route == DVBRIDGE::OutputRoute::HDR10 ? 10 :
++      selection.route == DVBRIDGE::OutputRoute::HDR10 ? (selection.hdr10Reference42212 ? 16 : 10) :
+       selection.route == DVBRIDGE::OutputRoute::SDR ?
+           (selection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+            SDRBT2020DeepColorSupported() && !m_sdrBT2020Rejected &&
+@@ -3545,6 +3561,9 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const Video
+   }
+ #endif
+   if (reason != DVBRIDGE::OutputReason::None) result.reason = reason;
++  result.hdr10Reference42212 = preferences.hdr10Reference42212 && caps.isDV &&
++      result.route == DVBRIDGE::OutputRoute::HDR10 && result.policy.mode == DVBRIDGE_MODE_HDR10_EXPERT &&
++      SupportsHDR10Reference42212();
+   return result;
+ }
+ 
+@@ -3992,6 +4011,7 @@ void CWinSystemGbmGLESContext::ResetDVActivation(const VideoPicture* picture)
+     m_dvFailedStream = m_dvFailedPolicy = 0;
+   }
+   m_sdrBT2020Rejected = false;
++  m_hdr10Reference42212Rejected.reset();
+   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)) drm->ResetDVActivation();
+ }
+ 
+@@ -4015,7 +4035,7 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+   {
+     m_dvConfiguredOutput.reset();
+     m_dvRecoveryPending = false;
+-    if (m_sdrBT2020Rejected)
++    if (m_sdrBT2020Rejected || m_hdr10Reference42212Rejected)
+     {
+       std::lock_guard lock(m_dvCapabilityMutex);
+       m_dvActivationReason = DVBRIDGE::OutputReason::None;
+@@ -4314,7 +4334,8 @@ bool CWinSystemGbmGLESContext::ConfigureHDR10Conversion(const VideoPicture& pict
+   if (!CaptureCB1ConnectorPreferences()) return false;
+   // Every rejected setup after this point must restore ordinary HDR/color state.
+   m_failedHDR10SetupRestore = true;
+-  SetColorimetry(&output);
++  SetColorimetryForOutput(&output, false,
++      m_dvSelection.hdr10Reference42212 ? std::optional{true} : std::nullopt);
+   if (!SetHDR(&output))
+     return false;
+   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+@@ -4330,7 +4351,8 @@ bool CWinSystemGbmGLESContext::ConfigureHDR10Conversion(const VideoPicture& pict
+       return false;
+   }
+   const auto previous = connector->GetPropertyValue("DVBRIDGE_HDR10_DEEP_COLOR");
+-  if (previous ? !drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR", 1) : !FloatOutputUsable())
++  const uint64_t guard = m_dvSelection.hdr10Reference42212 ? 2 : 1;
++  if (previous ? !drm->AddProperty(connector, "DVBRIDGE_HDR10_DEEP_COLOR", guard) : !FloatOutputUsable())
+     return false;
+   // A replacement source still belongs to the original converted transport.
+   if (!m_hdrDeepColorPrevious)
+@@ -4365,7 +4387,9 @@ bool CWinSystemGbmGLESContext::ConfigureHDR10Conversion(const VideoPicture& pict
+           m_dvSelection.policy.mode == DVBRIDGE_MODE_HDR10_EXPERT ? "Expert" : "Basic",
+         session.target.hdr.max_luma, sdrExpansion ? "CB1-SDR-target" : session.output.level6 ? "RPU-L6" : "RPU-source-PQ",
+         GetOutputBitDepth(), UseLimitedColor() ? "limited" : "full");
+-    if (m_hdrDeepColorPrevious)
++    if (m_dvSelection.hdr10Reference42212)
++      DVBRIDGE::DiagnosticLog(LOGINFO, "CB1 HDR10 Reference: requested HDMI 4:2:2 at exactly 12 bits");
++    else if (m_hdrDeepColorPrevious)
+       DVBRIDGE::DiagnosticLog(LOGINFO, "DVBridge HDR10: link minimum=10 bits; native HDMI bandwidth and format validation retained");
+     else
+       DVBRIDGE::DiagnosticLog(LOGINFO, "DVBridge HDR10: framebuffer_bits={} link_depth=driver-selected wire_depth=unknown", GetOutputBitDepth());
+@@ -4455,6 +4479,7 @@ bool CWinSystemGbmGLESContext::CaptureCB1ConnectorPreferences()
+ std::optional<bool> CWinSystemGbmGLESContext::TransportLimitedColor() const
+ {
+   if (m_cb1RestoringPreferences) return m_cb1OrdinaryLimitedRange;
++  if (m_dvSelection.hdr10Reference42212) return false;
+   // When the driver owns RGB quantization, give it full-range pixels.
+   if ((m_sdrConversion || (m_hdrConversion && m_hdr10AutoColorFormat)) &&
+       m_cb1ConnectorState.Before("Broadcast RGB"))
+@@ -4486,9 +4511,19 @@ bool CWinSystemGbmGLESContext::StageCB1ConnectorPreferences(bool restore)
+                         !m_cb1ConnectorState.Before("Broadcast RGB")))
+       return false;
+   }
++  const bool exact = !restore && m_hdrConversion && m_dvSelection.hdr10Reference42212;
++  if (exact)
++  {
++    colorFormat = drm ? drm->GetConnector()->GetPropertyEnumValue("color format", "YUV 4:2:2") :
++                        std::nullopt;
++    if (!colorFormat || !m_cb1ConnectorState.Before("color format") ||
++        !m_cb1ConnectorState.Before("max bpc"))
++      return false;
++  }
+   const bool staged = drm && m_cb1ConnectorState.Stage(*drm, restore,
+-      m_sdrConversion || colorFormat ? m_cb1LimitedBroadcastRange : std::nullopt,
+-      colorFormat, wideSDRMaxBpc);
++      !exact && (m_sdrConversion || colorFormat) ? m_cb1LimitedBroadcastRange : std::nullopt,
++      colorFormat, wideSDRMaxBpc) &&
++      (!exact || drm->AddProperty(drm->GetConnector(), "max bpc", 12));
+   m_convertedSDRYuv422 = staged && wideSDRMaxBpc && colorFormat;
+   return staged;
+ }
+@@ -4552,7 +4587,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
+   const int dvDrawableDepth = playerLed ? m_dvSelection.lldvRgbScanoutBits : 8;
+   const int sdrDepth = sdr && m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+       SDRBT2020DeepColorSupported() ? 10 : 8;
+-  if (sdr ? GetOutputBitDepth() < sdrDepth : hdr10 ? GetOutputBitDepth() < 10 :
++  if (m_dvSelection.hdr10Reference42212 ? GetOutputBitDepth() != 16 :
++      sdr ? GetOutputBitDepth() < sdrDepth : hdr10 ? GetOutputBitDepth() < 10 :
+       GetOutputBitDepth() != dvDrawableDepth)
+     return failure("output-format", "drawable-depth");
+   if (m_renderableType != EGL_OPENGL_ES3_BIT) return failure("output-format", "egl-renderable");
+@@ -4718,6 +4754,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+     UseDVOutputSurfaceTransaction(false);
+     if (!staged)
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++        m_dvActivating = m_dvSuperseded = true;
+       if (m_dvRecoveryPending && m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+           m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 && SDRBT2020DeepColorSupported())
+       {
+@@ -4939,6 +4977,7 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+   if (HasPendingDVOutputSurface() &&
+       (m_dvPendingStream != binding.stream || m_dvPendingPolicy != preferences.revision ||
+        m_dvSelection.route != selection.route || m_dvSelection.policy.mode != selection.policy.mode ||
++       m_dvSelection.hdr10Reference42212 != selection.hdr10Reference42212 ||
+        (m_dvSelection.curve ? m_dvSelection.curve->revision : 0) !=
+            (selection.curve ? selection.curve->revision : 0) ||
+        m_dvSelection.lldvEdidGeneration != selection.lldvEdidGeneration ||
+@@ -5035,12 +5074,14 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+   const bool matchedSDRDepth = m_dvSelection.route != DVBRIDGE::OutputRoute::SDR ||
+       !SDRBT2020DeepColorSupported() ||
+       GetOutputBitDepth() == (m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 ? 10 : 8);
+-  if (m_dvConfiguredOutput == m_dvSelection.policy.mode && !m_dvOutputRetiring && matchedPlayerLedDepth && matchedSDRDepth &&
++  const bool matchedHDR10Depth = m_dvSelection.route != DVBRIDGE::OutputRoute::HDR10 ||
++      m_dvSelection.hdr10Reference42212 == (GetOutputBitDepth() == 16 && !HasFloatOutput());
++  if (m_dvConfiguredOutput == m_dvSelection.policy.mode && !m_dvOutputRetiring && matchedPlayerLedDepth && matchedSDRDepth && matchedHDR10Depth &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::Vanilla || m_dvState.Captured() || m_hdrConversion))
+     return m_dvSelection.route != DVBRIDGE::OutputRoute::SDR ||
+         SetGuiCompositing(AVCOL_TRC_GAMMA22);
+   const bool requested = DVBridgeRequested(&picture);
+-  if (requested && m_dvBridge && !HasPendingDVOutputSurface() && matchedPlayerLedDepth && matchedSDRDepth &&
++  if (requested && m_dvBridge && !HasPendingDVOutputSurface() && matchedPlayerLedDepth && matchedSDRDepth && matchedHDR10Depth &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed) == m_dvBridge->PlayerLed() &&
+       (m_dvState.Captured() || m_hdrConversion) &&
+       (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR) == m_sdrConversion &&
+@@ -5065,6 +5106,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+         ConfigureHDR10Conversion(picture) : BeginDVBridge();
+     if (!ready)
+     {
++      if (RejectHDR10Reference42212(m_dvSelection.hdr10Reference42212))
++        m_dvActivating = m_dvSuperseded = true;
+       if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+           m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 && SDRBT2020DeepColorSupported())
+       {

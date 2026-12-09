@@ -2,7 +2,8 @@
 Description=CB1 verified update profile recovery
 After=local-fs.target
 Before=kodi.service
-ConditionPathExists=/storage/.cb1-update/pending
+ConditionPathExists=|/storage/.cb1-update/pending
+ConditionPathExists=|/storage/.cb1-update/profile-restore
 
 [Service]
 Type=oneshot

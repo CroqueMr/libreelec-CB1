@@ -159,7 +159,7 @@ index 0000000..0ec4224
 +};
 +} // namespace KODI::WINDOWING::GBM
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
-index c0ad556..e891e54 100644
+index 9700433..6d20ee4 100644
 --- a/xbmc/windowing/gbm/WinSystemGbm.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
 @@ -306,14 +306,16 @@ bool CWinSystemGbm::InitWindowSystem()
@@ -180,7 +180,7 @@ index c0ad556..e891e54 100644
  #endif
      if (!edid.empty())
      {
-@@ -1137,11 +1139,42 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
+@@ -1193,11 +1195,42 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
  }
  
  #ifdef HAVE_DVBRIDGE
@@ -225,7 +225,7 @@ index c0ad556..e891e54 100644
    {
      std::lock_guard lock(m_lldvEdidMutex);
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
-index d2347cb..6da26d8 100644
+index 838b874..383f926 100644
 --- a/xbmc/windowing/gbm/WinSystemGbm.h
 +++ b/xbmc/windowing/gbm/WinSystemGbm.h
 @@ -9,6 +9,7 @@
@@ -236,7 +236,7 @@ index d2347cb..6da26d8 100644
  #include "utils/DVBridgeLldv.h"
  #endif
  
-@@ -207,6 +208,10 @@ protected:
+@@ -213,6 +214,10 @@ protected:
    bool StageOrdinaryHDR10Recovery();
    void CompleteOrdinaryHDR10Recovery();
    const UTILS::CDisplayInfo* GetDisplayInfo() const { return m_info.get(); }
@@ -247,7 +247,7 @@ index d2347cb..6da26d8 100644
  #endif
    std::unique_ptr<CVideoSync> GetVideoSync(CVideoReferenceClock* clock) override;
  
-@@ -338,6 +343,8 @@ private:
+@@ -346,6 +351,8 @@ private:
    std::string m_lldvModel;
    DVBRIDGE::LldvDisplay m_lldvDisplay;
    uint32_t m_lldvEdidConnector{};
@@ -257,7 +257,7 @@ index d2347cb..6da26d8 100644
    std::array<unsigned, 10> m_lldvRejectedTimings{};
  #endif
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
-index e3347f7..b0347d0 100644
+index fdc74e1..456c7a8 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
 @@ -457,7 +457,8 @@ void CWinSystemGbmGLContext::PresentRender(bool rendered, bool videoLayer)
@@ -270,7 +270,7 @@ index e3347f7..b0347d0 100644
          m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed ? 1000ms : 3000ms);
      if (RefreshDisplayInfoForVideo() || (startupEdid && GetDisplayInfo()))
        RefreshDVOutputCapabilities();
-@@ -791,6 +792,11 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+@@ -826,6 +827,11 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
            const auto started = std::chrono::steady_clock::now();
            drm->SetCB1PresentationPts(m_preparedRenderPts);
            presented = FlipDVBridgePage(m_dvState, false, asynchronous);
@@ -282,7 +282,7 @@ index e3347f7..b0347d0 100644
            if (presented) TrackCB1VideoPage(drm->HasPendingCB1Page());
            CompleteCB1Mode(presented,true);
            if (presented)
-@@ -1956,6 +1962,86 @@ bool CWinSystemGbmGLContext::PendingDVStartupEdid() const
+@@ -1990,6 +1996,86 @@ bool CWinSystemGbmGLContext::PendingDVStartupEdid() const
    return DVBRIDGE::DiagnosticNowMs() < m_dvStartupEdidUntil.load();
  }
  
@@ -369,7 +369,7 @@ index e3347f7..b0347d0 100644
  void CWinSystemGbmGLContext::RefreshDVOutputCapabilities()
  {
    const auto lldvStatus = GetLldvConnectorStatus(true);
-@@ -2073,6 +2159,7 @@ void CWinSystemGbmGLContext::RefreshDVOutputCapabilities()
+@@ -2107,6 +2193,7 @@ void CWinSystemGbmGLContext::RefreshDVOutputCapabilities()
      m_dvStartupEdidUntil = 0;
      CLog::Log(LOGDEBUG, "CB1 DV startup: HDMI capabilities refreshed");
    }
@@ -377,7 +377,7 @@ index e3347f7..b0347d0 100644
    if (DVBRIDGE::DiagnosticsEnabled())
    {
      try
-@@ -2710,7 +2797,35 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+@@ -2749,7 +2836,35 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
    if (!PollRejectedDVSurface()) return false;
    // Retire the rejected GPU work before restoring properties with clean pixels.
    if (!m_dvContext || m_dvContext->Poll() != DVBRIDGE_DV_IDLE) return false;
@@ -414,7 +414,7 @@ index e3347f7..b0347d0 100644
    if (!EndDVBridge())
    {
      std::lock_guard lock(m_dvCapabilityMutex);
-@@ -2721,6 +2836,11 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+@@ -2760,6 +2875,11 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
    // but it was not an activation failure of either the old or the new target.
    if (superseded)
    {
@@ -425,8 +425,8 @@ index e3347f7..b0347d0 100644
 +    }
      m_dvConfiguredOutput.reset();
      m_dvRecoveryPending = false;
-     if (m_sdrBT2020Rejected)
-@@ -2730,13 +2850,12 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+     if (m_sdrBT2020Rejected || m_hdr10Reference42212Rejected)
+@@ -2769,13 +2889,12 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
      }
      return true;
    }
@@ -441,7 +441,7 @@ index e3347f7..b0347d0 100644
    const auto reason = m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
                                drm && drm->DVActivationModeTestRejected()
                            ? DVBRIDGE::OutputReason::TVLedModeRejected
-@@ -2758,6 +2877,10 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+@@ -2797,6 +2916,10 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
        drm ? drm->DVActivationError() : 0,drm ? drm->DVActivationFailures() : 0,true);
    DVBRIDGE::StreamTelemetry::PublishNativePending(
        CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration());
@@ -452,7 +452,7 @@ index e3347f7..b0347d0 100644
    m_dvRecoveryPending = false;
    return true;
  }
-@@ -3310,6 +3433,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
+@@ -3383,6 +3506,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
      m_modeHold.Cancel();
      if (!StopDVBridgePlayback() || m_dvOrdinaryFrame) return false;
    }
@@ -461,7 +461,7 @@ index e3347f7..b0347d0 100644
    if (picture && !(SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::SDR ?
        SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(picture))
      return true; // Configure/import first; the GUI owner must modeset before transport setup.
-@@ -3323,6 +3448,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
+@@ -3396,6 +3521,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
        (capabilities.isSDR && preferences.sdrSource!=DVBRIDGE::SDRSourceMode::Native && !capabilities.processingKnown)))
      return true; // Configure must reach UploadTexture before source-dependent activation.
    m_dvSelection = SelectedDVOutput(picture);
@@ -470,7 +470,7 @@ index e3347f7..b0347d0 100644
    if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
        m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
        (m_sdrBT2020Rejected || GetSDRBT2020Support() != SDRBT2020Support::Available))
-@@ -3538,7 +3665,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+@@ -3616,7 +3743,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
        DVBRIDGE::ObserveDiagnostic(binding.stream,binding.picture,binding.revision,
            preferences.revision,"output-preparation",preferences.output != DVBRIDGE::OutputMode::Disabled,false);
    }
@@ -480,7 +480,7 @@ index e3347f7..b0347d0 100644
    if (!(SelectedDVOutput(&picture).route == DVBRIDGE::OutputRoute::SDR ?
        SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(&picture))
      return deferred("output-mode-unavailable");
-@@ -3615,6 +3743,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+@@ -3694,6 +3822,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
      if (!RejectDVOutputSurface() || !RecoverDVActivation())
        return deferred("output-await-superseded-scanout");
    }
@@ -489,7 +489,7 @@ index e3347f7..b0347d0 100644
    m_dvSelection = selection;
    // Retained renderer facts belong to this render-side phase, never Configure.
    if (capabilities.sourceKnown)
-@@ -4511,6 +4641,7 @@ bool CWinSystemGbmGLContext::DeferRendererForOutputRestore()
+@@ -4606,6 +4736,7 @@ bool CWinSystemGbmGLContext::DeferRendererForOutputRestore()
  
  bool CWinSystemGbmGLContext::StopDVBridgePlayback()
  {
@@ -520,7 +520,7 @@ index cd388b5..f421948 100644
    dvbridge_geometry m_dvImportGeometry{};
    bool m_dvImportUsable{};
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
-index 5a9b6cd..8d726a5 100644
+index 6753490..f5fd98d 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 @@ -482,7 +482,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
@@ -533,7 +533,7 @@ index 5a9b6cd..8d726a5 100644
          m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed ? 1000ms : 3000ms);
      if (RefreshDisplayInfoForVideo() || (startupEdid && GetDisplayInfo()))
        RefreshDVOutputCapabilities();
-@@ -1454,6 +1455,11 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+@@ -1499,6 +1500,11 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
  #ifdef CB1_HAS_HDR10_AI
            drm->SetGeneratedTimingRequest(false);
  #endif
@@ -545,7 +545,7 @@ index 5a9b6cd..8d726a5 100644
            if (presented) TrackCB1VideoPage(drm->HasPendingCB1Page());
            CompleteCB1Mode(presented,true);
            if (presented)
-@@ -2883,6 +2889,86 @@ bool CWinSystemGbmGLESContext::PendingDVStartupEdid() const
+@@ -2929,6 +2935,86 @@ bool CWinSystemGbmGLESContext::PendingDVStartupEdid() const
  {
    return DVBRIDGE::DiagnosticNowMs() < m_dvStartupEdidUntil.load();
  }
@@ -632,7 +632,7 @@ index 5a9b6cd..8d726a5 100644
  static bool AcceptsBaseToneCurve(const VideoPicture& picture,
                                   const DVBRIDGE::OutputCapabilities& caps)
  {
-@@ -3055,6 +3141,7 @@ void CWinSystemGbmGLESContext::RefreshDVOutputCapabilities()
+@@ -3101,6 +3187,7 @@ void CWinSystemGbmGLESContext::RefreshDVOutputCapabilities()
      m_dvStartupEdidUntil = 0;
      CLog::Log(LOGDEBUG, "CB1 DV startup: HDMI capabilities refreshed");
    }
@@ -640,7 +640,7 @@ index 5a9b6cd..8d726a5 100644
    if (DVBRIDGE::DiagnosticsEnabled())
    {
      try
-@@ -3997,7 +4084,35 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+@@ -4047,7 +4134,35 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
    // Retire the rejected GPU work before restoring properties with clean pixels.
    if (!m_dvContext || m_dvContext->Poll() != DVBRIDGE_DV_IDLE) return false;
    if (RecoverPlayerLedSwitch()) return true;
@@ -677,7 +677,7 @@ index 5a9b6cd..8d726a5 100644
    if (!EndDVBridge())
    {
      std::lock_guard lock(m_dvCapabilityMutex);
-@@ -4008,6 +4123,11 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+@@ -4058,6 +4173,11 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
    // but it was not an activation failure of either the old or the new target.
    if (superseded)
    {
@@ -688,8 +688,8 @@ index 5a9b6cd..8d726a5 100644
 +    }
      m_dvConfiguredOutput.reset();
      m_dvRecoveryPending = false;
-     if (m_sdrBT2020Rejected)
-@@ -4017,13 +4137,12 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+     if (m_sdrBT2020Rejected || m_hdr10Reference42212Rejected)
+@@ -4067,13 +4187,12 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
      }
      return true;
    }
@@ -704,7 +704,7 @@ index 5a9b6cd..8d726a5 100644
    const auto reason = m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
                                drm && drm->DVActivationModeTestRejected()
                            ? DVBRIDGE::OutputReason::TVLedModeRejected
-@@ -4045,6 +4164,10 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+@@ -4095,6 +4214,10 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
        drm ? drm->DVActivationError() : 0,drm ? drm->DVActivationFailures() : 0,true);
    DVBRIDGE::StreamTelemetry::PublishNativePending(
        CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration());
@@ -715,7 +715,7 @@ index 5a9b6cd..8d726a5 100644
    m_dvRecoveryPending = false;
    return true;
  }
-@@ -4639,6 +4762,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+@@ -4723,6 +4846,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
    if (picture && ToneCurvePreviewActive() &&
        SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::Vanilla)
      return true; // A refused test image must not negotiate the source format.
@@ -724,7 +724,7 @@ index 5a9b6cd..8d726a5 100644
    if (picture && !(SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::SDR ?
        SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(picture))
      return true; // Configure/import first; the GUI owner must modeset before transport setup.
-@@ -4652,6 +4777,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+@@ -4736,6 +4861,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
        (capabilities.isSDR && preferences.sdrSource!=DVBRIDGE::SDRSourceMode::Native && !capabilities.processingKnown)))
      return true; // Configure must reach UploadTexture before source-dependent activation.
    m_dvSelection = SelectedDVOutput(picture);
@@ -733,7 +733,7 @@ index 5a9b6cd..8d726a5 100644
    if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
        m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
        (m_sdrBT2020Rejected || GetSDRBT2020Support() != SDRBT2020Support::Available))
-@@ -4869,7 +4996,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+@@ -4958,7 +5085,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
        DVBRIDGE::ObserveDiagnostic(binding.stream,binding.picture,binding.revision,
            preferences.revision,"output-preparation",preferences.output != DVBRIDGE::OutputMode::Disabled,false);
    }
@@ -743,7 +743,7 @@ index 5a9b6cd..8d726a5 100644
    if (!ValidatePlayerLedSwitch(picture)) return deferred("output-lldv-switch-refused");
    if (!(SelectedDVOutput(&picture).route == DVBRIDGE::OutputRoute::SDR ?
        SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(&picture))
-@@ -4949,6 +5077,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+@@ -5039,6 +5167,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
      if (!RejectDVOutputSurface() || !RecoverDVActivation())
        return deferred("output-await-superseded-scanout");
    }
@@ -752,7 +752,7 @@ index 5a9b6cd..8d726a5 100644
    m_dvSelection = selection;
    // Retained renderer facts belong to this render-side phase, never Configure.
    if (capabilities.sourceKnown)
-@@ -6178,6 +6308,7 @@ bool CWinSystemGbmGLESContext::DeferRendererForOutputRestore()
+@@ -6300,6 +6430,7 @@ bool CWinSystemGbmGLESContext::DeferRendererForOutputRestore()
  
  bool CWinSystemGbmGLESContext::StopDVBridgePlayback()
  {
@@ -761,10 +761,10 @@ index 5a9b6cd..8d726a5 100644
    m_pilotSource.reset();
  #endif
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
-index 32269dd..39de9f2 100644
+index a245e34..a672beb 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
-@@ -126,6 +126,9 @@ public:
+@@ -127,6 +127,9 @@ public:
    void RefreshDVOutputCapabilities();
    void BeginDVStartupEdidWait();
    bool PendingDVStartupEdid() const;

@@ -22,6 +22,7 @@ enum {DRM_MODE_CONNECTOR_HDMIA=1, SIGNAL_TYPE_HDMI_TYPE_A=2,
       RMX_OFF=6, COLOR_SPACE_SRGB=7, TF_TYPE_BYPASS=8,
       TRANSFER_FUNCTION_LINEAR=9, DITHER_OPTION_DISABLE=10, DITHER_OPTION_TRUN8=11,
       DITHER_OPTION_TRUN10,PIXEL_ENCODING_YCBCR422,COLOR_DEPTH_101010,COLOR_SPACE_2020_YCBCR_LIMITED};
+#define AMDGPU_LLDV_PACKED12 2
 enum {AMDGPU_LLDV_RGB10_LAB=3,AMDGPU_LLDV_444_10=4};
 enum {DRM_OUTPUT_COLOR_FORMAT_YCBCR422=2,DRM_OUTPUT_COLOR_FORMAT_YCBCR444=1,
       DRM_EDID_HDMI_DC_30=16,PIXEL_ENCODING_YCBCR444=88};
@@ -119,6 +120,13 @@ int main(void){
     c.lldv_format_property=true;
     state.lldv_format=1;
     state.dv_standard=false;
+    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==0);
+    assert(s.dv_low_latency && !s.dv_native_lldv && s.dither_option==DITHER_OPTION_TRUN8);
+    assert(s.vsp_infopacket.sb[4]==3 && !sum(&s.vsp_infopacket));
+    assert((s.avi_infopacket.sb[1] >> 5)==HDMI_COLORSPACE_YUV422);
+    assert(s.timing.pixel_encoding==PIXEL_ENCODING_RGB &&
+           s.timing.display_color_depth==COLOR_DEPTH_888);
+    state.lldv_format=AMDGPU_LLDV_PACKED12;
     assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==0);
     assert(s.dv_low_latency && !s.dv_native_lldv && s.dither_option==DITHER_OPTION_TRUN8);
     assert(s.vsp_infopacket.sb[4]==3 && !sum(&s.vsp_infopacket));

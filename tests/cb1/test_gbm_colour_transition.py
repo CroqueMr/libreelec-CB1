@@ -62,7 +62,9 @@ struct State{
  std::optional<uint64_t> Before(const char*name)const{
   auto it=before.find(name);return it==before.end()?std::optional<uint64_t>{}:it->second;}
  bool Stage(CDRMAtomic&d,bool restore,std::optional<uint64_t> range={},
-            std::optional<uint64_t> colorFormat={},std::optional<uint64_t> wide={}){assert(restore && !range && !colorFormat && !wide);
+            std::optional<uint64_t> colorFormat={},std::optional<uint64_t> wide={},
+            uint64_t guard=1,uint64_t nativeGuard=0){
+  assert(restore && !range && !colorFormat && !wide && guard==1 && !nativeGuard);
   for(const auto&[name,value]:before)if(!d.AddProperty(d.GetConnector(),name.c_str(),value))return false;
   return true;}
  enum class Backend{KERNEL,NVIDIA};Backend CapturedBackend(){return Backend::KERNEL;}
@@ -75,7 +77,7 @@ struct Surface{Surface&GetDevice(){return *this;}Surface&GetSurface(){return *th
 struct CWinSystemGbmGLESContext:CWinSystemGbm{
  State m_cb1ConnectorState,m_dvState;
  static constexpr int DVBRIDGE_GAMUT_BT2020=3;
- struct{struct{struct{int gamut=1;}sdr;}policy;}m_dvSelection;
+ struct{struct{struct{int gamut=1;}sdr;}policy;unsigned hdr10Reference42212=0;}m_dvSelection;
  bool m_cb1RestoringPreferences=false,m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false,m_dvStopPending=false;
  struct DeferredPicture{struct{unsigned informationGeneration=0;}doviSourceInfo;};
  std::shared_ptr<const DeferredPicture> m_deferredOrdinaryPicture;
@@ -150,7 +152,7 @@ int main(){unsigned failed=0;
         requeue = method(native, 'CWinSystemGbm::RequeueOutputProperties')
         program = program.replace('@METHODS@', methods).replace('@ORDINARY@', ordinary).replace(
             '@REQUEUE@', requeue[requeue.index('{'):])
-        compile_run(self, program)
+        compile_run(self, program, ("-I", str(self.root / "xbmc")))
 
     def test_snapshot_accepted_rejected_restore_and_missing_properties(self):
         base = self.root / "xbmc/windowing/gbm/drm"
@@ -167,7 +169,7 @@ int main(){unsigned failed=0;
                                  "ConnectorPreferencesAllowed"])
         fixture = Path(__file__).with_name("gbm_colour_transition.cpp").read_text().replace("// NATIVE_CONTROLLER", controllers)
         compile_run(self, fixture.replace("// NATIVE_DECLARATION", declaration)
-                    .replace("// NATIVE_METHODS", methods))
+                    .replace("// NATIVE_METHODS", methods), ("-I", str(self.root / "xbmc")))
 
     def test_deferred_stop_requires_a_new_frame(self):
         source = (self.root / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()

@@ -1,0 +1,205 @@
+From 204552b5b326e1f0982b90353baafc1bf8573d99 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 08:11:09 +0100
+Subject: [PATCH] kodi: add opt-in native video GPU duration trace
+
+---
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp   |  9 +++-
+ .../VideoRenderers/LinuxRendererGLES.cpp      | 17 ++++++
+ .../VideoRenderers/LinuxRendererGLES.h        |  3 +-
+ .../VideoRenderers/NativeStudioPeak.cpp       | 52 +++++++++++++++++++
+ .../VideoRenderers/NativeStudioPeak.h         | 25 +++++++++
+ 5 files changed, 103 insertions(+), 3 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+index 271d226..778eb50 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+@@ -1270,8 +1270,13 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+ 
+   // FFmpeg produced a decoded frame. During terminal drain the hardware
+   // may consume it without producing a picture until it sees more frames.
+-  const bool continueBaseDrain = m_pHardware && (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN) &&
+-                                 !(m_codecControlFlags & DVD_CODEC_CTRL_POLL);
++  const bool terminalDrain = (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN) &&
++                             !(m_codecControlFlags & DVD_CODEC_CTRL_POLL);
++#ifdef HAVE_DVBRIDGE
++  const bool continueBaseDrain = terminalDrain && (m_pHardware || m_dvFel);
++#else
++  const bool continueBaseDrain = terminalDrain && m_pHardware;
++#endif
+   if (!m_multiview)
+     UpdateDropControl(m_pDecodedFrame->best_effort_timestamp);
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index aa02af9..916b5d5 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -1567,6 +1567,7 @@ void CLinuxRendererGLES::UnInit()
+   m_nativeCurveDomain = 0;
+   m_nativeToneCurve.reset();
+   m_nativeDynamicPeak.reset();
++  m_nativeDtmGpuTrace.reset();
+   m_acceptedNativeToneCurve.reset();
+   m_nativeCurveKey = m_acceptedNativeCurveKey = m_linkedNativeCurveKey = {};
+   m_scaledCurveKey = {};
+@@ -2987,6 +2988,22 @@ bool CLinuxRendererGLES::RenderSinglePass(int index, int field)
+   CPictureBuffer &buf = m_buffers[index];
+   CYuvPlane (&planes)[YuvImage::MAX_PLANES] = m_buffers[index].fields[field];
+ 
++#ifdef HAVE_DVBRIDGE
++  struct EndVideoGpuTrace
++  {
++    CB1::ToneCurves::NativeDtmGpuTrace* trace{};
++    ~EndVideoGpuTrace() { if (trace) trace->End(); }
++  } gpuTrace;
++  if (CB1::ToneCurves::TracePeakLookahead() && buf.sourceSerial &&
++      m_renderSystem->IsExtSupported("GL_EXT_disjoint_timer_query"))
++  {
++    if (!m_nativeDtmGpuTrace)
++      m_nativeDtmGpuTrace = std::make_unique<CB1::ToneCurves::NativeDtmGpuTrace>();
++    if (m_nativeDtmGpuTrace->Begin(buf.informationGeneration, buf.sourceSerial))
++      gpuTrace.trace = m_nativeDtmGpuTrace.get();
++  }
++#endif
++
+   CheckVideoParameters(index);
+ #ifdef HAVE_DVBRIDGE
+   auto curveDraw = PrepareNativeCurve(buf, field);
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index c6c0495..289b881 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -18,7 +18,7 @@
+ #ifdef HAVE_DVBRIDGE
+ #include "DVBridgeGLES.h"
+ #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+-namespace CB1::ToneCurves { class NativeDynamicPeak; }
++namespace CB1::ToneCurves { class NativeDynamicPeak; class NativeDtmGpuTrace; }
+ namespace CB1::Processing
+ {
+ struct Config;
+@@ -330,6 +330,7 @@ protected:
+   void ReplayNativeYuvPeak(const NativeCurveDraw& draw, const CPictureBuffer& buffer, bool studio);
+   std::unique_ptr<NativeToneCurve> m_nativeToneCurve, m_acceptedNativeToneCurve;
+   std::unique_ptr<CB1::ToneCurves::NativeDynamicPeak> m_nativeDynamicPeak;
++  std::unique_ptr<CB1::ToneCurves::NativeDtmGpuTrace> m_nativeDtmGpuTrace;
+   std::unique_ptr<Shaders::GLES::BaseYUV2RGBGLSLShader> m_nativeCurveShader;
+   int m_nativeCurveDomain{}, m_nativeCurveCompiledDomain{};
+   ESCALINGMETHOD m_nativeCurveCompiledFilter{VS_SCALINGMETHOD_MAX};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index 17d3775..ac62485 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -5,6 +5,7 @@
+ #include "rendering/MatrixGL.h"
+ #include "utils/log.h"
+ 
++#include <EGL/egl.h>
+ #include <GLES3/gl3.h>
+ 
+ namespace CB1::ToneCurves
+@@ -309,6 +310,57 @@ void NativeVideoAnalyzer::Presented(const KODI::RENDERING::CAPTURE::AnalyzerKey&
+   }
+ }
+ 
++NativeDtmGpuTrace::NativeDtmGpuTrace()
++{
++  m_begin = reinterpret_cast<PFNGLBEGINQUERYEXTPROC>(eglGetProcAddress("glBeginQueryEXT"));
++  m_end = reinterpret_cast<PFNGLENDQUERYEXTPROC>(eglGetProcAddress("glEndQueryEXT"));
++  m_read = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(eglGetProcAddress("glGetQueryObjectui64vEXT"));
++  if (m_begin && m_end && m_read)
++    for (auto& query : m_queries)
++      glGenQueries(1, &query.id);
++}
++
++NativeDtmGpuTrace::~NativeDtmGpuTrace()
++{
++  for (const auto& query : m_queries)
++    if (query.id)
++      glDeleteQueries(1, &query.id);
++}
++
++bool NativeDtmGpuTrace::Begin(uint64_t generation, uint64_t serial)
++{
++  auto& query = m_queries[m_next];
++  if (!query.id)
++    return false;
++  if (query.pending)
++  {
++    GLuint ready{};
++    glGetQueryObjectuiv(query.id, GL_QUERY_RESULT_AVAILABLE, &ready);
++    if (!ready)
++      return false;
++    GLboolean disjoint{};
++    glGetBooleanv(GL_GPU_DISJOINT_EXT, &disjoint);
++    if (!disjoint)
++    {
++      GLuint64EXT elapsed{};
++      m_read(query.id, GL_QUERY_RESULT, &elapsed);
++      CLog::Log(LOGINFO, "CB1 DTM GPU: gen={} serial={} ns={}",
++                query.generation, query.serial, elapsed);
++    }
++  }
++  query.generation = generation;
++  query.serial = serial;
++  m_begin(GL_TIME_ELAPSED_EXT, query.id);
++  return true;
++}
++
++void NativeDtmGpuTrace::End()
++{
++  m_end(GL_TIME_ELAPSED_EXT);
++  m_queries[m_next].pending = true;
++  m_next = (m_next + 1) % m_queries.size();
++}
++
+ NativeDynamicPeak::~NativeDynamicPeak()
+ {
+   Reset();
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index 20786f9..f835cb4 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -9,6 +9,7 @@
+ #include <libplacebo/cb1_processing.h>
+ #include <libplacebo/colorspace.h>
+ #include <GLES3/gl3.h>
++#include <GLES2/gl2ext.h>
+ 
+ #include <algorithm>
+ #include <array>
+@@ -183,6 +184,30 @@ private:
+   NativePeakSignal m_signal{};
+   bool m_identical{}, m_confirmed{};
+ };
++// Only constructed when the diagnostic frame trace is requested.
++class NativeDtmGpuTrace
++{
++public:
++  NativeDtmGpuTrace();
++  ~NativeDtmGpuTrace();
++  bool Begin(uint64_t generation, uint64_t serial);
++  void End();
++
++private:
++  struct Query
++  {
++    GLuint id{};
++    uint64_t generation{}, serial{};
++    bool pending{};
++  };
++
++  std::array<Query, 4> m_queries{};
++  unsigned m_next{};
++  PFNGLBEGINQUERYEXTPROC m_begin{};
++  PFNGLENDQUERYEXTPROC m_end{};
++  PFNGLGETQUERYOBJECTUI64VEXTPROC m_read{};
++};
++
+ class NativeDynamicPeak
+ {
+ public:
+-- 
+2.43.0
+

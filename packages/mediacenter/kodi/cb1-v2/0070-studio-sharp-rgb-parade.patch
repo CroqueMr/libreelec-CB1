@@ -1,0 +1,382 @@
+From 58cf0d4ab82bfad82a616e320829ad69569270e8 Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 16:54:36 +0100
+Subject: [PATCH] kodi: draw Studio Parade from packed RGB samples
+
+---
+ system/cb1-studio/index.html                  |   6 +-
+ system/cb1-studio/studio-analyzer.js          | 151 ++++++++++++++----
+ system/cb1-studio/studio.css                  |  14 +-
+ system/cb1-studio/studio.js                   |   2 +-
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  13 +-
+ xbmc/rendering/capture/StudioVideoAnalyzer.h  |  20 +--
+ 6 files changed, 149 insertions(+), 57 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 84dbf28..cfab8d3 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -200,7 +200,7 @@
+               </div>
+             </div>
+             <div class="picture" id="picture"><div id="video-viewport" hidden><img id="video-frame" alt="Current Kodi video frame, SDR browser view" hidden><canvas id="analyzer-overlay" hidden aria-hidden="true"></canvas></div><div id="capture-placeholder">No capture available</div></div>
+-            <div id="analyzer-sidebar" hidden><details id="analyzer-compare"><summary>Compare</summary></details></div>
++            <div id="analyzer-sidebar" hidden><details id="analyzer-compare" open><summary>Compare</summary></details></div>
+           </div>
+           <div class="onscreen-transport">
+             <div class="time-row"><strong id="elapsed">—</strong><span id="duration" class="muted">—</span></div><input type="range" id="timeline" min="0" max="1" step="1" value="0" aria-label="Seek playback" disabled>
+@@ -234,7 +234,7 @@
+             <div class="analyzer-chart-list">
+               <div class="analyzer-chart">
+                 <div class="analyzer-chart-heading">
+-                  <h3>Scope</h3>
++                  <h3>Scope <small id="analyzer-scope-unit" class="muted"></small></h3>
+                   <div class="analyzer-legend" id="analyzer-waveform-legend">
+                     <span class="analyzer-key luma-key">Y</span>
+                     <span class="analyzer-key red-key" hidden>R</span><span class="analyzer-key green-key" hidden>G</span><span class="analyzer-key blue-key" hidden>B</span>
+@@ -251,7 +251,7 @@
+               </div>
+               <div class="analyzer-chart analyzer-history">
+                 <div class="analyzer-chart-heading">
+-                  <h3>Luminance history</h3>
++                  <h3>Luminance history <small class="muted">nits</small></h3>
+                   <div class="analyzer-legend"><span class="analyzer-key source-key">Measured peak</span><span class="analyzer-key dynamic-key">DTM peak</span><span class="analyzer-key gap-key">Missing sample</span></div>
+                   <div class="analyzer-chart-controls">
+                     <select id="analyzer-scale" aria-label="History scale"><option value="100">100 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select>
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+index 9f63132..0913a8a 100644
+--- a/system/cb1-studio/studio-analyzer.js
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -13,8 +13,15 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+   const scopeDomain = byId('analyzer-domain');
+   const waveformView = byId('waveform-view');
+   const waveformLegend = byId('analyzer-waveform-legend');
++  const scopeUnit = byId('analyzer-scope-unit');
+   const scopePeaks = {waveform:1000, histogram:1000};
+-  const traceColours = [[255,103,109],[114,224,153],[103,153,255]];
++  const traceColours = ['#ff564a','#5af386','#6999ff'];
++  const sdrLevels = Float32Array.from({length:1024},(_,code)=>{
++    // Reproject measured luminance to the 100-nit BT.1886 reference signal.
++    const p=(code/1023)**(32/2523);
++    const linear=(Math.max(0,p-3424/4096)/(2413/128-2392/128*p))**(16384/2610);
++    return Math.min(1,(100*linear)**(1/2.4));
++  });
+   const density = document.createElement('canvas');
+   density.width = 64;
+   const densityContext = density.getContext('2d');
+@@ -91,42 +98,108 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+                       left,plot.top,width,plot.bottom-plot.top);
+   }
+ 
+-  function drawWaveform(plot) {
++  function signal() {
++    return preview().signals?.[domain];
++  }
++
++  function drawRgbTrace(plot, raster, columns, channel, start, width, limit, sdr, lumaWeights) {
++    const {ctx,top,bottom} = plot;
++    const px=window.devicePixelRatio || 1;
++    const rows=Math.max(2,Math.round((bottom-top)*px));
++    const hits=new Uint16Array(columns*rows);
++    for(let i=0;i<raster.byteLength/4;++i){
++      const packed=raster.getUint32(i*4,true);
++      if(!packed)continue;
++      const code=packed-1;
++      const level=channel<0 ? lumaWeights[0]*sdrLevels[code&1023]+
++        lumaWeights[1]*sdrLevels[(code>>10)&1023]+lumaWeights[2]*sdrLevels[code>>20] :
++        sdr ? sdrLevels[(code>>(10*channel))&1023] : ((code>>(10*channel))&1023)/1023;
++      if(level>limit)continue;
++      const row=Math.min(rows-1,Math.round((1-level/limit)*(rows-1)));
++      ++hits[row*columns+i%columns];
++    }
++    const step=width/columns;
++    const pointWidth=Math.max(1/px,step);
++    const alpha=ctx.globalAlpha;
++    ctx.fillStyle=channel<0?'#d4e5e9':traceColours[channel];
++    for(let i=0;i<hits.length;++i){
++      if(!hits[i])continue;
++      ctx.globalAlpha=alpha*Math.min(.96,.54+.19*Math.log2(hits[i]));
++      const x=Math.round((start+i%columns*step+(step-pointWidth)/2)*px)/px;
++      ctx.fillRect(x,top+Math.floor(i/columns)/px,pointWidth,1/px);
++    }
++    ctx.globalAlpha=alpha;
++  }
++
++  function drawWaveform(plot, sdr, gamut) {
+     const {ctx,left,right,top,bottom} = plot;
+-    const peak = Number(histogramScale.value);
+-    const limit = pqSignal(peak);
+-    const y = value => bottom - (bottom-top)*pqSignal(value)/limit;
+-    grid(plot,nits(peak),top);
+-    let lastY = top;
+-    for (const tick of [10000,4000,2000,1000,400,200,100,20,1,.1,0]) {
+-      if (tick >= peak || y(tick)-lastY<15 || (tick && bottom-y(tick)<15)) continue;
+-      lastY=y(tick);
+-      grid(plot,nits(tick),lastY);
++    const width=right-left;
++    const peak=Number(histogramScale.value);
++    const limit=sdr?1:Math.round(pqSignal(peak)*1023)/1023;
++    ctx.fillStyle='#101517';
++    ctx.fillRect(left,top,width,bottom-top);
++    if(sdr){
++      for(const level of [0,25,50,75,100])grid(plot,String(level),bottom-(bottom-top)*level/100);
++    }else{
++      const y=value=>bottom-(bottom-top)*pqSignal(value)/pqSignal(peak);
++      grid(plot,nits(peak),top);
++      let lastY=top;
++      for(const tick of [10000,4000,2000,1000,400,200,100,20,1,.1,0]){
++        if(tick>=peak || y(tick)-lastY<15 || (tick && bottom-y(tick)<15))continue;
++        lastY=y(tick);
++        grid(plot,nits(tick),lastY);
++      }
+     }
+-    const scope = last[domain];
+-    const width = right-left;
+-    ctx.fillStyle = colours.text;
+-    if (waveformView.value === 'luma') {
+-      if (scope?.waveform) drawDensity(plot,scope.waveform,width,left,limit,[212,229,233]);
+-    } else if (scope?.rgbWaveform) {
+-      if (waveformView.value === 'parade') {
+-        const channelWidth = (width-12)/3;
+-        for (const [channel,bins] of scope.rgbWaveform.entries()) {
+-          const start = left + channel * (channelWidth+6);
+-          drawDensity(plot,bins,channelWidth,start,limit,traceColours[channel]);
+-          ctx.textAlign='center';
+-          ctx.fillText(['R','G','B'][channel],start+channelWidth/2,bottom+13);
++    const scope=last[domain];
++    const view=waveformView.value;
++    const raster=scope?.rgbSamples ? new DataView(Uint8Array.from(
++      atob(scope.rgbSamples),char=>char.charCodeAt(0)).buffer) : null;
++    const columns=scope?.rgbWidth;
++    const usable=raster && columns>0 && raster.byteLength%(4*columns)===0;
++    ctx.save();
++    ctx.beginPath();
++    ctx.rect(left,top,width,bottom-top+1);
++    ctx.clip();
++    if(view==='luma'){
++      if(sdr && usable){
++        const weights=gamut==='BT.2020'?[.2627,.678,.0593]:[.2126,.7152,.0722];
++        drawRgbTrace(plot,raster,columns,-1,left,width,limit,sdr,weights);
++      }else if(!sdr && scope?.waveform){
++        drawDensity(plot,scope.waveform,width,left,limit,[212,229,233]);
++      }
++    }else if(view==='parade'){
++      const gap=8,channelWidth=(width-2*gap)/3;
++      for(let channel=0;channel<3;++channel){
++        const start=left+channel*(channelWidth+gap);
++        if(usable)drawRgbTrace(plot,raster,columns,channel,start,channelWidth,limit,sdr);
++        if(channel){
++          ctx.strokeStyle='#4b595e';
++          ctx.beginPath();
++          ctx.moveTo(start-gap/2,top);
++          ctx.lineTo(start-gap/2,bottom);
++          ctx.stroke();
+         }
+-        return;
+       }
++    }else if(usable){
+       ctx.globalCompositeOperation='lighter';
+-      ctx.globalAlpha=.72;
+-      scope.rgbWaveform.forEach((bins,channel)=>drawDensity(plot,bins,width,left,limit,traceColours[channel]));
+-      ctx.globalCompositeOperation='source-over';
+-      ctx.globalAlpha=1;
++      ctx.globalAlpha=.6;
++      for(let channel=0;channel<3;++channel)
++        drawRgbTrace(plot,raster,columns,channel,left,width,limit,sdr);
++    }
++    ctx.restore();
++
++    if(view==='parade'){
++      const gap=8,channelWidth=(width-2*gap)/3;
++      ctx.textAlign='center';
++      for(const [channel,letter] of ['R','G','B'].entries()){
++        ctx.fillStyle=traceColours[channel];
++        ctx.fillText(letter,left+channel*(channelWidth+gap)+channelWidth/2,bottom+13);
++      }
++    }else{
++      ctx.fillStyle=colours.text;
++      ctx.textAlign='left';ctx.fillText('0%',left,bottom+13);
++      ctx.textAlign='right';ctx.fillText('100%',right,bottom+13);
+     }
+-    ctx.textAlign='left'; ctx.fillText('0%',left,bottom+13);
+-    ctx.textAlign='right'; ctx.fillText('100%',right,bottom+13);
+   }
+ 
+   function drawScope() {
+@@ -135,10 +208,18 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+     const {ctx,left,right,top,bottom} = plot;
+     const width = right-left, height = bottom-top;
+     if (mode === 'waveform') {
+-      drawWaveform(plot);
++      const current=signal();
++      const sdr=current?.format==='SDR';
++      scopeUnit.textContent=sdr?'IRE':'nits';
++      scopeUnit.title=sdr?translate('SDR reference · 100 IRE at 100 nits (BT.1886)'):'';
++      histogramScale.hidden=sdr;
++      drawWaveform(plot,sdr,current?.gamut);
+       return;
+     }
+ 
++    scopeUnit.textContent='nits / %';
++    scopeUnit.title=translate('Luminance in nits · percentage of sampled pixels');
++    histogramScale.hidden=false;
+     const traces = [last.input?.histogram,last.output?.histogram].map(bins=>{
+       if(!bins) return [];
+       const sum = bins.reduce((a,b)=>a+Number(b),0);
+@@ -279,7 +360,8 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       const {frame,show}=preview();
+       const requestMask=show && frame?.picture && performance.now()-maskTime>260;
+       if(requestMask) maskTime=performance.now();
+-      const rgb = mode==='waveform' && waveformView.value!=='luma' ? domain : null;
++      const rgb = mode==='waveform' &&
++        (waveformView.value!=='luma' || signal()?.format==='SDR') ? domain : null;
+       const result=await api('videoAnalyzer',{seq:sequence,
+         ...(requestMask ? {picture:frame.picture} : {}),
+         ...(rgb ? {rgb} : {})});
+@@ -294,7 +376,7 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+         while(points.length>360) points.shift();
+       }
+       if(result.input || result.output || result.history.length) last={input:result.input,output:result.output};
+-      setStatus(last[domain] ? (rgb === domain && !last[domain].rgbWaveform
++      setStatus(last[domain] ? (rgb === domain && !last[domain].rgbSamples
+         ? 'Waiting for RGB measurements' : '') : 'Waiting for signal measurements');
+       draw();
+     } catch (error) {
+@@ -309,7 +391,6 @@ function connectVideoAnalyzer(api, visible, translate, preview) {
+       sidebar.prepend(signalInfo,viewButtons);
+       details.append(referenceButtons);
+     } else {
+-      details.open=false;
+       stage.prepend(signalInfo);
+       comparison.append(viewButtons,referenceButtons);
+     }
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index d0026ca..80cc5cc 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -1026,10 +1026,10 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   height:clamp(150px,23vh,272px); min-height:0; aspect-ratio:auto; flex:none;
+ }
+ #analyzer-sidebar { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:7px; min-width:0; }
+-#analyzer-sidebar .onscreen-info { grid-template-columns:1fr; gap:8px; padding:3px 0 0; }
++#analyzer-sidebar .onscreen-info { grid-template-columns:max-content minmax(0,1fr); gap:8px 6px; padding:3px 0 0; }
+ #analyzer-sidebar .onscreen-info-side {
+-  grid-template-columns:max-content minmax(0,1fr); grid-template-rows:auto;
+-  gap:2px 6px; align-items:baseline; padding-bottom:6px; border-bottom:1px solid var(--line);
++  grid-column:1/-1; grid-template-columns:subgrid; grid-template-rows:auto;
++  row-gap:2px; align-items:baseline; padding-bottom:6px; border-bottom:1px solid var(--line);
+ }
+ #analyzer-sidebar .onscreen-info-side > span:nth-child(n+3) { grid-column:2; }
+ #analyzer-sidebar .onscreen-info-side strong { margin:0; }
+@@ -1087,10 +1087,11 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .analyzer-chart canvas { flex:1 0 auto; }
+ .analyzer-history { border-top:1px solid #6c7a80; padding-top:6px; }
+ .analyzer-chart-heading {
+-  display:grid; grid-template-columns:126px minmax(0,1fr) auto; align-items:center;
++  display:grid; grid-template-columns:145px minmax(0,1fr) auto; align-items:center;
+   gap:4px 7px; margin-bottom:3px; min-height:29px;
+ }
+ .analyzer-chart-heading h3 { margin:0; font-size:.83rem; }
++.analyzer-chart-heading h3 small { font-size:.72rem; font-weight:400; margin-inline-start:4px; white-space:nowrap; }
+ .analyzer-chart-controls { justify-content:flex-end; gap:4px; }
+ .analyzer-chart-controls select { width:auto; min-width:0; padding:2px 5px; min-height:25px; font-size:.77rem; }
+ .analyzer-legend { gap:3px 7px; font-size:.71rem; }
+@@ -1106,18 +1107,19 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #analyzer-scope, #analyzer-history { display:block; width:100%; height:clamp(130px,17vh,220px); }
+ #analyzer-history { height:clamp(120px,14vh,185px); }
+ @container (max-width:660px) {
+-  .analyzer-chart-heading { grid-template-columns:126px minmax(0,1fr); }
++  .analyzer-chart-heading { grid-template-columns:145px minmax(0,1fr); }
+   .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
+ }
+ @container (max-width:460px) {
+   .analyzer-docked .onscreen-stage { grid-template-columns:minmax(0,1fr); }
+   #analyzer-sidebar .onscreen-info { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
++  #analyzer-sidebar .onscreen-info-side { grid-column:auto; grid-template-columns:max-content minmax(0,1fr); column-gap:6px; }
+ }
+ @media (max-width:900px) {
+   #editor:has(.analyzer-docked) { grid-template-columns:minmax(0,1fr); }
+ }
+ @media (max-width:600px) {
+-  .video-analyzer.detached .analyzer-chart-heading { grid-template-columns:126px minmax(0,1fr); }
++  .video-analyzer.detached .analyzer-chart-heading { grid-template-columns:145px minmax(0,1fr); }
+   .video-analyzer.detached .analyzer-chart-controls { grid-column:1/-1; justify-content:flex-start; }
+ }
+ #analyzer-overlay { position:absolute; inset-inline:0; width:100%; pointer-events:none; image-rendering:pixelated; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 9cdab50..89a7148 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -461,7 +461,7 @@ function startStudio() {
+   const analyzer=typeof connectVideoAnalyzer==='function' ?
+     connectVideoAnalyzer(api,()=>signedIn && (page==='editor' ||
+       $('video-analyzer').classList.contains('detached')),t,()=>({
+-        frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0,
++        frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0, signals:state.videoInfo,
+         show:captureFresh && !videoFrame.hidden && videoFrame.src===captureFrame?.image
+       })):null;
+   let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index b541d2d..616baa1 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -484,8 +484,17 @@ Json ReadVideoAnalyzer(uint64_t since, uint64_t picture, bool freeze, std::strin
+               {"dropped",stream.dropped},{"skipped",stream.skipped}};
+   const auto scope = [&](const AnalyzerScope& s, std::string_view signal) {
+     Json data{{"peak",s.peak},{"mean",s.mean},{"histogram",s.histogram},{"waveform",s.waveform}};
+-    if (s.rgbWaveform && (freeze || rgb == signal))
+-      data["rgbWaveform"] = *s.rgbWaveform;
++    if (!s.pqRgb.empty() && (freeze || rgb == signal))
++    {
++      // Packed PQ triplets in raster order as little-endian uint32 values.
++      std::string bytes(s.pqRgb.size() * sizeof(uint32_t), '\0');
++      size_t offset = 0;
++      for (uint32_t pixel : s.pqRgb)
++        for (unsigned shift = 0; shift < 32; shift += 8)
++          bytes[offset++] = static_cast<char>((pixel >> shift) & 0xffu);
++      data["rgbWidth"] = s.rgbWidth;
++      data["rgbSamples"] = Base64::Encode(bytes);
++    }
+     return data;
+   };
+   if (page.scope && page.scope->input)
+diff --git a/xbmc/rendering/capture/StudioVideoAnalyzer.h b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+index 8f58041..f61b6a7 100644
+--- a/xbmc/rendering/capture/StudioVideoAnalyzer.h
++++ b/xbmc/rendering/capture/StudioVideoAnalyzer.h
+@@ -49,7 +49,8 @@ struct AnalyzerScope
+   static constexpr unsigned Levels = 80;
+   std::array<unsigned, Bins> histogram{};
+   std::array<uint16_t, Columns * Levels> waveform{};
+-  std::optional<std::array<std::array<uint16_t, Columns * Levels>, 3>> rgbWaveform;
++  unsigned rgbWidth{};
++  std::vector<uint32_t> pqRgb;
+   float peak{-1}, mean{-1};
+ };
+ 
+@@ -76,17 +77,16 @@ inline AnalyzerScope AnalyzeStudioImage(const AnalyzerImage& image)
+     const unsigned bin = nits == 0 ? 0 : 1 + std::min(62u, unsigned(normalized * 63));
+     ++scope.histogram[bin];
+     const unsigned column = (i % image.width) * AnalyzerScope::Columns / image.width;
+-    const auto cell = [column](unsigned pq) {
+-      return (pq * AnalyzerScope::Levels / 1024) * AnalyzerScope::Columns + column;
+-    };
+-    ++scope.waveform[cell(EncodeStudioPq(nits))];
++    const unsigned level = EncodeStudioPq(nits) * AnalyzerScope::Levels / 1024;
++    ++scope.waveform[level * AnalyzerScope::Columns + column];
+     if (rgbAvailable && image.pqRgb[i])
+     {
+-      if (!scope.rgbWaveform)
+-        scope.rgbWaveform.emplace();
+-      const uint32_t rgb = image.pqRgb[i] - 1u;
+-      for (unsigned channel = 0; channel < 3; ++channel)
+-        ++(*scope.rgbWaveform)[channel][cell((rgb >> (channel * 10)) & 1023u)];
++      if (scope.pqRgb.empty())
++      {
++        scope.rgbWidth = image.width;
++        scope.pqRgb.resize(image.pqRgb.size());
++      }
++      scope.pqRgb[i] = image.pqRgb[i];
+     }
+   }
+   if (count)

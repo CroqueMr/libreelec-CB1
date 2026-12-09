@@ -15,7 +15,7 @@ class MasterReferenceTests(unittest.TestCase):
         tree = Path(os.environ["KODI_NATIVE_SOURCE_TREE"])
         window = (tree / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
         start = window.index("  const bool overlayVisible =", window.index("bool CWinSystemGbmGLESContext::RenderDVBridge("))
-        end = window.index("  // Prime the subtitle shader", start)
+        end = window.index(";", window.index("m_dvBridge->SetOverlayVisibility(", start)) + 1
         program = r'''
 #include <cassert>
 #include <utility>
@@ -204,6 +204,7 @@ int main(){
 #define HAVE_DVBRIDGE
 extern "C" {
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 }

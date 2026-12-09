@@ -1,0 +1,64 @@
+From cf67832ff182b2732dc75fd265836b74267a0abc Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 08:13:49 +0100
+Subject: [PATCH] kodi: invalidate outstanding GPU timing after a disjoint
+
+---
+ system/cb1-studio/index.html                               | 2 +-
+ xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp | 6 +++++-
+ xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h   | 2 +-
+ 3 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 79e72ca..27a0a48 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -173,7 +173,7 @@
+                         <path class="speed-grid" d="M37 14H304 M37 56H304 M37 98H304 M67 14V98"/>
+                         <path class="speed-measured" d="M37 98H67V14H304"/>
+                         <path id="adaptation-speed-active" class="speed-active"/>
+-                        <text x="7" y="11">nits</text>
++                        <text x="8" y="57" text-anchor="middle" transform="rotate(-90 8 57)">nits</text>
+                         <g text-anchor="end">
+                           <text x="31" y="18">800</text><text x="31" y="60">600</text><text x="31" y="102">400</text>
+                         </g>
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index ac62485..f7cd7ce 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -340,7 +340,10 @@ bool NativeDtmGpuTrace::Begin(uint64_t generation, uint64_t serial)
+       return false;
+     GLboolean disjoint{};
+     glGetBooleanv(GL_GPU_DISJOINT_EXT, &disjoint);
+-    if (!disjoint)
++    if (disjoint)
++      for (auto& outstanding : m_queries)
++        outstanding.valid = false;
++    if (query.valid)
+     {
+       GLuint64EXT elapsed{};
+       m_read(query.id, GL_QUERY_RESULT, &elapsed);
+@@ -350,6 +353,7 @@ bool NativeDtmGpuTrace::Begin(uint64_t generation, uint64_t serial)
+   }
+   query.generation = generation;
+   query.serial = serial;
++  query.valid = true;
+   m_begin(GL_TIME_ELAPSED_EXT, query.id);
+   return true;
+ }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index f835cb4..85b7808 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -198,7 +198,7 @@ private:
+   {
+     GLuint id{};
+     uint64_t generation{}, serial{};
+-    bool pending{};
++    bool pending{}, valid{};
+   };
+ 
+   std::array<Query, 4> m_queries{};
+-- 
+2.43.0
+

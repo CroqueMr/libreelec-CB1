@@ -1,0 +1,237 @@
+From 0265f62bf7d47c6b749f9c0d221a248e5bca5f4f Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Tue, 8 Dec 2026 08:04:57 +0100
+Subject: [PATCH] kodi: keep DTM history ordered and drain hardware decoder
+ frames
+
+---
+ system/cb1-studio/index.html                    |  1 +
+ system/cb1-studio/studio-language.js            | 16 ++++++++++++++++
+ system/cb1-studio/studio.js                     |  3 +++
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp     | 10 +++-------
+ .../VideoRenderers/LinuxRendererGLES.cpp        |  6 +++++-
+ .../VideoRenderers/NativePeakLookahead.h        | 12 ++++++++++--
+ .../VideoRenderers/NativeStudioPeak.cpp         | 17 +++++++++++------
+ .../VideoRenderers/NativeStudioPeak.h           |  8 ++++++--
+ 8 files changed, 55 insertions(+), 18 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 49d2589..79e72ca 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -173,6 +173,7 @@
+                         <path class="speed-grid" d="M37 14H304 M37 56H304 M37 98H304 M67 14V98"/>
+                         <path class="speed-measured" d="M37 98H67V14H304"/>
+                         <path id="adaptation-speed-active" class="speed-active"/>
++                        <text x="7" y="11">nits</text>
+                         <g text-anchor="end">
+                           <text x="31" y="18">800</text><text x="31" y="60">600</text><text x="31" y="102">400</text>
+                         </g>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 28e500a..3002bdf 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -560,3 +560,19 @@ Object.assign(studioTranslations.fr_ca, {
+   "Use if ready": "Utiliser si prête",
+   "Sample after draw, then use when ready": "Mesurer après le rendu, puis utiliser dès que la mesure est prête"
+ });
++Object.assign(studioTranslations.fr_fr, {"Standard DTM on this playback circuit.": "DTM standard sur ce circuit de lecture."});
++Object.assign(studioTranslations.fr_ca, {"Standard DTM on this playback circuit.": "DTM standard sur ce circuit de lecture."});
++Object.assign(studioTranslations.de_de, {"Standard DTM on this playback circuit.": "Standard-DTM in diesem Wiedergabemodus."});
++Object.assign(studioTranslations.es_es, {"Standard DTM on this playback circuit.": "DTM estándar en este circuito de reproducción."});
++Object.assign(studioTranslations.it_it, {"Standard DTM on this playback circuit.": "DTM standard in questo circuito di riproduzione."});
++Object.assign(studioTranslations.ja_jp, {"Standard DTM on this playback circuit.": "この再生回路では標準DTMを使用します。"});
++Object.assign(studioTranslations.ko_kr, {"Standard DTM on this playback circuit.": "이 재생 회로는 표준 DTM을 사용합니다."});
++Object.assign(studioTranslations.nl_nl, {"Standard DTM on this playback circuit.": "Standaard-DTM op dit weergavecircuit."});
++Object.assign(studioTranslations.pl_pl, {"Standard DTM on this playback circuit.": "Standardowy DTM w tym trybie odtwarzania."});
++Object.assign(studioTranslations.pt_br, {"Standard DTM on this playback circuit.": "DTM padrão neste circuito de reprodução."});
++Object.assign(studioTranslations.pt_pt, {"Standard DTM on this playback circuit.": "DTM padrão neste circuito de reprodução."});
++Object.assign(studioTranslations.ru_ru, {"Standard DTM on this playback circuit.": "Стандартный DTM для этого контура воспроизведения."});
++Object.assign(studioTranslations.tr_tr, {"Standard DTM on this playback circuit.": "Bu oynatma devresinde standart DTM kullanılır."});
++Object.assign(studioTranslations.zh_cn, {"Standard DTM on this playback circuit.": "此播放电路使用标准 DTM。"});
++Object.assign(studioTranslations.zh_tw, {"Standard DTM on this playback circuit.": "此播放電路使用標準 DTM。"});
++Object.assign(studioTranslations.hu_hu, {"Standard DTM on this playback circuit.": "Normál DTM ezen a lejátszási útvonalon."});
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 5dec588..a9dfa58 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1230,6 +1230,9 @@ function startStudio() {
+     $('adaptation-speed-title').textContent=t('DTM response');
+     for(const entry of speedHelp.querySelectorAll('[data-i18n]'))
+       entry.textContent=t(entry.dataset.i18n);
++    if(state.player?.playing && state.playback?.circuit &&
++       state.playback.circuit!=='hdr10-native')
++      $('dtm-look-ahead-scope').textContent=t('Standard DTM on this playback circuit.');
+     $('adaptation-speed-smoother').textContent=t('Smoother');
+     $('adaptation-speed-faster').textContent=t('Faster');
+     $('adaptation-speed-example').textContent=t('Example · Highlights rise within a shot');
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+index e336f4c..271d226 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+@@ -1268,14 +1268,10 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+     return VC_ERROR;
+   }
+ 
+-  // The base advanced. During terminal drain an empty VAAPI output slot
+-  // must not end playback before the remaining BL pictures are classified.
+-#ifdef HAVE_DVBRIDGE
+-  const bool continueBaseDrain = m_dvFel && (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN) &&
++  // FFmpeg produced a decoded frame. During terminal drain the hardware
++  // may consume it without producing a picture until it sees more frames.
++  const bool continueBaseDrain = m_pHardware && (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN) &&
+                                  !(m_codecControlFlags & DVD_CODEC_CTRL_POLL);
+-#else
+-  constexpr bool continueBaseDrain = false;
+-#endif
+   if (!m_multiview)
+     UpdateDropControl(m_pDecodedFrame->best_effort_timestamp);
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 5c947b1..aa02af9 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2540,6 +2540,7 @@ bool CLinuxRendererGLES::EnsureNativeCurveShader(int domain)
+ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareUnsupportedNativeCurve(
+     const CPictureBuffer& buffer)
+ {
++  ResetNativePeakLookahead();
+   using namespace CB1::ToneCurves;
+   if (!buffer.informationGeneration || !buffer.sourceSerial ||
+       (buffer.curveSource != StreamHdrType::HDR_TYPE_HDR10 && buffer.curveSource != StreamHdrType::HDR_TYPE_HLG &&
+@@ -2705,7 +2706,10 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+       CServiceBroker::GetWinSystem());
+   m_nativeCurveDomain = 0;
+   if (!window || !buffer.informationGeneration || !buffer.sourceSerial)
++  {
++    ResetNativePeakLookahead();
+     return {};
++  }
+   const auto rawSDR=buffer.curveSource==StreamHdrType::HDR_TYPE_NONE ?
+       DVBRIDGE::NativeSDRFramePreferences(static_cast<size_t>(CurveCircuit::SdrDefault)) : std::nullopt;
+   const auto preferences=rawSDR ? *rawSDR : DVBRIDGE::FrameOutputSettings();
+@@ -2830,7 +2834,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+       m_nativeDynamicPeak = std::make_unique<NativeDynamicPeak>();
+     const bool lookaheadEligible = circuit == CurveCircuit::Hdr10Native &&
+         !scaledProfile && !multipass && !UsesSinglePassConvolution() &&
+-        m_fps > 0 && m_fps <= 30 && buffer.curveSource == StreamHdrType::HDR_TYPE_HDR10 &&
++        m_fps >= 23.9f && m_fps <= 24.1f && buffer.curveSource == StreamHdrType::HDR_TYPE_HDR10 &&
+         !buffer.doviMetadata.Size() && SupportsNativePeakLookahead() &&
+         window->GetDrm() && window->GetDrm()->IsAmdGpu();
+     draw.lookahead = UsePeakLookahead(resolved->lookAhead, lookaheadEligible, PeakLookaheadDepth());
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
+index 464dae1..a0c97d1 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativePeakLookahead.h
+@@ -37,10 +37,18 @@ inline bool UsePeakLookahead(bool requested, bool eligible, unsigned depth)
+   return requested && eligible && depth > 0;
+ }
+ 
++inline bool UseCausalPeakSample(bool lookahead, bool exact, uint64_t serial, uint64_t lastExact)
++{
++  return !lookahead || (!exact && serial > lastExact);
++}
++
+ inline bool TracePeakLookahead()
+ {
+-  static const bool trace = std::string_view(
+-      std::getenv("CB1_DTM_LOOKAHEAD_TRACE") ? std::getenv("CB1_DTM_LOOKAHEAD_TRACE") : "") == "1";
++  static const bool trace = []
++  {
++    const char* value = std::getenv("CB1_DTM_LOOKAHEAD_TRACE");
++    return value && std::string_view(value) == "1";
++  }();
+   return trace;
+ }
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+index b351cda..17d3775 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.cpp
+@@ -325,7 +325,7 @@ void NativeDynamicPeak::Reset()
+   m_scene = m_presentedScene = {};
+   m_ready.clear();
+   m_pending = m_current = {};
+-  m_generation = m_revision = m_sceneSerial = m_measuredSerial = 0;
++  m_generation = m_revision = m_sceneSerial = m_measuredSerial = m_lastExactSerial = 0;
+   m_exactSamples = m_frames = m_cadence = m_width = m_height = 0;
+   m_lookahead = m_pendingFuture = m_sample = m_causalSample = m_exactFrame = m_unavailable = false;
+ }
+@@ -353,7 +353,7 @@ float NativeDynamicPeak::Begin(uint64_t generation, uint64_t revision, PeakFrame
+   }
+   else if (advanced)
+     PresentLookahead(adaptationSpeed);
+-  if (advanced && TracePeakLookahead())
++  if (TracePeakLookahead())
+     CLog::Log(LOGINFO,
+               "CB1 DTM frame: gen={} rev={} serial={} pts={} sample={} ahead={} exact={} peak={} avg={}",
+               m_generation, m_revision, frame.serial, frame.pts,
+@@ -385,7 +385,7 @@ void NativeDynamicPeak::PresentLookahead(float adaptationSpeed)
+   if (m_exactFrame)
+   {
+     ++m_exactSamples;
+-    m_measuredSerial = current->frame.serial;
++    m_lastExactSerial = m_measuredSerial = current->frame.serial;
+     pl_cb1_update_scene_peak_with_speed(&m_presentedScene, current->histogram.data(),
+                                        adaptationSpeed);
+     bool flash = false;
+@@ -446,8 +446,11 @@ void NativeDynamicPeak::Collect(float adaptationSpeed)
+       m_unavailable = true;
+     else if (!m_pendingFuture)
+     {
+-      DecodeNativeStudioPeak(pixels, m_signal, &m_scene, adaptationSpeed);
+-      m_sceneSerial = m_pending.serial;
++      if (UseCausalPeakSample(m_lookahead, false, m_pending.serial, m_lastExactSerial))
++      {
++        DecodeNativeStudioPeak(pixels, m_signal, &m_scene, adaptationSpeed);
++        m_sceneSerial = m_pending.serial;
++      }
+     }
+     else if (m_pending.serial >= m_current.serial && m_pending.pts >= m_current.pts)
+     {
+@@ -472,7 +475,7 @@ void NativeDynamicPeak::Queue(unsigned width, unsigned height, int bits,
+                               const NativePeakSignal& signal, PeakFrame frame)
+ {
+   const bool future = m_lookahead && FuturePeakFrame(m_current, frame);
+-  if (!WantsSample() || (!future && !m_causalSample))
++  if (!WantsSample() || (!future && !WantsCausalSample()))
+     return;
+   GLint type = GL_UNSIGNED_BYTE;
+   if (bits > 8)
+@@ -508,5 +511,7 @@ void NativeDynamicPeak::Queue(unsigned width, unsigned height, int bits,
+     m_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+   if (!m_fence)
+     m_unavailable = true;
++  else if (future && TracePeakLookahead())
++    CLog::Log(LOGINFO, "CB1 DTM queued: gen={} serial={}", m_generation, m_pending.serial);
+ }
+ } // namespace CB1::ToneCurves
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+index f5a8e38..20786f9 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/NativeStudioPeak.h
+@@ -197,7 +197,11 @@ public:
+   {
+     return WantsSample() && (m_exactFrame || !m_causalSample);
+   }
+-  bool WantsCausalSample() const { return m_causalSample && WantsSample(); }
++  bool WantsCausalSample() const
++  {
++    return m_causalSample && WantsSample() &&
++           UseCausalPeakSample(m_lookahead, m_exactFrame, m_current.serial, m_lastExactSerial);
++  }
+   bool Unavailable() const { return m_unavailable; }
+   float AverageNits() const { return m_presentedScene.average_nits; }
+   void Queue(unsigned width, unsigned height, int bits, const NativePeakSignal& signal,
+@@ -221,7 +225,7 @@ private:
+   GLuint m_buffer{};
+   GLsync m_fence{};
+   unsigned m_width{}, m_height{}, m_cadence{};
+-  uint64_t m_generation{}, m_revision{}, m_sceneSerial{}, m_measuredSerial{};
++  uint64_t m_generation{}, m_revision{}, m_sceneSerial{}, m_measuredSerial{}, m_lastExactSerial{};
+   NativePeakSignal m_signal{};
+   AVPixelFormat m_format{AV_PIX_FMT_NONE};
+   pl_cb1_scene_peak m_scene{};
+-- 
+2.43.0
+
