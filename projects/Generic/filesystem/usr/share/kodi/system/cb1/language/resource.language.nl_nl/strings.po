@@ -1818,3 +1818,15 @@ msgstr "Op masteringpiek"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Vast profiel gebruiken"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Standaardinstellingen van het circuit"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profiel"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-belasting"

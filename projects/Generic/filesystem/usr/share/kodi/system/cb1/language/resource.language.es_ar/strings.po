@@ -1874,3 +1874,15 @@ msgstr "Por pico de masterización"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Usar el perfil fijo"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Ajustes predeterminados del circuito"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Perfil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Carga de la GPU"

@@ -1798,3 +1798,15 @@ msgstr "Pilkieji atspalviai"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Savasis"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Numatytieji grandinės nustatymai"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profilis"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU apkrova"

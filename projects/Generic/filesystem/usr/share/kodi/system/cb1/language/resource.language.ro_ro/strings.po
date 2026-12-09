@@ -1798,3 +1798,15 @@ msgstr "Tonuri de gri"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativ"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Setări implicite ale circuitului"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Sarcină GPU"

@@ -1798,3 +1798,15 @@ msgstr "Kulrang shkalasi"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asl"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Zanjirning standart sozlamalari"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU yuklanishi"

@@ -1798,3 +1798,15 @@ msgstr "Pelēktoņi"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Sākotnējais"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Apstrādes ķēdes noklusējumi"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profils"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU slodze"

@@ -1818,3 +1818,15 @@ msgstr "マスタリングピーク別"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "固定プロファイルを使用"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "回路の既定設定"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "プロファイル"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU負荷"

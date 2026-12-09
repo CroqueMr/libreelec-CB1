@@ -1818,3 +1818,15 @@ msgstr "Mastering tepesine göre"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Sabit profili kullan"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Devrenin varsayılan ayarları"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU yükü"

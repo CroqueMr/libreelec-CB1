@@ -1798,3 +1798,15 @@ msgstr "Grayscale"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Circuit defaults"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profile"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU load"

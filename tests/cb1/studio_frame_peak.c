@@ -238,7 +238,7 @@ static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
 }
 
 
-static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const float rect[4])
+static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const float rect[4], bool clipped)
 {
     static const uint32_t zero[PL_CB1_SCOPE_WORDS]={0};
     pl_buf buf=pl_buf_create(gpu,pl_buf_params(.size=sizeof(zero),.host_readable=true,
@@ -266,7 +266,8 @@ static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const 
     pl_shader_cb1_sample_source_peak(sh,buf,&c,true,bounds);
     const struct pl_raw_primaries *output_primaries = pl_raw_primaries_get(PL_COLOR_PRIM_BT_709);
     pl_shader_cb1_sample_output_peak(sh,buf,output_primaries,bounds);
-    assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+    const pl_rect2d draw = clipped ? (pl_rect2d){0, 32, width, height} : (pl_rect2d){0};
+    assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out,.rect=draw)));
     assert(!pl_buf_poll(gpu,buf,1000000000));
     uint32_t words[PL_CB1_SCOPE_WORDS];
     memcpy(words,buf->data,sizeof(words));
@@ -281,7 +282,11 @@ static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const 
             assert(fabsf(output_readback[row][col] - output_matrix.m[row][col]) < 1e-6f);
         }
     const unsigned cols=PL_CB1_SCOPE_WIDTH;
+    unsigned measured_cells=0;
     for (unsigned i=0;i<PL_CB1_SCOPE_PIXELS;i++) {
+        if (clipped && !words[768+i] && !words[768+PL_CB1_SCOPE_PIXELS+i])
+            continue;
+        ++measured_cells;
         if (!words[768+i] || !words[768+PL_CB1_SCOPE_PIXELS+i])
             fprintf(stderr,"Missing %dx%d scope cell %u source %u output %u\n",
                 width,height,i,words[768+i],words[768+PL_CB1_SCOPE_PIXELS+i]);
@@ -298,8 +303,8 @@ static void scope_case(pl_gpu gpu, pl_dispatch dp, int width, int height, const 
         memcpy(&measured,&sample,sizeof(measured));
         assert(fabsf(measured-(i%cols ? 400 : 200))<.1f);
     }
-    printf("Scopes %dx%d: all %d cells, same source and output geometry\n",
-        width,height,PL_CB1_SCOPE_PIXELS);
+    assert(clipped ? measured_cells>0 && measured_cells<PL_CB1_SCOPE_PIXELS : measured_cells==PL_CB1_SCOPE_PIXELS);
+    printf("Scopes %dx%d: %u sampled cells with matching geometry\n", width,height,measured_cells);
     free(data);
     pl_buf_destroy(gpu,&buf);pl_tex_destroy(gpu,&in);pl_tex_destroy(gpu,&out);
 }
@@ -322,9 +327,10 @@ int main(void)
     run(gl->gpu,dp,-0.0f,-0.0f,-0.0f,0,NULL);
     run(gl->gpu,dp,1000,0,0,262.7f,NULL);
     run(gl->gpu,dp,100,100,100,100,(float[4]){8,0,16,16});
-    scope_case(gl->gpu,dp,768,432,NULL);
-    scope_case(gl->gpu,dp,1024,432,NULL);
-    scope_case(gl->gpu,dp,800,540,(const float[4]){11.3f,40.5f,788.8f,499.2f});
+    scope_case(gl->gpu,dp,768,432,NULL,false);
+    scope_case(gl->gpu,dp,768,432,NULL,true);
+    scope_case(gl->gpu,dp,1024,432,NULL,false);
+    scope_case(gl->gpu,dp,800,540,(const float[4]){11.3f,40.5f,788.8f,499.2f},false);
     profile_case(gl->gpu,dp,true);
     profile_case(gl->gpu,dp,false);
     fixed_sdr_gamut(gl->gpu,dp);

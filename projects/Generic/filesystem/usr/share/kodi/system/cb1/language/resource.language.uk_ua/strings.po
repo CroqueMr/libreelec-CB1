@@ -1798,3 +1798,15 @@ msgstr "Відтінки сірого"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Нативний"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Типові налаштування контуру"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профіль"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Навантаження GPU"

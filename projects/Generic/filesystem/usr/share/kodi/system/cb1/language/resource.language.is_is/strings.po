@@ -1798,3 +1798,15 @@ msgstr "Grátónar"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Upprunalegt"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Sjálfgefnar stillingar vinnslurásar"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Snið"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-álag"

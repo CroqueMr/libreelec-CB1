@@ -1798,3 +1798,15 @@ msgstr "Grizskalo"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Denaska"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Defaŭltoj de la cirkvito"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profilo"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-ŝarĝo"

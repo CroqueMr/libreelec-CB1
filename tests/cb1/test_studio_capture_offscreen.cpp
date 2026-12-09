@@ -146,6 +146,29 @@ static void CheckCarrier(unsigned width, unsigned bound, unsigned expectedWidth)
 
 int main()
 {
+  StudioPresentedDynamicPeak dynamic;
+  const StudioFrameIdentity frame{7, 42, 1530, 3, 5, 6};
+  const std::array<float, 3> measured{33.4f, 1000, 20};
+  const std::array<float, 3> repaint{0, 1000, 0};
+  assert(dynamic.Resolve(frame, repaint) == repaint);
+  dynamic.Remember(frame, measured);
+  assert(dynamic.Resolve(frame, repaint) == measured);
+  dynamic.Remember(frame, repaint);
+  assert(dynamic.Resolve(frame, repaint) == measured);
+  auto afterSeek = frame;
+  ++afterSeek.generation;
+  assert(dynamic.Resolve(afterSeek, repaint) == repaint);
+  auto afterEdit = frame;
+  ++afterEdit.profileRevision;
+  assert(dynamic.Resolve(afterEdit, repaint) == repaint);
+  auto afterResume = frame;
+  ++afterResume.picture;
+  assert(dynamic.Resolve(afterResume, repaint) == repaint);
+  const std::array<float, 3> unsupported{-1, 1000, 0};
+  assert(dynamic.Resolve(frame, unsupported) == unsupported);
+  dynamic.Remember(frame, unsupported);
+  assert(dynamic.Resolve(frame, repaint) == repaint);
+
   assert(dvbridge_mode_native_reference(DVBRIDGE_MODE_MASTER_REFERENCE));
   assert(dvbridge_mode_native_reference(DVBRIDGE_MODE_REFERENCE_COMPACT));
   assert(!dvbridge_mode_native_reference(DVBRIDGE_MODE_STANDARD));

@@ -1798,3 +1798,15 @@ msgstr "Gráskali"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Upprunaligt"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Standardstillingar fyri viðgerðina"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profilur"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-belastningur"

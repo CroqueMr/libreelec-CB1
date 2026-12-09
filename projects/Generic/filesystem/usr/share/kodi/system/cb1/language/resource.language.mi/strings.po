@@ -1798,3 +1798,15 @@ msgstr "Tauine hina"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Taketake"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Tautuhinga taunoa o te ara tukatuka"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Kōtaha"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Utanga GPU"

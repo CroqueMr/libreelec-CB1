@@ -1818,3 +1818,15 @@ msgstr "마스터링 피크 기준"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "고정 프로필 사용"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "회로 기본 설정"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "프로필"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU 부하"

@@ -1,0 +1,252 @@
+From d20201e923adf6c424b42cd613b8975fb383598c Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 8 Dec 2026 23:35:27 +0100
+Subject: [PATCH] kodi: stabilize Studio Onscreen and analyzer
+
+Keep the last signal measurements across seeks on the same title.
+Map tone curve pointer events to the rendered axis geometry.
+Make RGB Overlay the default and simplify the analyzer and DTM copy.
+---
+ system/cb1-studio/index.html         |  9 +++---
+ system/cb1-studio/studio-analyzer.js |  4 +--
+ system/cb1-studio/studio.css         | 10 +++----
+ system/cb1-studio/studio.js          | 44 +++++++++++++++-------------
+ 4 files changed, 36 insertions(+), 31 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 970c475..b2dd30c 100755
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -191,7 +191,6 @@
+                                  aria-describedby="dtm-look-ahead-benefit">
+                         </label>
+                         <p id="dtm-look-ahead-benefit" data-i18n="Look-ahead helps tone mapping react sooner to scene changes and apply flash correction to the frame where it belongs.">Look-ahead helps tone mapping react sooner to scene changes and apply flash correction to the frame where it belongs.</p>
+-                        <small id="dtm-look-ahead-scope" hidden></small>
+                       </section>
+                     </div>
+                   </div>
+@@ -257,7 +256,10 @@
+         </section>
+         <section id="video-analyzer" class="panel video-analyzer" aria-label="Video Analyzer">
+           <header class="analyzer-heading">
+-            <h2><button id="analyzer-toggle" type="button" aria-expanded="false" aria-controls="analyzer-body">Video Analyzer</button></h2>
++            <div class="analyzer-heading-title">
++              <h2><button id="analyzer-toggle" type="button" aria-expanded="false" aria-controls="analyzer-body">Video Analyzer</button></h2>
++              <span id="analyzer-status" class="muted" role="status" hidden></span>
++            </div>
+             <div id="analyzer-readings" class="analyzer-readings" aria-label="Input to output luminance in nits" hidden>
+               <span title="Measured input and output peaks for the analyzed frame"><span>Frame peak</span> <b id="analyzer-input-peak">—</b> → <b id="analyzer-output-peak">—</b> nits</span>
+               <span>Mean <b id="analyzer-input-mean">—</b> → <b id="analyzer-output-mean">—</b> nits</span>
+@@ -270,7 +272,6 @@
+             <button id="analyzer-chevron" type="button" aria-label="Video Analyzer" aria-expanded="false" aria-controls="analyzer-body"><i aria-hidden="true"></i></button>
+           </header>
+           <div id="analyzer-body" hidden>
+-            <span id="analyzer-status" class="muted" role="status" hidden></span>
+             <div class="analyzer-chart-list">
+               <section class="analyzer-chart">
+                 <header><h3>Histogram <small>nits / %</small></h3><select id="analyzer-histogram-scale" aria-label="Histogram scale"><option value="20">20 nits</option><option value="100">100 nits</option><option value="200">200 nits</option><option value="400">400 nits</option><option value="1000" selected>1,000 nits</option><option value="2000">2,000 nits</option><option value="4000">4,000 nits</option><option value="10000">10,000 nits</option></select></header>
+@@ -281,7 +282,7 @@
+                 <canvas id="analyzer-history" aria-label="Frame by frame input luminance in nits"></canvas>
+               </section>
+               <section class="analyzer-chart">
+-                <header><h3>Waveform <small id="analyzer-scope-unit"></small></h3><select id="waveform-view" aria-label="Waveform view"><option value="luma">Luma</option><option value="overlay">RGB Overlay</option><option value="parade" selected>RGB Parade</option></select></header>
++                <header><h3>Waveform <small id="analyzer-scope-unit"></small></h3><select id="waveform-view" aria-label="Waveform view"><option value="luma">Luma</option><option value="overlay" selected>RGB Overlay</option><option value="parade">RGB Parade</option></select></header>
+                 <canvas id="analyzer-waveform" aria-label="Video signal waveform"></canvas>
+               </section>
+               <section class="analyzer-chart">
+diff --git a/system/cb1-studio/studio-analyzer.js b/system/cb1-studio/studio-analyzer.js
+index ef7695d..7cb6bcd 100755
+--- a/system/cb1-studio/studio-analyzer.js
++++ b/system/cb1-studio/studio-analyzer.js
+@@ -585,7 +585,7 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+       points=points.filter(p=>BigInt(p.picture)<=BigInt(frame.picture));
+     cancelAnimationFrame(animation);
+     live.setAttribute('aria-pressed','false'); freeze.setAttribute('aria-pressed','true');
+-    setStatus('Frozen');
++    setStatus('');
+     last={};
+     clipping=null;
+     draw();
+@@ -598,7 +598,7 @@ function connectVideoAnalyzer(api, visible, translate, preview, selection) {
+       if(match.clipping)clipping={...match.clipping,key};
+       draw();
+     } catch (error) {
+-      if(token===epoch)setStatus('Frozen · no matching measurement');
++      if(token===epoch)setStatus('No matching measurement');
+     }
+   };
+   live.onclick=()=>{
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index 6468f2a..19a8897 100755
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -668,7 +668,6 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .lookahead-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.86rem; font-weight:650; }
+ .lookahead-label .switch { flex:none; margin:0; }
+ #adaptation-speed-help .lookahead-help p { margin:5px 0 0; color:var(--muted); font-size:.8rem; }
+-#dtm-look-ahead-scope { display:block; margin-top:4px; color:var(--muted); font-size:.73rem; }
+ @media (max-width:600px) {
+   #adaptation-speed-help { padding:11px 13px; }
+   #adaptation-speed-example, .lookahead-help { margin-top:8px; padding-top:7px; }
+@@ -1096,7 +1095,8 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ 
+ #video-analyzer {grid-column:1/-1;min-width:0;padding:0 12px}
+ .analyzer-heading {display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-height:36px;--analyzer-control-height:27px}
+-.analyzer-heading h2 {margin:0;font-size:1rem}
++.analyzer-heading-title {display:flex;align-items:center;gap:8px;min-width:0}
++.analyzer-heading h2 {margin:0;font-size:1rem;flex:none}
+ #analyzer-toggle {padding:2px 0;min-height:32px;text-align:left;background:none;border:0;font:inherit;font-weight:700}
+ #analyzer-chevron {width:28px;height:var(--analyzer-control-height);min-height:0;margin-inline-start:auto;padding:0;display:grid;place-items:center}
+ #analyzer-chevron i {width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(2px) rotate(225deg)}
+@@ -1116,7 +1116,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #editor #analyzer-window-controls button {padding-block:0;line-height:1;font-size:.8rem}
+ #analyzer-body {border-top:1px solid var(--line);padding-bottom:6px}
+ #analyzer-status {font-size:.8rem}
+-.analyzer-chart-list {display:grid;grid-template-columns:1.24fr 1fr 1.42fr .94fr;min-width:0}
++.analyzer-chart-list {display:grid;grid-template-columns:1.24fr 1fr 1.57fr .79fr;min-width:0}
+ .analyzer-chart {display:grid;grid-template-rows:minmax(28px,auto) minmax(0,1fr);min-width:0;padding:0 10px}
+ .analyzer-chart + .analyzer-chart {border-inline-start:1px solid var(--line)}
+ .analyzer-chart:first-child {padding-inline-start:0}
+@@ -1125,7 +1125,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .analyzer-chart h3 {margin:0;font-size:.88rem}
+ .analyzer-chart h3 small {font-size:.74rem;font-weight:400;color:var(--muted);white-space:nowrap;margin-inline-start:3px}
+ .analyzer-chart header select {min-height:24px;padding:2px 5px;font-size:.73rem;font-weight:600}
+-.analyzer-chart canvas {display:block;width:100%;height:clamp(125px,14.4dvh,174px)}
++.analyzer-chart canvas {display:block;width:100%;height:clamp(135px,calc(15.12dvh + 3.5px),186px)}
+ .analyzer-chromaticity {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px}
+ .analyzer-gamut-legend {display:grid;gap:6px;color:var(--muted);font-size:.66rem;white-space:nowrap}
+ .analyzer-gamut-legend span {display:flex;align-items:center;gap:5px}
+@@ -1222,7 +1222,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   #graph-panel .panel-heading h2,#onscreen > .panel-heading h2 { font-size:1.356rem; }
+   #editor #onscreen .onscreen-info { column-gap:0;padding-block:8px; }
+   #onscreen .onscreen-info-side {
+-    grid-template-columns:max-content minmax(0,1fr);grid-template-rows:repeat(3,auto);
++    grid-template-columns:max-content minmax(0,1fr);grid-template-rows:repeat(3,minmax(1.23em,auto));
+     align-items:baseline;color:var(--text);font-size:.835rem;line-height:1.23;column-gap:9px;
+   }
+   #onscreen .onscreen-info-side:last-child { border-inline-start:1px solid var(--line);padding-inline-start:15px; }
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 9002ad1..7f1fa51 100755
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -486,10 +486,11 @@ function startStudio() {
+     if(!ok)throw Error('Copy unavailable. Select the text manually or download the log.');
+   }
+   const initialState={};let catalogue={profiles:[],assignments:{},circuits:[],descriptors:{}},state=initialState,page='profiles',tab='tone';
++  let onscreenSignal=null;
+   const analyzer=typeof connectVideoAnalyzer==='function' ?
+     connectVideoAnalyzer(api,()=>signedIn && (page==='editor' ||
+       $('video-analyzer').classList.contains('detached')),t,()=>({
+-        frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0, signals:state.videoInfo,
++        frame:captureFrame, picture:videoFrame, bars:frameCrop?.crop || 0, signals:presentedSignal(),
+         show:captureFresh && !videoFrame.hidden && videoFrame.src===captureFrame?.image
+       }),analyzerSelection):null;
+   let row=null,draft=null,baseline=null,dirty=false,draftVersion=0,intentVersion=0,previewVersion=0,editCircuit='',dynamic=null;
+@@ -1233,10 +1234,6 @@ function startStudio() {
+     for(const entry of speedHelp.querySelectorAll('[data-i18n]'))
+       entry.textContent=t(entry.dataset.i18n);
+     lookAhead.title=t('Available on eligible AMD HDR10 Native playback.');
+-    const scope=$('dtm-look-ahead-scope');
+-    scope.hidden=!(state.player?.playing && state.playback?.circuit &&
+-      state.playback.circuit!=='hdr10-native');
+-    if(!scope.hidden)scope.textContent=t('Standard DTM on this playback circuit.');
+     $('adaptation-speed-smoother').textContent=t('Smoother');
+     $('adaptation-speed-faster').textContent=t('Faster');
+     $('adaptation-speed-example').textContent=t('Example · Highlights rise within a shot');
+@@ -1917,7 +1914,9 @@ function startStudio() {
+       graphInput.innerHTML=options;graphInput.dataset.options=options;
+     }
+     graphInput.value=peak??'';
+-    $('input-peak-metadata').textContent=(detached?t('Detached preview')+' · ':'')+t(kind);
++    const metadata=$('input-peak-metadata');
++    metadata.textContent=detached||kind==='Mastering peak'?'':t(kind);
++    metadata.hidden=!metadata.textContent;
+   }
+   for(const [button,manual] of [[inputAuto,false],[inputManual,true]])button.addEventListener('click',()=>{
+     if(!draft||inputPeakFor(draft).locked||inputPeakManual===manual)return;
+@@ -2115,20 +2114,19 @@ function startStudio() {
+     const [inputText,outputText]=group?.querySelectorAll('text')??[];
+     const {left,top,plotWidth:width,plotHeight:height}=layout;
+     const right=left+width,bottom=top+height,badgeWidth=124,badgeHeight=22;
++    const inputAxis=graph.querySelector('.axis-input'),outputAxis=graph.querySelector('.axis-output');
+     const bound=(value,min,max)=>Math.min(max,Math.max(min,value));
+     return ()=>{
+       group?.setAttribute('visibility','hidden');
+       if(!group||!graphPointer)return;
+-      const matrix=graph.getScreenCTM();
+-      if(!matrix)return;
+       const [clientX,clientY]=graphPointer;
+-      const cursor=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());
++      const x=inputAxis.getBoundingClientRect(),y=outputAxis.getBoundingClientRect();
++      if(!x.width||clientX<x.left||clientX>x.right||clientY<y.top||clientY>y.bottom)return;
+       if(peak){
+         const box=peak.getBoundingClientRect();
+         if(Math.hypot(clientX-box.x-box.width/2,clientY-box.y-box.height/2)<=12)return;
+       }
+-      if(cursor.x<left||cursor.x>right||cursor.y<top||cursor.y>bottom)return;
+-      const point=curvePointAt(points,(cursor.x-left)/width*max);
++      const point=curvePointAt(points,(clientX-x.left)/x.width*max);
+       if(!point||point[1]<0||point[1]>outputMax)return;
+       const [nitsIn,nitsOut]=point;
+       const px=left+nitsIn/max*width,py=bottom-nitsOut/outputMax*height;
+@@ -2185,7 +2183,7 @@ function startStudio() {
+     if(dynamic)
+       $('scene-live-values').textContent=Number.isFinite(scenePeak)?num(Math.round(scenePeak))+' '+t('nits'):'—';
+     const outputLabelY=(top+bottom)/2;
+-    svg+='<text x="12" y="'+outputLabelY+'" text-anchor="middle" transform="rotate(-90 12 '+outputLabelY+')">'+esc(outputLabel)+'</text><text x="'+(left+width/2)+'" y="'+(layout.height-6)+'" text-anchor="middle">'+esc(inputLabel)+'</text><line class="axis" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'"/><line class="axis" x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'"/>';
++    svg+='<text x="12" y="'+outputLabelY+'" text-anchor="middle" transform="rotate(-90 12 '+outputLabelY+')">'+esc(outputLabel)+'</text><text x="'+(left+width/2)+'" y="'+(layout.height-6)+'" text-anchor="middle">'+esc(inputLabel)+'</text><line class="axis axis-output" x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'"/><line class="axis axis-input" x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'"/>';
+     const coordinates=points=>points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)).map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ');
+     svg+='<defs><clipPath id="curve-clip"><rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+height+'"/></clipPath></defs><g clip-path="url(#curve-clip)">';
+     const base=sourceAxis&&draft.advanced?.tonalRanges?.length?ctx?.basePoints:null;
+@@ -2205,9 +2203,6 @@ function startStudio() {
+       if(!curve)continue;
+       const level=num(curve.peak)+' '+t('nits');
+       legend.querySelector('strong').textContent=level;
+-      const explanation=type==='target'?'Input scene peak at the output target':
+-        (ref.input.kind==='Mastering peak'?'Input scene peak at the mastering peak':'Input scene peak at the source reference');
+-      legend.title=t(explanation)+' · '+level;
+       const end=Math.min(curve.peak,max);
+       const point=curvePointAt(curve.points,end);
+       if(!point)continue;
+@@ -2470,19 +2465,28 @@ function startStudio() {
+     const choices=$('playback-'+key+'-choices');
+     if(choices.dataset.markup!==html){choices.innerHTML=html;choices.dataset.markup=html;}
+   }
+-  function renderOnscreenInfo(){
++  function presentedSignal(){
++    const {player,videoInfo}=state;
++    if(!player?.playing||!equalId(onscreenSignal?.serial,player.serial))onscreenSignal=null;
++    // A seek can temporarily invalidate presentation telemetry for the same title.
++    if(player?.playing&&videoInfo?.input?.format&&videoInfo?.output?.format)
++      onscreenSignal={serial:player.serial,video:videoInfo};
++    return onscreenSignal?.video;
++  }
++  function renderOnscreenInfo(video){
+     const put=(id,value)=>{const node=$(id);if(node.textContent!==value)node.textContent=value;};
+     put('onscreen-input-label',nativeText(41654,'Input'));
+     put('onscreen-output-label',nativeText(40879,'Output'));
+-    const video=state.videoInfo,status=state.player?.playing?'Waiting for Kodi\u2026':'Nothing playing';
+-    const details=video?.input&&video?.output?studioSignalLabels(video,languageTag,t):[[t(status),'',''],['\u2014','','']];
++    const status=state.player?.playing?'Waiting for Kodi\u2026':'Nothing playing';
++    const details=video?studioSignalLabels(video,languageTag,t):[[t(status),'',''],['\u2014','','']];
+     for(const [index,side] of ['input','output'].entries()){
+       ['format','mode','detail'].forEach((field,position)=>put(`onscreen-${side}-${field}`,details[index][position]));
+     }
+     $('onscreen-info').dataset.presented=String(Boolean(video));
+   }
+   function renderCircuits(){
+-    renderOnscreenInfo();
++    const signal=presentedSignal();
++    renderOnscreenInfo(signal);
+     const player=state.player,p=state.playback,observed=state.observation??p;
+     const data=circuitChoices,current=presentedChoice(data,player),c=circuit(p?.circuit);
+     const fresh=current&&!circuitPending()&&p?.state!=='pending'&&
+@@ -2509,7 +2513,7 @@ function startStudio() {
+     $('playback-live').hidden=!liveConfirmed;
+     if(!shown){if(playbackOpen())playbackMenu.hidePopover();return;}
+     $('playback-input').textContent=shown.source||t('Unavailable');
+-    $('playback-output').textContent=studioFormatSummary(state.videoInfo?.output?.format||shown.output)||t('Output pending');
++    $('playback-output').textContent=studioFormatSummary(signal?.output?.format||shown.output)||t('Output pending');
+     $('playback-route').textContent=shown.route;
+     $('playback-route').hidden=!shown.route;
+     $('playback-active').textContent=shown.label;

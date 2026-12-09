@@ -1798,3 +1798,15 @@ msgstr "బూడిద స్థాయి"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR మూల రూపం"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "సర్క్యూట్ అప్రమేయ అమరికలు"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "ప్రొఫైల్"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU భారం"

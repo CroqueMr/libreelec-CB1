@@ -1874,3 +1874,15 @@ msgstr "Według szczytu masteringu"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Użyj stałego profilu"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Domyślne ustawienia toru"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Obciążenie GPU"

@@ -2,12 +2,12 @@
   <img src="docs/cb1/images/libreelec-cb1-studio-header.png" alt="LibreELEC × CB1. Precision video processing for Kodi, with Dolby Vision Master Reference, CB1 Studio and CB1 NScale." width="100%">
 </p>
 
-LibreELEC × CB1 is a LibreELEC build for x86-64 media PCs. Watch Dolby Vision, HDR10+, HLG, SDR and UHD Blu-ray ISOs, with playback circuits for TVs and projectors.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.1.0 · CB1 2.1" width="100%">
+</picture>
 
-If you want the familiar Kodi experience with high-fidelity Dolby Vision and full FEL playback on supported hardware, everything is ready to go out of the box.
-
-If you want to go further, CB1 Studio lets you fine-tune the picture, create profiles for your display, and see dynamic tone mapping respond to each scene as it plays.
-
+LibreELEC × CB1 builds on LibreELEC to bring high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
 
 - **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
 - **Dolby Vision Master Reference.** TV-led playback with full FEL reconstruction on compatible displays. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
@@ -18,13 +18,8 @@ If you want to go further, CB1 Studio lets you fine-tune the picture, create pro
 - **Full Blu-ray menus.** HDMV and BD-J on Blu-ray and UHD ISOs, with chapters, extras, audio and subtitles.
 - **Blu-ray 3D over HDMI.** MVC frame packing on compatible systems, plus side-by-side and top-and-bottom.
 - **On-the-fly picture controls.** Switch circuits and upscalers during playback, inspect HDMI output and choose an upscaler by resolution, source frame rate or folder.
-- **CB1 Studio.** Create picture profiles in your browser and see compatible changes on your TV as you edit.
+- **Dynamic tone mapping.** Libplacebo Compression and CB1 Compression adjust highlights as scene brightness changes on compatible playback profiles. [Tune the curve in CB1 Studio](#cb1-studio)
 - **CB1 NScale.** Neural video upscaling, with a Fast option for lower-power GPUs.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.0.0 · CB1 2.0" width="100%">
-</picture>
 
 <p align="center">
   <a href="https://github.com/CroqueMr/libreelec-CB1/releases">Downloads and release notes</a> ·
@@ -32,34 +27,22 @@ If you want to go further, CB1 Studio lets you fine-tune the picture, create pro
   <a href="#native-hdmi-compatibility">HDMI compatibility</a> ·
   <a href="#recommended-hardware">Recommended hardware</a> ·
   <a href="#dolby-vision-output-accuracy">Output accuracy</a> ·
-  <a href="#cb1-studio">CB1 Studio</a> ·
   <a href="#cb1-nscale">CB1 NScale</a> ·
-  <a href="#benchmarks-and-upscalers">Benchmarks and upscalers</a> ·
+  <a href="#cb1-studio">CB1 Studio</a> ·
   <a href="#add-ons">Add-ons</a> ·
   <a href="#whats-next">What's next?</a> ·
   <a href="#found-a-bug-or-have-a-feature-suggestion">Report a bug or suggest a feature</a>
 </p>
 
-## CB1 Studio
+## Dolby Vision output accuracy
 
-![Dolby Vision movie → DV to SDR conversion → optional custom tone mapping → SDR output](docs/cb1/images/cb1-studio-circuit-profile.png)
+DMDreview tested Dolby Vision Master Reference on LibreELEC R1.0.0 Beta5 against the AM6B+ and Dune using the same synthetic grayscale pattern. The chart shows how often the output differs from the reference in intensity and the two chroma components, and how large those differences are in 12-bit code values.
 
-Choose a playback circuit for your source and display. For example, select **DV to SDR conversion** for a Dolby Vision movie on an SDR display. Add an **HDR → SDR** profile if you want to customise the tone mapping. The display still receives SDR.
+<a href="https://www.youtube.com/watch?v=-9wbVaEgMX8">
+  <img src="docs/cb1/images/dolby-vision-grayscale-comparison-studio.svg" alt="Independent grayscale comparison of Dolby Vision Master Reference, AM6B+ and Dune" width="100%">
+</a>
 
-### Optional Profile
-
-Start with the default profile and adjust it to your liking, or create your own from scratch.
-
-- **Tone mapping** — shape the curve with highlight compression, expansion, shadow lift and filters for specific brightness ranges.
-- **Luminance** — adjust brightness and contrast, including how near-black detail is rendered.
-- **Color** — adjust saturation and color temperature.
-- **Calibration & CLF** — set reference white and display black, or import a compatible 1D CLF LUT.
-
-Use **Live Edit** to compare the original and adjusted picture during compatible playback. Save a profile and assign it to a circuit in Studio or Kodi. Choose **None** to use the circuit's built-in processing. [Get started with CB1 Studio](docs/cb1/STUDIO.md)
-
-[![CB1 Studio Live Edit, with the tone mapping curve on the left and the Onscreen view on the right](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)
-
-*CB1 Studio during Dolby Vision → SDR playback.*
+[Watch DMDreview’s analysis](https://www.youtube.com/watch?v=-9wbVaEgMX8)
 
 ## Player Information and Quick Switch
 
@@ -161,19 +144,28 @@ Native playback and converted playback have different GPU costs. 4K60 SDR conver
 
 Both tiers require native HDMI. [Performance details](docs/cb1/PERFORMANCE-GUIDE.md#hardware-reference-points)
 
-## Dolby Vision output accuracy
+## CB1 Studio
 
-<a href="https://www.youtube.com/watch?v=-9wbVaEgMX8">
-  <img src="docs/cb1/images/dolby-vision-grayscale-comparison-studio.svg" alt="Independent grayscale comparison of Dolby Vision Master Reference, AM6B+ and Dune" width="100%">
-</a>
+If you want to fine-tune the picture for your TV or projector, use CB1 Studio in your browser to create and compare profiles, adjust tone mapping live, and inspect the playback signal with Video Analyzer.
 
-*DMDreview’s synthetic grayscale test on LibreELEC R1.0.0 Beta5. Lower is better. Master Reference had the fewest samples differ from the reference in each of the three measured components.* [Watch the analysis](https://www.youtube.com/watch?v=-9wbVaEgMX8)
+![Dolby Vision movie → DV to SDR conversion → optional custom tone mapping → SDR output](docs/cb1/images/cb1-studio-circuit-profile.png)
 
-## Benchmarks and upscalers
+Choose a playback circuit for your source and display. For example, select **DV to SDR conversion** for a Dolby Vision movie on an SDR display. Add an **HDR → SDR** profile if you want to customise the tone mapping. The display still receives SDR.
 
-- **Reference vs Master Reference** — image crops, amplified differences and GPU measurements from two matched film samples. [Image and performance report](docs/reports/master-reference-vs-standard-2026-10-21.md)
-- **Video upscalers** — matching live-action and animation crops, median and P95 GPU time, with Kodi Default identified. Choose one rule by resolution, frame rate or folder, or set one filter for all videos. [Settings and results](docs/cb1/PERFORMANCE-GUIDE.md#video-upscalers) · [AMD comparison PDF](docs/reports/upscaler-comparison-amd.pdf)
-- **FEL upscaling** — enlarges the enhancement layer during Dolby Vision reconstruction. [VAAPI, Bilinear and Reference GPU comparison](docs/cb1/FEL-UPSCALING.md)
+### Optional Profile
+
+Start from a preset or create your own profile. When you choose a dynamic base curve, the graph updates during playback so you can see how the mapping responds to scene brightness.
+
+- **Tone mapping** — shape the curve with highlight compression, expansion, shadow lift and filters for specific brightness ranges.
+- **Luminance** — adjust brightness and contrast, including how near-black detail is rendered.
+- **Color** — adjust saturation and color temperature.
+- **Calibration & CLF** — set reference white and display black, or import a compatible 1D CLF LUT.
+
+Use **Live Edit** to compare the original and adjusted picture during compatible playback. Save a profile and assign it to a circuit in Studio or Kodi. Choose **None** to use the circuit's built-in processing. [Get started with CB1 Studio](docs/cb1/STUDIO.md)
+
+[![CB1 Studio Live Edit, with the tone mapping curve on the left and the Onscreen view on the right](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)
+
+*CB1 Studio during Dolby Vision → SDR playback.*
 
 ## Add-ons
 

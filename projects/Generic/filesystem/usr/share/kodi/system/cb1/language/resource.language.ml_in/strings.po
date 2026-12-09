@@ -1798,3 +1798,15 @@ msgstr "ചാരനിറം"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR തനത്"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "സർക്യൂട്ടിന്റെ സ്ഥിരസ്ഥിതി ക്രമീകരണങ്ങൾ"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "പ്രൊഫൈൽ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU ലോഡ്"

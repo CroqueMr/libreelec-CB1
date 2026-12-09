@@ -1798,3 +1798,15 @@ msgstr "Nijanse sive"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Izvorno"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Zadane postavke obrade"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Opterećenje GPU-a"

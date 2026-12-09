@@ -1918,3 +1918,11 @@ msgstr "Réglages du circuit"
 msgctxt "#43849"
 msgid "L2 skipped by profile"
 msgstr "L2 ignoré par le profil"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Charge GPU"

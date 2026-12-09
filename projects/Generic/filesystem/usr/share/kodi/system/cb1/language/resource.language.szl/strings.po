@@ -1798,3 +1798,15 @@ msgstr "Skala szarości"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natywne"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Wychodne sztalōnki tory"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Ôbciōnżynie GPU"

@@ -1798,3 +1798,15 @@ msgstr "Shkallë gri"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Origjinal"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Cilësimet e parazgjedhura të qarkut"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profili"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Ngarkesa e GPU-së"

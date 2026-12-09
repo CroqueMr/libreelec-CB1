@@ -1798,3 +1798,15 @@ msgstr "சாம்பல் அளவு"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR அசல்"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "சுற்றின் இயல்புநிலை அமைப்புகள்"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "சுயவிவரம்"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU சுமை"

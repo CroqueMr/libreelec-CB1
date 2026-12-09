@@ -1,0 +1,198 @@
+From 063e9c9b1fef4d1ce992abe3783137ba39f1072b Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 21:25:54 +0100
+Subject: [PATCH] kodi: resume Studio measurements and hold the paused picture
+
+---
+ system/cb1-studio/studio.js                   | 56 +++++++++++++------
+ .../VideoRenderers/DVBridgeGLES.cpp           |  4 +-
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.h |  1 +
+ xbmc/rendering/capture/CaptureTypes.h         | 26 +++++++++
+ 4 files changed, 69 insertions(+), 18 deletions(-)
+
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 77b61b9..15b94cf 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -135,9 +135,12 @@ function sliderReadout(value,key,filterType){
+   const digits=twoDecimals?2:1;
+   return Number(value.toFixed(digits)).toFixed(digits);
+ }
++function matchesPausedReceipt(frame,receipt) {
++  return captureMatches(frame,receipt)&&(receipt.picture==null||equalId(frame.picture,receipt.picture));
++}
+ function retainPausedFrameMetrics(frame,previous,receipt) {
+-  if(!captureMatches(frame,receipt)||!captureMatches(previous,receipt)||
+-      !equalId(frame.picture,receipt.picture)||!equalId(previous.picture,receipt.picture))return frame;
++  if(!matchesPausedReceipt(frame,receipt)||!matchesPausedReceipt(previous,receipt)||
++      !equalId(frame.picture,previous.picture))return frame;
+   const retained={...frame};
+   for(const field of ['frameSourcePeakNits','frameInputPeakNits','frameOutputPeakNits'])
+     if(!(frame[field]>=0)&&previous[field]>=0)retained[field]=previous[field];
+@@ -2195,7 +2198,8 @@ function startStudio() {
+     const {left,top,plotWidth:width,plotHeight:height,labels,inputLabels}=layout;
+     const bottom=top+height,right=left+width;
+     const x=v=>left+v/max*width,y=v=>bottom-v/outputMax*height;
+-    graph.setAttribute('viewBox','0 0 '+layout.width+' '+layout.height);
++    const viewBox='0 0 '+layout.width+' '+layout.height;
++    if(graph.getAttribute('viewBox')!==viewBox)graph.setAttribute('viewBox',viewBox);
+     let svg='';
+     for(let i=0;i<=4;i++){
+       const xx=x(max*i/4),yy=y(outputMax*i/4);
+@@ -3059,25 +3063,30 @@ function startStudio() {
+       if(!captureMatches(f,expectedFrame())||!/^data:image\/jpeg;base64,/.test(f.image)){
+         waitCapture('Updating','Waiting for the current presented picture');return;
+       }
+-      const decoded=new Image();
+-      decoded.src=f.image;
+-      await decoded.decode();
+-      if(!current()||!captureMatches(f,expectedFrame()))return;
+       if(fast&&captureFrame?.gpuPreview&&captureMatches(captureFrame,expectedFrame())&&
+           BigInt(f.picture)<=BigInt(captureFrame.picture))return;
+       const previousDynamic=captureFrame?.dynamicPeakNits;
+-      const sameImage=state.player.paused&&captureFrame?.image===f.image&&!videoFrame.hidden;
+-      if(state.player.paused)
+-        f=retainPausedFrameMetrics(f,captureFrame,state.observation);
+-      captureFrame=f;captureSerial=serial;captureFresh=true;
+-      if(!sameImage){
++      const receipt=state.observation??expectedFrame();
++      const holdImage=state.player.paused&&captureFresh&&!videoFrame.hidden&&
++        matchesPausedReceipt(captureFrame,receipt)&&matchesPausedReceipt(f,receipt)&&
++        equalId(captureFrame.picture,f.picture);
++      if(holdImage){
++        f=retainPausedFrameMetrics(f,captureFrame,receipt);
++        f={...f,image:captureFrame.image};
++      }else{
++        const decoded=new Image();
++        decoded.src=f.image;
++        await decoded.decode();
++        if(!current()||!captureMatches(f,expectedFrame()))return;
+         decoded.id='video-frame';decoded.alt=videoFrame.alt;
+         videoFrame.replaceWith(decoded);videoFrame=decoded;
+       }
++      captureFrame=f;captureSerial=serial;captureFresh=true;
+       $('capture-placeholder').hidden=true;
+       $('frame-badge').hidden=!live;$('frame-badge').textContent=live?.receipt.adjusted?'ADJUSTED ON TV':'ORIGINAL ON TV';
+       $('capture-status').hidden=true;
+-      readFrameCrop();
++      if(!holdImage)readFrameCrop();
++      else if(tab==='tone')renderGraph();
+       const latestDynamic=f.dynamicPeakNits;
+       if(isDynamicBase(draft?.advanced?.baseCurve)&&
+           JSON.stringify(previousDynamic)!==JSON.stringify(latestDynamic)){
+@@ -3086,7 +3095,7 @@ function startStudio() {
+       }
+     }catch(e){
+       const pausedPicture=state.player?.paused&&captureFresh&&
+-        captureMatches(captureFrame,state.observation)&&equalId(captureFrame.picture,state.observation.picture);
++        !circuitPending()&&matchesPausedReceipt(captureFrame,state.observation??expectedFrame());
+       if(current()&&e.message!=='capture-busy'&&!(e.message==='capture-unavailable'&&pausedPicture))
+         waitCapture('Updating',e.message);
+     }
+@@ -3688,6 +3697,10 @@ function startStudio() {
+         live=null;clearTimeout(liveTimer);
+         notice(t('Playback changed. Browser draft retained.'));
+       }
++      else if(live?.confirmed&&!liveBusy&&state.playback?.liveActive===false){
++        live=null;clearTimeout(liveTimer);
++        notice(t('Original restored. Browser draft is retained.'));
++      }
+       $('enabled').disabled=typeof state.enabled!=='boolean';$('enabled').checked=Boolean(state.enabled);$('enabled-text').textContent=t(state.enabled===true?'Enabled':state.enabled===false?'Bypassed':'Unavailable');
+       if(page==='editor'){
+         const active=state.player?.playing?circuit(state.playback?.circuit):null;
+@@ -3808,9 +3821,18 @@ function startStudio() {
+   // The native lease expires if the page closes or becomes hidden. No mutation
+   // is repeated automatically after a transport failure.
+   window.addEventListener('beforeunload',e=>{if(signedIn&&(dirty||live||liveBusy||saveBusy||presetPending())){e.preventDefault();e.returnValue='';}});
+-  document.addEventListener('visibilitychange',()=>{
+-    if(document.hidden){clearTimeout(liveTimer);clearTimeout(previewTimer);previewTimer=0;clearCapture('Unavailable','Tab hidden');}
+-    else if(signedIn){refreshState();if(live)heartbeat();if(page==='editor')queuePreview();if(page==='logs')loadLog();if(settingsPage())loadPlaybackSettings();}
++  document.addEventListener('visibilitychange',async()=>{
++    if(document.hidden){
++      clearTimeout(liveTimer);clearTimeout(previewTimer);previewTimer=0;++captureEpoch;
++      return;
++    }
++    if(!signedIn)return;
++    await refreshState();
++    if(live)await heartbeat();
++    if(document.hidden||!signedIn)return;
++    if(page==='editor'){queuePreview();if(!ownerRecovering)capture();}
++    if(page==='logs')loadLog();
++    if(settingsPage())loadPlaybackSettings();
+   });
+   function showLoginFields(visible){
+     for(const id of ['login-intro','login-form','login-help'])$(id).hidden=!visible;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index f20ccf8..5d3abfd 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -3835,6 +3835,8 @@ void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)
+ void CDVBridgeGLES::FinishStudioAnalyzer(bool accepted, float target, bool pagePending)
+ {
+   using namespace KODI::RENDERING::CAPTURE;
++  if (accepted)
++    m_studioPresentedDynamicPeak.Remember(StudioScreenshotIdentity(), StudioDynamicPeak());
+   if (!m_analyzerPending)
+     return;
+   const bool sampled = dvbridge_renderer_finish_studio_analyzer(m_renderer, accepted);
+@@ -3961,7 +3963,7 @@ std::array<float, 3> CDVBridgeGLES::StudioDynamicPeak() const
+   std::array<float, 3> result{};
+   if (m_pendingCurveRevision)
+     dvbridge_renderer_studio_dynamic_peak(m_renderer,&result[0],&result[1],&result[2]);
+-  return result;
++  return m_studioPresentedDynamicPeak.Resolve(StudioScreenshotIdentity(), result);
+ }
+ 
+ float CDVBridgeGLES::StudioOutputPeak() const
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 035a490..814e87e 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -475,6 +475,7 @@ private:
+     bool tvLed, pagePending;
+   };
+   std::vector<AnalyzerReceipt> m_analyzerReceipts;
++  KODI::RENDERING::CAPTURE::StudioPresentedDynamicPeak m_studioPresentedDynamicPeak;
+   double m_analyzerSeconds{};
+   bool m_analyzerPending{};
+   dvbridge_identity m_failedIdentity{};
+diff --git a/xbmc/rendering/capture/CaptureTypes.h b/xbmc/rendering/capture/CaptureTypes.h
+index 50b5026..265a75c 100644
+--- a/xbmc/rendering/capture/CaptureTypes.h
++++ b/xbmc/rendering/capture/CaptureTypes.h
+@@ -82,6 +82,32 @@ struct StudioFrameIdentity
+   bool operator==(const StudioFrameIdentity&) const = default;
+ };
+ 
++// A capture may repaint the same scanout picture without a fresh DTM sample.
++struct StudioPresentedDynamicPeak
++{
++  void Remember(const StudioFrameIdentity& id, const std::array<float, 3>& measurement)
++  {
++    if (identity != id || measurement[0] != 0 || measurement[1] <= 0)
++    {
++      identity = id;
++      peak = measurement;
++    }
++  }
++
++  std::array<float, 3> Resolve(const StudioFrameIdentity& id,
++                               const std::array<float, 3>& measurement) const
++  {
++    return id.Valid() && id == identity && measurement[0] == 0 &&
++                   peak[0] > 0 && measurement[1] == peak[1]
++               ? peak
++               : measurement;
++  }
++
++private:
++  StudioFrameIdentity identity{};
++  std::array<float, 3> peak{};
++};
++
+ // Studio can deliver a confirmed raw DV carrier to its consumer without
+ // doing the CPU color conversion on the presentation thread.
+ struct StudioReferenceCarrier
+-- 
+2.43.0
+
