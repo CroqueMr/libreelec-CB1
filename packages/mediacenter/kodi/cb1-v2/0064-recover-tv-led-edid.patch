@@ -1,0 +1,843 @@
+diff --git a/xbmc/windowing/gbm/TVLedEdidRecovery.h b/xbmc/windowing/gbm/TVLedEdidRecovery.h
+new file mode 100644
+index 0000000..0ec4224
+--- /dev/null
++++ b/xbmc/windowing/gbm/TVLedEdidRecovery.h
+@@ -0,0 +1,154 @@
++/*
++ *  Copyright (C) 2026 Team Kodi
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ *  See LICENSES/README.md for more information.
++ */
++
++#pragma once
++
++#include <cstdint>
++#include <vector>
++
++namespace KODI::WINDOWING::GBM
++{
++class CTVLedEdidRecovery
++{
++public:
++  struct Owner
++  {
++    uint64_t stream{};
++    uint64_t policy{};
++    uint64_t generation{};
++    bool operator==(const Owner&) const = default;
++  };
++
++  enum class Cause { RejectedTest, Committed, Handoff };
++  enum class Result { Waiting, Ready, Failed };
++
++  void Track(Owner owner, uint32_t connector, uint64_t blob,
++             const std::vector<uint8_t>& edid, uint64_t now)
++  {
++    if (Matches(owner) || !owner.stream || !connector || !blob || edid.empty())
++      return;
++
++    if (m_connector != connector || m_edid != edid)
++    {
++      m_handoffUntil = 0;
++      m_lastPresentedGeneration = 0;
++    }
++    m_owner = owner;
++    m_connector = connector;
++    m_blob = blob;
++    m_edid = edid;
++    m_recentUntil = now + WINDOW_MS;
++    m_deadline = 0;
++    m_testUsed = m_commitUsed = false;
++    m_committedUntil = 0;
++  }
++
++  bool Matches(Owner owner) const { return owner.stream && m_owner == owner; }
++  bool IsStale(Owner owner) const { return m_owner.stream && !Matches(owner); }
++
++  void FirstPresented(Owner owner, uint64_t now)
++  {
++    if (Matches(owner))
++    {
++      m_committedUntil = now + WINDOW_MS;
++      m_lastPresentedGeneration = owner.generation;
++      m_handoffUntil = 0;
++      m_handoffUsed = false;
++    }
++  }
++
++  void Stop()
++  {
++    Finish();
++    m_recentUntil = 0;
++  }
++
++  bool PublishedLoss(uint32_t connector, const std::vector<uint8_t>& previousEdid, uint64_t now)
++  {
++    if (m_deadline || m_handoffUsed || m_handoffUntil || !m_lastPresentedGeneration ||
++        connector != m_connector ||
++        previousEdid != m_edid)
++      return false;
++
++    m_handoffUntil = now + WINDOW_MS;
++    return true;
++  }
++
++  bool BeginHandoff(Owner owner, uint64_t now)
++  {
++    if (now >= m_handoffUntil || !owner.stream || !owner.generation ||
++        owner.generation == m_lastPresentedGeneration)
++      return false;
++
++    m_owner = owner;
++    m_deadline = m_handoffUntil;
++    m_handoffUntil = 0;
++    m_handoffUsed = true;
++    m_testUsed = m_commitUsed = false;
++    m_cause = Cause::Handoff;
++    m_sawAbsence = true;
++    return true;
++  }
++
++  bool Begin(Cause cause, Owner owner, uint64_t now)
++  {
++    auto& used = cause == Cause::Committed ? m_commitUsed : m_testUsed;
++    if (!Matches(owner) || m_deadline || used ||
++        now >= (cause == Cause::Committed ? m_committedUntil : m_recentUntil))
++      return false;
++
++    used = true;
++    m_cause = cause;
++    if (cause == Cause::Committed)
++      m_handoffUntil = 0;
++    m_sawAbsence = cause == Cause::Committed;
++    m_deadline = now + WINDOW_MS;
++    return true;
++  }
++
++  bool Active(Cause cause) const { return m_deadline && m_cause == cause; }
++  bool Polling(uint64_t now) const { return now < m_deadline; }
++
++  Result Inspect(uint32_t connector, uint64_t blob, const std::vector<uint8_t>& edid,
++                 bool supportsTVLed, uint64_t now)
++  {
++    if (!m_deadline || connector != m_connector || now >= m_deadline)
++      return Result::Failed;
++
++    if (edid.empty())
++    {
++      if (blob)
++        return Result::Failed;
++      m_sawAbsence = true;
++      return Result::Waiting;
++    }
++
++    return supportsTVLed && edid == m_edid && (m_sawAbsence || blob != m_blob)
++               ? Result::Ready
++               : Result::Failed;
++  }
++
++  void Finish() { m_deadline = 0; }
++
++private:
++  // The KMS connector can be unavailable for roughly one second after a modeset.
++  static constexpr uint64_t WINDOW_MS = 1800;
++  Owner m_owner;
++  uint64_t m_recentUntil{};
++  uint64_t m_deadline{};
++  uint64_t m_committedUntil{};
++  uint64_t m_handoffUntil{};
++  uint64_t m_lastPresentedGeneration{};
++  uint64_t m_blob{};
++  uint32_t m_connector{};
++  std::vector<uint8_t> m_edid;
++  Cause m_cause{Cause::RejectedTest};
++  bool m_testUsed{};
++  bool m_commitUsed{};
++  bool m_handoffUsed{};
++  bool m_sawAbsence{};
++};
++} // namespace KODI::WINDOWING::GBM
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index c0ad556..e891e54 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -306,14 +306,16 @@ bool CWinSystemGbm::InitWindowSystem()
+   CDRMConnector* connector = m_DRM->GetConnector();
+   if (connector)
+   {
+-    std::vector<uint8_t> edid = connector->GetEDID();
+ #ifdef HAVE_DVBRIDGE
++    std::vector<uint8_t> edid = connector->GetEDID(false, &m_publishedEdidBlob);
+     std::lock_guard lock(m_lldvEdidMutex);
+     m_lldvEdid = edid;
+     m_lldvDisplay = DVBRIDGE::ReadLldvDisplay(edid.data(), edid.size());
+     m_lldvEdidConnector = *connector->GetConnectorId();
+     ++m_lldvEdidGeneration;
+     m_lldvRejectedTimings = {};
++#else
++    std::vector<uint8_t> edid = connector->GetEDID();
+ #endif
+     if (!edid.empty())
+     {
+@@ -1137,11 +1139,42 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
+ }
+ 
+ #ifdef HAVE_DVBRIDGE
++void CWinSystemGbm::TrackTVLedEdid(CTVLedEdidRecovery::Owner owner)
++{
++  const auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
++  if (m_tvLedEdidRecovery.Matches(owner) || !connector || !SupportsNativeDVOutput())
++    return;
++
++  if (m_publishedEdidBlob == 0 || m_publishedEdidBlob == UINT64_MAX)
++    return;
++
++  m_tvLedEdidRecovery.Track(owner, connector->GetId(), m_publishedEdidBlob, m_displayEdid,
++                            DVBRIDGE::DiagnosticNowMs());
++  if (m_tvLedEdidRecovery.Matches(owner))
++    m_tvLedEdidMode = m_currentModeId;
++}
++
++CTVLedEdidRecovery::Result CWinSystemGbm::InspectTVLedEdid()
++{
++  const auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
++  return m_tvLedEdidRecovery.Inspect(connector ? connector->GetId() : 0,
++                                    m_publishedEdidBlob, m_displayEdid,
++                                    m_currentModeId == m_tvLedEdidMode && SupportsNativeDVOutput(),
++                                    DVBRIDGE::DiagnosticNowMs());
++}
++
+ bool CWinSystemGbm::RefreshDisplayInfoForVideo()
+ {
+   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+   const auto id = connector && connector->IsConnected() ? *connector->GetConnectorId() : 0;
+-  auto edid = id ? connector->GetEDID(true) : std::vector<uint8_t>{};
++  const uint64_t observationStart = DVBRIDGE::DiagnosticNowMs();
++  uint64_t publishedBlob = UINT64_MAX;
++  auto edid = id ? connector->GetEDID(true, &publishedBlob) : std::vector<uint8_t>{};
++  if (connector && m_publishedEdidBlob && m_publishedEdidBlob != UINT64_MAX && !publishedBlob &&
++      m_currentModeId == m_tvLedEdidMode &&
++      m_tvLedEdidRecovery.PublishedLoss(connector->GetId(), m_displayEdid, observationStart))
++    DVBRIDGE::DiagnosticLog(LOGDEBUG, "CB1 TV-led recovery: published EDID withdrawn");
++  m_publishedEdidBlob = publishedBlob;
+   bool lldvChanged;
+   {
+     std::lock_guard lock(m_lldvEdidMutex);
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+index d2347cb..6da26d8 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -9,6 +9,7 @@
+ #pragma once
+ 
+ #ifdef HAVE_DVBRIDGE
++#include "TVLedEdidRecovery.h"
+ #include "utils/DVBridgeLldv.h"
+ #endif
+ 
+@@ -207,6 +208,10 @@ protected:
+   bool StageOrdinaryHDR10Recovery();
+   void CompleteOrdinaryHDR10Recovery();
+   const UTILS::CDisplayInfo* GetDisplayInfo() const { return m_info.get(); }
++  void TrackTVLedEdid(CTVLedEdidRecovery::Owner owner);
++  bool TVLedEdidAbsent() const { return m_publishedEdidBlob == 0; }
++  CTVLedEdidRecovery::Result InspectTVLedEdid();
++  CTVLedEdidRecovery m_tvLedEdidRecovery;
+ #endif
+   std::unique_ptr<CVideoSync> GetVideoSync(CVideoReferenceClock* clock) override;
+ 
+@@ -338,6 +343,8 @@ private:
+   std::string m_lldvModel;
+   DVBRIDGE::LldvDisplay m_lldvDisplay;
+   uint32_t m_lldvEdidConnector{};
++  uint64_t m_publishedEdidBlob{};
++  std::string m_tvLedEdidMode;
+   uint64_t m_lldvEdidGeneration{};
+   std::array<unsigned, 10> m_lldvRejectedTimings{};
+ #endif
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index e3347f7..b0347d0 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -457,7 +457,8 @@ void CWinSystemGbmGLContext::PresentRender(bool rendered, bool videoLayer)
+   if (m_lldvEdidRefresh.IsTimePast())
+   {
+     const bool startupEdid = PendingDVStartupEdid();
+-    m_lldvEdidRefresh.Set(startupEdid ? 100ms :
++    const bool recovering = m_tvLedEdidRecovery.Polling(DVBRIDGE::DiagnosticNowMs());
++    m_lldvEdidRefresh.Set(startupEdid || recovering ? 100ms :
+         m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed ? 1000ms : 3000ms);
+     if (RefreshDisplayInfoForVideo() || (startupEdid && GetDisplayInfo()))
+       RefreshDVOutputCapabilities();
+@@ -791,6 +792,11 @@ void CWinSystemGbmGLContext::PresentFrame(bool rendered, bool videoLayer)
+           const auto started = std::chrono::steady_clock::now();
+           drm->SetCB1PresentationPts(m_preparedRenderPts);
+           presented = FlipDVBridgePage(m_dvState, false, asynchronous);
++          if (presented && m_dvActivating && m_dvSelection.route == DVBRIDGE::OutputRoute::NativeDV)
++            m_tvLedEdidRecovery.FirstPresented(
++                {m_dvActivationStream, m_dvActivationPolicy,
++                 CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration()},
++                DVBRIDGE::DiagnosticNowMs());
+           if (presented) TrackCB1VideoPage(drm->HasPendingCB1Page());
+           CompleteCB1Mode(presented,true);
+           if (presented)
+@@ -1956,6 +1962,86 @@ bool CWinSystemGbmGLContext::PendingDVStartupEdid() const
+   return DVBRIDGE::DiagnosticNowMs() < m_dvStartupEdidUntil.load();
+ }
+ 
++CTVLedEdidRecovery::Owner CWinSystemGbmGLContext::TVLedEdidOwner(const VideoPicture& picture) const
++{
++  const auto binding = picture.doviSourceBinding.Valid() ?
++      picture.doviSourceBinding : picture.doviMetadata.Binding();
++  return {binding.stream, DVBRIDGE::FrameOutputSettings().revision,
++          picture.doviSourceInfo.informationGeneration};
++}
++
++CTVLedEdidRecovery::Result CWinSystemGbmGLContext::PollTVLedEdid()
++{
++  if (m_tvLedEdidRecovery.Polling(DVBRIDGE::DiagnosticNowMs()) &&
++      m_lldvEdidRefresh.IsTimePast())
++  {
++    if (RefreshDisplayInfoForVideo())
++      RefreshDVOutputCapabilities();
++    m_lldvEdidRefresh.Set(100ms);
++  }
++  return InspectTVLedEdid();
++}
++
++bool CWinSystemGbmGLContext::WaitForCommittedTVLedEdid(const VideoPicture& picture)
++{
++  using Recovery = CTVLedEdidRecovery;
++  const auto owner = TVLedEdidOwner(picture);
++  if (!m_tvLedEdidRecovery.Matches(owner))
++  {
++    if (m_tvLedEdidRecovery.Active(Recovery::Cause::Committed) ||
++        m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
++      m_tvLedEdidRecovery.Finish();
++  }
++  if (TVLedEdidAbsent() &&
++      (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
++      owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
++      DVBRIDGE::TransportForMode(DVBRIDGE::FrameOutputSettings().output) ==
++          DVBRIDGE::OutputTransport::TVLed &&
++      m_tvLedEdidRecovery.BeginHandoff(owner, DVBRIDGE::DiagnosticNowMs()))
++  {
++    m_lldvEdidRefresh.Set(0ms);
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: EDID absent before TV-led admission");
++  }
++
++  if (!m_tvLedEdidRecovery.Matches(owner))
++    return false;
++  const bool handoff = m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff);
++  if (!handoff && !m_tvLedEdidRecovery.Active(Recovery::Cause::Committed))
++  {
++    if (!TVLedEdidAbsent() || !m_dvState.Captured() ||
++        m_dvSelection.route != DVBRIDGE::OutputRoute::NativeDV ||
++        !m_tvLedEdidRecovery.Begin(Recovery::Cause::Committed, owner, DVBRIDGE::DiagnosticNowMs()))
++      return false;
++    m_lldvEdidRefresh.Set(0ms);
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: EDID absent after activation");
++  }
++
++  const auto result = PollTVLedEdid();
++  if (owner != TVLedEdidOwner(picture) ||
++      owner.generation != CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration())
++  {
++    m_tvLedEdidRecovery.Finish();
++    return false;
++  }
++  if (result == Recovery::Result::Waiting)
++    return true;
++
++  m_tvLedEdidRecovery.Finish();
++  CLog::Log(LOGINFO, "CB1 TV-led recovery: {} {}",
++            handoff ? "next admission" : "committed output",
++            result == Recovery::Result::Ready ? "resumed" : "unavailable");
++  if (handoff)
++    m_tvLedEdidRecovery = {};
++  if (result == Recovery::Result::Failed && !handoff && !TVLedEdidAbsent())
++  {
++    // A changed sink must go through a fresh admission with its own transport.
++    m_dvEndPending = true;
++    m_dvConfiguredOutput.reset();
++    return true;
++  }
++  return false;
++}
++
+ void CWinSystemGbmGLContext::RefreshDVOutputCapabilities()
+ {
+   const auto lldvStatus = GetLldvConnectorStatus(true);
+@@ -2073,6 +2159,7 @@ void CWinSystemGbmGLContext::RefreshDVOutputCapabilities()
+     m_dvStartupEdidUntil = 0;
+     CLog::Log(LOGDEBUG, "CB1 DV startup: HDMI capabilities refreshed");
+   }
++
+   if (DVBRIDGE::DiagnosticsEnabled())
+   {
+     try
+@@ -2710,7 +2797,35 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+   if (!PollRejectedDVSurface()) return false;
+   // Retire the rejected GPU work before restoring properties with clean pixels.
+   if (!m_dvContext || m_dvContext->Poll() != DVBRIDGE_DV_IDLE) return false;
+-  const bool superseded = m_dvSuperseded;
++  bool superseded = m_dvSuperseded;
++  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
++  using Recovery = CTVLedEdidRecovery;
++  const Recovery::Owner owner{m_dvActivationStream, DVBRIDGE::FrameOutputSettings().revision,
++      CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration()};
++  bool retryEDID = false;
++  const bool rejectedTVLedTest = drm && m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
++      drm->DVActivationModeTestRejected() && drm->DVActivationError() == EOPNOTSUPP;
++  const bool staleTVLedTest = rejectedTVLedTest && m_tvLedEdidRecovery.IsStale(owner);
++  superseded |= staleTVLedTest;
++  if (!superseded && rejectedTVLedTest && drm->DVActivationFailures() == 1 &&
++      m_tvLedEdidRecovery.Matches(owner))
++  {
++    if (m_tvLedEdidRecovery.Begin(Recovery::Cause::RejectedTest, owner, DVBRIDGE::DiagnosticNowMs()))
++    {
++      m_lldvEdidRefresh.Set(0ms);
++      CLog::Log(LOGINFO, "CB1 TV-led recovery: checking EDID after a rejected HDMI TEST");
++    }
++    if (m_tvLedEdidRecovery.Active(Recovery::Cause::RejectedTest))
++    {
++      const auto result = PollTVLedEdid();
++      const bool current = owner.policy == DVBRIDGE::FrameOutputSettings().revision &&
++          owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration();
++      if (current && result == Recovery::Result::Waiting)
++        return false;
++      superseded = !current;
++      retryEDID = current && result == Recovery::Result::Ready;
++    }
++  }
+   if (!EndDVBridge())
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+@@ -2721,6 +2836,11 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+   // but it was not an activation failure of either the old or the new target.
+   if (superseded)
+   {
++    if (rejectedTVLedTest)
++    {
++      m_tvLedEdidRecovery.Finish();
++      drm->ResetDVActivation();
++    }
+     m_dvConfiguredOutput.reset();
+     m_dvRecoveryPending = false;
+     if (m_sdrBT2020Rejected)
+@@ -2730,13 +2850,12 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+     }
+     return true;
+   }
+-  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+   bool fallback;
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+     fallback = m_dvFallbackActive;
+   }
+-  const bool retry = drm && !fallback && drm->CanRetryDVActivation(true);
++  const bool retry = drm && !fallback && (retryEDID || drm->CanRetryDVActivation(true));
+   const auto reason = m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
+                               drm && drm->DVActivationModeTestRejected()
+                           ? DVBRIDGE::OutputReason::TVLedModeRejected
+@@ -2758,6 +2877,10 @@ bool CWinSystemGbmGLContext::RecoverDVActivation()
+       drm ? drm->DVActivationError() : 0,drm ? drm->DVActivationFailures() : 0,true);
+   DVBRIDGE::StreamTelemetry::PublishNativePending(
+       CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration());
++  if (m_tvLedEdidRecovery.Active(Recovery::Cause::RejectedTest))
++    m_tvLedEdidRecovery.Finish();
++  if (retry && retryEDID)
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: retrying HDMI TEST after EDID returned");
+   m_dvRecoveryPending = false;
+   return true;
+ }
+@@ -3310,6 +3433,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
+     m_modeHold.Cancel();
+     if (!StopDVBridgePlayback() || m_dvOrdinaryFrame) return false;
+   }
++  if (picture && WaitForCommittedTVLedEdid(*picture))
++    return false;
+   if (picture && !(SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::SDR ?
+       SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(picture))
+     return true; // Configure/import first; the GUI owner must modeset before transport setup.
+@@ -3323,6 +3448,8 @@ bool CWinSystemGbmGLContext::SetVideoOutput(const VideoPicture* picture)
+       (capabilities.isSDR && preferences.sdrSource!=DVBRIDGE::SDRSourceMode::Native && !capabilities.processingKnown)))
+     return true; // Configure must reach UploadTexture before source-dependent activation.
+   m_dvSelection = SelectedDVOutput(picture);
++  if (picture && m_dvSelection.route == DVBRIDGE::OutputRoute::NativeDV)
++    TrackTVLedEdid(TVLedEdidOwner(*picture));
+   if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+       m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+       (m_sdrBT2020Rejected || GetSDRBT2020Support() != SDRBT2020Support::Available))
+@@ -3538,7 +3665,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+       DVBRIDGE::ObserveDiagnostic(binding.stream,binding.picture,binding.revision,
+           preferences.revision,"output-preparation",preferences.output != DVBRIDGE::OutputMode::Disabled,false);
+   }
+-  if (m_dvStopPending) return deferred("output-stop-pending");
++  if (m_dvStopPending || m_dvEndPending) return deferred("output-stop-pending");
++  if (WaitForCommittedTVLedEdid(picture)) return deferred("output-await-tv-led-edid");
+   if (!(SelectedDVOutput(&picture).route == DVBRIDGE::OutputRoute::SDR ?
+       SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(&picture))
+     return deferred("output-mode-unavailable");
+@@ -3615,6 +3743,8 @@ bool CWinSystemGbmGLContext::PrepareDVOutputFrame(const VideoPicture& picture)
+     if (!RejectDVOutputSurface() || !RecoverDVActivation())
+       return deferred("output-await-superseded-scanout");
+   }
++  if (selection.route == DVBRIDGE::OutputRoute::NativeDV)
++    TrackTVLedEdid(TVLedEdidOwner(picture));
+   m_dvSelection = selection;
+   // Retained renderer facts belong to this render-side phase, never Configure.
+   if (capabilities.sourceKnown)
+@@ -4511,6 +4641,7 @@ bool CWinSystemGbmGLContext::DeferRendererForOutputRestore()
+ 
+ bool CWinSystemGbmGLContext::StopDVBridgePlayback()
+ {
++  m_tvLedEdidRecovery.Stop();
+   if (!m_dvStopPending && HoldCB1Stop())
+   {
+     m_dvStopPending=true;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.h b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+index cd388b5..f421948 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+@@ -97,6 +97,9 @@ public:
+   void RefreshDVOutputCapabilities();
+   void BeginDVStartupEdidWait();
+   bool PendingDVStartupEdid() const;
++  CTVLedEdidRecovery::Owner TVLedEdidOwner(const VideoPicture& picture) const;
++  bool WaitForCommittedTVLedEdid(const VideoPicture& picture);
++  CTVLedEdidRecovery::Result PollTVLedEdid();
+   void RefreshHDR10LinkDepth();
+   DVBRIDGE::OutputCapabilities GetDVOutputCapabilities(const VideoPicture* picture,
+       bool allowModeSwitch = false) const;
+@@ -352,6 +355,7 @@ private:
+   uint32_t m_lastMasterConnector{};
+   uint64_t m_lastMasterPresentationMs{};
+   std::atomic<uint64_t> m_dvStartupEdidUntil{};
++
+   DVBRIDGE::SourceBinding m_dvImportBinding{};
+   dvbridge_geometry m_dvImportGeometry{};
+   bool m_dvImportUsable{};
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 5a9b6cd..8d726a5 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -482,7 +482,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
+   if (m_lldvEdidRefresh.IsTimePast())
+   {
+     const bool startupEdid = PendingDVStartupEdid();
+-    m_lldvEdidRefresh.Set(startupEdid ? 100ms :
++    const bool recovering = m_tvLedEdidRecovery.Polling(DVBRIDGE::DiagnosticNowMs());
++    m_lldvEdidRefresh.Set(startupEdid || recovering ? 100ms :
+         m_dvSelection.route == DVBRIDGE::OutputRoute::PlayerLed ? 1000ms : 3000ms);
+     if (RefreshDisplayInfoForVideo() || (startupEdid && GetDisplayInfo()))
+       RefreshDVOutputCapabilities();
+@@ -1454,6 +1455,11 @@ void CWinSystemGbmGLESContext::PresentFrame(bool rendered, bool videoLayer)
+ #ifdef CB1_HAS_HDR10_AI
+           drm->SetGeneratedTimingRequest(false);
+ #endif
++          if (presented && m_dvActivating && m_dvSelection.route == DVBRIDGE::OutputRoute::NativeDV)
++            m_tvLedEdidRecovery.FirstPresented(
++                {m_dvActivationStream, m_dvActivationPolicy,
++                 CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration()},
++                DVBRIDGE::DiagnosticNowMs());
+           if (presented) TrackCB1VideoPage(drm->HasPendingCB1Page());
+           CompleteCB1Mode(presented,true);
+           if (presented)
+@@ -2883,6 +2889,86 @@ bool CWinSystemGbmGLESContext::PendingDVStartupEdid() const
+ {
+   return DVBRIDGE::DiagnosticNowMs() < m_dvStartupEdidUntil.load();
+ }
++
++CTVLedEdidRecovery::Owner CWinSystemGbmGLESContext::TVLedEdidOwner(const VideoPicture& picture) const
++{
++  const auto binding = picture.doviSourceBinding.Valid() ?
++      picture.doviSourceBinding : picture.doviMetadata.Binding();
++  return {binding.stream, DVBRIDGE::FrameOutputSettings().revision,
++          picture.doviSourceInfo.informationGeneration};
++}
++
++CTVLedEdidRecovery::Result CWinSystemGbmGLESContext::PollTVLedEdid()
++{
++  if (m_tvLedEdidRecovery.Polling(DVBRIDGE::DiagnosticNowMs()) &&
++      m_lldvEdidRefresh.IsTimePast())
++  {
++    if (RefreshDisplayInfoForVideo())
++      RefreshDVOutputCapabilities();
++    m_lldvEdidRefresh.Set(100ms);
++  }
++  return InspectTVLedEdid();
++}
++
++bool CWinSystemGbmGLESContext::WaitForCommittedTVLedEdid(const VideoPicture& picture)
++{
++  using Recovery = CTVLedEdidRecovery;
++  const auto owner = TVLedEdidOwner(picture);
++  if (!m_tvLedEdidRecovery.Matches(owner))
++  {
++    if (m_tvLedEdidRecovery.Active(Recovery::Cause::Committed) ||
++        m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
++      m_tvLedEdidRecovery.Finish();
++  }
++  if (TVLedEdidAbsent() &&
++      (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
++      owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
++      DVBRIDGE::TransportForMode(DVBRIDGE::FrameOutputSettings().output) ==
++          DVBRIDGE::OutputTransport::TVLed &&
++      m_tvLedEdidRecovery.BeginHandoff(owner, DVBRIDGE::DiagnosticNowMs()))
++  {
++    m_lldvEdidRefresh.Set(0ms);
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: EDID absent before TV-led admission");
++  }
++
++  if (!m_tvLedEdidRecovery.Matches(owner))
++    return false;
++  const bool handoff = m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff);
++  if (!handoff && !m_tvLedEdidRecovery.Active(Recovery::Cause::Committed))
++  {
++    if (!TVLedEdidAbsent() || !m_dvState.Captured() ||
++        m_dvSelection.route != DVBRIDGE::OutputRoute::NativeDV ||
++        !m_tvLedEdidRecovery.Begin(Recovery::Cause::Committed, owner, DVBRIDGE::DiagnosticNowMs()))
++      return false;
++    m_lldvEdidRefresh.Set(0ms);
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: EDID absent after activation");
++  }
++
++  const auto result = PollTVLedEdid();
++  if (owner != TVLedEdidOwner(picture) ||
++      owner.generation != CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration())
++  {
++    m_tvLedEdidRecovery.Finish();
++    return false;
++  }
++  if (result == Recovery::Result::Waiting)
++    return true;
++
++  m_tvLedEdidRecovery.Finish();
++  CLog::Log(LOGINFO, "CB1 TV-led recovery: {} {}",
++            handoff ? "next admission" : "committed output",
++            result == Recovery::Result::Ready ? "resumed" : "unavailable");
++  if (handoff)
++    m_tvLedEdidRecovery = {};
++  if (result == Recovery::Result::Failed && !handoff && !TVLedEdidAbsent())
++  {
++    // A changed sink must go through a fresh admission with its own transport.
++    m_dvEndPending = true;
++    m_dvConfiguredOutput.reset();
++    return true;
++  }
++  return false;
++}
+ static bool AcceptsBaseToneCurve(const VideoPicture& picture,
+                                  const DVBRIDGE::OutputCapabilities& caps)
+ {
+@@ -3055,6 +3141,7 @@ void CWinSystemGbmGLESContext::RefreshDVOutputCapabilities()
+     m_dvStartupEdidUntil = 0;
+     CLog::Log(LOGDEBUG, "CB1 DV startup: HDMI capabilities refreshed");
+   }
++
+   if (DVBRIDGE::DiagnosticsEnabled())
+   {
+     try
+@@ -3997,7 +4084,35 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+   // Retire the rejected GPU work before restoring properties with clean pixels.
+   if (!m_dvContext || m_dvContext->Poll() != DVBRIDGE_DV_IDLE) return false;
+   if (RecoverPlayerLedSwitch()) return true;
+-  const bool superseded = m_dvSuperseded;
++  bool superseded = m_dvSuperseded;
++  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
++  using Recovery = CTVLedEdidRecovery;
++  const Recovery::Owner owner{m_dvActivationStream, DVBRIDGE::FrameOutputSettings().revision,
++      CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration()};
++  bool retryEDID = false;
++  const bool rejectedTVLedTest = drm && m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
++      drm->DVActivationModeTestRejected() && drm->DVActivationError() == EOPNOTSUPP;
++  const bool staleTVLedTest = rejectedTVLedTest && m_tvLedEdidRecovery.IsStale(owner);
++  superseded |= staleTVLedTest;
++  if (!superseded && rejectedTVLedTest && drm->DVActivationFailures() == 1 &&
++      m_tvLedEdidRecovery.Matches(owner))
++  {
++    if (m_tvLedEdidRecovery.Begin(Recovery::Cause::RejectedTest, owner, DVBRIDGE::DiagnosticNowMs()))
++    {
++      m_lldvEdidRefresh.Set(0ms);
++      CLog::Log(LOGINFO, "CB1 TV-led recovery: checking EDID after a rejected HDMI TEST");
++    }
++    if (m_tvLedEdidRecovery.Active(Recovery::Cause::RejectedTest))
++    {
++      const auto result = PollTVLedEdid();
++      const bool current = owner.policy == DVBRIDGE::FrameOutputSettings().revision &&
++          owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration();
++      if (current && result == Recovery::Result::Waiting)
++        return false;
++      superseded = !current;
++      retryEDID = current && result == Recovery::Result::Ready;
++    }
++  }
+   if (!EndDVBridge())
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+@@ -4008,6 +4123,11 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+   // but it was not an activation failure of either the old or the new target.
+   if (superseded)
+   {
++    if (rejectedTVLedTest)
++    {
++      m_tvLedEdidRecovery.Finish();
++      drm->ResetDVActivation();
++    }
+     m_dvConfiguredOutput.reset();
+     m_dvRecoveryPending = false;
+     if (m_sdrBT2020Rejected)
+@@ -4017,13 +4137,12 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+     }
+     return true;
+   }
+-  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+   bool fallback;
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+     fallback = m_dvFallbackActive;
+   }
+-  const bool retry = drm && !fallback && drm->CanRetryDVActivation(true);
++  const bool retry = drm && !fallback && (retryEDID || drm->CanRetryDVActivation(true));
+   const auto reason = m_dvRejectedRoute == DVBRIDGE::OutputRoute::NativeDV &&
+                               drm && drm->DVActivationModeTestRejected()
+                           ? DVBRIDGE::OutputReason::TVLedModeRejected
+@@ -4045,6 +4164,10 @@ bool CWinSystemGbmGLESContext::RecoverDVActivation()
+       drm ? drm->DVActivationError() : 0,drm ? drm->DVActivationFailures() : 0,true);
+   DVBRIDGE::StreamTelemetry::PublishNativePending(
+       CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration());
++  if (m_tvLedEdidRecovery.Active(Recovery::Cause::RejectedTest))
++    m_tvLedEdidRecovery.Finish();
++  if (retry && retryEDID)
++    CLog::Log(LOGINFO, "CB1 TV-led recovery: retrying HDMI TEST after EDID returned");
+   m_dvRecoveryPending = false;
+   return true;
+ }
+@@ -4639,6 +4762,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+   if (picture && ToneCurvePreviewActive() &&
+       SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::Vanilla)
+     return true; // A refused test image must not negotiate the source format.
++  if (picture && WaitForCommittedTVLedEdid(*picture))
++    return false;
+   if (picture && !(SelectedDVOutput(picture).route == DVBRIDGE::OutputRoute::SDR ?
+       SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(picture))
+     return true; // Configure/import first; the GUI owner must modeset before transport setup.
+@@ -4652,6 +4777,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
+       (capabilities.isSDR && preferences.sdrSource!=DVBRIDGE::SDRSourceMode::Native && !capabilities.processingKnown)))
+     return true; // Configure must reach UploadTexture before source-dependent activation.
+   m_dvSelection = SelectedDVOutput(picture);
++  if (picture && m_dvSelection.route == DVBRIDGE::OutputRoute::NativeDV)
++    TrackTVLedEdid(TVLedEdidOwner(*picture));
+   if (m_dvSelection.route == DVBRIDGE::OutputRoute::SDR &&
+       m_dvSelection.policy.sdr.gamut == DVBRIDGE_GAMUT_BT2020 &&
+       (m_sdrBT2020Rejected || GetSDRBT2020Support() != SDRBT2020Support::Available))
+@@ -4869,7 +4996,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+       DVBRIDGE::ObserveDiagnostic(binding.stream,binding.picture,binding.revision,
+           preferences.revision,"output-preparation",preferences.output != DVBRIDGE::OutputMode::Disabled,false);
+   }
+-  if (m_dvStopPending) return deferred("output-stop-pending");
++  if (m_dvStopPending || m_dvEndPending) return deferred("output-stop-pending");
++  if (WaitForCommittedTVLedEdid(picture)) return deferred("output-await-tv-led-edid");
+   if (!ValidatePlayerLedSwitch(picture)) return deferred("output-lldv-switch-refused");
+   if (!(SelectedDVOutput(&picture).route == DVBRIDGE::OutputRoute::SDR ?
+       SupportsSDRConversion() : SupportsDVOutputMode()) && DVBridgeRequested(&picture))
+@@ -4949,6 +5077,8 @@ bool CWinSystemGbmGLESContext::PrepareDVOutputFrame(const VideoPicture& picture)
+     if (!RejectDVOutputSurface() || !RecoverDVActivation())
+       return deferred("output-await-superseded-scanout");
+   }
++  if (selection.route == DVBRIDGE::OutputRoute::NativeDV)
++    TrackTVLedEdid(TVLedEdidOwner(picture));
+   m_dvSelection = selection;
+   // Retained renderer facts belong to this render-side phase, never Configure.
+   if (capabilities.sourceKnown)
+@@ -6178,6 +6308,7 @@ bool CWinSystemGbmGLESContext::DeferRendererForOutputRestore()
+ 
+ bool CWinSystemGbmGLESContext::StopDVBridgePlayback()
+ {
++  m_tvLedEdidRecovery.Stop();
+ #ifdef CB1_HAS_HDR10_AI
+   m_pilotSource.reset();
+ #endif
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index 32269dd..39de9f2 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -126,6 +126,9 @@ public:
+   void RefreshDVOutputCapabilities();
+   void BeginDVStartupEdidWait();
+   bool PendingDVStartupEdid() const;
++  CTVLedEdidRecovery::Owner TVLedEdidOwner(const VideoPicture& picture) const;
++  bool WaitForCommittedTVLedEdid(const VideoPicture& picture);
++  CTVLedEdidRecovery::Result PollTVLedEdid();
+   void RefreshHDR10LinkDepth();
+   bool ToneCurveAvailable(bool hdr) const;
+   bool ToneCurveGPUAvailable() const { return m_toneCurveGPU.load(); }
+diff --git a/xbmc/windowing/gbm/drm/DRMConnector.cpp b/xbmc/windowing/gbm/drm/DRMConnector.cpp
+index abb230e..6a98cdd 100644
+--- a/xbmc/windowing/gbm/drm/DRMConnector.cpp
++++ b/xbmc/windowing/gbm/drm/DRMConnector.cpp
+@@ -176,8 +176,10 @@ int ParseMaxFrlRate(const std::vector<uint8_t>& edid)
+ }
+ } // namespace
+ 
+-std::vector<uint8_t> CDRMConnector::GetEDID(bool refresh) const
++std::vector<uint8_t> CDRMConnector::GetEDID(bool refresh, uint64_t* publishedBlob) const
+ {
++  if (publishedBlob)
++    *publishedBlob = 0;
+ 
+   uint64_t blob_id = GetPropertyValue("EDID").value_or(0);
+   if (refresh)
+@@ -185,10 +187,15 @@ std::vector<uint8_t> CDRMConnector::GetEDID(bool refresh) const
+     // Refresh the published properties, not the physical link. Video startup
+     // must not force a new DDC probe while HDMI is changing modes.
+     auto* current = drmModeGetConnectorCurrent(m_fd,m_connector->connector_id);
+-    if (!current) return {};
++    if (!current)
++    {
++      if (publishedBlob)
++        *publishedBlob = UINT64_MAX;
++      return {};
++    }
+     const auto property = GetPropertyId("EDID");
+-    blob_id = 0;
+-    if (current->connection == DRM_MODE_CONNECTED)
++    blob_id = current->connection == DRM_MODE_DISCONNECTED ? 0 : UINT64_MAX;
++    if (property && current->connection == DRM_MODE_CONNECTED)
+     {
+       for (int i = 0; i < current->count_props; ++i)
+       {
+@@ -202,7 +209,9 @@ std::vector<uint8_t> CDRMConnector::GetEDID(bool refresh) const
+     drmModeFreeConnector(current);
+   }
+ 
+-  if (blob_id == 0)
++  if (publishedBlob)
++    *publishedBlob = blob_id;
++  if (!blob_id || blob_id == UINT64_MAX)
+   {
+     CLog::LogF(LOGDEBUG, "failed to find EDID property for connector: {}",
+                m_connector->connector_id);
+@@ -222,7 +231,6 @@ std::vector<uint8_t> CDRMConnector::GetEDID(bool refresh) const
+   auto edid = std::vector<uint8_t>(data, data + blob->length);
+ 
+   drmModeFreePropertyBlob(blob);
+-
+   return edid;
+ }
+ 
+diff --git a/xbmc/windowing/gbm/drm/DRMConnector.h b/xbmc/windowing/gbm/drm/DRMConnector.h
+index b185fe3..dd88257 100644
+--- a/xbmc/windowing/gbm/drm/DRMConnector.h
++++ b/xbmc/windowing/gbm/drm/DRMConnector.h
+@@ -39,7 +39,7 @@ public:
+   bool IsConnected() { return m_connector->connection == DRM_MODE_CONNECTED; }
+   bool CheckConnector(const drmModeModeInfo& mode);
+ 
+-  std::vector<uint8_t> GetEDID(bool refresh = false) const;
++  std::vector<uint8_t> GetEDID(bool refresh = false, uint64_t* publishedBlob = nullptr) const;
+ 
+   /*!
+    * \brief Max_FRL_Rate of the sink from the HDMI Forum block of the EDID, 0 if it does no FRL.

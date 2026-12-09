@@ -50,6 +50,10 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <iostream>
 #include <mutex>
 #include "windowing/gbm/ModeChangeHold.h"
+#include "windowing/gbm/TVLedEdidRecovery.h"
+#include <chrono>
+using KODI::WINDOWING::GBM::CTVLedEdidRecovery;
+using namespace std::chrono_literals;
 #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
 #include "cores/VideoPlayer/CB1ProcessingConfig.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
@@ -307,6 +311,12 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  bool DestroyOutputSurface(){m_eglContext.DestroySurface();return true;}
 };
 struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
+ CTVLedEdidRecovery m_tvLedEdidRecovery;
+ struct {void Set(std::chrono::milliseconds){}} m_lldvEdidRefresh;
+ CTVLedEdidRecovery::Result PollTVLedEdid(){return CTVLedEdidRecovery::Result::Failed;}
+ bool WaitForCommittedTVLedEdid(const VideoPicture&){return false;}
+ CTVLedEdidRecovery::Owner TVLedEdidOwner(const VideoPicture&)const{return {};}
+ void TrackTVLedEdid(CTVLedEdidRecovery::Owner){}
  int m_preparedCapture{};
  std::weak_ptr<int> m_nativeTestImage;
  bool m_captureActive{};
