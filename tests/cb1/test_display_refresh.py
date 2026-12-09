@@ -52,7 +52,7 @@ struct CDRMConnector {
  int m_fd=5;std::unique_ptr<drmModeConnector> m_connector=std::make_unique<drmModeConnector>();
  std::optional<uint64_t> GetPropertyValue(const char*) const{return 11;}
  uint32_t GetPropertyId(const char*) const{return 42;}
- std::vector<uint8_t> GetEDID(bool refresh=false)const METHOD
+ std::vector<uint8_t> GetEDID(bool refresh=false,uint64_t* publishedBlob=nullptr)const METHOD
 };
 int main(){
  CDRMConnector c;
@@ -61,11 +61,13 @@ int main(){
  assert((c.GetEDID(true)==std::vector<uint8_t>{3,4}));
  assert(!probes && queries==1 && kernel_dv);
  assert(freed_connectors==1 && freed_blobs==2);
- live.prop_values[1]=0;assert(c.GetEDID(true).empty());
+ uint64_t published=~0ull;
+ live.prop_values[1]=0;assert(c.GetEDID(true,&published).empty() && !published);
  assert(!probes && freed_connectors==2 && freed_blobs==2);
- live.count_props=0;live.prop_values[1]=22;assert(c.GetEDID(true).empty());
+ live.count_props=0;live.prop_values[1]=22;
+ assert(c.GetEDID(true,&published).empty() && published==UINT64_MAX);
  assert(freed_connectors==3 && freed_blobs==2);
- query_fails=true;assert(c.GetEDID(true).empty());
+ query_fails=true;assert(c.GetEDID(true,&published).empty() && published==UINT64_MAX);
  assert(freed_connectors==3 && freed_blobs==2);
  query_fails=false;live.count_props=2;blob_fails=true;assert(c.GetEDID(true).empty());
  assert(freed_connectors==4 && freed_blobs==2 && !probes && kernel_dv);
@@ -103,9 +105,10 @@ int main(){
 #include <mutex>
 #include <string>
 #include <vector>
-constexpr int LOGINFO=0;
+constexpr int LOGINFO=0, LOGDEBUG=1;
 namespace DVBRIDGE {
 template<class... T> void DiagnosticLog(T&&...) {}
+uint64_t DiagnosticNowMs(){return 100;}
 struct LldvDisplay {};
 LldvDisplay ReadLldvDisplay(const uint8_t*,size_t) {return {};}
 }
@@ -118,7 +121,7 @@ namespace UTILS {struct CDisplayInfo {
 };}
 struct Connector {
  std::vector<uint8_t> next; int reads{};
- std::vector<uint8_t> GetEDID(bool refresh) {assert(refresh); ++reads; return next;}
+ std::vector<uint8_t> GetEDID(bool refresh,uint64_t* blob) {assert(refresh); ++reads; *blob=next.empty()?0:22; return next;}
  unsigned GetId() const {return 7;}
  unsigned id=7;
  unsigned* GetConnectorId() {return &id;}
@@ -135,6 +138,10 @@ struct CWinSystemGbm {
  DVBRIDGE::LldvDisplay m_lldvDisplay;
  uint32_t m_lldvEdidConnector{};
  uint64_t m_lldvEdidGeneration{};
+ uint64_t m_publishedEdidBlob{};
+ std::string m_currentModeId,m_tvLedEdidMode;
+ struct {bool PublishedLoss(uint32_t,const std::vector<uint8_t>&,uint64_t){return false;}}
+   m_tvLedEdidRecovery;
  std::array<unsigned,10> m_lldvRejectedTimings{};
  bool RefreshDisplayInfoForVideo() METHOD
  std::string GetStudioDisplayModel(uint32_t connector,uint64_t generation) const MODEL

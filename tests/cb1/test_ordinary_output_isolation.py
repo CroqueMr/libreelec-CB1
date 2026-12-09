@@ -122,6 +122,10 @@ struct CWinSystemGbmEGLContext {
 };
 enum {DVBRIDGE_GAMUT_BT709=1,DVBRIDGE_GAMUT_BT2020=3};
 struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
+ bool m_dvEndPending=false;
+ bool WaitForCommittedTVLedEdid(const VideoPicture&){return false;}
+ int TVLedEdidOwner(const VideoPicture&)const{return 0;}
+ void TrackTVLedEdid(int){}
  enum class SDRBT2020Support { Available };
  SDRBT2020Support GetSDRBT2020Support()const{return SDRBT2020Support::Available;}
  bool SDRBT2020DeepColorSupported()const{return false;}
