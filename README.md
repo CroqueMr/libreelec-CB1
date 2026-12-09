@@ -29,7 +29,6 @@ If you want the familiar Kodi experience with high-fidelity Dolby Vision and ful
   <a href="#native-hdmi-compatibility">HDMI compatibility</a> ·
   <a href="#recommended-hardware">Recommended hardware</a> ·
   <a href="#dolby-vision-output-accuracy">Output accuracy</a> ·
-  <a href="#benchmarks-and-upscalers">Benchmarks and upscalers</a> ·
   <a href="#cb1-nscale">CB1 NScale</a> ·
   <a href="#cb1-studio">CB1 Studio</a> ·
   <a href="#add-ons">Add-ons</a> ·
@@ -39,17 +38,13 @@ If you want the familiar Kodi experience with high-fidelity Dolby Vision and ful
 
 ## Dolby Vision output accuracy
 
+DMDreview tested Dolby Vision Master Reference on LibreELEC R1.0.0 Beta5 against the AM6B+ and Dune using the same synthetic grayscale pattern. The chart shows how often the output differs from the reference in intensity and the two chroma components, and how large those differences are in 12-bit code values.
+
 <a href="https://www.youtube.com/watch?v=-9wbVaEgMX8">
   <img src="docs/cb1/images/dolby-vision-grayscale-comparison-studio.svg" alt="Independent grayscale comparison of Dolby Vision Master Reference, AM6B+ and Dune" width="100%">
 </a>
 
-*DMDreview’s synthetic grayscale test on LibreELEC R1.0.0 Beta5. Lower is better. Master Reference had the fewest samples differ from the reference in each of the three measured components.* [Watch the analysis](https://www.youtube.com/watch?v=-9wbVaEgMX8)
-
-## Benchmarks and upscalers
-
-- **Reference vs Master Reference** — image crops, amplified differences and GPU measurements from two matched film samples. [Image and performance report](docs/reports/master-reference-vs-standard-2026-10-21.md)
-- **Video upscalers** — matching live-action and animation crops, median and P95 GPU time, with Kodi Default identified. Choose one rule by resolution, frame rate or folder, or set one filter for all videos. [Settings and results](docs/cb1/PERFORMANCE-GUIDE.md#video-upscalers) · [AMD comparison PDF](docs/reports/upscaler-comparison-amd.pdf)
-- **FEL upscaling** — enlarges the enhancement layer during Dolby Vision reconstruction. [VAAPI, Bilinear and Reference GPU comparison](docs/cb1/FEL-UPSCALING.md)
+[Watch DMDreview’s analysis](https://www.youtube.com/watch?v=-9wbVaEgMX8)
 
 ## Player Information and Quick Switch
 
