@@ -88,7 +88,7 @@ struct CVideoPlayerAudio {
  struct {int samplerate=48000,codec=-10,channellayout=0,channels=0;} m_streaminfo;
  int m_speed=1000,m_synctype=SYNC_DISCON,m_prevsynctype=0,m_disconAdjustTimeMs=50;
  int m_syncState=IDVDStreamPlayer::SYNC_STARTING,m_disconAdjustCounter=0;
- bool m_displayReset=true,m_stalled=true,m_paused=false;double m_audioClock=0;
+ bool m_displayReset=true,m_stalled=true,m_paused=false,m_hasAudioTimestamp=false;double m_audioClock=0;
  Clock clock;Clock* m_pClock=&clock;Parent m_messageParent;
  DVDAudioFrame* watched=nullptr;std::unique_ptr<Codec> replacement;
  void OpenStream(int,std::unique_ptr<Codec> next) {
