@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess,tempfile,unittest
+from gui_composite_fixture import stereo_helpers
 from shipped_kodi import shipped_code
 from test_native_video_source import TREE,body
 
@@ -10,8 +11,9 @@ ROOT=Path(__file__).resolve().parents[2]
 class SDRFinalGUI(unittest.TestCase):
     def test_target_gamma_range_orientation_and_repeated_overlay(self):
         code=(ROOT/'CB1/tests/gui_final_hdr10.cpp').read_text()
-        code=code.replace('GUI_COMPOSITE_BODY',body(shipped_code('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp'),
-                           'void CWinSystemGbmGLESContext::CompositeGui()'))
+        window=shipped_code('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp')
+        code=code.replace('GUI_STEREO_HELPERS',stereo_helpers(window))
+        code=code.replace('GUI_COMPOSITE_BODY',body(window,'void CWinSystemGbmGLESContext::CompositeGui()'))
         code=code.replace('GUI_SHADER_ENABLE_BODY',body(shipped_code('xbmc/rendering/gles/GuiCompositeShaderGLES.cpp'),
                            'bool CGuiCompositeShaderGLES::OnEnabled()'))
         code=code.replace('GUI_HDR_TARGET_BODY',body(shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h'),

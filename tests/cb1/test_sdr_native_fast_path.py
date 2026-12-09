@@ -128,7 +128,6 @@ int main(){
             r=body(s,f"void C{p.stem}::ReleaseBuffer(")
             start=r.index("  buf.doviEnhancementBinding = {};")+len("  buf.doviEnhancementBinding = {};")
             release.append(r[start:r.index("#endif",start)])
-        self.assertEqual(*acquire)
         self.assertEqual(*release)
         code=r"""
 #include <memory>
@@ -142,9 +141,13 @@ struct VideoPicture{
 };
 namespace DVBRIDGE{bool IsSDRExpansionSource(const VideoPicture&p){return p.sdr;}}
 struct Slot{std::shared_ptr<VideoPicture> doviSourcePicture,recycledSDRPicture;}buf;
-void add(const VideoPicture& picture){ ACQUIRE }
+bool m_p20IPT=false,m_passthroughHDR=false;
+void P20Signal(VideoPicture&,bool){assert(false && "unexpected P20 rewrite during SDR buffer reuse");}
+void addGL(const VideoPicture& picture){ ACQUIRE_GL }
+void addGLES(const VideoPicture& picture){ ACQUIRE_GLES }
 void retire(){ RELEASE }
-int main(){
+void checkLease(void (*add)(const VideoPicture&)){
+ buf={};
  VideoPicture p;p.value=1;add(p);auto ptr=buf.doviSourcePicture.get();std::weak_ptr<VideoPicture> lifetime=buf.doviSourcePicture;
  retire();assert(!lifetime.expired());p.value=2;add(p);
  assert(buf.doviSourcePicture.get()==ptr && buf.doviSourcePicture->value==2);
@@ -153,7 +156,8 @@ int main(){
  retire();p.sdr=false;p.value=4;add(p);
  assert(buf.doviSourcePicture->value==4 && !buf.recycledSDRPicture);
 }
-""".replace("ACQUIRE",acquire[0]).replace("RELEASE",release[0])
+int main(){checkLease(addGL);checkLease(addGLES);}
+""".replace("ACQUIRE_GLES",acquire[1]).replace("ACQUIRE_GL",acquire[0]).replace("RELEASE",release[0])
         with tempfile.TemporaryDirectory() as root:
             exe=Path(root)/"lease"
             build=subprocess.run(["c++","-std=c++20","-x","c++","-","-o",str(exe)],input=code,text=True,capture_output=True)

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* The Python runner supplies the actual shipped CompositeGui body. */
+/* The Python runners supply the shipped CompositeGui body and stereo helper. */
 #include <EGL/egl.h>
 #include <GLES3/gl31.h>
 #include <array>
@@ -12,6 +12,7 @@
 #include <sstream>
 #include <string>
 #include "cb1_dv_enhanced_shader.h"
+#include "rendering/RenderSystemTypes.h"
 #include "windowing/gbm/SDROutputGamut.h"
 #define HAVE_DVBRIDGE 1
 
@@ -119,7 +120,14 @@ template<class Policy> pl_color_primaries cb1_display_primaries(const Policy* po
     policy->tv.gamut==DVBRIDGE_GAMUT_P3_D65?PL_COLOR_PRIM_DISPLAY_P3:PL_COLOR_PRIM_BT_2020;}
 ColorMatrix pl_get_color_mapping_matrix(pl_color_primaries,const pl_color_primaries*,int)
 {return {{{1,0,0},{0,1,0},{0,0,1}}};}
+struct CGraphicContext {
+  RenderStereoMode mode=RenderStereoMode::OFF;
+  RenderStereoMode GetStereoMode() const {return mode;}
+};
+GUI_STEREO_HELPERS
 struct CWinSystemGbmGLESContext {
+  CGraphicContext context;
+  CGraphicContext& GetGfxContext(){return context;}
   GUIFramebuffer m_guiFbo,m_dvPQSubtitleFbo;
   bool m_guiWillRender=true,m_guiFboClean=false,m_dvNativeGui=false;
   bool m_hdrConversion=true,m_sdrConversion=false,m_dvFrame=true,limited=false;
@@ -270,6 +278,30 @@ int main(int argc,char** argv)
   for(unsigned i=0;i<width*height;i++)if(gui[i*4+3]==0){
     if(actual[i*4+3]!=0){std::cerr<<"transparent compute GUI performed "<<actual[i*4+3]<<" transfer fetches\n";++failures;}
     for(unsigned c=0;c<3;c++)assert(actual[i*4+c]==float((c+1)*.2));
+  }
+  // Native split stereo leaves an eye's viewport and scissor active before the final draw.
+  for (auto mode : {RenderStereoMode::SPLIT_HORIZONTAL, RenderStereoMode::SPLIT_VERTICAL})
+  {
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0,0,0,0);
+    glClear(GL_COLOR_BUFFER_BIT);
+    const auto eye = mode == RenderStereoMode::SPLIT_HORIZONTAL ?
+        std::array<GLint,4>{0,0,width,height/2} : std::array<GLint,4>{0,0,width/2,height};
+    glViewport(eye[0], eye[1], eye[2], eye[3]);
+    glScissor(eye[0], eye[1], eye[2], eye[3]);
+    glEnable(GL_SCISSOR_TEST);
+
+    CWinSystemGbmGLESContext window;
+    window.m_hdrConversion = false;
+    window.context.mode = mode;
+    window.CompositeGui();
+
+    glReadPixels(0,0,width,height,GL_RGBA,GL_FLOAT,actual.data());
+    assert(std::abs(actual[4]-.8f)<.001f);
+    assert(std::abs(actual[(width+4)*4]-.4f)<.001f && "the final GUI lost the other eye");
+    std::array<GLint,4> restored{};
+    glGetIntegerv(GL_VIEWPORT, restored.data());
+    assert(restored == eye && glIsEnabled(GL_SCISSOR_TEST));
   }
   assert(glGetError()==GL_NO_ERROR);
   if(failures)return 1;

@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
+from gui_composite_fixture import stereo_helpers
 from shipped_kodi import shipped_code
 from test_native_video_source import body
 
@@ -38,6 +39,7 @@ class HDR10FinalGUI(unittest.TestCase):
         native = shipped_code('xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp')
         composite = body(native, 'void CWinSystemGbmGLESContext::CompositeGui()')
         source = (ROOT / 'CB1/tests/gui_final_hdr10.cpp').read_text()
+        source = source.replace('GUI_STEREO_HELPERS', stereo_helpers(native))
         source = source.replace('GUI_COMPOSITE_BODY', composite)
         shader = shipped_code('xbmc/rendering/gles/GuiCompositeShaderGLES.cpp')
         source = source.replace('GUI_SHADER_ENABLE_BODY',

@@ -26,6 +26,7 @@ class BlurayDisplayCapabilities(unittest.TestCase):
         caps = body(gbm, signature) if signature in gbm else '{return 0x0f;}'
         update = body(gbm, 'void CWinSystemGbm::UpdateResolutions()')
         self.compile_run(r'''
+#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <cmath>
@@ -60,6 +61,7 @@ struct DRM {
 };
 struct CWinSystemGbm {
  DRM drm;DRM* m_DRM=&drm;std::atomic<uint32_t> m_bluray3DDisplayCapabilities{0};
+ std::atomic<bool> m_hasStereoDisplayMode{false};
  void UpdateResolutions() UPDATE
 };
 int main(){
@@ -84,15 +86,26 @@ int main(){
  assert(Bluray3DDisplayCapabilities({halfTB,ntsc720})==1);
  CWinSystemGbm output;output.drm.modes={mono,fp,ntsc720,pal720};
  unsigned duringPublication=0;
- CDisplaySettings::observer=[&]{++duringPublication;assert(output.m_bluray3DDisplayCapabilities.load()==3);};
+ CDisplaySettings::observer=[&]{
+  ++duringPublication;
+  assert(output.m_bluray3DDisplayCapabilities.load()==3);
+  assert(output.m_hasStereoDisplayMode.load());
+ };
  output.UpdateResolutions();assert(duringPublication>=5);
  CDisplaySettings::observer={};output.drm.modes={mono};output.UpdateResolutions();
  assert(output.m_bluray3DDisplayCapabilities.load()==0);
+ assert(!output.m_hasStereoDisplayMode.load());
+ output.drm.modes={integer24};output.UpdateResolutions();
+ assert(output.m_bluray3DDisplayCapabilities.load()==0);
+ assert(output.m_hasStereoDisplayMode.load());
+ output.drm.modes={interlaced};output.UpdateResolutions();
+ assert(!output.m_hasStereoDisplayMode.load());
  // An empty enumeration must not reinterpret the current arrangement as a capability.
  output.drm.modes={fp,ntsc720,pal720};output.UpdateResolutions();
  assert(output.m_bluray3DDisplayCapabilities.load()==3);
  output.drm.modes={};output.drm.current=fp;output.UpdateResolutions();
  assert(output.m_bluray3DDisplayCapabilities.load()==0);
+ assert(!output.m_hasStereoDisplayMode.load());
 }
 '''.replace('CAPS', caps).replace('UPDATE', update))
 

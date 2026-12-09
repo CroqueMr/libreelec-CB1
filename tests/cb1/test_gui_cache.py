@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from gui_composite_fixture import stereo_helpers
 from shipped_kodi import shipped_code
 from test_native_video_source import body
 
@@ -46,7 +47,10 @@ constexpr int LOGERROR=0,LOGDEBUG=1,LOGINFO=2;
 constexpr int DIRTYREGION_SOLVER_FILL_VIEWPORT_ALWAYS=0,DIRTYREGION_SOLVER_FILL_VIEWPORT_ON_CHANGE=3;
 unsigned binds=0,clears=0;
 constexpr int GL_SCISSOR_TEST=7;
-void glEnable(int cap){assert(cap==GL_SCISSOR_TEST);}
+bool scissorEnabled=false;
+bool glIsEnabled(int cap){assert(cap==GL_SCISSOR_TEST);return scissorEnabled;}
+void glEnable(int cap){assert(cap==GL_SCISSOR_TEST);scissorEnabled=true;}
+void glDisable(int cap){assert(cap==GL_SCISSOR_TEST);scissorEnabled=false;}
 void glGetIntegerv(int,int*){}void glClearColor(float,float,float,float){}void glClear(int){++clears;}
 struct CLog{template<class...T>static void Log(T...){}};
 namespace KODI::RENDERING::CAPTURE {enum class CaptureContent {VIDEO,COMPOSITE};}
@@ -82,6 +86,13 @@ struct FBO {
  void Cleanup(){}bool Initialize(){return true;}bool CreateAndBindToTexture(int,int,int,int){return true;}
  bool AttachDepthBuffer(int,int){return true;}
 };
+enum class RenderStereoMode {OFF, SPLIT_HORIZONTAL, SPLIT_VERTICAL};
+struct CGraphicContext {
+ bool fullscreen=true;bool IsFullScreenVideo()const{return fullscreen;}
+ CRect GetScissors()const{return {};}CRect StereoCorrection(CRect r)const{return r;}
+ RenderStereoMode GetStereoMode()const{return RenderStereoMode::OFF;}
+};
+@STEREO_HELPERS@
 struct DRM{void* GetVideoPlane(){return nullptr;}void* GetGuiPlane(){return nullptr;}};
 struct CDVBridgeGLES {
  static bool CanComposeSDRGUI(bool enabled,bool hdr,bool capturing,int w,int h,unsigned pq){return enabled&&!hdr&&!capturing&&w>0&&h>0&&!pq;}
@@ -99,9 +110,9 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  bool UseLimitedColor()const{return false;}
  bool SetGuiCompositing(int){assert(false);return false;}
  struct State{bool captured=true;bool Captured()const{return captured;}}m_dvState;
- struct Gfx{bool fullscreen=true;bool IsFullScreenVideo()const{return fullscreen;}
- CRect GetScissors()const{return {};}CRect StereoCorrection(CRect r)const{return r;}}gfx;
- const auto& GetGfxContext()const{return gfx;}
+ CGraphicContext gfx;
+ CGraphicContext& GetGfxContext(){return gfx;}
+ const CGraphicContext& GetGfxContext()const{return gfx;}
  DRM drm;DRM* m_DRM=&drm;DVBRIDGE::DiagnosticInterval m_dvGuiDiagnostic;
  bool GetEnabledFrontToBackRendering()const{return false;}
  bool HasDVBridgeScreenshot()const{return false;}bool BeginDVPQSubtitle(){return false;}void EndDVPQSubtitle(){}
@@ -197,6 +208,7 @@ int main(){
 }
 '''
         for key,value in {'CAPABILITY':capability,'BEGIN':body(source,'bool CWinSystemGbmGLESContext::BeginGuiComposite('),
+                          'STEREO_HELPERS':stereo_helpers(source, clear=True),
                           'END':body(source,'void CWinSystemGbmGLESContext::EndGuiComposite()'),
                           'AVAILABLE':available[0] if available else '', 'OVERLAY':overlay,'ROUTE':route,
                           'TRANSFER':transfer}.items():
