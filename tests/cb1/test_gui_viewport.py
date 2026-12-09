@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from gui_composite_fixture import stereo_helpers
 from test_native_video_source import TREE, body
 
 
@@ -31,7 +32,10 @@ constexpr int LOGERROR=1,LOGDEBUG=2,LOGINFO=3;
 std::array<int,4> viewport{},scissor{};
 unsigned queries=0;
 constexpr int GL_SCISSOR_TEST=7;
-void glEnable(int cap){assert(cap==GL_SCISSOR_TEST);}
+bool scissorEnabled=false;
+bool glIsEnabled(int cap){assert(cap==GL_SCISSOR_TEST);return scissorEnabled;}
+void glEnable(int cap){assert(cap==GL_SCISSOR_TEST);scissorEnabled=true;}
+void glDisable(int cap){assert(cap==GL_SCISSOR_TEST);scissorEnabled=false;}
 void glGetIntegerv(int key,int* out){++queries;if(key==GL_VIEWPORT)std::copy(viewport.begin(),viewport.end(),out);else *out=71;}
 namespace DVBRIDGE {
 @INTERVAL@;
@@ -67,6 +71,13 @@ struct CServiceBroker {
  struct GUI {GUI& GetWindowManager(){return *this;}void MarkDirty(){assert(false);}};
  static GUI* GetGUI(){static GUI gui;return &gui;}
 };
+enum class RenderStereoMode {OFF, SPLIT_HORIZONTAL, SPLIT_VERTICAL};
+struct CGraphicContext {
+ CRect clip{0,0,3840,2160};CRect GetScissors()const{return clip;}
+ CRect StereoCorrection(CRect value)const{return value;}
+ RenderStereoMode GetStereoMode()const{return RenderStereoMode::OFF;}
+};
+@STEREO_HELPERS@
 struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  int m_nWidth=3840,m_nHeight=2160,m_guiFboWidth=3840,m_guiFboHeight=2160;
  FBO m_guiFbo,m_dvPQSubtitleFbo;
@@ -84,11 +95,8 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  CRect m_dvSubtitleBounds;
  DVBRIDGE::DiagnosticInterval m_dvGuiDiagnostic;
  struct State{bool captured=true;bool Captured(){return captured;}}m_dvState;
- struct Context{
-  CRect clip{0,0,3840,2160};CRect GetScissors()const{return clip;}
-  CRect StereoCorrection(CRect value)const{return value;}
- }context;
- const Context& GetGfxContext(){return context;}
+ CGraphicContext context;
+ CGraphicContext& GetGfxContext(){return context;}
  bool GetEnabledFrontToBackRendering(){return false;}
  bool HasDVBridgeScreenshot(){return false;}bool BeginDVPQSubtitle(){return false;}void EndDVPQSubtitle(){}
  bool BeginGuiComposite(bool guiWillRender) @BEGIN@
@@ -147,6 +155,7 @@ int main(){
             'SET': body(renderer, 'void CRenderSystemGLES::SetViewPort('),
             'SCISSORS': body(renderer, 'void CRenderSystemGLES::SetScissors('),
             'BIND': body(fbo, 'bool CFrameBufferObject::BeginRender('),
+            'STEREO_HELPERS': stereo_helpers(window, clear=True),
             'BEGIN': body(window, 'bool CWinSystemGbmGLESContext::BeginGuiComposite('),
             'INTERVAL': 'class DiagnosticInterval'+body(
                 (TREE/'xbmc/utils/DVBridgeDiagnosticState.h').read_text(), 'class DiagnosticInterval'),

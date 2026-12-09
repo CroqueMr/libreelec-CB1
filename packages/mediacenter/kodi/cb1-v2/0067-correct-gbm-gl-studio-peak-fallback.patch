@@ -1,0 +1,39 @@
+From 0c8835faf64a8bed19e0d322f4d2d3049154aace Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 14:47:17 +0100
+Subject: [PATCH] GBM: return three Studio peak values in the OpenGL fallback
+
+---
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp | 2 +-
+ xbmc/windowing/gbm/WinSystemGbmGLContext.h   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index 7189a0d..cc6d1e5 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -4049,7 +4049,7 @@ std::array<float, 3> KODI::WINDOWING::GBM::StudioDynamicPeak(CWinSystemBase& win
+     const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
+ {
+   auto* gbm = dynamic_cast<CWinSystemGbmGLContext*>(&window);
+-  return gbm ? gbm->StudioDynamicPeak(id) : std::array<float, 2>{};
++  return gbm ? gbm->StudioDynamicPeak(id) : std::array<float, 3>{};
+ }
+ 
+ float KODI::WINDOWING::GBM::StudioOutputPeak(CWinSystemBase& window, const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id)
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.h b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+index f421948..1d4a266 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+@@ -194,7 +194,7 @@ public:
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ? m_dvBridge->StudioSourcePeak() : -1.0f; }
+   std::array<float, 3> StudioDynamicPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ?
+-      m_dvBridge->StudioDynamicPeak() : std::array<float, 2>{}; }
++      m_dvBridge->StudioDynamicPeak() : std::array<float, 3>{}; }
+   float StudioOutputPeak(const KODI::RENDERING::CAPTURE::StudioFrameIdentity& id) const
+   { return m_dvBridge && HasDVBridgeScreenshot() && m_dvBridge->StudioScreenshotIdentity() == id ? m_dvBridge->StudioOutputPeak() : -1.0f; }
+   bool IsDVBridgeScreenshotSDR() const
+-- 
+2.43.0
+

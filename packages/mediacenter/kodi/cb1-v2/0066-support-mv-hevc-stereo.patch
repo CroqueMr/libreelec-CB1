@@ -1,0 +1,2303 @@
+From 2ec7d47479b9ed955a3bf416d8fdb4946d14a881 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 14:43:39 +0100
+Subject: [PATCH] VideoPlayer: decode and render MV-HEVC stereo
+
+Port Hades v1.3.2 two-view detection, in-band parameter recovery,
+metadata-preserving packing and per-eye Dolby Vision reconstruction.
+
+Reopen from the first base random-access packet only. Use decoded eye
+order, discard unmatched timestamps and preserve the base view in 2D
+when the second view cannot be produced. Keep the existing MVC path.
+
+Use the real GBM 3D mode list. P20.0 reconstructs per eye through EGL
+and libplacebo, with HDR10 when the output can carry PQ at 10 bits or an
+SDR fallback. P20.4 uses the compatible HLG base. Keep both out of native
+Dolby Vision transport admission and TV-led recovery.
+
+Based-on: LibreELEC Hades v1.3.2 (7ec96f132bbe886883edcd80c178c5222bf28e5e)
+Original changes: Hades 9112, 9207, 9208, 9211, 9286 and 9287
+---
+ .../VideoPlayer/DVDCodecs/DVDFactoryCodec.cpp |  19 +
+ .../DVDCodecs/Video/CMakeLists.txt            |   6 +-
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp   |  75 ++-
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.h     |   5 +
+ .../DVDCodecs/Video/DVOutputSelection.h       |   2 +
+ .../DVDCodecs/Video/DVPlaybackPolicy.h        |   6 +
+ .../DVDCodecs/Video/MVHEVCFramePacker.cpp     | 189 ++++++
+ .../DVDCodecs/Video/MVHEVCFramePacker.h       |  36 ++
+ .../DVDDemuxers/DVDDemuxFFmpeg.cpp            | 147 ++++-
+ .../VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h  |   5 +
+ xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h   | 542 ++++++++++++++++++
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        |   3 +-
+ .../VideoPlayer/VideoRenderers/CMakeLists.txt |   4 +-
+ .../VideoRenderers/LinuxRendererGLES.cpp      | 157 +++++
+ .../VideoRenderers/LinuxRendererGLES.h        |   4 +
+ .../VideoRenderers/P20GLESRenderer.cpp        | 306 ++++++++++
+ .../VideoRenderers/P20GLESRenderer.h          |  70 +++
+ xbmc/windowing/WinSystem.h                    |   2 +
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |   4 +
+ xbmc/windowing/gbm/WinSystemGbm.h             |   5 +
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp  |  23 +-
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp |  78 ++-
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.h  |   1 +
+ 23 files changed, 1671 insertions(+), 18 deletions(-)
+ create mode 100644 xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.cpp
+ create mode 100644 xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.h
+ create mode 100644 xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h
+ create mode 100644 xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp
+ create mode 100644 xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.h
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.cpp
+index 2947b41..feed745 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.cpp
+@@ -34,6 +34,7 @@
+ #include <utility>
+ #ifdef HAVE_DVBRIDGE
+ #include "Video/DVPlaybackPolicy.h"
++#include "windowing/WinSystem.h"
+ #endif
+ 
+ //------------------------------------------------------------------------------
+@@ -74,6 +75,24 @@ std::unique_ptr<CDVDVideoCodec> CDVDFactoryCodec::CreateVideoCodec(CDVDStreamInf
+     return nullptr;
+   }
+ 
++  // The proprietary Profile 20 base view is IPT-PQ, even when only one eye
++  // is decoded. It needs the software-plane reconstruction path.
++  if (hint.codec == AV_CODEC_ID_HEVC && hint.dovi.dv_profile == 20 &&
++      hint.dovi.dv_bl_signal_compatibility_id == 0)
++  {
++#ifdef HAVE_DVBRIDGE
++    const auto* window = CServiceBroker::GetWinSystem();
++    if (window && window->SupportsP20Compatibility())
++    {
++      hint.codecOptions |= CODEC_FORCE_SOFTWARE;
++      pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);
++      return pCodec->Open(hint, options) ? std::move(pCodec) : nullptr;
++    }
++#endif
++    CLog::Log(LOGERROR, "MV-HEVC: Dolby Vision Profile 20 IPT-PQ reconstruction is unavailable");
++    return nullptr;
++  }
++
+   // Native multiview packing requires CPU-readable frames from the FFmpeg codec.
+   if (hint.multiview)
+   {
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/CMakeLists.txt b/xbmc/cores/VideoPlayer/DVDCodecs/Video/CMakeLists.txt
+index da574ad..83c9903 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/CMakeLists.txt
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/CMakeLists.txt
+@@ -1,13 +1,15 @@
+ set(SOURCES AddonVideoCodec.cpp
+             DVDVideoCodec.cpp
+             DVDVideoCodecFFmpeg.cpp
+-            MultiviewFramePairer.cpp)
++            MultiviewFramePairer.cpp
++            MVHEVCFramePacker.cpp)
+ 
+ set(HEADERS AddonVideoCodec.h
+             DVDVideoCodec.h
+             DVDVideoCodecFFmpeg.h
+             DVDVideoPP.h
+-            MultiviewFramePairer.h)
++            MultiviewFramePairer.h
++            MVHEVCFramePacker.h)
+ 
+ if(TARGET ffmpeg::libpostproc)
+   list(APPEND SOURCES DVDVideoPPFFmpeg.cpp)
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+index e336f4c..1820029 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+@@ -506,12 +506,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
+ 
+   m_multiview = false;
+   m_multiviewPairer.Reset();
++  m_mvHevcPacker.Reset();
++  m_mvHevcBaseView = -1;
+   m_stereoMode.clear();
+   if (hints.multiview)
+   {
+     // Ask for every coded view rather than just the base layer. The views come
+-    // out as separate frames sharing one pts; the filter graph packs them side
+-    // by side into the layout the demuxer already advertised.
++    // out as separate frames sharing one PTS. MV-HEVC packing preserves the
++    // base view's Dolby Vision side data.
+     if (av_opt_set(m_pCodecContext, "view_ids", "-1", AV_OPT_SEARCH_CHILDREN) < 0)
+     {
+       CLog::Log(LOGWARNING,
+@@ -635,6 +637,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
+ 
+ void CDVDVideoCodecFFmpeg::Dispose()
+ {
++  m_mvHevcPacker.Reset();
+ #ifdef HAVE_DVBRIDGE
+   m_dvPending.clear();
+   m_dvFel.reset();
+@@ -1203,6 +1206,15 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+ 
+   if (ret == AVERROR_EOF)
+   {
++    if (PacksMVHEVC())
++    {
++      const auto result = GetMVHEVCPicture(nullptr, pVideoPicture);
++      if (result != VC_NONE)
++        return result;
++      m_eof = true;
++      return VC_EOF;
++    }
++
+     // next drain hw accel or filter
+     if (m_pHardware)
+     {
+@@ -1347,6 +1359,10 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+ 
+     return ret == VC_BUFFER && continueBaseDrain ? VC_NONE : ret;
+   }
++  else if (PacksMVHEVC())
++  {
++    return GetMVHEVCPicture(m_pDecodedFrame, pVideoPicture);
++  }
+   // process filters for sw decoding
+   else
+   {
+@@ -1404,6 +1420,48 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
+   return VC_NONE;
+ }
+ 
++bool CDVDVideoCodecFFmpeg::PacksMVHEVC() const
++{
++  return m_multiview && m_hints.codec == AV_CODEC_ID_HEVC;
++}
++
++CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetMVHEVCPicture(AVFrame* frame,
++                                                            VideoPicture* picture)
++{
++#if FFMPEG_HAVE_MULTIVIEW
++  if (frame && m_mvHevcBaseView < 0)
++  {
++    unsigned count{0};
++    int64_t first{-1};
++    if (av_opt_get_array_size(m_pCodecContext, "view_ids_available", AV_OPT_SEARCH_CHILDREN,
++                              &count) >= 0 &&
++        count > 0 &&
++        av_opt_get_array(m_pCodecContext, "view_ids_available", AV_OPT_SEARCH_CHILDREN, 0, 1,
++                         AV_OPT_TYPE_INT64, &first) >= 0)
++      m_mvHevcBaseView = static_cast<int>(first);
++  }
++#endif
++
++  const bool baseOnRight = m_hints.stereo_mode == "right_left";
++  const int result = frame ? m_mvHevcPacker.Push(frame, m_pFrame, m_mvHevcBaseView, baseOnRight)
++                           : m_mvHevcPacker.Drain(m_pFrame, baseOnRight);
++  if (result < 0)
++  {
++    CLog::Log(LOGERROR, "MV-HEVC: could not pack the decoded views ({})", result);
++    return VC_ERROR;
++  }
++  if (result == 0)
++    return VC_NONE;
++
++  if (m_pFrame->pts != AV_NOPTS_VALUE)
++  {
++    if (m_dropCtrl.m_lastPTS == AV_NOPTS_VALUE)
++      m_dropCtrl.Reset(true);
++    UpdateDropControl(m_pFrame->pts);
++  }
++  return SetPictureParams(picture) ? VC_PICTURE : VC_ERROR;
++}
++
+ void CDVDVideoCodecFFmpeg::UpdateDropControl(int64_t pts)
+ {
+   if (m_pCodecContext->skip_frame > AVDISCARD_DEFAULT)
+@@ -1476,6 +1534,8 @@ void CDVDVideoCodecFFmpeg::Reset()
+ 
+   m_filters = "";
+   m_multiviewPairer.Reset();
++  m_mvHevcPacker.Reset();
++  m_mvHevcBaseView = -1;
+   FilterClose();
+   m_dropCtrl.Reset(false);
+ }
+@@ -1693,6 +1753,17 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
+   pVideoPicture->qscale_type = 0;
+ 
+   pVideoPicture->hdrType = m_hints.hdrType;
++  if (m_hints.codec == AV_CODEC_ID_HEVC && m_hints.dovi.dv_profile == 20 &&
++      m_hints.dovi.dv_bl_signal_compatibility_id == 4)
++  {
++    // Preserve the Dolby configuration for diagnostics, while presenting the
++    // compatible base layer through the ordinary HLG output.
++    pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HLG;
++    pVideoPicture->color_primaries = AVCOL_PRI_BT2020;
++    pVideoPicture->m_originalColorPrimaries = AVCOL_PRI_BT2020;
++    pVideoPicture->color_transfer = AVCOL_TRC_ARIB_STD_B67;
++    pVideoPicture->color_space = AVCOL_SPC_BT2020_NCL;
++  }
+ #ifdef HAVE_DVBRIDGE
+   bool retainStaticDV = m_dvNativeOutput;
+ #endif
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.h
+index b8b5b98..8026ca6 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.h
+@@ -11,6 +11,7 @@
+ #include "DVDVideoCodec.h"
+ #include "DVDVideoPP.h"
+ #include "MultiviewFramePairer.h"
++#include "MVHEVCFramePacker.h"
+ #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
+ #include "cores/VideoPlayer/DVDStreamInfo.h"
+ 
+@@ -72,6 +73,8 @@ protected:
+   std::optional<AVMasteringDisplayMetadata> m_sourceMasteringMetadata;
+   std::optional<AVContentLightMetadata> m_sourceLightMetadata;
+   CDVDVideoCodec::VCReturn GetBasePicture(VideoPicture* picture);
++  CDVDVideoCodec::VCReturn GetMVHEVCPicture(AVFrame* frame, VideoPicture* picture);
++  bool PacksMVHEVC() const;
+ #ifdef HAVE_DVBRIDGE
+   std::shared_ptr<dvbridge_fel> m_dvFel;
+   std::deque<std::shared_ptr<VideoPicture>> m_dvPending;
+@@ -122,6 +125,8 @@ protected:
+ 
+   //! Eyes are coded as separate views and are packed side by side by the filter graph.
+   bool m_multiview = false;
++  int m_mvHevcBaseView{-1};
++  CMVHEVCFramePacker m_mvHevcPacker;
+   CMultiviewFramePairer m_multiviewPairer; //!< routes the views to the graph's two inputs
+   std::string m_stereoMode; //!< mode the packed frame is in, empty when not stereoscopic
+ 
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
+index 7a11a91..7cc2474 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h
+@@ -25,6 +25,8 @@ struct OutputSelection
+ 
+ inline bool WantsPlayerLedResolution(const OutputPreferences& prefs, const VideoPicture* picture)
+ {
++  if (picture && picture->doviSourceInfo.profile == 20)
++    return false;
+   if (!picture || picture->doviSourceInfo.profile ||
+       picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+     return prefs.output == OutputMode::PlayerLed && !prefs.hdr10TransportFallback;
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h
+index 2fc4cc8..1225224 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h
+@@ -8,6 +8,12 @@ class VideoPicture;
+ 
+ namespace DVBRIDGE
+ {
++// P20.0 carries IPT-PQ rather than a directly displayable base layer.
++constexpr bool P20IPT(unsigned profile, unsigned compatibility)
++{
++  return profile == 20 && compatibility == 0;
++}
++
+ enum class NativeHDRSignal { None, HDR10, HLG, Unknown };
+ inline std::atomic<int> modeChangeResolution{-1};
+ inline std::atomic<NativeHDRSignal> modeChangeNativeHDR{NativeHDRSignal::None};
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.cpp
+new file mode 100644
+index 0000000..b2d1e71
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.cpp
+@@ -0,0 +1,189 @@
++/*
++ *  Copyright (C) 2026 Team Kodi
++ *  Copyright (C) 2026 LibreELEC Hades
++ *  This file is part of Kodi - https://kodi.tv
++ *
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ *  See LICENSES/README.md for more information.
++ */
++
++#include "MVHEVCFramePacker.h"
++
++#include "cores/FFmpeg.h"
++
++#include <climits>
++#include <cstring>
++
++extern "C"
++{
++#include <libavutil/dict.h>
++#include <libavutil/error.h>
++#include <libavutil/imgutils.h>
++#include <libavutil/pixdesc.h>
++#include <libavutil/rational.h>
++#include <libavutil/stereo3d.h>
++}
++
++namespace
++{
++int ViewId(const AVFrame* frame)
++{
++#if FFMPEG_HAVE_MULTIVIEW
++  const auto* side = av_frame_get_side_data(frame, AV_FRAME_DATA_VIEW_ID);
++  if (side && side->size >= sizeof(int))
++  {
++    int id;
++    std::memcpy(&id, side->data, sizeof(id));
++    return id;
++  }
++#else
++  (void)frame;
++#endif
++  return -1;
++}
++
++bool BaseOnRight(const AVFrame* base, bool containerRight)
++{
++  const auto* side = av_frame_get_side_data(base, AV_FRAME_DATA_STEREO3D);
++  if (side && side->size >= sizeof(AVStereo3D))
++  {
++    const auto* stereo = reinterpret_cast<const AVStereo3D*>(side->data);
++    if (stereo->type == AV_STEREO3D_FRAMESEQUENCE)
++    {
++      if (stereo->view == AV_STEREO3D_VIEW_LEFT)
++        return false;
++      if (stereo->view == AV_STEREO3D_VIEW_RIGHT)
++        return true;
++    }
++  }
++  return containerRight;
++}
++
++bool WholeView(const AVFrame* frame)
++{
++  return !frame->crop_left && !frame->crop_right && !frame->crop_top && !frame->crop_bottom;
++}
++
++// Based on Hades' CMultiviewPacker::Pack (patches 9112 and 9208).
++int Pack(const AVFrame* base, const AVFrame* other, AVFrame* output, bool containerRight)
++{
++  auto format = static_cast<AVPixelFormat>(base->format);
++  const auto* layout = av_pix_fmt_desc_get(format);
++  if (!layout || (layout->flags & (AV_PIX_FMT_FLAG_HWACCEL | AV_PIX_FMT_FLAG_PAL |
++                                   AV_PIX_FMT_FLAG_BITSTREAM)) ||
++      !WholeView(base) || base->width <= 0 || base->width > INT_MAX / 2 || base->height <= 0 ||
++      base->width % (1 << layout->log2_chroma_w))
++    return AVERROR(EINVAL);
++
++  av_frame_unref(output);
++  output->format = base->format;
++  output->width = 2 * base->width;
++  output->height = base->height;
++  int result = av_frame_get_buffer(output, 0);
++  if (result >= 0)
++    result = av_frame_copy_props(output, base);
++  if (result < 0)
++  {
++    av_frame_unref(output);
++    return result;
++  }
++
++  if (!other)
++    other = base;
++  const bool right = BaseOnRight(base, containerRight);
++  const AVFrame* views[] = {right ? other : base, right ? base : other};
++  for (int eye = 0; eye < 2; ++eye)
++  {
++    uint8_t* dest[4]{};
++    const uint8_t* src[4]{};
++    for (int plane = 0; plane < 4; ++plane)
++    {
++      if (!output->data[plane])
++        continue;
++      const int bytes = av_image_get_linesize(format, base->width, plane);
++      if (bytes <= 0 || !views[eye]->data[plane] || views[eye]->linesize[plane] < bytes ||
++          output->linesize[plane] / 2 < bytes)
++      {
++        av_frame_unref(output);
++        return AVERROR(EINVAL);
++      }
++      dest[plane] = output->data[plane] + eye * bytes;
++      src[plane] = views[eye]->data[plane];
++    }
++    av_image_copy(dest, output->linesize, src, views[eye]->linesize,
++                  format, base->width, base->height);
++  }
++
++  const auto sar = base->sample_aspect_ratio;
++  output->sample_aspect_ratio =
++      av_mul_q(sar.num > 0 && sar.den > 0 ? sar : AVRational{1, 1}, AVRational{1, 2});
++  if (output->pts != AV_NOPTS_VALUE)
++    output->best_effort_timestamp = output->pts;
++#if FFMPEG_HAVE_MULTIVIEW
++  av_frame_remove_side_data(output, AV_FRAME_DATA_VIEW_ID);
++#endif
++  av_frame_remove_side_data(output, AV_FRAME_DATA_STEREO3D);
++  result = av_dict_set(&output->metadata, "stereo_mode", "left_right", 0);
++  if (result < 0)
++  {
++    av_frame_unref(output);
++    return result;
++  }
++  return 1;
++}
++} // namespace
++
++CMVHEVCFramePacker::~CMVHEVCFramePacker()
++{
++  av_frame_free(&m_base);
++}
++
++int CMVHEVCFramePacker::Push(AVFrame* decoded, AVFrame* output, int baseView, bool baseOnRight)
++{
++  const int view = ViewId(decoded);
++  if (view >= 0 && m_firstView < 0)
++    m_firstView = view;
++
++  if (view >= 0 && view != (baseView >= 0 ? baseView : m_firstView))
++  {
++    int result = 0;
++    if (m_base && m_base->buf[0] && m_base->pts == decoded->pts)
++    {
++      const bool usable = m_base->width == decoded->width && m_base->height == decoded->height &&
++                          m_base->format == decoded->format && WholeView(decoded) &&
++                          !decoded->decode_error_flags &&
++                          !(decoded->flags & (AV_FRAME_FLAG_CORRUPT | AV_FRAME_FLAG_DISCARD));
++      result = Pack(m_base, usable ? decoded : nullptr, output, baseOnRight);
++      av_frame_unref(m_base);
++    }
++    av_frame_unref(decoded);
++    return result;
++  }
++
++  const int result = Drain(output, baseOnRight);
++  if (!m_base)
++    m_base = av_frame_alloc();
++  if (result < 0 || !m_base)
++  {
++    av_frame_unref(decoded);
++    return result < 0 ? result : AVERROR(ENOMEM);
++  }
++  av_frame_move_ref(m_base, decoded);
++  return result;
++}
++
++int CMVHEVCFramePacker::Drain(AVFrame* output, bool baseOnRight)
++{
++  if (!m_base || !m_base->buf[0])
++    return 0;
++  const int result = Pack(m_base, nullptr, output, baseOnRight);
++  av_frame_unref(m_base);
++  return result;
++}
++
++void CMVHEVCFramePacker::Reset()
++{
++  if (m_base)
++    av_frame_unref(m_base);
++  m_firstView = -1;
++}
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.h
+new file mode 100644
+index 0000000..758d141
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/MVHEVCFramePacker.h
+@@ -0,0 +1,36 @@
++/*
++ *  Copyright (C) 2026 Team Kodi
++ *  Copyright (C) 2026 LibreELEC Hades
++ *  This file is part of Kodi - https://kodi.tv
++ *
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ *  See LICENSES/README.md for more information.
++ */
++
++#pragma once
++
++extern "C"
++{
++#include <libavutil/frame.h>
++}
++
++// Packs exactly one access unit. A base view with no matching eye is duplicated.
++class CMVHEVCFramePacker
++{
++public:
++  ~CMVHEVCFramePacker();
++
++  CMVHEVCFramePacker() = default;
++  CMVHEVCFramePacker(const CMVHEVCFramePacker&) = delete;
++  CMVHEVCFramePacker& operator=(const CMVHEVCFramePacker&) = delete;
++
++  // Returns 1 for a picture, 0 while waiting, or a negative FFmpeg error.
++  // Takes the decoded reference in every case.
++  int Push(AVFrame* decoded, AVFrame* output, int baseView, bool baseOnRight);
++  int Drain(AVFrame* output, bool baseOnRight);
++  void Reset();
++
++private:
++  AVFrame* m_base{};
++  int m_firstView{-1};
++};
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index 6b24f6f..f7af7b6 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -33,6 +33,7 @@ extern "C"
+ #include "filesystem/CurlFile.h"
+ #include "filesystem/Directory.h"
+ #include "filesystem/File.h"
++#include "guilib/StereoscopicsManager.h"
+ #include "settings/AdvancedSettings.h"
+ #include "settings/Settings.h"
+ #include "settings/SettingsComponent.h"
+@@ -44,8 +45,11 @@ extern "C"
+ #include "utils/URIUtils.h"
+ #include "utils/XTimeUtils.h"
+ #include "utils/log.h"
++#include "windowing/WinSystem.h"
+ 
+ #include <algorithm>
++#include <climits>
++#include <cstring>
+ #include <map>
+ #include <memory>
+ #include <mutex>
+@@ -822,6 +826,7 @@ bool CDVDDemuxFFmpeg::Reset()
+ 
+ void CDVDDemuxFFmpeg::Flush()
+ {
++  m_mvHevcSearches.clear();
+ #ifdef HAVE_LIBBLURAY
+   m_blurayPacketPositions.clear();
+ #endif
+@@ -1516,6 +1521,9 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
+         pPacket->pts != DVD_NOPTS_VALUE)
+       ReadOffsetMetadata(*pPacket);
+ 
++    if (!keep && stream->type == StreamType::VIDEO && stream->codec == AV_CODEC_ID_HEVC)
++      ReadMvHevcSets(pPacket->iStreamId, *static_cast<CDemuxStreamVideo*>(stream), *pPacket);
++
+     pPacket->iStreamId = stream->uniqueId;
+     pPacket->demuxerId = GetDemuxerId();
+   }
+@@ -1704,6 +1712,8 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
+ 
+     if (ret >= 0)
+     {
++      if (time > 0)
++        m_mvHevcSearches.clear(); // In-band discovery belongs to the beginning of the track.
+       if (!(m_pFormatContext->iformat->flags & AVFMT_NOTIMESTAMPS))
+         m_seekToKeyFrame = true;
+       m_currentPts = DVD_NOPTS_VALUE;
+@@ -1756,6 +1766,7 @@ bool CDVDDemuxFFmpeg::SeekByte(int64_t pos)
+ 
+   if (ret >= 0)
+   {
++    m_mvHevcSearches.clear();
+     m_currentPts = DVD_NOPTS_VALUE;
+ #ifdef HAVE_DVBRIDGE
+     if (m_blurayDovi) m_blurayDovi->Reset(true);
+@@ -2106,6 +2117,7 @@ void CDVDDemuxFFmpeg::DisposeStreams()
+     delete it->second;
+   m_streams.clear();
+   m_parsers.clear();
++  m_mvHevcSearches.clear();
+   ResetOffsetMetadata();
+ }
+ 
+@@ -2367,11 +2379,14 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
+           stereoMode = stereoMode == "block_rl" ? "right_left" : "left_right";
+           multiview = true;
+         }
+-        if (!stereoMode.empty())
++        if (!stereoMode.empty() && !(multiview && pStream->codecpar->codec_id == AV_CODEC_ID_HEVC))
+         {
+           st->stereo_mode = stereoMode;
+           st->multiview = multiview;
+         }
++        if (pStream->codecpar->codec_id == AV_CODEC_ID_HEVC)
++          ConfigureMvHevc(pStream, *st, stereoMode, multiview);
++
+         if (multiview && pStream->codecpar->codec_id == AV_CODEC_ID_H264)
+           ConfigureOffsetMetadata(pStream, st);
+ 
+@@ -3017,6 +3032,136 @@ bool CDVDDemuxFFmpeg::SupportsMultiviewDecode(AVCodecID codecId)
+   return av_opt_find(&avClass, "view_ids", nullptr, 0, AV_OPT_SEARCH_FAKE_OBJ) != nullptr;
+ }
+ 
++namespace
++{
++std::optional<bool> MvHevcBaseRight(const AVStream& stream,
++                                    const std::string& stereoMode,
++                                    bool viewSideData)
++{
++  const AVPacketSideData* side = av_packet_side_data_get(stream.codecpar->coded_side_data,
++      stream.codecpar->nb_coded_side_data, AV_PKT_DATA_STEREO3D);
++  if (side && side->size >= sizeof(AVStereo3D))
++  {
++    const auto& stereo = *reinterpret_cast<const AVStereo3D*>(side->data);
++    if ((stereo.type != AV_STEREO3D_UNSPEC && stereo.type != AV_STEREO3D_FRAMESEQUENCE) ||
++        stereo.view == AV_STEREO3D_VIEW_LEFT || stereo.view == AV_STEREO3D_VIEW_RIGHT)
++      return std::nullopt;
++
++    return (stereo.flags & AV_STEREO3D_FLAG_INVERT) != 0;
++  }
++
++  if (stereoMode.empty() || stereoMode == "block_lr")
++    return false;
++  if (stereoMode == "block_rl" || (viewSideData && stereoMode == "right_left"))
++    return true;
++  return std::nullopt;
++}
++
++bool MvHevcStereoWanted()
++{
++  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
++  if (settings->GetInt(CSettings::SETTING_VIDEOPLAYER_STEREOSCOPICPLAYBACKMODE) ==
++      STEREOSCOPIC_PLAYBACK_MODE_MONO)
++    return false;
++
++  const auto* window = CServiceBroker::GetWinSystem();
++  // A single usable 3D timing suffices for MV-HEVC. The Blu-ray PSR mask
++  // has stricter requirements specific to those discs.
++  return !window || window->HasStereoDisplayMode().value_or(true);
++}
++} // namespace
++
++void CDVDDemuxFFmpeg::ConfigureMvHevc(AVStream* stream,
++                                    CDemuxStreamVideo& video,
++                                    const std::string& stereoMode,
++                                    bool viewSideData)
++{
++  using namespace KODI::VIDEO::MVHEVC;
++  m_mvHevcSearches.erase(stream->index);
++  const auto& params = *stream->codecpar;
++  if (params.extradata_size <= 0 ||
++      !SupportsMultiviewDecode(AV_CODEC_ID_HEVC))
++    return;
++
++  const auto dependent = MvHevcDeclaredLayer(params.extradata, params.extradata_size);
++  if (!dependent)
++    return;
++  const auto baseRight = MvHevcBaseRight(*stream, stereoMode, viewSideData);
++  if (!baseRight)
++    return;
++  // Block/st3d declares coded views. Until both can be decoded, explicitly show
++  // the whole base view even if Kodi has a saved SBS/TAB override for this file.
++  video.stereo_mode = "mono";
++  if (video.interlaced || !MvHevcStereoWanted())
++  {
++    CLog::LogF(LOGDEBUG, "stream {}: MV-HEVC plays its base view only", stream->index);
++    return;
++  }
++
++  if (MvHevcSecondLayer(params.extradata, params.extradata_size))
++  {
++    video.multiview = true;
++    video.stereo_mode = *baseRight ? "right_left" : "left_right";
++    CLog::LogF(LOGDEBUG, "stream {}: MV-HEVC base view is the {} eye",
++               stream->index, *baseRight ? "right" : "left");
++    return;
++  }
++
++  const auto lengthSize = HvccLengthSize(params.extradata, params.extradata_size);
++  if (m_bMatroska && lengthSize)
++    m_mvHevcSearches.try_emplace(stream->index, InBandSearch{*dependent, *lengthSize, 0, {}, {}});
++  else
++    CLog::LogF(LOGDEBUG, "stream {}: MV-HEVC is missing dependent parameter sets", stream->index);
++}
++
++void CDVDDemuxFFmpeg::ReadMvHevcSets(int streamIndex,
++                                   CDemuxStreamVideo& video,
++                                   const DemuxPacket& packet)
++{
++  using namespace KODI::VIDEO::MVHEVC;
++  const auto search = m_mvHevcSearches.find(streamIndex);
++  if (search == m_mvHevcSearches.end() || packet.iSize <= 0)
++    return;
++
++  const auto state = LookInPacket(search->second, packet.pData, packet.iSize);
++  if (state == InBand::LOOKING)
++    return;
++
++  auto recovered = std::move(search->second);
++  m_mvHevcSearches.erase(search);
++  auto* stream = m_pFormatContext->streams[streamIndex];
++  auto& params = *stream->codecpar;
++  if (state != InBand::FOUND || params.extradata_size <= 0)
++  {
++    CLog::LogF(LOGDEBUG, "stream {}: MV-HEVC is missing dependent parameter sets before its first dependent picture", streamIndex);
++    return;
++  }
++
++  const auto record = HvccWithSets(params.extradata, params.extradata_size, recovered);
++  if (record.empty() || record.size() > static_cast<size_t>(INT_MAX - AV_INPUT_BUFFER_PADDING_SIZE))
++    return;
++  auto* extradata = static_cast<uint8_t*>(av_mallocz(record.size() + AV_INPUT_BUFFER_PADDING_SIZE));
++  if (!extradata)
++    return;
++
++  std::memcpy(extradata, record.data(), record.size());
++  av_freep(&params.extradata);
++  params.extradata = extradata;
++  params.extradata_size = static_cast<int>(record.size());
++  bool viewSideData = false;
++  auto stereoMode = GetStereoModeFromSideData(stream, viewSideData);
++  if (stereoMode.empty())
++    stereoMode = GetStereoModeFromMetadata(stream->metadata);
++  if (stereoMode.empty())
++    stereoMode = GetStereoModeFromMetadata(m_pFormatContext->metadata);
++
++  ConfigureMvHevc(stream, video, stereoMode, viewSideData);
++  video.extraData = FFmpegExtraData(params.extradata, params.extradata_size);
++  // CheckStreamChanges reopens the video codec before decoding this packet.
++  ++video.changes;
++  CLog::LogF(LOGDEBUG, "stream {}: recovered MV-HEVC dependent parameter sets", streamIndex);
++}
++
+ void CDVDDemuxFFmpeg::ConfigureOffsetMetadata(const AVStream* pStream,
+                                               const CDemuxStreamVideo* stream)
+ {
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+index 2af2d0b..8a3f6ba 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -10,6 +10,7 @@
+ 
+ #include "BlurayOffsetMetadata.h"
+ #include "DVDDemux.h"
++#include "MvHevc.h"
+ #include "cores/VideoPlayer/Interface/DemuxPacket.h"
+ #include "threads/CriticalSection.h"
+ #include "threads/SystemClock.h"
+@@ -185,6 +186,9 @@ protected:
+   std::string GetStereoModeFromMetadata(AVDictionary* pMetadata);
+   std::string GetStereoModeFromSideData(const AVStream* pStream, bool& multiview);
+   bool HasMvcExtension(const AVStream* pStream);
++  void ConfigureMvHevc(AVStream* stream, CDemuxStreamVideo& video,
++                       const std::string& stereoMode, bool viewSideData);
++  void ReadMvHevcSets(int streamIndex, CDemuxStreamVideo& video, const DemuxPacket& packet);
+   void ConfigureOffsetMetadata(const AVStream* pStream, const CDemuxStreamVideo* stream);
+   void ReadOffsetMetadata(DemuxPacket& packet);
+   void ResetOffsetMetadata();
+@@ -211,6 +215,7 @@ protected:
+   CCriticalSection m_critSection;
+   std::map<int, CDemuxStream*> m_streams;
+   std::map<int, std::unique_ptr<CDemuxParserFFmpeg>> m_parsers;
++  std::map<int, KODI::VIDEO::MVHEVC::InBandSearch> m_mvHevcSearches;
+ 
+   AVIOContext* m_ioContext;
+ 
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h b/xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h
+new file mode 100644
+index 0000000..aef33fd
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/MvHevc.h
+@@ -0,0 +1,542 @@
++/*
++ *  Copyright (C) 2026 LibreELEC Hades contributors
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#pragma once
++
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <optional>
++#include <vector>
++
++namespace KODI::VIDEO::MVHEVC
++{
++
++constexpr size_t Be16(const uint8_t* data)
++{
++  return (static_cast<size_t>(data[0]) << 8) | data[1];
++}
++
++/*!
++ * \name MV-HEVC: the second view is a second layer of the stream
++ * @{
++ */
++
++namespace DETAIL
++{
++inline constexpr int HEVC_NAL_VPS = 32;
++inline constexpr int HEVC_NAL_SPS = 33;
++inline constexpr int HEVC_NAL_PPS = 34;
++//! scalability_mask_flag[1], multiview, of the 16 flags as they are read (the first one highest)
++inline constexpr uint32_t HEVC_SCALABILITY_MULTIVIEW = 1u << 14;
++
++/*!
++ * \brief The bits of a NAL unit as its syntax has them: without the bytes that the stream
++ *        inserts so that no start code stands inside a unit (emulation_prevention_three_byte)
++ *
++ * Reading past the end gives zeros and is remembered: a field that was not all there makes the
++ * whole reading worth nothing (Ok()).
++ */
++class Rbsp
++{
++public:
++  //! \param skip bytes of the unit not read (its header)
++  Rbsp(const uint8_t* nal, size_t size, size_t skip)
++  {
++    m_data.reserve(size);
++    unsigned int zeros = 0;
++    for (size_t i = skip; i < size; ++i)
++    {
++      if (zeros >= 2 && nal[i] == 3)
++      {
++        zeros = 0;
++        continue;
++      }
++      m_data.push_back(nal[i]);
++      zeros = nal[i] == 0 ? zeros + 1 : 0;
++    }
++  }
++
++  uint32_t Bits(unsigned int count)
++  {
++    uint32_t value = 0;
++    for (unsigned int i = 0; i < count; ++i)
++    {
++      uint32_t bit = 0;
++      if (m_bit / 8 < m_data.size())
++        bit = (m_data[m_bit / 8] >> (7 - m_bit % 8)) & 1;
++      else
++        m_overrun = true;
++      ++m_bit;
++      value = value << 1 | bit;
++    }
++    return value;
++  }
++  bool Bit() { return Bits(1) != 0; }
++  void Skip(size_t count)
++  {
++    m_bit += count;
++    if (m_bit > 8 * m_data.size())
++      m_overrun = true;
++  }
++  //! An Exp-Golomb code (ue(v)) of up to 31 leading zeros; a longer one is no reading
++  uint32_t Ue()
++  {
++    unsigned int zeros = 0;
++    while (!Bit())
++    {
++      if (++zeros > 31 || m_overrun)
++      {
++        m_overrun = true;
++        return 0;
++      }
++    }
++    return static_cast<uint32_t>((uint64_t{1} << zeros) - 1 + Bits(zeros));
++  }
++  void Align() { m_bit = (m_bit + 7) / 8 * 8; }
++  bool Ok() const { return !m_overrun; }
++
++private:
++  std::vector<uint8_t> m_data;
++  size_t m_bit{0};
++  bool m_overrun{false};
++};
++
++//! profile_tier_level() (ITU-T H.265 7.3.3), skipped
++inline void SkipProfileTierLevel(Rbsp& bits, bool profilePresent, unsigned int maxSubLayersMinus1)
++{
++  // general_profile_space to general_inbld_flag: 88 bits whatever the profile says
++  if (profilePresent)
++    bits.Skip(88);
++  bits.Skip(8); // general_level_idc
++  bool profile[8] = {};
++  bool level[8] = {};
++  for (unsigned int i = 0; i < maxSubLayersMinus1; ++i)
++  {
++    profile[i] = bits.Bit();
++    level[i] = bits.Bit();
++  }
++  if (maxSubLayersMinus1 > 0)
++    bits.Skip(2 * (8 - maxSubLayersMinus1)); // reserved_zero_2bits
++  for (unsigned int i = 0; i < maxSubLayersMinus1; ++i)
++  {
++    if (profile[i])
++      bits.Skip(88);
++    if (level[i])
++      bits.Skip(8);
++  }
++}
++
++//! sub_layer_hrd_parameters() (E.2.3), skipped
++inline void SkipSubLayerHrd(Rbsp& bits, unsigned int cpbCount, bool subPicture)
++{
++  for (unsigned int i = 0; i < cpbCount; ++i)
++  {
++    bits.Ue(); // bit_rate_value_minus1
++    bits.Ue(); // cpb_size_value_minus1
++    if (subPicture)
++    {
++      bits.Ue(); // cpb_size_du_value_minus1
++      bits.Ue(); // bit_rate_du_value_minus1
++    }
++    bits.Skip(1); // cbr_flag
++  }
++}
++
++//! hrd_parameters() (E.2.2), skipped; false where a count is beyond what it may be
++inline bool SkipHrd(Rbsp& bits, bool commonInfPresent, unsigned int maxSubLayersMinus1)
++{
++  bool nal = false;
++  bool vcl = false;
++  bool subPicture = false;
++  if (commonInfPresent)
++  {
++    nal = bits.Bit();
++    vcl = bits.Bit();
++    if (nal || vcl)
++    {
++      subPicture = bits.Bit();
++      if (subPicture)
++        bits.Skip(8 + 5 + 1 + 5);
++      bits.Skip(4 + 4); // bit_rate_scale, cpb_size_scale
++      if (subPicture)
++        bits.Skip(4); // cpb_size_du_scale
++      bits.Skip(5 + 5 + 5);
++    }
++  }
++  for (unsigned int i = 0; i <= maxSubLayersMinus1; ++i)
++  {
++    const bool fixedGeneral = bits.Bit();
++    const bool fixedWithinCvs = fixedGeneral ? true : bits.Bit();
++    bool lowDelay = false;
++    if (fixedWithinCvs)
++      bits.Ue(); // elemental_duration_in_tc_minus1
++    else
++      lowDelay = bits.Bit();
++    unsigned int cpbCount = 1;
++    if (!lowDelay)
++    {
++      const uint32_t minus1 = bits.Ue();
++      if (minus1 > 31)
++        return false;
++      cpbCount = minus1 + 1;
++    }
++    if (nal)
++      SkipSubLayerHrd(bits, cpbCount, subPicture);
++    if (vcl)
++      SkipSubLayerHrd(bits, cpbCount, subPicture);
++  }
++  return bits.Ok();
++}
++
++/*!
++ * \brief The layer of the second view, where a video parameter set declares a stream of two
++ *        views that FFmpeg's HEVC decoder decodes
++ * \param nal the set, with its header of two bytes
++ * \return the nuh_layer_id of the second view; nothing where the set declares anything else
++ *
++ * What that decoder takes (libavcodec/hevc/ps.c, decode_vps_ext()): a base layer in the stream
++ * (vps_base_layer_internal_flag and vps_base_layer_available_flag), two layers and no more
++ * (vps_max_layers_minus1 equal to 1), at most two layer sets, and an extension of the set whose
++ * only scalability is multiview. A set that declares one layer is one of a 2D stream; one of
++ * three views or more, of another scalability (spatial, SNR, depth) or of an auxiliary layer (an
++ * alpha channel, which x265 also marks as multiview) is not a stereoscopic pair that the decoder
++ * gives: that stream stays the 2D stream it always was. The fields are read as ITU-T H.265 7.3.2.1
++ * and F.7.3.2.1.1 lay them out, up to the layer of the second view
++ * (layer_id_in_nuh[1], or 1 where the set does not say it).
++ */
++inline std::optional<int> SecondViewLayerOfVps(const uint8_t* nal, size_t size)
++{
++  if (!nal || size < 6 || size > 0xffff)
++    return std::nullopt;
++  Rbsp bits(nal, size, 2);
++  bits.Skip(4); // vps_video_parameter_set_id
++  const bool baseInternal = bits.Bit();
++  const bool baseAvailable = bits.Bit();
++  const uint32_t maxLayersMinus1 = bits.Bits(6);
++  const uint32_t maxSubLayersMinus1 = bits.Bits(3);
++  bits.Skip(1); // vps_temporal_id_nesting_flag
++  if (!baseInternal || !baseAvailable || maxLayersMinus1 != 1 || maxSubLayersMinus1 > 6 ||
++      bits.Bits(16) != 0xffff)
++    return std::nullopt;
++
++  SkipProfileTierLevel(bits, true, maxSubLayersMinus1);
++  const bool orderingPresent = bits.Bit();
++  for (uint32_t i = orderingPresent ? 0 : maxSubLayersMinus1; i <= maxSubLayersMinus1; ++i)
++  {
++    bits.Ue(); // vps_max_dec_pic_buffering_minus1
++    bits.Ue(); // vps_max_num_reorder_pics
++    bits.Ue(); // vps_max_latency_increase_plus1
++  }
++  const uint32_t maxLayerId = bits.Bits(6);
++  const uint32_t layerSetsMinus1 = bits.Ue();
++  if (layerSetsMinus1 > 1)
++    return std::nullopt;
++  bits.Skip(static_cast<size_t>(layerSetsMinus1) * (maxLayerId + 1)); // layer_id_included_flag
++  if (bits.Bit()) // vps_timing_info_present_flag
++  {
++    bits.Skip(32 + 32); // vps_num_units_in_tick, vps_time_scale
++    if (bits.Bit()) // vps_poc_proportional_to_timing_flag
++      bits.Ue();
++    const uint32_t hrdCount = bits.Ue();
++    if (hrdCount > layerSetsMinus1 + 1)
++      return std::nullopt;
++    for (uint32_t i = 0; i < hrdCount; ++i)
++    {
++      bits.Ue(); // hrd_layer_set_idx
++      const bool common = i == 0 ? true : bits.Bit();
++      if (!SkipHrd(bits, common, maxSubLayersMinus1))
++        return std::nullopt;
++    }
++  }
++  if (!bits.Bit()) // vps_extension_flag: a set of one layer
++    return std::nullopt;
++  bits.Align(); // vps_extension_alignment_bit_equal_to_one
++
++  // vps_extension()
++  SkipProfileTierLevel(bits, false, maxSubLayersMinus1);
++  const bool splitting = bits.Bit();
++  if (bits.Bits(16) != HEVC_SCALABILITY_MULTIVIEW)
++    return std::nullopt;
++  unsigned int dimensionLength = 5;
++  if (!splitting)
++    dimensionLength = bits.Bits(3) + 1; // dimension_id_len_minus1[0]
++  int layer = 1;
++  if (bits.Bit()) // vps_nuh_layer_id_present_flag
++    layer = static_cast<int>(bits.Bits(6)); // layer_id_in_nuh[1]
++  if (!splitting)
++    bits.Skip(dimensionLength); // dimension_id[1][0]
++  if (!bits.Ok() || layer <= 0 || layer > 62)
++    return std::nullopt;
++  return layer;
++}
++
++//! The type and the layer of a NAL unit of HEVC, from its header of two bytes
++struct HevcNal
++{
++  int type{-1};
++  int layer{-1};
++};
++
++inline HevcNal HevcNalHeader(const uint8_t* nal, size_t size)
++{
++  if (!nal || size < 2 || (nal[0] & 0x80))
++    return {};
++  return {(nal[0] >> 1) & 0x3f, ((nal[0] & 1) << 5) | (nal[1] >> 3)};
++}
++
++/*!
++ * \brief Calls \p each with every NAL unit of the private data of an HEVC track: a record of
++ *        the form of 'hvcC' (ISO/IEC 14496-15 8.3.3), with the arrays that FFmpeg appends to it
++ *        from 'lhvC', or units behind start codes (MPEG-TS, an elementary stream)
++ * \return false where the data ends before what it announces
++ */
++template<typename Each>
++bool ForEachHevcNal(const uint8_t* data, size_t size, Each each)
++{
++  if (!data || size < 4)
++    return false;
++  if (data[0] == 1)
++  {
++    if (size < 23)
++      return false;
++    size_t pos = 23;
++    for (unsigned int array = data[22]; array; --array)
++    {
++      if (size - pos < 3)
++        return false;
++      size_t count = Be16(data + pos + 1);
++      pos += 3;
++      for (; count; --count)
++      {
++        if (size - pos < 2)
++          return false;
++        const size_t length = Be16(data + pos);
++        pos += 2;
++        if (size - pos < length)
++          return false;
++        each(data + pos, length);
++        pos += length;
++      }
++    }
++    return pos == size;
++  }
++  // start codes of three bytes (one of four is one of three behind a zero)
++  size_t start = 0;
++  bool open = false;
++  for (size_t i = 0; i + 3 <= size; ++i)
++  {
++    if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1)
++      continue;
++    if (open)
++    {
++      size_t end = i;
++      while (end > start && data[end - 1] == 0)
++        --end;
++      each(data + start, end - start);
++    }
++    start = i + 3;
++    open = true;
++    i += 2;
++  }
++  if (!open)
++    return false;
++  each(data + start, size - start);
++  return true;
++}
++} // namespace DETAIL
++
++/*!
++ * \brief The layer of the second view of an HEVC track, where its private data declares one that
++ *        FFmpeg's HEVC decoder decodes and carries the parameter sets that decode it
++ *
++ * A stream of two views says so in its video parameter set (DETAIL::SecondViewLayerOfVps()). The
++ * second view is decoded with a sequence and a picture parameter set of its own layer: an MP4 or
++ * MOV file has them in its box 'lhvC', which FFmpeg appends to the record of the base view, and a
++ * track of another container in its private data. If they only exist in the packets of a
++ * Matroska track, LookInPacket() can restore them before the first dependent picture.
++ */
++inline std::optional<int> MvHevcSecondLayer(const uint8_t* data, size_t size)
++{
++  std::optional<int> layer;
++  bool sps[64] = {};
++  bool pps[64] = {};
++  const bool whole = DETAIL::ForEachHevcNal(
++      data, size,
++      [&](const uint8_t* nal, size_t length)
++      {
++        const DETAIL::HevcNal header = DETAIL::HevcNalHeader(nal, length);
++        if (header.type == DETAIL::HEVC_NAL_VPS && header.layer == 0 && !layer)
++          layer = DETAIL::SecondViewLayerOfVps(nal, length);
++        else if (header.type == DETAIL::HEVC_NAL_SPS && header.layer >= 0)
++          sps[header.layer] = true;
++        else if (header.type == DETAIL::HEVC_NAL_PPS && header.layer >= 0)
++          pps[header.layer] = true;
++      });
++  if (!whole || !layer || !sps[*layer] || !pps[*layer])
++    return std::nullopt;
++  return layer;
++}
++
++//! The dependent layer declared by the VPS, with or without its SPS/PPS.
++inline std::optional<int> MvHevcDeclaredLayer(const uint8_t* data, size_t size)
++{
++  std::optional<int> layer;
++  const bool whole = DETAIL::ForEachHevcNal(data, size,
++                         [&](const uint8_t* nal, size_t length)
++                         {
++                           const DETAIL::HevcNal header = DETAIL::HevcNalHeader(nal, length);
++                           if (header.type == DETAIL::HEVC_NAL_VPS && header.layer == 0 && !layer)
++                             layer = DETAIL::SecondViewLayerOfVps(nal, length);
++                         });
++  return whole ? layer : std::nullopt;
++}
++
++/*!
++ * \name The parameter sets of the second view in the stream
++ *
++ * A Matroska track of MV-HEVC carries the parameter sets of its base layer in its private data,
++ * and those of the second layer only where its muxer kept them there, which FFmpeg's and
++ * mkvmerge's do not (MvHevcSecondLayer()). Where the stream it was made of had them in band
++ * (an elementary stream, an MP4 file of the sample entry 'hev1'), they are in the packets too,
++ * before the first picture of their layer: the demuxer looks for them in the first packets, and
++ * where they are available for the first base random-access picture, the track is opened as
++ * one of two views, with them
++ * added to its private data as 'lhvC' would have added them (HvccWithSets()). That happens
++ * before the first picture is shown, so the display switches to 3D once. Where the first
++ * picture of the second layer comes without them, the track stays the 2D stream it was: its
++ * second view would not be decoded there, and a later switch to 3D is what is avoided.
++ * @{
++ */
++
++//! The packets of the track that are looked through before the search is given up
++inline constexpr unsigned int IN_BAND_PACKETS = 120;
++//! The parameter sets of the layer that are kept at most (ITU-T H.265: 16 sequence parameter
++//! sets, 64 picture parameter sets)
++inline constexpr size_t IN_BAND_SPS_MAX = 16;
++inline constexpr size_t IN_BAND_PPS_MAX = 64;
++
++//! What a search through the packets of a track has seen
++struct InBandSearch
++{
++  int layer{1}; //!< the nuh_layer_id of the second view (MvHevcDeclaredLayer())
++  unsigned int lengthSize{4}; //!< the bytes of the length of each NAL unit of a packet
++  unsigned int packets{0};
++  std::vector<std::vector<uint8_t>> sps; //!< the sequence parameter sets of the layer, each once
++  std::vector<std::vector<uint8_t>> pps; //!< ... and its picture parameter sets
++};
++
++enum class InBand
++{
++  LOOKING, //!< nothing decided yet
++  FOUND, //!< the sets were available for the first base random-access picture
++  NOT_THERE, //!< they did not: the track stays 2D
++};
++
++/*!
++ * \brief The bytes of the length of a NAL unit in the samples of a track whose private data is a
++ *        record of the form of 'hvcC' (lengthSizeMinusOne + 1: 1, 2 or 4); nothing for any other
++ */
++inline std::optional<unsigned int> HvccLengthSize(const uint8_t* data, size_t size)
++{
++  if (!data || size < 23 || data[0] != 1)
++    return std::nullopt;
++  const unsigned int length = (data[21] & 3u) + 1;
++  if (length == 3)
++    return std::nullopt;
++  return length;
++}
++
++/*!
++ * \brief Looks through one packet of the track, its NAL units in their order
++ *
++ * A packet that does not hold together (a length beyond its end) ends the search: nothing that
++ * follows in it can be read as the decoder reads it.
++ */
++inline InBand LookInPacket(InBandSearch& search, const uint8_t* data, size_t size)
++{
++  if (search.lengthSize < 1 || search.lengthSize > 4)
++    return InBand::NOT_THERE;
++  ++search.packets;
++  const auto addOnce =
++      [](std::vector<std::vector<uint8_t>>& sets, const uint8_t* nal, size_t length, size_t most)
++  {
++    for (const auto& set : sets)
++      if (set.size() == length && std::equal(set.begin(), set.end(), nal))
++        return;
++    if (length <= 0xffff && sets.size() < most)
++      sets.emplace_back(nal, nal + length);
++  };
++  size_t pos = 0;
++  bool baseSlice = false;
++  bool baseRandomAccess = false;
++  while (data && size - pos >= search.lengthSize)
++  {
++    size_t length = 0;
++    for (unsigned int i = 0; i < search.lengthSize; ++i)
++      length = length << 8 | data[pos + i];
++    pos += search.lengthSize;
++    if (length < 2 || length > size - pos)
++      return InBand::NOT_THERE;
++    const DETAIL::HevcNal header = DETAIL::HevcNalHeader(data + pos, length);
++    const bool slice = header.type >= 0 && header.type < 32;
++    if (header.layer == 0 && slice && !baseSlice)
++    {
++      baseSlice = true;
++      baseRandomAccess = header.type >= 16 && header.type <= 21;
++    }
++    else if (header.layer == search.layer)
++    {
++      if (header.type == DETAIL::HEVC_NAL_SPS)
++        addOnce(search.sps, data + pos, length, IN_BAND_SPS_MAX);
++      else if (header.type == DETAIL::HEVC_NAL_PPS)
++        addOnce(search.pps, data + pos, length, IN_BAND_PPS_MAX);
++      else if (slice && (!baseRandomAccess || search.sps.empty() || search.pps.empty()))
++        return InBand::NOT_THERE;
++    }
++    pos += length;
++  }
++  if (pos != size)
++    return InBand::NOT_THERE;
++  // Reopen before handing the first base access unit to Kodi. A non-IRAP
++  // packet cannot seed a decoder reopened to produce a second view.
++  if (baseSlice)
++    return baseRandomAccess && !search.sps.empty() && !search.pps.empty() ? InBand::FOUND
++                                                                        : InBand::NOT_THERE;
++  return search.packets >= IN_BAND_PACKETS ? InBand::NOT_THERE : InBand::LOOKING;
++}
++
++/*!
++ * \brief A record of the form of 'hvcC' with the sets that a search found appended to it, as
++ *        FFmpeg appends those of 'lhvC' (one array of each type, numOfArrays counting them)
++ * \return nothing where it cannot be made: not such a record, or too many arrays
++ */
++inline std::vector<uint8_t> HvccWithSets(const uint8_t* record,
++                                         size_t size,
++                                         const InBandSearch& search)
++{
++  std::vector<uint8_t> out;
++  if (!HvccLengthSize(record, size) || search.sps.empty() || search.pps.empty() || record[22] > 253)
++    return out;
++  out.assign(record, record + size);
++  for (const auto* sets : {&search.sps, &search.pps})
++  {
++    const int type = sets == &search.sps ? DETAIL::HEVC_NAL_SPS : DETAIL::HEVC_NAL_PPS;
++    out.push_back(static_cast<uint8_t>(type)); // array_completeness 0: they may come in band too
++    out.push_back(static_cast<uint8_t>(sets->size() >> 8));
++    out.push_back(static_cast<uint8_t>(sets->size() & 0xff));
++    for (const auto& set : *sets)
++    {
++      if (set.size() > 0xffff)
++        return {};
++      out.push_back(static_cast<uint8_t>(set.size() >> 8));
++      out.push_back(static_cast<uint8_t>(set.size() & 0xff));
++      out.insert(out.end(), set.begin(), set.end());
++    }
++  }
++  out[22] = static_cast<uint8_t>(out[22] + 2);
++  return out;
++}
++} // namespace KODI::VIDEO::MVHEVC
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 0c0b726..b05be71 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -5293,7 +5293,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+   hint.preferHybridHDR10Plus = hint.HasHDR10PlusCompatibleDolbyVisionBase() &&
+       settings->GetInt("dvbridge.hybridsource") == 1;
+   bool lldvRateFallback = false;
+-  if (!hint.preferHybridHDR10Plus &&
++  // Profile 20 negotiates only a reconstructed HDR10/SDR output or HLG.
++  if (!hint.preferHybridHDR10Plus && hint.dovi.dv_profile != 20 &&
+       (m_CurrentVideo.id < 0 || (m_dvStartupPlaybackPending && !pMenus)) &&
+       hint.stereo_mode.empty() &&
+       (hint.dovi.dv_profile || hint.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION))
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/CMakeLists.txt b/xbmc/cores/VideoPlayer/VideoRenderers/CMakeLists.txt
+index 965674e..a1cb482 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/CMakeLists.txt
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/CMakeLists.txt
+@@ -62,8 +62,8 @@ if(ENABLE_DVBRIDGE)
+   list(APPEND SOURCES DVBridgeGLES.cpp ExternalUpscaler.cpp)
+   list(APPEND HEADERS DVBridgeGLES.h ExternalUpscaler.h)
+   if(TARGET ${APP_NAME_LC}::OpenGLES)
+-    list(APPEND SOURCES NativeToneCurve.cpp NativeStudioPeak.cpp)
+-    list(APPEND HEADERS NativeToneCurve.h NativeStudioPeak.h)
++    list(APPEND SOURCES NativeToneCurve.cpp NativeStudioPeak.cpp P20GLESRenderer.cpp)
++    list(APPEND HEADERS NativeToneCurve.h NativeStudioPeak.h P20GLESRenderer.h)
+   endif()
+   if(CB1_ENABLE_HDR10_AI)
+     list(APPEND SOURCES HDR10AISource.cpp)
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index 9a7c01d..8aa4ab5 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -10,6 +10,8 @@
+ #ifdef HAVE_DVBRIDGE
+ #include "cores/VideoPlayer/CB1ToneCurveColor.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackNotification.h"
++#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
++#include "P20GLESRenderer.h"
+ #endif
+ 
+ #include "RenderFactory.h"
+@@ -355,6 +357,9 @@ bool CLinuxRendererGLES::Configure(const VideoPicture& picture, float fps,
+   m_srcColorBits = picture.colorBits;
+   m_srcFullRange = picture.color_range == 1;
+   m_toneMap = false;
++#ifdef HAVE_DVBRIDGE
++  m_p20IPT = DVBRIDGE::P20IPT(picture.doviSourceInfo.profile, picture.doviSourceInfo.compatibility);
++#endif
+ 
+   // Calculate the input frame aspect ratio.
+   CalculateFrameAspectRatio(picture.iDisplayWidth, picture.iDisplayHeight);
+@@ -372,6 +377,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture& picture, float fps,
+   // Ensure that textures are recreated and rendering starts only after the 1st
+   // frame is loaded after every call to Configure().
+   m_bValidated = false;
++#ifdef HAVE_DVBRIDGE
++  if (m_p20IPT)
++    return ConfigureP20Output(picture);
++  m_p20Renderer.reset();
++#endif
+ 
+ #ifdef CB1_HAS_HDR10_AI
+   if (retainedOutput == RetainedOutput::HDR10)
+@@ -411,6 +421,63 @@ bool CLinuxRendererGLES::Configure(const VideoPicture& picture, float fps,
+   return ConfigureVideoOutput(picture);
+ }
+ 
++#ifdef HAVE_DVBRIDGE
++namespace
++{
++void P20Signal(VideoPicture& picture, bool hdr)
++{
++  picture.hdrType = hdr ? StreamHdrType::HDR_TYPE_HDR10 : StreamHdrType::HDR_TYPE_NONE;
++  picture.colorBits = hdr ? 10 : 8;
++  picture.color_primaries = hdr ? AVCOL_PRI_BT2020 : AVCOL_PRI_BT709;
++  picture.color_transfer = hdr ? AVCOL_TRC_SMPTE2084 : AVCOL_TRC_BT709;
++  picture.color_space = hdr ? AVCOL_SPC_BT2020_NCL : AVCOL_SPC_BT709;
++  // Content-light metadata describes the encoded source, not a reconstruction.
++  picture.hasLightMetadata = false;
++}
++} // namespace
++
++bool CLinuxRendererGLES::ConfigureP20Output(const VideoPicture& picture)
++{
++  auto* window = CServiceBroker::GetWinSystem();
++  m_bConfigured = m_dvRequested = m_passthroughHDR = m_hdrFboActive = false;
++  if (!window->SupportsP20Compatibility() || m_renderOrientation ||
++      (m_format != AV_PIX_FMT_YUV420P10LE && m_format != AV_PIX_FMT_YUV444P10LE) ||
++      (picture.iFlags & DVP_FLAG_INTERLACED))
++  {
++    CLog::Log(LOGERROR, "Dolby Vision P20.0 requires progressive 10-bit GLES reconstruction");
++    return false;
++  }
++
++  VideoPicture signal{};
++  signal.SetParams(picture);
++  if (window->IsHDRDisplay() && window->GetDisplayHDRCapabilities().SupportsHDR10() &&
++      DVBRIDGE::FrameOutputSettings().output != DVBRIDGE::OutputMode::SDR)
++  {
++    P20Signal(signal, true);
++    if (window->SetVideoOutput(&signal) && window->GetOutputBitDepth() >= 10 &&
++        window->SetHDR(&signal))
++    {
++      window->SetColorimetry(&signal);
++      m_passthroughHDR = true;
++      m_hdrFboActive = window->SetGuiCompositing(AVCOL_TRC_SMPTE2084);
++    }
++  }
++
++  if (!m_passthroughHDR)
++  {
++    P20Signal(signal, false);
++    if (!window->SetVideoOutput(&signal))
++      return false;
++    window->SetColorimetry(&signal);
++    window->SetHDR(nullptr);
++    window->SetGuiCompositing(0);
++  }
++  m_reloadShaders = true;
++  m_bConfigured = true;
++  return true;
++}
++#endif
++
+ bool CLinuxRendererGLES::ConfigureVideoOutput(const VideoPicture& picture)
+ {
+ #ifdef HAVE_DVBRIDGE
+@@ -507,6 +574,11 @@ bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
+   {
+     return true;
+   }
++#ifdef HAVE_DVBRIDGE
++  if (m_p20IPT != DVBRIDGE::P20IPT(picture.doviSourceInfo.profile,
++                                   picture.doviSourceInfo.compatibility))
++    return true;
++#endif
+ 
+ #ifdef CB1_HAS_HDR10_AI
+   // Kodi can rebuild the queue when Quick Switch first enables analysis.
+@@ -561,6 +633,8 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
+       buf.doviSourcePicture = std::make_shared<VideoPicture>();
+     }
+     buf.doviSourcePicture->CopyRef(picture);
++    if (m_p20IPT)
++      P20Signal(*buf.doviSourcePicture, m_passthroughHDR);
+   }
+   else buf.doviSourcePicture.reset();
+ #endif
+@@ -1555,6 +1629,7 @@ void CLinuxRendererGLES::UnInit()
+   if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+           CServiceBroker::GetWinSystem()))
+     outputStopped = window->CancelDeferredOrdinaryVideo();
++  m_p20Renderer.reset();
+   m_nativeCurveDomain = 0;
+   m_nativeToneCurve.reset();
+   m_nativeDynamicPeak.reset();
+@@ -1690,6 +1765,8 @@ bool CLinuxRendererGLES::BuildDVBridgeLayer(int index, CDVBridgeGLES::Layer& lay
+   if (!buffer.doviSourcePicture || m_textureTarget!=GL_TEXTURE_2D || m_renderOrientation!=0)
+     return false;
+   const auto& source=*buffer.doviSourcePicture;
++  if (source.doviSourceInfo.profile == 20)
++    return false;
+   const bool hdr10 = !source.doviSourceInfo.profile && source.doviSourceBinding.Valid() &&
+       DVBRIDGE::IsHDR10Family(source.hdrType);
+   const bool sdr = source.doviSourceBinding.Valid() && !source.doviSourceInfo.profile &&
+@@ -1864,6 +1941,74 @@ bool CLinuxRendererGLES::HDR10AIFrameCommitted() const
+ }
+ #endif
+ 
++bool CLinuxRendererGLES::RenderP20(int index)
++{
++  const auto& buffer = m_buffers[index];
++  if (!buffer.doviSourcePicture || m_currentField != FIELD_FULL ||
++      !buffer.doviMetadata.Data() || m_textureTarget != GL_TEXTURE_2D)
++    return false;
++
++  auto* window = CServiceBroker::GetWinSystem();
++  auto& gfx = window->GetGfxContext();
++  const auto mode = gfx.GetStereoMode();
++  const auto view = gfx.GetStereoView();
++  const bool split = mode == RenderStereoMode::SPLIT_HORIZONTAL ||
++                     mode == RenderStereoMode::SPLIT_VERTICAL;
++  const bool monoFallback = !split && mode != RenderStereoMode::MONO &&
++                            mode != RenderStereoMode::OFF;
++  if (monoFallback)
++  {
++    // GLES cannot mix eye channels. Preserve a correct left-eye picture as
++    // Kodi switches modes, including when a stored mode isn't offered now.
++    gfx.SetStereoMode(RenderStereoMode::MONO);
++    if (view == RenderStereoView::RIGHT)
++      return true;
++  }
++
++  const auto& stereo = buffer.doviSourcePicture->stereoMode;
++  if (!stereo.empty() && stereo != "mono" && stereo != "left_right" && stereo != "right_left")
++    return false;
++  const bool packed = stereo == "left_right" || stereo == "right_left";
++  const auto layout = m_format == AV_PIX_FMT_YUV420P10LE ?
++      DVBRIDGE_YUV420P10 : DVBRIDGE_YUV444P10;
++  dvbridge_gl_plane planes[3]{};
++  for (unsigned i = 0; i < 3; ++i)
++  {
++    const auto& source = buffer.fields[FIELD_FULL][i];
++    planes[i] = {source.id, static_cast<int>(source.texwidth), static_cast<int>(source.texheight)};
++  }
++
++  if (!m_p20Renderer)
++    m_p20Renderer = std::make_unique<CP20GLESRenderer>();
++  const auto draw = [&]() {
++    CRect source, dest, windowRect;
++    GetVideoRect(source, dest, windowRect);
++    return m_p20Renderer->Render(layout, planes, m_sourceWidth, m_sourceHeight, packed,
++                                source, gfx.StereoCorrection(dest), window->GetWidth(),
++                                window->GetHeight(), m_passthroughHDR, !m_fullRange,
++                                buffer.doviSourcePicture->chroma_position, buffer.doviMetadata);
++  };
++  if (view != RenderStereoView::OFF || (!split && !monoFallback &&
++                                        mode != RenderStereoMode::MONO))
++    return draw();
++
++  // The HDR GUI compositor draws movie video after the GUI's two eye passes.
++  // At that point Kodi has set its view back to OFF, but the HDMI raster still
++  // has two eye slots (and may have an active-space gap between them).
++  gfx.SetStereoView(RenderStereoView::LEFT);
++  ManageRenderArea();
++  bool rendered = draw();
++  if (split && rendered)
++  {
++    gfx.SetStereoView(RenderStereoView::RIGHT);
++    ManageRenderArea();
++    rendered = draw();
++  }
++  gfx.SetStereoView(view);
++  ManageRenderArea();
++  return rendered;
++}
++
+ bool CLinuxRendererGLES::RenderDVBridge(int index)
+ {
+   auto* window=dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+@@ -2193,6 +2338,18 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
+       return false;
+     }
+   }
++  if (m_p20IPT)
++  {
++    const bool rendered = RenderP20(index);
++    AfterRenderHook(index);
++    if (rendered && window)
++    {
++      window->MarkDeferredOrdinaryVideoDrawn(*sourcePicture);
++      DVBRIDGE::PlaybackNotification::RenderedOrdinary(
++          m_buffers[index].videoBuffer ? m_buffers[index].videoBuffer->PlaybackGeneration() : 0);
++    }
++    return rendered;
++  }
+   if (m_dvRequested)
+   {
+     m_reportedUpscaler = -2;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+index 00b4048..f3e6ec6 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h
+@@ -191,6 +191,10 @@ protected:
+   // Failure is terminal for this frame: never silently use the ordinary shader.
+   virtual bool RenderDVBridge(int idx);
+   virtual bool BuildDVBridgeLayer(int idx, CDVBridgeGLES::Layer& layer);
++  bool ConfigureP20Output(const VideoPicture& picture);
++  bool RenderP20(int index);
++  bool m_p20IPT{false};
++  std::unique_ptr<class CP20GLESRenderer> m_p20Renderer;
+   dvbridge_geometry DVBridgeGeometry();
+   bool m_dvRequested{false};
+   struct ShaderUpscaler;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp
+new file mode 100644
+index 0000000..ff931a7
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.cpp
+@@ -0,0 +1,306 @@
++/*
++ *  Copyright (C) 2026 Hades
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "P20GLESRenderer.h"
++
++#include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
++
++#include <EGL/egl.h>
++#include <GLES3/gl3.h>
++#include <GLES2/gl2ext.h>
++
++#include <algorithm>
++#include <array>
++#include <cstring>
++
++extern "C"
++{
++#include "dvbridge_placebo.h"
++#include <libplacebo/opengl.h>
++#include <libplacebo/renderer.h>
++}
++
++namespace
++{
++// Hades 9286 copies an eye to its own textures so spatial filtering cannot
++// sample the opposite eye across the packed frame's seam.
++using CopyImageFn = void(GL_APIENTRYP)(GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint,
++                                      GLenum, GLint, GLint, GLint, GLint, GLsizei, GLsizei, GLsizei);
++
++CopyImageFn CopyImageFunction()
++{
++  GLint major = 0, minor = 0;
++  glGetIntegerv(GL_MAJOR_VERSION, &major);
++  glGetIntegerv(GL_MINOR_VERSION, &minor);
++  if (major > 3 || (major == 3 && minor >= 2))
++  {
++    if (auto func = eglGetProcAddress("glCopyImageSubData"))
++      return reinterpret_cast<CopyImageFn>(func);
++  }
++  GLint count = 0;
++  glGetIntegerv(GL_NUM_EXTENSIONS, &count);
++  for (GLint i = 0; i < count; ++i)
++  {
++    const auto* ext = reinterpret_cast<const char*>(glGetStringi(GL_EXTENSIONS, i));
++    if (ext && std::strcmp(ext, "GL_EXT_copy_image") == 0)
++      return reinterpret_cast<CopyImageFn>(eglGetProcAddress("glCopyImageSubDataEXT"));
++    if (ext && std::strcmp(ext, "GL_OES_copy_image") == 0)
++      return reinterpret_cast<CopyImageFn>(eglGetProcAddress("glCopyImageSubDataOES"));
++  }
++  return nullptr;
++}
++
++struct GLBindings
++{
++  GLint draw{}, read{}, viewport[4]{}, scissor[4]{}, activeTexture{}, texture{};
++  GLboolean scissorEnabled{}, blendEnabled{}, colorMask[4]{};
++
++  GLBindings()
++  {
++    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
++    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
++    glGetIntegerv(GL_VIEWPORT, viewport);
++    glGetIntegerv(GL_SCISSOR_BOX, scissor);
++    glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
++    glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
++    scissorEnabled = glIsEnabled(GL_SCISSOR_TEST);
++    blendEnabled = glIsEnabled(GL_BLEND);
++    glGetBooleanv(GL_COLOR_WRITEMASK, colorMask);
++  }
++
++  ~GLBindings()
++  {
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
++    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
++    glScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
++    (scissorEnabled ? glEnable : glDisable)(GL_SCISSOR_TEST);
++    (blendEnabled ? glEnable : glDisable)(GL_BLEND);
++    glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
++    glActiveTexture(activeTexture);
++    glBindTexture(GL_TEXTURE_2D, texture);
++  }
++};
++
++bool ClipRegion(DVBRIDGE::P20EyeRegion& eye, const CRect& clip)
++{
++  const CRect dst = eye.destination;
++  eye.destination.Intersect(clip);
++  if (eye.destination.IsEmpty())
++    return false;
++  const float x = eye.crop.Width() / dst.Width();
++  const float y = eye.crop.Height() / dst.Height();
++  eye.crop.x1 += (eye.destination.x1 - dst.x1) * x;
++  eye.crop.x2 += (eye.destination.x2 - dst.x2) * x;
++  eye.crop.y1 += (eye.destination.y1 - dst.y1) * y;
++  eye.crop.y2 += (eye.destination.y2 - dst.y2) * y;
++  return true;
++}
++} // namespace
++
++struct CP20GLESRenderer::State
++{
++  pl_opengl gl{};
++  pl_renderer renderer{};
++  CopyImageFn copy{};
++  GLuint eyes[3]{};
++  std::array<int, 3> shape{};
++
++  ~State()
++  {
++    glDeleteTextures(3, eyes);
++    if (renderer)
++      pl_renderer_destroy(&renderer);
++    if (gl)
++      pl_opengl_destroy(&gl);
++  }
++
++  bool Initialize()
++  {
++    if (renderer)
++      return true;
++    if (gl)
++      return false;
++    pl_opengl_params params{};
++    params.get_proc_addr =
++        reinterpret_cast<pl_voidfunc_t (*)(const char*)>(eglGetProcAddress);
++    params.egl_display = eglGetCurrentDisplay();
++    params.egl_context = eglGetCurrentContext();
++    params.allow_software = true;
++    gl = pl_opengl_create(nullptr, &params);
++    if (!gl)
++      return false;
++    copy = CopyImageFunction();
++    renderer = pl_renderer_create(nullptr, gl->gpu);
++    return renderer != nullptr;
++  }
++
++  bool CopyEye(dvbridge_gl_layout layout,
++               const dvbridge_gl_plane (&source)[3],
++               int origin,
++               int width,
++               int height,
++               dvbridge_gl_plane (&target)[3])
++  {
++    if (!copy || (layout == DVBRIDGE_YUV420P10 && ((origin | width | height) & 1)))
++      return false;
++    const std::array dimensions{width, height, static_cast<int>(layout)};
++    const bool reset = shape != dimensions;
++    if (reset)
++    {
++      glDeleteTextures(3, eyes);
++      glGenTextures(3, eyes);
++      shape = dimensions;
++    }
++    for (unsigned i = 0; i < 3; ++i)
++    {
++      const int sub = i && layout == DVBRIDGE_YUV420P10 ? 2 : 1;
++      const int w = width / sub;
++      const int h = height / sub;
++      if (!eyes[i] || !source[i].texture || origin / sub + w > source[i].width ||
++          h > source[i].height)
++        return false;
++      if (reset)
++      {
++        glBindTexture(GL_TEXTURE_2D, eyes[i]);
++        glTexStorage2D(GL_TEXTURE_2D, 1, GL_R16_EXT, w, h);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++      }
++      copy(source[i].texture, GL_TEXTURE_2D, 0, origin / sub, 0, 0, eyes[i],
++           GL_TEXTURE_2D, 0, 0, 0, 0, w, h, 1);
++      target[i] = {eyes[i], w, h};
++    }
++    if (glGetError() == GL_NO_ERROR)
++      return true;
++    shape = {};
++    return false;
++  }
++};
++
++CP20GLESRenderer::CP20GLESRenderer() : m_state(std::make_unique<State>()) {}
++CP20GLESRenderer::~CP20GLESRenderer() = default;
++
++bool CP20GLESRenderer::Render(dvbridge_gl_layout layout,
++                             const dvbridge_gl_plane (&planes)[3],
++                             int width,
++                             int height,
++                             bool packed,
++                             const CRect& source,
++                             const CRect& destination,
++                             int outputWidth,
++                             int outputHeight,
++                             bool hdr,
++                             bool limited,
++                             AVChromaLocation chroma,
++                             const CDVMetadataBuffer& metadata)
++{
++  if ((layout != DVBRIDGE_YUV420P10 && layout != DVBRIDGE_YUV444P10) ||
++      width <= 0 || height <= 0 || (packed && (width & 1)) ||
++      outputWidth <= 0 || outputHeight <= 0)
++    return false;
++
++  const int eyeWidth = packed ? width / 2 : width;
++  if (eyeWidth > 3840 || height > 2160)
++    return false;
++
++  dvbridge_color color{};
++  if (!dvbridge_map_color(&color, metadata.Data(), metadata.Size(), false))
++    return false;
++
++  GLBindings original;
++  if (!std::all_of(std::begin(original.colorMask), std::end(original.colorMask),
++                   [](GLboolean channel) { return channel == GL_TRUE; }))
++    return false;
++  if (!m_state->Initialize())
++    return false;
++
++  GLint redBits = 0;
++  glGetIntegerv(GL_RED_BITS, &redBits);
++  if (hdr && redBits < 10)
++    return false;
++
++  const GLenum outputFormat =
++      redBits == 16 ? GL_RGBA16F : redBits == 10 ? GL_RGB10_A2 : redBits == 8 ? GL_RGBA8 : 0;
++  if (!outputFormat)
++    return false;
++
++  const pl_gpu gpu = m_state->gl->gpu;
++  pl_opengl_wrap_params wrap{};
++  wrap.framebuffer = original.draw;
++  wrap.width = outputWidth;
++  wrap.height = outputHeight;
++  wrap.iformat = outputFormat;
++  pl_tex target = pl_opengl_wrap(gpu, &wrap);
++  if (!target)
++    return false;
++
++  CRect clip(0, 0, outputWidth, outputHeight);
++  if (original.scissorEnabled)
++  {
++    const auto* s = original.scissor;
++    clip.Intersect(CRect(s[0], outputHeight - s[1] - s[3],
++                         s[0] + s[2], outputHeight - s[1]));
++  }
++
++  glDisable(GL_SCISSOR_TEST);
++  glDisable(GL_BLEND);
++  auto params = pl_render_default_params;
++  params.border = PL_CLEAR_SKIP;
++  params.frame_mixer = nullptr;
++  params.peak_detect_params = nullptr;
++  params.skip_caching_single_frame = true;
++  params.upscaler = &pl_filter_bilinear;
++  params.downscaler = &pl_filter_bilinear;
++
++  pl_frame output{};
++  output.num_planes = 1;
++  output.planes[0].texture = target;
++  output.planes[0].flipped = true;
++  output.planes[0].components = 4;
++  for (int c = 0; c < 4; ++c)
++    output.planes[0].component_mapping[c] = c;
++  output.repr = pl_color_repr_rgb;
++  output.repr.levels = limited ? PL_COLOR_LEVELS_LIMITED : PL_COLOR_LEVELS_FULL;
++  output.color = hdr ? pl_color_space_hdr10 : pl_color_space_bt709;
++  if (hdr)
++    dvbridge_hdr10_target(&output.color, metadata.Data(), metadata.Size());
++
++  bool ok = true;
++  for (int eye = 0; eye < (packed ? 2 : 1) && ok; ++eye)
++  {
++    auto region = DVBRIDGE::P20Region(eye, eyeWidth, source, destination);
++    if (!ClipRegion(region, clip))
++      continue;
++
++    dvbridge_gl_plane isolated[3]{};
++    if (packed && !m_state->CopyEye(layout, planes, region.origin, eyeWidth, height, isolated))
++    {
++      ok = false;
++      break;
++    }
++
++    dvbridge_gl_frame input{};
++    if (!dvbridge_gl_frame_import(&input, gpu, layout, eyeWidth, height, packed ? isolated : planes))
++    {
++      ok = false;
++      break;
++    }
++    const auto bits = input.frame.repr.bits;
++    input.frame.repr = color.repr;
++    input.frame.repr.bits = bits;
++    input.frame.color = color.color;
++    pl_frame_set_chroma_location(&input.frame, dvbridge_map_chroma(chroma));
++    input.frame.crop = {region.crop.x1, region.crop.y1, region.crop.x2, region.crop.y2};
++    const auto& dst = region.destination;
++    output.crop = {dst.x1, dst.y1, dst.x2, dst.y2};
++    ok = pl_render_image(m_state->renderer, &input.frame, &output, &params);
++    dvbridge_gl_frame_release(&input);
++  }
++  pl_tex_destroy(gpu, &target);
++  return ok;
++}
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.h b/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.h
+new file mode 100644
+index 0000000..07674bf
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/P20GLESRenderer.h
+@@ -0,0 +1,70 @@
++/*
++ *  Copyright (C) 2026 Hades
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#pragma once
++
++#include "utils/Geometry.h"
++
++#include <memory>
++
++extern "C"
++{
++#include "dvbridge_gl_frame.h"
++#include <libavutil/pixfmt.h>
++}
++
++class CDVMetadataBuffer;
++
++// Stateless reconstruction per displayed eye. Kodi remains the owner of the
++// output mode, the compositor, and the final HDMI commit.
++class CP20GLESRenderer
++{
++public:
++  CP20GLESRenderer();
++  ~CP20GLESRenderer();
++
++  bool Render(dvbridge_gl_layout layout,
++              const dvbridge_gl_plane (&planes)[3],
++              int width,
++              int height,
++              bool packed,
++              const CRect& source,
++              const CRect& destination,
++              int outputWidth,
++              int outputHeight,
++              bool hdr,
++              bool limited,
++              AVChromaLocation chroma,
++              const CDVMetadataBuffer& metadata);
++
++private:
++  struct State;
++  std::unique_ptr<State> m_state;
++};
++
++namespace DVBRIDGE
++{
++// The inset crop is in coordinates relative to the copied eye texture.
++struct P20EyeRegion
++{
++  int origin{};
++  CRect crop;
++  CRect destination;
++};
++
++inline P20EyeRegion P20Region(int eye, int eyeWidth, const CRect& source, const CRect& dest)
++{
++  const int origin = eye * eyeWidth;
++  const float left = std::max(source.x1, static_cast<float>(origin));
++  const float right = std::min(source.x2, static_cast<float>(origin + eyeWidth));
++  if (right <= left || source.IsEmpty() || dest.IsEmpty())
++    return {};
++  const float scale = dest.Width() / source.Width();
++  return {origin,
++          CRect(left - origin, source.y1, right - origin, source.y2),
++          CRect(dest.x1 + (left - source.x1) * scale, dest.y1,
++                dest.x1 + (right - source.x1) * scale, dest.y2)};
++}
++} // namespace DVBRIDGE
+diff --git a/xbmc/windowing/WinSystem.h b/xbmc/windowing/WinSystem.h
+index 34992fb..196d3fb 100644
+--- a/xbmc/windowing/WinSystem.h
++++ b/xbmc/windowing/WinSystem.h
+@@ -83,9 +83,11 @@ public:
+   virtual int GetBufferAge() { return 2; }
+   //! \brief Bits per color channel of the presented output.
+   virtual int GetOutputBitDepth() const { return 8; }
++  virtual bool SupportsP20Compatibility() const { return false; }
+   virtual bool HasFloatOutput() const { return false; }
+   // No value means this backend does not report Blu-ray PSR23 display capability.
+   virtual std::optional<uint32_t> GetBluray3DDisplayCapabilities() const { return std::nullopt; }
++  virtual std::optional<bool> HasStereoDisplayMode() const { return std::nullopt; }
+   virtual bool MoveWindow(int topLeft, int topRight){return false;}
+   virtual void FinishModeChange(RESOLUTION res){}
+   virtual void FinishWindowResize(int newWidth, int newHeight) {ResizeWindow(newWidth, newHeight, -1, -1);}
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index e891e54..9d55b1e 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -472,6 +472,10 @@ void CWinSystemGbm::UpdateResolutions()
+   // Publish from the complete local enumeration, before rebuilding the GUI catalogue.
+   // An empty/mono enumeration must also clear a previously advertised 3D capability.
+   m_bluray3DDisplayCapabilities.store(Bluray3DDisplayCapabilities(resolutions));
++  m_hasStereoDisplayMode.store(std::ranges::any_of(resolutions, [](const auto& mode) {
++    return !(mode.dwFlags & D3DPRESENTFLAG_INTERLACED) &&
++           (mode.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB));
++  }));
+   if (resolutions.empty())
+   {
+     CDisplaySettings::GetInstance().ClearCustomResolutions();
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+index 6da26d8..3935975 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -100,6 +100,10 @@ public:
+   {
+     return m_bluray3DDisplayCapabilities.load();
+   }
++  std::optional<bool> HasStereoDisplayMode() const override
++  {
++    return m_hasStereoDisplayMode.load();
++  }
+ 
+   bool UseLimitedColor() override;
+ 
+@@ -330,6 +334,7 @@ private:
+   bool m_scanoutYuv{false};
+   // Claim no 3D display formats until an entire DRM mode enumeration proves them.
+   std::atomic<uint32_t> m_bluray3DDisplayCapabilities{0};
++  std::atomic<bool> m_hasStereoDisplayMode{false};
+   CDRMPropertyBlob m_hdrBlob;
+   std::optional<hdr_output_metadata> m_hdrWire;
+   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index b0347d0..7189a0d 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -1862,7 +1862,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+         stream.dovi.bl_present_flag, stream.dovi.el_present_flag, stream.dovi.rpu_present_flag);
+     StreamTelemetry::StaticMetadata(stream.masteringMetadata.get(), stream.contentLightMetadata.get());
+   }
+-  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0,
++  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0 && stream.dovi.dv_profile != 20,
+       (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+       stream.interlaced,!stream.stereo_mode.empty());
+   if (eligible) DVBRIDGE::DiagnosticCandidate();
+@@ -1876,7 +1876,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+ 
+ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
+ {
+-  return NativeDVEligible(stream.dovi.dv_profile != 0,
++  return NativeDVEligible(stream.dovi.dv_profile != 0 && stream.dovi.dv_profile != 20,
+       (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+       stream.interlaced,!stream.stereo_mode.empty());
+ }
+@@ -1884,7 +1884,7 @@ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
+ bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
+ {
+   auto* window = dynamic_cast<CWinSystemGbmGLContext*>(CServiceBroker::GetWinSystem());
+-  if (!window) return false;
++  if (!window || (picture && picture->doviSourceInfo.profile == 20)) return false;
+   const auto selected = window->SelectedDVOutput(picture);
+   if (selected.route != OutputRoute::Vanilla) return true;
+   if (selected.reason != OutputReason::ProcessingPending &&
+@@ -1992,6 +1992,9 @@ bool CWinSystemGbmGLContext::WaitForCommittedTVLedEdid(const VideoPicture& pictu
+         m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
+       m_tvLedEdidRecovery.Finish();
+   }
++  if (picture.doviSourceInfo.profile == 20)
++    return false; // Profile 20 never negotiates a TV-led presentation.
++
+   if (TVLedEdidAbsent() &&
+       (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
+       owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
+@@ -2415,6 +2418,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLContext::GetDVOutputCapabilities(
+   caps.isHDR10Plus = caps.hdr10PlusSource && picture->sourceSideData &&
+       picture->sourceSideData->Generation() == picture->doviSourceInfo.informationGeneration &&
+       picture->sourceSideData->Serial() && picture->sourceSideData->HDR10Plus();
++  if (picture->doviSourceInfo.profile == 20)
++  {
++    // P20 reconstruction draws to Kodi's drawable and never enters the
++    // bridge's import/scanout queue. The display's ordinary HDR remains usable.
++    caps.processingKnown = true;
++    caps.nativeDV = caps.playerLed = false;
++    const DVBRIDGE::ModeAdmission unavailable{false, DVBRIDGE::OutputReason::SourceIneligible};
++    caps.processing.fill(unavailable);
++    caps.hdr10Processing.fill(unavailable);
++    caps.sdrExpansion.fill(unavailable);
++    return caps;
++  }
+   if (caps.stereoSource) return caps;
+   if (caps.isSDR)
+   {
+@@ -2537,6 +2552,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPi
+ DVBRIDGE::OutputSelection CWinSystemGbmGLContext::SelectedDVOutput(const VideoPicture* picture,
+     const DVBRIDGE::OutputPreferences& preferences, DVBRIDGE::OutputCapabilities& caps) const
+ {
++  if (picture && picture->doviSourceInfo.profile == 20)
++    return {}; // P20 never uses the native Dolby Vision transport.
+   const auto binding = picture ? (picture->doviSourceBinding.Valid() ?
+       picture->doviSourceBinding : picture->doviMetadata.Binding()) : DVBRIDGE::SourceBinding{};
+   auto reason = DVBRIDGE::OutputReason::None;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 8d726a5..7d421e9 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -2263,6 +2263,19 @@ int CWinSystemGbmGLESContext::StageNativeHDR10Plus()
+ }
+ #endif
+ 
++bool CWinSystemGbmGLESContext::SupportsP20Compatibility() const
++{
++#ifdef HAVE_DVBRIDGE
++  unsigned major = 0, minor = 0;
++  GetRenderVersion(major, minor);
++  return major >= 3 && IsExtSupported("GL_EXT_texture_norm16") &&
++         (major > 3 || minor >= 2 || IsExtSupported("GL_EXT_copy_image") ||
++          IsExtSupported("GL_OES_copy_image"));
++#else
++  return false;
++#endif
++}
++
+ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
+ {
+   float gamma = 2.4f;
+@@ -2372,6 +2385,26 @@ bool CWinSystemGbmGLESContext::CanReuseGuiComposite() const
+ #endif
+ }
+ 
++namespace
++{
++bool SplitStereo(CGraphicContext& context)
++{
++  const auto mode = context.GetStereoMode();
++  return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL;
++}
++
++void ClearComposite(CGraphicContext& context)
++{
++  const bool scopedScissor = SplitStereo(context) && glIsEnabled(GL_SCISSOR_TEST);
++  if (scopedScissor)
++    glDisable(GL_SCISSOR_TEST);
++  glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
++  glClear(GL_COLOR_BUFFER_BIT);
++  if (scopedScissor)
++    glEnable(GL_SCISSOR_TEST);
++}
++} // namespace
++
+ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
+ {
+ #ifdef HAVE_DVBRIDGE
+@@ -2506,8 +2539,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
+   // Clear only when the FBO holds stale content; idle frames are already clean.
+   if (!m_guiFboClean)
+   {
+-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+-    glClear(GL_COLOR_BUFFER_BIT);
++    ClearComposite(GetGfxContext());
+     m_guiFboClean = true;
+   }
+ #ifdef HAVE_DVBRIDGE
+@@ -2550,8 +2582,7 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
+   // never called. Without this clear, letterbox areas retain stale content
+   // from the swap chain when the display resolution doesn't change between
+   // GUI and video playback.
+-  glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+-  glClear(GL_COLOR_BUFFER_BIT);
++  ClearComposite(GetGfxContext());
+ }
+ 
+ // CompositeGui is the last GL operation in the frame (called just before EndRender).
+@@ -2661,6 +2692,16 @@ void CWinSystemGbmGLESContext::CompositeGui()
+   }
+ #endif
+ 
++  // The shader draws the complete GUI FBO, not the last eye's viewport.
++  const bool split = SplitStereo(GetGfxContext());
++  GLint stereoViewport[4]{};
++  const bool restoreScissor = split && glIsEnabled(GL_SCISSOR_TEST);
++  if (split)
++  {
++    glGetIntegerv(GL_VIEWPORT, stereoViewport);
++    glViewport(0, 0, m_nWidth, m_nHeight);
++    glDisable(GL_SCISSOR_TEST);
++  }
+   glActiveTexture(GL_TEXTURE0);
+   glBindTexture(GL_TEXTURE_2D, m_guiFbo.Texture());
+ 
+@@ -2747,6 +2788,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
+ 
+   glDisableVertexAttribArray(posLoc);
+   glDisableVertexAttribArray(texLoc);
++  if (split)
++  {
++    glViewport(stereoViewport[0], stereoViewport[1], stereoViewport[2], stereoViewport[3]);
++    if (restoreScissor)
++      glEnable(GL_SCISSOR_TEST);
++  }
+ 
+ #ifdef HAVE_DVBRIDGE
+   if (dvComposite)
+@@ -2783,7 +2830,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+         stream.dovi.bl_present_flag, stream.dovi.el_present_flag, stream.dovi.rpu_present_flag);
+     StreamTelemetry::StaticMetadata(stream.masteringMetadata.get(), stream.contentLightMetadata.get());
+   }
+-  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0,
++  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0 && stream.dovi.dv_profile != 20,
+       (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+       stream.interlaced,!stream.stereo_mode.empty());
+   if (eligible) DVBRIDGE::DiagnosticCandidate();
+@@ -2797,7 +2844,7 @@ bool DVBRIDGE::RetainsDVSource(const CDVDStreamInfo& stream)
+ 
+ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
+ {
+-  return NativeDVEligible(stream.dovi.dv_profile != 0,
++  return NativeDVEligible(stream.dovi.dv_profile != 0 && stream.dovi.dv_profile != 20,
+       (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+       stream.interlaced,!stream.stereo_mode.empty());
+ }
+@@ -2810,7 +2857,7 @@ bool CWinSystemGbmGLESContext::ToneCurvePreviewActive()
+ bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
+ {
+   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+-  if (!window) return false;
++  if (!window || (picture && picture->doviSourceInfo.profile == 20)) return false;
+   const auto selected = window->SelectedDVOutput(picture);
+   if (selected.route != OutputRoute::Vanilla) return true;
+   if (picture && window->ToneCurvePreviewActive())
+@@ -2920,6 +2967,9 @@ bool CWinSystemGbmGLESContext::WaitForCommittedTVLedEdid(const VideoPicture& pic
+         m_tvLedEdidRecovery.Active(Recovery::Cause::Handoff))
+       m_tvLedEdidRecovery.Finish();
+   }
++  if (picture.doviSourceInfo.profile == 20)
++    return false; // Profile 20 never negotiates a TV-led presentation.
++
+   if (TVLedEdidAbsent() &&
+       (picture.doviSourceInfo.profile || picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
+       owner.generation == CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() &&
+@@ -3398,6 +3448,18 @@ DVBRIDGE::OutputCapabilities CWinSystemGbmGLESContext::GetDVOutputCapabilities(
+   caps.isHDR10Plus = caps.hdr10PlusSource && picture->sourceSideData &&
+       picture->sourceSideData->Generation() == picture->doviSourceInfo.informationGeneration &&
+       picture->sourceSideData->Serial() && picture->sourceSideData->HDR10Plus();
++  if (picture->doviSourceInfo.profile == 20)
++  {
++    // P20 reconstruction draws to Kodi's drawable and never enters the
++    // bridge's import/scanout queue. The display's ordinary HDR remains usable.
++    caps.processingKnown = true;
++    caps.nativeDV = caps.playerLed = false;
++    const DVBRIDGE::ModeAdmission unavailable{false, DVBRIDGE::OutputReason::SourceIneligible};
++    caps.processing.fill(unavailable);
++    caps.hdr10Processing.fill(unavailable);
++    caps.sdrExpansion.fill(unavailable);
++    return caps;
++  }
+   if (caps.stereoSource) return caps;
+   if (caps.isSDR)
+   {
+@@ -3520,6 +3582,8 @@ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const Video
+ DVBRIDGE::OutputSelection CWinSystemGbmGLESContext::SelectedDVOutput(const VideoPicture* picture,
+     const DVBRIDGE::OutputPreferences& preferences, DVBRIDGE::OutputCapabilities& caps) const
+ {
++  if (picture && picture->doviSourceInfo.profile == 20)
++    return {}; // P20 uses reconstructed PQ/SDR or its compatible HLG base on Kodi's output.
+   const auto binding = picture ? (picture->doviSourceBinding.Valid() ?
+       picture->doviSourceBinding : picture->doviMetadata.Binding()) : DVBRIDGE::SourceBinding{};
+   auto reason = DVBRIDGE::OutputReason::None;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index 39de9f2..f31101c 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -104,6 +104,7 @@ public:
+ 
+   // GUI compositing for HDR
+   bool SetGuiCompositing(int colorTransfer) override;
++  bool SupportsP20Compatibility() const override;
+   bool BeginGuiComposite(bool guiWillRender) override;
+   bool CanReuseGuiComposite() const override;
+   void EndGuiComposite() override;
+-- 
+2.43.0
+

@@ -239,8 +239,8 @@ struct Binding{int stream=1,revision=2;bool Valid()const{return true;}bool opera
 struct OutputCapabilities{bool nativeDV=true,hdr10=true,isHDR10=false,isHLG=false,isDV=true,hdr10PlusSource=false;
  struct{bool usable=true;OutputReason reason{};}processing[9];};
 struct OutputPreferences{int revision=3;bool allowMasterFallback=true;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
-struct OutputSelection{OutputRoute route=OutputRoute::NativeDV;struct{int mode=5;bool master_ipt=true;}policy;OutputReason reason{};};
-OutputSelection SelectOutput(const OutputPreferences&,const OutputCapabilities&){return {};}
+struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};};
+OutputSelection SelectOutput(const OutputPreferences&,const OutputCapabilities&){return {OutputRoute::NativeDV,{DVBRIDGE_MODE_MASTER_REFERENCE,true}};}
 using SourceBinding=Binding;
 }
 enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS, HDR_TYPE_DOLBYVISION };
@@ -259,10 +259,12 @@ struct Window{
  DVBRIDGE::OutputReason m_dvActivationReason=DVBRIDGE::OutputReason::None;
  struct{bool Active(int,int,int)const{return true;}}m_masterSafety;
  bool m_aiReady=false,m_aiFallback=false;DVBRIDGE::Binding m_aiActivation;int m_aiPolicy=3;
- auto Select(const VideoPicture* picture,const DVBRIDGE::OutputPreferences& preferences,DVBRIDGE::OutputCapabilities& caps) METHOD
+ DVBRIDGE::OutputSelection Select(const VideoPicture* picture,const DVBRIDGE::OutputPreferences& preferences,DVBRIDGE::OutputCapabilities& caps) METHOD
 };
 int main(){Window w;VideoPicture picture;DVBRIDGE::OutputPreferences preferences;DVBRIDGE::OutputCapabilities caps;
  auto selected=w.Select(&picture,preferences,caps);assert(selected.policy.mode==DVBRIDGE_MODE_MASTER_REFERENCE);
+ picture.doviSourceInfo.profile=20;
+ selected=w.Select(&picture,preferences,caps);assert(selected.route==DVBRIDGE::OutputRoute::Vanilla);
  caps.isHDR10=caps.hdr10PlusSource=true;caps.isDV=false;
  picture.doviSourceInfo.profile=0;picture.hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  selected=w.Select(&picture,preferences,caps);

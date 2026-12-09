@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
+from gui_composite_fixture import stereo_helpers
 from test_native_video_source import TREE, body
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,7 @@ class GUICoverageAlpha(unittest.TestCase):
         # Reuse the existing real EGL/composite fixture, not a second compositor.
         source = (ROOT / 'CB1/tests/gui_final_hdr10.cpp').read_text().split('int main(')[0]
         window = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
+        source = source.replace('GUI_STEREO_HELPERS', stereo_helpers(window))
         source = source.replace('GUI_COMPOSITE_BODY', body(window, 'void CWinSystemGbmGLESContext::CompositeGui()'))
         source = source.replace('GUI_SHADER_ENABLE_BODY', body(
             (TREE / 'xbmc/rendering/gles/GuiCompositeShaderGLES.cpp').read_text(),

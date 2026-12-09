@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 
+from gui_composite_fixture import stereo_helpers
 from shipped_kodi import shipped_code
 from test_native_video_source import body
 
@@ -35,7 +36,9 @@ bool bottomCleared=false;
 bool scissorEnabled=false; // libplacebo's raster pass leaves it disabled.
 constexpr int GL_TEXTURE_2D=1,GL_RGBA=2,GL_COLOR_BUFFER_BIT=4,LOGERROR=0,LOGDEBUG=1,LOGINFO=2;
 constexpr int GL_VIEWPORT=5,GL_FRAMEBUFFER_BINDING=6,GL_SCISSOR_TEST=7;
+bool glIsEnabled(int cap) {assert(cap==GL_SCISSOR_TEST);return scissorEnabled;}
 void glEnable(int cap) {assert(cap==GL_SCISSOR_TEST);scissorEnabled=true;}
+void glDisable(int cap) {assert(cap==GL_SCISSOR_TEST);scissorEnabled=false;}
 bool drawsAt(int x,int y) {return !scissorEnabled || rawClip.contains(x,y);}
 void glGetIntegerv(int,int*){assert(false && "Disabled diagnostics queried GL");}
 void glClearColor(float,float,float,float) {}
@@ -47,11 +50,15 @@ struct CRenderSystemGLES {
   static void GetViewPort(CRect& r) {r={0,0,3840,2160};}
   static void SetViewPort(const CRect& r) {rawClip=r;}
 };
+enum class RenderStereoMode {OFF, SPLIT_HORIZONTAL, SPLIT_VERTICAL};
 struct CGraphicContext {
+  RenderStereoMode mode=RenderStereoMode::OFF;
+  RenderStereoMode GetStereoMode() const {return mode;}
   CRect scissors{0,0,3840,2160};
   CRect GetScissors() const {return scissors;}
   CRect StereoCorrection(CRect r) const {return r;}
 };
+@@STEREO_HELPERS@@
 struct FBO {
   bool begin=true;
   bool IsValid() const {return true;}
@@ -105,6 +112,18 @@ int main() {
   assert(clipped.BeginGuiComposite(true));
   assert(drawsAt(1900,1950) && !drawsAt(50,1950) && !drawsAt(1900,100) &&
          "GUI text escapes Kodi's clip");
+  // Both eyes share the GUI FBO, but each GUI walk must keep its own clip.
+  for (auto mode : {RenderStereoMode::SPLIT_HORIZONTAL, RenderStereoMode::SPLIT_VERTICAL}) {
+    CWinSystemGbmGLESContext stereo;
+    stereo.context.mode=mode;
+    stereo.context.scissors=mode==RenderStereoMode::SPLIT_HORIZONTAL ?
+        CRect{0,0,3840,1080} : CRect{1920,0,3840,2160};
+    bottomCleared=false;
+    assert(stereo.BeginGuiComposite(true));
+    assert(bottomCleared && "the GUI FBO clear left the other eye stale");
+    const auto& clip=stereo.context.scissors;
+    assert(scissorEnabled && drawsAt(clip.x1,clip.y1) && !drawsAt(1900,1950) && "the GUI clear lost the eye's clip");
+  }
   CWinSystemGbmGLESContext hdr;
   hdr.m_dvState.captured=false;hdr.m_hdrConversion=true;
   rawClip={0,276,3840,1884};bottomCleared=false;scissorEnabled=false;
@@ -134,7 +153,7 @@ int main() {
   bottomCleared=false;
   assert(!master.BeginGuiComposite(true) && scissorEnabled && rawClip.contains(1900,1950) && !bottomCleared);
 }
-'''.replace('@@BEGIN@@', begin)
+'''.replace('@@BEGIN@@', begin).replace('@@STEREO_HELPERS@@', stereo_helpers(source, clear=True))
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'check.cpp').write_text(program)

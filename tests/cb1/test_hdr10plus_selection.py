@@ -82,6 +82,7 @@ struct Binding {bool Valid()const{return true;}};
 struct VideoPicture {
  DVBRIDGE::Binding doviSourceBinding;
  struct {DVBRIDGE::Binding Binding()const{return {};}} doviMetadata;
+ struct {unsigned profile=0;} doviSourceInfo;
  unsigned iFlags=0;std::string stereoMode;int color_transfer=16;
 };
 namespace DVBRIDGE {bool WantsNativeOutput(const ::VideoPicture*);}
@@ -135,6 +136,7 @@ int main(){
  assert(select(p,c).reason==OutputReason::TVProfileRequired);
  p.peak=1000;preferences=p;
  assert(DVBRIDGE::WantsNativeOutput(&picture));
+ picture.doviSourceInfo.profile=20;assert(!DVBRIDGE::WantsNativeOutput(&picture));
  c.processingKnown=true;capabilities=c;
  assert(select(p,c).route==OutputRoute::HDR10);
  p.peak=0;
