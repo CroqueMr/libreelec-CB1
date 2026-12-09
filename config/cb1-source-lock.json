@@ -1007,7 +1007,9 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0029-verify-nearby-fel-indexed-anchors.patch": "15dfeff73a51967712237a580399b9ca1d8c28fba93751841ce3bed75900462f",
     "packages/mediacenter/kodi/cb1-v2/0113-recover-tv-led-edid.patch": "2c79b04868b01bb252f3d27961cf6dba47946e0a700d4cb8db0b244447ec56bf",
     "tests/cb1/test_tvled_edid.py": "6a4b3005fad512e49a640fabc66a18994db52851249f8f10080b6a4e8ea64f40",
-    "tests/cb1/tvled_edid_recovery.cpp": "d3812b143676ac936682d29f7d2827d40b47e3bc80a07444e9b0276af06ef36b"
+    "tests/cb1/tvled_edid_recovery.cpp": "d3812b143676ac936682d29f7d2827d40b47e3bc80a07444e9b0276af06ef36b",
+    "packages/mediacenter/kodi/cb1-v2/0121-fix-audio-start-pts-interpolated.patch": "63c03ef3a9ee416474da8e36a17e54777847d20e6d44b59a54ac7e4d0e3f4fdc",
+    "tests/cb1/test_audio_start_pts.py": "242fc78beda0ba5fed2dd928d6a0ee6c6cdad015196bc0a2c8a01bb04e3e109c"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
