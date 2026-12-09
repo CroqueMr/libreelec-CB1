@@ -7,7 +7,7 @@
   <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.1.0 · CB1 2.1" width="100%">
 </picture>
 
-LibreELEC × CB1 builds on LibreELEC to bring high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
+LibreELEC × CB1 build brings high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
 
 - **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
 - **Dolby Vision Master Reference.** TV-led playback with full FEL reconstruction on compatible displays. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
