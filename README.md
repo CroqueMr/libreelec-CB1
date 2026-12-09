@@ -5,6 +5,7 @@
 LibreELEC × CB1 is a LibreELEC build for x86-64 media PCs. Watch Dolby Vision, HDR10+, HLG, SDR and UHD Blu-ray ISOs, with playback circuits for TVs and projectors.
 
 If you want the familiar Kodi experience with high-fidelity Dolby Vision and full FEL playback on supported hardware, everything is ready to go out of the box.
+
 If you want to go further, CB1 Studio lets you fine-tune the picture, create profiles for your display, and see dynamic tone mapping respond to each scene as it plays.
 
 
