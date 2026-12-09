@@ -924,7 +924,9 @@
     "packages/multimedia/cb1-engine/patches/5c8414969b9ba46a0a528d80e154d89eebba6119/0017-accept-l6-without-a-mastering-range.patch": "098c2853a11c1e62019342d67fac8599d1e48c2e17fd2ba93511d1b5a072fabb",
     "packages/mediacenter/kodi/cb1-v2/0059-preserve-reported-lldv-primaries-for-trims.patch": "1f4fc6ba3c5730f1eaa0e70990c585e869985a277170b15265ad094685b64b4c",
     "packages/mediacenter/kodi/cb1-v2/0063-keep-both-nscale-viewports.patch": "b26e4166245434954f848b6fdf050b95fffc6655622bc8e374bb5b0dce333c5d",
-    "tests/cb1/test_nscale_viewport_cache.py": "32649aae3d275e7016c0cd41d09be44c9e5690d5c7c53a14c040514d823ba295"
+    "tests/cb1/test_nscale_viewport_cache.py": "32649aae3d275e7016c0cd41d09be44c9e5690d5c7c53a14c040514d823ba295",
+    "packages/mediacenter/kodi/cb1-v2/0064-fix-xbmcgui-action-ne-comparison.patch": "bbf9626a6099c4f64f958808333326947fad6d5e36a1fe6f8b2e00034967170e",
+    "tests/cb1/test_action_richcompare.py": "34d10700d141d0a1bc5c0c2f7e21573aa20a2b483ef9c39c7a202cddeacc6827"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
