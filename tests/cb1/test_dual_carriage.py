@@ -202,11 +202,13 @@ class DualCarriage(unittest.TestCase):
         program = r'''
 #define HAVE_DVBRIDGE 1
 #include "cores/VideoPlayer/DVDDemuxers/BlurayDovi.h"
+#include "cores/VideoPlayer/DVDDemuxers/MvHevc.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include <cassert>
 #include <climits>
 #include <cstdio>
 #include <cstdarg>
+#include <map>
 #include <mutex>
 extern "C" {
 #include <libavformat/avformat.h>
@@ -242,6 +244,7 @@ struct CDVDDemuxFFmpeg {
  uint64_t m_blurayEpoch{};
  unsigned m_doviGroups=0,m_program=0;
  bool m_blurayAwaitBase=false;
+ std::map<int,KODI::VIDEO::MVHEVC::InBandSearch> m_mvHevcSearches;
  std::mutex m_critSection;double m_currentPts{};
  struct {int result{};AVPacket pkt{};} m_pkt;
  struct AVCodecParametersDeleter {void operator()(AVCodecParameters* p)const{avcodec_parameters_free(&p);}};
@@ -388,7 +391,9 @@ int main(int argc,char**argv) {
    seed();d.BeforeSeek();assert(!d.m_blurayDovi->Pending());
    assert(av_seek_frame(d.m_pFormatContext,d.m_blurayBase,0,AVSEEK_FLAG_BACKWARD)>=0);
    if(!strcmp(d.m_pFormatContext->iformat->name,"mpegts")){
-    seed();assert(d.SeekByte(0));assert(!d.m_blurayDovi->Pending());
+    seed();d.m_mvHevcSearches.try_emplace(d.m_blurayBase);
+    assert(d.SeekByte(0));assert(!d.m_blurayDovi->Pending());
+    assert(d.m_mvHevcSearches.empty());
    }
    const int bl=d.m_blurayBase,el=d.m_blurayEnhancement;
    auto* visible=d.AddStream(bl);assert(visible);delete visible;assert(!d.AddStream(el));
