@@ -1798,3 +1798,15 @@ msgstr "Graddlwyd"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Brodorol"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Gosodiadau diofyn y gylched"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Proffil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Llwyth y GPU"

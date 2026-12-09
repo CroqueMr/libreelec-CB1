@@ -1818,3 +1818,15 @@ msgstr "依母帶峰值"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "使用固定設定檔"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "處理鏈預設值"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "設定檔"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU 負載"

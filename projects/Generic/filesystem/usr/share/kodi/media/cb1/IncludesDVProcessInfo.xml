@@ -120,7 +120,7 @@
         </control>
         <control type="label"><top>76</top><width>166</width><height>30</height>
           <visible>$PARAM[showCaptions]</visible>
-          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
+          <aligny>center</aligny><font>CB1.InfoLeadCompact</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>76</top><height>30</height><align>$PARAM[valueAlign]</align>
@@ -142,7 +142,7 @@
           <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FF7D8A90</textcolor><label>$PARAM[label]</label>
         </control>
         <control type="label"><top>22</top><width>268</width><height>36</height><aligny>center</aligny>
-          <font>CB1.InfoMetric</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+          <font>CB1.InfoMetric</font><fitfont>CB1.InfoLead</fitfont><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
       </control>
     </definition>
@@ -171,7 +171,8 @@
         <texture border="16" colordiffuse="FF1C2327">special://xbmc/media/cb1-card.png</texture>
       </control>
       <control type="grouplist"><left>96</left><top>954</top><right>72</right><height>58</height><orientation>horizontal</orientation><itemgap>0</itemgap>
-        <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41701]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.GPURender)]"/><param name="id" value="$PARAM[gauge]"/><param name="color" value="$VAR[DVRenderMeterColor]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
+        <include content="DVMeterBar"><param name="label" value="$LOCALIZE[43876]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.GPURender)]"/><param name="id" value="$PARAM[gauge]"/><param name="color" value="$VAR[DVRenderMeterColor]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
+        <include content="DVMeterText"><param name="label" value="$LOCALIZE[43876]"/><param name="value" value="$LOCALIZE[10005]"/><param name="visible" value="!String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
         <include content="DVMeterBar"><param name="label" value="CPU"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CPU)]"/><param name="info" value="System.CPUUsage"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.CPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CPU),N/A)"/></include>
         <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41680]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Memory)]"/><param name="id" value="$PARAM[memory]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Memory)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Memory),N/A)"/></include>
         <include content="DVMeterBar"><param name="label" value="$LOCALIZE[41696]"/><param name="value" value="$INFO[Player.CacheLevel] %"/><param name="info" value="Player.CacheLevel"/></include>
@@ -280,13 +281,12 @@
     </definition></include>
   <!-- Processing: what CB1 does with it. -->
   <include name="DVRenderingFields"><definition>
-      <include content="DVSection"><param name="label" value="$LOCALIZE[41703]"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | !String.IsEmpty(Player.Process(pixformat)) | String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10Target)) |[String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)]]]"/></include>
-      <include content="DVInfoRow"><param name="label" value="CB1"/><param name="value" value="$LOCALIZE[41692]"/><param name="visible" value="String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41703]"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41701]"/><param name="value" value="$VAR[DVModeDetail]"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41626]"/><param name="value" value="$INFO[Player.Process(pixformat)]"/><param name="visible" value="!String.IsEmpty(Player.Process(pixformat))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41305]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.VideoUpscaler)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.VideoUpscaler))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41629]"/><param name="value" value="$INFO[Player.Process(deintmethod)]"/><param name="visible" value="String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41620]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41701]"/><param name="value" value="$VAR[DVModeDetail]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41674]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"/></include>
       <!-- The upscaler is set only while the FEL is reconstructed, so it shares the FEL row. -->
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41636]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]"/><param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"/></include>
@@ -401,7 +401,7 @@
         <include content="DVColumnHeading">
           <param name="left" value="654"/><param name="title" value="$LOCALIZE[41697]"/>
           <param name="primary" value="$VAR[DVPanelMode]"/><param name="primaryCaption" value="$LOCALIZE[42608]"/>
-          <param name="secondary" value="$VAR[DVPanelProfile]"/><param name="secondaryCaption" value="$LOCALIZE[42747]"/>
+          <param name="secondary" value="$VAR[DVPanelProfile]"/><param name="secondaryCaption" value="$LOCALIZE[43875]"/>
           <param name="showCaptions" value="true"/><param name="valueLeft" value="170"/><param name="valueAlign" value="right"/><param name="secondaryColor" value="FFEEF2F3"/>
         </include>
         <include content="DVColumnHeading"><param name="left" value="1268"/><param name="title" value="$LOCALIZE[40879]"/><param name="primary" value="$VAR[DVOutputFormat]"/><param name="secondary" value="$VAR[DVOutputAudio]"/></include>

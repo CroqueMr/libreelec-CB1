@@ -1798,3 +1798,15 @@ msgstr "Մոխրագույն սանդղակ"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Բնիկ"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Շղթայի լռելյայն կարգավորումներ"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Պրոֆիլ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-ի բեռնվածություն"

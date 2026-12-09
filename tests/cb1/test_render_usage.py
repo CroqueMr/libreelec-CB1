@@ -28,8 +28,37 @@ Usage::Clients record(const char* driver, const char* engine, uint64_t busy,
   Usage::Parse(input,clients);
   return clients;
 }
+Usage::Clients xeRecord(uint64_t busy, uint64_t clock, const char* id="8", unsigned capacity=1)
+{
+  std::ostringstream text;
+  text << "drm-driver: xe\ndrm-pdev: 0000:05:00.0\ndrm-client-id: " << id << "\n"
+       << "drm-cycles-rcs: " << busy << "\ndrm-total-cycles-rcs: " << clock << "\n"
+       << "drm-engine-capacity-rcs: " << capacity << "\ndrm-cycles-ccs: 99999999999\n";
+  std::istringstream input(text.str());
+  Usage::Clients clients;
+  Usage::Parse(input,clients);
+  return clients;
+}
 int main()
 {
+  {
+    Usage usage;
+    const auto first=xeRecord(100,1000,"8",2);
+    assert(first.size()==1);
+    assert(xeRecord(100,0).empty());
+    assert(!usage.Update(first,1000000000));
+    // 100 busy cycles / (400 elapsed cycles x 2 engines).
+    assert(*usage.Update(xeRecord(200,1400,"8",2),2000000000)==12.5);
+    assert(!usage.Update(xeRecord(200,1400,"8",2),2500000000));
+    assert(*usage.Update(xeRecord(300,1600,"8",2),3000000000)==25);
+    auto clients=xeRecord(300,1600);
+    clients.merge(xeRecord(50,1610,"9"));
+    assert(!usage.Update(clients,3100000000));
+    clients=xeRecord(350,1800);
+    clients.merge(xeRecord(100,1810,"9"));
+    assert(*usage.Update(clients,3600000000)==50);
+    assert(!usage.Update(clients,4100000000));
+  }
   for (const char* driver : {"i915","xe","amdgpu"})
   {
     const char* engine = std::string(driver)=="amdgpu" ? "gfx" : "render";

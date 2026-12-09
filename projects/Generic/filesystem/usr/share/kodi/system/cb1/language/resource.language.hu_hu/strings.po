@@ -1914,3 +1914,15 @@ msgstr "Mastering csúcsérték alapján"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Fix profil használata"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "A lejátszási lánc alapbeállításai"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-terhelés"

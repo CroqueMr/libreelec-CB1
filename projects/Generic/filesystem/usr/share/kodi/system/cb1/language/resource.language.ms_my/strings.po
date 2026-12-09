@@ -1798,3 +1798,15 @@ msgstr "Skala kelabu"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asli"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Tetapan lalai litar"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Beban GPU"

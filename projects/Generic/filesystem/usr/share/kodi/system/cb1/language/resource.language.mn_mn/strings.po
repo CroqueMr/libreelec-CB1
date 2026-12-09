@@ -1798,3 +1798,15 @@ msgstr "Саарал өнгө"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Эх формат"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Хэлхээний анхдагч тохиргоо"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профайл"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU ачаалал"

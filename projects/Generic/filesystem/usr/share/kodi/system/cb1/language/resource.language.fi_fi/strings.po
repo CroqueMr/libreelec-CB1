@@ -1798,3 +1798,15 @@ msgstr "Harmaasävy"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natiivi"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Käsittelyketjun oletukset"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profiili"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-kuorma"

@@ -1798,3 +1798,15 @@ msgstr "Κλίμακα του γκρι"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Εγγενές"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Προεπιλογές κυκλώματος"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Προφίλ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Φόρτος GPU"

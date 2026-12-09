@@ -1798,3 +1798,15 @@ msgstr "धूसर रंग"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR मूल"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "सर्किट की डिफ़ॉल्ट सेटिंग"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU का लोड"

@@ -1,9 +1,72 @@
 // SPDX-License-Identifier: GPL-2.0-only
 const assert = require('node:assert/strict');
-const { portable, captureMatches, mergeLog, createApi, nextSequence, canAttachLive, compatibleReference, intentPresented, unavailableReference, referenceSampleKey, currentReferenceSample, graphAxis, stepFilterValue } =
+const { sliderReadout, retainPausedFrameMetrics, portable, captureMatches, mergeLog, createApi, readStudioState, nextSequence, canAttachLive, compatibleReference, intentPresented, unavailableReference, referenceSampleKey, currentReferenceSample, graphAxis, stepFilterValue } =
   require(process.argv[2] || '../../system/cb1-studio/studio.js');
 
+
+assert.equal(sliderReadout(0,'offsetNits','offset'),'0.00');
+assert.equal(sliderReadout(-0.5,'offsetNits','offset'),'-0.50');
+assert.equal(sliderReadout(0.125,'gainStops','around'),'0.1');
+const pausedReceipt={state:'presented',generation:'1',stream:'2',revision:'3',
+  effectiveId:'4',effectiveProfileRevision:'5',picture:'6'};
+const pausedFrame={generation:'1',stream:'2',selectionRevision:'3',id:'4',
+  profileRevision:'5',picture:'6',frameSourcePeakNits:620,frameInputPeakNits:500,
+  frameOutputPeakNits:84,dynamicPeakNits:[620,1000,40]};
+const incompletePausedFrame={...pausedFrame,frameSourcePeakNits:undefined,
+  frameInputPeakNits:510,frameOutputPeakNits:undefined,dynamicPeakNits:[0,1000,0]};
+assert.deepEqual(retainPausedFrameMetrics(incompletePausedFrame,pausedFrame,pausedReceipt),
+  {...pausedFrame,frameInputPeakNits:510});
+const newPicture={...incompletePausedFrame,picture:'7'};
+assert.equal(retainPausedFrameMetrics(newPicture,pausedFrame,{...pausedReceipt,picture:'7'}),newPicture);
+const newRevision={...incompletePausedFrame,profileRevision:'8',selectionRevision:'8'};
+assert.equal(retainPausedFrameMetrics(newRevision,pausedFrame,
+  {...pausedReceipt,revision:'8',effectiveProfileRevision:'8'}),newRevision);
+
+const savedPausedReceipt={...pausedReceipt};delete savedPausedReceipt.picture;
+assert.deepEqual(retainPausedFrameMetrics(incompletePausedFrame,pausedFrame,savedPausedReceipt),
+  {...pausedFrame,frameInputPeakNits:510});
+assert.equal(retainPausedFrameMetrics(newPicture,pausedFrame,savedPausedReceipt),newPicture);
+
 (async () => {
+  const retryDelays = [];
+  let reads = 0, waits = 0;
+  const studioSnapshot = { ok: true, player: { playing: false } };
+  const recoveredState = await readStudioState(async () => {
+    reads++;
+    if (reads === 1) throw Error('owner-timeout');
+    if (reads === 2) throw Error('owner-busy');
+    return studioSnapshot;
+  }, () => waits++, async ms => retryDelays.push(ms));
+  assert.equal(recoveredState, studioSnapshot);
+  assert.equal(waits, 2);
+  assert.equal(reads, 3);
+  assert.deepEqual(retryDelays, [200, 400]);
+
+  reads = 0;
+  await assert.rejects(readStudioState(async () => {
+    reads++;
+    throw Error('owner-timeout');
+  }, () => {}, async () => {}), /owner-timeout/);
+  assert.equal(reads, 3);
+
+  for (const httpStatus of [401, 403, 404]) {
+    const error = Object.assign(Error('request refused'), { httpStatus });
+    reads = 0;
+    await assert.rejects(readStudioState(async () => {
+      reads++;
+      throw error;
+    }, () => assert.fail('Authentication or access errors must not retry'), async () => {}),
+    candidate => candidate === error);
+    assert.equal(reads, 1);
+  }
+  reads = 0;
+  const mutate = createApi(async () => {
+    reads++;
+    return { ok: true, json: async () => ({ ok: false, reason: 'owner-timeout' }) };
+  });
+  await assert.rejects(mutate('settingsApply', { value: 1 }), /owner-timeout/);
+  assert.equal(reads, 1);
+
   const row = { id: '9007199254740993', revision: '9007199254740995',
     name: 'Cinema', route: 2, targetNits: 100, curveEnabled: false,
     points: [], tweaks: { exposure: 1 }, advanced: { shadowPreset: 'open' } };
@@ -22,12 +85,17 @@ const { portable, captureMatches, mergeLog, createApi, nextSequence, canAttachLi
   const nearBlack=graphAxis(.04,320);
   assert.equal(nearBlack.left, mobileAxis.left);
   assert.equal(stepFilterValue('anchorNits', .2, 1), .21);
+  assert.equal(stepFilterValue('blackLiftNits', .26, 1), .27);
+  assert.equal(stepFilterValue('blackLiftNits', .26, -1), .25);
+  assert.equal(stepFilterValue('blackLiftNits', .135, 1), .15);
   assert.equal(stepFilterValue('anchorNits', 1, -1), .99);
   assert.equal(stepFilterValue('anchorNits', 150, 1), 155);
   assert.equal(stepFilterValue('anchorNits', 1000, -1), 995);
   assert.equal(stepFilterValue('anchorNits', 1000, 1), 1025);
-  assert.equal(stepFilterValue('offsetNits', 0, -1), -.1);
-  assert.equal(stepFilterValue('offsetNits', -100, 1), -99);
+  assert.equal(stepFilterValue('offsetNits', 0, -1), -.5);
+  assert.equal(stepFilterValue('offsetNits', 0, 1), .5);
+  assert.equal(stepFilterValue('offsetNits', 9.5, 1), 10);
+  assert.equal(stepFilterValue('offsetNits', -9.5, -1), -10);
   assert.equal(stepFilterValue('ratio', 2, 1), 2.1);
   assert.equal(stepFilterValue('ratio', 4, 1), 4.5);
   assert.equal(stepFilterValue('gainStops', -1, 1), -.9);

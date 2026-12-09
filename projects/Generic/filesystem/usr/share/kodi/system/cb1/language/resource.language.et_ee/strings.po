@@ -1798,3 +1798,15 @@ msgstr "Halltoonid"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Algne"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Töötlusahela vaikesätted"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profiil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU koormus"

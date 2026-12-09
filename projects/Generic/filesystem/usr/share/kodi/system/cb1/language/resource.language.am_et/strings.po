@@ -1798,3 +1798,15 @@ msgstr "የግራጫ ደረጃዎች"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR በተፈጥሮው"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "የሰርኪዩት ነባሪ ቅንብሮች"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "መገለጫ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "የጂፒዩ ጭነት"

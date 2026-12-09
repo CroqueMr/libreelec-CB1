@@ -1798,3 +1798,15 @@ msgstr "Сива скала"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Нативен"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Настройки по подразбиране на веригата"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профил"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Натоварване на графичния процесор"

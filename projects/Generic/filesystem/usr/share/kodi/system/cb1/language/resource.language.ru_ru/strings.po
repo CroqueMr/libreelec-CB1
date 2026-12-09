@@ -1818,3 +1818,15 @@ msgstr "По пику мастеринга"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Использовать фиксированный профиль"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Настройки контура по умолчанию"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профиль"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Нагрузка на GPU"

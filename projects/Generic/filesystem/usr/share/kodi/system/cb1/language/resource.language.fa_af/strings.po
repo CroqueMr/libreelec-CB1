@@ -1798,3 +1798,15 @@ msgstr "طیف خاکستری"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR بومی"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "تنظیمات پیش‌فرض مسیر"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "پروفایل"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "بار پردازندهٔ گرافیکی"

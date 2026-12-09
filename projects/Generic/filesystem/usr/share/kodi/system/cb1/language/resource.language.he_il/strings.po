@@ -1798,3 +1798,15 @@ msgstr "גווני אפור"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR מקורי"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "ברירות המחדל של המסלול"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "פרופיל"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "עומס המעבד הגרפי"

@@ -1874,3 +1874,15 @@ msgstr "Nach Mastering-Spitzenwert"
 msgctxt "#42734"
 msgid "Use fixed profile"
 msgstr "Festes Profil verwenden"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Standardeinstellungen der Verarbeitung"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-Auslastung"

@@ -1798,3 +1798,15 @@ msgstr "Escala de grises"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativo"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Axustes predeterminados do circuíto"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Perfil"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Carga da GPU"

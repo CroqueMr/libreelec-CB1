@@ -3,7 +3,7 @@
     "includes": [
       {"name": "", "params": {"height": null, "background": null, "panel": null, "surface": null, "col1": null, "col2": null, "col3": null, "dv": null, "gauge": null, "memory": null}},
       {"name": "DVColumnHeading", "params": {"left": "40", "title": "Input", "primary": "$VAR[DVSourceFormat]", "secondary": "$VAR[DVInputAudio]"}},
-      {"name": "DVColumnHeading", "params": {"left": "654", "title": "Processing", "primary": "$VAR[DVPanelMode]", "primaryCaption": "$LOCALIZE[42608]", "secondary": "$VAR[DVPanelProfile]", "secondaryCaption": "$LOCALIZE[42747]", "showCaptions": "true", "valueLeft": "170", "valueAlign": "right", "secondaryColor": "FFEEF2F3"}},
+      {"name": "DVColumnHeading", "params": {"left": "654", "title": "Processing", "primary": "$VAR[DVPanelMode]", "primaryCaption": "$LOCALIZE[42608]", "secondary": "$VAR[DVPanelProfile]", "secondaryCaption": "$LOCALIZE[43875]", "showCaptions": "true", "valueLeft": "170", "valueAlign": "right", "secondaryColor": "FFEEF2F3"}},
       {"name": "DVColumnHeading", "params": {"left": "1268", "title": "Output", "primary": "$VAR[DVOutputFormat]", "secondary": "$VAR[DVOutputAudio]"}},
       {"name": "DVColumnSpacer", "params": {}},
       {"name": "DVInputFields", "params": {}},
@@ -104,13 +104,12 @@
   "DVRenderingFields": {
     "includes": [
       {"name": "", "params": {}},
-      {"name": "DVSection", "params": {"label": "Rendering", "visible": "String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | !String.IsEmpty(Player.Process(pixformat)) | String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),true) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.DisplayBlack)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.DisplayBlack),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.ReferenceWarning)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.ReferenceWarning),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.HDR10Target)) |[String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)]]]"}},
-      {"name": "DVInfoRow", "params": {"label": "CB1", "value": "Not active", "visible": "String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"}},
+      {"name": "DVSection", "params": {"label": "Rendering"}},
+      {"name": "DVInfoRow", "params": {"label": "Render engine", "value": "$VAR[DVModeDetail]"}},
       {"name": "DVInfoRow", "params": {"label": "Decoded surface", "value": "$INFO[Player.Process(pixformat)]", "visible": "!String.IsEmpty(Player.Process(pixformat))"}},
       {"name": "DVInfoRow", "params": {"label": "$LOCALIZE[41305]", "value": "$INFO[Window(playerprocessinfo).Property(DV.VideoUpscaler)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.VideoUpscaler))"}},
       {"name": "DVInfoRow", "params": {"label": "Deinterlacing", "value": "$INFO[Player.Process(deintmethod)]", "visible": "String.IsEqual(Player.Process(videoscantype),i) + !String.IsEmpty(Player.Process(deintmethod))"}},
       {"name": "DVInfoRow", "params": {"label": "Creative trims", "value": "$INFO[Window(playerprocessinfo).Property(DV.CreativeTrims)]", "visible": "String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.CreativeTrims)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CreativeTrims),N/A)"}},
-      {"name": "DVInfoRow", "params": {"label": "Render engine", "value": "$VAR[DVModeDetail]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))"}},
       {"name": "DVInfoRow", "params": {"label": "Mapping metadata", "value": "$INFO[Window(playerprocessinfo).Property(DV.LocalCM4)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.LocalCM4))"}},
       {"name": "DVInfoRow", "params": {"label": "FEL / upscaling", "value": "$INFO[Window(playerprocessinfo).Property(DV.FEL)]$INFO[Window(playerprocessinfo).Property(DV.FELUpscaling), · ]", "visible": "String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(playerprocessinfo).Property(DV.EL),Yes) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.FEL)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.FEL),N/A)"}},
       {"name": "DVInfoRow", "params": {"label": "$VAR[DVMappingLabel]", "value": "$INFO[Window(playerprocessinfo).Property(DV.TVProfile)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.TVProfile)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.TVProfile),N/A)"}},
@@ -155,7 +154,8 @@
   "DVMeters": {
     "includes": [
       {"name": "", "params": {"gauge": null, "memory": null}},
-      {"name": "DVMeterBar", "params": {"label": "Render engine", "value": "$INFO[Window(playerprocessinfo).Property(DV.GPURender)]", "id": "$PARAM[gauge]", "color": "$VAR[DVRenderMeterColor]", "visible": "String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"}},
+      {"name": "DVMeterBar", "params": {"label": "GPU load", "value": "$INFO[Window(playerprocessinfo).Property(DV.GPURender)]", "id": "$PARAM[gauge]", "color": "$VAR[DVRenderMeterColor]", "visible": "String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"}},
+      {"name": "DVMeterText", "params": {"label": "GPU load", "value": "Not available", "visible": "!String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"}},
       {"name": "DVMeterBar", "params": {"label": "CPU", "value": "$INFO[Window(playerprocessinfo).Property(DV.CPU)]", "info": "System.CPUUsage", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.CPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CPU),N/A)"}},
       {"name": "DVMeterBar", "params": {"label": "Memory", "value": "$INFO[Window(playerprocessinfo).Property(DV.Memory)]", "id": "$PARAM[memory]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.Memory)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Memory),N/A)"}},
       {"name": "DVMeterBar", "params": {"label": "Player cache", "value": "$INFO[Player.CacheLevel] %", "info": "Player.CacheLevel"}},

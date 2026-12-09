@@ -1798,3 +1798,15 @@ msgstr "Нијанси на сиво"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Изворно"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Стандардни поставки на обработката"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профил"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Оптоварување на GPU"

@@ -1798,3 +1798,15 @@ msgstr "Адценні шэрага"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Натыўны"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Прадвызначаныя налады контуру"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профіль"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Нагрузка на GPU"

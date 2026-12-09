@@ -1798,3 +1798,15 @@ msgstr "تدرج رمادي"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR أصلي"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "إعدادات المسار الافتراضية"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "حمل معالج الرسومات"

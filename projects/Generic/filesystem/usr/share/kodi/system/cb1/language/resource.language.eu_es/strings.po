@@ -1798,3 +1798,15 @@ msgstr "Gris-eskala"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Jatorrizkoa"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Zirkuituaren ezarpen lehenetsiak"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profila"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPUaren karga"

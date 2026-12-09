@@ -1808,3 +1808,15 @@ msgstr "မီးခိုးရောင်"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR မူရင်း"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "ဆားကစ်၏ မူလဆက်တင်များ"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "ပရိုဖိုင်"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU ဝန်အား"

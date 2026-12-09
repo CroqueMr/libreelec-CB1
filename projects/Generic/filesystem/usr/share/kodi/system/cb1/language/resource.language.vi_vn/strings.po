@@ -1798,3 +1798,15 @@ msgstr "Thang xám"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nguyên bản"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Thiết lập mặc định của mạch"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Hồ sơ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Tải GPU"

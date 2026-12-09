@@ -1798,3 +1798,15 @@ msgstr "අළු පරිමාණය"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR මුල්"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "පරිපථයේ පෙරනිමි සැකසුම්"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "පැතිකඩ"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU භාරය"

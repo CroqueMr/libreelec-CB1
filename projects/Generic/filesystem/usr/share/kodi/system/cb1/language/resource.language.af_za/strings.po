@@ -1798,3 +1798,15 @@ msgstr "Grysskaal"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Inheems"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Verstekinstellings van die stroombaan"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Profiel"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "GPU-belasting"

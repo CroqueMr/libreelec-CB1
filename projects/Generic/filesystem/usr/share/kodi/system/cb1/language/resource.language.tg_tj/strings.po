@@ -1798,3 +1798,15 @@ msgstr "Хокистарранг"
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Аслӣ"
+
+msgctxt "#43844"
+msgid "Circuit defaults"
+msgstr "Танзимоти пешфарзи масир"
+
+msgctxt "#43875"
+msgid "Profile"
+msgstr "Профил"
+
+msgctxt "#43876"
+msgid "GPU load"
+msgstr "Сарбории GPU"
