@@ -1,0 +1,54 @@
+From 5f6b2304059f238bd33baf2dd89d2526d14eac7e Mon Sep 17 00:00:00 2001
+From: Snuffpig <181518943+Snuffpig@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 17:14:57 +0000
+Subject: [PATCH] [python] Fix xbmcgui.Action != comparison under SWIG -builtin
+
+Since 7dca923c26 ([python] Generate the bindings directly with SWIG, drop Java/Groovy), xbmcgui.Action overrides tp_richcompare directly with Action::__eq__, which ignores the comparison operator (Py_EQ vs Py_NE). As a result, comparing an Action with != returns the same result as == instead of negating it.
+
+Drop the tp_richcompare slot override and add __ne__ alongside __eq__ so SWIG's generated SwigPyBuiltin__XBMCAddon__xbmcgui__Action_richcompare dispatcher handles both Py_EQ and Py_NE.
+
+(cherry picked from commit 8537e4fb909addd410b2d848dd344e6381096dc4)
+---
+ xbmc/interfaces/swig/AddonModuleXbmcgui.i | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/xbmc/interfaces/swig/AddonModuleXbmcgui.i b/xbmc/interfaces/swig/AddonModuleXbmcgui.i
+index 972db85a12..f305d16df3 100644
+--- a/xbmc/interfaces/swig/AddonModuleXbmcgui.i
++++ b/xbmc/interfaces/swig/AddonModuleXbmcgui.i
+@@ -147,8 +147,8 @@ namespace XBMCAddon { namespace xbmc {
+ %feature("director") WindowXMLDialog;
+ 
+ // scripts compare Actions to ints: a non-Action operand compares against the id.
+-%feature("python:slot", "tp_richcompare", functype="richcmpfunc") XBMCAddon::xbmcgui::Action::__eq__;
+ %feature("kwargs", "0") XBMCAddon::xbmcgui::Action::__eq__;
++%feature("kwargs", "0") XBMCAddon::xbmcgui::Action::__ne__;
+ %extend XBMCAddon::xbmcgui::Action {
+   PyObject* __eq__(PyObject* obj2) {
+     void* argp = 0;
+@@ -166,6 +166,22 @@ namespace XBMCAddon { namespace xbmc {
+     Py_DECREF(o1);
+     return r;
+   }
++  PyObject* __ne__(PyObject* obj2) {
++    void* argp = 0;
++    if (SWIG_IsOK(SWIG_ConvertPtr(obj2, &argp, SWIGTYPE_p_XBMCAddon__xbmcgui__Action, 0)) && argp)
++    {
++      XBMCAddon::xbmcgui::Action* a2 = reinterpret_cast<XBMCAddon::xbmcgui::Action*>(argp);
++      if ($self->id == a2->id && $self->buttonCode == a2->buttonCode &&
++          $self->fAmount1 == a2->fAmount1 && $self->fAmount2 == a2->fAmount2 &&
++          $self->fRepeat == a2->fRepeat && $self->strAction == a2->strAction)
++        Py_RETURN_FALSE;
++      Py_RETURN_TRUE;
++    }
++    PyObject* o1 = PyLong_FromLong($self->id);
++    PyObject* r = PyObject_RichCompare(o1, obj2, Py_NE);
++    Py_DECREF(o1);
++    return r;
++  }
+ }
+ 
+ %include "interfaces/legacy/Window.h"
+-- 
+2.47.3
+
