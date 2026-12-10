@@ -142,7 +142,6 @@ struct cb1_ai_result{};
 struct AVDynamicHDRPlus{int num_windows=1;};
 struct cb1_hdr10plus_dovi_result{};
 enum {CB1_HDR10PLUS_DOVI_OK};
-int cb1_hdr10plus_dovi_describe(cb1_hdr10plus_dovi_result*,const AVDynamicHDRPlus*,const void*){assert(false);return -1;}
 struct Binding {uint64_t picture,stream=7,revision=1;};
 struct SideData {const AVDynamicHDRPlus* HDR10Plus()const{assert(false);return nullptr;}};
 namespace DVBRIDGE {
@@ -164,14 +163,15 @@ struct HDR10AISource {
  cb1_ai_status Seal(double){covered=true;return CB1_AI_READY;} void End(){covered=true;}
  cb1_ai_status RecordStatus(const char*,cb1_ai_status s){return s;}
  bool MetadataOnly(){return false;}
+ static int DescribeHDR10PlusMetadata(const cb1_hdr10plus_dovi_result&,const AVDynamicHDRPlus&,int){assert(false);return -1;}
  cb1_ai_status Begin(void*,const char*,const DVBRIDGE::OutputPreferences&,Binding,double,uint64_t,bool,bool){assert(false);return CB1_AI_INVALID;}
- Decision DescribeHDR10Plus(Binding,std::shared_ptr<const AVDynamicHDRPlus>,double,uint64_t,cb1_ai_result*){assert(false);return Decision::Ignore;}
+ Decision DescribeHDR10Plus(Binding,std::shared_ptr<const AVDynamicHDRPlus>,double,uint64_t,cb1_ai_result*,int=0){assert(false);return Decision::Ignore;}
  Decision Prediction(Binding,const DVBRIDGE::OutputPreferences&,uint64_t,cb1_ai_result*,bool){
   return covered?Decision::Prepare:Decision::Wait;
  }
 };
 struct CDVBridgeGLES {
- struct Layer {Binding binding;double pts;std::shared_ptr<SideData> sourceSideData;struct {uint64_t informationGeneration{},profile{};} sourceInfo;uint64_t sourceSerial{};bool hlg{},hdr10PlusSource{},sdrSource{},sdrInput{},generatedCurveSource{};};
+ struct Layer {Binding binding;double pts;std::shared_ptr<SideData> sourceSideData;struct {uint64_t informationGeneration{},profile{};} sourceInfo;uint64_t sourceSerial{};bool hlg{},hdr10PlusSource{},sdrSource{},sdrInput{},generatedCurveSource{};int hdr{};};
  struct Context {
   struct State : GeneratedAdmissionState {bool aiStopping=false,aiNextFailed=false,attached=false;
    struct GL {void* gpu;};GL* gl=nullptr;
