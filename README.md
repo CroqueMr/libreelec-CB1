@@ -156,7 +156,7 @@ Choose a playback circuit for your source and display. For example, select **DV 
 
 Start from a preset or create your own profile. When you choose a dynamic base curve, the graph updates during playback so you can see how the mapping responds to scene brightness.
 
-- **Tone mapping** — shape the curve with highlight compression, expansion, shadow lift and filters for specific brightness ranges.
+- **Tone mapping & Dynamic Tone mapping** — shape the curve with highlight compression, expansion, shadow lift and filters for specific brightness ranges.
 - **Luminance** — adjust brightness and contrast, including how near-black detail is rendered.
 - **Color** — adjust saturation and color temperature.
 - **Calibration & CLF** — set reference white and display black, or import a compatible 1D CLF LUT.
