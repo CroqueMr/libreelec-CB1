@@ -177,6 +177,7 @@ void dvbridge_renderer_begin_studio_peak(dvbridge_renderer* renderer,const dvbri
 void dvbridge_renderer_set_fel_filter(dvbridge_renderer*,dvbridge_fel_filter){}
 void dvbridge_renderer_set_processing_optimizations(dvbridge_renderer*,bool){}
 void dvbridge_renderer_set_overlay_visible(dvbridge_renderer*,bool){}
+void dvbridge_renderer_set_overlay_visibility(dvbridge_renderer*,bool,bool){assert(false);}
 bool dvbridge_render_sdr_policy_direct_eligible(const dvbridge_renderer*,const dvbridge_policy*,const dvbridge_identity*,const pl_frame*,const void*,size_t,double,double,dvbridge_geometry,pl_tex,unsigned){++queryCalls;return queryOK;}
 bool dvbridge_render_hdr10_policy_direct(dvbridge_renderer*,const dvbridge_policy* p,const dvbridge_identity*id,const pl_frame*,const void*,size_t,double,double,dvbridge_geometry,pl_tex target,bool,bool,unsigned){++directCalls;pending.identity=*id;pending.policy=*p;pending.final_target=target;return drawOK;}
 bool dvbridge_render_sdr_policy_rgb(dvbridge_renderer*,const dvbridge_policy*p,const dvbridge_identity*id,const pl_frame*,const void*,size_t,double,double,dvbridge_geometry){++stagedCalls;pending.identity=*id;pending.policy=*p;return drawOK;}
