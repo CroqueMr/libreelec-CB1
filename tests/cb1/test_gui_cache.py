@@ -58,7 +58,7 @@ struct Capture {bool video=false,composite=false;
  std::vector<int> TakeActive(KODI::RENDERING::CAPTURE::CaptureContent c){
  return (c==KODI::RENDERING::CAPTURE::CaptureContent::VIDEO?video:composite)?std::vector<int>{1}:std::vector<int>{};}};
 std::shared_ptr<Capture> capture=std::make_shared<Capture>();
-struct CApplicationPlayer{bool visible=false;bool HasVisibleOverlay()const{return visible;}bool GetSubtitleVisible()const{return visible;}}player;
+struct CApplicationPlayer{bool visible=false;bool HasVisibleOverlay()const{return visible;}bool CanDrawSubtitles()const{return visible;}}player;
 struct Components{template<class T>auto GetComponent()const{return &player;}}components;
 struct Advanced{int m_guiAlgorithmDirtyRegions=3;bool m_guiVisualizeDirtyRegions=false;}advanced;
 struct SettingsComponent{auto*GetAdvancedSettings(){return &advanced;}}settings;

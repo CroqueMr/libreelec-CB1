@@ -216,7 +216,7 @@ static void check_ipt_overlay(struct dvbridge_renderer *r,pl_gpu gpu,const struc
         glBindTexture(GL_TEXTURE_2D,texture);glTexSubImage2D(GL_TEXTURE_2D,0,X+odd,H-1-Y,1,1,GL_RGBA,GL_UNSIGNED_BYTE,px);
         glBindTexture(GL_TEXTURE_2D,0);assert(glGetError()==GL_NO_ERROR);
         ++id->picture;
-        dvbridge_renderer_set_overlay_visible(r,false);
+        dvbridge_renderer_set_overlay_visibility(r,false,true);
         assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,id,source,m,bytes,10,10,geom,curve)==DVBRIDGE_DV_PENDING);
         assert(ready(r)==DVBRIDGE_DV_READY);
         const struct dvbridge_dv_policy_output *out=dvbridge_render_dv_policy_output(r);
@@ -224,11 +224,20 @@ static void check_ipt_overlay(struct dvbridge_renderer *r,pl_gpu gpu,const struc
         assert(out->value.margins[2]==4 && out->value.margins[3]==4);
         uint16_t levels[3];memcpy(levels,out->value.l1,sizeof(levels));
         unsigned before,after;const uint32_t *wire=dvbridge_packets(out->candidate,&before);
+        const unsigned l1_at=5+71;
+        assert(before && wire[5+70]==2 && wire[l1_at+4]==1 && wire[l1_at+3]==6);
+        const unsigned l5_at=l1_at+5+6;
+        assert(wire[l5_at+4]==5 && wire[l5_at+3]==8);
+        for(unsigned i=0;i<8;i++)assert(wire[l5_at+5+i]==0);
         uint32_t saved[640];memcpy(saved,wire,before*128*sizeof(*wire));
         struct dvbridge_native_overlay o={.texture=gui,.degamma=degamma,.pq=pq,.rect={0,0,W,H},.input_pq=input_pq};
         assert(dvbridge_render_dv_policy_update_overlay(r,&o,true));
         wire=dvbridge_packets(out->candidate,&after);assert(after && wire[5+61]==2);
-        assert(before!=after || memcmp(wire,saved,after*128*sizeof(*wire)));
+        assert(before==after && !memcmp(wire,saved,after*128*sizeof(*wire)));
+        assert(dvbridge_render_dv_policy_update_overlay(r,NULL,false));
+        wire=dvbridge_packets(out->candidate,&after);
+        assert(before==after && !memcmp(wire,saved,after*128*sizeof(*wire)));
+        assert(dvbridge_render_dv_policy_update_overlay(r,&o,true));
         assert(!memcmp(levels,out->value.l1,sizeof(levels)));
         assert(dvbridge_render_dv_policy_resolve(r,carrier,fbo,flip));
         unsigned char pixels[8];glBindFramebuffer(GL_FRAMEBUFFER,fbo);
@@ -260,7 +269,7 @@ static void check_ipt_overlay(struct dvbridge_renderer *r,pl_gpu gpu,const struc
     }
     r->fragment_quad=quad;l5->l5.top_offset=l5->l5.bottom_offset=0;
     pl_tex_destroy(gpu,&carrier);pl_tex_destroy(gpu,&gui);pl_tex_destroy(gpu,&degamma);pl_tex_destroy(gpu,&pq);
-    printf("IPT overlay: even/odd alpha, SDR/PQ, both flips, unchanged L1, regenerated L5, fragment quad=%d\n",quad);
+    printf("IPT overlay: even/odd alpha, SDR/PQ, both flips, stable L1 and full-raster L5, fragment quad=%d\n",quad);
 }
 static void check_curve_geometry(void)
 {

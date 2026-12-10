@@ -27,6 +27,7 @@ class SDRDirectIntegration(unittest.TestCase):
         cls = 'struct Picture;\nusing VideoPicture = Picture;\nclass CDVBridgeGLES\n'+body(header,'class CDVBridgeGLES\n').replace('private:', 'public:')+';'
         signatures = (
             re.search(r'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame\([^)]*\)', renderer).group(),
+            'void CDVBridgeGLES::ApplyOverlayVisibility(dvbridge_mode mode)',
             'void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)',
             'std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> CDVBridgeGLES::StudioPeakAttempt() const',
             'bool CDVBridgeGLES::PlayerLedCpuPending() const',

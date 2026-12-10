@@ -79,9 +79,12 @@ struct State
   bool sameGeometry = true, allowPacked = true, allowAsync = true, asyncSetting = true;
   bool m_fallback = false, m_pendingHDR10Fallback = false, m_directUsable = true;
   bool expansion = false;
+  bool m_committedOverlayRequiresFullRaster = false, m_overlayRequiresFullRaster = false;
+  bool m_pendingOverlayRequiresFullRaster = false;
   int m_nativeOverlayRevision = 0, m_committedOverlayRevision = 0;
   uint64_t m_committedRevision = 10, m_geometryRevision = 10, m_overlayRefreshRevision = 0;
-  Binding m_committedBinding;
+  Binding m_committedBinding, m_pendingBinding;
+  void Cancel() { m_pending = false; }
   enum dvbridge_mode m_committedMode = DVBRIDGE_MODE_SDR, mode = DVBRIDGE_MODE_SDR;
   struct { Binding binding; bool lease = true; } base;
   struct Layer { bool lease; };

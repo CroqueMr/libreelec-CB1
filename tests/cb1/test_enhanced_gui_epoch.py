@@ -199,6 +199,7 @@ FrameStatus test(int mode,bool metadata,bool same,bool succeeds,bool visible,boo
   struct {int mode;} policy{mode};
   int m_effectiveMode=mode;
   bool allowPacked=true,m_direct=direct,m_dvPolicyActive=true;
+  bool m_pendingOverlayRequiresFullRaster=false,m_overlayRequiresFullRaster=false;
   bool m_pendingOverlayVisible=false,m_overlayVisible=visible,m_nativeOverlayEnabled=visible;
   int m_pendingOverlayRevision=1,m_nativeOverlayRevision=2,m_nativeOverlay=1;
   struct {bool present;const void* Data()const{return present?this:nullptr;}} m_pendingMetadata{metadata};
