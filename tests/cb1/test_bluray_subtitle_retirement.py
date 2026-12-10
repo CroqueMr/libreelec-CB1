@@ -19,6 +19,9 @@ class BluraySubtitleRetirement(unittest.TestCase):
         retire = body(process, marker) if marker in process else '{}'
         close = body(source, 'bool CVideoPlayer::CloseStream(')
         enable = body(source, 'void CVideoPlayer::SetEnableStream(')
+        update_subtitles = body(source, 'void CVideoPlayer::UpdateSubtitleRenderCapability(')
+        header = (TREE / 'xbmc/cores/VideoPlayer/VideoPlayer.h').read_text()
+        subtitle_states = body(header, 'enum class SubtitleRenderCapability')
         bluray = (TREE / 'xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxBluray3D.cpp').read_text()
         enable_bluray = body(bluray, 'bool CDVDDemuxBluray3D::EnableStream(')
         better = body(source, 'bool CVideoPlayer::IsBetterStream(')
@@ -29,6 +32,7 @@ class BluraySubtitleRetirement(unittest.TestCase):
         sub_close = body(sub_source, 'void CVideoPlayerSubtitle::CloseStream(')
         program = r'''
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <memory>
 #include <mutex>
@@ -38,6 +42,8 @@ constexpr int LOGINFO=0, CACHESTATE_DONE=1;
 struct CLog { template<class... T>static void Log(T&&...){} };
 enum class StreamType { AUDIO, VIDEO, SUBTITLE };
 enum class DVDOverlaySource { SUBTITLE, MENU };
+constexpr int PGS=1;
+namespace StreamUtils { bool IsCodecSupportForcedOverlay(int codec) { return codec==PGS; } }
 enum { DVDSTREAM_TYPE_BLURAY, DVDSTREAM_TYPE_DVD, OTHER_INPUT };
 enum { STREAM_SOURCE_NONE, STREAM_SOURCE_DEMUX, STREAM_SOURCE_TEXT,
        STREAM_SOURCE_DEMUX_SUB, STREAM_SOURCE_VIDEOMUX };
@@ -86,6 +92,7 @@ struct CCurrentStream {
  int id=19,source=STREAM_SOURCE_DEMUX,player=1,syncState=0;
  long demuxerId=7;
  bool demuxDisabled{};
+ struct { int codec=PGS; } hint;
  void Clear() { id=-1;source=STREAM_SOURCE_NONE; }
 };
 struct CDemuxStream {
@@ -114,6 +121,8 @@ struct CVideoPlayer {
  std::shared_ptr<CDVDInputStream> m_pInputStream=std::make_shared<Input>();
  std::shared_ptr<Demuxer> m_pDemuxer=std::make_shared<Demuxer>();
  CCurrentStream m_CurrentSubtitle;
+ enum class SubtitleRenderCapability SUBTITLE_STATES;
+ std::atomic<SubtitleRenderCapability> m_subtitleRenderCapability{SubtitleRenderCapability::ForcedOverlays};
  CVideoPlayerSubtitle subtitle;
  struct { int iSelectedSPUStream=4771,iSelectedAudioStream=-1; } m_dvd;
  struct { bool videoOnly=false; } m_playerOptions;
@@ -122,6 +131,7 @@ struct CVideoPlayer {
  int cachingChanges=0;
  IDVDStreamPlayer* GetStreamPlayer(int) { return &subtitle; }
  void SetCaching(int) { ++cachingChanges; }
+ void UpdateSubtitleRenderCapability() UPDATE_SUBTITLES
  void SetEnableStream(CCurrentStream& current,bool isEnabled) ENABLE
  bool CloseStream(CCurrentStream& current,bool bWaitForBuffers) CLOSE
  bool IsBlurayInput() const {
@@ -132,14 +142,17 @@ struct CVideoPlayer {
  void Boundary() RETIRE
 };
 int main() {
+ using Capability=CVideoPlayer::SubtitleRenderCapability;
  CVideoPlayer routes;
  routes.SetEnableStream(routes.m_CurrentSubtitle,false);
  assert(!routes.m_CurrentSubtitle.demuxDisabled);
  routes.m_pDemuxer->base.supportsEnable=true;
  routes.SetEnableStream(routes.m_CurrentSubtitle,false);
  assert(routes.m_CurrentSubtitle.demuxDisabled && !routes.m_pDemuxer->base.lastEnable);
+ assert(routes.m_subtitleRenderCapability==Capability::None);
  routes.SetEnableStream(routes.m_CurrentSubtitle,true);
  assert(!routes.m_CurrentSubtitle.demuxDisabled && routes.m_pDemuxer->base.lastEnable);
+ assert(routes.m_subtitleRenderCapability==Capability::ForcedOverlays);
  routes.m_pDemuxer->m_base=nullptr;
  routes.SetEnableStream(routes.m_CurrentSubtitle,false);
  assert(!routes.m_CurrentSubtitle.demuxDisabled);
@@ -148,6 +161,7 @@ int main() {
  CVideoPlayer p;p.Boundary();
  assert(p.m_CurrentSubtitle.id==-1 && !p.subtitle.m_pOverlayContainer->Has(DVDOverlaySource::SUBTITLE)
         && "deselected full PG must retire before the first forced packet");
+ assert(p.m_subtitleRenderCapability==Capability::None);
  assert(p.subtitle.m_pOverlayContainer->Has(DVDOverlaySource::MENU));
  assert(!p.subtitle.m_pOverlayCodec && p.cachingChanges==0);
  // Old full packets cannot reselect themselves; the existing selection code
@@ -190,6 +204,7 @@ int main() {
 '''
         program = program.replace('struct CDVDInputStream {', 'enum class MenuType {NONE,NATIVE};\nstruct CDVDInputStream {')
         for tag, value in [('SUB_CLOSE', sub_close), ('ENABLE', enable), ('CLOSE', close),
+                           ('SUBTITLE_STATES', subtitle_states), ('UPDATE_SUBTITLES', update_subtitles),
                            ('SECONDARY_PID', secondary_pid), ('SECONDARY_STREAM', secondary),
                            ('BETTER', better), ('RETIRE', retire), ('BLURAY_ROUTE', enable_bluray)]:
             program = program.replace(tag, value)

@@ -722,7 +722,7 @@
     "tests/cb1/test_bluray_playlist_names.py": "11c224d44fb939c0a83af40ed412900600a16e391389511cc27f6aceac74f3fa",
     "tests/cb1/test_bluray_seamless_playitem.py": "46df8a46604e6070775820364c893fda43b9cc82f90fd61b412efde2f150a0be",
     "tests/cb1/test_bluray_still_source.py": "db966bee9dbbd93f4dd0d4c2b9bcbfa21bb956328f310d87b449c314b195a8ef",
-    "tests/cb1/test_bluray_subtitle_retirement.py": "70a33cef25418e1e451892b27a2e2694026a3fb00cabfd82646592b89c34139d",
+    "tests/cb1/test_bluray_subtitle_retirement.py": "a7ade6c27ead5613d7af0233de2a6992fb15a7ee6e3ddd58d26fd914937dcd21",
     "tests/cb1/test_bluray_video_disposition.py": "161ee66fe86202a80f4f26490d506690fcc6f4c536d4f5f6f37bc453ddbdd734",
     "tests/cb1/test_bluray_video_window.py": "db8b191acece4e078689ad0c40c9bf3f8b4ade70a01b75250de3f2f740dac036",
     "tests/cb1/test_blurred_label_region.py": "2f80f19b5b8e543e32f732c2cd607aed82e728c636687b4b0fca81baaf0a77bf",
