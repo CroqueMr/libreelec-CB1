@@ -227,6 +227,7 @@ int main(){
     def test_reconstruction_does_not_apply_basic_mapping_or_direct_pack(self):
         source=(TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         implementation=body(source,'bool CDVBridgeGLES::Prepare(')
+        overlay_visibility=body(source,'void CDVBridgeGLES::ApplyOverlayVisibility(')
         program=r'''
 #include <cassert>
 inline void ClearInheritedGLErrors() {}
@@ -292,6 +293,7 @@ struct CDVBridgeGLES {
  unsigned m_pendingInfo{},m_pendingHDR10Fallback{};CDVMetadataBuffer m_pendingMetadata;
  uint64_t m_prepares{},m_directFrames{},m_lastSummary{};
  bool Failure(const char*){return false;}
+ void ApplyOverlayVisibility(dvbridge_mode mode) OVERLAY_VISIBILITY
  bool Prepare(const Layer& base,const Layer* enhancement,const CDVMetadataBuffer& metadata,
      dvbridge_geometry geometry,bool allowPacked,const void* curve=nullptr) BODY
 };
@@ -321,7 +323,7 @@ int main(){
  }
  assert(masterCalls==2 && iptCalls==2 && compactCalls==4 && !standardCalls);
 }
-'''.replace('BODY',implementation)
+'''.replace('BODY',implementation).replace('OVERLAY_VISIBILITY',overlay_visibility)
         engine=Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check'

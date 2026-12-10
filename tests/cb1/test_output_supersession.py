@@ -225,6 +225,7 @@ struct CDVBridgeGLES {
  uint64_t m_lldvEdidGeneration{};
  dvbridge_geometry m_sourceGeometry{};bool m_geometryKnown=false,m_hasCommitted=false,m_committedPacked=false;
  bool m_direct=false,m_dvPolicyActive=false,m_pendingOverlayVisible=false,m_overlayVisible=false,m_nativeOverlayEnabled=false,m_directUsable=false,m_fallback=false;
+ bool m_committedOverlayRequiresFullRaster=false,m_pendingOverlayRequiresFullRaster=false,m_overlayRequiresFullRaster=false;
  bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
  uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
@@ -249,6 +250,7 @@ struct CDVBridgeGLES {
  bool sessionOK=true;bool SetHDR10Session(const dvbridge_hdr10_session&,unsigned,bool){return sessionOK;}
  bool rebindHDR=false,rebindSDR=false;
  void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0,bool packed422=false) __ACTUAL_BODY_19_END__
+ void ApplyOverlayVisibility(dvbridge_mode){}
  template<class... T> Binding SelectionIdentity(T...){return {};}
 };
 struct State {bool CapturePlayerLed(...){captured=true;return true;}bool Capture(...){captured=true;return true;}const char* CaptureFailure(){return "none";}void Restored(){captured=false;}bool captured=false; bool Captured()const{return captured;}

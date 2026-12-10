@@ -1,0 +1,324 @@
+From 707e61f834e8ec7ce6ba9ee4c9701aa1e8947f1d Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 10 Dec 2026 12:52:37 +0100
+Subject: [PATCH] kodi: reserve a stable L5 frame for Master Reference
+ subtitles
+
+Use the opened subtitle stream to hold the full output raster across
+subtitle cues. Reprepare any frame whose L5 reservation has changed.
+---
+ xbmc/application/ApplicationPlayer.cpp        |  6 ++++
+ xbmc/application/ApplicationPlayer.h          |  1 +
+ xbmc/cores/IPlayer.h                          |  1 +
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        | 27 +++++++++++++++
+ xbmc/cores/VideoPlayer/VideoPlayer.h          |  4 +++
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.h     |  2 +-
+ .../VideoRenderers/DVBridgeGLES.cpp           | 34 ++++++++++++++-----
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.h |  4 ++-
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp  | 11 +++---
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp |  9 ++---
+ 10 files changed, 77 insertions(+), 22 deletions(-)
+
+diff --git a/xbmc/application/ApplicationPlayer.cpp b/xbmc/application/ApplicationPlayer.cpp
+index 14eb94e..fdc6846 100644
+--- a/xbmc/application/ApplicationPlayer.cpp
++++ b/xbmc/application/ApplicationPlayer.cpp
+@@ -563,6 +563,12 @@ bool CApplicationPlayer::GetSubtitleVisible() const
+   return player && player->GetSubtitleVisible();
+ }
+ 
++bool CApplicationPlayer::CanDrawSubtitles() const
++{
++  const auto player = GetInternal();
++  return player && player->CanDrawSubtitles();
++}
++
+ bool CApplicationPlayer::CanPause() const
+ {
+   const std::shared_ptr<const IPlayer> player = GetInternal();
+diff --git a/xbmc/application/ApplicationPlayer.h b/xbmc/application/ApplicationPlayer.h
+index 66a2ad3..41356f8 100644
+--- a/xbmc/application/ApplicationPlayer.h
++++ b/xbmc/application/ApplicationPlayer.h
+@@ -106,6 +106,7 @@ public:
+   int GetSubtitleCount() const;
+   void GetSubtitleStreamInfo(int index, SubtitleStreamInfo& info) const;
+   bool GetSubtitleVisible() const;
++  bool CanDrawSubtitles() const;
+   bool HasTeletextCache() const;
+   std::shared_ptr<TextCacheStruct_t> GetTeletextCache();
+   int64_t GetTime() const;
+diff --git a/xbmc/cores/IPlayer.h b/xbmc/cores/IPlayer.h
+index 19b5551..eb6e021 100644
+--- a/xbmc/cores/IPlayer.h
++++ b/xbmc/cores/IPlayer.h
+@@ -132,6 +132,7 @@ public:
+   virtual void GetSubtitleStreamInfo(int index, SubtitleStreamInfo& info) const {}
+   virtual void SetSubtitle(int iStream) {}
+   virtual bool GetSubtitleVisible() const { return false; }
++  virtual bool CanDrawSubtitles() const { return false; }
+   virtual void SetSubtitleVisible(bool bVisible) {}
+ 
+   /*!
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index b05be71..8bb23ad 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1018,6 +1018,7 @@ void CVideoPlayer::OnStartup()
+   m_CurrentVideo.Clear();
+   m_CurrentAudio.Clear();
+   m_CurrentSubtitle.Clear();
++  UpdateSubtitleRenderCapability();
+   m_CurrentTeletext.Clear();
+   m_CurrentRadioRDS.Clear();
+   m_CurrentAudioID3.Clear();
+@@ -4747,6 +4748,24 @@ bool CVideoPlayer::GetSubtitleVisible() const
+   return m_VideoPlayerVideo->IsSubtitleEnabled();
+ }
+ 
++bool CVideoPlayer::CanDrawSubtitles() const
++{
++  const auto capability = m_subtitleRenderCapability.load();
++  return capability == SubtitleRenderCapability::ForcedOverlays ||
++         (capability == SubtitleRenderCapability::Selected && m_VideoPlayerVideo->IsSubtitleEnabled());
++}
++
++void CVideoPlayer::UpdateSubtitleRenderCapability()
++{
++  // Use the opened stream: bitmap codecs may still draw forced rectangles when hidden.
++  if (m_CurrentSubtitle.id < 0 || m_CurrentSubtitle.demuxDisabled)
++    m_subtitleRenderCapability = SubtitleRenderCapability::None;
++  else if (StreamUtils::IsCodecSupportForcedOverlay(m_CurrentSubtitle.hint.codec))
++    m_subtitleRenderCapability = SubtitleRenderCapability::ForcedOverlays;
++  else
++    m_subtitleRenderCapability = SubtitleRenderCapability::Selected;
++}
++
+ void CVideoPlayer::SetSubtitleVisible(bool bVisible)
+ {
+   m_messenger.Put(
+@@ -4772,7 +4791,11 @@ void CVideoPlayer::SetEnableStream(CCurrentStream& current, bool isEnabled)
+     // Only a demuxer that really supports it stops delivering a disabled stream. Others
+     // (e.g. ffmpeg) ignore the request and keep delivering, so there is nothing to reopen later.
+     if (m_pDemuxer->EnableStream(current.demuxerId, current.id, isEnabled))
++    {
+       current.demuxDisabled = !isEnabled;
++      if (&current == &m_CurrentSubtitle)
++        UpdateSubtitleRenderCapability();
++    }
+   }
+ }
+ 
+@@ -5144,6 +5167,8 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
+     current.demuxDisabled = false;
+     current.replaying = false;
+     current.hint = hint;
++    if (&current == &m_CurrentSubtitle)
++      UpdateSubtitleRenderCapability();
+     current.stream = (void*)stream;
+     current.lastdts = DVD_NOPTS_VALUE;
+ #if defined(HAVE_LIBBLURAY)
+@@ -5707,6 +5732,8 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
+   }
+ 
+   current.Clear();
++  if (&current == &m_CurrentSubtitle)
++    UpdateSubtitleRenderCapability();
+   return true;
+ }
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
+index 16fb6d4..379af2e 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -331,6 +331,7 @@ public:
+   void GetSubtitleStreamInfo(int index, SubtitleStreamInfo& info) const override;
+   void SetSubtitle(int iStream) override;
+   bool GetSubtitleVisible() const override;
++  bool CanDrawSubtitles() const override;
+   void SetSubtitleVisible(bool bVisible) override;
+ 
+   /*!
+@@ -487,6 +488,7 @@ protected:
+    * \param isEnabled Set to true to enable the stream, otherwise false
+    */
+   void SetEnableStream(CCurrentStream& current, bool isEnabled);
++  void UpdateSubtitleRenderCapability();
+ 
+   void SetSubtitleVisibleInternal(bool bVisible);
+   void ReopenSubtitleStream(const SelectionStream& stream);
+@@ -642,6 +644,8 @@ protected:
+   bool m_bdjDraining{false};
+   bool m_bdjAudioHandoff{false};
+   CCurrentStream m_CurrentSubtitle;
++  enum class SubtitleRenderCapability { None, Selected, ForcedOverlays };
++  std::atomic<SubtitleRenderCapability> m_subtitleRenderCapability{SubtitleRenderCapability::None};
+   CCurrentStream m_CurrentTeletext;
+   CCurrentStream m_CurrentRadioRDS;
+   CCurrentStream m_CurrentAudioID3;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+index b067e84..42eb02e 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+@@ -132,7 +132,7 @@ protected:
+                              //this is increased exponentially from CVideoPlayerVideo::CalcFrameRate()
+ 
+   bool m_bFpsInvalid;        // needed to ignore fps (e.g. dvd stills)
+-  bool m_bRenderSubs;
++  std::atomic<bool> m_bRenderSubs;
+   float m_fForcedAspectRatio;
+   int m_speed;
+ #ifdef HAVE_DVBRIDGE
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 5d3abfd..5535470 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -2585,6 +2585,18 @@ void CDVBridgeGLES::SetOverlayVisibility(bool visible, bool requiresFullRaster)
+   m_overlayRequiresFullRaster = requiresFullRaster;
+ }
+ 
++void CDVBridgeGLES::ApplyOverlayVisibility(dvbridge_mode mode)
++{
++#if CB1_OVERLAY_METADATA_API >= 2
++  if (mode == DVBRIDGE_MODE_MASTER_REFERENCE)
++  {
++    dvbridge_renderer_set_overlay_visibility(m_renderer, m_overlayVisible, m_overlayRequiresFullRaster);
++    return;
++  }
++#endif
++  dvbridge_renderer_set_overlay_visible(m_renderer, m_overlayVisible);
++}
++
+ bool CDVBridgeGLES::SetNativeOverlay(unsigned texture, unsigned degamma, unsigned pq,
+                                     const CRect& bounds, uint64_t content, bool inputPQ, bool optimized)
+ {
+@@ -2813,12 +2825,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
+     return Failure("metadata-unavailable");
+   dvbridge_renderer_set_optimized_dv(m_renderer,m_requested.optimizedDV);
+   dvbridge_renderer_set_processing_optimizations(m_renderer,m_requested.processingOptimizations);
+-#if CB1_OVERLAY_METADATA_API >= 2
+-  if (m_effectiveMode == DVBRIDGE_MODE_MASTER_REFERENCE)
+-    dvbridge_renderer_set_overlay_visibility(m_renderer,m_overlayVisible,m_overlayRequiresFullRaster);
+-  else
+-#endif
+-    dvbridge_renderer_set_overlay_visible(m_renderer,m_overlayVisible);
++  ApplyOverlayVisibility(m_effectiveMode);
+   dvbridge_gl_frame bl{}, el{};
+   if (!ImportDVLayer(&bl,m_gl->gpu,base))
+     return Failure("base-import");
+@@ -3038,6 +3045,13 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   m_geometryKnown = true;
+   uint64_t revision = std::max({preferences.revision, base.binding.revision, m_geometryRevision,
+                                 curve ? curve->revision : 0});
++  // Retire stale work before rekeying the displayed picture in pause.
++  if (m_pending && policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE && m_hasCommitted &&
++      policy.mode == m_committedMode && base.binding == m_committedBinding &&
++      m_committedOverlayRequiresFullRaster != m_overlayRequiresFullRaster &&
++      (m_pendingBinding != base.binding ||
++       m_pendingOverlayRequiresFullRaster != m_overlayRequiresFullRaster))
++    Cancel();
+   // A GUI rekey can return Busy while retiring the previous picture. Keep
+   // async admission for the exact overlay-only transaction across retries.
+   // SDR expansion may use the RGB pass despite an enabled native overlay.
+@@ -3074,7 +3088,9 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   {
+     const bool sameTransaction = base.binding == m_pendingBinding &&
+         revision == m_pendingIdentity.revision && policy.mode == m_effectiveMode &&
+-        (allowPacked || !m_direct);
++        (allowPacked || !m_direct) &&
++        (m_effectiveMode != DVBRIDGE_MODE_MASTER_REFERENCE ||
++         m_pendingOverlayRequiresFullRaster == m_overlayRequiresFullRaster);
+     // GUI composition follows analysis; retain source work across GUI changes.
+     if (sameTransaction && m_direct && m_dvPolicyActive &&
+         (m_effectiveMode == DVBRIDGE_MODE_ENHANCED_DV ||
+@@ -3161,6 +3177,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   m_guiComposed = false;
+   m_pendingOverlayRevision = m_nativeOverlayRevision;
+   m_pendingOverlayVisible = m_overlayVisible;
++  m_pendingOverlayRequiresFullRaster = m_overlayRequiresFullRaster;
+   m_requested = preferences;
+   m_spatialMethod = scalingMethod;
+   m_context->SetSpatialMethod(m_spatialMethod.first, m_spatialMethod.second,
+@@ -3170,7 +3187,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   dvbridge_renderer_set_optimized_dv(m_renderer,preferences.optimizedDV);
+   dvbridge_renderer_set_fel_filter(m_renderer, preferences.felUpscaling == 2 ? DVBRIDGE_FEL_REFERENCE : preferences.felUpscaling == 1 || (enhancement && enhancement->layout != DVBRIDGE_Y416) ? DVBRIDGE_FEL_BILINEAR : DVBRIDGE_FEL_DEFAULT);
+   dvbridge_renderer_set_processing_optimizations(m_renderer,preferences.processingOptimizations);
+-  dvbridge_renderer_set_overlay_visible(m_renderer,m_overlayVisible);
++  ApplyOverlayVisibility(policy.mode);
+   m_fallback = false;
+   m_asyncEligible = eligible;
+   const auto previousMode=m_effectiveMode;
+@@ -5178,6 +5195,7 @@ bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool p
+   m_committedRevision = m_pendingIdentity.revision;
+   m_overlayRefreshRevision = 0;
+   m_committedOverlayRevision = m_pendingOverlayRevision;
++  m_committedOverlayRequiresFullRaster = m_pendingOverlayRequiresFullRaster;
+   m_committedPacked = !m_guiComposed;
+   m_committedDirectRegrade = RegradedNativeDV() && m_direct && !m_guiComposed;
+   m_committedCurveSourceRevision = m_pendingCurveSourceRevision;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 814e87e..9adf6fe 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -398,6 +398,7 @@ public:
+   bool Presented(bool success);
+ 
+ private:
++  void ApplyOverlayVisibility(dvbridge_mode mode);
+   bool StandardDVScreenshot() const
+   {
+     return m_effectiveMode == DVBRIDGE_MODE_STANDARD &&
+@@ -559,7 +560,8 @@ private:
+   dvbridge_native_overlay m_nativeOverlay{};
+   unsigned m_nativeOverlayTextures[3]{};
+   bool m_nativeOverlayEnabled{}, m_nativeOverlayPrimed{}, m_overlayVisible{}, m_pendingOverlayVisible{};
+-  bool m_overlayRequiresFullRaster{};
++  bool m_overlayRequiresFullRaster{}, m_pendingOverlayRequiresFullRaster{};
++  bool m_committedOverlayRequiresFullRaster{};
+   uint64_t m_nativeOverlayContent{};
+   uint64_t m_nativeOverlayRevision{}, m_pendingOverlayRevision{}, m_committedOverlayRevision{};
+   bool m_prepared = false;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index 25b8037..d992e39 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -4327,11 +4327,12 @@ bool CWinSystemGbmGLContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+           dvbridge_mode_native_reference(m_dvSelection.policy.mode),m_hdrConversion,capturing && !masterCapture,
+           m_guiFboWidth,m_guiFboHeight,m_dvPQSubtitleDraws));
+   const bool overlayVisible = (guiAvailable && GetGUIElementCount()) || m_dvOverlays;
+-  // A Master Reference subtitle cue must not change the TV's video mapping.
+-  const bool requiresFullRaster = m_dvSelection.policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE
+-                                      ? m_dvOverlayRequiresFullRaster ||
+-                                            (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
+-                                      : overlayVisible;
++  // Keep the TV's active area stable across subtitle cues, including authored bars.
++  const bool requiresFullRaster =
++      m_dvSelection.policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE
++          ? (player && player->CanDrawSubtitles()) || m_dvOverlayRequiresFullRaster ||
++                (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
++          : overlayVisible;
+   m_dvBridge->SetOverlayVisibility(overlayVisible, requiresFullRaster);
+   // Prime the subtitle shader once; empty frames retain the lean native shader.
+   // Captures and PQ subtitles still use the separate composition pass.
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 74cf40f..1f3aa87 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -5836,15 +5836,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+           dvbridge_mode_native_reference(m_dvSelection.policy.mode),m_hdrConversion,capturing && !masterCapture,
+           m_guiFboWidth,m_guiFboHeight,m_dvPQSubtitleDraws));
+   const bool overlayVisible = (guiAvailable && GetGUIElementCount()) || m_dvOverlays;
+-  // Reserve generated bars while subtitles are enabled. Changing the Dolby
+-  // Vision active area for each cue can change the TV's video mapping.
+-  const bool generatedBars = geometry.x > 0 || geometry.y > 0 ||
+-                             geometry.width < geometry.target_width ||
+-                             geometry.height < geometry.target_height;
++  // Keep the TV's active area stable across subtitle cues, including authored bars.
+   const bool requiresFullRaster =
+       m_dvSelection.policy.mode == DVBRIDGE_MODE_MASTER_REFERENCE
+-          ? (generatedBars && player && player->GetSubtitleVisible()) ||
+-                m_dvOverlayRequiresFullRaster ||
++          ? (player && player->CanDrawSubtitles()) || m_dvOverlayRequiresFullRaster ||
+                 (guiAvailable && GetGUIElementCount() > m_dvSubtitleDraws)
+           : overlayVisible;
+   m_dvBridge->SetOverlayVisibility(overlayVisible, requiresFullRaster);
