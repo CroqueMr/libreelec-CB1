@@ -114,6 +114,8 @@ CB1 NScale is a neural video upscaler trained from scratch to reconstruct UHD de
 
 Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. No upscaling is applied at native output resolution. The separately licensed NScale bundle is included in the release image, not the public source tree.
 
+[![1917 — 480p source and CB1 NScale 4K output, shown at the same crop](https://raw.githubusercontent.com/CroqueMr/CB1-NScale/9a8904a6e84a26f80559425485111af62c0df38d/examples/1917/480p-detail.png)](https://raw.githubusercontent.com/CroqueMr/CB1-NScale/9a8904a6e84a26f80559425485111af62c0df38d/examples/1917/480p-detail.png)
+
 [CB1 NScale repository](https://github.com/CroqueMr/CB1-NScale) · [Interactive image comparison and GPU/CPU measurements](https://croquemr.github.io/CB1-NScale-Comparison/) · [Performance and settings](docs/cb1/PERFORMANCE-GUIDE.md#cb1-nscale-and-nscale-fast)
 
 ## Native HDMI compatibility
