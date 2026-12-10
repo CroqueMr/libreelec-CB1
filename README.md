@@ -118,7 +118,7 @@ Both work independently of the selected SDR, HDR, HLG or Dolby Vision circuit. N
 
 ## Native HDMI compatibility
 
-Use a native HDMI port wired to the GPU. DisplayPort and USB-C to HDMI converters are outside this support list.
+Use a native HDMI port wired to the GPU (recommended 2.0 and above). DisplayPort and USB-C to HDMI converters are outside this support list.
 
 - **Intel** — Integrated graphics on mobile and desktop Core 8th Gen or newer, selected 7th Gen Kaby Lake systems, Core Ultra Series 1/2, and N-series including N100/N150. Dedicated GPUs include Arc A/B and Iris Xe MAX.
 - **AMD** — Ryzen APUs with Radeon graphics: mobile 2000–6000, 7030/7035/7040/8040 and Ryzen AI 300, plus desktop 2000G/3000G/4000G/5000G/8000G. Dedicated GPUs include Radeon RX 5000/6000/7000 and Vega M. RX 550 support is experimental. RX 9000 awaits physical HDMI validation.
