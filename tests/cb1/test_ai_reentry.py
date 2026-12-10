@@ -151,19 +151,19 @@ struct Binding{unsigned stream=1,revision=2,picture=3;};
 bool HDR10PlusDVSnapshotMatches(auto&&...){return true;}
 }
 NO_CURVE
-int cb1_hdr10plus_dovi_describe(auto*,auto*,void*){return CB1_HDR10PLUS_DOVI_OK;}
 void glDeleteSync(void*){}
 struct HDR10AISource {
  enum class Decision{Wait,Ignore,Native,Prepare};bool current=false;
  void ReleaseRetired(){};void SetPaused(bool,unsigned long){}
  bool Current(auto&&...)const{return current;}
  bool ResetPending()const{return false;}
+ static int DescribeHDR10PlusMetadata(const cb1_hdr10plus_dovi_result&,const AVDynamicHDRPlus&,int){return CB1_HDR10PLUS_DOVI_OK;}
  int RecordStatus(auto&&...){return CB1_AI_INCOMPATIBLE;}
  int Begin(auto&&...){current=true;return CB1_AI_READY;}
 };
 struct Context {
  struct Layer{double pts=40;DVBRIDGE::Binding binding;std::shared_ptr<Side> sourceSideData=std::make_shared<Side>();
- struct{unsigned informationGeneration=1,profile=0;}sourceInfo;unsigned sourceSerial=1;bool hlg{},hdr10PlusSource{},sdrSource{},sdrInput{},generatedCurveSource{};};
+ struct{unsigned informationGeneration=1,profile=0;}sourceInfo;unsigned sourceSerial=1;bool hlg{},hdr10PlusSource{},sdrSource{},sdrInput{},generatedCurveSource{};int hdr{};};
  struct GL{void* gpu=this;};
  struct State : GeneratedAdmissionState {std::unique_ptr<::HDR10AISource> ai=std::make_unique<::HDR10AISource>();
  GL graphics;GL* gl=&graphics;bool aiStopping=false,aiNextFailed=false;void* aiFence=nullptr;

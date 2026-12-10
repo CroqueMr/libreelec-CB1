@@ -306,6 +306,25 @@ int main(){
  ++b.picture;
  assert(s.DescribeHDR10Plus(b,next,8./60,55,&result)==D::Prepare);
  assert(result.raw.l1_max>2081 && s.Presented(b,result.id,true));
+ // A missing MaxSCL and an unusable histogram cannot stop an accepted stream.
+ auto unmeasurable=std::make_shared<AVDynamicHDRPlus>(*peakless);
+ unmeasurable->params[0].average_maxrgb={581,100000};
+ ++b.picture;
+ assert(s.DescribeHDR10Plus(b,unmeasurable,8.1/60,56,&result)==D::Prepare);
+ assert(result.raw.l1_max==4095 && result.raw.l1_avg>0 && s.Presented(b,result.id,true));
+ pl_hdr_metadata staticHDR{};
+ staticHDR.max_luma=1000;
+ ++b.picture;
+ assert(s.DescribeHDR10Plus(b,unmeasurable,8.15/60,56,&result,staticHDR)==D::Prepare);
+ assert(result.raw.l1_max==3079 && !(result.source_flags&CB1_SOURCE_STATISTICS));
+ assert(s.Presented(b,result.id,true));
+ auto zero=std::make_shared<AVDynamicHDRPlus>(*unmeasurable);
+ for(unsigned i=0;i<3;i++)zero->params[0].distribution_maxrgb[i].percentile={0,1};
+ zero->params[0].average_maxrgb={0,1};
+ ++b.picture;assert(s.DescribeHDR10Plus(b,zero,8.2/60,57,&result)==D::Prepare);
+ assert(result.raw.l1_max==4095 && result.raw.l1_avg==0 && s.Presented(b,result.id,true));
+ ++b.picture;assert(s.DescribeHDR10Plus(b,next,8.3/60,58,&result)==D::Prepare);
+ assert(result.raw.l1_max<4095 && result.source_flags==7 && s.Presented(b,result.id,true));
  const auto lastGood=b.picture;
  auto bad=std::make_shared<AVDynamicHDRPlus>(*next);bad->params[0].maxscl[0].den=0;
  ++b.picture;assert(s.DescribeHDR10Plus(b,bad,9./60,60,&result)==D::Native);
@@ -333,7 +352,7 @@ int main(){
  assert(result.raw.l1_avg==1500 && result.source_flags==1 && s.Presented(b,result.id,true));
 }
 '''.replace('ENUMS',enums).replace('PREFERENCES',preferences).replace('CLASS',declaration).replace('METHODS',methods),
-            sources=(ENGINE/'src/cb1_hdr10plus_dovi.c',))
+            sources=(ENGINE/'src/cb1_hdr10plus_dovi.c',),libraries=('-lplacebo',))
 
     def snapshot_sources(self):
         native = Path(os.environ.get('KODI_TEST_SUPPORT_TREE', str(TREE)))
