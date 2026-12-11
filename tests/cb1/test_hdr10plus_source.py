@@ -9,6 +9,8 @@ class HDR10PlusSourceTests(unittest.TestCase):
     def test_only_selected_pq_frame_is_staged_and_stale_metadata_is_cleared(self):
         source=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         implementation=body(source,'int CWinSystemGbmGLESContext::StageNativeHDR10Plus()')
+        connector = (TREE/'xbmc/windowing/gbm/drm/DRMConnector.h').read_text()
+        supports_output = body(connector, 'bool SupportsHDR10PlusOutput()')
         serializer=Path(__file__).resolve().parents[2]/'CB1/src/cb1_hdr10plus.c'
         SnapshotChecks().compile_run(r'''
 #include "cores/VideoSourceSideData.h"
@@ -23,7 +25,18 @@ class HDR10PlusSourceTests(unittest.TestCase):
 #include "SERIALIZER"
 namespace KODI::UTILS {enum class Eotf {PQ,TRADITIONAL_SDR};}
 struct DRM {virtual ~DRM()=default;};
-struct Connector {bool supported=true; bool SupportsProperty(const char*) const {return supported;}};
+constexpr int DRM_MODE_CONNECTOR_DisplayPort=10;
+struct Connector {
+ bool supported=true;
+ std::optional<uint64_t> tmds;
+ struct {int connector_type=0;} connector;
+ decltype(&connector) m_connector=&connector;
+ bool SupportsProperty(const char*) const {return supported;}
+ std::optional<uint64_t> ReadPropertyValue(const char* name) const {
+  assert(std::string(name)=="CB1_NATIVE_TMDS");return tmds;
+ }
+ bool SupportsHDR10PlusOutput() TRANSPORT
+};
 struct CDRMAtomic:DRM {
  Connector connector;
  std::optional<std::array<uint8_t,31>> packet;
@@ -135,7 +148,15 @@ int main() {
  w.eotf=KODI::UTILS::Eotf::TRADITIONAL_SDR;w.StageNativeHDR10Plus();assert(!drm->packet);
  w.eotf=KODI::UTILS::Eotf::PQ;w.display.version=0;assert(w.StageNativeHDR10Plus()==41336);assert(!drm->packet);
  w.display.version=1;drm->connector.supported=false;assert(w.StageNativeHDR10Plus()==41335);assert(!drm->packet);
- drm->connector.supported=true;CServiceBroker::cache.generation=8;w.StageNativeHDR10Plus();assert(!drm->packet);
+ drm->connector.supported=true;
+ drm->connector.connector.connector_type=DRM_MODE_CONNECTOR_DisplayPort;
+ assert(w.StageNativeHDR10Plus()==41335 && !drm->packet);
+ drm->connector.tmds=0;
+ assert(w.StageNativeHDR10Plus()==41335 && !drm->packet);
+ drm->connector.tmds=1;
+ w.StageNativeHDR10Plus();assert(drm->packet);
+ drm->connector.connector.connector_type=0;
+ CServiceBroker::cache.generation=8;w.StageNativeHDR10Plus();assert(!drm->packet);
  w.m_videoSourceSideData.reset();w.StageNativeHDR10Plus();assert(!drm->packet);
  // Dynamic source packets only describe original pixels, including GUI-only repaints.
  CServiceBroker::cache.generation=7;w.m_videoSourceSideData=VideoSourceSideData::Capture(7,5,AV_CODEC_ID_HEVC,frame,nullptr);
@@ -147,7 +168,7 @@ int main() {
  w.m_nativeSourceStaged=false;w.StageNativeHDR10Plus();assert(drm->packet);
  av_frame_free(&frame);
 }
-'''.replace('SERIALIZER',str(serializer)).replace('BODY',implementation))
+'''.replace('SERIALIZER',str(serializer)).replace('BODY',implementation).replace('TRANSPORT', supports_output))
 
     def test_owned_metadata_survives_decoder_reuse_and_supports_v0(self):
         SnapshotChecks().compile_run(r'''

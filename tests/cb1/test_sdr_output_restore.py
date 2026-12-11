@@ -544,6 +544,8 @@ struct CServiceBroker {
 };
 struct Object {
  int id=1; bool metadata=true; std::map<std::string,uint64_t> cache;
+ std::string type="HDMI-A";
+ const std::string& GetType() const{return type;}
  int GetId()const{return id;} int GetCrtcId()const{return id;}
  bool SupportsProperty(const char* name)const{return std::string(name)!="HDR_OUTPUT_METADATA" || metadata;}
  std::optional<uint64_t> GetPropertyValue(const char* name)const{
@@ -645,6 +647,21 @@ int main(int argc,char** argv){
   rejectTest=false;
   assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
   assert(drm.initialVrrAttempts==2 && realCommits==1);
+  return 0;
+ }
+ if(scenario==22){
+  drm.connector.type="DP";
+  drm.mode.clock=594000;
+  drm.connector.cache["DVBRIDGE_HDR10_DEEP_COLOR"]=signal["DVBRIDGE_HDR10_DEEP_COLOR"]=1;
+  signal["HDR_OUTPUT_METADATA"]=17;
+  signal["Colorspace"]=9;
+  rejectTest=true;
+  assert(!drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(realCommits==0 && signal["HDR_OUTPUT_METADATA"]==17);
+  rejectTest=false;
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(realCommits==1 && signal["DVBRIDGE_HDR10_DEEP_COLOR"]==0 &&
+         signal["HDR_OUTPUT_METADATA"]==0 && signal["Colorspace"]==0 && !drm.m_sdrRestorePending);
   return 0;
  }
  if(scenario>=12){
@@ -768,7 +785,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(22):
+            for scenario in range(23):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

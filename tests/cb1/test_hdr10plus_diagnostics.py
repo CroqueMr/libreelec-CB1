@@ -58,7 +58,7 @@ struct CServiceBroker{
  static Components GetAppComponents(){return {};}
  static GUI* GetGUI(){static GUI gui;return &gui;}
 };
-struct Connector{bool SupportsProperty(const char*){return true;}};
+struct Connector{bool SupportsHDR10PlusOutput() const {return true;}};
 struct DRMBase{virtual ~DRMBase()=default;};
 struct CDRMAtomic:DRMBase{
  Connector connector;

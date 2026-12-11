@@ -1,0 +1,188 @@
+Subject: [PATCH] gbm: admit guarded HDR10 conversion on DisplayPort
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -1304,7 +1304,7 @@
+       reason = "output-buffer-below-10-bit";
+       fallback = 41334;
+     }
+-    else if (!drm->GetConnector() || !drm->GetConnector()->SupportsProperty("HDR10PLUS_METADATA"))
++    else if (!drm->GetConnector() || !drm->GetConnector()->SupportsHDR10PlusOutput())
+     {
+       reason = "driver-unsupported";
+       fallback = 41335;
+@@ -2106,7 +2106,7 @@
+   caps.hdr10 = SupportsHDR10Conversion();
+   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+   const auto* display = GetDisplayInfo();
+-  caps.hdr10plus = connector && connector->SupportsProperty("HDR10PLUS_METADATA") &&
++  caps.hdr10plus = connector && connector->SupportsHDR10PlusOutput() &&
+       display && display->HDR10PlusVersion() >= 0;
+   if (m_renderableType != EGL_OPENGL_BIT)
+   {
+@@ -2960,8 +2960,9 @@
+ void CWinSystemGbmGLContext::RefreshHDR10LinkDepth()
+ {
+   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+-  if (!connector || connector->GetType().rfind("HDMI", 0) != 0 ||
+-      !connector->SupportsProperty("max bpc"))
++  if (!connector || !connector->SupportsProperty("max bpc") ||
++      (connector->GetType().rfind("HDMI", 0) != 0 &&
++       (connector->GetType() != "DP" || !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))))
+   {
+     m_hdr10MaxBpc = 0;
+     return;
+@@ -2997,9 +2998,15 @@
+   if (!IsHDRDisplay() || !GetDisplayHDRCapabilities().SupportsHDR10())
+     return false;
+   auto* connector = m_DRM->GetConnector();
+-  return connector && connector->IsConnected() && connector->SupportsProperty("HDR_OUTPUT_METADATA") &&
+-      (connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR") || FloatOutputUsable()) &&
+-      SupportsDVOutputMode(requireCurrentMode);
++  if (!connector || !connector->IsConnected() || !connector->SupportsProperty("HDR_OUTPUT_METADATA"))
++    return false;
++  const bool guarded = connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR");
++  if (connector->GetType() == "DP" &&
++      (!guarded || !connector->SupportsProperty("max bpc") ||
++       (!connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB") &&
++        !connector->GetPropertyEnumValue("Colorspace", "BT2020_YCC"))))
++    return false;
++  return (guarded || FloatOutputUsable()) && SupportsDVOutputMode(requireCurrentMode);
+ }
+ 
+ bool CWinSystemGbmGLContext::SupportsSDRConversion() const
+@@ -3065,8 +3072,8 @@
+     return false;
+   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+   auto* connector = drm ? drm->GetConnector() : nullptr;
+-  if (!connector || !connector->GetType().starts_with("HDMI") ||
+-      !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))
++  if (!connector || !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR") ||
++      (!connector->GetType().starts_with("HDMI") && connector->GetType() != "DP"))
+     return false;
+   std::string driverVersion;
+   std::ifstream("/sys/module/nvidia/version") >> driverVersion;
+@@ -3312,7 +3319,7 @@
+       // keeps its own transport format and never uses this preference.
+       if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
+           drm->HasQuirk(QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT) &&
+-          connector->GetType() == "HDMI-A" &&
++          (connector->GetType() == "HDMI-A" || connector->GetType() == "DP") &&
+           connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))
+         m_hdr10AutoColorFormat = connector->GetPropertyEnumValue("color format", "AUTO");
+     }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -596,7 +596,7 @@
+   if (!HDR10PlusCurveLab() || !ToneCurveGPUAvailable()) return 42660;
+   if (!GetDisplayInfo() || GetDisplayInfo()->HDR10PlusVersion()<std::max(0,version)) return 41336;
+   auto* port=m_DRM ? m_DRM->GetConnector() : nullptr;
+-  if (!port || !port->GetPropertyValue("EDID").value_or(0) || !port->SupportsProperty("HDR10PLUS_METADATA") ||
++  if (!port || !port->GetPropertyValue("EDID").value_or(0) || !port->SupportsHDR10PlusOutput() ||
+       !port->SupportsProperty("CB1_HDR10PLUS_STATUS") || !port->ReadPropertyValue("CB1_HDR10PLUS_STATUS") ||
+       !port->SupportsProperty("CB1_OUTPUT_BPC"))
+     return 41335;
+@@ -2252,7 +2252,7 @@
+       reason = "output-buffer-below-10-bit";
+       fallback = 41334;
+     }
+-    else if (!drm->GetConnector() || !drm->GetConnector()->SupportsProperty("HDR10PLUS_METADATA"))
++    else if (!drm->GetConnector() || !drm->GetConnector()->SupportsHDR10PlusOutput())
+     {
+       reason = "driver-unsupported";
+       fallback = 41335;
+@@ -3143,7 +3143,7 @@
+   caps.hdr10 = SupportsHDR10Conversion();
+   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+   const auto* display = GetDisplayInfo();
+-  caps.hdr10plus = connector && connector->SupportsProperty("HDR10PLUS_METADATA") &&
++  caps.hdr10plus = connector && connector->SupportsHDR10PlusOutput() &&
+       display && display->HDR10PlusVersion() >= 0;
+   bool referenceCurveGPU = false;
+   if (m_renderableType != EGL_OPENGL_ES3_BIT)
+@@ -4322,8 +4322,9 @@
+ void CWinSystemGbmGLESContext::RefreshHDR10LinkDepth()
+ {
+   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+-  if (!connector || connector->GetType().rfind("HDMI", 0) != 0 ||
+-      !connector->SupportsProperty("max bpc"))
++  if (!connector || !connector->SupportsProperty("max bpc") ||
++      (connector->GetType().rfind("HDMI", 0) != 0 &&
++       (connector->GetType() != "DP" || !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))))
+   {
+     m_hdr10MaxBpc = 0;
+     return;
+@@ -4359,9 +4360,15 @@
+   if (!IsHDRDisplay() || !GetDisplayHDRCapabilities().SupportsHDR10())
+     return false;
+   auto* connector = m_DRM->GetConnector();
+-  return connector && connector->IsConnected() && connector->SupportsProperty("HDR_OUTPUT_METADATA") &&
+-      (connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR") || FloatOutputUsable()) &&
+-      SupportsDVOutputMode(requireCurrentMode);
++  if (!connector || !connector->IsConnected() || !connector->SupportsProperty("HDR_OUTPUT_METADATA"))
++    return false;
++  const bool guarded = connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR");
++  if (connector->GetType() == "DP" &&
++      (!guarded || !connector->SupportsProperty("max bpc") ||
++       (!connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB") &&
++        !connector->GetPropertyEnumValue("Colorspace", "BT2020_YCC"))))
++    return false;
++  return (guarded || FloatOutputUsable()) && SupportsDVOutputMode(requireCurrentMode);
+ }
+ 
+ bool CWinSystemGbmGLESContext::SupportsSDRConversion() const
+@@ -4427,8 +4434,8 @@
+     return false;
+   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+   auto* connector = drm ? drm->GetConnector() : nullptr;
+-  if (!connector || !connector->GetType().starts_with("HDMI") ||
+-      !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))
++  if (!connector || !connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR") ||
++      (!connector->GetType().starts_with("HDMI") && connector->GetType() != "DP"))
+     return false;
+   std::string driverVersion;
+   std::ifstream("/sys/module/nvidia/version") >> driverVersion;
+@@ -4696,7 +4703,7 @@
+       // keeps its own transport format and never uses this preference.
+       if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
+           drm->HasQuirk(QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT) &&
+-          connector->GetType() == "HDMI-A" &&
++          (connector->GetType() == "HDMI-A" || connector->GetType() == "DP") &&
+           connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR"))
+         m_hdr10AutoColorFormat = connector->GetPropertyEnumValue("color format", "AUTO");
+     }
+diff --git a/xbmc/windowing/gbm/drm/DRMAtomic.cpp b/xbmc/windowing/gbm/drm/DRMAtomic.cpp
+--- a/xbmc/windowing/gbm/drm/DRMAtomic.cpp
++++ b/xbmc/windowing/gbm/drm/DRMAtomic.cpp
+@@ -252,8 +252,10 @@
+       m_connector->GetPropertyValue("CB1_SDR_BT2020_DEEP_COLOR").value_or(0);
+   const auto inheritedSdrFormat = !m_committedMode.clock &&
+       m_connector->GetPropertyValue("CB1_SDR_HDMI_FORMAT").value_or(0);
+-  const bool inheritedTransport =
+-      inheritedStandard || inheritedPlayerLed || inheritedWideSDR || inheritedSdrFormat;
++  const auto inheritedDPHDR10 = !m_committedMode.clock && m_connector->GetType() == "DP" &&
++      m_connector->GetPropertyValue("DVBRIDGE_HDR10_DEEP_COLOR").value_or(0);
++  const bool inheritedTransport = inheritedStandard || inheritedPlayerLed || inheritedWideSDR ||
++                                  inheritedSdrFormat || inheritedDPHDR10;
+   if (!m_sdrRestorePending && !inheritedTransport) return true;
+   const bool hasHDRMetadata = m_connector->SupportsProperty("HDR_OUTPUT_METADATA");
+   if (!hasHDRMetadata && !inheritedTransport)
+diff --git a/xbmc/windowing/gbm/drm/DRMConnector.h b/xbmc/windowing/gbm/drm/DRMConnector.h
+--- a/xbmc/windowing/gbm/drm/DRMConnector.h
++++ b/xbmc/windowing/gbm/drm/DRMConnector.h
+@@ -39,6 +39,13 @@
+   bool IsConnected() { return m_connector->connection == DRM_MODE_CONNECTED; }
+   bool CheckConnector(const drmModeModeInfo& mode);
+ 
++  bool SupportsHDR10PlusOutput()
++  {
++    return SupportsProperty("HDR10PLUS_METADATA") &&
++           (m_connector->connector_type != DRM_MODE_CONNECTOR_DisplayPort ||
++            ReadPropertyValue("CB1_NATIVE_TMDS") == 1);
++  }
++
+   std::vector<uint8_t> GetEDID(bool refresh = false, uint64_t* publishedBlob = nullptr) const;
+ 
+   /*!

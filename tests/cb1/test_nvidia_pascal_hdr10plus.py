@@ -31,8 +31,8 @@ class PascalHdr10plus(unittest.TestCase):
     def test_strict_mode_requests_real_422_10_without_changing_ordinary_policy(self):
         # Removing the strict request's exact native colour/depth fields would
         # allow the original RGB8 preference to win on Pascal.
-        native = self.native('src/nvidia-modeset/kapi/src/nvkms-kapi.c',
-                             'ConfigureCb1DeepOutput')
+        native = '\n'.join(self.native('src/nvidia-modeset/kapi/src/nvkms-kapi.c', name)
+                           for name in ('Cb1StrictDeepOutputActive', 'ConfigureCb1DeepOutput'))
         self.run_c(r'''
 #include <assert.h>
 typedef int NvBool;
@@ -42,7 +42,7 @@ typedef int NvBool;
 #define NVKMS_OUTPUT_COLORIMETRY_BT2100 3
 #define NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422 4
 struct NvKmsKapiHeadModeSetConfig {
- int strictDeepOutput,colorBpc,numDisplays,bActive,colorimetry;
+ int strictDeepOutput,staticHdrDp,colorBpc,numDisplays,bActive,colorimetry;
  struct {int enabled;} hdr10plus;
  struct {int payloadSize;} hdmiVsifMetadata;
  struct {int enabled,eotf;}hdrInfoFrame;
@@ -60,12 +60,85 @@ int main(void){
  h.hdrInfoFrame.enabled=1;h.hdrInfoFrame.eotf=2;
  assert(ConfigureCb1DeepOutput(&h,&r));
  assert(r.colorSpaceSpecified && r.colorSpace==4 && r.colorBpcSpecified && r.colorBpc==10);
+ h.staticHdrDp=1;r=(struct NvKmsSetModeOneHeadRequest){0};
+ assert(ConfigureCb1DeepOutput(&h,&r));
+ assert(!r.colorSpaceSpecified && r.colorBpcSpecified && r.colorBpc==10);
+ h.bActive=0;r=(struct NvKmsSetModeOneHeadRequest){0};
+ assert(ConfigureCb1DeepOutput(&h,&r) && !r.colorBpcSpecified);
+ h.bActive=1;h.numDisplays=0;assert(ConfigureCb1DeepOutput(&h,&r) && !r.colorBpcSpecified);
+ h.numDisplays=1;assert(ConfigureCb1DeepOutput(&h,&r) && r.colorBpcSpecified);
+ h.staticHdrDp=0;
  h.hdmiVsifMetadata.payloadSize=27;assert(!ConfigureCb1DeepOutput(&h,&r));h.hdmiVsifMetadata.payloadSize=0;
  h.colorBpc=8;assert(!ConfigureCb1DeepOutput(&h,&r));h.colorBpc=10;
  h.hdrInfoFrame.eotf=3;assert(!ConfigureCb1DeepOutput(&h,&r));h.hdrInfoFrame.eotf=2;
  h.numDisplays=2;assert(!ConfigureCb1DeepOutput(&h,&r));h.numDisplays=1;
  h.strictDeepOutput=0;h.hdr10plus.enabled=1;r=(struct NvKmsSetModeOneHeadRequest){0};
  assert(ConfigureCb1DeepOutput(&h,&r) && r.colorBpc==10);
+}
+''')
+
+    def test_dp_bandwidth_fallback_retains_ten_bits(self):
+        evo = 'src/nvidia-modeset/src/nvkms-evo.c'
+        modeset = 'src/nvidia-modeset/src/nvkms-modeset.c'
+        owners = '\n'.join(self.native(evo, name) for name in (
+            'IsColorBpcSupported', 'nvDowngradeColorBpc', 'nvDowngradeColorSpaceAndBpc'))
+        owners += '\n' + self.native(modeset, 'DowngradeColorSpaceAndBpcOneHead')
+        owners += '\n' + self.native(modeset, 'Cb1DpNeeds422ForDeepOutput')
+        self.run_c(r'''
+#include <assert.h>
+#include <stdbool.h>
+typedef bool NvBool;
+#define TRUE true
+#define FALSE false
+enum NvKmsDpyAttributeCurrentColorSpaceValue { NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_RGB,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr444, NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr422,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr420 };
+enum NvKmsDpyAttributeColorBpcValue { NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_UNKNOWN,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_6=6, NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_8=8,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_10=10 };
+enum { NVKMS_OUTPUT_COLORIMETRY_BT2100=1, NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL=2,
+ NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED=3 };
+typedef struct {struct {unsigned minBpc,maxBpc;} rgb444,yuv444,yuv422;} NvKmsDpyOutputColorFormatInfo;
+typedef struct {unsigned format,bpc,colorimetry,range;} NVDpyAttributeColor;
+typedef struct {struct {struct {bool supportsYUV2020;}caps;}*pDevEvo;} NVDispEvoRec;
+typedef struct {const NVDispEvoRec*pDispEvo;NvKmsDpyOutputColorFormatInfo formats;bool dp;} NVDpyEvoRec;
+struct NvKmsCb1Hdr10plus {bool specified,strictDeepOutput,enabled;};
+static bool nvDpyUsesDPLib(const NVDpyEvoRec*d){return d->dp;}
+typedef struct {struct {NVDpyAttributeColor color;}attributes;int dpyIdList;
+ bool colorRangeSpecified,colorSpaceSpecified,colorBpcSpecified;} NVProposedModeSetStateOneApiHead;
+static NVDpyEvoRec sink;
+static NVDpyEvoRec *nvGetOneArbitraryDpyEvo(int dpys,const NVDispEvoRec*disp){
+ assert(dpys==1 && disp==sink.pDispEvo);return &sink;
+}
+static NvKmsDpyOutputColorFormatInfo nvDpyGetOutputColorFormatInfo(const NVDpyEvoRec*d){return d->formats;}
+''' + owners + r'''
+int main(void){
+ typeof(*((NVDispEvoRec*)0)->pDevEvo) gpu={.caps.supportsYUV2020=true};
+ NVDispEvoRec disp={&gpu};sink.pDispEvo=&disp;
+ sink.formats=(NvKmsDpyOutputColorFormatInfo){.rgb444={6,10},.yuv422={8,10}};
+ const NVProposedModeSetStateOneApiHead rgb={.dpyIdList=1,.colorBpcSpecified=true,
+   .attributes.color={NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_RGB,10,
+                      NVKMS_OUTPUT_COLORIMETRY_BT2100,NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL}};
+ NVProposedModeSetStateOneApiHead head=rgb;
+ /* At 24 bits/pixel, RGB8 and 422-10 fit. Only 422-10 meets the PQ request. */
+ assert(DowngradeColorSpaceAndBpcOneHead(&disp,&head));
+ assert(head.attributes.color.format==NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr422 &&
+        head.attributes.color.bpc==10 && head.attributes.color.range==NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED);
+ /* If this candidate also fails bandwidth validation, there is no shallow retry. */
+ assert(!DowngradeColorSpaceAndBpcOneHead(&disp,&head));
+ head=rgb;sink.formats.yuv422.maxBpc=8;
+ assert(!DowngradeColorSpaceAndBpcOneHead(&disp,&head));
+ struct NvKmsCb1Hdr10plus pq={true,true,false};sink.dp=true;
+ sink.formats.rgb444.maxBpc=8;sink.formats.yuv422.maxBpc=10;
+ assert(Cb1DpNeeds422ForDeepOutput(&sink,&pq));
+ sink.formats.rgb444.maxBpc=10;assert(!Cb1DpNeeds422ForDeepOutput(&sink,&pq));
+ sink.formats.rgb444.maxBpc=8;sink.formats.yuv422.maxBpc=8;
+ assert(!Cb1DpNeeds422ForDeepOutput(&sink,&pq));sink.formats.yuv422.maxBpc=10;
+ pq.enabled=true;assert(!Cb1DpNeeds422ForDeepOutput(&sink,&pq));pq.enabled=false;
+ pq.strictDeepOutput=false;assert(!Cb1DpNeeds422ForDeepOutput(&sink,&pq));pq.strictDeepOutput=true;
+ sink.dp=false;assert(!Cb1DpNeeds422ForDeepOutput(&sink,&pq));
+ head=rgb;head.attributes.color.colorimetry=0;head.colorBpcSpecified=false;
+ assert(DowngradeColorSpaceAndBpcOneHead(&disp,&head) && head.attributes.color.bpc==8);
 }
 ''')
 
@@ -187,11 +260,13 @@ int main(void){
 
     def test_native_route_rejects_conflicting_owner_and_unqualified_topology(self):
         native = '\n'.join(self.native('src/nvidia-modeset/src/nvkms-hdmi.c', name)
-                           for name in ('nvHdmiCtaVic','nvHdmiUseCtaVic','nvCb1Hdr10plusRoute'))
+                           for name in ('nvHdmiCtaVic','nvHdmiUseCtaVic','nvCb1Hdr10plusRoute','nvCb1DeepOutputRoute'))
         self.run_c(r'''
 #include <assert.h>
 #include "timing/nvtiming.h"
 typedef unsigned NVDpyIdList;
+enum nvKmsPixelDepth {NVKMS_PIXEL_DEPTH_20_422=20, NVKMS_PIXEL_DEPTH_30_444=30};
+struct NvKmsCb1Hdr10plus {int strictDeepOutput,enabled;};
 #define FALSE 0
 #define TRUE 1
 #define NV9770_DISPLAY 0x9770
@@ -206,14 +281,20 @@ typedef struct {int bpc,colorimetry,format;}NVDpyAttributeColor;
 typedef struct {NVT_VIDEO_INFOFRAME_CTRL ctrl;NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL vendorSpecificCtrl;
  struct {int EnableVRR;}empCtrl;}NVDispHeadInfoFrameStateEvoRec;
 struct NvKmsCb1Vsif {int payloadSize;};
-typedef struct {struct {unsigned type,signalFormat;}*pConnectorEvo;int hdmi,dp;
+typedef struct {struct {unsigned type,signalFormat;}*pConnectorEvo;int hdmi,dp,internal,mst,capable;
  struct {int valid;NVT_EDID_INFO info;}parsedEdid;}NVDpyEvoRec;
 typedef struct {struct {int dispClass;}*pDevEvo;struct {unsigned hwHeadsMask;}apiHeadState[1];}NVDispEvoRec;
 static NVDpyEvoRec dpy;
 static unsigned nvCountDpyIdsInDpyIdList(unsigned x){return __builtin_popcount(x);}
 static NVDpyEvoRec*nvGetOneArbitraryDpyEvo(unsigned x,const NVDispEvoRec*d){(void)x;(void)d;return &dpy;}
 static int nvDpyIsHdmiEvo(const NVDpyEvoRec*d){return d->hdmi;}
-  static int nvDpyUsesDPLib(const NVDpyEvoRec*d){return d->dp;}
+static int nvDpyUsesDPLib(const NVDpyEvoRec*d){return d->dp;}
+static int nvDpyIsHDRCapable(const NVDpyEvoRec*d){return d->capable;}
+static int nvDpyEvoIsDPMST(const NVDpyEvoRec*d){return d->mst;}
+static enum nvKmsPixelDepth nvEvoDpyColorToPixelDepth(const NVDpyAttributeColor*c){
+ return c->format==NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr422 ?
+        NVKMS_PIXEL_DEPTH_20_422 : NVKMS_PIXEL_DEPTH_30_444;
+}
 ''' + native + r'''
 int main(void){
  typeof(*dpy.pConnectorEvo) connector={2,2};dpy.pConnectorEvo=&connector;dpy.hdmi=1;
@@ -240,7 +321,25 @@ int main(void){
  connector.type=3;assert(nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));
  dpy.dp=1;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));dpy.dp=0;
  connector.signalFormat=3;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));
- connector.signalFormat=2;connector.type=2;
+ struct NvKmsCb1Hdr10plus intent={.strictDeepOutput=1};
+ connector.signalFormat=3;dpy.dp=1;dpy.hdmi=0;dpy.capable=1;color.format=0;
+ #define ROUTE(depth) nvCb1DeepOutputRoute(&disp,0,1,&color,&info,&vsif,0,&intent,depth)
+ assert(ROUTE(NVKMS_PIXEL_DEPTH_30_444));
+ assert(!ROUTE(NVKMS_PIXEL_DEPTH_20_422));
+ intent.enabled=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));intent.enabled=0;
+ dpy.internal=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.internal=0;
+ dpy.mst=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.mst=0;
+ dpy.capable=0;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.capable=1;
+ dpy.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=0;
+ assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));
+ dpy.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=1;
+ color.bpc=8;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));color.bpc=10;
+ vsif.payloadSize=24;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));vsif.payloadSize=0;
+ color.format=4;assert(ROUTE(NVKMS_PIXEL_DEPTH_20_422));
+ connector.signalFormat=2;connector.type=2;dpy.dp=0;dpy.hdmi=1;
+ assert(ROUTE(NVKMS_PIXEL_DEPTH_20_422));
+ assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));
+ intent.enabled=1;assert(ROUTE(NVKMS_PIXEL_DEPTH_20_422));
  dev.dispClass=0xc670;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));
 }
 ''')

@@ -1,0 +1,235 @@
+Subject: [PATCH] nvidia: validate static PQ on external DisplayPort
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 1c7181e..e5a252e 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -680,6 +680,11 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+         NvU32 bpc = 0;
+         const bool hdr10Packed = ns->strict_deep_color == 2;
+         const bool strict = ns->strict_deep_color == 1 || new_connector_state->hdr10plus_metadata;
++        const struct nv_drm_encoder *encoder = new_connector_state->best_encoder ?
++            to_nv_encoder(new_connector_state->best_encoder) : NULL;
++        const bool staticHdrDp = strict && !new_connector_state->hdr10plus_metadata &&
++            connector->connector_type == DRM_MODE_CONNECTOR_DisplayPort &&
++            encoder && encoder->signal_format == NVKMS_CONNECTOR_SIGNAL_FORMAT_DP;
+         if (ns->sdr_hdmi_format) {
+             const struct drm_display_info *info = &connector->display_info;
+             const bool ycbcr = nvCb1SdrYcbcr(ns->sdr_hdmi_format);
+@@ -737,7 +742,9 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+         req_config->flags.hdmiVsifMetadataChanged =
+             memcmp(&req_config->modeSetConfig.hdmiVsifMetadata, &next, sizeof(next)) != 0;
+         req_config->modeSetConfig.hdmiVsifMetadata = next;
+-        req_config->flags.colorBpcChanged = req_config->modeSetConfig.colorBpc != bpc;
++        req_config->flags.colorBpcChanged = req_config->modeSetConfig.colorBpc != bpc ||
++            req_config->modeSetConfig.staticHdrDp != staticHdrDp;
++        req_config->modeSetConfig.staticHdrDp = staticHdrDp;
+         req_config->modeSetConfig.colorBpc = bpc;
+     }
+ 
+diff --git a/src/nvidia-modeset/include/nvkms-hdmi.h b/src/nvidia-modeset/include/nvkms-hdmi.h
+index 4721b51..94df32d 100644
+--- a/src/nvidia-modeset/include/nvkms-hdmi.h
++++ b/src/nvidia-modeset/include/nvkms-hdmi.h
+@@ -43,6 +43,11 @@ void nvSendHdmiCapsToRm(NVDpyEvoPtr pDpyEvo);
+ void nvLogEdidCea861InfoEvo(NVDpyEvoPtr pDpyEvo,
+                             NVEvoInfoStringPtr pInfoString);
+ NvBool nvDpyIsHdmiEvo(const NVDpyEvoRec *pDpyEvo);
++NvBool nvCb1DeepOutputRoute(const NVDispEvoRec *disp, NvU32 apiHead,
++    NVDpyIdList dpys, const NVDpyAttributeColor *color,
++    const NVDispHeadInfoFrameStateEvoRec *info,
++    const struct NvKmsCb1Vsif *vsif, NvBool vrr,
++    const struct NvKmsCb1Hdr10plus *intent, enum nvKmsPixelDepth pixelDepth);
+ NvBool nvCb1Hdr10plusRoute(const NVDispEvoRec *disp, NvU32 apiHead,
+     NVDpyIdList dpys, const NVDpyAttributeColor *color,
+     const NVDispHeadInfoFrameStateEvoRec *info,
+diff --git a/src/nvidia-modeset/kapi/interface/nvkms-kapi.h b/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
+index 8a8d17a..ab7b8ac 100644
+--- a/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
++++ b/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
+@@ -417,6 +417,7 @@ struct NvKmsKapiHeadModeSetConfig {
+     struct NvKmsCb1Vsif hdmiVsifMetadata;
+     NvU32 colorBpc;
+     NvBool strictDeepOutput;
++    NvBool staticHdrDp;
+     struct NvKmsCb1Hdr10plus hdr10plus;
+ };
+ 
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index decd350..92377a3 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -3611,11 +3611,18 @@ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+ }
+ 
+ 
++/* A blanked DP head keeps its connector request for the next modeset. */
++static NvBool Cb1StrictDeepOutputActive(const struct NvKmsKapiHeadModeSetConfig *head)
++{
++    return head->strictDeepOutput &&
++        (!head->staticHdrDp || (head->bActive && head->numDisplays != 0));
++}
++
+ static NvBool ConfigureCb1DeepOutput(
+     const struct NvKmsKapiHeadModeSetConfig *head,
+     struct NvKmsSetModeOneHeadRequest *request)
+ {
+-    if (!head->strictDeepOutput && !head->hdr10plus.enabled) {
++    if (!Cb1StrictDeepOutputActive(head) && !head->hdr10plus.enabled) {
+         return NV_TRUE;
+     }
+     if (head->colorBpc < 10 || head->numDisplays != 1 || !head->bActive ||
+@@ -3625,9 +3632,11 @@ static NvBool ConfigureCb1DeepOutput(
+         head->hdmiVsifMetadata.payloadSize != 0) {
+         return NV_FALSE;
+     }
+-    /* Pascal has native 422-10, not the newer RGB10/12 output policy. */
+-    request->colorSpaceSpecified = NV_TRUE;
+-    request->colorSpace = NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422;
++    /* HDMI uses 422-10. DP selects its encoding within the ten-bit link budget. */
++    if (!head->staticHdrDp || head->hdr10plus.enabled) {
++        request->colorSpaceSpecified = NV_TRUE;
++        request->colorSpace = NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422;
++    }
+     request->colorBpcSpecified = NV_TRUE;
+     request->colorBpc = 10;
+     return NV_TRUE;
+@@ -3663,7 +3672,7 @@ static NvBool KmsSetMode(
+             extended->hdr10plus[device->dispIdx][head] =
+                 requestedConfig->headRequestedConfig[head].modeSetConfig.hdr10plus;
+             extended->hdr10plus[device->dispIdx][head].strictDeepOutput =
+-                requestedConfig->headRequestedConfig[head].modeSetConfig.strictDeepOutput;
++                Cb1StrictDeepOutputActive(&requestedConfig->headRequestedConfig[head].modeSetConfig);
+         }
+         status = nvkms_ioctl_from_kapi_try_pmlock(device->pKmsOpen,
+             NVKMS_IOCTL_KAPI_SET_MODE_VSIF, extended, sizeof(*extended));
+@@ -3900,7 +3909,7 @@ static NvBool KmsFlip(
+             extended->hdr10plus[0][head] =
+                 requestedConfig->headRequestedConfig[head].modeSetConfig.hdr10plus;
+             extended->hdr10plus[0][head].strictDeepOutput =
+-                requestedConfig->headRequestedConfig[head].modeSetConfig.strictDeepOutput;
++                Cb1StrictDeepOutputActive(&requestedConfig->headRequestedConfig[head].modeSetConfig);
+         }
+         status = nvkms_ioctl_from_kapi_try_pmlock(device->pKmsOpen,
+             NVKMS_IOCTL_KAPI_FLIP_HDR10PLUS, extended, sizeof(*extended));
+diff --git a/src/nvidia-modeset/src/nvkms-flip.c b/src/nvidia-modeset/src/nvkms-flip.c
+index c4ffb24..8c6a7de 100644
+--- a/src/nvidia-modeset/src/nvkms-flip.c
++++ b/src/nvidia-modeset/src/nvkms-flip.c
+@@ -703,15 +703,15 @@ NvBool nvFlipEvo(NVDevEvoPtr pDevEvo,
+                     &pWorkArea->disp[sd].apiHead[apiHead].proposedFlipState;
+                 NvU32 head;
+                 if (!nvCb1NeedsDeepRoute(intent)) continue;
+-                if (nvPopCount32(active->hwHeadsMask) != 1 ||
+-                    !nvCb1Hdr10plusRoute(pDispEvo, apiHead, active->activeDpys,
+-                        &proposed->hdr.dpyColor, &active->infoFrame,
+-                        &active->hdmiVsifMetadata, active->vrr.active)) goto done;
++                if (nvPopCount32(active->hwHeadsMask) != 1) goto done;
+                 head = nvGetPrimaryHwHead(pDispEvo, apiHead);
++                if (!nvCb1DeepOutputRoute(pDispEvo, apiHead, active->activeDpys,
++                        &proposed->hdr.dpyColor, &active->infoFrame,
++                        &active->hdmiVsifMetadata, active->vrr.active, intent,
++                        pDispEvo->headState[head].pixelDepth)) goto done;
+                 if (pDispEvo->headState[head].hdrInfoFrame.state !=
+                         NVKMS_HDR_INFOFRAME_STATE_ENABLED ||
+-                    pDispEvo->headState[head].hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084 ||
+-                    pDispEvo->headState[head].pixelDepth != NVKMS_PIXEL_DEPTH_20_422) goto done;
++                    pDispEvo->headState[head].hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084) goto done;
+             }
+         }
+     }
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+index 2d93725..4bd626b 100644
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -451,6 +451,30 @@ NvBool nvCb1Hdr10plusRoute(const NVDispEvoRec *disp, NvU32 apiHead,
+         !nvDpyUsesDPLib(dpy) && nvDpyIsHdmiEvo(dpy);
+ }
+ 
++NvBool nvCb1DeepOutputRoute(const NVDispEvoRec *disp, NvU32 apiHead,
++    NVDpyIdList dpys, const NVDpyAttributeColor *color,
++    const NVDispHeadInfoFrameStateEvoRec *info,
++    const struct NvKmsCb1Vsif *vsif, NvBool vrr,
++    const struct NvKmsCb1Hdr10plus *intent, enum nvKmsPixelDepth pixelDepth)
++{
++    const NVDpyEvoRec *dpy;
++    if (nvCountDpyIdsInDpyIdList(dpys) != 1)
++        return FALSE;
++    dpy = nvGetOneArbitraryDpyEvo(dpys, disp);
++    if (dpy && nvDpyUsesDPLib(dpy)) {
++        return intent->strictDeepOutput && !intent->enabled &&
++            dpy->pConnectorEvo->type == NVKMS_CONNECTOR_TYPE_DP &&
++            !dpy->internal && !nvDpyEvoIsDPMST(dpy) && !vsif->payloadSize &&
++            nvDpyIsHDRCapable(dpy) &&
++            dpy->parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf &&
++            color->colorimetry == NVKMS_OUTPUT_COLORIMETRY_BT2100 && color->bpc == 10 &&
++            (pixelDepth == NVKMS_PIXEL_DEPTH_30_444 || pixelDepth == NVKMS_PIXEL_DEPTH_20_422) &&
++            pixelDepth == nvEvoDpyColorToPixelDepth(color);
++    }
++    return pixelDepth == NVKMS_PIXEL_DEPTH_20_422 &&
++        nvCb1Hdr10plusRoute(disp, apiHead, dpys, color, info, vsif, vrr);
++}
++
+ NvU32 nvCb1Hdr10plusStatus(NVDispEvoRec *disp, NvU32 head,
+                           NvU32 rmId, NvBool latchFault)
+ {
+diff --git a/src/nvidia-modeset/src/nvkms-modeset.c b/src/nvidia-modeset/src/nvkms-modeset.c
+index 5a7f3f2..4979d0d 100644
+--- a/src/nvidia-modeset/src/nvkms-modeset.c
++++ b/src/nvidia-modeset/src/nvkms-modeset.c
+@@ -251,6 +251,21 @@ static NvBool IsPreSyncptSpecified(
+     return FALSE;
+ }
+ 
++static NvBool Cb1DpNeeds422ForDeepOutput(const NVDpyEvoRec *dpy,
++                                        const struct NvKmsCb1Hdr10plus *intent)
++{
++    NvKmsDpyOutputColorFormatInfo formats;
++
++    if (!intent->specified || !intent->strictDeepOutput || intent->enabled ||
++        !nvDpyUsesDPLib(dpy) || !dpy->pDispEvo->pDevEvo->caps.supportsYUV2020)
++        return FALSE;
++
++    /* An HDMI converter can accept ten-bit 422 while limiting RGB to eight. */
++    formats = nvDpyGetOutputColorFormatInfo(dpy);
++    return formats.rgb444.maxBpc < NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_10 &&
++           formats.yuv422.maxBpc >= NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_10;
++}
++
+ static NvBool
+ GetColorSpaceAndColorRange(
+     const NVDispEvoRec *pDispEvo,
+@@ -302,6 +317,16 @@ GetColorSpaceAndColorRange(
+             pDispEvo->apiHeadState[apiHead].attributes.color.colorimetry;
+     }
+ 
++    if (!pRequestHead->colorSpaceSpecified &&
++        requestedColorSpace == NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_RGB &&
++        requestedColorBpc == NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_10 &&
++        colorimetry == NVKMS_OUTPUT_COLORIMETRY_BT2100 &&
++        pDispEvo->pDevEvo->cb1Hdr10plusIntent &&
++        Cb1DpNeeds422ForDeepOutput(pOneArbitraryDpyEvo,
++            &pDispEvo->pDevEvo->cb1Hdr10plusIntent[pDispEvo->displayOwner][apiHead])) {
++        requestedColorSpace = NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422;
++    }
++
+     /*
+      * Choose current colorSpace and colorRange based on the current mode
+      * timings and the requested color space and range.
+@@ -4173,13 +4198,12 @@ NvBool nvSetDispModeEvoWithVsif(NVDevEvoPtr pDevEvo,
+                 const NVProposedModeSetStateOneApiHead *proposed =
+                     &pProposed->disp[sd].apiHead[apiHead];
+                 if (nvCb1NeedsDeepRoute(intent) &&
+-                    (!nvCb1Hdr10plusRoute(pDispEvo, apiHead, proposed->dpyIdList,
++                    (!nvCb1DeepOutputRoute(pDispEvo, apiHead, proposed->dpyIdList,
+                         &proposed->attributes.color, &proposed->infoFrame,
+-                        &proposed->hdmiVsifMetadata, FALSE) ||
++                        &proposed->hdmiVsifMetadata, FALSE, intent,
++                        nvEvoDpyColorToPixelDepth(&proposed->attributes.color)) ||
+                      proposed->hwHeadsMask == 0 ||
+                      nvPopCount32(proposed->hwHeadsMask) != 1 ||
+-                     nvEvoDpyColorToPixelDepth(&proposed->attributes.color) !=
+-                        NVKMS_PIXEL_DEPTH_20_422 ||
+                      !pRequest->disp[sd].head[apiHead].flip.hdrInfoFrame.enabled ||
+                      pRequest->disp[sd].head[apiHead].flip.hdrInfoFrame.eotf !=
+                         NVKMS_INFOFRAME_EOTF_ST2084)) {

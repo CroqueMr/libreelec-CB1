@@ -12,6 +12,11 @@ class IntelDpHdr(unittest.TestCase):
     def test_real_dp_link_selection_rejects_shallow_or_unsafe_retry(self):
         source=(Path(os.environ['CB1_KERNEL_SOURCE'])/
                 'drivers/gpu/drm/i915/display/intel_dp.c').read_text()
+        limits = function(source, 'intel_dp_compute_config_limits')
+        start = limits.index('if (!is_mst && to_intel_digital_connector_state')
+        finish = limits.index('else if (!dsc && intel_dp_in_hdr_mode', start)
+        minimum = limits[start:finish]
+        self.assertLess(finish, limits.index('limits->pipe.min_bpp > limits->pipe.max_bpp'))
         body=function(source,'intel_dp_compute_config')
         start=body.index('\t/*\n\t * Try to respect downstream TMDS clock limits')
         pipeline=body[start:body.index('\n\tret = intel_pfit_compute_config',start)]
@@ -49,11 +54,24 @@ static int select_link(struct intel_encoder*encoder,struct intel_crtc_state*pipe
 @@PIPELINE@@
  return 0;
 }
+static int select_minimum(struct drm_connector_state *conn_state, bool is_mst)
+{
+ struct {struct {int min_bpp;} pipe;} config={.pipe={18}}, *limits=&config;
+ #define max(a,b) ((a)>(b)?(a):(b))
+ @@MINIMUM@@
+ #undef max
+ return limits->pipe.min_bpp;
+}
 int main(void){
  struct intel_encoder e={.port=PORT_B,.dp={false,true}};e.devdata=&e.lspcon;
  struct hdr_output_metadata hdr={0,{0,HDMI_EOTF_SMPTE_ST2084}};
  struct drm_property_blob blob={sizeof(hdr),&hdr};
  struct intel_digital_connector_state c={.base={10,DRM_MODE_COLORIMETRY_BT2020_RGB,&blob},.dv_hdr10_deep_color=true};
+ assert(select_minimum(&c.base,false)==30);
+ assert(select_minimum(&c.base,true)==18);
+ c.dv_hdr10_deep_color=false;
+ assert(select_minimum(&c.base,false)==18);
+ c.dv_hdr10_deep_color=true;
  struct intel_crtc_state s={0};
  for(int scenario=0;scenario<12;scenario++){
   struct intel_digital_connector_state saved=c;struct intel_encoder saved_e=e;
@@ -77,7 +95,7 @@ int main(void){
 }
 '''
         code=code.replace('@@HELPERS@@',function(source,'intel_dp_has_gamut_metadata_dip')+'\n'+helper)
-        code=code.replace('@@PIPELINE@@',pipeline)
+        code=code.replace('@@PIPELINE@@',pipeline).replace('@@MINIMUM@@',minimum)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'test.c';binary=Path(tmp)/'test';path.write_text(code)
             result=subprocess.run(['cc','-std=gnu11','-Wall','-Wextra','-Werror','-Wno-unused-function',
