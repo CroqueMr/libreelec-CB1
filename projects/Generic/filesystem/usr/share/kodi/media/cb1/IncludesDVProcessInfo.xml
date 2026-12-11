@@ -120,7 +120,7 @@
         </control>
         <control type="label"><top>76</top><width>166</width><height>30</height>
           <visible>$PARAM[showCaptions]</visible>
-          <aligny>center</aligny><font>CB1.InfoLeadCompact</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
+          <aligny>center</aligny><font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FF8C989E</textcolor><label>$PARAM[secondaryCaption]</label>
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>76</top><height>30</height><align>$PARAM[valueAlign]</align>
