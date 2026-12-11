@@ -281,7 +281,7 @@ typedef struct {int bpc,colorimetry,format;}NVDpyAttributeColor;
 typedef struct {NVT_VIDEO_INFOFRAME_CTRL ctrl;NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL vendorSpecificCtrl;
  struct {int EnableVRR;}empCtrl;}NVDispHeadInfoFrameStateEvoRec;
 struct NvKmsCb1Vsif {int payloadSize;};
-typedef struct {struct {unsigned type,signalFormat;}*pConnectorEvo;int hdmi,dp,internal,mst,capable;
+typedef struct {struct {unsigned type,signalFormat;}*pConnectorEvo;int hdmi,dp,internal,mst,capable,vsc;
  struct {int valid;NVT_EDID_INFO info;}parsedEdid;}NVDpyEvoRec;
 typedef struct {struct {int dispClass;}*pDevEvo;struct {unsigned hwHeadsMask;}apiHeadState[1];}NVDispEvoRec;
 static NVDpyEvoRec dpy;
@@ -290,6 +290,7 @@ static NVDpyEvoRec*nvGetOneArbitraryDpyEvo(unsigned x,const NVDispEvoRec*d){(voi
 static int nvDpyIsHdmiEvo(const NVDpyEvoRec*d){return d->hdmi;}
 static int nvDpyUsesDPLib(const NVDpyEvoRec*d){return d->dp;}
 static int nvDpyIsHDRCapable(const NVDpyEvoRec*d){return d->capable;}
+static int nvDPLibDpyIsYuv420ModeSupported(const NVDpyEvoRec*d){return d->vsc;}
 static int nvDpyEvoIsDPMST(const NVDpyEvoRec*d){return d->mst;}
 static enum nvKmsPixelDepth nvEvoDpyColorToPixelDepth(const NVDpyAttributeColor*c){
  return c->format==NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr422 ?
@@ -322,7 +323,7 @@ int main(void){
  dpy.dp=1;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));dpy.dp=0;
  connector.signalFormat=3;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));
  struct NvKmsCb1Hdr10plus intent={.strictDeepOutput=1};
- connector.signalFormat=3;dpy.dp=1;dpy.hdmi=0;dpy.capable=1;color.format=0;
+ connector.signalFormat=3;dpy.dp=1;dpy.hdmi=0;dpy.capable=1;dpy.vsc=1;color.format=0;
  #define ROUTE(depth) nvCb1DeepOutputRoute(&disp,0,1,&color,&info,&vsif,0,&intent,depth)
  assert(ROUTE(NVKMS_PIXEL_DEPTH_30_444));
  assert(!ROUTE(NVKMS_PIXEL_DEPTH_20_422));
@@ -330,6 +331,7 @@ int main(void){
  dpy.internal=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.internal=0;
  dpy.mst=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.mst=0;
  dpy.capable=0;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.capable=1;
+ dpy.vsc=0;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));dpy.vsc=1;
  dpy.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=0;
  assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));
  dpy.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=1;

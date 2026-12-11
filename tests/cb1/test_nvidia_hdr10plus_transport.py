@@ -475,7 +475,7 @@ enum {NVKMS_MAIN_LAYER=0,NVKMS_INFOFRAME_EOTF_ST2084=2,NVKMS_INFOFRAME_EOTF_HLG=
  NVKMS_OUTPUT_COLORIMETRY_DEFAULT=0,NVKMS_OUTPUT_COLORIMETRY_BT709=1};
 typedef struct {struct {int supportsGenericSharedInfoFrames;}caps;int ada,swAcr;} NVDevEvoRec;
 typedef struct {NVDevEvoRec*pDevEvo;} NVDispEvoRec;
-typedef struct {NVDispEvoRec*pDispEvo;int hdmi,dp;struct {int signalFormat;}*pConnectorEvo;
+typedef struct {NVDispEvoRec*pDispEvo;int hdmi,dp,vsc;struct {int signalFormat;}*pConnectorEvo;
  struct {int valid;NVT_EDID_INFO info;}parsedEdid;} NVDpyEvoRec;
 typedef struct {unsigned bpc,format;int colorimetry,range;} NVDpyAttributeColor;
 typedef struct {int hdmi3D;struct {int type;}vrr;} NVHwModeTimingsEvo;
@@ -485,6 +485,7 @@ typedef struct {struct {int enabled,eotf;}hdrInfoFrame;struct {void*pSurfaceEvo[
  struct {unsigned payloadSize;}hdmiVsifMetadata;int tf,postcompColorPassthrough;} NVFlipEvoHwState;
 static int nvDpyIsHdmiEvo(const NVDpyEvoRec*d){return d->hdmi;}
 static int nvDpyUsesDPLib(const NVDpyEvoRec*d){return d->dp;}
+static int nvDPLibDpyIsYuv420ModeSupported(const NVDpyEvoRec*d){return d->vsc;}
 /* Hardware capability-query boundary; all native route assembly remains real. */
 static void nvCb1HdrCaps(const NVDevEvoRec*d,struct NvKmsCb1HdrRoute*r){
  r->shared=d->caps.supportsGenericSharedInfoFrames;r->ada=d->ada;r->swAcr=d->swAcr;}
@@ -543,11 +544,17 @@ int main(void){
  flip.hdrInfoFrame.eotf=3;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
 
  /* A proposed static HDR stream may be DP. Dynamic and exact HDMI are separate. */
- d.hdmi=0;d.dp=1;
+ d.hdmi=0;d.dp=1;d.vsc=1;
  flip.hdrInfoFrame.eotf=NVKMS_INFOFRAME_EOTF_ST2084;
  color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB;
  color.bpc=10;c.deepColor=1;
  assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot)&&slot==0);
+ d.vsc=0;
+ assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ d.vsc=1;
+ d.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=0;
+ assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ d.parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=1;
  color.bpc=8;
  assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  color.bpc=12;c.deepColor=2;

@@ -1,0 +1,30 @@
+Subject: [PATCH] nvidia-open-kernel-modules: validate the HDR10 DisplayPort color path
+
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -38,6 +38,7 @@
+ #include "nvkms-utils.h"
+ #include "nvkms-vrr.h"
+ #include "dp/nvdp-connector.h"
++#include "dp/nvdp-connector-event-sink.h"
+ #include "nv_vasprintf.h"
+ 
+ #include "nv_mode_timings_utils.h"
+@@ -248,6 +249,16 @@
+          color->bpc != 12 || flip->hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084))
+         return NV_FALSE;
+     if ((config->deepColor || config->enabled) && color->bpc < 10) return NV_FALSE;
++    if (config->deepColor && nvDpyUsesDPLib(dpy)) {
++        const NVT_HDR_STATIC_METADATA *sink =
++            &dpy->parsedEdid.info.hdr_static_metadata_info;
++
++        if (!dpy->parsedEdid.valid || !nvDPLibDpyIsYuv420ModeSupported(dpy) ||
++            !(sink->static_metadata_type & 1) ||
++            (flip->hdrInfoFrame.eotf == NVKMS_INFOFRAME_EOTF_ST2084
++                 ? !sink->supported_eotf.smpte_st_2084_eotf
++                 : !sink->supported_eotf.hybrid_log_gamma_eotf)) return NV_FALSE;
++    }
+     if (config->deepColor && (!flip->hdrInfoFrame.enabled ||
+         (flip->hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_ST2084 &&
+          flip->hdrInfoFrame.eotf != NVKMS_INFOFRAME_EOTF_HLG) ||

@@ -15,3 +15,18 @@ diff --git a/drivers/gpu/drm/i915/display/intel_dp.c b/drivers/gpu/drm/i915/disp
  		if (intel_dp_supports_dsc(intel_dp, connector, crtc_state) &&
  		    limits->pipe.max_bpp >= 30)
  			limits->pipe.min_bpp = max(limits->pipe.min_bpp, 30);
+@@ -3554,10 +3557,14 @@
+ {
+ 	const struct intel_digital_connector_state *conn = to_intel_digital_connector_state(state);
+ 	struct intel_dp *dp = enc_to_intel_dp(encoder);
++	const struct hdr_static_metadata *sink =
++		&state->connector->display_info.hdr_sink_metadata.hdmi_type1;
+ 	const struct hdr_output_metadata *hdr;
+ 
+ 	if (intel_dp_is_edp(dp) || !intel_dp_has_gamut_metadata_dip(encoder) ||
+ 	    !dp->colorimetry_support || conn->dv_lab_standard ||
++	    !(sink->eotf & BIT(HDMI_EOTF_SMPTE_ST2084)) ||
++	    !(sink->metadata_type & BIT(HDMI_STATIC_METADATA_TYPE1)) ||
+ 	    state->max_requested_bpc < 10 ||
+ 	    (state->colorspace != DRM_MODE_COLORIMETRY_BT2020_RGB &&
+ 	     state->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC) ||

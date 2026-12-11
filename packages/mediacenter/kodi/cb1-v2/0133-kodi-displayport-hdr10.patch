@@ -3,7 +3,17 @@ Subject: [PATCH] gbm: admit guarded HDR10 conversion on DisplayPort
 diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
 --- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
-@@ -1304,7 +1304,7 @@
+@@ -734,6 +734,9 @@
+         presented = drm && (nvidiaRestore ? (valid && FlipDVBridgePage(m_dvState,true,false,true,bo,
+                                 m_sdrConversion ? 0u : (exactHDR10Guard ? 2u : 1u))) :
+                             drm->FlipPageTransactional(valid ? bo : nullptr, false, asynchronous));
++        if (valid && !presented && !nvidiaRestore && !m_sdrConversion &&
++            drm->StableDPHDR10Rejected())
++          m_dvActivating = true;
+         if (presented)
+         {
+           if (exactHDR10Guard && !drm->LastCommitFellBack())
+@@ -1304,7 +1307,7 @@
        reason = "output-buffer-below-10-bit";
        fallback = 41334;
      }
@@ -12,7 +22,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
      {
        reason = "driver-unsupported";
        fallback = 41335;
-@@ -2106,7 +2106,7 @@
+@@ -2106,7 +2109,7 @@
    caps.hdr10 = SupportsHDR10Conversion();
    auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
    const auto* display = GetDisplayInfo();
@@ -21,7 +31,17 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
        display && display->HDR10PlusVersion() >= 0;
    if (m_renderableType != EGL_OPENGL_BIT)
    {
-@@ -2960,8 +2960,9 @@
+@@ -2888,6 +2891,9 @@
+       retryEDID = current && result == Recovery::Result::Ready;
+     }
+   }
++  // Clear the accepted DP HDR metadata with the first restored framebuffer.
++  if (drm && drm->StableDPHDR10Rejected())
++    m_failedHDR10SetupRestore = true;
+   if (!EndDVBridge())
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+@@ -2960,8 +2966,9 @@
  void CWinSystemGbmGLContext::RefreshHDR10LinkDepth()
  {
    auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
@@ -33,7 +53,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
    {
      m_hdr10MaxBpc = 0;
      return;
-@@ -2997,9 +2998,15 @@
+@@ -2997,9 +3004,15 @@
    if (!IsHDRDisplay() || !GetDisplayHDRCapabilities().SupportsHDR10())
      return false;
    auto* connector = m_DRM->GetConnector();
@@ -43,8 +63,8 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
 +  if (!connector || !connector->IsConnected() || !connector->SupportsProperty("HDR_OUTPUT_METADATA"))
 +    return false;
 +  const bool guarded = connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR");
-+  if (connector->GetType() == "DP" &&
-+      (!guarded || !connector->SupportsProperty("max bpc") ||
++  if (guarded && connector->GetType() == "DP" &&
++      (!connector->SupportsProperty("max bpc") ||
 +       (!connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB") &&
 +        !connector->GetPropertyEnumValue("Colorspace", "BT2020_YCC"))))
 +    return false;
@@ -52,7 +72,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
  }
  
  bool CWinSystemGbmGLContext::SupportsSDRConversion() const
-@@ -3065,8 +3072,8 @@
+@@ -3065,8 +3078,8 @@
      return false;
    const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
    auto* connector = drm ? drm->GetConnector() : nullptr;
@@ -63,7 +83,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/W
      return false;
    std::string driverVersion;
    std::ifstream("/sys/module/nvidia/version") >> driverVersion;
-@@ -3312,7 +3319,7 @@
+@@ -3312,7 +3325,7 @@
        // keeps its own transport format and never uses this preference.
        if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
            drm->HasQuirk(QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT) &&
@@ -84,7 +104,17 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
        !port->SupportsProperty("CB1_HDR10PLUS_STATUS") || !port->ReadPropertyValue("CB1_HDR10PLUS_STATUS") ||
        !port->SupportsProperty("CB1_OUTPUT_BPC"))
      return 41335;
-@@ -2252,7 +2252,7 @@
+@@ -1317,6 +1317,9 @@
+         presented = drm && (nvidiaRestore ? (valid && FlipDVBridgePage(m_dvState,true,false,true,bo,
+                                 m_sdrConversion ? 0u : (exactHDR10Guard ? 2u : 1u))) :
+                             drm->FlipPageTransactional(valid ? bo : nullptr, false, asynchronous));
++        if (valid && !presented && !nvidiaRestore && !m_sdrConversion &&
++            drm->StableDPHDR10Rejected())
++          m_dvActivating = true;
+         if (presented)
+         {
+           if (exactHDR10Guard && !drm->LastCommitFellBack())
+@@ -2252,7 +2255,7 @@
        reason = "output-buffer-below-10-bit";
        fallback = 41334;
      }
@@ -93,7 +123,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
      {
        reason = "driver-unsupported";
        fallback = 41335;
-@@ -3143,7 +3143,7 @@
+@@ -3143,7 +3146,7 @@
    caps.hdr10 = SupportsHDR10Conversion();
    auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
    const auto* display = GetDisplayInfo();
@@ -102,7 +132,17 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
        display && display->HDR10PlusVersion() >= 0;
    bool referenceCurveGPU = false;
    if (m_renderableType != EGL_OPENGL_ES3_BIT)
-@@ -4322,8 +4322,9 @@
+@@ -4233,6 +4236,9 @@
+       retryEDID = current && result == Recovery::Result::Ready;
+     }
+   }
++  // Clear the accepted DP HDR metadata with the first restored framebuffer.
++  if (drm && drm->StableDPHDR10Rejected())
++    m_failedHDR10SetupRestore = true;
+   if (!EndDVBridge())
+   {
+     std::lock_guard lock(m_dvCapabilityMutex);
+@@ -4322,8 +4328,9 @@
  void CWinSystemGbmGLESContext::RefreshHDR10LinkDepth()
  {
    auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
@@ -114,7 +154,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
    {
      m_hdr10MaxBpc = 0;
      return;
-@@ -4359,9 +4360,15 @@
+@@ -4359,9 +4366,15 @@
    if (!IsHDRDisplay() || !GetDisplayHDRCapabilities().SupportsHDR10())
      return false;
    auto* connector = m_DRM->GetConnector();
@@ -124,8 +164,8 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
 +  if (!connector || !connector->IsConnected() || !connector->SupportsProperty("HDR_OUTPUT_METADATA"))
 +    return false;
 +  const bool guarded = connector->SupportsProperty("DVBRIDGE_HDR10_DEEP_COLOR");
-+  if (connector->GetType() == "DP" &&
-+      (!guarded || !connector->SupportsProperty("max bpc") ||
++  if (guarded && connector->GetType() == "DP" &&
++      (!connector->SupportsProperty("max bpc") ||
 +       (!connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB") &&
 +        !connector->GetPropertyEnumValue("Colorspace", "BT2020_YCC"))))
 +    return false;
@@ -133,7 +173,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
  }
  
  bool CWinSystemGbmGLESContext::SupportsSDRConversion() const
-@@ -4427,8 +4434,8 @@
+@@ -4427,8 +4440,8 @@
      return false;
    const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
    auto* connector = drm ? drm->GetConnector() : nullptr;
@@ -144,7 +184,7 @@ diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm
      return false;
    std::string driverVersion;
    std::ifstream("/sys/module/nvidia/version") >> driverVersion;
-@@ -4696,7 +4703,7 @@
+@@ -4696,7 +4709,7 @@
        // keeps its own transport format and never uses this preference.
        if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
            drm->HasQuirk(QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT) &&
@@ -169,6 +209,92 @@ diff --git a/xbmc/windowing/gbm/drm/DRMAtomic.cpp b/xbmc/windowing/gbm/drm/DRMAt
    if (!m_sdrRestorePending && !inheritedTransport) return true;
    const bool hasHDRMetadata = m_connector->SupportsProperty("HDR_OUTPUT_METADATA");
    if (!hasHDRMetadata && !inheritedTransport)
+@@ -312,6 +314,19 @@
+   m_crtc->CachePropertyValue(property, 0);
+   CLog::Log(LOGINFO, "Disabled inherited VRR on CRTC {}", m_crtc->GetId());
+   return true;
++}
++
++void CDRMAtomic::RecordDPHDR10Rejection(int error)
++{
++  if ((error != EINVAL && error != EOPNOTSUPP) || m_dvActivating || m_dvRestoring ||
++      m_req->sdrRestore || !m_connector || m_connector->GetType() != "DP" ||
++      m_connector->GetPropertyValue("DVBRIDGE_HDR10_DEEP_COLOR").value_or(0) != 1)
++  {
++    m_dpHDR10Failures = 0;
++    return;
++  }
++  if (++m_dpHDR10Failures == 2)
++    FailDVActivation(error);
+ }
+ 
+ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer, bool strict,
+@@ -488,6 +503,10 @@
+     if (strict || m_req->sdrRestore || frameMetadata || m_colorRangeTransition ||
+         (m_mode->flags & DRM_MODE_FLAG_3D_MASK))
+     {
++      if (strict && rendered)
++        RecordDPHDR10Rejection(testError);
++      else
++        m_dpHDR10Failures = 0;
+       if (lldvTestRejected && !m_req->sdrRestore)
+         *lldvTestRejected = testError == EINVAL || testError == EOPNOTSUPP;
+       return reject("atomic-test", testError, (flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0);
+@@ -534,7 +553,11 @@
+   }
+   if (ret < 0)
+   {
+-    const int error = errno;
++    const int error = ret == -1 ? errno : -ret;
++    if (strict && rendered)
++      RecordDPHDR10Rejection(error);
++    else
++      m_dpHDR10Failures = 0;
+     if (!strict && !m_req->sdrRestore)
+       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(errno));
+     if (!strict && DVBRIDGE::DiagnosticsEnabled() &&
+@@ -542,6 +565,7 @@
+       CollectDVKernelLog();
+     return reject("atomic-commit", error);
+   }
++  m_dpHDR10Failures = 0;
+   if (strict)
+   {
+     if (auditCommit)
+@@ -911,6 +935,7 @@
+ 
+ void CDRMAtomic::DestroyDrm()
+ {
++  m_dpHDR10Failures = 0;
+   SetSDRRestorePending(false);
+   ResetCB1PresentationTime();
+   m_hdr10plusPacket.reset();
+diff --git a/xbmc/windowing/gbm/drm/DRMAtomic.h b/xbmc/windowing/gbm/drm/DRMAtomic.h
+--- a/xbmc/windowing/gbm/drm/DRMAtomic.h
++++ b/xbmc/windowing/gbm/drm/DRMAtomic.h
+@@ -101,7 +101,12 @@
+     m_generatedTiming={};
+     return sample;
+   }
+-  void ResetDVActivation() { m_dvRetry.Reset(); }
++  void ResetDVActivation()
++  {
++    m_dvRetry.Reset();
++    m_dpHDR10Failures = 0;
++  }
++  bool StableDPHDR10Rejected() const { return m_dpHDR10Failures >= 2; }
+   void SetDVActivationPending(bool pending) { m_dvActivating = pending; }
+   bool CanAsyncDVBridge() const
+   {
+@@ -137,6 +142,8 @@
+                        bool strict = false, bool* lldvTestRejected = nullptr);
+   void FinishRequest(bool accepted);
+   DVBRIDGE::OutputRetry m_dvRetry;
++  unsigned m_dpHDR10Failures{};
++  void RecordDPHDR10Rejection(int error);
+   bool m_dvLinkKnown{false};
+   uint32_t m_dvLinkConnector{0}, m_dvLinkBlob{0}, m_dvLinkStatus{0};
+   void RefreshDVLink();
 diff --git a/xbmc/windowing/gbm/drm/DRMConnector.h b/xbmc/windowing/gbm/drm/DRMConnector.h
 --- a/xbmc/windowing/gbm/drm/DRMConnector.h
 +++ b/xbmc/windowing/gbm/drm/DRMConnector.h

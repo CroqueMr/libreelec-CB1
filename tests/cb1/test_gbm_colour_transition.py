@@ -320,7 +320,9 @@ struct Queue{unsigned count=2;unsigned size()const{return count;}};
 constexpr unsigned DRM_MODE_FLAG_3D_MASK=16;
 struct Request{bool sdrRestore=false;};struct Mode{unsigned flags=0;};
 struct Window {
- bool strict=false,frameMetadata=false,m_colorRangeTransition=false;
+ bool strict=false,frameMetadata=false,m_colorRangeTransition=false,rendered=true;
+ unsigned m_dpHDR10Failures{};
+ void RecordDPHDR10Rejection(int){assert(false);}
  Request request;Request* m_req=&request;Mode mode;Mode* m_mode=&mode;Queue m_atomicRequestQueue;
  int testError=22,framebuffer=11,tuple=1,fallbacks=0;
  static constexpr unsigned DRM_MODE_ATOMIC_ALLOW_MODESET=1;

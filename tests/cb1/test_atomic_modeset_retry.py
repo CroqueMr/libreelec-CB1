@@ -86,3 +86,76 @@ int main() {
             self.assertEqual(built.returncode, 0, built.stderr)
             run = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
+
+    def test_running_dp_hdr10_recovers_only_after_repeated_atomic_rejection(self):
+        tree = os.environ.get('KODI_NATIVE_SOURCE_TREE')
+        if not tree:
+            self.skipTest('requires the fully prepared native Kodi tree')
+        gbm = Path(tree) / 'xbmc/windowing/gbm'
+        source = (gbm / 'drm/DRMAtomic.cpp').read_text()
+        body = re.search(r'void CDRMAtomic::RecordDPHDR10Rejection\(.*?^}', source, re.S | re.M)
+        self.assertIsNotNone(body)
+        for api in ('GL', 'GLES'):
+            window = (gbm / f'WinSystemGbm{api}Context.cpp').read_text()
+            self.assertRegex(window, r'if \(valid && !presented && !nvidiaRestore && !m_sdrConversion &&\s*'
+                             r'drm->StableDPHDR10Rejected\(\)\)\s*m_dvActivating = true;')
+            self.assertRegex(window, r'if \(drm && drm->StableDPHDR10Rejected\(\)\)\s*'
+                             r'm_failedHDR10SetupRestore = true;\s*if \(!EndDVBridge\(\)\)')
+        code = r"""
+#include <cassert>
+#include <cerrno>
+#include <optional>
+#include <string_view>
+
+struct Connector {
+  std::string_view type{"DP"};
+  unsigned guard{1};
+  std::string_view GetType() const { return type; }
+  std::optional<unsigned> GetPropertyValue(std::string_view name) const {
+    assert(name == "DVBRIDGE_HDR10_DEEP_COLOR"); return guard;
+  }
+};
+struct Request { bool sdrRestore{}; };
+struct CDRMAtomic {
+  Connector* m_connector;
+  Request* m_req;
+  bool m_dvActivating{}, m_dvRestoring{};
+  unsigned m_dpHDR10Failures{};
+  int lastError{};
+  bool StableDPHDR10Rejected() const { return m_dpHDR10Failures >= 2; }
+  void FailDVActivation(int error) { lastError=error; }
+  void RecordDPHDR10Rejection(int error);
+};
+@@BODY@@
+int main() {
+  Connector sink;
+  Request request;
+  CDRMAtomic drm{&sink, &request};
+  drm.RecordDPHDR10Rejection(EINVAL);
+  assert(!drm.StableDPHDR10Rejected() && !drm.lastError);
+  drm.RecordDPHDR10Rejection(EBUSY);
+  drm.RecordDPHDR10Rejection(EINVAL);
+  assert(!drm.StableDPHDR10Rejected());
+  drm.RecordDPHDR10Rejection(EOPNOTSUPP);
+  assert(drm.StableDPHDR10Rejected() && drm.lastError == EOPNOTSUPP);
+  drm.RecordDPHDR10Rejection(0);
+  assert(!drm.StableDPHDR10Rejected());
+  for (int scenario=0; scenario<5; ++scenario) {
+    sink.type = scenario==0 ? "HDMI-A" : "DP";
+    sink.guard = scenario==1 ? 0 : 1;
+    drm.m_dvActivating = scenario==2;
+    drm.m_dvRestoring = scenario==3;
+    request.sdrRestore = scenario==4;
+    drm.RecordDPHDR10Rejection(EINVAL);
+    drm.RecordDPHDR10Rejection(EINVAL);
+    assert(!drm.StableDPHDR10Rejected());
+  }
+}
+""".replace('@@BODY@@', body.group())
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'check'
+            built = subprocess.run(['c++', '-std=c++20', '-x', 'c++', '-', '-o', str(binary)],
+                                   input=code, capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            ran = subprocess.run([str(binary)], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)

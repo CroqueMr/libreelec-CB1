@@ -56,6 +56,7 @@ struct CServiceBroker{struct Cache{unsigned generation=1;unsigned GetVideoProces
 struct DRM{virtual ~DRM()=default;};
 struct CDRMAtomic:DRM{
  bool accept=false;unsigned commits=0,failures=0;
+ bool StableDPHDR10Rejected() const { return false; }
  std::map<std::string,uint64_t> request;
  std::vector<std::map<std::string,uint64_t>> attempts;
  CDRMAtomic* GetConnector(){return this;}bool SupportsProperty(const char*){return true;}
@@ -99,7 +100,7 @@ struct Window{
  bool CancelDeferredOrdinaryVideo() @CANCEL@
  void BeginDeferredOrdinaryVideo() @BEGIN_DEFERRED@
  bool m_dvActivating=false,m_dvRecoveryPending=false,m_dvSuperseded=false,m_dvRejectedSurface=false;
- bool m_sdrBT2020Rejected=false;
+ bool m_sdrBT2020Rejected=false,m_failedHDR10SetupRestore=false;
  bool m_hdr10Reference42212Rejected=false;
  bool m_dvPriorHDRConversion=false,m_dvPriorSDRConversion=false,m_dvPriorGuiCompositing=false;
  bool m_hdrConversion=false,m_sdrConversion=false,m_dvFatalConsumed=false,m_dvFallbackActive=false;
@@ -488,6 +489,7 @@ int main(){
         methods = ''
         for signature in ('bool CDRMAtomic::DrmAtomicCommit(',
                           'void CDRMAtomic::FinishRequest(',
+                          'void CDRMAtomic::RecordDPHDR10Rejection(',
                           'int CDRMAtomic::TestAtomicFrame('):
             start = source.index(signature)
             methods += source[start:source.index('{', start)] + body(source, signature) + '\n'
@@ -577,13 +579,14 @@ struct Request {
  void LogAtomicRequest(){} static void LogAtomicDiff(Request*,Request*){}
 };
 bool rejectTest=false,rejectCommit=false;unsigned realCommits=0;
-int atomicErrno=EBUSY, signedTestError=0;
+int atomicErrno=EBUSY, signedTestError=0, signedCommitError=0;
 std::map<std::string,uint64_t> signal;
 int drmModeAtomicCommit(int,Request* request,int flags,void*){
  const bool test=flags&DRM_MODE_ATOMIC_TEST_ONLY;
  if(test?rejectTest:rejectCommit){
   errno=atomicErrno;
-  return test && signedTestError ? signedTestError : -1;
+  const int signedError=test?signedTestError:signedCommitError;
+  return signedError?signedError:-1;
  }
  if(!(flags&DRM_MODE_ATOMIC_TEST_ONLY)){
   ++realCommits;
@@ -609,6 +612,10 @@ struct CDRMAtomic {
   void Failed(int,bool=false){} template<class... T>bool Record(T...){return false;}
   bool Recovered(uint64_t){return false;}unsigned Count(){return 0;}unsigned Recoveries(){return 0;}
  }m_dvRetry,m_dvFailures;
+ unsigned m_dpHDR10Failures{};
+ int activationError{};
+ void FailDVActivation(int error){activationError=error;}
+ void RecordDPHDR10Rejection(int);
  std::deque<std::unique_ptr<Request>> m_atomicRequestQueue;Request* m_req=nullptr;
  CDRMAtomic(){m_atomicRequestQueue.emplace_back(std::make_unique<Request>());m_req=m_atomicRequestQueue.back().get();}
  bool AddProperty(Object* object,const char* name,uint64_t value) @ADD_BODY@
@@ -774,6 +781,16 @@ int main(int argc,char** argv){
   assert(CLog::nativeErrors==0 && "SDR retries use the single pending warning, not a per-frame native error");
   rejectCommit=false;assert(drm.DrmAtomicCommit(42,0,true,false));
   assert(signal["HDR_OUTPUT_METADATA"]==0);
+ }else if(scenario==23){
+  drm.connector.type="DP";
+  drm.connector.cache["DVBRIDGE_HDR10_DEEP_COLOR"]=1;
+  assert(drm.DrmAtomicCommit(42,0,true,false,true));
+  rejectTest=true; signedTestError=-EINVAL;
+  assert(!drm.DrmAtomicCommit(42,0,true,false,true));
+  assert(drm.m_dpHDR10Failures==1 && !drm.activationError);
+  rejectTest=false; rejectCommit=true; signedCommitError=-EOPNOTSUPP;
+  assert(!drm.DrmAtomicCommit(42,0,true,false,true));
+  assert(drm.m_dpHDR10Failures==2 && drm.activationError==EOPNOTSUPP);
  }
 }
 '''.replace('PENDING', pending).replace('PREPARE', prepare).replace('METHODS', methods).replace('@ADD_BODY@', add)
@@ -785,7 +802,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(23):
+            for scenario in range(24):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

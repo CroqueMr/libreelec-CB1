@@ -1,0 +1,43 @@
+Subject: [PATCH] nvidia-pascal-modeset: validate the HDR10 DisplayPort color path
+
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -35,6 +35,7 @@
+ #include "nvkms-utils.h"
+ #include "nvkms-vrr.h"
+ #include "dp/nvdp-connector.h"
++#include "dp/nvdp-connector-event-sink.h"
+ 
+ #include "hdmi_spec.h"
+ #include "nvos.h"
+@@ -466,6 +467,7 @@
+             dpy->pConnectorEvo->type == NVKMS_CONNECTOR_TYPE_DP &&
+             !dpy->internal && !nvDpyEvoIsDPMST(dpy) && !vsif->payloadSize &&
+             nvDpyIsHDRCapable(dpy) &&
++            nvDPLibDpyIsYuv420ModeSupported(dpy) &&
+             dpy->parsedEdid.info.hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf &&
+             color->colorimetry == NVKMS_OUTPUT_COLORIMETRY_BT2100 && color->bpc == 10 &&
+             (pixelDepth == NVKMS_PIXEL_DEPTH_30_444 || pixelDepth == NVKMS_PIXEL_DEPTH_20_422) &&
+diff --git a/src/common/displayport/src/dp_connectorimpl.cpp b/src/common/displayport/src/dp_connectorimpl.cpp
+--- a/src/common/displayport/src/dp_connectorimpl.cpp
++++ b/src/common/displayport/src/dp_connectorimpl.cpp
+@@ -2032,6 +2032,18 @@
+                 return false;
+             }
+         }
++        else if (modesetParams.colorFormat == dpColorFormat_YCbCr422)
++        {
++            // for YUV422 case, required TMDS Character Rate is same as Pixel Clock Rate from EDID for all BPCs (8/10/12) due to TMDS packing.
++            if ((nativeDev->maxTmdsClkRate) &&
++                (nativeDev->maxTmdsClkRate <
++                (modesetParams.modesetInfo.pixelClockHz)))
++            {
++                compoundQueryResult = false;
++                SET_DP_IMP_ERROR(pErrorCode, DP_IMP_ERROR_DSC_PCON_HDMI2_BANDWIDTH)
++                return false;
++            }
++        }
+         else
+         {
+             if ((nativeDev->maxTmdsClkRate) &&

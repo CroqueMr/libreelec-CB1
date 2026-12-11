@@ -43,7 +43,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
  
  	if (dv_standard) {
  		connector->dv_standard_property = drm_property_create_bool(connector->base.dev,
-@@ -149,27 +172,31 @@
+@@ -149,27 +172,39 @@
  
  		connector->hdr10_deep_color_property = drm_property_create_enum(connector->base.dev,
  			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10, ARRAY_SIZE(hdr10));
@@ -79,13 +79,21 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
 -	    con->max_requested_bpc < 10 ||
 +	     !to_amdgpu_dm_connector(con->connector)->hdr10_deep_color_property))
 +		return -EINVAL;
-+	if (dp && !con->crtc)
-+		return 0;
++	if (dp) {
++		const struct hdr_static_metadata *sink =
++			&con->connector->display_info.hdr_sink_metadata.hdmi_type1;
++
++		if (!con->crtc)
++			return 0;
++		if (!(sink->eotf & BIT(HDMI_EOTF_SMPTE_ST2084)) ||
++		    !(sink->metadata_type & BIT(HDMI_STATIC_METADATA_TYPE1)))
++			return -EINVAL;
++	}
 +	if (!con->crtc || con->max_requested_bpc < 10 ||
  	    (con->colorspace != DRM_MODE_COLORIMETRY_BT2020_RGB &&
  	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC) ||
  	    !con->hdr_output_metadata || con->hdr_output_metadata->length < sizeof(*hdr))
-@@ -224,20 +251,39 @@
+@@ -224,20 +259,39 @@
  		struct drm_crtc_state *cs;
  		struct dc_stream_state *stream;
  
@@ -131,7 +139,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
  		if (to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_422_12) {
  			struct drm_plane *primary = con->crtc->primary;
  			const struct drm_plane_state *plane =
-@@ -688,10 +734,12 @@
+@@ -688,10 +742,12 @@
  			if (!(crtc_state->connector_mask & drm_connector_mask(connector)))
  				continue;
  			con_state = connector->state;
@@ -146,7 +154,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
  				deep_color = true;
  		}
  		drm_connector_list_iter_end(&iter);
-@@ -700,12 +748,15 @@
+@@ -700,12 +756,15 @@
  			if (connector->connector_type == DRM_MODE_CONNECTOR_HDMIA &&
  			    con_state->crtc == crtc && amdgpu_dm_dv_transport(to_dm_connector_state(con_state)))
  				requested = true;
@@ -171,7 +179,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
-@@ -890,6 +890,39 @@
+@@ -890,6 +890,44 @@
  		!amdgpu_dm_hdr10_validate(to_dm_connector_state(state));
  }
  
@@ -201,8 +209,13 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
 +
 +	if (info->max_tmds_clock <= 0 || (timing.flags.DSC && timing.dsc_cfg.is_frl))
 +		return false;
-+	if (timing.pixel_encoding == PIXEL_ENCODING_YCBCR422)
-+		return timing.pix_clk_100hz <= (u32)info->max_tmds_clock * 10;
++	if (timing.pixel_encoding == PIXEL_ENCODING_YCBCR422) {
++		const u32 converter_clock = link->dpcd_caps.dongle_caps.dp_hdmi_max_pixel_clk_in_khz;
++
++		/* HDMI 4:2:2 uses the full pixel clock at every component depth. */
++		return converter_clock &&
++			timing.pix_clk_100hz <= min(converter_clock, (u32)info->max_tmds_clock) * 10;
++	}
 +
 +	return adjust_colour_depth_from_display_info(&timing, info) &&
 +		timing.display_color_depth == stream->timing.display_color_depth;
@@ -211,7 +224,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  static bool amdgpu_dm_hdr10_encoding_depth(const struct drm_display_info *info,
                                           enum dc_pixel_encoding encoding, u8 bpc)
  {
-@@ -932,6 +965,8 @@
+@@ -932,6 +970,8 @@
  	const bool deep_tmds = stream->link &&
  		stream->link->connector_signal == SIGNAL_TYPE_HDMI_TYPE_A &&
  		amdgpu_dm_hdr10_tmds(connector_state, stream->signal);
@@ -220,7 +233,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  	const u8 sdr_mode = connector_state ?
  		to_dm_connector_state(connector_state)->sdr_bt2020_deep_color : 0;
  	const bool deep_sdr = amdgpu_dm_sdr_uses_deep_color(sdr_mode);
-@@ -1050,8 +1085,14 @@
+@@ -1050,8 +1090,14 @@
  	 * candidate, so silently switching to it would hide an enumeration
  	 * bug and produce a stream the caller never asked to validate.
  	 */
@@ -237,7 +250,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  		const bool exact = deep_tmds &&
  			to_dm_connector_state(connector_state)->hdr10_deep_color == AMDGPU_HDR10_422_12;
  
-@@ -2589,7 +2630,7 @@
+@@ -2589,7 +2635,7 @@
  	int requested_bpc = drm_state ? drm_state->max_requested_bpc : 8;
  	enum dc_status dc_result = DC_OK;
  	enum signal_type signal = SIGNAL_TYPE_NONE;
@@ -246,7 +259,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  	u32 encoding_mask = 0;
  	u32 bpc_mask = 0;
  	bool is_hdmi_ep = false;
-@@ -2626,6 +2667,7 @@
+@@ -2626,10 +2672,12 @@
  	/* SDR and HDR use the same encoding-specific CTA deep-color capabilities. */
  	deep_tmds = amdgpu_dm_hdr10_tmds(drm_state, signal) ||
  		amdgpu_dm_sdr_uses_deep_color(dm_state->sdr_bt2020_deep_color);
@@ -254,7 +267,13 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  	if (amdgpu_dm_sdr_is_explicit(dm_state->sdr_bt2020_deep_color) &&
  	    drm_mode_is_420_only(info, drm_mode))
  		return NULL;
-@@ -2718,8 +2760,10 @@
+-	if (deep_tmds && drm_mode_is_420_only(info, drm_mode) && drm_state->color_format &&
++	if ((deep_tmds || deep_pcon) && drm_mode_is_420_only(info, drm_mode) &&
++	    drm_state->color_format &&
+ 	    drm_state->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR420)
+ 		return NULL;
+ 
+@@ -2718,8 +2766,10 @@
  		if (bpc == 6 && is_hdmi_ep)
  			continue;
  
@@ -267,7 +286,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  			continue;
  
  		bpc_mask |= BIT(bpc);
-@@ -2748,7 +2792,7 @@
+@@ -2748,7 +2798,7 @@
  
  			if (!(bpc_mask & BIT(bpc)) ||
  			    (exact ? bpc != 12 :
@@ -276,7 +295,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  				continue;
  
  			drm_dbg_kms(connector->dev,
-@@ -2764,7 +2808,9 @@
+@@ -2764,7 +2814,9 @@
  				return NULL;
  			}
  
@@ -287,3 +306,56 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drive
  				dc_stream_release(stream);
  				stream = NULL;
  				continue;
+@@ -2858,11 +2910,15 @@
+ 			      (test_mode->flags & DRM_MODE_FLAG_3D_FRAME_PACKING) ?
+ 			      CRTC_STEREO_DOUBLE : 0);
+ 
+-	/* A session's SDR requirement must not prune the general mode inventory. */
++	/* Enumerate the sink's modes independently of the active depth guard. */
+ 	dm_state = to_dm_connector_state(connector->state);
+-	if (dm_state && dm_state->sdr_bt2020_deep_color) {
++	if (dm_state && (dm_state->sdr_bt2020_deep_color ||
++			 (connector->connector_type == DRM_MODE_CONNECTOR_DisplayPort &&
++			  dm_state->hdr10_deep_color))) {
+ 		probe_state = *dm_state;
+ 		probe_state.sdr_bt2020_deep_color = false;
++		if (connector->connector_type == DRM_MODE_CONNECTOR_DisplayPort)
++			probe_state.hdr10_deep_color = 0;
+ 		dm_state = &probe_state;
+ 	}
+ 	stream = amdgpu_dm_create_validate_stream_for_sink(connector, test_mode,
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -5680,6 +5680,7 @@
+ 	struct amdgpu_dm_connector *aconnector = NULL;
+ 	struct drm_connector_state *drm_new_conn_state = NULL, *drm_old_conn_state = NULL;
+ 	struct dm_connector_state *dm_new_conn_state = NULL, *dm_old_conn_state = NULL;
++	bool dp_hdr10;
+ 
+ 	new_stream = NULL;
+ 
+@@ -5706,12 +5707,21 @@
+ 		dm_new_conn_state = to_dm_connector_state(drm_new_conn_state);
+ 		dm_old_conn_state = to_dm_connector_state(drm_old_conn_state);
+ 
+-		/* DPMS off has no SDR transport to negotiate. */
+-		if (dm_new_conn_state->sdr_bt2020_deep_color && !new_crtc_state->active)
++		dp_hdr10 = connector->connector_type == DRM_MODE_CONNECTOR_DisplayPort &&
++			   dm_new_conn_state->hdr10_deep_color;
++
++		/* DPMS off has no guarded output transport to negotiate. */
++		if ((dm_new_conn_state->sdr_bt2020_deep_color || dp_hdr10) && !new_crtc_state->active)
+ 			goto skip_modeset;
+ 
+ 		if (!drm_atomic_crtc_needs_modeset(new_crtc_state))
+ 			goto skip_modeset;
++
++		if (dp_hdr10) {
++			ret = amdgpu_dm_hdr10_validate(dm_new_conn_state);
++			if (ret)
++				goto fail;
++		}
+ 
+ 		new_stream = amdgpu_dm_create_validate_stream_for_sink(connector,
+ 							     &new_crtc_state->mode,
