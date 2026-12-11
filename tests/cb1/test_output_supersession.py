@@ -260,6 +260,7 @@ struct Connector {unsigned guard=0;bool SupportsProperty(const char*){return tru
 struct DRM {virtual ~DRM()=default;Mode mode;const Mode*GetSelectedMode(){return &mode;}};
 struct gbm_bo;
 struct CDRMAtomic : DRM {
+ bool StableDPHDR10Rejected() const { return false; }
  void AllowModeset(){}
  unsigned failures=0;unsigned DVActivationFailures(){return failures;}void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}void SetCB1TimingPeriod(uint64_t){}bool retryAllowed=true,modeTestRejected=false;bool CanRetryDVActivation(bool){return retryAllowed;}int DVActivationError(){return failures?22:0;}bool DVActivationModeTestRejected(){return modeTestRejected;}
  Plane plane;Plane*GetGuiPlane(){return &plane;}Plane*GetVideoPlane(){return nullptr;}bool FindVideoPlane(unsigned,uint64_t){return true;}bool FindGuiPlane(unsigned,uint64_t){return true;}bool HasQuirk(int){return false;}void SetActive(bool){}bool TestFramebuffer(gbm_bo*){return true;}
