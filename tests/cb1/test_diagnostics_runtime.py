@@ -744,6 +744,7 @@ enum RESOLUTION {RES_DESKTOP};
 struct CDisplaySettings {static CDisplaySettings& GetInstance() {static CDisplaySettings value; return value;}
  RESOLUTION_INFO GetResolutionInfo(RESOLUTION) {return {};}};
 struct Connector {bool HasPropertyInventory() const {return true;}
+  bool SupportsHDR10PlusOutput() const {return false;}
   bool SupportsProperty(const char*) const {return false;}
   std::optional<uint64_t> GetPropertyValue(const char*) const {return 0;}
   unsigned GetId() const {return 42;}};

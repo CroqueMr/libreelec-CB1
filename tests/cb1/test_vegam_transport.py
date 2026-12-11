@@ -143,7 +143,8 @@ int main(void) {
         source = self.source('amdgpu_dm/amdgpu_dm_dv.c')
         name = 'dv_display_supported' if 'dv_display_supported(' in source else 'dv_dcn_supported'
         policy = '\n'.join(function(source, helper) for helper in (
-            'dv_rx550', name, 'dv_lldv_native_supported'))
+            'dv_rx550', name, 'dv_lldv_native_supported',
+            'amdgpu_dm_hdr10_external_dp', 'amdgpu_dm_hdr10_attach_auto'))
         formats = '\n'.join(re.findall(r'^#define AMDGPU_(?:LLDV|HDR10)_\w+ \d+$',
             self.source('amdgpu_dm/amdgpu_dm_dv.h'), re.M))
         sdr_mode = re.search(r'enum amdgpu_sdr_hdmi_mode\s*\{[^}]+};',
@@ -151,16 +152,18 @@ int main(void) {
         code = '#include <assert.h>\n#include <stdbool.h>\n#include <string.h>\n#include "dal_types.h"\n'
         code += formats + '\n' + sdr_mode + '\n'
         code += r'''
-enum { DRM_MODE_CONNECTOR_HDMIA=1, DRM_MODE_PROP_ATOMIC=2 };
+enum { DRM_MODE_CONNECTOR_HDMIA=1, DRM_MODE_CONNECTOR_DisplayPort=10, DRM_MODE_PROP_ATOMIC=2 };
 #define BIT(n) (1U<<(n))
 struct dc_context { enum dce_version dce_version; struct {unsigned chip_id;}asic_id; };
 struct dc { struct dc_context *ctx; };
 struct amdgpu_device { struct { struct dc *dc; } dm; };
 struct link { int connector_signal; };
+struct drm_connector { void *dev; int connector_type;struct {unsigned id;}base; };
 struct amdgpu_dm_connector {
- struct { void *dev; int connector_type;struct {unsigned id;}base; } base;
+ struct drm_connector base;
  struct link *dc_link; void *dv_standard_property,*hdr10_deep_color_property,*lldv_format_property,*lldv_native_formats_property,*sdr_bt2020_deep_color_property;
 };
+#define to_amdgpu_dm_connector(p) ((const struct amdgpu_dm_connector *)(p))
 #define DRM_MODE_PROP_IMMUTABLE 4
 struct drm_prop_enum_list { unsigned value; const char *name; };
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
@@ -218,6 +221,13 @@ int main(void) {
  dv_standard=false; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
  assert(dv_properties==0 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
+ con.base.connector_type=DRM_MODE_CONNECTOR_DisplayPort;
+ link.connector_signal=SIGNAL_TYPE_DISPLAY_PORT;
+ amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
+ assert(dv_properties==0 && hdr_properties==1 && lldv_properties==0 && sdr_properties==0 && !hdr10_exact);
+ hdr_properties=0;
+ con.base.connector_type=DRM_MODE_CONNECTOR_HDMIA;
+ link.connector_signal=SIGNAL_TYPE_HDMI_TYPE_A;
  ctx.dce_version=DCN_VERSION_1_0; dv_standard=true; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
  assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && hdr10_exact);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;

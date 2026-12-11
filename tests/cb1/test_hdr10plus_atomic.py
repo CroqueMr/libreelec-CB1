@@ -21,6 +21,7 @@ struct CLog {template<class... A>static void LogF(A...) {}};
 struct gbm_bo{};struct drm_fb{int fb_id=42;};
 struct CDRMUtils {static drm_fb* DrmFbGetFromBo(gbm_bo*){return nullptr;}static void DestroyDrm(){}};
 struct CDRMAtomic {
+ unsigned m_dpHDR10Failures=1;
  bool m_colorRangeTransition=true;
  void FinishRequest(bool accepted){assert(!accepted);m_colorRangeTransition=false;}
  bool m_commitFellBack=false;
@@ -40,6 +41,7 @@ int main(){
  d.m_hdr10plusPacket=std::array<uint8_t,31>{};d.DestroyDrm();
  assert(!d.m_hdr10plusPacket && !d.m_hdr10plusActive);
  assert(!d.m_hdr10plusClearRequired);
+ assert(!d.m_dpHDR10Failures);
  assert(!d.pending);
  assert(!d.m_hdr10plusGeneration && !d.m_hdr10plusRejectedGeneration && !d.m_hdr10plusRejectedEdid);
 }

@@ -9,7 +9,7 @@ successful-output receipt.
 | --- | --- | --- | --- | --- |
 | Intel Display9, Skylake / Kaby Lake | Admitted DV route | Documented HDMI GMP bank, native 12-bit constraints; receiver confirmation pending | Guarded native route; receiver confirmation pending | Same guarded route |
 | Other Intel Display9 native-HDMI routes | Admitted DV route | Native restrictions retained | No new admission | No new admission |
-| Intel DP/LSPCON or converted routes | No new DV admission | Native route restrictions retained | No new admission | No new admission |
+| Intel DP SST / LSPCON | No new DV admission | Guarded HDR10 on capable DP SST; ordinary native HDR on LSPCON | No new admission | No new admission |
 | Intel Display10 | Admitted DV route | Native selector; converted PQ uses 12 bits | Frame-owned output, native 12-bit route | Same guarded 12-bit route |
 | Intel Display11 and newer, i915 / xe | Admitted DV route | Native selector, guarded deep PQ conversions | Frame-owned output, at least 10 bits | Same frame-owned deep output |
 | AMD admitted DCN 1.x / 2.x / 3.x families | Admitted DV route | Native AMD output | Frame-owned output, at least 10 bits | Same frame-owned deep output |
@@ -24,6 +24,30 @@ applicable. HDR10+ and CB1 PQ conversions require actual output of at least
 Unlisted hardware or routes are not implicitly admitted.
 The private strict-depth flag is a CB1 PQ-conversion contract, not a new HLG
 conversion mode. Ordinary HLG uses native driver admission without this flag.
+
+## CB1 HDR10 over external DisplayPort
+
+The HDR10 Auto path supports external DisplayPort single-stream links, including
+an active DP-to-HDMI adapter when the driver validates the mode. It uses the
+standard PQ static metadata and BT.2020 signaling, plus the same minimum
+10-bit link guard as native HDMI. The HDR10 conversion, SDR-to-HDR10 and
+HDR10 LLDV Reference circuits use this contract for their HDR10 output.
+The DP path respects the configured maximum bit depth and the video timing
+limits. Direct and adapted outputs require separate receiver verification.
+
+| Driver | HDR10 Auto over external DisplayPort |
+| --- | --- |
+| AMDGPU, admitted display families | Validates the selected color space, HDR metadata and depth of the final DP stream after bandwidth selection |
+| Intel i915 / Xe | Uses the existing guarded DP path where the display engine supports HDR metadata and BT.2020 VSC signaling |
+| NVIDIA R620 | Uses existing NvKMS strict deep color and DP HDR signaling |
+| NVIDIA R580 Pascal | Uses native DP format/depth selection with a 10-bit minimum and a checked static HDR payload |
+
+Dolby Vision transport, HDMI HDR10+ dynamic packets and the exact HDMI 4:2:2
+12-bit override retain their own admission rules. MST and internal panels are
+outside this guarded DP path. Legacy Intel LSPCON uses ordinary native HDR
+where supported by its driver and firmware. A successful GPU commit confirms
+the GPU end of the link. An active adapter, AVR and display must also be
+checked at the HDMI receiver before qualifying a chain.
 
 ## Depth and topology
 

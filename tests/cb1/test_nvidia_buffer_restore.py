@@ -57,6 +57,7 @@ struct CResolutionUtils {static bool IsCB1RefreshRate(double){return true;}};
 struct DRM {virtual ~DRM()=default;};
 inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 4;
 struct CDRMAtomic:DRM {
+ bool StableDPHDR10Rejected() const { return false; }
  bool HasQuirk(int)const{return false;}
  struct Connector {std::string_view GetType()const{return "HDMI-A";}
   bool strict=false;bool SupportsProperty(const char* name){return strict && std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR";}
@@ -116,6 +117,7 @@ bool BetaExtensiveDiagnosticsEnabled(){return false;}
 template<class... T>bool DiagnosticLog(T...){return false;}
 struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
 struct Window {
+ bool m_dvActivating=false;
  std::shared_ptr<const VideoPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
  OrdinaryDraw m_deferredOrdinaryDraw=OrdinaryDraw::Deferred;

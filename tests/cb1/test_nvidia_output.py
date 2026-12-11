@@ -112,7 +112,17 @@ int main() {
   assert(hdr.SupportsHDR10Conversion(false));
   hdr.m_DRM->connector.connectorType="DP";
   hdr.m_DRM->connector.props.erase("NV_HDMI_VSIF_METADATA");
+  assert(hdr.SupportsHDR10Conversion(false)); // Existing NVIDIA float route.
+  hdr.floatUsable=false;
+  assert(!hdr.SupportsHDR10Conversion(false));
+  hdr.m_DRM->connector.props["DVBRIDGE_HDR10_DEEP_COLOR"]=0;
   assert(hdr.SupportsHDR10Conversion(false));
+  hdr.m_DRM->connector.props.erase("max bpc");
+  assert(!hdr.SupportsHDR10Conversion(false));
+  hdr.m_DRM->connector.props["max bpc"]=12;
+  hdr.m_DRM->connector.props.erase("Colorspace");
+  assert(!hdr.SupportsHDR10Conversion(false));
+  hdr.m_DRM->connector.props["Colorspace"]=0;
   hdr.m_DRM->connector.props.erase("HDR_OUTPUT_METADATA");
   assert(!hdr.SupportsHDR10Conversion(false));
 }

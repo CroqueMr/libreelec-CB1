@@ -14,7 +14,8 @@ class AMDCapabilityDiagnosticsTests(unittest.TestCase):
         display = Path(os.environ['CB1_KERNEL_SOURCE']) / 'drivers/gpu/drm/amd/display'
         driver = display / 'amdgpu_dm'
         source = (driver / 'amdgpu_dm_dv.c').read_text()
-        gate = '\n'.join(function(source, name) for name in ('dv_rx550', 'dv_display_supported', 'dv_lldv_native_supported'))
+        gate = '\n'.join(function(source, name) for name in ('dv_rx550', 'dv_display_supported', 'dv_lldv_native_supported',
+            'amdgpu_dm_hdr10_external_dp', 'amdgpu_dm_hdr10_attach_auto'))
         attach = function(source, 'amdgpu_dm_dv_attach')
         formats = '\n'.join(re.findall(r'^#define AMDGPU_(?:LLDV|HDR10)_\w+ \d+$',
                                      (driver / 'amdgpu_dm_dv.h').read_text(), re.M))
@@ -25,15 +26,17 @@ class AMDCapabilityDiagnosticsTests(unittest.TestCase):
 #include <stdarg.h>
 #include <string.h>
 #include "dal_types.h"
-enum {DRM_MODE_CONNECTOR_HDMIA=1,DRM_MODE_PROP_ATOMIC=3};
+enum {DRM_MODE_CONNECTOR_HDMIA=1,DRM_MODE_CONNECTOR_DisplayPort,DRM_MODE_PROP_ATOMIC=3};
 struct dc_context {enum dce_version dce_version; struct {unsigned chip_id;}asic_id;};
 struct dc {struct dc_context *ctx;};
 struct amdgpu_device {struct {struct dc* dc;}dm;}device;
+struct drm_connector {void* dev;struct {unsigned id;}base;int connector_type;};
 struct amdgpu_dm_connector {
- struct {void* dev;struct {unsigned id;}base;int connector_type;}base;
+ struct drm_connector base;
  struct {int connector_signal;}*dc_link;
  void *dv_standard_property,*hdr10_deep_color_property,*lldv_format_property,*lldv_native_formats_property;
 };
+#define to_amdgpu_dm_connector(p) ((const struct amdgpu_dm_connector *)(p))
 #define DRM_MODE_PROP_IMMUTABLE 4
 struct drm_prop_enum_list { unsigned value; const char *name; };
 @FORMATS@
@@ -85,6 +88,15 @@ int main(){
  }
  properties=0;ctx.dce_version=DCN_VERSION_3_2;link.connector_signal=99;message[0]=0;
  amdgpu_dm_dv_attach(&c);assert(!properties && strstr(message,"native_hdmi=0"));
+ c.base.connector_type=DRM_MODE_CONNECTOR_DisplayPort;
+ c.dv_standard_property=c.lldv_format_property=c.lldv_native_formats_property=NULL;
+ c.hdr10_deep_color_property=NULL;hdr10_exact=false;
+ link.connector_signal=SIGNAL_TYPE_DISPLAY_PORT;
+ amdgpu_dm_dv_attach(&c);
+ assert(properties==1 && c.hdr10_deep_color_property && !hdr10_exact);
+ assert(!c.dv_standard_property && !c.lldv_format_property && !c.lldv_native_formats_property);
+ assert(strstr(message,"native_hdmi=0"));
+ properties=0;c.base.connector_type=DRM_MODE_CONNECTOR_HDMIA;
  link.connector_signal=SIGNAL_TYPE_HDMI_TYPE_A;dv_standard=false;message[0]=0;
  amdgpu_dm_dv_attach(&c);
  assert(properties==3 && c.lldv_format_property && strstr(message,"dv_parameter=0"));

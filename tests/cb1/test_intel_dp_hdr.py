@@ -12,6 +12,11 @@ class IntelDpHdr(unittest.TestCase):
     def test_real_dp_link_selection_rejects_shallow_or_unsafe_retry(self):
         source=(Path(os.environ['CB1_KERNEL_SOURCE'])/
                 'drivers/gpu/drm/i915/display/intel_dp.c').read_text()
+        limits = function(source, 'intel_dp_compute_config_limits')
+        start = limits.index('if (!is_mst && to_intel_digital_connector_state')
+        finish = limits.index('else if (!dsc && intel_dp_in_hdr_mode', start)
+        minimum = limits[start:finish]
+        self.assertLess(finish, limits.index('limits->pipe.min_bpp > limits->pipe.max_bpp'))
         body=function(source,'intel_dp_compute_config')
         start=body.index('\t/*\n\t * Try to respect downstream TMDS clock limits')
         pipeline=body[start:body.index('\n\tret = intel_pfit_compute_config',start)]
@@ -24,11 +29,14 @@ class IntelDpHdr(unittest.TestCase):
 #define EINVAL 22
 #define DISPLAY_VER(d) ((d)->version)
 enum port{PORT_A,PORT_B};
-enum{HDMI_EOTF_SMPTE_ST2084=2,
+enum{HDMI_STATIC_METADATA_TYPE1=0,HDMI_EOTF_SMPTE_ST2084=2,
  DRM_MODE_COLORIMETRY_BT2020_RGB,DRM_MODE_COLORIMETRY_BT2020_YCC};
 struct hdr_output_metadata{unsigned metadata_type;struct{unsigned metadata_type,eotf;}hdmi_metadata_type1;};
 struct drm_property_blob{size_t length;void*data;};
-struct drm_connector_state{unsigned max_requested_bpc,colorspace;struct drm_property_blob*hdr_output_metadata;};
+#define BIT(x) (1U<<(x))
+struct hdr_static_metadata {unsigned eotf,metadata_type;};
+struct drm_connector {struct {struct {struct hdr_static_metadata hdmi_type1;} hdr_sink_metadata;} display_info;};
+struct drm_connector_state{unsigned max_requested_bpc,colorspace;struct drm_property_blob*hdr_output_metadata;struct drm_connector*connector;};
 struct intel_digital_connector_state{struct drm_connector_state base;bool dv_hdr10_deep_color,dv_lab_standard;};
 #define to_intel_digital_connector_state(p) ((const struct intel_digital_connector_state*)(p))
 struct intel_display{int version;struct{bool haswell,broadwell;}platform;};
@@ -49,13 +57,27 @@ static int select_link(struct intel_encoder*encoder,struct intel_crtc_state*pipe
 @@PIPELINE@@
  return 0;
 }
+static int select_minimum(struct drm_connector_state *conn_state, bool is_mst)
+{
+ struct {struct {int min_bpp;} pipe;} config={.pipe={18}}, *limits=&config;
+ #define max(a,b) ((a)>(b)?(a):(b))
+ @@MINIMUM@@
+ #undef max
+ return limits->pipe.min_bpp;
+}
 int main(void){
  struct intel_encoder e={.port=PORT_B,.dp={false,true}};e.devdata=&e.lspcon;
  struct hdr_output_metadata hdr={0,{0,HDMI_EOTF_SMPTE_ST2084}};
  struct drm_property_blob blob={sizeof(hdr),&hdr};
- struct intel_digital_connector_state c={.base={10,DRM_MODE_COLORIMETRY_BT2020_RGB,&blob},.dv_hdr10_deep_color=true};
+ struct drm_connector sink={{{{BIT(HDMI_EOTF_SMPTE_ST2084),BIT(HDMI_STATIC_METADATA_TYPE1)}}}};
+ struct intel_digital_connector_state c={.base={10,DRM_MODE_COLORIMETRY_BT2020_RGB,&blob,&sink},.dv_hdr10_deep_color=true};
+ assert(select_minimum(&c.base,false)==30);
+ assert(select_minimum(&c.base,true)==18);
+ c.dv_hdr10_deep_color=false;
+ assert(select_minimum(&c.base,false)==18);
+ c.dv_hdr10_deep_color=true;
  struct intel_crtc_state s={0};
- for(int scenario=0;scenario<12;scenario++){
+ for(int scenario=0;scenario<14;scenario++){
   struct intel_digital_connector_state saved=c;struct intel_encoder saved_e=e;
   calls=first_error=0;selected_bpp=30;int want=0;
   if(scenario==0){selected_bpp=24;want=-EINVAL;}
@@ -70,14 +92,18 @@ int main(void){
   if(scenario==9){c.base.colorspace=0;want=-EINVAL;}
   if(scenario==10){e.port=PORT_A;want=-EINVAL;}
   if(scenario==11){c.dv_lab_standard=true;want=-EINVAL;}
+  if(scenario==12){sink.display_info.hdr_sink_metadata.hdmi_type1.eotf=BIT(3);want=-EINVAL;}
+  if(scenario==13){sink.display_info.hdr_sink_metadata.hdmi_type1.metadata_type=0;want=-EINVAL;}
   assert(select_link(&e,&s,&c.base)==want);
   assert(calls==(scenario==2?2:1));
   c=saved;e=saved_e;e.devdata=&e.lspcon;hdr.hdmi_metadata_type1.eotf=HDMI_EOTF_SMPTE_ST2084;
+  sink.display_info.hdr_sink_metadata.hdmi_type1.eotf=BIT(HDMI_EOTF_SMPTE_ST2084);
+  sink.display_info.hdr_sink_metadata.hdmi_type1.metadata_type=BIT(HDMI_STATIC_METADATA_TYPE1);
  }
 }
 '''
         code=code.replace('@@HELPERS@@',function(source,'intel_dp_has_gamut_metadata_dip')+'\n'+helper)
-        code=code.replace('@@PIPELINE@@',pipeline)
+        code=code.replace('@@PIPELINE@@',pipeline).replace('@@MINIMUM@@',minimum)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'test.c';binary=Path(tmp)/'test';path.write_text(code)
             result=subprocess.run(['cc','-std=gnu11','-Wall','-Wextra','-Werror','-Wno-unused-function',

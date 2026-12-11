@@ -159,13 +159,13 @@ int main(){
  assert(!w.m_cb1ConnectorState.Captured() && !w.m_cb1LimitedRange && !w.m_cb1OrdinaryLimitedRange);
  assert(!w.m_cb1LimitedBroadcastRange && !w.m_hdr10AutoColorFormat);
  for (bool limited : {false,true}) {
-  for (int device : {0,1,2,3,4,5}) {
+  for (int device : {0,1,2,3,4,5,6}) {
    CWinSystemGbmGLESContext hdr;
    auto native=std::dynamic_pointer_cast<CDRMAtomic>(hdr.m_DRM);
    native->amd=device!=1;
    native->connector=drm.connector;
-   native->connector.type=device==2 ? "DP" : "HDMI-A";
-   if (device!=3) native->connector.cache["DVBRIDGE_HDR10_DEEP_COLOR"]=0;
+   native->connector.type=device==2 || device==6 ? "DP" : "HDMI-A";
+   if (device!=3 && device!=6) native->connector.cache["DVBRIDGE_HDR10_DEEP_COLOR"]=0;
    if (device==4) native->connector.enums["color format"].erase("AUTO");
    if (device==5) native->connector.cache.erase("Broadcast RGB");
    hdr.requestedLimited=limited;
@@ -176,7 +176,7 @@ int main(){
    native->Commit(true);
    hdr.m_hdrConversion=true;
    assert(hdr.StageTransportPreferences());
-   const bool automatic=device==0;
+   const bool automatic=device==0 || device==2;
    assert(hdr.TransportLimitedColor()==(limited && !automatic));
    assert(native->pending.at("color format")==uint64_t(automatic ? 0 : 1));
    assert(native->pending.at("max bpc")==12);
