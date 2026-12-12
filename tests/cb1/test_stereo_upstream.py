@@ -80,7 +80,7 @@ public:
 
 
 class StereoUpstreamTests(unittest.TestCase):
-    def test_selector_preserves_upstream_stereo_and_30_to_60_matching(self):
+    def test_selector_matches_only_advertised_stereo_refresh_rates(self):
         source = added_source()
         structure = source[source.index("struct StereoMatch\n"):]
         structure = structure[:structure.index("\n};") + 3]
@@ -110,6 +110,21 @@ int main() {
   assert(FindNative3DMode(candidates,D3DPRESENTFLAG_MODE3DSBS,StereoRefreshTiers(30)).resolution == 2);
   // MVC/full-SBS at 24 fps prefers frame packing; its active-space gap is not an eye.
   assert(CResolutionUtils::ChooseStereoArrangement(Mode::SPLIT_VERTICAL,24,3840,1080) == Mode::SPLIT_HORIZONTAL);
+
+  // Fractional and integer HFR sources must select their own timing.
+  constexpr float fractional48 = 48000.0f / 1001.0f;
+  CDisplaySettings::modes.push_back({1920,1080,0,fractional48,D3DPRESENTFLAG_MODE3DSBS});
+  CDisplaySettings::modes.push_back({1920,1080,0,48,D3DPRESENTFLAG_MODE3DSBS});
+  candidates = Find3DCandidates({},true,3840,2160,CDisplaySettings::modes[0]);
+  for (const auto& [rate, mode] : {std::pair{fractional48, 3}, std::pair{48.0f, 4}})
+  {
+    auto match = FindNative3DMode(candidates, D3DPRESENTFLAG_MODE3DSBS, StereoRefreshTiers(rate));
+    assert(match.resolution == mode && match.tier == 0);
+  }
+  // With only 60 Hz SBS and a 24 Hz frame-packed mode, no native 48 Hz mode exists.
+  CDisplaySettings::modes.resize(3);
+  candidates = Find3DCandidates({},true,3840,2160,CDisplaySettings::modes[0]);
+  assert(FindNative3DMode(candidates,D3DPRESENTFLAG_MODE3DSBS,StereoRefreshTiers(48)).resolution == RES_INVALID);
   CServiceBroker::settings.settings.whitelist = {{0}};
   assert(CResolutionUtils::ChooseStereoArrangement(Mode::SPLIT_VERTICAL,30,3840,2160) == Mode::SPLIT_VERTICAL);
   CServiceBroker::settings.settings.whitelist = {{2}};
@@ -123,6 +138,46 @@ int main() {
                             "-o", str(path / "selector")], check=True)
             result = subprocess.run([str(path / "selector")], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_normalizes_both_48_fps_cadences(self):
+        codec = shipped_code("xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp")
+        if not codec:
+            self.skipTest("Requires matched Kodi source")
+        normalizer = function(codec, "double CDVDCodecUtils::NormalizeFrameduration(")
+        code = r'''
+#include <array>
+#include <cassert>
+#include <cmath>
+#include <cstddef>
+constexpr double DVD_TIME_BASE = 1000000.0;
+constexpr double DVD_MSEC_TO_TIME(double ms) { return 1000.0 * ms; }
+struct CDVDCodecUtils { static double NormalizeFrameduration(double, bool*); };
+using std::fabs;
+''' + normalizer + r'''
+int main()
+{
+  bool matched;
+  for (double duration : {DVD_TIME_BASE * 1.001 / 48, DVD_TIME_BASE / 48,
+                         DVD_TIME_BASE * 1.001 / 24, DVD_TIME_BASE / 60})
+  {
+    for (double jitter : {-5.0, 0.0, 5.0})
+    {
+      assert(CDVDCodecUtils::NormalizeFrameduration(duration + jitter, &matched) == duration);
+      assert(matched);
+    }
+  }
+  assert(CDVDCodecUtils::NormalizeFrameduration(DVD_TIME_BASE / 45, &matched) ==
+         DVD_TIME_BASE / 45);
+  assert(!matched);
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "duration.cpp").write_text(code)
+            subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
+                            str(path / "duration.cpp"), "-o", str(path / "duration")], check=True)
+            subprocess.run([str(path / "duration")], check=True)
 
     def test_original_edid_patch_adds_progressive_1080p_sbs_modes(self):
         self.assertTrue(EDID_PATCH.is_file(), "Original cinemaONE 0101 patch is missing")

@@ -1012,6 +1012,7 @@
     "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160",
     "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": "41c243c9a095c0be38a4e4729a6e39ae4abfd22a837d41d6c3392dba40b30c12",
     "packages/mediacenter/kodi/cb1-v2/0136-open-video-calibration-from-output-formats.patch": "4e4c4fa36679b12aef1458fecb6e4d985b013d86e805379df98dcd89ff3c6692",
+    "packages/mediacenter/kodi/cb1-v2/0137-mvhevc-48fps-playback.patch": "fa229982e1a3c91dc6f00b1c7b1717575012883d615275b73fbdd2471fde00b7",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {
