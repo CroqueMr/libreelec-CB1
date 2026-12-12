@@ -20,6 +20,7 @@ class LibblurayReadBoundary(unittest.TestCase):
                 shutil.copy2(Path(include)/'libbluray'/name,target)
             source=native.read_text()
             navigation='nav_boundary' in source.split('static int _bd_read(',1)[1].split('{',1)[0]
+            has_pcr_out='st->out_hit' in body(source,'static int _bd_read(')
             program=r'''
 #include <assert.h>
 #include <inttypes.h>
@@ -36,7 +37,7 @@ enum {CONNECT_NON_SEAMLESS=5,HDMV_PID_PCR=4097,
  GC_CTRL_PG_UPDATE,GC_CTRL_NOP,BDJ_EVENT_END_OF_PLAYLIST,PSR_PLAYLIST};
 typedef struct clip {uint32_t end_pkt,title_pkt,in_time;int still_mode,still_time,connection,ref;} NAV_CLIP;
 typedef struct {NAV_CLIP* clip;void* fp;uint64_t clip_pos;unsigned int_buf_off;
- int ig_pid,pg_pid,seek_flag,lead_check;} BD_STREAM;
+ int ig_pid,pg_pid,seek_flag,lead_check;uint8_t out_hit;} BD_STREAM;
 struct bluray {
  BD_STREAM st0,st_textst;uint64_t s_pos;unsigned char int_buf[6144];
  int seamless_angle_change;uint32_t angle_change_pkt;uint64_t angle_change_time;
@@ -62,7 +63,7 @@ static NAV_CLIP* nav_next_clip(void* title,NAV_CLIP* current){
  BLURAY* b=title;return current==b->clips?b->clips+1:NULL;
 }
 static int _open_m2ts(BLURAY* b,BD_STREAM* stream){
- ++b->opens;stream->clip_pos=0;stream->int_buf_off=6144;
+ ++b->opens;stream->clip_pos=0;stream->int_buf_off=6144;stream->out_hit=0;
  _queue_event(b,BD_EVENT_PLAYITEM,stream->clip->ref);return 1;
 }
 static unsigned char sample(int clip,int angle,int byte){return clip*53+angle*31+byte*17;}
@@ -144,6 +145,23 @@ int main(){
   assert(_read_ext(&b,bytes,sizeof(bytes),&event)==4096);
   for(int i=0;i<4096;++i)assert(bytes[i]==sample(1,0,i));
  }
+#if HAS_PCR_OUT
+ /* A PCR OUT signal takes effect after the buffered unit has been consumed. */
+ {
+  BLURAY b;init(&b,0,0,title_bdj);
+  b.clips[0].end_pkt=64;b.clips[1].title_pkt=64;
+  unsigned char bytes[3072];BD_EVENT event={0};
+  assert(_read_ext(&b,bytes,sizeof(bytes),&event)==3072&&event.event==BD_EVENT_NONE);
+  b.st0.out_hit=1;
+  assert(_read_ext(&b,bytes,sizeof(bytes),&event)==3072&&event.event==BD_EVENT_NONE);
+  for(int i=0;i<3072;++i)assert(bytes[i]==sample(0,0,3072+i));
+  assert(b.reads==1&&b.s_pos==6144);
+  assert(_read_ext(&b,bytes,sizeof(bytes),&event)==0);
+  assert(event.event==BD_EVENT_PLAYITEM&&b.s_pos==12288&&b.reads==1&&!b.st0.out_hit);
+  assert(_read_ext(&b,bytes,sizeof(bytes),&event)==3072&&event.event==BD_EVENT_NONE);
+  for(int i=0;i<3072;++i)assert(bytes[i]==sample(1,0,i));
+ }
+#endif
  /* bd_select_playlist callers may use bd_read_ext without enabling events.
   * No observable boundary exists there: zero must not masquerade as EOF. */
  {
@@ -175,6 +193,7 @@ int main(){
                 program=program.replace(' '+token,body(source,signature))
             (folder/'check.c').write_text(program)
             build=subprocess.run(['cc','-std=c11','-fsanitize=address,undefined','-fno-pie','-no-pie','-I'+include,
+                '-DHAS_PCR_OUT='+str(int(has_pcr_out)),
                 str(folder/'check.c'),'-o',str(folder/'check')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             run=subprocess.run([str(folder/'check')],capture_output=True,text=True)

@@ -78,8 +78,8 @@
     "modified": false
   },
   "libbluray": {
-    "version": "1.5.1",
+    "version": "1.5.2",
     "modified": true,
-    "source_revision": "3ecc836cc69cf9358e34fb516984ecc6fc4e8975"
+    "source_revision": "dfd20f2d4507ebd540988bf9bc285ceed7e82bc4"
   }
 }
