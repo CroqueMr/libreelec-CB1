@@ -108,7 +108,7 @@ struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t Get
 static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}}
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
-#include "utils/DVBridgeEdid.h"
+#include "utils/DVBridgeLldv.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 void ResetLegacyDefaults(Settings& settings) RESET_LEGACY
@@ -134,6 +134,19 @@ int main(){
   const double expected[]={0,.005,.05,.0042};
   assert(FrameOutputSettings().Policy().expert_black_nits==expected[mode]);
  }
+ stored->numbers["dvbridge.displaytargetpeak"]=325;
+ stored->numbers["dvbridge.displaytargetblack"]=.015;
+ stored->ints["dvbridge.displaytargetgamut"]=1;
+ const auto manual=FrameOutputSettings();
+ assert(manual.displayTarget.Valid() && manual.expertPeak==325 && manual.expertBlack==.015);
+ assert(manual.expertGamut==1 && manual.Policy().tv.peak_nits==325);
+ stored->ints["dvbridge.hdr10method"]=0;
+ assert(FrameOutputSettings().Policy().tv.peak_nits==0);
+ stored->ints["dvbridge.outputmode"]=0;
+ assert(FrameOutputSettings().Policy().tv.peak_nits==0);
+ stored->ints["dvbridge.outputmode"]=1;stored->ints["dvbridge.hdr10method"]=1;
+ stored->numbers["dvbridge.displaytargetpeak"]=0;
+ assert(!FrameOutputSettings().displayTarget.Valid() && FrameOutputSettings().expertPeak==1234.5);
  stored->numbers["dvbridge.expertpeak"]=0;stored->numbers["dvbridge.tvpeak"]=2000;
  stored->ints["dvbridge.tvgamut"]=2;
  p=FrameOutputSettings();assert(!p.ExpertProfileValid() && p.ProfileValid());

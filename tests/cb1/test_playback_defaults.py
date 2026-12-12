@@ -458,6 +458,14 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   assert(selectedLldv.policy.tv.peak_nits==2484 && selectedLldv.policy.lldv_edid_version==2);
   lldv.expertPeak=800;
   assert(SelectOutput(lldv,caps).policy.tv.peak_nits==2484);
+  lldv.displayTarget={325,.015,2};
+  const auto manual=SelectOutput(lldv,caps);
+  assert(manual.policy.tv.peak_nits==325 && manual.policy.expert_black_nits==.015);
+  assert(manual.policy.lldv_primaries[0]==.680 && manual.policy.lldv_primaries[2]==.265);
+  assert(manual.lldvEdidGeneration==4 && manual.policy.lldv_edid_version==2);
+  caps.playerLed=false;
+  assert(SelectOutput(lldv,caps).reason==OutputReason::NoPlayerLedTransport);
+  caps.playerLed=true;
   for(auto& mode:caps.processing)mode={true,OutputReason::None};
   for(auto output:{OutputMode::Standard,OutputMode::MasterReference,OutputMode::AdaptiveB}){
    auto p=initial;p.output=output;auto selected=SelectOutput(p,caps);

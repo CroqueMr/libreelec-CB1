@@ -19,6 +19,8 @@ class OptionalGUITests(unittest.TestCase):
 #include <cmath>
 #include <cstdint>
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
+using DVBRIDGE::DisplayTarget;
 using DVBRIDGE::OutputMode;
 using DVBRIDGE::OutputTransport;
 using DVBRIDGE::SDR_LLDV;
