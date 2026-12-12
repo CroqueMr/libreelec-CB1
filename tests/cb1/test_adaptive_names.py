@@ -31,6 +31,8 @@ class AdaptiveNamesTests(unittest.TestCase):
 #include "utils/SDROutputGamut.h"
 #include "utils/DVBridgePresentation.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
+using DVBRIDGE::DisplayTarget;
 using DVBRIDGE::OutputMode;
 using DVBRIDGE::OutputTransport;
 using DVBRIDGE::SDR_LLDV;
@@ -166,7 +168,7 @@ struct CServiceBroker{static auto& GetDataCacheCore(){struct Cache{uint64_t GetV
 static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
-#include "utils/DVBridgeEdid.h"
+#include "utils/DVBridgeLldv.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @HEADER@
 int main(){using namespace DVBRIDGE;

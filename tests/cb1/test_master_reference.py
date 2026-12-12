@@ -228,7 +228,7 @@ struct CServiceBroker{static auto& GetDataCacheCore(){struct Cache{uint64_t GetV
 static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
-#include "utils/DVBridgeEdid.h"
+#include "utils/DVBridgeLldv.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 @@SETTINGS@@
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,

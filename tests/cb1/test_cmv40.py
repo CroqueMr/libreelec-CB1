@@ -75,6 +75,7 @@ int main(){
 #include "utils/SDROutputGamut.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
 #include "dvbridge_policy.h"
 #include <cassert>
 #include <bit>

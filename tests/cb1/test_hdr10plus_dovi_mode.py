@@ -33,6 +33,7 @@ class HDR10PlusDVModeTests(unittest.TestCase):
         program = r'''
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
 #include "dvbridge_policy.h"
 #include "cb1_hdr10_ai.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
@@ -219,6 +220,7 @@ int main(){
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
 #include "dvbridge_policy.h"
 #include "cb1_hdr10_ai.h"
 #include "cb1_hdr10plus_dovi.h"
@@ -504,6 +506,7 @@ int main(){
         self.compile_run(r'''
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "utils/DVBridgeLldv.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cb1_l1l3_model.h"
