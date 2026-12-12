@@ -330,7 +330,6 @@ class BlurayMenuSource(unittest.TestCase):
         if not include:
             self.skipTest('Set LIBBLURAY_TEST_INCLUDE to matched libbluray include root')
         bluray = (TREE / 'xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamBluray.cpp').read_text()
-        video = (TREE / 'xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp').read_text()
         methods = {
             'void MatchGraphicsDynamicRange(SOverlays& overlays) const': 'void CDVDInputStreamBluray::MatchGraphicsDynamicRange(',
             'void SendMenuOverlays(int64_t pts)': 'void CDVDInputStreamBluray::SendMenuOverlays(',
@@ -410,36 +409,34 @@ struct Input {
   void MenuEvent(unsigned value) {m_event.param=value;switch(0){case 0:MENUEVENT}}
 };
 PRODUCERS
-struct VideoPicture {};
-struct IDVDStreamPlayer { enum {SYNC_INSYNC}; };
-struct Container : std::mutex {
+struct CDVDOverlayContainer : std::mutex {
   VecOverlays items;
   void CleanUp(double) {}
   double GetSubtitleFileTimeOffset() const { return 0; }
   VecOverlays* GetOverlays() {return &items;}
 };
-struct Video {
-  int m_syncState = IDVDStreamPlayer::SYNC_INSYNC;
-  double m_iSubtitleDelay{};
-  bool m_bRenderSubs = false;
-  Container container;
-  Container* m_pOverlayContainer = &container;
-  struct RenderManager {
-    VecOverlays items;
-    void AddOverlay(std::shared_ptr<CDVDOverlay> overlay, double) {items.push_back(overlay);}
-  } m_renderManager;
-  void ProcessOverlays(const VideoPicture* pSource, double pts) FLATTEN
+constexpr double DVD_NOPTS_VALUE=-1e30;
+void MarkDirty() {}
+struct CRenderer {
+  struct SElement { std::shared_ptr<CDVDOverlay> overlay_dvd; double pts{}; };
+  bool m_subtitlesEnabled=false;
+  double m_subtitleDelay{};
+  std::mutex m_section;
+  std::vector<SElement> m_buffers[1];
+  std::vector<std::weak_ptr<CDVDOverlay>> m_lastOverlaySelection;
+  void UpdateOverlays(CDVDOverlayContainer& container, double pts, int index) FLATTEN
 };
 void check(Input& input) {
   input.OverlayFlush(input.m_planes[0], 0);
   assert(input.player.group && input.player.group->GetSource() == DVDOverlaySource::MENU);
   assert(!input.player.group->IsOverlayContainerFlushable());
   assert(input.player.group->m_overlays.size() == 1);
-  Video player;
-  player.container.items.push_back(input.player.group);
-  player.ProcessOverlays(nullptr, 1);
-  assert(player.m_renderManager.items.size() == 1 && "forced menus render with subtitles off");
-  auto child = player.m_renderManager.items.front();
+  CDVDOverlayContainer container;
+  CRenderer renderer;
+  container.items.push_back(input.player.group);
+  renderer.UpdateOverlays(container, 1, 0);
+  assert(renderer.m_buffers[0].size() == 1 && "forced menus render with subtitles off");
+  auto child = renderer.m_buffers[0].front().overlay_dvd;
   assert(child->GetSource() == DVDOverlaySource::MENU && "flattened menu is not a subtitle");
   assert(child->Clone()->GetSource() == DVDOverlaySource::MENU);
   // Exercise actual partial wipe/crop and the native image copy constructor.
@@ -680,7 +677,8 @@ static void native_overlay(void* handle, const BD_OVERLAY* ov) {
         program = program.replace('RGBA', body(bluray, 'static uint32_t build_rgba('))
         program = program.replace('METHODS', '\n'.join(
             declaration + body(bluray, signature) for declaration, signature in methods.items()))
-        program = program.replace('FLATTEN', body(video, 'void CVideoPlayerVideo::ProcessOverlays('))
+        overlay = (TREE/'xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp').read_text()
+        program = program.replace('FLATTEN', body(overlay, 'void CRenderer::UpdateOverlays('))
         program = program.replace('MENUEVENT', bluray.split('case BD_EVENT_MENU:',1)[1].split('case BD_EVENT_IDLE:',1)[0])
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
