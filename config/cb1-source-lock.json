@@ -420,6 +420,7 @@
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_Upscale_CNN_x2_M.glsl": "716e02098a68f0d648761f2b96b4dd139e1cb09b174bb369fca3aa34328fff7e",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_Upscale_CNN_x2_S.glsl": "4c53ec2e287908f7ee7bcb266b0170421626d663576468b7d7dafc62962649a4",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/Anime4K_Upscale_CNN_x2_VL.glsl": "5638fe31c37c151a3443fea3451a3ef91af073f4dbb9615f6c0d1e29db11493d",
+    "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/ArtCNN_C4F16.glsl": "5440c17fcb9bbd148b123973654d3c336759a37d3429d39d4af5419cec15e383",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/FSRCNNX_x2_8-0-4-1.glsl": "133e966a9a405d6c47dc2694bea9b6eede7c92db74d2be53d9aafc6ccc2e208f",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/PROVENANCE.txt": "8eda74d77c08cc571098b4379bc5aebf1cfdf56a6abc50c0dbad1e0e2a5dfb8f",
     "projects/Generic/kodi/guisettings.xml": "2704fef2639d7751689d8cd8a5f8ec2a0e87212b261a4c0fc9be72a690ee67a1",
@@ -938,7 +939,8 @@
     "tests/cb1/test_tv_led_mode_rejection.py": "68d811b6d21256f13740f33f041740c99b6dfbd5c8a5d4c4524da68b0b6107e4",
     "tests/cb1/test_tv_profile_admission.py": "0faf9054808a9a4cc3afb58ed269ed4383c6bebefc5133bcae2eced4001a8ee5",
     "tests/cb1/test_tv_profile_visibility.py": "6441df82f3c7bd58ad35085530135169dac81bdc87a4da626ff73d8063ebfe00",
-    "tests/cb1/test_upscaler_adapter.py": "745a92b087d10d5140e7b8569c921c39e613a9fa87a624b4dc66b12e0795fcb9",
+    "tests/cb1/artcnn_shader.cpp": "b8d1544923751e080a15dc818c3b14207f18b098776419c10c7e55f5edd4628c",
+    "tests/cb1/test_upscaler_adapter.py": "6f1170ed0492960b8cfaa0e719fc061d09ba62a886cf5437da9e04fda1946fbb",
     "tests/cb1/test_upscaler_folder.py": "753496489f2f02b8173ac6b5f015ba4f1d649454d6c0cf73f5cf5c87f2a6dda7",
     "tests/cb1/test_upscaler_independent_contract.py": "2458e964c818d11ae95230e688be7ede313f8a7171531e0b21ea9906f4856a72",
     "tests/cb1/test_upscaler_policy.py": "f6b63b4968254c904f68ca4c18b94aeccaacfe49d3e581f134bc0073d08c4d98",
@@ -1014,6 +1016,7 @@
     "packages/mediacenter/kodi/cb1-v2/0136-open-video-calibration-from-output-formats.patch": "4e4c4fa36679b12aef1458fecb6e4d985b013d86e805379df98dcd89ff3c6692",
     "packages/mediacenter/kodi/cb1-v2/0137-mvhevc-48fps-playback.patch": "fa229982e1a3c91dc6f00b1c7b1717575012883d615275b73fbdd2471fde00b7",
     "packages/mediacenter/kodi/cb1-v2/0138-mvhevc-reuse-packed-buffers.patch": "d26e732f2ddd4266c8e3c1c2411b03245bc93ebdc288e142dd0ec8bb4aa4186d",
+    "packages/mediacenter/kodi/cb1-v2/0139-artcnn-upscaler.patch": "b57b87aba5f77817511361825cfa3d4bae84f4ed4d2014f652a495b8429db8cc",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {

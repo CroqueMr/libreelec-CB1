@@ -9,6 +9,25 @@ from test_native_video_source import TREE
 
 
 class UpscalerAdapter(unittest.TestCase):
+    def test_artcnn_executes_on_gles_compute(self):
+        prefix = os.environ.get("FFMPEG_TEST_PREFIX")
+        if not prefix:
+            self.skipTest("Pinned libplacebo test prefix is required")
+        root = Path(prefix)
+        fixture = Path(__file__).with_name("artcnn_shader.cpp")
+        repository = fixture.resolve().parents[2]
+        shader = repository / "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/ArtCNN_C4F16.glsl"
+        headers = TREE / "xbmc/cores/VideoPlayer/VideoRenderers"
+        with tempfile.TemporaryDirectory() as work:
+            binary = Path(work) / "artcnn"
+            subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
+                            "-I" + str(headers), "-I" + str(root / "include"),
+                            str(fixture), "-L" + str(root / "lib"), "-lplacebo",
+                            "-lEGL", "-lGLESv2", "-o", str(binary)], check=True)
+            env = dict(os.environ, LD_LIBRARY_PATH=str(root / "lib"), EGL_PLATFORM="surfaceless",
+                       LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe")
+            subprocess.run([str(binary), str(shader)], env=env, check=True, timeout=60)
+
     def test_float_adapter_retains_signal(self):
         prefix = os.environ.get("FFMPEG_TEST_PREFIX")
         if not prefix:
