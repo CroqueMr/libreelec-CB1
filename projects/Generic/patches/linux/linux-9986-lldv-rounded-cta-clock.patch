@@ -13,22 +13,31 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
 index 305ea78..56384ee 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
-@@ -31,10 +31,12 @@ static bool dv_rx550(const struct dc_context *ctx)
- 		ctx->asic_id.chip_id == 0x699f; /* Polaris12 / Lexa */
+@@ -31,11 +31,20 @@ static bool dv_rx550(const struct dc_context *ctx)
+ 		(ctx->asic_id.chip_id == 0x699f ||	/* RX 550 */
+ 		 ctx->asic_id.chip_id == 0x6987);	/* RX 540X */
  }
  
 -static bool dv_rx550_mode(const struct drm_display_mode *mode)
-+static bool dv_rx550_mode(const struct drm_display_mode *mode, bool lldv)
++static bool dv_rx550_mode(const struct dc_context *ctx,
++			  const struct drm_display_mode *mode, bool lldv)
  {
- 	return mode->hdisplay == 3840 && mode->vdisplay == 2160 &&
+-	return mode->hdisplay == 3840 && mode->vdisplay == 2160 &&
 -		mode->clock == 296703 && drm_match_cea_mode(mode) == 93;
-+		(mode->clock == 296703 ||
-+		 (lldv && drm_dvbridge_lldv_fractional_clock(mode->clock))) &&
-+		drm_match_cea_mode(mode) == 93;
++	const unsigned int vic = drm_match_cea_mode(mode);
++
++	/* RX 550: only CTA-93 23.976 Hz was validated. */
++	if (ctx->asic_id.chip_id == 0x699f)
++		return vic == 93 && (mode->clock == 296703 ||
++			(lldv && drm_dvbridge_lldv_fractional_clock(mode->clock)));
++	/* RX 540X: CTA 93/94/95 (23.976-30 Hz). */
++	if (!lldv && mode->clock == DRM_DVBRIDGE_LLDV_MIN_CLOCK)
++		return false;
++	return drm_dvbridge_lldv_timing(vic, mode->clock);
  }
  
  static bool dv_display_supported(enum dce_version version)
-@@ -333,8 +335,8 @@ static bool lldv_sink_supported(const struct dvbridge_sink_caps *caps,
+@@ -333,8 +342,8 @@ static bool lldv_sink_supported(const struct dvbridge_sink_caps *caps,
  {
  	const unsigned int vic = drm_match_cea_mode(mode);
  
@@ -39,7 +48,7 @@ index 305ea78..56384ee 100644
  }
  
  static u32 dv_lldv_native_formats(const struct drm_display_info *info,
-@@ -384,12 +386,12 @@ u32 amdgpu_dm_lldv_native_formats(struct drm_connector *connector)
+@@ -384,12 +393,12 @@ u32 amdgpu_dm_lldv_native_formats(struct drm_connector *connector)
  		return 0;
  	formats = dv_lldv_native_formats(&connector->display_info,
  		dvbridge_parse_edid(edid->data, edid->length));
@@ -57,21 +66,22 @@ index 305ea78..56384ee 100644
  		formats &= ~BIT(AMDGPU_LLDV_444_10);
  	return formats;
  }
-@@ -446,7 +448,7 @@ int amdgpu_dm_dv_configure_stream(struct dc_stream_state *stream,
+@@ -446,7 +455,7 @@ int amdgpu_dm_dv_configure_stream(struct dc_stream_state *stream,
  
  	if (!link.requested)
  		return 0;
 -	if (rx550 && !dv_rx550_mode(mode))
-+	if (rx550 && !dv_rx550_mode(mode, lldv))
++	if (rx550 && !dv_rx550_mode(stream->ctx, mode, lldv))
  		return -EOPNOTSUPP;
  	if (state->hdr10_deep_color || (lldv && (state->dv_standard ||
  	    (state->lldv_format != 1 && !native) || state->base.hdr10plus_metadata)))
-@@ -682,7 +684,7 @@ int amdgpu_dm_dv_atomic_check(struct drm_atomic_commit *state)
+@@ -682,7 +691,8 @@ int amdgpu_dm_dv_atomic_check(struct drm_atomic_commit *state)
  		    stream->signal != SIGNAL_TYPE_HDMI_TYPE_A ||
  		    !stream->avi_infopacket.valid || !stream->vsp_infopacket.valid ||
  		    /* Recheck the DC raster after global validation, not only the plane. */
 -		    (dv_rx550(stream->ctx) && !dv_rx550_mode(&cs->mode)) ||
-+		    (dv_rx550(stream->ctx) && !dv_rx550_mode(&cs->mode, stream->dv_low_latency)) ||
++		    (dv_rx550(stream->ctx) &&
++		     !dv_rx550_mode(stream->ctx, &cs->mode, stream->dv_low_latency)) ||
  		    stream->timing.flags.INTERLACE ||
  		    stream->timing.timing_3d_format != TIMING_3D_FORMAT_NONE ||
  		    stream->timing.h_border_left || stream->timing.h_border_right ||
