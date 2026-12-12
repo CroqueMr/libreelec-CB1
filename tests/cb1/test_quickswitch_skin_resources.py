@@ -89,7 +89,10 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertEqual(values['primary'], '$VAR[DVPanelMode]')
         self.assertEqual(values['secondaryCaption'], '$LOCALIZE[43875]')
         caption = layout.find("./include[@name='DVColumnHeading']//control[label='$PARAM[secondaryCaption]']")
-        self.assertEqual(caption.findtext('font'), 'CB1.InfoLeadCompact')
+        circuit = layout.find("./include[@name='DVColumnHeading']//control[label='$PARAM[primaryCaption]']")
+        for style in ('font', 'fitfont'):
+            self.assertIsNotNone(circuit.findtext(style))
+            self.assertEqual(caption.findtext(style), circuit.findtext(style))
         self.assertEqual(caption.findtext('aligny'), 'center')
         self.assertEqual(values['secondary'], '$VAR[DVPanelProfile]')
         self.assertEqual(values['valueAlign'], 'right')
