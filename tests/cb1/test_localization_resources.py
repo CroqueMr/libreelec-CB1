@@ -27,6 +27,8 @@ def placeholders(text):
 class LocalizationTests(unittest.TestCase):
     def test_fragment_integrity(self):
         source = catalog(TREE)
+        model_names = {41370}  # ArtCNN C4F16 has the same spelling in every locale.
+        self.assertEqual(source[41370], "ArtCNN C4F16")
         fragments = sorted((ROOT / 'language').glob('resource.language.*/strings.po'))
         self.assertEqual(len(fragments), 74)
         inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656}
@@ -59,7 +61,7 @@ class LocalizationTests(unittest.TestCase):
                 } else set()
                 dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
                 player_info = {43844, 43875, 43876}
-                self.assertEqual(ids, (inventory - folder_upscaling - policy_labels) | native_fixes |
+                self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | dolby_transport | player_info | (
                                      {43849} if path.parent.name in {'resource.language.fr_fr',

@@ -14,6 +14,8 @@ class LegacyUpscalerAdmission(unittest.TestCase):
         menu = body((TREE / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text(), 'int UpscalerUnavailable(')
         policy = body((renderer / 'ExternalUpscaler.cpp').read_text(),
                       'bool ExternalSkipsMinorUpscaling(')
+        cnn = body((renderer / 'UpscalerSettings.h').read_text(), 'constexpr bool CnnEnlargement(')
+        methods = body((TREE / 'xbmc/cores/VideoSettings.h').read_text(), 'enum ESCALINGMETHOD')
         program = r"""
 #include <cassert>
 #include <optional>
@@ -26,6 +28,7 @@ namespace KODI::VIDEO::UPSCALER {
 constexpr int KODI_DEFAULT=-1;
 constexpr bool Enlarges(float w,float h,float tw,float th) { return tw>w || th>h; }
 constexpr bool UsesShaderHooks(int) { return true; }
+constexpr bool CnnEnlargement(float width, float height, float targetWidth, float targetHeight) @CNN@
 bool ExternalSupportsSignal(int,int signal) { return signal>=0; }
 struct Slot { std::string label; };
 std::array<Slot,2>& Manifest() {
@@ -38,12 +41,12 @@ struct Rect { float w,h; float Width() const { return w; } float Height() const 
 struct VideoStreamInfo { bool valid=true; int width=704,height=480; Rect SrcRect{704,480}, DestRect{1920,1080}; };
 enum class VideoOutputType {SDR,HDR10,HDR10Plus,HLG};
 struct VideoProcessingInfo { struct { unsigned flags=0; } output; struct { int transfer=AVCOL_TRC_BT709, primaries=AVCOL_PRI_BT709; bool fullRange=false; } tags; std::optional<VideoOutputType> outputType=VideoOutputType::SDR; int sourceBits=8; };
-enum ESCALINGMETHOD { Dummy };
+enum ESCALINGMETHOD METHODS;
 struct CApplicationPlayer { bool Supports(ESCALINGMETHOD) const { return true; } };
 int UpscalerUnavailable(int method,const VideoStreamInfo& stream,const VideoProcessingInfo& video,const CApplicationPlayer& player) BODY
 int main() {
   VideoStreamInfo stream; VideoProcessingInfo video; CApplicationPlayer player;
-  for(int m:{23,24,21,22}) {
+  for(int m:{23,24,21,22,static_cast<int>(VS_SCALINGMETHOD_ARTCNN)}) {
     video.tags={AVCOL_TRC_SMPTE170M,AVCOL_PRI_SMPTE170M,false}; assert(!UpscalerUnavailable(m,stream,video,player));
     video.tags={AVCOL_TRC_GAMMA28,AVCOL_PRI_BT470BG,false}; assert(!UpscalerUnavailable(m,stream,video,player));
     video.tags={AVCOL_TRC_IEC61966_2_1,AVCOL_PRI_BT709,true}; assert(!UpscalerUnavailable(m,stream,video,player));
@@ -60,10 +63,12 @@ int main() {
   assert(UpscalerUnavailable(24,stream,video,player)==41530);
   KODI::VIDEO::UPSCALER::Manifest()[1].label="Another external preset";
   assert(!UpscalerUnavailable(24,stream,video,player));
+  assert(UpscalerUnavailable(VS_SCALINGMETHOD_ARTCNN,stream,video,player)==41524);
   video.output.flags=1; assert(!UpscalerUnavailable(-1,stream,video,player));
+  assert(UpscalerUnavailable(VS_SCALINGMETHOD_ARTCNN,stream,video,player)==41524);
   assert(UpscalerUnavailable(23,stream,video,player)==41530);
 }
-""".replace('BODY',menu).replace('POLICY',policy)
+""".replace('BODY',menu).replace('POLICY',policy).replace('@CNN@',cnn).replace('METHODS',methods)
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'test.cpp'; source.write_text(program)
             binary=Path(tmp)/'test'
