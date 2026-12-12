@@ -93,6 +93,7 @@ struct CRenderManager{
  Slot m_Queue[3];std::deque<int> m_queued,m_discard,m_free;
  bool m_discMenuBufferInvalidated=false;
  int m_presentsource=1,m_presentsourcePast=0,m_presentstep=PRESENT_FRAME,m_QueueSize=3;
+ bool m_presentedOverlaysValid=true;
  bool m_cb1PresentPending=true,m_cb1OutputPending=true;
  std::deque<int> observed;
  void ReleaseDiscardedBuffers(bool){}
@@ -108,6 +109,7 @@ int main(){
  assert(retained.m_discMenuBufferInvalidated);
  assert(retained.m_presentstep==PRESENT_FRAME && retained.m_presentsource==1);
  assert(retained.m_cb1PresentPending);
+ assert(retained.m_presentedOverlaysValid);
  assert(!retained.m_clockSync.m_cb1Phase && retained.m_clockSync.offset==0);
  assert(retained.m_clockSync.resets==1 && retained.m_dvdClock.resets==1);
  std::mutex mutex;std::unique_lock lock(mutex);
@@ -120,6 +122,7 @@ int main(){
   assert(!dropped.m_aiFullscreenRequested && !dropped.m_aiGuiReady);
   assert(dropped.m_presentstep==PRESENT_IDLE && dropped.m_presentsource==0);
   assert((dropped.m_free==std::deque<int>{1,2}));
+  assert(!dropped.m_presentedOverlaysValid);
   assert(dropped.m_clockSync.resets==1 && dropped.m_dvdClock.resets==1);
   assert(!dropped.Select(lock));
  }
