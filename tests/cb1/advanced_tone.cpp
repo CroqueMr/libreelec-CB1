@@ -438,7 +438,16 @@ int main()
   assert(pl_cb1_hdr_mapping_valid(adaptiveBase) && pl_cb1_hdr_mapping_active(adaptiveBase));
   assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 10) == 10);
   assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 4000) == 4000);
-  assert(std::abs(pl_cb1_hdr_mapping_sample(adaptiveBase, 1000) - 1978.2f) < 0.1f);
+  assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 1000) == 2000);
+  assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 990) <
+         pl_cb1_hdr_mapping_sample(adaptiveBase, 999));
+  auto dimAdaptive = adaptiveBase;
+  dimAdaptive.source_peak = 80;
+  assert(pl_cb1_hdr_mapping_sample(dimAdaptive, 80) == 80);
+  auto brightAdaptive = adaptiveBase;
+  brightAdaptive.source_peak = 3000;
+  brightAdaptive.dynamic.fallback_peak = 3000;
+  assert(pl_cb1_hdr_mapping_sample(brightAdaptive, 3000) == 3000);
 
   dynamic.baseCurve = BaseCurve::DynamicExpansion;
   dynamic.dynamicExpansion = DynamicExpansionSettings{.05f, .5f, true};
@@ -498,7 +507,14 @@ int main()
     progressive.source_peak = 2001;
     assert(std::abs(beforeLimit - pl_cb1_hdr_mapping_sample(progressive, 1400)) < 1);
     progressive.source_peak = 1000;
-    assert(pl_cb1_hdr_mapping_sample(progressive, 1000) > 1800);
+    assert(pl_cb1_hdr_mapping_sample(progressive, 1000) == 2000);
+    assert(pl_cb1_hdr_mapping_sample(progressive, 950) <
+           pl_cb1_hdr_mapping_sample(progressive, 990));
+    progressive.dynamic.strength = .5f;
+    const auto midStrength = pl_cb1_hdr_mapping_sample(progressive, 1000);
+    assert(midStrength == 1500);
+    progressive.dynamic.strength = 0;
+    assert(pl_cb1_hdr_mapping_sample(progressive, 1000) == 1000);
   }
   auto aboveTarget = initialExpansion;
   aboveTarget.expansion_start = .7f;

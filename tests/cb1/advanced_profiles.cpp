@@ -458,18 +458,20 @@ int main(int argc,char** argv)
   {
     BaseCurve base;
     float startRatio, masteringPeak, scenePeak;
+    bool reachesTarget;
   };
   const ExpansionPreview scenes[] = {
-      {BaseCurve::AdaptativeHdr, 0, 4000, 1000},
-      {BaseCurve::DynamicExpansion, .05f, 4000, 1000},
-      {BaseCurve::DynamicExpansion, .30f, 1000, 301},
-      {BaseCurve::DynamicExpansion, .70f, 1000, 701},
-      {BaseCurve::DynamicExpansion, .70f, 1000, 750},
-      {BaseCurve::DynamicExpansion, .70f, 1000, 760},
-      {BaseCurve::DynamicExpansion, .70f, 1000, 1999},
-      {BaseCurve::DynamicExpansion, .70f, 1000, 2001},
+      {BaseCurve::AdaptativeHdr, 0, 4000, 1000, true},
+      {BaseCurve::DynamicExpansion, .05f, 4000, 1000, false},
+      {BaseCurve::DynamicExpansion, .30f, 1000, 301, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 701, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 750, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 760, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 1000, true},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 1999, true},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 2001, true},
   };
-  for (const auto& [base, startRatio, masteringPeak, scenePeak] : scenes)
+  for (const auto& [base, startRatio, masteringPeak, scenePeak, reachesTarget] : scenes)
   {
     expansion.baseCurve = base;
     expansion.dynamicExpansion = base == BaseCurve::DynamicExpansion ?
@@ -490,8 +492,15 @@ int main(int argc,char** argv)
     const auto preview = service.Handle(simulated, true);
     assert(preview["ok"] && preview["sourcePeakNits"] == scenePeak && !preview["representative"]);
     const auto renderBase = HdrBase(adaptive, 2000, scenePeak);
+    const auto& points = preview["sourcePoints"];
+    const auto peakPoint = std::ranges::find_if(points, [scenePeak](const auto& point) {
+      return point[0] == scenePeak;
+    });
+    assert(peakPoint != points.end());
+    if (reachesTarget)
+      assert((*peakPoint)[1] == adaptive.targetNits);
     float previous = 0;
-    for (const auto& point : preview["sourcePoints"])
+    for (const auto& point : points)
     {
       const auto input = point[0].get<float>();
       const auto output = point[1].get<float>();
