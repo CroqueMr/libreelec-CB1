@@ -1,0 +1,198 @@
+From cc3327ca58a345ffcf60106ae8c9e10ffd67fa71 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 12 Dec 2026 18:37:56 +0100
+Subject: [PATCH] kodi: link video calibration from both output settings panels
+
+Route both shortcuts through the native calibration action and preserve the Kodi profile lock. The Studio operation requires an authenticated session and cannot select a window or modify an HDMI format.
+---
+ system/cb1-studio/index.html                  |  5 +++-
+ system/cb1-studio/studio-language.js          | 13 +++++++++
+ system/cb1-studio/studio.js                   |  8 +++++-
+ xbmc/dialogs/DVPlaybackModes.cpp              | 28 ++++++++++++++++++-
+ xbmc/dialogs/DVPlaybackModes.h                |  1 +
+ .../httprequesthandler/CB1StudioSystem.cpp    |  4 +--
+ .../httprequesthandler/HTTPStudioHandler.cpp  |  8 ++++++
+ 7 files changed, 62 insertions(+), 5 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 8e1bbe2..af542bf 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -302,7 +302,10 @@
+       <div id="settings-groups" class="settings-grid"></div>
+     </section>
+     <section id="display" class="page" hidden>
+-      <div class="page-heading"><h1>Display &amp; output settings</h1><p id="output-settings-status" class="muted" role="status"></p></div>
++      <div class="page-heading">
++        <div><h1>Display &amp; output settings</h1><p id="output-settings-status" class="muted" role="status"></p></div>
++        <div class="actions"><button id="open-video-calibration" type="button">Video calibration on Kodi</button></div>
++      </div>
+       <div class="panel display-panel display-output-panel">
+         <div><h2>Video output formats</h2><div id="output-settings"></div></div>
+         <div><h2>Active signal</h2><div id="output-active-signal"></div></div>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index d4e37de..fb80a83 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -518,3 +518,16 @@ const bootOnceFrench = {
+ };
+ Object.assign(studioTranslations.fr_fr, bootOnceFrench);
+ Object.assign(studioTranslations.fr_ca, bootOnceFrench);
++
++for(const [locale,label] of Object.entries({
++  de_de:"Videokalibrierung in Kodi", es_es:"Calibración de vídeo en Kodi",
++  fr_fr:"Calibration vidéo sur Kodi", fr_ca:"Calibration vidéo sur Kodi",
++  hu_hu:"Videokalibrálás a Kodiban", it_it:"Calibrazione video su Kodi",
++  ja_jp:"Kodi のビデオキャリブレーション", ko_kr:"Kodi 비디오 보정",
++  nl_nl:"Videokalibratie in Kodi", pl_pl:"Kalibracja obrazu w Kodi",
++  pt_br:"Calibração de vídeo no Kodi", pt_pt:"Calibração de vídeo no Kodi",
++  ru_ru:"Калибровка видео в Kodi", tr_tr:"Kodi’de video kalibrasyonu",
++  zh_cn:"在 Kodi 中校准视频", zh_tw:"在 Kodi 上校正視訊"
++})) {
++  studioTranslations[locale]['Video calibration on Kodi']=label;
++}
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 15b94cf..a00b940 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -475,7 +475,7 @@ function startStudio() {
+   const routes=['SDR → SDR','SDR → HDR','HDR → SDR','HDR → HDR'],families=['SDR','Dolby Vision','HDR10','HDR10+','HLG'];
+   const call=createApi((url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(30000)}));
+   const ownerOps=new Set(['studioState','state','playback','bypass','capabilities','resolve','validate','assign','saveProfileRules',
+-    'apply','receipt','cancel','update','delete','settingsRead','settingsApply','liveStart','liveUpdate','liveCompare','liveRestore','liveReceipt','liveSave','circuitChoices','circuitSwitch']);
++    'apply','receipt','cancel','update','delete','settingsRead','settingsApply','openVideoCalibration','liveStart','liveUpdate','liveCompare','liveRestore','liveReceipt','liveSave','circuitChoices','circuitSwitch']);
+   let ownerTail=Promise.resolve(),signedIn=false,ownerRecovering=false,checkingSession=false;
+   function api(op,args={}){
+     if(!ownerOps.has(op))return call(op,args);
+@@ -509,6 +509,12 @@ function startStudio() {
+   const handle=fn=>async e=>{try{await fn(e);}catch(err){const busy=ownerBusy(err);notice(t(busy?ownerCommandRefused:err.message),!busy);}};
+   const bind=(id,fn,event='click')=>$(id).addEventListener(event,handle(fn));
+   bind('dismiss-notice',()=>notice(''));
++  bind('open-video-calibration',async event=>{
++    const button=event.currentTarget;
++    button.disabled=true;
++    try{await api('openVideoCalibration');}
++    finally{button.disabled=false;}
++  });
+   function download(name,content,type){
+     const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));
+     a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index d12652a..5d3baf3 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -4,6 +4,7 @@
+ #include "FileItem.h"
+ #include "FileItemList.h"
+ #include "GUIUserMessages.h"
++#include "GUIPassword.h"
+ #include "ServiceBroker.h"
+ #include "cores/DataCacheCore.h"
+ #include "application/ApplicationComponents.h"
+@@ -3413,6 +3414,7 @@ void ShowOutputFormats()
+     dialog->Reset();
+     dialog->SetHeading(StudioStrings().Get(43852));
+     const auto settings=CServiceBroker::GetSettingsComponent()->GetSettings();
++    const auto calibration = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_GUICALIBRATION);
+     const bool estuary=settings->GetString(CSettings::SETTING_LOOKANDFEEL_SKIN)=="skin.estuary";
+     dialog->SetUseDetails(!estuary);
+     dialog->SetProperty("CB1.LldvStatus", StudioStrings().Get(43859)+"\n"+ActiveOutputSummary());
+@@ -3433,13 +3435,25 @@ void ShowOutputFormats()
+         item.SetProperty("disabled",true);
+       dialog->Add(item);
+     }
++    if (calibration)
++      dialog->Add(CFileItem(StudioStrings().Get(calibration->GetLabel())));
+     dialog->SetSelected(focused);
+     dialog->Open();
+     for (const char* key : {"CB1.LldvStatus", "CB1.LldvDetails", "CB1.LldvDetailLabels",
+                             "CB1.LldvDetailValues", "CB1.LldvDetailNote"})
+       dialog->SetProperty(key,CVariant{});
+     focused=dialog->GetSelectedItem();
+-    if (!dialog->IsConfirmed() || focused<0 || static_cast<size_t>(focused)>=items.size())
++    if (!dialog->IsConfirmed() || focused < 0)
++      return;
++
++    const auto selected = static_cast<size_t>(focused);
++    if (calibration && selected == items.size())
++    {
++      if (!CDVPlaybackModes::OpenVideoCalibration())
++        continue;
++      return;
++    }
++    if (selected >= items.size())
+       return;
+ 
+     const auto& row=items[focused];
+@@ -3486,6 +3500,18 @@ void ShowOutputFormats()
+ }
+ } // namespace
+ 
++bool CDVPlaybackModes::OpenVideoCalibration()
++{
++  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
++  const auto calibration = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_GUICALIBRATION);
++  if (!calibration || !calibration->IsEnabled() ||
++      !g_passwordManager.CheckSettingLevelLock(calibration->GetLevel(), true))
++    return false;
++
++  calibration->OnSettingAction(calibration);
++  return true;
++}
++
+ void CDVPlaybackModes::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
+ {
+   if (setting && setting->GetId()=="dvbridge.configureprofile") ConfigureProfile();
+diff --git a/xbmc/dialogs/DVPlaybackModes.h b/xbmc/dialogs/DVPlaybackModes.h
+index 6166494..8d6c50b 100644
+--- a/xbmc/dialogs/DVPlaybackModes.h
++++ b/xbmc/dialogs/DVPlaybackModes.h
+@@ -26,6 +26,7 @@ public:
+   static void SetStudioLiveAccess(bool allowed);
+   static void CancelStudioLiveEdit();
+   static bool ConfigureProfile();
++  static bool OpenVideoCalibration();
+   static std::string DefaultPlaybackLabel();
+   static DVBRIDGE::OutputSelectors EffectivePlaybackDefaults();
+   static DVBRIDGE::OutputTransport DefaultDolbyVisionTransport();
+diff --git a/xbmc/network/httprequesthandler/CB1StudioSystem.cpp b/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
+index 6a20c4c..eb9522c 100644
+--- a/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
++++ b/xbmc/network/httprequesthandler/CB1StudioSystem.cpp
+@@ -186,12 +186,12 @@ UpdateJobs g_updateJobs;
+ 
+ bool SystemOperation(std::string_view op)
+ {
+-  return op == "systemStatus" || op == "systemJob";
++  return op == "systemStatus" || op == "systemJob" || op == "openVideoCalibration";
+ }
+ 
+ bool ValidSystemRequest(const Json& request)
+ {
+-  if (request["op"] == "systemStatus")
++  if (request["op"] == "systemStatus" || request["op"] == "openVideoCalibration")
+     return request.size() == 2;
+   const auto command = request.find("command");
+   if (command == request.end() || !command->is_string())
+diff --git a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+index f65ec05..71202a4 100644
+--- a/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
++++ b/xbmc/network/httprequesthandler/HTTPStudioHandler.cpp
+@@ -654,6 +654,14 @@ Json Dispatch(const Json& request)
+       });
+     return CB1::Studio::StartSystemJob(request);
+   }
++  if (op == "openVideoCalibration")
++    return OnNativeOwner([] {
++      // A Kodi profile PIN prompt must not hold the Studio owner queue open.
++      static KODI::MESSAGING::ThreadMessageCallback calibration{
++          [](void*) { CDVPlaybackModes::OpenVideoCalibration(); }, nullptr};
++      CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &calibration);
++      return Json{{"version", 1}, {"ok", true}};
++    });
+   if(op=="settingsRead" || op=="settingsApply")
+     return OnNativeOwner([request]{return CDVPlaybackModes::StudioSettingsRequest(request);});
+   if(op=="videoAnalyzer")return ReadVideoAnalyzer(request["seq"].get<uint64_t>(),
+-- 
+2.43.0
+

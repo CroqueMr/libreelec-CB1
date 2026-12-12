@@ -925,7 +925,7 @@
     "tests/cb1/test_studio_capture_offscreen.cpp": "d8667b487e605f2d8ad87eb4283d9930961481f6439c2cbffcb4b43efc322b18",
     "tests/cb1/test_studio_carrier_worker.py": "9246dec73d48263d50711501c0e5872d6fa064b44f5bd29846358a0f02675d42",
     "tests/cb1/test_studio_frame_peak.cjs": "940fb2cad815ce5f83569382b5ea5e50a511413efb5be995af21fa3ca9bdd4cb",
-    "tests/cb1/test_studio_http_contract.py": "a33c19f13089cec0ed93bd4819e5a7309982787f0c279e1cf52ca476868eb93a",
+    "tests/cb1/test_studio_http_contract.py": "4e4bd946450e6e210dd138f0fa98b6f205c835840c84bc5069015fb6c1f6e722",
     "tests/cb1/test_studio_live_controls.cjs": "5a0b75a0181fe0de41354d2a2faf5ee03e84136276341463f165ce03239d0d53",
     "tests/cb1/test_studio_live_edit.py": "0192006022a8ea6f4067af436ace1ad311f007314b2be2ba64cf584b5c9a8123",
     "tests/cb1/test_studio_logs.py": "375a549fc9e4f194149237ac7e3d90146e2d6fc7b4877bd8588fb2f075e28b98",
@@ -1011,6 +1011,7 @@
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9017-displayport-hdr10-link-check.patch": "ee17eef2e88a7633aca8b05e9c68edc8bb2f68e0dbf671da654aba1807146186",
     "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160",
     "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": "41c243c9a095c0be38a4e4729a6e39ae4abfd22a837d41d6c3392dba40b30c12",
+    "packages/mediacenter/kodi/cb1-v2/0136-open-video-calibration-from-output-formats.patch": "4e4c4fa36679b12aef1458fecb6e4d985b013d86e805379df98dcd89ff3c6692",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {
