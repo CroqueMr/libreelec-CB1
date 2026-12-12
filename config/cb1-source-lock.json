@@ -17,7 +17,7 @@
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "1d7820275d5317a80cd778cc765c5dcc00212a115af00b644f786fff109c2b4e",
     "README.md": "62c935bc021f14b006d62d4ddb234e8753b69f2c4fd7198d32101ac211c04f94",
-    "config/cb1-patch-index.json": "c3caad8385c31bb26b5556979a6e372fbf77bf9378ead5e3d37c75e74eff1d1c",
+    "config/cb1-patch-index.json": "15bb96a81d53639ffd77e264470bf3cf9f40d68dc6a97819d24b1c1cab81675b",
     "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "config/cb1-release/R1.4.1/cb1-update-build.json": "108775902566e650b88b7044fdbe9c9a8e54289a6fe31727aa690793d0663622",
@@ -1041,7 +1041,9 @@
     "projects/Generic/patches/linux/linux-9994-intel-displayport-hdr10-depth.patch": "4764c5696e6d4d857fd7acb8264a676c6cdfbe648740d5e07868bb0019ccfe9f",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9018-displayport-hdr10-link-check.patch": "90e954edbe98f8f3d71361f5b87e322aa4751fd4719da14a0abd88050414aa99",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9017-displayport-hdr10-link-check.patch": "ee17eef2e88a7633aca8b05e9c68edc8bb2f68e0dbf671da654aba1807146186",
-    "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160"
+    "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160",
+    "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": "41c243c9a095c0be38a4e4729a6e39ae4abfd22a837d41d6c3392dba40b30c12",
+    "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

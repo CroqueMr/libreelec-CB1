@@ -2569,5 +2569,13 @@
       "xbmc/cores/VideoPlayer/test/CMakeLists.txt": "Register the subtitle overlay test fixture.",
       "xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp": "Exercise pause, timing, forced captions, and bitmap groups."
     }
+  },
+  "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": {
+    "owner": "Keep the audio device open during an active pause when keep-alive is enabled.",
+    "files": {
+      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp": "Preserve pause on reconfigure and notify the sink on resume.",
+      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp": "Honor Off during pause and keep the normal stop timeout.",
+      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.h": "Track a pause independently of streaming."
+    }
   }
 }
