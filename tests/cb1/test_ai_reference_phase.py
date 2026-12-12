@@ -77,6 +77,7 @@ struct CRenderManager {
  bool m_aiQueueReady=true,m_showVideo=true,m_aiFullscreenRequested=false,m_aiGuiReady=true;
  double m_aiStartPts=1000,m_displayLatency=50000,m_presentpts=0,m_fps=30;
  int m_presentsource=1,m_presentsourcePast=-1,m_presentstep=PRESENT_READY,m_lateframes=0;
+ bool m_presentedOverlaysValid=false;
  std::atomic<int> m_QueueSkip{0};
  bool m_forceNext=false;Event m_presentevent;
  void UpdateDisplayLatency(){}

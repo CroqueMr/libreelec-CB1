@@ -2552,5 +2552,22 @@
     "files": {
       "src/nvidia-modeset/src/nvkms-hdmi.c": "Require the sink VSC extended colorimetry capability for guarded DP HDR10."
     }
+  },
+  "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": {
+    "owner": "Refresh subtitles at presentation while preserving CB1 subtitle clocks.",
+    "files": {
+      "xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp": "Use the shared overlay renderer for WebOS.",
+      "xbmc/cores/VideoPlayer/MediaPipelineWebOS.h": "Remove the old WebOS overlay queue and duplicate subtitle settings.",
+      "xbmc/cores/VideoPlayer/VideoPlayer.cpp": "Give RenderManager the overlay container and invalidate subtitle presentation on seek.",
+      "xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp": "Select overlays at presentation instead of decoded-frame submission.",
+      "xbmc/cores/VideoPlayer/VideoPlayerVideo.h": "Share subtitle settings with RenderManager.",
+      "xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp": "Use the shared overlay owner in both WebOS player configurations.",
+      "xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp": "Select at the current subtitle clock and compare the presented overlay selection across queue slots.",
+      "xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h": "Own shared subtitle settings and weak references to the last displayed selection.",
+      "xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp": "Refresh overlays at the presented timestamp and discard pre-seek subtitle state.",
+      "xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h": "Share subtitle controls and track whether the selected frame has a usable presentation time.",
+      "xbmc/cores/VideoPlayer/test/CMakeLists.txt": "Register the subtitle overlay test fixture.",
+      "xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp": "Exercise pause, timing, forced captions, and bitmap groups."
+    }
   }
 }

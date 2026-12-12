@@ -1,0 +1,907 @@
+From 3a7918198526f102846720e7b49891ab37d6be79 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 12 Dec 2026 12:00:13 +0100
+Subject: [PATCH] VideoPlayer: refresh displayed subtitle overlays while paused
+
+Adapt CroqueMr/xbmc#173 by CorentinB. Preserve source-specific subtitle clocks and invalidate the GUI when the overlay selection changes, independently of reused video queue slots.
+---
+ xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp |  51 +----
+ xbmc/cores/VideoPlayer/MediaPipelineWebOS.h   |  12 --
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        |   9 +-
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   |  58 +-----
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.h     |  15 +-
+ xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp   |   7 +-
+ .../VideoRenderers/OverlayRenderer.cpp        |  61 ++++++
+ .../VideoRenderers/OverlayRenderer.h          |  12 +-
+ .../VideoRenderers/RenderManager.cpp          |  34 ++--
+ .../VideoRenderers/RenderManager.h            |  11 +-
+ xbmc/cores/VideoPlayer/test/CMakeLists.txt    |   1 +
+ .../VideoPlayer/test/TestOverlayRenderer.cpp  | 185 ++++++++++++++++++
+ 12 files changed, 298 insertions(+), 158 deletions(-)
+ create mode 100644 xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp
+
+diff --git a/xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp b/xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp
+index e0b70d2..a5c6255 100644
+--- a/xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp
++++ b/xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp
+@@ -15,7 +15,6 @@
+ #include "DVDCodecs/DVDCodecs.h"
+ #include "DVDCodecs/DVDFactoryCodec.h"
+ #include "DVDDemuxers/DVDDemuxUtils.h"
+-#include "DVDOverlayContainer.h"
+ #include "Interface/TimingConstants.h"
+ #include "Process/ProcessInfo.h"
+ #include "ServiceBroker.h"
+@@ -172,7 +171,6 @@ CMediaPipelineWebOS::CMediaPipelineWebOS(CProcessInfo& processInfo,
+                                          CRenderManager& renderManager,
+                                          CDVDClock& clock,
+                                          CDVDMessageQueue& parent,
+-                                         CDVDOverlayContainer& overlay,
+                                          const bool hasAudio)
+   : CThread("MediaPipelineWebOS"),
+     m_mediaAPIs(std::make_unique<StarfishMediaAPIs>()),
+@@ -182,7 +180,6 @@ CMediaPipelineWebOS::CMediaPipelineWebOS(CProcessInfo& processInfo,
+     m_processInfo(processInfo),
+     m_renderManager(renderManager),
+     m_clock(clock),
+-    m_overlayContainer(overlay),
+     m_hasAudio(hasAudio)
+ {
+   m_messageQueueAudio.Init();
+@@ -561,22 +558,22 @@ double CMediaPipelineWebOS::GetCurrentPts() const
+ 
+ void CMediaPipelineWebOS::EnableSubtitle(const bool enable)
+ {
+-  m_subtitle = enable;
++  m_renderManager.SetSubtitlesEnabled(enable);
+ }
+ 
+ bool CMediaPipelineWebOS::IsSubtitleEnabled() const
+ {
+-  return m_subtitle;
++  return m_renderManager.IsSubtitlesEnabled();
+ }
+ 
+ double CMediaPipelineWebOS::GetSubtitleDelay() const
+ {
+-  return m_subtitleDelay;
++  return m_renderManager.GetSubtitleDelay();
+ }
+ 
+ void CMediaPipelineWebOS::SetSubtitleDelay(const double delay)
+ {
+-  m_subtitleDelay = delay;
++  m_renderManager.SetSubtitleDelay(delay);
+ }
+ 
+ bool CMediaPipelineWebOS::Load(CDVDStreamInfo videoHint, CDVDStreamInfo audioHint)
+@@ -1271,45 +1268,6 @@ bool CMediaPipelineWebOS::FeedVideoData(const std::shared_ptr<CDVDMsg>& msg)
+   return true;
+ }
+ 
+-void CMediaPipelineWebOS::ProcessOverlays(const double pts) const
+-{
+-  std::vector<std::shared_ptr<CDVDOverlay>> overlays;
+-  std::scoped_lock<CCriticalSection> lock(m_overlayContainer);
+-
+-  const double subtitlePts = pts - m_subtitleDelay;
+-  m_overlayContainer.CleanUp(subtitlePts);
+-  const double fileOffset = m_overlayContainer.GetSubtitleFileTimeOffset();
+-  const auto overlayPts = [&](const CDVDOverlay& overlay) {
+-    return overlay.ToOverlayPts(overlay.bForced ? pts : subtitlePts, fileOffset);
+-  };
+-
+-  // Check all overlays and render those that should be rendered, based on time and forced
+-  // Both forced and subs should check timing
+-  for (const std::shared_ptr<CDVDOverlay>& overlay : *m_overlayContainer.GetOverlays())
+-  {
+-    if (!overlay->bForced && !m_subtitle)
+-      continue;
+-
+-    const double pts2 = overlayPts(*overlay);
+-
+-    if (overlay->iPTSStartTime <= pts2 &&
+-        (overlay->iPTSStopTime > pts2 || overlay->iPTSStopTime == 0LL))
+-    {
+-      if (overlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
+-        overlays.insert(overlays.end(), static_cast<CDVDOverlayGroup&>(*overlay).m_overlays.begin(),
+-                        static_cast<CDVDOverlayGroup&>(*overlay).m_overlays.end());
+-      else
+-        overlays.push_back(overlay);
+-    }
+-  }
+-
+-  for (const std::shared_ptr<CDVDOverlay>& overlay : overlays)
+-  {
+-    const double pts2 = overlayPts(*overlay);
+-    m_renderManager.AddOverlay(overlay, pts2);
+-  }
+-}
+-
+ unsigned int CMediaPipelineWebOS::GetQueueCapacity(const StreamType type) const
+ {
+   if (type == StreamType::VIDEO)
+@@ -1676,7 +1634,6 @@ void CMediaPipelineWebOS::PlayerCallback(int32_t type, const int64_t numValue, c
+     {
+       m_pts = std::chrono::nanoseconds(numValue);
+       const double pts = GetCurrentPts();
+-      ProcessOverlays(pts);
+       if (!m_flushed)
+         m_started = true;
+       m_picture.dts = pts;
+diff --git a/xbmc/cores/VideoPlayer/MediaPipelineWebOS.h b/xbmc/cores/VideoPlayer/MediaPipelineWebOS.h
+index 034c0d0..8c02af5 100644
+--- a/xbmc/cores/VideoPlayer/MediaPipelineWebOS.h
++++ b/xbmc/cores/VideoPlayer/MediaPipelineWebOS.h
+@@ -40,7 +40,6 @@ struct PipelineGStreamerElements;
+ class CAEEncoderFFmpeg;
+ class CBitstreamConverter;
+ class CRenderManager;
+-class CDVDOverlayContainer;
+ class CDVDAudioCodec;
+ class StarfishMediaAPIs;
+ 
+@@ -140,14 +139,12 @@ public:
+    * @param renderManager Reference to the render manager.
+    * @param clock Reference to the clock for timing.
+    * @param parent Parent message queue for control messages.
+-   * @param overlay Overlay container for subtitle rendering.
+    * @param hasAudio True if audio stream is present, false otherwise.
+    */
+   explicit CMediaPipelineWebOS(CProcessInfo& processInfo,
+                                CRenderManager& renderManager,
+                                CDVDClock& clock,
+                                CDVDMessageQueue& parent,
+-                               CDVDOverlayContainer& overlay,
+                                bool hasAudio);
+ 
+   /**
+@@ -366,12 +363,6 @@ private:
+    */
+   bool FeedVideoData(const std::shared_ptr<CDVDMsg>& msg);
+ 
+-  /**
+-   * @brief Render subtitle and overlay graphics at given timestamp.
+-   * @param pts Presentation timestamp in seconds.
+-   */
+-  void ProcessOverlays(double pts) const;
+-
+   /**
+    * @brief Feed an audio packet to the media API.
+    * @param msg Demux packet wrapped in a CDVDMsg.
+@@ -486,8 +477,6 @@ private:
+   std::atomic<bool> m_stalled{false};
+   std::atomic<bool> m_loaded{false};
+   std::atomic<bool> m_flushed{false};
+-  std::atomic<bool> m_subtitle{false};
+-  std::atomic<double> m_subtitleDelay{0.0};
+   std::atomic<bool> m_needsTranscode{false};
+   std::atomic<std::chrono::nanoseconds> m_pts{std::chrono::nanoseconds(0)};
+   VideoPicture m_picture{};
+@@ -512,7 +501,6 @@ private:
+   CProcessInfo& m_processInfo;
+   CRenderManager& m_renderManager;
+   CDVDClock& m_clock;
+-  CDVDOverlayContainer& m_overlayContainer;
+   std::atomic<bool> m_hasAudio{true};
+ 
+   std::mutex m_audioDeviceMutex;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index 8bb23ad..9a7df71 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -767,9 +767,8 @@ void CVideoPlayer::CreatePlayers()
+   if (m_players_created)
+     return;
+ 
+-  m_VideoPlayerVideo =
+-      std::make_unique<CVideoPlayerVideo>(&m_clock, &m_overlayContainer, m_messenger,
+-                                          m_renderManager, *m_processInfo, m_messageQueueTimeSize);
++  m_VideoPlayerVideo = std::make_unique<CVideoPlayerVideo>(&m_clock, m_messenger, m_renderManager,
++                                                           *m_processInfo, m_messageQueueTimeSize);
+   m_VideoPlayerAudio = std::make_unique<CVideoPlayerAudio>(&m_clock, m_messenger, *m_processInfo,
+                                                            m_messageQueueTimeSize);
+   m_VideoPlayerSubtitle =
+@@ -810,7 +809,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
+     m_pDemuxer(nullptr),
+     m_pSubtitleDemuxer(nullptr),
+     m_pCCDemuxer(nullptr),
+-    m_renderManager(m_clock, this)
++    m_renderManager(m_clock, this, m_overlayContainer)
+ {
+   m_players_created = false;
+ 
+@@ -5803,7 +5802,7 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
+ 
+   // drop queued pre-seek frames to avoid starving RenderManager's buffer pool so post-seek overlays/subtitles do not get dropped
+   if (sync)
+-    m_renderManager.DiscardBuffer();
++    m_renderManager.DiscardBuffer(true);
+ 
+ #if defined(HAVE_LIBBLURAY) && defined(BD_BDJ_PRESENTATION_TIMING)
+   if (IsBlurayInput())
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index 9db9d5a..b9dfa81 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -21,7 +21,6 @@
+ 
+ #include "DVDCodecs/DVDCodecUtils.h"
+ #include "DVDCodecs/DVDFactoryCodec.h"
+-#include "DVDCodecs/Overlay/DVDOverlay.h"
+ #include "DVDCodecs/Video/DVDVideoCodecFFmpeg.h"
+ #include "ServiceBroker.h"
+ #include "cores/DataCacheCore.h"
+@@ -72,7 +71,6 @@ public:
+ };
+ 
+ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
+-                                     CDVDOverlayContainer* pOverlayContainer,
+                                      CDVDMessageQueue& parent,
+                                      CRenderManager& renderManager,
+                                      CProcessInfo& processInfo,
+@@ -84,13 +82,10 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
+     m_renderManager(renderManager)
+ {
+   m_pClock = pClock;
+-  m_pOverlayContainer = pOverlayContainer;
+   m_speed = DVD_PLAYSPEED_NORMAL;
+ 
+-  m_bRenderSubs = false;
+   m_paused = false;
+   m_syncState = IDVDStreamPlayer::SYNC_STARTING;
+-  m_iSubtitleDelay = 0;
+   m_iLateFrames = 0;
+   m_iDroppedRequest = 0;
+   m_fForcedAspectRatio = 0;
+@@ -628,7 +623,7 @@ void CVideoPlayerVideo::Process()
+         m_renderManager.ShowVideo(false);
+       }
+ 
+-      m_renderManager.DiscardBuffer();
++      m_renderManager.DiscardBuffer(true);
+       FlushMessages();
+       drain = DrainState::Idle;
+     }
+@@ -1073,55 +1068,6 @@ void CVideoPlayerVideo::Flush(bool sync)
+   m_bAbortOutput = true;
+ }
+ 
+-void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
+-{
+-  VecOverlays overlays;
+-
+-  {
+-    std::unique_lock lock(*m_pOverlayContainer);
+-
+-    // Cleanup, visibility and rendering must agree on the subtitle clock.
+-    const double subtitlePts = pts - m_iSubtitleDelay;
+-    if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+-      m_pOverlayContainer->CleanUp(subtitlePts);
+-
+-    const double fileOffset = m_pOverlayContainer->GetSubtitleFileTimeOffset();
+-    const auto overlayPts = [&](const CDVDOverlay& overlay) {
+-      return overlay.ToOverlayPts(overlay.bForced ? pts : subtitlePts, fileOffset);
+-    };
+-
+-    VecOverlays* pVecOverlays = m_pOverlayContainer->GetOverlays();
+-    auto it = pVecOverlays->begin();
+-
+-    //Check all overlays and render those that should be rendered, based on time and forced
+-    //Both forced and subs should check timing
+-    while (it != pVecOverlays->end())
+-    {
+-      std::shared_ptr<CDVDOverlay>& pOverlay = *it++;
+-      if(!pOverlay->bForced && !m_bRenderSubs)
+-        continue;
+-
+-      const double pts2 = overlayPts(*pOverlay);
+-
+-      if((pOverlay->iPTSStartTime <= pts2 && (pOverlay->iPTSStopTime > pts2 || pOverlay->iPTSStopTime == 0LL)))
+-      {
+-        if(pOverlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
+-          overlays.insert(overlays.end(),
+-                          static_cast<CDVDOverlayGroup&>(*pOverlay).m_overlays.begin(),
+-                          static_cast<CDVDOverlayGroup&>(*pOverlay).m_overlays.end());
+-        else
+-          overlays.push_back(pOverlay);
+-      }
+-    }
+-
+-    for(it = overlays.begin(); it != overlays.end(); ++it)
+-    {
+-      const double pts2 = overlayPts(**it);
+-      m_renderManager.AddOverlay(*it, pts2);
+-    }
+-  }
+-}
+-
+ #ifdef HAVE_DVBRIDGE
+ bool CVideoPlayerVideo::HandleDVPlaybackFailure(const VideoPicture* picture)
+ {
+@@ -1345,8 +1291,6 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
+     return OUTPUT_AGAIN;
+   }
+ 
+-  ProcessOverlays(pPicture, pPicture->pts);
+-
+   EINTERLACEMETHOD deintMethod = EINTERLACEMETHOD::VS_INTERLACEMETHOD_NONE;
+   deintMethod = m_processInfo.GetVideoSettings().m_InterlaceMethod;
+   if (!m_processInfo.Supports(deintMethod))
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+index 42eb02e..fcc2c5f 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+@@ -11,7 +11,6 @@
+ #include "DVDClock.h"
+ #include "DVDCodecs/Video/DVDVideoCodec.h"
+ #include "DVDMessageQueue.h"
+-#include "DVDOverlayContainer.h"
+ #include "DVDStreamInfo.h"
+ #include "IVideoPlayer.h"
+ #include "PTSTracker.h"
+@@ -50,7 +49,6 @@ class CVideoPlayerVideo : public CThread, public IDVDStreamPlayerVideo
+ {
+ public:
+   CVideoPlayerVideo(CDVDClock* pClock,
+-                    CDVDOverlayContainer* pOverlayContainer,
+                     CDVDMessageQueue& parent,
+                     CRenderManager& renderManager,
+                     CProcessInfo& processInfo,
+@@ -66,10 +64,10 @@ public:
+   void SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority = 0) override;
+   void FlushMessages() override;
+ 
+-  void EnableSubtitle(bool bEnable) override { m_bRenderSubs = bEnable; }
+-  bool IsSubtitleEnabled() override { return m_bRenderSubs; }
+-  double GetSubtitleDelay() override { return m_iSubtitleDelay; }
+-  void SetSubtitleDelay(double delay) override { m_iSubtitleDelay = delay; }
++  void EnableSubtitle(bool enable) override { m_renderManager.SetSubtitlesEnabled(enable); }
++  bool IsSubtitleEnabled() override { return m_renderManager.IsSubtitlesEnabled(); }
++  double GetSubtitleDelay() override { return m_renderManager.GetSubtitleDelay(); }
++  void SetSubtitleDelay(double delay) override { m_renderManager.SetSubtitleDelay(delay); }
+   bool IsStalled() const override { return m_stalled; }
+   bool IsRewindStalled() const override { return m_rewindStalled; }
+   double GetCurrentPts() override;
+@@ -79,7 +77,6 @@ public:
+   void SetSpeed(int iSpeed) override;
+ 
+   // classes
+-  CDVDOverlayContainer* m_pOverlayContainer;
+   CDVDClock* m_pClock;
+ 
+ protected:
+@@ -109,7 +106,6 @@ protected:
+ #ifdef HAVE_DVBRIDGE
+   bool HandleDVPlaybackFailure(const VideoPicture* picture);
+ #endif
+-  void ProcessOverlays(const VideoPicture* pSource, double pts);
+   void OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVideoCodec> codec);
+ 
+   void ResetFrameRateCalc();
+@@ -117,8 +113,6 @@ protected:
+   int CalcDropRequirement(double pts);
+   void ResetSeekDrop();
+ 
+-  double m_iSubtitleDelay;
+-
+   int m_iLateFrames;
+   int m_iDroppedFrames;
+   int m_iDroppedRequest;
+@@ -132,7 +126,6 @@ protected:
+                              //this is increased exponentially from CVideoPlayerVideo::CalcFrameRate()
+ 
+   bool m_bFpsInvalid;        // needed to ignore fps (e.g. dvd stills)
+-  std::atomic<bool> m_bRenderSubs;
+   float m_fForcedAspectRatio;
+   int m_speed;
+ #ifdef HAVE_DVBRIDGE
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp b/xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp
+index 334467e..6c8883b 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp
+@@ -53,8 +53,8 @@ void CVideoPlayerWebOS::CreatePlayers()
+ 
+     if (!m_mediaPipelineWebOS)
+     {
+-      m_mediaPipelineWebOS = std::make_unique<CMediaPipelineWebOS>(
+-          *m_processInfo, m_renderManager, m_clock, m_messenger, m_overlayContainer, hasAudio);
++      m_mediaPipelineWebOS = std::make_unique<CMediaPipelineWebOS>(*m_processInfo, m_renderManager,
++                                                                   m_clock, m_messenger, hasAudio);
+       m_VideoPlayerVideo =
+           std::make_unique<CVideoPlayerVideoWebOS>(*m_mediaPipelineWebOS, *m_processInfo);
+       m_VideoPlayerAudio =
+@@ -67,8 +67,7 @@ void CVideoPlayerWebOS::CreatePlayers()
+   {
+     m_mediaPipelineWebOS = nullptr;
+     m_VideoPlayerVideo = std::make_unique<CVideoPlayerVideo>(
+-        &m_clock, &m_overlayContainer, m_messenger, m_renderManager, *m_processInfo,
+-        m_messageQueueTimeSize);
++        &m_clock, m_messenger, m_renderManager, *m_processInfo, m_messageQueueTimeSize);
+     m_VideoPlayerAudio = std::make_unique<CVideoPlayerAudio>(&m_clock, m_messenger, *m_processInfo,
+                                                              m_messageQueueTimeSize);
+   }
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+index 43a50c9..8d847a6 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp
+@@ -18,6 +18,8 @@
+ #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayLibass.h"
+ #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlaySpu.h"
+ #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayStereoUtils.h"
++#include "cores/VideoPlayer/DVDOverlayContainer.h"
++#include "cores/VideoPlayer/Interface/TimingConstants.h"
+ #include "guilib/GUIComponent.h"
+ #include "guilib/GUIWindowManager.h"
+ #include "settings/DisplaySettings.h"
+@@ -77,6 +79,65 @@ void CRenderer::AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index
+   m_buffers[index].push_back(e);
+ }
+ 
++void CRenderer::UpdateOverlays(CDVDOverlayContainer& container, double pts, int index)
++{
++  const bool enabled = m_subtitlesEnabled;
++  const double delay = m_subtitleDelay;
++  std::vector<SElement> overlays;
++  {
++    std::unique_lock lock(container);
++
++    // Keep cues until they expire on screen, not when a future frame is decoded.
++    if (pts != DVD_NOPTS_VALUE)
++      container.CleanUp(pts - delay);
++
++    const double fileOffset = container.GetSubtitleFileTimeOffset();
++    const auto overlayTime = [&](const CDVDOverlay& overlay) {
++      return overlay.ToOverlayPts(overlay.bForced ? pts : pts - delay, fileOffset);
++    };
++
++    for (const auto& overlay : *container.GetOverlays())
++    {
++      if (!overlay->bForced && !enabled)
++        continue;
++
++      const double overlayPts = overlayTime(*overlay);
++      if (pts == DVD_NOPTS_VALUE || overlay->iPTSStartTime > overlayPts ||
++          (overlay->iPTSStopTime != 0 && overlay->iPTSStopTime <= overlayPts))
++        continue;
++
++      const auto add = [&](const std::shared_ptr<CDVDOverlay>& item)
++      {
++        SElement element;
++        element.pts = overlayTime(*item);
++        element.overlay_dvd = item;
++        overlays.push_back(std::move(element));
++      };
++      if (overlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
++      {
++        for (const auto& item : static_cast<const CDVDOverlayGroup&>(*overlay).m_overlays)
++          add(item);
++      }
++      else
++        add(overlay);
++    }
++  }
++
++  std::unique_lock lock(m_section);
++  if (!std::equal(overlays.begin(), overlays.end(), m_lastOverlaySelection.begin(),
++                  m_lastOverlaySelection.end(),
++                  [](const SElement& next, const std::weak_ptr<CDVDOverlay>& last) {
++                    return next.overlay_dvd == last.lock();
++                  }))
++  {
++    m_lastOverlaySelection.clear();
++    for (const auto& element : overlays)
++      m_lastOverlaySelection.emplace_back(element.overlay_dvd);
++    MarkDirty();
++  }
++  m_buffers[index] = std::move(overlays);
++}
++
+ void CRenderer::Release(std::vector<SElement>& list)
+ {
+   list.clear();
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h
+index a48830d..f141595 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h
+@@ -25,6 +25,7 @@
+ typedef struct ass_image ASS_Image;
+ 
+ class CDVDOverlay;
++class CDVDOverlayContainer;
+ class CDVDOverlayLibass;
+ class CDVDOverlayImage;
+ class CDVDOverlaySpu;
+@@ -115,6 +116,11 @@ namespace OVERLAY {
+     void Notify(const Observable& obs, const ObservableMessage msg) override;
+ 
+     void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index);
++    void UpdateOverlays(CDVDOverlayContainer& container, double pts, int index);
++    void SetSubtitlesEnabled(bool enabled) { m_subtitlesEnabled = enabled; }
++    bool IsSubtitlesEnabled() const { return m_subtitlesEnabled; }
++    void SetSubtitleDelay(double delay) { m_subtitleDelay = delay; }
++    double GetSubtitleDelay() const { return m_subtitleDelay; }
+ 
+     /*!
+      * \brief Set the shift the disc asks the subtitle plane to carry, in video pixels.
+@@ -157,7 +163,7 @@ namespace OVERLAY {
+     /*!
+      * \brief True if any overlay in m_buffers[idx] is visible this frame.
+      *
+-     *  PGS/DVB and DVD SPU: ProcessOverlays only inserts at the visible PTS,
++     *  PGS/DVB and DVD SPU: UpdateOverlays only inserts at the visible PTS,
+      *  so any entry in m_buffers means visible.
+      *
+      *  libass (TEXT/SSA): the container is added once with no stop PTS and
+@@ -260,8 +266,12 @@ namespace OVERLAY {
+       POSRESINFO_SAVE_CHANGES = -2,
+     };
+ 
++    std::atomic_bool m_subtitlesEnabled{false};
++    std::atomic<double> m_subtitleDelay{0.0};
+     mutable CCriticalSection m_section;
+     std::vector<SElement> m_buffers[MAX_RENDER_BUFFERS + 1];
++    // Selection belongs to the displayed frame, while queue slots are recycled.
++    std::vector<std::weak_ptr<CDVDOverlay>> m_lastOverlaySelection;
+     std::map<unsigned int, std::shared_ptr<COverlay>> m_textureCache;
+     static unsigned int m_textureid;
+     CRect m_rv; // Frame size
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+index 52300e3..8c3c0e0 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -76,9 +76,10 @@ void CRenderManager::CClockSync::Reset()
+ #endif
+ }
+ 
+-CRenderManager::CRenderManager(CDVDClock &clock, IRenderMsg *player) :
+-  m_dvdClock(clock),
+-  m_playerPort(player)
++CRenderManager::CRenderManager(CDVDClock& clock, IRenderMsg* player, CDVDOverlayContainer& overlays)
++  : m_overlayContainer(overlays),
++    m_dvdClock(clock),
++    m_playerPort(player)
+ {
+ }
+ 
+@@ -336,6 +337,7 @@ bool CRenderManager::Configure()
+     m_discard.clear();
+     m_free.clear();
+     m_presentsource = 0;
++    m_presentedOverlaysValid = false;
+     m_presentsourcePast = -1;
+     for (int i=1; i < m_QueueSize; i++)
+       m_free.push_back(i);
+@@ -772,6 +774,9 @@ void CRenderManager::FrameMove()
+ 
+     m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
+     m_bRenderGUI = true;
++    m_overlays.UpdateOverlays(
++        m_overlayContainer,
++        m_presentedOverlaysValid ? m_Queue[m_presentsource].pts : DVD_NOPTS_VALUE, m_presentsource);
+   }
+ 
+   m_playerPort->UpdateGuiRender(IsGuiLayer() || !m_pRenderer->VideoBypassesFramebuffer() ||
+@@ -909,6 +914,7 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
+         m_discard.clear();
+         m_free.clear();
+         m_presentsource = 0;
++        m_presentedOverlaysValid = false;
+         m_presentsourcePast = -1;
+         m_presentstep = PRESENT_IDLE;
+ #ifdef HAVE_DVBRIDGE
+@@ -1705,19 +1711,6 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
+   return true;
+ }
+ 
+-void CRenderManager::AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts)
+-{
+-  int idx;
+-  {
+-    std::unique_lock lock(m_presentlock);
+-    if (m_free.empty())
+-      return;
+-    idx = m_free.front();
+-  }
+-  std::unique_lock lock(m_datalock);
+-  m_overlays.AddOverlay(std::move(o), pts, idx);
+-}
+-
+ bool CRenderManager::Supports(ERENDERFEATURE feature) const
+ {
+   std::unique_lock lock(m_statelock);
+@@ -1780,7 +1773,7 @@ int CRenderManager::WaitForBuffer(volatile std::atomic_bool& bStop,
+     }
+   }
+ 
+-  // make sure overlay buffer is released, this won't happen on AddOverlay
++  // Release the overlays retained by the buffer before it is reused.
+   m_overlays.Release(m_free.front());
+ 
+   // return buffer level
+@@ -1976,6 +1969,7 @@ void CRenderManager::PrepareNextRender()
+     m_presentstep = PRESENT_FLIP;
+     m_discard.push_back(m_presentsource);
+     m_presentsource = idx;
++    m_presentedOverlaysValid = true;
+     m_queued.pop_front();
+     if (m_discMenuOnly)
+     {
+@@ -1998,6 +1992,7 @@ void CRenderManager::PrepareNextRender()
+     m_presentstep = PRESENT_FLIP;
+     m_presentsourcePast = m_presentsource;
+     m_presentsource = m_queued.front();
++    m_presentedOverlaysValid = true;
+     m_queued.pop_front();
+     if (m_discMenuOnly)
+     {
+@@ -2013,9 +2008,12 @@ void CRenderManager::PrepareNextRender()
+   }
+ }
+ 
+-void CRenderManager::DiscardBuffer()
++void CRenderManager::DiscardBuffer(bool resetOverlays)
+ {
+   std::unique_lock lock2(m_presentlock);
++  // New cues after a seek must not expire against the pre-seek picture's timestamp.
++  if (resetOverlays)
++    m_presentedOverlaysValid = false;
+ #ifdef CB1_HAS_HDR10_AI
+   ResetHDR10AIQueue();
+ #endif
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
+index c93ddfd..fcf49cf 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
+@@ -82,7 +82,7 @@ protected:
+ class CRenderManager
+ {
+ public:
+-  CRenderManager(CDVDClock &clock, IRenderMsg *player);
++  CRenderManager(CDVDClock& clock, IRenderMsg* player, CDVDOverlayContainer& overlays);
+   virtual ~CRenderManager();
+ 
+   // Functions called from render thread
+@@ -126,7 +126,10 @@ public:
+ 
+   bool Configure(const VideoPicture& picture, float fps, unsigned int orientation, int buffers = 0);
+   bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
+-  void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts);
++  void SetSubtitlesEnabled(bool enabled) { m_overlays.SetSubtitlesEnabled(enabled); }
++  bool IsSubtitlesEnabled() const { return m_overlays.IsSubtitlesEnabled(); }
++  void SetSubtitleDelay(double delay) { m_overlays.SetSubtitleDelay(delay); }
++  double GetSubtitleDelay() const { return m_overlays.GetSubtitleDelay(); }
+   bool IsDiscMenuOnly() const { return m_discMenuOnly; }
+   void SetDiscMenuOnly(bool enabled);
+   void SetDiscMenuPage(std::shared_ptr<CDVDOverlayGroup> page);
+@@ -173,7 +176,7 @@ public:
+   /**
+    * Video player call this on flush in order to discard any queued frames
+    */
+-  void DiscardBuffer();
++  void DiscardBuffer(bool resetOverlays = false);
+ 
+   void SetDelay(int delay) { m_videoDelay = delay; }
+   int GetDelay() { return m_videoDelay; }
+@@ -226,6 +229,7 @@ protected:
+   //! Owns the video tap's private FBO; render-thread only, reset in UnInit
+   std::unique_ptr<KODI::RENDERING::CAPTURE::CCaptureBlit> m_captureBlit;
+   OVERLAY::CRenderer m_overlays;
++  CDVDOverlayContainer& m_overlayContainer;
+   std::atomic_bool m_discMenuOnly{false};
+   std::atomic_bool m_discMenuBufferInvalidated{false};
+   CCriticalSection m_discMenuLock;
+@@ -322,6 +326,7 @@ protected:
+   XbmcThreads::EndTime<> m_presentTimer;
+   bool m_forceNext = false;
+   int m_presentsource = 0;
++  bool m_presentedOverlaysValid{false};
+   int m_presentsourcePast = -1;
+   XbmcThreads::ConditionVariable m_presentevent;
+   CEvent m_flushEvent;
+diff --git a/xbmc/cores/VideoPlayer/test/CMakeLists.txt b/xbmc/cores/VideoPlayer/test/CMakeLists.txt
+index 340d74b..0fb29a0 100644
+--- a/xbmc/cores/VideoPlayer/test/CMakeLists.txt
++++ b/xbmc/cores/VideoPlayer/test/CMakeLists.txt
+@@ -2,6 +2,7 @@ set(SOURCES TestDVDSubtitlesLibass.cpp
+             TestExternalUpscaler.cpp
+             TestHDR10AIMemory.cpp
+             TestNativeStudioPeak.cpp
++            TestOverlayRenderer.cpp
+             TestOverlayRendererUtil.cpp
+             TestVideoCodecPictureFormat.cpp
+             TestVideoPlayer.cpp)
+diff --git a/xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp b/xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp
+new file mode 100644
+index 0000000..3691048
+--- /dev/null
++++ b/xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp
+@@ -0,0 +1,185 @@
++/*
++ *  Copyright (C) 2026 Team Kodi
++ *  This file is part of Kodi - https://kodi.tv
++ *
++ *  SPDX-License-Identifier: GPL-2.0-or-later
++ *  See LICENSES/README.md for more information.
++ */
++
++#include "ServiceBroker.h"
++#include "cores/VideoPlayer/DVDOverlayContainer.h"
++#include "cores/VideoPlayer/Interface/TimingConstants.h"
++#include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
++#include "guilib/GUIComponent.h"
++#include "guilib/GUIWindowManager.h"
++#include "windowing/WinSystem.h"
++
++#include <memory>
++#include <vector>
++
++#include <gtest/gtest.h>
++
++class TestOverlayRenderer : public testing::Test
++{
++  class WindowSystem : public CWinSystemBase
++  {
++  public:
++    bool CreateNewWindow(const std::string&, bool, RESOLUTION_INFO&) override { return true; }
++    bool ResizeWindow(int, int, int, int) override { return true; }
++    bool SetFullScreen(bool, RESOLUTION_INFO&, bool) override { return true; }
++    void Register(IDispResource*) override {}
++    void Unregister(IDispResource*) override {}
++  };
++
++  class GUI : public CGUIComponent
++  {
++  public:
++    GUI() : CGUIComponent(false)
++    {
++      m_pWindowManager = std::make_unique<CGUIWindowManager>();
++      CServiceBroker::RegisterGUI(this);
++    }
++  };
++
++  void SetUp() override
++  {
++    m_previousWindowSystem = CServiceBroker::GetWinSystem();
++    m_previousGUI = CServiceBroker::GetGUI();
++    CServiceBroker::RegisterWinSystem(&m_windowSystem);
++    m_gui = std::make_unique<GUI>();
++  }
++
++  void TearDown() override
++  {
++    m_gui.reset();
++    if (m_previousGUI)
++      CServiceBroker::RegisterGUI(m_previousGUI);
++    if (m_previousWindowSystem)
++      CServiceBroker::RegisterWinSystem(m_previousWindowSystem);
++    else
++      CServiceBroker::UnregisterWinSystem();
++  }
++
++  WindowSystem m_windowSystem;
++  CWinSystemBase* m_previousWindowSystem{};
++  CGUIComponent* m_previousGUI{};
++  std::unique_ptr<GUI> m_gui;
++};
++
++namespace
++{
++class TestRenderer : public OVERLAY::CRenderer
++{
++public:
++  VecOverlays Selected(int index) const
++  {
++    VecOverlays result;
++    for (const auto& element : m_buffers[index])
++      result.push_back(element.overlay_dvd);
++    return result;
++  }
++
++  double Timestamp(int index, size_t overlay) const { return m_buffers[index][overlay].pts; }
++};
++
++std::shared_ptr<CDVDOverlay> Cue(DVDOverlayType type, double start, double stop)
++{
++  auto cue = std::make_shared<CDVDOverlay>(type);
++  cue->iPTSStartTime = start;
++  cue->iPTSStopTime = stop;
++  return cue;
++}
++} // namespace
++
++TEST_F(TestOverlayRenderer, RefreshPausedSubtitles)
++{
++  for (const auto type : {DVDOVERLAY_TYPE_TEXT, DVDOVERLAY_TYPE_SSA, DVDOVERLAY_TYPE_IMAGE})
++  {
++    CDVDOverlayContainer container;
++    TestRenderer renderer;
++    const auto first = Cue(type, 9000000, 11000000);
++    container.ProcessAndAddOverlayIfValid(first);
++    renderer.SetSubtitlesEnabled(true);
++    renderer.UpdateOverlays(container, 10000000, 0);
++    ASSERT_EQ(renderer.Selected(0), VecOverlays{first});
++
++    renderer.SetSubtitlesEnabled(false);
++    renderer.UpdateOverlays(container, 10000000, 0);
++    EXPECT_TRUE(renderer.Selected(0).empty());
++
++    renderer.SetSubtitlesEnabled(true);
++    renderer.UpdateOverlays(container, 10000000, 0);
++    ASSERT_EQ(renderer.Selected(0), VecOverlays{first});
++    EXPECT_DOUBLE_EQ(renderer.Timestamp(0, 0), 10000000);
++
++    container.ClearSubtitles();
++    renderer.UpdateOverlays(container, 10000000, 0);
++    EXPECT_TRUE(renderer.Selected(0).empty());
++
++    const auto second = Cue(type, 8000000, 12000000);
++    container.ProcessAndAddOverlayIfValid(second);
++    renderer.UpdateOverlays(container, 10000000, 0);
++    ASSERT_EQ(renderer.Selected(0), VecOverlays{second});
++    EXPECT_DOUBLE_EQ(renderer.Timestamp(0, 0), 10000000);
++
++    renderer.UpdateOverlays(container, 10500000, 1);
++    EXPECT_EQ(renderer.Selected(1), VecOverlays{second});
++    renderer.SetSubtitlesEnabled(false);
++    renderer.UpdateOverlays(container, 10500000, 1);
++    EXPECT_TRUE(renderer.Selected(1).empty());
++  }
++}
++
++TEST_F(TestOverlayRenderer, UsesPresentedTimestampAndPreservesForcedOverlays)
++{
++  CDVDOverlayContainer container;
++  TestRenderer renderer;
++  const auto current = Cue(DVDOVERLAY_TYPE_IMAGE, 7000000, 9000000);
++  const auto future = Cue(DVDOVERLAY_TYPE_IMAGE, 12000000, 14000000);
++  const auto forced = Cue(DVDOVERLAY_TYPE_IMAGE, 10000000, 11000000);
++  forced->bForced = true;
++  forced->SetDiscMenu(true);
++  container.ProcessAndAddOverlayIfValid(current);
++  container.ProcessAndAddOverlayIfValid(future);
++  container.ProcessAndAddOverlayIfValid(forced);
++  renderer.SetSubtitleDelay(2000000);
++  renderer.SetSubtitlesEnabled(true);
++
++  renderer.UpdateOverlays(container, 10000000, 0);
++  ASSERT_EQ(renderer.Selected(0), (VecOverlays{current, forced}));
++  EXPECT_DOUBLE_EQ(renderer.Timestamp(0, 0), 8000000);
++  EXPECT_DOUBLE_EQ(renderer.Timestamp(0, 1), 10000000);
++
++  renderer.SetSubtitlesEnabled(false);
++  renderer.UpdateOverlays(container, 10000000, 0);
++  EXPECT_EQ(renderer.Selected(0), VecOverlays{forced});
++  renderer.SetSubtitlesEnabled(true);
++  renderer.UpdateOverlays(container, 10000000, 0);
++  EXPECT_EQ(renderer.Selected(0), (VecOverlays{current, forced}));
++
++  renderer.UpdateOverlays(container, 11000000, 0);
++  EXPECT_TRUE(renderer.Selected(0).empty());
++  renderer.UpdateOverlays(container, DVD_NOPTS_VALUE, 0);
++  EXPECT_TRUE(renderer.Selected(0).empty());
++  renderer.UpdateOverlays(container, 14000000, 1);
++  EXPECT_EQ(renderer.Selected(1), VecOverlays{future});
++}
++
++TEST_F(TestOverlayRenderer, RefreshesBitmapGroups)
++{
++  CDVDOverlayContainer container;
++  TestRenderer renderer;
++  auto group = std::make_shared<CDVDOverlayGroup>();
++  group->iPTSStartTime = 9000000;
++  group->iPTSStopTime = 11000000;
++  group->m_overlays = {Cue(DVDOVERLAY_TYPE_IMAGE, 9000000, 11000000),
++                       Cue(DVDOVERLAY_TYPE_IMAGE, 9000000, 11000000)};
++  container.ProcessAndAddOverlayIfValid(group);
++  renderer.SetSubtitlesEnabled(true);
++  renderer.UpdateOverlays(container, 10000000, 0);
++  EXPECT_EQ(renderer.Selected(0), group->m_overlays);
++
++  renderer.SetSubtitlesEnabled(false);
++  renderer.UpdateOverlays(container, 10000000, 0);
++  EXPECT_TRUE(renderer.Selected(0).empty());
++}
+-- 
+2.43.0
+

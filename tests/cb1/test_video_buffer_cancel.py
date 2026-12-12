@@ -8,7 +8,7 @@ class VideoBufferCancelTests(unittest.TestCase):
     def test_cancelled_buffer_wait_aborts_while_real_timeouts_stay_visible(self):
         output=body((TREE/'xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp').read_text(),
                     'CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(')
-        wait=output[output.index('  int buffer = m_renderManager.WaitForBuffer('):output.index('  ProcessOverlays(')]
+        wait=output[output.index('  int buffer = m_renderManager.WaitForBuffer('):output.index('  EINTERLACEMETHOD deintMethod')]
         execute(r'''
 #include <cassert>
 enum{OUTPUT_NORMAL,OUTPUT_ABORT,OUTPUT_DROPPED,OUTPUT_AGAIN,LOGWARNING};

@@ -83,11 +83,12 @@ int main() {
         player = TREE / 'xbmc/cores/VideoPlayer'
         methods = {
             'SUBTITLE_PROCESS': ('VideoPlayerSubtitle.cpp', 'void CVideoPlayerSubtitle::Process('),
-            'VIDEO_OVERLAYS': ('VideoPlayerVideo.cpp', 'void CVideoPlayerVideo::ProcessOverlays('),
-            'WEBOS_OVERLAYS': ('MediaPipelineWebOS.cpp', 'void CMediaPipelineWebOS::ProcessOverlays('),
+            'UPDATE_OVERLAYS': ('VideoRenderers/OverlayRenderer.cpp',
+                                'void CRenderer::UpdateOverlays('),
         }
         code = r'''
 #include <cassert>
+#include <algorithm>
 #include <cmath>
 #include <mutex>
 #include <utility>
@@ -130,47 +131,35 @@ struct CVideoPlayerSubtitle
   double m_lastPts{DVD_NOPTS_VALUE};
   void Process(double pts, double offset) SUBTITLE_PROCESS
 };
-struct VideoPicture {};
-struct IDVDStreamPlayer { enum { SYNC_INSYNC }; };
-struct CVideoPlayerVideo
+using CDVDOverlayContainer = Container;
+unsigned dirty = 0;
+void MarkDirty() { ++dirty; }
+struct CRenderer
 {
-  Container* m_pOverlayContainer;
-  int m_syncState{IDVDStreamPlayer::SYNC_INSYNC};
-  double m_iSubtitleDelay{DVD_MSEC_TO_TIME(250)};
-  bool m_bRenderSubs{true};
-  struct RenderManager
+  struct SElement
   {
-    std::vector<std::pair<DVDOverlaySource, double>> clocks;
-    void AddOverlay(const std::shared_ptr<CDVDOverlay>& overlay, double pts)
-    {
-      clocks.emplace_back(overlay->GetSource(), pts);
-    }
-  } m_renderManager;
-  void ProcessOverlays(const VideoPicture* pSource, double pts) VIDEO_OVERLAYS
-};
-using CCriticalSection = std::recursive_mutex;
-struct CMediaPipelineWebOS
-{
-  Container& m_overlayContainer;
+    std::shared_ptr<CDVDOverlay> overlay_dvd;
+    double pts{};
+  };
+  bool m_subtitlesEnabled{true};
   double m_subtitleDelay{DVD_MSEC_TO_TIME(250)};
-  bool m_subtitle{true};
-  mutable CVideoPlayerVideo::RenderManager m_renderManager;
-  void ProcessOverlays(double pts) const WEBOS_OVERLAYS
+  std::mutex m_section;
+  std::vector<SElement> m_buffers[2];
+  std::vector<std::weak_ptr<CDVDOverlay>> m_lastOverlaySelection;
+  void UpdateOverlays(CDVDOverlayContainer& container, double pts, int index) UPDATE_OVERLAYS
 };
-void CheckClocks(const CVideoPlayerVideo::RenderManager& renderer, double pts, double titleTime)
+void CheckClocks(const std::vector<CRenderer::SElement>& overlays, double pts, double titleTime)
 {
-  const auto& clocks = renderer.clocks;
-  assert(clocks.size() == 2);
-  assert(clocks[0].first == DVDOverlaySource::MENU && clocks[0].second == pts);
-  assert(clocks[1].first == DVDOverlaySource::SUBTITLE);
-  assert(clocks[1].second == titleTime && "libass must receive the title clock");
+  assert(overlays.size() == 2);
+  assert(overlays[0].overlay_dvd->GetSource() == DVDOverlaySource::MENU && overlays[0].pts == pts);
+  assert(overlays[1].overlay_dvd->GetSource() == DVDOverlaySource::SUBTITLE);
+  assert(overlays[1].pts == titleTime && "libass must receive the title clock");
 }
 int main()
 {
   Container container;
   CVideoPlayerSubtitle subtitles{&container};
-  CVideoPlayerVideo video{&container};
-  CMediaPipelineWebOS webos{container};
+  CRenderer renderer;
   auto graphic = std::make_shared<CDVDOverlay>(DVDOVERLAY_TYPE_IMAGE);
   graphic->bForced = true;
   graphic->SetDiscMenu(true);
@@ -181,14 +170,23 @@ int main()
   {
     const double pts = DVD_SEC_TO_TIME(discTime);
     const double titleTime = DVD_SEC_TO_TIME(5.0);
-    subtitles.Process(titleTime, titleTime - pts + video.m_iSubtitleDelay);
-    video.m_renderManager.clocks.clear();
-    video.ProcessOverlays(nullptr, pts);
+    subtitles.Process(titleTime, titleTime - pts + renderer.m_subtitleDelay);
+    renderer.UpdateOverlays(container, pts, 0);
+    CheckClocks(renderer.m_buffers[0], pts, titleTime);
 
-    CheckClocks(video.m_renderManager, pts, titleTime);
-    webos.m_renderManager.clocks.clear();
-    webos.ProcessOverlays(pts);
-    CheckClocks(webos.m_renderManager, pts, titleTime);
+    // Every fresh slot can see the same ASS track, including its blank intervals.
+    const auto previousDirty = dirty;
+    renderer.m_buffers[1].clear();
+    renderer.UpdateOverlays(container, pts, 1);
+    CheckClocks(renderer.m_buffers[1], pts, titleTime);
+    assert(dirty == previousDirty && "a change of frame slot does not change the overlay");
+    renderer.m_subtitlesEnabled = false;
+    renderer.UpdateOverlays(container, pts, 1);
+    assert(renderer.m_buffers[1].size() == 1 && renderer.m_buffers[1][0].overlay_dvd == graphic);
+    assert(dirty == previousDirty + 1 && "turning off text removes it while paused");
+    renderer.m_subtitlesEnabled = true;
+    renderer.UpdateOverlays(container, DVD_NOPTS_VALUE, 1);
+    assert(renderer.m_buffers[1].empty() && "discard captions until a post-seek frame is selected");
   }
 }
 '''
