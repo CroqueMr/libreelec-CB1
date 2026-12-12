@@ -115,10 +115,29 @@ int main()
   Check(output, 102, 0x77, 0x77);
   assert(packer.Drain(output, false) == 0);
 
+  // The renderer may retain a packed frame across another pack and a seek.
+  auto* held = av_frame_clone(output);
+  assert(held);
   Fill(decoded, 9, 103, 0x88, AV_STEREO3D_VIEW_LEFT);
+  assert(packer.Push(decoded, output, 9, false) == 0);
+  assert(packer.Drain(output, false) == 1);
+  Check(output, 103, 0x88, 0x88);
+  assert(held->buf[0]->data != output->buf[0]->data);
+  Check(held, 102, 0x77, 0x77);
+  const auto* recyclable = output->buf[0]->data;
+
+  Fill(decoded, 9, 104, 0x99, AV_STEREO3D_VIEW_LEFT);
+  assert(packer.Push(decoded, output, 9, false) == 0);
+  assert(packer.Drain(output, false) == 1);
+  Check(output, 104, 0x99, 0x99);
+  assert(output->buf[0]->data == recyclable);
+
+  Fill(decoded, 9, 105, 0x88, AV_STEREO3D_VIEW_LEFT);
   assert(packer.Push(decoded, output, 9, false) == 0);
   packer.Reset();
   assert(packer.Drain(output, false) == 0); // seek discards the previous epoch
+  Check(held, 102, 0x77, 0x77);
+  av_frame_free(&held);
   av_frame_free(&output);
   av_frame_free(&decoded);
 }
