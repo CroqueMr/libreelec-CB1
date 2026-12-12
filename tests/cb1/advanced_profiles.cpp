@@ -445,6 +445,72 @@ int main(int argc,char** argv)
     assert(expand ? gray>.25f : gray<.25f);
   }
 
+  Curve adaptive;
+  adaptive.name = "HDR expansion";
+  adaptive.route = Route::HdrToHdr10;
+  adaptive.targetNits = 2000;
+  adaptive.curveEnabled = false;
+  adaptive.advanced.emplace();
+  auto& expansion = *adaptive.advanced;
+  expansion.tonalRanges.emplace();
+  expansion.conversionPreset = true;
+  struct ExpansionPreview
+  {
+    BaseCurve base;
+    float startRatio, masteringPeak, scenePeak;
+    bool reachesTarget;
+  };
+  const ExpansionPreview scenes[] = {
+      {BaseCurve::AdaptativeHdr, 0, 4000, 1000, true},
+      {BaseCurve::DynamicExpansion, .05f, 4000, 1000, false},
+      {BaseCurve::DynamicExpansion, .30f, 1000, 301, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 701, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 750, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 760, false},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 1000, true},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 1999, true},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 2001, true},
+  };
+  for (const auto& [base, startRatio, masteringPeak, scenePeak, reachesTarget] : scenes)
+  {
+    expansion.baseCurve = base;
+    expansion.dynamicExpansion = base == BaseCurve::DynamicExpansion ?
+        std::optional{DynamicExpansionSettings{startRatio, 1, true}} : std::nullopt;
+    expansion.previewDynamicSceneNits = scenePeak;
+    expansion.previewDynamicFallbackNits = masteringPeak;
+    expansion.previewDynamicAverageNits = 80;
+    auto simulated = request;
+    simulated["circuit"] = "hdr10-native";
+    simulated["domainNits"] = 10000;
+    simulated["blackNits"] = 0;
+    simulated["samples"] = 4096;
+    simulated["dynamicPeakNits"] = {scenePeak, masteringPeak, 80};
+    simulated["profile"] = {
+        {"name", adaptive.name}, {"route", 3}, {"targetNits", 2000},
+        {"curveEnabled", false}, {"points", Json::array()}, {"tweaks", Json::object()},
+        {"advanced", CB1::ToneCurves::detail::EncodeAdvanced(expansion)}};
+    const auto preview = service.Handle(simulated, true);
+    assert(preview["ok"] && preview["sourcePeakNits"] == scenePeak && !preview["representative"]);
+    const auto renderBase = HdrBase(adaptive, 2000, scenePeak);
+    const auto& points = preview["sourcePoints"];
+    const auto peakPoint = std::ranges::find_if(points, [scenePeak](const auto& point) {
+      return point[0] == scenePeak;
+    });
+    assert(peakPoint != points.end());
+    if (reachesTarget)
+      assert((*peakPoint)[1] == adaptive.targetNits);
+    float previous = 0;
+    for (const auto& point : points)
+    {
+      const auto input = point[0].get<float>();
+      const auto output = point[1].get<float>();
+      const auto gpuLutSample = SampleNativeBaseLuma(renderBase, nullptr, input / 10000, 10000) * 10000;
+      assert(std::abs(output - gpuLutSample) < .02f);
+      assert(std::isfinite(output) && output + .001f >= previous);
+      previous = output;
+    }
+  }
+
   Snapshot saved;
   assert(library.Read(saved) && saved.Find(c.id)->advanced==c.advanced &&
          saved.Assigned(CurveCircuit::Hdr10Native)->id==c.id);
