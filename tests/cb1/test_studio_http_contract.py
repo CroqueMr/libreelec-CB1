@@ -20,26 +20,21 @@ class StudioHTTP(unittest.TestCase):
         network=(TREE/'xbmc/network/NetworkServices.cpp').read_text()
         self.assertIn('RegisterRequestHandler(&m_httpStudioHandler)',network)
         self.assertIn('UnregisterRequestHandler(&m_httpStudioHandler)',network)
-    def test_calibration_shortcuts_reuse_the_protected_kodi_action(self):
+    def test_display_target_replaces_calibration_shortcuts(self):
         native = (TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         settings = (TREE/'system/settings/settings.xml').read_text()
         self.assertIn('id="videoscreen.guicalibration" type="action" label="214"', settings)
         menu = body(native, 'void ShowOutputFormats()')
-        self.assertLess(menu.index('selected == items.size()'), menu.index('items[focused]'))
-        self.assertIn('CDVPlaybackModes::OpenVideoCalibration()', menu)
-        action = body(native, 'bool CDVPlaybackModes::OpenVideoCalibration()')
-        self.assertIn('SETTING_VIDEOSCREEN_GUICALIBRATION', action)
-        self.assertLess(action.index('CheckSettingLevelLock'), action.index('OnSettingAction'))
-        handler = (TREE/'xbmc/network/httprequesthandler/HTTPStudioHandler.cpp').read_text()
-        dispatch = body(handler, 'Json Dispatch(')
-        shortcut = dispatch[dispatch.index('if (op == "openVideoCalibration")'):]
-        self.assertIn('CDVPlaybackModes::OpenVideoCalibration()', shortcut)
-        system = (TREE/'xbmc/network/httprequesthandler/CB1StudioSystem.cpp').read_text()
-        self.assertIn('op == "openVideoCalibration"', body(system, 'bool SystemOperation('))
-        self.assertIn('request["op"] == "openVideoCalibration")\n    return request.size() == 2;', system)
+        self.assertIn('ShowDisplayTarget(*dialog, snapshot)', menu)
+        self.assertIn('SettingsRequest', body(native, 'void ShowDisplayTarget('))
+        studio = (TREE/'system/cb1-studio/studio.js').read_text()
+        self.assertIn("api('settingsApply',{id:row.id,value,expected:row.value,context:snapshot.context})", studio)
         html = (TREE/'system/cb1-studio/index.html').read_text()
         display = html.split('<section id="display"', 1)[1].split('</section>', 1)[0]
-        self.assertIn('id="open-video-calibration"', display)
+        self.assertIn('id="display-target"', display)
+        self.assertNotIn('id="open-video-calibration"', display)
+        handler = (TREE/'xbmc/network/httprequesthandler/HTTPStudioHandler.cpp').read_text()
+        self.assertNotIn('openVideoCalibration', handler)
 
     def test_assets_are_explicit(self):
         p=TREE/'xbmc/network/httprequesthandler/HTTPStudioHandler.cpp'

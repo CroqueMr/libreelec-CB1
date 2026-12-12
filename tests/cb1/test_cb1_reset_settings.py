@@ -13,7 +13,8 @@ from test_native_video_source import TREE, body
 TV_PROFILE = {
     'dvbridge.tvpeak', 'dvbridge.tvpanel', 'dvbridge.tvgamut', 'dvbridge.expertpeak',
     'dvbridge.expertgamut', 'dvbridge.expertblack', 'dvbridge.expertblackcustom',
-    'dvbridge.expertblackcustomset',
+    'dvbridge.expertblackcustomset', 'dvbridge.displaytargetpeak',
+    'dvbridge.displaytargetblack', 'dvbridge.displaytargetgamut',
 }
 # Remote access is an independent user opt-in, not a playback tuning.
 PRESERVED_ACCESS = {'dvbridge.studio'}
