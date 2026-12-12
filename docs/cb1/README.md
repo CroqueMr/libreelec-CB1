@@ -31,7 +31,7 @@ See the [project README](../../README.md) for rendering circuits by source, HDMI
 
 | Page | Content |
 | --- | --- |
-| [CB1 1.3](https://github.com/CroqueMr/CB1/blob/5c8414969b9ba46a0a528d80e154d89eebba6119/README.md) | Pinned engine boundary and source layout |
+| [CB1 engine 2.1](https://github.com/CroqueMr/CB1/blob/225e0d03d1741b611f50920f03d50345106980f5/docs/BUILD.md) | Pinned engine boundary and source layout |
 | [Algorithms](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/ALGORITHMS.md) | Curves, variables, metadata and color processing |
 | [Circuit versions](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/CIRCUITS.md) | Current end-to-end identifiers |
 | [Master Reference](https://github.com/CroqueMr/CB1/blob/e28a8fa885dd0f60719b935644480149edc34439/docs/MASTER-REFERENCE.md) | Representation, reconstruction and fidelity contract |
