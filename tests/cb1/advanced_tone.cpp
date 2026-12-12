@@ -418,6 +418,52 @@ int main()
   assert(std::abs(pl_cb1_sdr_expansion_sample(100, 1000, 203) - 342.71f) < .01f);
   assert(pl_cb1_sdr_expansion_sample(PL_CB1_SDR_SUPERWHITE_NITS, 1000, 203) == 1000);
 
+  Curve adaptive{};
+  adaptive.route = Route::HdrToHdr10;
+  adaptive.targetNits = 2000;
+  adaptive.curveEnabled = false;
+  adaptive.advanced.emplace();
+  auto& dynamic = *adaptive.advanced;
+  dynamic.tonalRanges.emplace();
+  dynamic.conversionPreset = true;
+  dynamic.baseCurve = BaseCurve::AdaptativeHdr;
+  dynamic.previewDynamicSceneNits = 1000;
+  dynamic.previewDynamicFallbackNits = 4000;
+  dynamic.previewDynamicAverageNits = 80;
+  assert(ValidProfile(adaptive) && AdvancedSchema(adaptive) == 16);
+  assert(SupportsDynamicExpansion(CurveCircuit::Hdr10Native));
+  assert(!SupportsDynamicExpansion(CurveCircuit::DvToDvReference));
+  assert(!SupportsDynamicExpansion(CurveCircuit::DvToLldv));
+  const auto adaptiveBase = HdrBase(adaptive, 2000, 1000);
+  assert(pl_cb1_hdr_mapping_valid(adaptiveBase) && pl_cb1_hdr_mapping_active(adaptiveBase));
+  assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 10) == 10);
+  assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 4000) == 4000);
+  assert(std::abs(pl_cb1_hdr_mapping_sample(adaptiveBase, 1000) - 1978.2f) < 0.1f);
+
+  dynamic.baseCurve = BaseCurve::DynamicExpansion;
+  dynamic.dynamicExpansion = DynamicExpansionSettings{.05f, .5f, false, true};
+  const auto encoded = detail::EncodeAdvanced(dynamic);
+  assert(detail::DecodeAdvanced(encoded)->dynamicExpansion == dynamic.dynamicExpansion);
+  auto expansionBase = HdrBase(adaptive, 2000, 1000);
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 200) == 200);
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 210) > 210);
+  const float firstMaster = pl_cb1_hdr_mapping_sample(expansionBase, 350);
+  expansionBase.dynamic.fallback_peak = 8000;
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 350) == 350 && firstMaster > 350);
+  expansionBase.dynamic.fallback_peak = 4000;
+  const float before = pl_cb1_hdr_mapping_sample(expansionBase, 400);
+  expansionBase.dynamic.scene_average = 300;
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 400) < before);
+  expansionBase.source_peak = 80;
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 80) == 80);
+  expansionBase.source_peak = 4000;
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 4000) == 2000);
+  assert(pl_cb1_hdr_mapping_sample(expansionBase, 3000) <
+         pl_cb1_hdr_mapping_sample(expansionBase, 3500));
+
+  dynamic.dynamicExpansion->startRatio = 1.01f;
+  assert(!ValidProfile(adaptive));
+
   // Relative-only settings do not acquire a creative peak restriction.
   profile.advanced=AdvancedSettings{};
   assert(profile.tweaks.Set(CB1::Processing::Tweak::Contrast,1.1f));

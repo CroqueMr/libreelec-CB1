@@ -445,6 +445,48 @@ int main(int argc,char** argv)
     assert(expand ? gray>.25f : gray<.25f);
   }
 
+  Curve adaptive;
+  adaptive.name = "HDR expansion";
+  adaptive.route = Route::HdrToHdr10;
+  adaptive.targetNits = 2000;
+  adaptive.curveEnabled = false;
+  adaptive.advanced.emplace();
+  auto& expansion = *adaptive.advanced;
+  expansion.tonalRanges.emplace();
+  expansion.conversionPreset = true;
+  expansion.previewDynamicSceneNits = 1000;
+  expansion.previewDynamicFallbackNits = 4000;
+  expansion.previewDynamicAverageNits = 80;
+  for (const auto base : {BaseCurve::AdaptativeHdr, BaseCurve::DynamicExpansion})
+  {
+    expansion.baseCurve = base;
+    expansion.dynamicExpansion = base == BaseCurve::DynamicExpansion ?
+        std::optional{DynamicExpansionSettings{.05f, .5f, false, true}} : std::nullopt;
+    auto simulated = request;
+    simulated["circuit"] = "hdr10-native";
+    simulated["domainNits"] = 10000;
+    simulated["blackNits"] = 0;
+    simulated["samples"] = 4096;
+    simulated["dynamicPeakNits"] = {1000, 4000, 80};
+    simulated["profile"] = {
+        {"name", adaptive.name}, {"route", 3}, {"targetNits", 2000},
+        {"curveEnabled", false}, {"points", Json::array()}, {"tweaks", Json::object()},
+        {"advanced", CB1::ToneCurves::detail::EncodeAdvanced(expansion)}};
+    const auto preview = service.Handle(simulated, true);
+    assert(preview["ok"] && preview["sourcePeakNits"] == 1000 && !preview["representative"]);
+    const auto renderBase = HdrBase(adaptive, 2000, 1000);
+    float previous = 0;
+    for (const auto& point : preview["sourcePoints"])
+    {
+      const auto input = point[0].get<float>();
+      const auto output = point[1].get<float>();
+      const auto gpuLutSample = SampleNativeBaseLuma(renderBase, nullptr, input / 10000, 10000) * 10000;
+      assert(std::abs(output - gpuLutSample) < .02f);
+      assert(std::isfinite(output) && output + .001f >= previous);
+      previous = output;
+    }
+  }
+
   Snapshot saved;
   assert(library.Read(saved) && saved.Find(c.id)->advanced==c.advanced &&
          saved.Assigned(CurveCircuit::Hdr10Native)->id==c.id);
