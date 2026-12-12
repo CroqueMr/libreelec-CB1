@@ -461,7 +461,7 @@ int main(int argc,char** argv)
   {
     expansion.baseCurve = base;
     expansion.dynamicExpansion = base == BaseCurve::DynamicExpansion ?
-        std::optional{DynamicExpansionSettings{.05f, .5f, false, true}} : std::nullopt;
+        std::optional{DynamicExpansionSettings{.05f, .5f, true}} : std::nullopt;
     auto simulated = request;
     simulated["circuit"] = "hdr10-native";
     simulated["domainNits"] = 10000;

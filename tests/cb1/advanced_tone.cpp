@@ -441,9 +441,13 @@ int main()
   assert(std::abs(pl_cb1_hdr_mapping_sample(adaptiveBase, 1000) - 1978.2f) < 0.1f);
 
   dynamic.baseCurve = BaseCurve::DynamicExpansion;
-  dynamic.dynamicExpansion = DynamicExpansionSettings{.05f, .5f, false, true};
+  dynamic.dynamicExpansion = DynamicExpansionSettings{.05f, .5f, true};
   const auto encoded = detail::EncodeAdvanced(dynamic);
   assert(detail::DecodeAdvanced(encoded)->dynamicExpansion == dynamic.dynamicExpansion);
+  auto oldExpansion = encoded;
+  oldExpansion["dynamicExpansion"]["soft"] = true;
+  const auto restoredExpansion = detail::DecodeAdvanced(oldExpansion);
+  assert(restoredExpansion && detail::EncodeAdvanced(*restoredExpansion) == encoded);
   auto expansionBase = HdrBase(adaptive, 2000, 1000);
   assert(pl_cb1_hdr_mapping_sample(expansionBase, 200) == 200);
   assert(pl_cb1_hdr_mapping_sample(expansionBase, 210) > 210);

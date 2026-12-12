@@ -70,7 +70,7 @@
     "docs/superpowers/specs/2026-11-09-sdr-hlg-player-info.md": "34ceb3f5f59f8ec89a733278055417f76cbb53694b1fb23331bcef3218d67d9f",
     "licenses/LicenseRef-NVIDIA-Driver-License-Agreement.txt": "c692fb14ad4f499c6aee1b9e144e6905148c420e6225b17cb2937366c1e507ad",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-adaptation-speed.patch": "3aeeb1fc40dfc8cf8d937bade9bc64d5c05329c255490c51c0e5b72f69ddba05",
-    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-expansion.patch": "553d761b3ba513ae0ba1e143f2b76e920633cb3dd7aa909081ee40c494bb55fc",
+    "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-expansion.patch": "7fdb6b2d2022a1e340e6e959a6f9790edd9264f0fec0e9d20b11b5ced574f5c2",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-compression-shoulder.patch": "54058e7ff1aadb67972944468de9318d843b41fd0778576c1c421e7e953efcca",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-dynamic-compression.patch": "977e7319d6e4c5f8e489288e6f0f19a46be2017830fb537f70631e0fcdd92ac6",
     "packages/addons/addon-depends/multimedia-tools-depends/libplacebo/cb1-lldv-source-black-offset.patch": "9de4797b2ec40a9dbb0e23519ae01d117768615191d7f1c91278fc10f0e10027",
@@ -582,8 +582,8 @@
     "tests/cb1/BdjControls.java": "44b02c5b0583fe6282644867ce4e6a3ecdc7a03b4afb00a9f2b9d909730bfdea",
     "tests/cb1/LibblurayJavaHardening.java": "aff5b38bc5846015d5da65721e921f1814e1fcecf54f64fbb26bd48ece613693",
     "tests/cb1/advanced_clf.cpp": "5acc1c5db4c2b0bd87d96f37cc2bb5e7d33d48e26fcede10db33bacb8cc22be8",
-    "tests/cb1/advanced_profiles.cpp": "60495f607dd943803d0d9916382776a6ab119c3436eaa6f39b247db953754b5a",
-    "tests/cb1/advanced_tone.cpp": "3de9dd610daf733227312785d2eb6e24887db22290ee6fd262377b531cb93e65",
+    "tests/cb1/advanced_profiles.cpp": "0344ed061cfa1d1b37ae076893c112b477a6bb523f5e40461bb93f95d89c39df",
+    "tests/cb1/advanced_tone.cpp": "a527d73f2baca461682d88646df935d303b6da8ea197ff41199d6e02d20dcba0",
     "tests/cb1/amd_dv_atomic.c": "2cbc351117a7bcfa23f0075e18ff93bb086b116d4899d7e0e5db47c88acc9eef",
     "tests/cb1/amd_dv_versions.c": "d522b2a7136a726de4e8f46356daddfa4c41d1600b1a0391628363483f2336ee",
     "tests/cb1/audio_source_information.cpp": "2a182fa88e5447b279f6fa2cf89773e8c47d7e0523a5d6efec89f0eb146f0910",
@@ -1018,7 +1018,7 @@
     "packages/mediacenter/kodi/cb1-v2/0137-mvhevc-48fps-playback.patch": "fa229982e1a3c91dc6f00b1c7b1717575012883d615275b73fbdd2471fde00b7",
     "packages/mediacenter/kodi/cb1-v2/0138-mvhevc-reuse-packed-buffers.patch": "d26e732f2ddd4266c8e3c1c2411b03245bc93ebdc288e142dd0ec8bb4aa4186d",
     "packages/mediacenter/kodi/cb1-v2/0139-artcnn-upscaler.patch": "b57b87aba5f77817511361825cfa3d4bae84f4ed4d2014f652a495b8429db8cc",
-    "packages/mediacenter/kodi/cb1-v2/0140-studio-dynamic-expansion.patch": "597991eed18f0111fc3a1dccf630d02fc60f97bbc2420bc51fef47f39ce296f6",
+    "packages/mediacenter/kodi/cb1-v2/0140-studio-dynamic-expansion.patch": "2d75b1b37a09a11f2f2e516dae01f034c5a5a890af73d9d103a8be6c59ceae54",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {

@@ -1,32 +1,41 @@
-From e30f760e0e20d4f6960c95680e653dbf1705ad4f Mon Sep 17 00:00:00 2001
+From 29772787262fc598ed896e27aa603222ca3934b9 Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
-Date: Sat, 12 Dec 2026 21:14:57 +0100
+Date: Sat, 12 Dec 2026 22:27:15 +0100
 Subject: [PATCH] kodi: add dynamic expansion presets to Studio
 
 ---
- system/cb1-studio/index.html                  | 25 +++++
- system/cb1-studio/studio-language.js          | 25 +++++
- system/cb1-studio/studio.js                   | 62 ++++++++++--
+ system/cb1-studio/index.html                  | 19 +++-
+ system/cb1-studio/studio-language.js          | 27 +++++
+ system/cb1-studio/studio.css                  | 64 ++++++------
+ system/cb1-studio/studio.js                   | 91 ++++++++++-------
  .../GLES/2.0/gles_native_display_curve.frag   |  8 +-
  xbmc/cores/VideoPlayer/CB1AdvancedTone.h      | 10 +-
  xbmc/cores/VideoPlayer/CB1ProcessingService.h | 13 ++-
- xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  | 96 ++++++++++++++++---
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  | 98 ++++++++++++++++---
  xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  | 10 +-
  .../VideoRenderers/LinuxRendererGLES.cpp      |  4 +-
  .../VideoRenderers/NativeToneCurve.cpp        |  3 +-
- 10 files changed, 219 insertions(+), 37 deletions(-)
+ 11 files changed, 253 insertions(+), 94 deletions(-)
 
 diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
-index af542bf..0b99adb 100644
+index af542bf..e075327 100644
 --- a/system/cb1-studio/index.html
 +++ b/system/cb1-studio/index.html
-@@ -149,6 +149,31 @@
+@@ -140,7 +140,6 @@
+                     <div id="base-curve-options" popover="auto" class="filter-options" role="listbox" aria-label="Base mapping"></div>
+                   </div>
+                 </div>
+-                <button id="base-fields-toggle" type="button" aria-controls="base-fields" aria-expanded="false" aria-label="Adjust base mapping" hidden>Adjust</button>
+                 <div class="recipe-fields" id="base-fields">
+                   <div class="output-peak-fields">
+                     <label class="compact" for="output-peak-nits">Output peak</label>
+@@ -149,6 +148,24 @@
                    </div>
                    <div id="compressor-controls" class="compressor-fields" hidden></div>
                    <div id="dynamic-compression-controls" class="compressor-fields" hidden></div>
 +                  <div id="dynamic-expansion-controls" class="compressor-fields" hidden>
 +                    <div class="compressor-field">
-+                      <label for="dynamic-expansion-start">Start (% of mastering peak)</label>
++                      <label for="dynamic-expansion-start">Start</label>
 +                      <div class="recipe-adjust"><span class="recipe-value">
 +                        <input type="number" id="dynamic-expansion-start" min="0" max="100" step="1"><span>%</span>
 +                      </span></div>
@@ -38,14 +47,7 @@ index af542bf..0b99adb 100644
 +                      </span></div>
 +                    </div>
 +                    <div class="compressor-field">
-+                      <label for="dynamic-expansion-shape">Shape</label>
-+                      <select id="dynamic-expansion-shape">
-+                        <option value="progressive">Progressive</option>
-+                        <option value="soft">Soft</option>
-+                      </select>
-+                    </div>
-+                    <div class="compressor-field">
-+                      <label for="dynamic-expansion-limiter">Limit highlights</label>
++                      <label for="dynamic-expansion-limiter">Limit</label>
 +                      <input type="checkbox" id="dynamic-expansion-limiter">
 +                    </div>
 +                  </div>
@@ -53,40 +55,177 @@ index af542bf..0b99adb 100644
                      <div class="speed-label">
                        <label for="adaptation-speed">Speed</label>
 diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
-index 46bde11..dd26f83 100644
+index 46bde11..a3a5f95 100644
 --- a/system/cb1-studio/studio-language.js
 +++ b/system/cb1-studio/studio-language.js
-@@ -533,3 +533,28 @@ for(const [locale,label] of Object.entries({
+@@ -533,3 +533,30 @@ for(const [locale,label] of Object.entries({
  }
  
  studioNativeEnglish["41370"] = "ArtCNN C4F16";
 +
 +for(const [locale,labels] of Object.entries({
-+  de_de:["Start (% der Mastering-Spitze)","Spitzlichter begrenzen"],
-+  es_es:["Inicio (% del pico de masterización)","Limitar altas luces"],
-+  fr_ca:["Départ (% du pic de mastering)","Limiter les hautes lumières"],
-+  fr_fr:["Départ (% du pic de mastering)","Limiter les hautes lumières"],
-+  hu_hu:["Kezdet (a master csúcsának %-a)","Csúcsfények korlátozása"],
-+  it_it:["Inizio (% del picco del master)","Limita alte luci"],
-+  ja_jp:["開始点（マスタリングピークの %）","ハイライトを制限"],
-+  ko_kr:["시작점 (마스터링 피크의 %)", "하이라이트 제한"],
-+  nl_nl:["Begin (% van masteringpiek)","Hooglichten begrenzen"],
-+  pl_pl:["Początek (% szczytu masteringu)","Ogranicz jasne partie"],
-+  pt_br:["Início (% do pico de masterização)","Limitar realces"],
-+  pt_pt:["Início (% do pico de masterização)","Limitar realces"],
-+  ru_ru:["Начало (% пика мастеринга)","Ограничивать яркие участки"],
-+  tr_tr:["Başlangıç (mastering tepe değerinin %’si)","Parlak alanları sınırla"],
-+  zh_cn:["起点（母版峰值的百分比）","限制高光"],
-+  zh_tw:["起點（母帶峰值的百分比）","限制亮部"],
++  de_de:["Limit","Start","Start (% der Mastering-Spitze)","Spitzlichter begrenzen"],
++  es_es:["Límite","Inicio","Inicio (% del pico de masterización)","Limitar altas luces"],
++  fr_ca:["Limite","Départ","Départ (% du pic de mastering)","Limiter les hautes lumières"],
++  fr_fr:["Limite","Départ","Départ (% du pic de mastering)","Limiter les hautes lumières"],
++  hu_hu:["Korlát","Kezdet","Kezdet (a master csúcsának %-a)","Csúcsfények korlátozása"],
++  it_it:["Limite","Inizio","Inizio (% del picco del master)","Limita alte luci"],
++  ja_jp:["制限","開始点","開始点（マスタリングピークの %）","ハイライトを制限"],
++  ko_kr:["제한","시작점","시작점 (마스터링 피크의 %)", "하이라이트 제한"],
++  nl_nl:["Limiet","Begin","Begin (% van masteringpiek)","Hooglichten begrenzen"],
++  pl_pl:["Limit","Początek","Początek (% szczytu masteringu)","Ogranicz jasne partie"],
++  pt_br:["Limite","Início","Início (% do pico de masterização)","Limitar realces"],
++  pt_pt:["Limite","Início","Início (% do pico de masterização)","Limitar realces"],
++  ru_ru:["Предел","Начало","Начало (% пика мастеринга)","Ограничивать яркие участки"],
++  tr_tr:["Sınır","Başlangıç","Başlangıç (mastering tepe değerinin %’si)","Parlak alanları sınırla"],
++  zh_cn:["上限","起点","起点（母版峰值的百分比）","限制高光"],
++  zh_tw:["上限","起點","起點（母帶峰值的百分比）","限制亮部"],
 +})) {
-+  const [start,limit]=labels;
++  const [shortLimit,shortStart,start,limit]=labels;
 +  Object.assign(studioTranslations[locale], {
++    "Start": shortStart,
 +    "Start (% of mastering peak)": start,
++    "Limit": shortLimit,
 +    "Limit highlights": limit,
 +  });
 +}
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index bac0c69..8af3660 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -560,7 +560,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ #editor .dynamic-graph #curve-graph .curve-line { stroke:var(--dynamic-blue); stroke-width:3; }
+ #dynamic-base-label { margin-inline-start:9px; color:var(--dynamic-blue); font-size:.76rem; font-weight:600; }
+ .dynamic-base #base-compressor-icon svg,
+-#base-curve-options :is([data-base=libplacebo-compression],[data-base=dynamic-compression]) svg {
++#base-curve-options .dynamic-base-option svg {
+   color:var(--dynamic-blue);
+ }
+ #base-curve-options .dynamic-base-group { margin:5px 3px 1px; padding:7px 7px 3px; border-top:1px solid var(--line);
+@@ -584,6 +584,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ }
+ #editor .tonal-panel #base-mapping-heading {
+   grid-area:1/2; margin:0; color:var(--green); font-size:.92rem; line-height:17px; white-space:nowrap;
++  min-width:0; overflow:hidden; text-overflow:ellipsis;
+ }
+ #editor .tonal-panel .dynamic-base #base-mapping-heading { color:var(--dynamic-blue); }
+ #base-compressor-icon { grid-area:1/1/3/2; display:flex; }
+@@ -595,7 +596,10 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   margin-block-start:4px; border-block-start:1px solid var(--line); border-radius:0 0 5px 5px;
+ }
+ .recipe-fields, .compressor-fields { display:flex; align-items:center; gap:9px; min-width:0; }
+-.recipe-fields { flex:1; }
++.recipe-fields { flex:1; overflow-x:auto; scrollbar-width:thin; padding:1px; }
++.recipe-fields > :not(#compressor-controls) { flex-shrink:0; }
++#compressor-controls { flex:1 0 310px; }
++#dynamic-expansion-controls input[type=checkbox] { justify-self:center; }
+ .compressor-fields:has(input[type=range]) { flex:1; }
+ .compressor-field:has(input[type=range]) { flex:1 1 auto; }
+ .recipe-fields label, .compressor-field label {
+@@ -628,16 +632,6 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   min-height:24px; min-width:80px; padding:0 4px; border:0; border-radius:3px;
+   font-size:.85rem; font-weight:inherit; text-align:center; background:none;
+ }
+-#base-fields-toggle { margin-left:auto; min-height:28px; padding:2px 8px; }
+-.recipe-fields[popover] {
+-  inset:auto; margin:0; width:min(276px,calc(100vw - 16px)); padding:10px;
+-  color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:7px;
+-  box-shadow:0 6px 18px #0007; overflow:auto;
+-}
+-.recipe-fields[popover]:not(:popover-open) { display:none; }
+-.recipe-fields[popover]:popover-open { display:grid; gap:8px; }
+-.recipe-fields[popover] .compressor-fields { display:grid; }
+-.recipe-fields[popover] .compressor-field input[type=range] { display:block; }
+ #adaptation-speed-control { flex:none; }
+ #adaptation-speed-control .speed-label {
+   display:flex; align-items:center; grid-column:1/-1; height:15px; gap:3px;
+@@ -696,7 +690,7 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+ .recipe-row p:empty { display:none; }
+ @container (max-width:680px) {
+   .recipe-line { gap:8px; }
+-  .recipe-line:has(#base-fields[popover]) .base-mapping-group { flex:1; }
++  .recipe-line .base-mapping-group { flex-basis:174px; }
+   .recipe-fields, .compressor-fields { gap:6px; }
+ 
+ }
+@@ -1259,48 +1253,58 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+   #editor .tonal-panel .tonal-value { width:55px; }
+ }
+ @container (min-width:720px) {
+-  #output-controls .recipe-line:has(#base-fields:not([popover])) {
++  #output-controls .recipe-line {
+     align-items:flex-start;min-height:46px;padding:4px 8px;gap:15px;
+   }
+-  #output-controls .recipe-line:has(#base-fields:not([popover])) .base-mapping-group {
++  #output-controls .recipe-line .base-mapping-group {
+     flex:0 0 197px;grid-template-rows:15px 23px;gap:1px 5px;
+   }
+   #editor #output-controls #base-mapping-heading { line-height:15px; }
+   #output-controls #base-curve { min-height:23px;padding:0;line-height:17px; }
+-  #editor #base-fields:not([popover]) {
++  #editor #base-fields {
+     --base-control-width:108px;--base-step-width:16px;
+     align-items:start;gap:12px;
+   }
+-  #base-fields:not([popover]) :is(.output-peak-fields,.expansion-start-fields,.compressor-field:not(:has(input[type=range]))) {
++  #base-fields :is(.output-peak-fields,.expansion-start-fields,.compressor-field:not(:has(input[type=range]))) {
+     grid-template-rows:15px 23px;row-gap:1px;
+   }
+-  #base-fields:not([popover]) :is(.output-peak-fields,#sdr-output-gamma-control,#adaptation-speed-control) {
++  #base-fields :is(.output-peak-fields,#sdr-output-gamma-control,#adaptation-speed-control) {
+     grid-template-columns:1fr;justify-items:center;inline-size:var(--base-control-width);
+   }
+-  #base-fields:not([popover]) .speed-label { justify-content:center; }
+-  #base-fields:not([popover]) .recipe-adjust { align-self:center;justify-self:center;block-size:23px; }
+-  #editor #base-fields:not([popover]) .tonal-step { min-height:22px; }
+-  #base-fields:not([popover]) .recipe-value { min-height:22px;block-size:22px; }
+-  #base-fields:not([popover]) .recipe-value input { padding-block:0;line-height:20px; }
+-  #base-fields:not([popover]) :is(.output-peak-fields,#adaptation-speed-control) .recipe-adjust {
++  #base-fields .speed-label { justify-content:center; }
++  #base-fields .recipe-adjust { align-self:center;justify-self:center;block-size:23px; }
++  #editor #base-fields .tonal-step { min-height:22px; }
++  #base-fields .recipe-value { min-height:22px;block-size:22px; }
++  #base-fields .recipe-value input { padding-block:0;line-height:20px; }
++  #base-fields :is(.output-peak-fields,#adaptation-speed-control) .recipe-adjust {
+     display:grid;inline-size:100%;gap:0;
+     grid-template-columns:var(--base-step-width) minmax(0,1fr) var(--base-step-width);
+   }
+-  #editor #base-fields:not([popover]) :is(.output-peak-fields,#adaptation-speed-control) .tonal-step {
++  #editor #base-fields :is(.output-peak-fields,#adaptation-speed-control) .tonal-step {
+     inline-size:var(--base-step-width);
+   }
+-  #base-fields:not([popover]) :is(.output-peak-fields,#adaptation-speed-control) .recipe-value {
++  #base-fields :is(.output-peak-fields,#adaptation-speed-control) .recipe-value {
+     display:grid;grid-template-columns:minmax(0,1fr) 22px;
+     gap:2px;padding-inline:6px 3px;text-align:center;
+   }
+-  #editor #base-fields:not([popover]) :is(.output-peak-fields,#adaptation-speed-control) .recipe-value input { inline-size:100%; }
+-  #editor #base-fields:not([popover]) #sdr-output-gamma-control :is(.recipe-adjust,.recipe-value,#sdr-output-gamma) { inline-size:100%; }
+-  #base-fields:not([popover]) #sdr-output-gamma-control .recipe-adjust { padding-inline:var(--base-step-width); }
+-  #editor #base-fields:not([popover]) #sdr-output-gamma {
++  #editor #base-fields :is(.output-peak-fields,#adaptation-speed-control) .recipe-value input { inline-size:100%; }
++  #editor #base-fields #sdr-output-gamma-control :is(.recipe-adjust,.recipe-value,#sdr-output-gamma) { inline-size:100%; }
++  #base-fields #sdr-output-gamma-control .recipe-adjust { padding-inline:var(--base-step-width); }
++  #editor #base-fields #sdr-output-gamma {
+     min-height:21px;min-width:0;padding:0 3px;line-height:21px;
+   }
+ }
+ 
++@container (max-width:810px) {
++  #output-controls .recipe-line:has(#dynamic-expansion-controls:not([hidden])) { gap:8px; }
++  #output-controls .recipe-line:has(#dynamic-expansion-controls:not([hidden])) .base-mapping-group {
++    flex-basis:174px;
++  }
++  #editor #output-controls:has(#dynamic-expansion-controls:not([hidden])) #base-fields {
++    --base-control-width:90px; gap:8px;
++  }
++}
++
+ 
+ #editor #onscreen .onscreen-comparison .control-label {
+   font-size:.96rem;font-weight:650;
 diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
-index a00b940..d7fb8a7 100644
+index a00b940..99b76f9 100644
 --- a/system/cb1-studio/studio.js
 +++ b/system/cb1-studio/studio.js
 @@ -7,7 +7,11 @@ const hdrExpansion = 'hdr-peak-expansion';
@@ -112,19 +251,48 @@ index a00b940..d7fb8a7 100644
  ];
  const defaultConversionBases = {1:'sdr-soft-expansion',2:'sdr-reference'};
  const dynamicFields = [
-@@ -1020,9 +1025,10 @@ function startStudio() {
-     const compressor=!$('compressor-controls').hidden;
-     const dynamic=!$('dynamic-compression-controls').hidden;
-     const gamma=!$('sdr-output-gamma-control').hidden;
-+    const expansion=!$('dynamic-expansion-controls').hidden;
-     const speed=!$('adaptation-speed-control').hidden;
-     if(speed)$('adaptation-speed').labels[0].textContent=t(width<810?'Speed':'Adaptation speed');
+@@ -1014,20 +1019,6 @@ function startStudio() {
+   const filterChevron='<svg class="filter-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';
+   const basePicker=$('base-curve'),baseOptionsMenu=$('base-curve-options');
+   basePicker.insertAdjacentHTML('beforeend',filterChevron);
+-  const baseFields=$('base-fields'),baseFieldsToggle=$('base-fields-toggle');
+-  function layoutBaseFields(){
+-    const width=$('output-controls').clientWidth;
+-    const compressor=!$('compressor-controls').hidden;
+-    const dynamic=!$('dynamic-compression-controls').hidden;
+-    const gamma=!$('sdr-output-gamma-control').hidden;
+-    const speed=!$('adaptation-speed-control').hidden;
+-    if(speed)$('adaptation-speed').labels[0].textContent=t(width<810?'Speed':'Adaptation speed');
 -    const compact=width<(compressor?640:speed&&dynamic?(gamma?638:560):dynamic?(gamma?620:540):500);
-+    const compact=width<(expansion?930:compressor?640:speed&&dynamic?(gamma?638:560):dynamic?(gamma?620:540):500);
-     if(baseFields.hasAttribute('popover')===compact)return;
-     if(compact)baseFields.setAttribute('popover','auto');
-     else baseFields.removeAttribute('popover');
-@@ -1125,14 +1131,28 @@ function startStudio() {
+-    if(baseFields.hasAttribute('popover')===compact)return;
+-    if(compact)baseFields.setAttribute('popover','auto');
+-    else baseFields.removeAttribute('popover');
+-    baseFieldsToggle.hidden=!compact;
+-  }
+   let sliderLayoutFrame=0;
+   function queueSliderLayout(){
+     if(sliderLayoutFrame)return;
+@@ -1050,19 +1041,10 @@ function startStudio() {
+     });
+   }
+   const adjustmentResize=new ResizeObserver(()=>{
+-    layoutBaseFields();
+     queueSliderLayout();
+   });
+   adjustmentResize.observe($('output-controls'));
+   adjustmentResize.observe($('quick-controls'));
+-  bind('base-fields-toggle',()=>{
+-    if(baseFields.matches(':popover-open'))baseFields.hidePopover();
+-    else openCurvePopover(baseFieldsToggle,baseFields);
+-  });
+-  baseFields.addEventListener('toggle',()=>{
+-    baseFieldsToggle.setAttribute('aria-expanded',String(baseFields.matches(':popover-open')));
+-    queueSliderLayout();
+-  });
+   const gammaChoices=Array.from({length:11},(_,i)=>(i+18)/10);
+   function renderGamma(select,value){
+     const choices=gammaChoices.includes(value)||!value?gammaChoices:[...gammaChoices,value].sort((a,b)=>a-b);
+@@ -1125,14 +1107,28 @@ function startStudio() {
        syncBaseSteps(input);
      }
      controls.hidden=!compressor;
@@ -138,14 +306,15 @@ index a00b940..d7fb8a7 100644
 +      input.disabled=toneLocked()||!expansionSettings;
 +      syncBaseSteps(input);
 +    }
-+    const shape=$('dynamic-expansion-shape'),limiter=$('dynamic-expansion-limiter');
-+    shape.value=expansionSettings?.soft?'soft':'progressive';
++    const limiter=$('dynamic-expansion-limiter');
++    limiter.setAttribute('aria-label',t('Limit highlights'));
++    limiter.labels[0].title=t('Limit highlights');
 +    limiter.checked=Boolean(expansionSettings?.limitHighlights);
-+    shape.disabled=limiter.disabled=toneLocked()||!expansionSettings;
++    limiter.disabled=toneLocked()||!expansionSettings;
 +    const speedAvailable=hasTonal()&&isDynamicBase(key)&&key!==adaptativeHdr;
      $('adaptation-speed-control').hidden=!speedAvailable;
      renderSpeed(a?.adaptationSpeed??1,!speedAvailable||toneLocked());
-     layoutBaseFields();
+-    layoutBaseFields();
      queueSliderLayout();
      const icon=$('base-compressor-icon');
      const conversionBase=a?.conversionPreset&&key!==conversionIdentity;
@@ -155,7 +324,32 @@ index a00b940..d7fb8a7 100644
        ?filters.compressor[1]:id===hdrExpansion||draft.route===1&&id&&id!==conversionIdentity
        ?filters.expansion[1]:'M3 19 21 5';
      const glyph=baseGlyph(conversionBase?key:'');
-@@ -1425,6 +1445,29 @@ function startStudio() {
+@@ -1169,12 +1165,14 @@ function startStudio() {
+       const blocked=toneLocked()||id&&(!supported||supported.enabled===false||blockedOnLive||nativeClf||isDynamicBase(id)&&clf||
+         clf&&target!==undefined&&target!==draft.targetNits);
+       const heading=id===libplaceboCompression?'<div class="dynamic-base-group" role="presentation">'+esc(t('Dynamic'))+'</div>':'';
+-      return heading+'<button type="button" role="option" tabindex="-1" data-base="'+esc(id)+'" aria-selected="'+
++      const dynamicClass=isDynamicBase(id)?' class="dynamic-base-option"':'';
++      return heading+'<button type="button" role="option" tabindex="-1"'+dynamicClass+' data-base="'+esc(id)+'" aria-selected="'+
+         (selected===id)+'"'+(blocked?' disabled title="'+esc(supported?.reason||t('Unavailable'))+'"':'')+'>'+
+         filterIcon(baseGlyph(id))+'<span>'+esc(t(label))+'</span>'+
+         (id===libplaceboCompression?'<small>'+esc(t('Default'))+'</small>':'')+'</button>';
+     };
+-    const savedOption=!legacy&&base?'':'<button type="button" role="option" tabindex="-1" aria-selected="true" disabled>'+
++    const savedOption=!legacy&&base?'':'<button type="button" role="option" tabindex="-1"'+
++      (isDynamicBase(key)?' class="dynamic-base-option"':'')+' aria-selected="true" disabled>'+
+       filterIcon(baseGlyph(key))+'<span>'+esc(selectedLabel)+'</span></button>';
+     const staticOptions=choices.slice(0,-1).filter(([id])=>!isDynamicBase(id)).map(baseOption).join('');
+     const dynamicOptions=choices.filter(([id])=>isDynamicBase(id)).map(baseOption).join('');
+@@ -1188,7 +1186,6 @@ function startStudio() {
+     basePicker.title=legacy?selectedLabel+' · '+t('Preview only'):selectedLabel;
+     basePicker.setAttribute('aria-label',t('Base mapping')+' � '+selectedLabel);
+     basePicker.disabled=toneLocked()||!hasTonal();
+-    baseFieldsToggle.disabled=toneBusy||circuitSwitching;
+     status('base-curve-status',hasTonal()?(nativeClf?t('Base locked by CLF.'):
+       baseOptions.find(b=>b?.key===key&&b.reason)?.reason||
+       (isDynamicBase(key)&&ref.dynamicPeak?.[0]<0?t('Fixed compression active.'):'')):'');
+@@ -1425,6 +1422,29 @@ function startStudio() {
        return changeTone(candidate=>{candidate.advanced.dynamicCompression[key]=value;});
      },'change');
    }
@@ -164,6 +358,11 @@ index a00b940..d7fb8a7 100644
 +  for(const [suffix,property,label,step] of expansionFields){
 +    const id='dynamic-expansion-'+suffix;
 +    bindBaseSteps(id,'strength',label,undefined,step);
++    if(suffix==='start'){
++      const input=$(id);
++      input.setAttribute('aria-label',t(label));
++      input.labels[0].title=t(label);
++    }
 +    bind(id,e=>{
 +      if(e.target.disabled||toneLocked()||draft?.advanced?.baseCurve!==dynamicExpansion)return;
 +      const raw=e.target.valueAsNumber,current=draft.advanced.dynamicExpansion[property];
@@ -172,11 +371,6 @@ index a00b940..d7fb8a7 100644
 +      return changeTone(candidate=>{candidate.advanced.dynamicExpansion[property]=value;});
 +    },'change');
 +  }
-+  bind('dynamic-expansion-shape',e=>{
-+    if(e.target.disabled||toneLocked()||draft?.advanced?.baseCurve!==dynamicExpansion)return;
-+    const soft=e.target.value==='soft';
-+    return changeTone(candidate=>{candidate.advanced.dynamicExpansion.soft=soft;});
-+  },'change');
 +  bind('dynamic-expansion-limiter',e=>{
 +    if(e.target.disabled||toneLocked()||draft?.advanced?.baseCurve!==dynamicExpansion)return;
 +    const enabled=e.target.checked;
@@ -185,7 +379,7 @@ index a00b940..d7fb8a7 100644
    function changeBaseCurve(value){
      const choice=profileBases[draft.route]?.find(([id])=>id===value);
      if(!choice)return;
-@@ -1434,7 +1477,8 @@ function startStudio() {
+@@ -1434,7 +1454,8 @@ function startStudio() {
        const a=candidate.advanced;
        if(value!==hdrCompressor)delete a.compressor;
        if(value!==dynamicCompression)delete a.dynamicCompression;
@@ -195,16 +389,16 @@ index a00b940..d7fb8a7 100644
        if(value!==hdrExpansion)delete a.expansionStartNits;
        if(value){
          a.baseCurve=value;
-@@ -1445,6 +1489,8 @@ function startStudio() {
+@@ -1445,6 +1466,8 @@ function startStudio() {
            delete a.peakRollOffNits;
            if(value===dynamicCompression)
              a.dynamicCompression={thresholdNits:Math.min(25,compressionThresholdLimit(candidate.targetNits)),strength:.8};
 +          if(value===dynamicExpansion)
-+            a.dynamicExpansion={startRatio:.05,strength:.5,soft:false,limitHighlights:true};
++            a.dynamicExpansion={startRatio:.05,strength:.5,limitHighlights:true};
          }else if(value===st2094){
            if(a.autoPeak)candidate.targetNits=peak;
            a.autoPeak=false;
-@@ -2029,7 +2075,7 @@ function startStudio() {
+@@ -2029,7 +2052,7 @@ function startStudio() {
      simulateButton.hidden=!dynamic||nearBlack||limit<2;
      if(simulateButton.hidden&&simulatePopover.matches(':popover-open'))simulatePopover.hidePopover();
      if(simulateButton.hidden||!simulatePopover.matches(':popover-open'))return null;
@@ -213,7 +407,7 @@ index a00b940..d7fb8a7 100644
      $('simulation-average-field').hidden=!usesAverage;
      simulatedPeak.max=limit;
      if(simulatedProfile!==draft){
-@@ -2066,7 +2112,7 @@ function startStudio() {
+@@ -2066,7 +2089,7 @@ function startStudio() {
  
    async function sampleSimulation({profile,ref,context,key,peak,average}){
      if(page!=='editor'||tab!=='tone'||draft!==profile||!simulatePopover.matches(':popover-open'))return;
@@ -329,7 +523,7 @@ index 66eea98..f50e86e 100644
          {
            if (draft.advanced->baseCurve != ToneCurves::BaseCurve::Neutral)
 diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
-index 654e85f..dc176a3 100644
+index 654e85f..667f920 100644
 --- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
 +++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
 @@ -154,8 +154,9 @@ enum class BaseCurve
@@ -350,7 +544,7 @@ index 654e85f..dc176a3 100644
 +struct DynamicExpansionSettings
 +{
 +  float startRatio{}, strength{};
-+  bool soft{}, limitHighlights{};
++  bool limitHighlights{};
 +  bool operator==(const DynamicExpansionSettings&) const = default;
 +};
 +
@@ -417,13 +611,13 @@ index 654e85f..dc176a3 100644
          curve.route == Route::SdrToSdr ? 100.0f : 1000.0f;
 +    if (a.baseCurve == BaseCurve::AdaptativeHdr)
 +      return {source, target, 0, {}, PL_CB1_BASE_DYNAMIC_ADAPTIVE_HDR,
-+              {0, 1, fallback, a.previewDynamicAverageNits, 1, 2, false}};
++              {0, 1, fallback, a.previewDynamicAverageNits, 1, false}};
 +    if (a.baseCurve == BaseCurve::DynamicExpansion)
 +    {
 +      const auto& expansion = *a.dynamicExpansion;
 +      return {source, target, expansion.startRatio, {}, PL_CB1_BASE_DYNAMIC_EXPANSION,
 +              {0, expansion.strength, fallback, a.previewDynamicAverageNits, a.adaptationSpeed,
-+               expansion.soft ? 1.5f : 2.0f, expansion.limitHighlights}};
++               expansion.limitHighlights}};
 +    }
      if (a.baseCurve == BaseCurve::LibplaceboCompression)
        return {source, target, 0, {}, PL_CB1_BASE_DYNAMIC_LIBPLACEBO,
@@ -492,7 +686,7 @@ index 654e85f..dc176a3 100644
 +    {
 +      const auto& e = *a.dynamicExpansion;
 +      out["dynamicExpansion"] = {{"startRatio", e.startRatio}, {"strength", e.strength},
-+                                 {"soft", e.soft}, {"limitHighlights", e.limitHighlights}};
++                                 {"limitHighlights", e.limitHighlights}};
 +    }
      if (a.adaptationSpeed != 1.0f)
        out["adaptationSpeed"] = a.adaptationSpeed;
@@ -511,7 +705,7 @@ index 654e85f..dc176a3 100644
        (speed && !value["adaptationSpeed"].is_number()) ||
        (rollOff && !value["peakRollOffNits"].is_number()) ||
        (expansionStart && (!value["expansionStartNits"].is_number() ||
-@@ -1068,12 +1121,27 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
+@@ -1068,12 +1121,29 @@ inline std::optional<AdvancedSettings> DecodeAdvanced(const Json& value)
      if (!pl_cb1_compressor_valid(result.compressor) || !result.compressor.ratio)
        return {};
    }
@@ -522,14 +716,16 @@ index 654e85f..dc176a3 100644
 +  if (dynamicExpansion)
 +  {
 +    const auto& e = value["dynamicExpansion"];
-+    if (!e.is_object() || e.size() != 4 ||
++    // Draft exports from the first candidate may contain a shape choice.
++    const bool legacyShape = e.contains("soft");
++    if (!e.is_object() || e.size() != 3u + legacyShape ||
 +        !e.contains("startRatio") || !e["startRatio"].is_number() ||
 +        !e.contains("strength") || !e["strength"].is_number() ||
-+        !e.contains("soft") || !e["soft"].is_boolean() ||
++        (legacyShape && !e["soft"].is_boolean()) ||
 +        !e.contains("limitHighlights") || !e["limitHighlights"].is_boolean())
 +      return {};
 +    result.dynamicExpansion = DynamicExpansionSettings{
-+        e["startRatio"].get<float>(), e["strength"].get<float>(), e["soft"].get<bool>(),
++        e["startRatio"].get<float>(), e["strength"].get<float>(),
 +        e["limitHighlights"].get<bool>()};
 +  }
    if (speed)
