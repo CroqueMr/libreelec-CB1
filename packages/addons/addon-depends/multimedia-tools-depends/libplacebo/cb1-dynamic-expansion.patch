@@ -1,12 +1,12 @@
-From b494ba114e71c3f1db941c9b8e48a1dea9607cde Mon Sep 17 00:00:00 2001
+From 777fa23ac5b573f72ad930836268e3f06f21ff7f Mon Sep 17 00:00:00 2001
 From: CB1 <cb1@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 21:14:57 +0100
 Subject: [PATCH] libplacebo: sample scene-adaptive highlight expansion
 
 ---
- src/include/libplacebo/cb1_processing.h | 31 +++++++++++++++--
- src/tone_mapping.c                      | 44 +++++++++++++++++++++++++
- 2 files changed, 72 insertions(+), 3 deletions(-)
+ src/include/libplacebo/cb1_processing.h | 31 +++++++++--
+ src/tone_mapping.c                      | 68 +++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+), 3 deletions(-)
 
 diff --git a/src/include/libplacebo/cb1_processing.h b/src/include/libplacebo/cb1_processing.h
 index daf219d..678773b 100644
@@ -96,10 +96,10 @@ index daf219d..678773b 100644
          return pl_cb1_dynamic_compression_sample(m, nits);
      if (pl_cb1_mastered_base(m.mode))
 diff --git a/src/tone_mapping.c b/src/tone_mapping.c
-index cdda025..461ba00 100644
+index cdda025..af99b02 100644
 --- a/src/tone_mapping.c
 +++ b/src/tone_mapping.c
-@@ -609,6 +609,50 @@ float pl_cb1_update_scene_peak_with_speed(struct pl_cb1_scene_peak *state,
+@@ -609,6 +609,74 @@ float pl_cb1_update_scene_peak_with_speed(struct pl_cb1_scene_peak *state,
      return state->mapped_nits;
  }
  
@@ -109,26 +109,50 @@ index cdda025..461ba00 100644
 +    return t * t * (3.0f - 2.0f * t);
 +}
 +
++static float cb1_custom_expansion_sample(struct pl_cb1_hdr_mapping m, float nits)
++{
++    const float scene_peak = m.source_peak, target = m.target_peak;
++    float base = nits;
++    if (m.dynamic.limit_highlights) {
++        const float peak = scene_peak > 0.0f ? scene_peak : m.dynamic.fallback_peak;
++        const float knee = 0.5f * target;
++        if (peak > target && nits > knee) {
++            const float above = nits - knee;
++            const float rolloff = 1.0f / (target - knee) - 1.0f / (peak - knee);
++            base = knee + above / (1.0f + above * rolloff);
++        }
++        base = fminf(base, target);
++    }
++
++    const float start = m.expansion_start * m.dynamic.fallback_peak;
++    if (scene_peak <= start || scene_peak <= 100.0f || base <= start || base >= target ||
++        m.dynamic.strength <= 0.0f)
++        return base;
++
++    // Keep the toe anchored as scene peaks move. A minimum width also keeps
++    // starts near the mastering or output peak from collapsing the ramp.
++    const float end = fminf(m.dynamic.fallback_peak, target);
++    const float width = fmaxf(end - start, 0.125f * end);
++    const float scene = cb1_expansion_smoothstep(start, start + 0.5f * width, scene_peak) *
++        cb1_expansion_smoothstep(100.0f, 400.0f, scene_peak);
++    const float balance = cb1_expansion_smoothstep(.04f, .30f, m.dynamic.scene_average / scene_peak);
++    const float ramp = cb1_expansion_smoothstep(start, start + width, base);
++    const float gain = powf(ramp, 1.0f + 0.5f * balance) * scene * m.dynamic.strength;
++    // Keep a positive slope even at full strength after the ramp saturates.
++    return base + 0.95f * (target - base) * gain;
++}
++
 +float pl_cb1_dynamic_expansion_sample(struct pl_cb1_hdr_mapping m, float nits)
 +{
++    if (m.mode == PL_CB1_BASE_DYNAMIC_EXPANSION)
++        return cb1_custom_expansion_sample(m, nits);
++
 +    const float peak = m.source_peak, target = m.target_peak;
-+    const float compression_peak = peak > 0.0f ? peak : m.dynamic.fallback_peak;
-+    if (m.dynamic.limit_highlights && compression_peak > target) {
-+        const float knee = 0.5f * target;
-+        if (nits <= knee)
-+            return nits;
-+        const float above = nits - knee;
-+        const float rolloff = 1.0f / (target - knee) - 1.0f / (compression_peak - knee);
-+        return fminf(target, knee + above / (1.0f + above * rolloff));
-+    }
 +    const float master = fmaxf(peak, m.dynamic.fallback_peak);
-+    const float start = m.mode == PL_CB1_BASE_DYNAMIC_ADAPTIVE_HDR ?
-+        10.0f : m.expansion_start * m.dynamic.fallback_peak;
++    const float start = 10.0f;
 +    if (nits <= start || peak <= 100.0f || nits >= target)
-+        return m.dynamic.limit_highlights ? fminf(nits, target) : nits;
-+    const float reference = fminf(master, fmaxf(100.0f, peak));
-+    if (reference <= start)
 +        return nits;
++    const float reference = fminf(master, fmaxf(100.0f, peak));
 +
 +    // Neutral-trim legacy expansion, projected onto the current scene.
 +    const float balance = cb1_expansion_smoothstep(.04f, .30f, m.dynamic.scene_average / peak);

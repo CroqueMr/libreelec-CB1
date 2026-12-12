@@ -454,27 +454,42 @@ int main(int argc,char** argv)
   auto& expansion = *adaptive.advanced;
   expansion.tonalRanges.emplace();
   expansion.conversionPreset = true;
-  expansion.previewDynamicSceneNits = 1000;
-  expansion.previewDynamicFallbackNits = 4000;
-  expansion.previewDynamicAverageNits = 80;
-  for (const auto base : {BaseCurve::AdaptativeHdr, BaseCurve::DynamicExpansion})
+  struct ExpansionPreview
+  {
+    BaseCurve base;
+    float startRatio, masteringPeak, scenePeak;
+  };
+  const ExpansionPreview scenes[] = {
+      {BaseCurve::AdaptativeHdr, 0, 4000, 1000},
+      {BaseCurve::DynamicExpansion, .05f, 4000, 1000},
+      {BaseCurve::DynamicExpansion, .30f, 1000, 301},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 701},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 750},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 760},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 1999},
+      {BaseCurve::DynamicExpansion, .70f, 1000, 2001},
+  };
+  for (const auto& [base, startRatio, masteringPeak, scenePeak] : scenes)
   {
     expansion.baseCurve = base;
     expansion.dynamicExpansion = base == BaseCurve::DynamicExpansion ?
-        std::optional{DynamicExpansionSettings{.05f, .5f, true}} : std::nullopt;
+        std::optional{DynamicExpansionSettings{startRatio, 1, true}} : std::nullopt;
+    expansion.previewDynamicSceneNits = scenePeak;
+    expansion.previewDynamicFallbackNits = masteringPeak;
+    expansion.previewDynamicAverageNits = 80;
     auto simulated = request;
     simulated["circuit"] = "hdr10-native";
     simulated["domainNits"] = 10000;
     simulated["blackNits"] = 0;
     simulated["samples"] = 4096;
-    simulated["dynamicPeakNits"] = {1000, 4000, 80};
+    simulated["dynamicPeakNits"] = {scenePeak, masteringPeak, 80};
     simulated["profile"] = {
         {"name", adaptive.name}, {"route", 3}, {"targetNits", 2000},
         {"curveEnabled", false}, {"points", Json::array()}, {"tweaks", Json::object()},
         {"advanced", CB1::ToneCurves::detail::EncodeAdvanced(expansion)}};
     const auto preview = service.Handle(simulated, true);
-    assert(preview["ok"] && preview["sourcePeakNits"] == 1000 && !preview["representative"]);
-    const auto renderBase = HdrBase(adaptive, 2000, 1000);
+    assert(preview["ok"] && preview["sourcePeakNits"] == scenePeak && !preview["representative"]);
+    const auto renderBase = HdrBase(adaptive, 2000, scenePeak);
     float previous = 0;
     for (const auto& point : preview["sourcePoints"])
     {

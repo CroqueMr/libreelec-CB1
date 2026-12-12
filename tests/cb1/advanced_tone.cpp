@@ -465,6 +465,52 @@ int main()
   assert(pl_cb1_hdr_mapping_sample(expansionBase, 3000) <
          pl_cb1_hdr_mapping_sample(expansionBase, 3500));
 
+  const auto initialExpansion = expansionBase;
+  for (const float startRatio : {.30f, .70f})
+  {
+    auto progressive = initialExpansion;
+    progressive.expansion_start = startRatio;
+    progressive.dynamic.fallback_peak = 1000;
+    progressive.dynamic.scene_average = 80;
+    progressive.dynamic.strength = 1;
+    const auto start = static_cast<int>(startRatio * progressive.dynamic.fallback_peak);
+    float previousPeak = 0, previousHighlight = 0;
+    const float probeHighlight = start + 50;
+    for (int peak = start - 10; peak <= 2200; ++peak)
+    {
+      progressive.source_peak = static_cast<float>(peak);
+      const float mappedPeak = pl_cb1_hdr_mapping_sample(progressive, progressive.source_peak);
+      assert(mappedPeak + .001f >= previousPeak && mappedPeak <= 2000 + .001f);
+      if (previousPeak > 0)
+        assert(mappedPeak - previousPeak < 8);
+      if (peak >= start && peak <= start + 10)
+        assert(mappedPeak - peak < 1);
+      previousPeak = mappedPeak;
+      if (peak >= probeHighlight && peak <= 2000)
+      {
+        const float highlight = pl_cb1_hdr_mapping_sample(progressive, probeHighlight);
+        assert(highlight + .001f >= previousHighlight);
+        previousHighlight = highlight;
+      }
+    }
+    progressive.source_peak = 2000;
+    const float beforeLimit = pl_cb1_hdr_mapping_sample(progressive, 1400);
+    progressive.source_peak = 2001;
+    assert(std::abs(beforeLimit - pl_cb1_hdr_mapping_sample(progressive, 1400)) < 1);
+    progressive.source_peak = 1000;
+    assert(pl_cb1_hdr_mapping_sample(progressive, 1000) > 1800);
+  }
+  auto aboveTarget = initialExpansion;
+  aboveTarget.expansion_start = .7f;
+  aboveTarget.dynamic.fallback_peak = 4000;
+  aboveTarget.dynamic.strength = 1;
+  aboveTarget.dynamic.limit_highlights = false;
+  aboveTarget.source_peak = 3000;
+  assert(pl_cb1_hdr_mapping_sample(aboveTarget, 1900) == 1900);
+  assert(pl_cb1_hdr_mapping_sample(aboveTarget, 3000) == 3000);
+  aboveTarget.dynamic.limit_highlights = true;
+  assert(pl_cb1_hdr_mapping_sample(aboveTarget, 3000) == 2000);
+
   dynamic.dynamicExpansion->startRatio = 1.01f;
   assert(!ValidProfile(adaptive));
 
