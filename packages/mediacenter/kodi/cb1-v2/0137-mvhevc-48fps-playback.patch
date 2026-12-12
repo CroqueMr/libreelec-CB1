@@ -1,0 +1,62 @@
+From fb0959e29174e5c94f37efb6330b1173350c0cdf Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 12 Dec 2026 19:13:41 +0100
+Subject: [PATCH] VideoPlayer: play 48 fps MV-HEVC with frame threading
+
+Use the frame-threaded HEVC decoder enabled by the FFmpeg backport and
+normalise both 48 fps cadences for the existing refresh-rate selector.
+---
+ xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp |  4 +++-
+ .../DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp        | 14 +++++---------
+ 2 files changed, 8 insertions(+), 10 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp
+index 5b7f34d..6f84bed 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/DVDCodecUtils.cpp
+@@ -37,12 +37,14 @@ double CDVDCodecUtils::NormalizeFrameduration(double frameduration, bool *match)
+ {
+   //if the duration is within 20 microseconds of a common duration, use that
+   // clang-format off
+-  constexpr std::array<double, 8> durations = {
++  constexpr std::array<double, 10> durations = {
+     DVD_TIME_BASE * 1.001 / 24.0,
+     DVD_TIME_BASE / 24.0,
+     DVD_TIME_BASE / 25.0,
+     DVD_TIME_BASE * 1.001 / 30.0,
+     DVD_TIME_BASE / 30.0,
++    DVD_TIME_BASE * 1.001 / 48.0,
++    DVD_TIME_BASE / 48.0,
+     DVD_TIME_BASE / 50.0,
+     DVD_TIME_BASE * 1.001 / 60.0,
+     DVD_TIME_BASE / 60.0
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+index 7bfad3a..e9f034f 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp
+@@ -530,17 +530,13 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
+       m_multiview = true;
+       m_stereoMode = hints.stereo_mode;
+ 
+-      // A multiview stream never reaches a hardware accelerator, so it would
+-      // otherwise decode on the single thread the hardware path leaves it with.
+-      // Thread it, but by slice only: frame threading overlaps consecutive
+-      // frames, which multiview coding does not allow, because the dependent
+-      // view of an access unit predicts from the base view of that same access
+-      // unit. Measured on an H.264 MVC stream frame threading is about a
+-      // quarter slower than slice threading alone. A stream this decoder plays
+-      // as 2D keeps the threading it has today.
++      // FFmpeg can decode consecutive HEVC pictures in parallel while preserving
++      // the dependency between views of the same access unit. Slice threading
++      // alone cannot parallelise titles with only one slice per eye.
+       m_pCodecContext->thread_count =
+           std::max(1, std::min(CServiceBroker::GetCPUInfo()->GetCPUCount(), 16));
+-      m_pCodecContext->thread_type = FF_THREAD_SLICE;
++      m_pCodecContext->thread_type =
++          hints.codec == AV_CODEC_ID_HEVC ? FF_THREAD_FRAME : FF_THREAD_SLICE;
+     }
+   }
+ 
+-- 
+2.43.0
+

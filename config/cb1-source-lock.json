@@ -194,7 +194,7 @@
     "tests/cb1/gui_composite_fixture.py": "4fb35b07115df0e07606c791249beb15ab83350d247130264a49349dd87ccf02",
     "tests/cb1/mvhevc_demux.cpp": "ed726f9c0ba7607a56067d7e530018b98a472b77c7ad3bd8b587c0d1ce5175c4",
     "tests/cb1/mvhevc_p20_pixels.cpp": "39379889d80ad6e49a6513f6eb97ee12413ceddd44842be53bf373d3ddfac113",
-    "tests/cb1/test_mvhevc.py": "312d0e207e8bbb3e8250349b43a0276831bc7be40bf5d39a1fd47c8654f54849",
+    "tests/cb1/test_mvhevc.py": "ec7f4720700c293f9a53061415ff3e62eedfd56892c30d1ad25e30d965ccec57",
     "tests/cb1/test_mvhevc_p20_render.py": "715942bf741ebfd68da7bfd00f68ad08f13c073f0b4b28525569baedccfafcec",
     "tests/cb1/test_action_richcompare.py": "34d10700d141d0a1bc5c0c2f7e21573aa20a2b483ef9c39c7a202cddeacc6827",
     "packages/mediacenter/kodi/cb1-v2/0060-show-executed-lldv-tone-detail.patch": "37c7809c1dba53ed9f264d8f2b8c8b33c1193ea4ee0c45a460851478fcf8b1cc",
@@ -1012,6 +1012,8 @@
     "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160",
     "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": "41c243c9a095c0be38a4e4729a6e39ae4abfd22a837d41d6c3392dba40b30c12",
     "packages/mediacenter/kodi/cb1-v2/0136-open-video-calibration-from-output-formats.patch": "4e4c4fa36679b12aef1458fecb6e4d985b013d86e805379df98dcd89ff3c6692",
+    "packages/mediacenter/kodi/cb1-v2/0137-mvhevc-48fps-playback.patch": "fa229982e1a3c91dc6f00b1c7b1717575012883d615275b73fbdd2471fde00b7",
+    "packages/mediacenter/kodi/cb1-v2/0138-mvhevc-reuse-packed-buffers.patch": "d26e732f2ddd4266c8e3c1c2411b03245bc93ebdc288e142dd0ec8bb4aa4186d",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {
