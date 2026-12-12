@@ -742,7 +742,7 @@
     "tests/cb1/test_fel_eof.py": "0618571e5fde57cc7137fb630d177dad30a067aab42402a726a34bc733dbe5e0",
     "tests/cb1/test_fel_facts.py": "caa15701e285bf2a8db97e443a413dc0f4454659acf3b363a05978e0b8a983af",
     "tests/cb1/test_fel_terminal.py": "8fd6efd0eb94babfbfece138ba04a045d0bad24b89940ad2fd23beeabec8e6cd",
-    "tests/cb1/test_fel_upscaling.py": "a53d842e28fafcf1746c163a5630dbedea192608c991d739844e2ae9f4205330",
+    "tests/cb1/test_fel_upscaling.py": "ef628ed228665973bea0a942efd5290482ce7fb25787c606a8fc512e765ee2d1",
     "tests/cb1/test_forum_output_formats.py": "1a93a831af8b34966ed57cc6c12515b9547eeb9590dc4a2703e0a269674097b1",
     "tests/cb1/test_frame_packing_gap.py": "b2b76548ad7a2f74db3d54233ea5929be494dbb85e256e06b1bb0a70612a8b32",
     "tests/cb1/test_gbm_colour_buffer.py": "c3d23cbe276ac2086f36e5c18fc0a7494c1c61c0c3463ff0a0971bf34c103c1e",
@@ -1019,7 +1019,7 @@
     "packages/mediacenter/kodi/cb1-v2/0138-mvhevc-reuse-packed-buffers.patch": "d26e732f2ddd4266c8e3c1c2411b03245bc93ebdc288e142dd0ec8bb4aa4186d",
     "packages/mediacenter/kodi/cb1-v2/0139-artcnn-upscaler.patch": "b57b87aba5f77817511361825cfa3d4bae84f4ed4d2014f652a495b8429db8cc",
     "packages/mediacenter/kodi/cb1-v2/0140-studio-dynamic-expansion.patch": "d89d14bd95ebbea99af3cd472da038ab9d9275874a5052107ac1b0886690a61e",
-    "packages/mediacenter/kodi/cb1-v2/0141-display-target.patch": "41383de94f67201ba6f918476b83f2a113d60122c3649d7d2ce02ee47c993770",
+    "packages/mediacenter/kodi/cb1-v2/0141-display-target.patch": "bf3688d9a1c36cd0e04ab736f9d13f51007bea62005d18713b499aee20d5bc10",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba"
   },
   "staging": {

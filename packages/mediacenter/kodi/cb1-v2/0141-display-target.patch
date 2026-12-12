@@ -1,4 +1,4 @@
-From 49ca0eb4d35cb96b74a29e5fe0c97212ca97d9e8 Mon Sep 17 00:00:00 2001
+From 440c85f71ae101589728ad154575441031a1daea Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Sat, 12 Dec 2026 23:30:39 +0100
 Subject: [PATCH] kodi: replace calibration shortcuts with display target
@@ -19,8 +19,8 @@ Subject: [PATCH] kodi: replace calibration shortcuts with display target
  .../httprequesthandler/CB1StudioSystem.cpp    |   4 +-
  .../httprequesthandler/HTTPStudioHandler.cpp  |   8 -
  xbmc/settings/CB1SettingsReset.h              |   5 +-
- xbmc/utils/DVBridgeLldv.h                     |  29 ++++
- 16 files changed, 290 insertions(+), 71 deletions(-)
+ xbmc/utils/DVBridgeLldv.h                     |  32 ++++
+ 16 files changed, 293 insertions(+), 71 deletions(-)
 
 diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
 index 8b1bb2e..ea37e13 100644
@@ -679,10 +679,10 @@ index 2b03023..c44d304 100644
    }
  
 diff --git a/xbmc/utils/DVBridgeLldv.h b/xbmc/utils/DVBridgeLldv.h
-index 9fe7036..8474c36 100644
+index 9fe7036..769ae5f 100644
 --- a/xbmc/utils/DVBridgeLldv.h
 +++ b/xbmc/utils/DVBridgeLldv.h
-@@ -62,6 +62,35 @@ struct LldvDisplay
+@@ -62,6 +62,38 @@ struct LldvDisplay
    }
  };
  
@@ -695,7 +695,10 @@ index 9fe7036..8474c36 100644
 +  {
 +    return peak >= 50 && peak <= 10000 && black >= 0 && black <= .5 && gamut >= 1 && gamut <= 3;
 +  }
-+  bool operator==(const DisplayTarget&) const = default;
++  bool operator==(const DisplayTarget& other) const
++  {
++    return peak == other.peak && black == other.black && gamut == other.gamut;
++  }
 +};
 +
 +inline LldvDisplay LldvRenderingTarget(const LldvDisplay& edid, const DisplayTarget& target)
