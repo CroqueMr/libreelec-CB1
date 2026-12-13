@@ -288,7 +288,7 @@
     "packages/multimedia/lightgbm/package.mk": "5a9edbeca727e3b4b40c5bf7c214a5512a2f967a689837eeccce92e9074ca644",
     "packages/multimedia/nvidia-vaapi-driver/package.mk": "3f95489706cb4882bf8abc4d18d6f5f06134632c251c3dfb86d67a1cd9716d86",
     "packages/multimedia/nvidia-vaapi-driver/patches/0001-propagate-picture-resolve-failures.patch": "32e08ef7b1ba6d45019ea8d7a99fb5448793c6bb371b052fadd2c85a43c3392c",
-    "packages/multimedia/nvidia-vaapi-driver/patches/0002-allocate-compact-main10-decoders.patch": "d210696f2efb0204787bcc78dad3eae35e822a09bf2fdc7dd20630fee229e2a5",
+    "packages/multimedia/nvidia-vaapi-driver/patches/0002-allocate-compact-main10-decoders.patch": "3b94bbb80cd96689b2223bcfbfca326565f5ee9d03fe4b60f90e4a0208f27c86",
     "packages/security/minisign/package.mk": "d07e092bd93cb89b3a2c44fee3eca8453b23721d37f69a67bba0b38a623c31bc",
     "packages/sysutils/busybox/config/busybox-init.conf": "15163477dff6e0d4cc750cc921a627e44b64e1cc81075d0398b225c614e47870",
     "packages/sysutils/busybox/package.mk": "0abbdab0fa53c3cc25b1a470692056043f22db95ac313e101a7a8281d0a7e99b",
