@@ -141,7 +141,7 @@ void TestLibrary(const std::string& path)
   identity.lut = Parse("LUT_1D_SIZE 2\n0 0 0\n1 1 1");
   assert(identity.lut && identity.lut->Identity());
   assert(store.SaveNew(identity) == Result::Ok && identity.id > 7);
-  assert(store.Assign(CurveCircuit::SdrRendering, identity.id) == Result::Ok);
+  assert(store.Assign(CurveCircuit::SdrDefault, identity.id) == Result::Ok);
 
   Curve calibrated;
   calibrated.name = "HDR display calibration";
@@ -203,7 +203,7 @@ void TestLibrary(const std::string& path)
 
   Capabilities caps;
   caps.curve = true;
-  assert(ResolveProfile(snapshot, CurveCircuit::SdrRendering, true, caps).status == ProfileStatus::Ready);
+  assert(ResolveProfile(snapshot, CurveCircuit::SdrDefault, true, caps).status == ProfileStatus::Ready);
   auto resolution = ResolveProfile(snapshot, CurveCircuit::Hdr10Native, true, caps);
   assert(resolution.status == ProfileStatus::Unsupported && !resolution.active && resolution.rememberedId == calibrated.id);
   caps.lut = true;

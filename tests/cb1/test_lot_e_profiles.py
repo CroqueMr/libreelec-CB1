@@ -12,8 +12,9 @@ class ProfileWorkflowTests(unittest.TestCase):
         self.assertIsNotNone(row)
         self.assertIsNone(row.find('dependencies'))
         registry = (TREE / 'xbmc/cores/VideoPlayer/CB1ToneCurveChoices.h').read_text()
+        self.assertNotIn('PlaybackChoice{CurveSource::Sdr, CUSTOM_SDR', registry)
         for mode, circuit in (('0','SdrDefault'), ('2','SdrExpansionDv'),
-                              ('CUSTOM_SDR','SdrRendering'), ('CUSTOM_HDR10','SdrToHdr10')):
+                              ('CUSTOM_HDR10','SdrToHdr10')):
             self.assertRegex(registry, rf'PlaybackChoice\{{CurveSource::Sdr, {mode}, [^\n]+CurveCircuit::{circuit}')
 
     def test_default_target_is_read_only_and_not_the_active_selector(self):

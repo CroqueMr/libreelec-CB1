@@ -115,7 +115,7 @@ struct RunningCurves {
  int PreviewMode(bool,const std::string&)const{return 0;}
  std::string PreviewFile()const{return {};}
 };
-CB1::Processing::Config CurveConfig(bool,bool,const DVBRIDGE::OutputPreferences&,const std::string&,std::string* = nullptr){return {};}
+CB1::Processing::Config CurveConfig(bool,bool,const DVBRIDGE::OutputPreferences&,const std::string&,std::string* = nullptr,bool = false){return {};}
 }
 bool dvbridge_curve_validate(const dvbridge_curve_config*){assert(false);return false;}
 bool dvbridge_curve_controls_validate(const dvbridge_curve_config*){assert(false);return false;}
@@ -298,7 +298,7 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  CEGLContextUtils m_eglContext;
  bool m_dvOutputSurface=false,m_dvSurfacePending=false,m_floatOutputBlocked=false,m_priorOutputVideo=false;
  bool m_nativeSDRDeepSurfaceBlocked=false,strictNative=false;
- bool SDRBT2020DeepColorSupported()const{return strictNative;}
+ int SDRScanoutDepth(bool wide)const{return wide && strictNative ? 10 : 8;}
  unsigned SDRHDMIOutputDepth()const{return 0;}
  unsigned SDRHDMIOutputFormat(bool = false)const{return 0;}
  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
