@@ -42,10 +42,25 @@ class PascalHDR10Scanout(unittest.TestCase):
         self.assertIsNotNone(method, "Pascal scanout has no GLES flip")
         bindings = re.search(r"struct FramebufferBindings\n\{.*?^};", source, re.S | re.M)
         self.assertIsNotNone(bindings, "GLES blit must restore the framebuffer bindings")
+        probe = re.search(r"bool CPascalHDR10Scanout::Probe\(.*?^}", source, re.S | re.M)
+        self.assertIsNotNone(probe, "Pascal scanout must verify both 10-bit carriers")
         program = r'''
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
+#include <array>
 #include <cassert>
+
+struct CPascalHDR10Scanout
+{
+  struct Buffer
+  {
+    GLuint framebuffer;
+  };
+  std::array<Buffer, 2> m_buffers;
+  GLuint m_source;
+  int m_width{2}, m_height{2};
+  bool Probe(bool copyForReadback) const;
+};
 
 METHOD
 
@@ -65,10 +80,10 @@ int main()
   const auto surface = eglCreatePbufferSurface(display, config, pbufferAttributes);
   assert(eglMakeCurrent(display, surface, surface, context));
 
-  GLuint fb[2], textures[2];
-  glGenFramebuffers(2, fb);
-  glGenTextures(2, textures);
-  for (int i = 0; i < 2; ++i)
+  GLuint fb[3], textures[3];
+  glGenFramebuffers(3, fb);
+  glGenTextures(3, textures);
+  for (int i = 0; i < 3; ++i)
   {
     glBindTexture(GL_TEXTURE_2D, textures[i]);
     glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGB10_A2, 2, 2);
@@ -94,9 +109,16 @@ int main()
   assert(glGetError() == GL_NO_ERROR);
   assert((pixels[0] & 0x3fffffff) == 0);
   assert(pixels[1] == (65u | (513u << 10) | (937u << 20) | (3u << 30)));
+
+  const CPascalHDR10Scanout scanout{{{{fb[1]}, {fb[2]}}}, fb[0]};
+  assert(scanout.Probe(true));
+  assert(glIsEnabled(GL_SCISSOR_TEST));
+  glDisable(GL_SCISSOR_TEST);
+  assert(scanout.Probe(false));
+  assert(!glIsEnabled(GL_SCISSOR_TEST));
   eglTerminate(display);
 }
-'''.replace("METHOD", bindings.group() + "\n" + method.group())
+'''.replace("METHOD", "\n".join((bindings.group(), method.group(), probe.group())))
         with tempfile.TemporaryDirectory() as tmp:
             code = Path(tmp) / "flip.cpp"
             binary = Path(tmp) / "flip"
