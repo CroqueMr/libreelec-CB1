@@ -908,7 +908,7 @@
     "tests/cb1/test_sdr_output_policy.py": "6a6fa27dff8727e791db5dcca05c384fb1104d98f9dc907ca9e6f490ae72a02b",
     "tests/cb1/test_sdr_output_restore.py": "5ff87d7d3004111565279a744612485082ef5c1cbdd9ade222d7a2465d4fd195",
     "tests/cb1/test_sdr_render.py": "6743c46e6c3bc73e3b345b856bec00f6ef5f1415bb05251276ccc68e320c5029",
-    "tests/cb1/test_sdr_upconversion.py": "80e5219c99df12ef00b9509da7575fb39d08196623a6abcb2e6129f3cda9745b",
+    "tests/cb1/test_sdr_upconversion.py": "a7e4d70cc067655a41e0d9b0ebe9a7bdb12ad111ebe1c92b3bbcba0aeac1737a",
     "tests/cb1/test_sdr_ycbcr_transport.py": "8975d0fda21ecf899f0dbc23ce0dba39650b88efa4e73cb1c6c59c33b256a631",
     "tests/cb1/test_secure_update.py": "328017c0e21a6c82d85b44eb4cb91e15073087926a63138e731448db9b096247",
     "tests/cb1/test_secure_update_archive.py": "d9320179868705341984cd2c961dfd0da11f972e941e6095bdc34270cc090464",
