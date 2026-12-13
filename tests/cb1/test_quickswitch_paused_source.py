@@ -31,6 +31,7 @@ constexpr int CURRENT_STREAM=-1, WINDOW_DIALOG_SELECT=12000, LOGINFO=1, LOGDEBUG
 struct CApplicationPlayer {
  bool active=true;VideoStreamInfo info;
  bool IsPlayingVideo()const{return active;}
+ uint64_t PlaybackOpenSerial()const{return 7;}
  void GetVideoStreamInfo(int stream,VideoStreamInfo& out)const{assert(stream==CURRENT_STREAM);out=info;}
 };
 auto player=std::make_shared<CApplicationPlayer>();

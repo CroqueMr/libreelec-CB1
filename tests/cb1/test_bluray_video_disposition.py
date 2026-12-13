@@ -14,7 +14,7 @@ class BlurayVideoDisposition(unittest.TestCase):
         end=add.index('    avpkt->flags |= AV_PKT_FLAG_DISCARD;',start)+len('    avpkt->flags |= AV_PKT_FLAG_DISCARD;')
         tag=add[start:end]
         common=body(source,'bool CDVDVideoCodecFFmpeg::GetPictureCommon(')
-        late='if (m_dvLayerEpoch)'+body(common[common.rfind('if (m_dvLayerEpoch)'):],'if (m_dvLayerEpoch)')
+        late=common[common.rindex('if (m_dvLayerEpoch)'):].split('#endif',1)[0]
         program=r'''
 #include <cassert>
 #include <cstdint>
@@ -67,6 +67,12 @@ int main(){
   Codec c;c.m_dvFel=false;
   Packet p;p.doviLayerTimes={true,false};
   assert(c.Tag(p).flags&AV_PKT_FLAG_DISCARD); // The base-only decoder still needs the reference.
+  c.m_dvLayerEpoch=0;
+  c.frame.opaque=&decodeOnlyDVPacket;
+  assert(c.Validate().iFlags&DVP_FLAG_DROPPED); // In flight when EL admission failed.
+  c.frame.opaque=nullptr;
+  const auto current=c.Validate();
+  assert(current.doviMetadata.valid && !(current.iFlags&DVP_FLAG_DROPPED));
  }
  for(bool windowed:{false,true}){
   Codec c;c.m_dvFel=true;c.m_dvVideoWindow=windowed;

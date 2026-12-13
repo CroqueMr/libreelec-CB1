@@ -83,7 +83,8 @@ struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReaso
 PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
-struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities;} transaction;};
+struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities;} transaction;
+ uint64_t informationGeneration; unsigned profile; bool el;};
  static inline Snapshot current; static Snapshot Read(){return current;}};
 }
 enum class StreamHdrType {HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_DOLBYVISION,HDR_TYPE_NONE,HDR_TYPE_HLG};
@@ -98,7 +99,7 @@ bool choose(StreamHdrType type,int selected,bool settingsMenu=false){
  assert(selected>=0 && selected<count);(void)source;
  const auto& choice=choices[selected];
  [[maybe_unused]] int failureLabel=42627; [[maybe_unused]] bool cancelled=false;
- constexpr uint64_t generation=1;
+ constexpr uint64_t generation=1, playbackSerial=7;
  using CB1::ToneCurves::CurveCircuit;
  const std::optional<CurveCircuit> circuit;
  const struct { uint64_t GetVideoProcessingGeneration()const{return 1;} } cache;
@@ -111,6 +112,54 @@ bool choose(StreamHdrType type,int selected,bool settingsMenu=false){
 }
 int main(){
  using namespace DVBRIDGE;
+ {
+  using namespace CB1::ToneCurves;
+  activeOutputSelectors=OutputSelectors{};
+  const auto choices=PlaybackChoices(CurveSource::Dv, true);
+  const auto master=choices.front();
+  assert(master.circuit==CurveCircuit::DvToDvMaster);
+  auto& stream=StreamTelemetry::current;
+  const auto switchFromDefault=[&](uint64_t generation, unsigned profile, bool el, unsigned test=0) {
+   activeOutputSelectors->output=OutputMode::Disabled;
+   stream.informationGeneration=generation;
+   stream.profile=profile;
+   stream.el=el;
+   bool reprime=false;
+   assert(ApplyLivePlaybackChoice(StreamHdrType::HDR_TYPE_DOLBYVISION,1,7,master,master.circuit,
+                                  master.output,false,{},{},{},reprime));
+   const auto revision=FrameOutputSettings().revision;
+   assert(reprime==(generation==1 && profile==7 && el));
+   assert(DVEnhancementReprimeRevision(1)==(reprime ? revision : 0));
+   assert(!DVEnhancementReprimeRevision(2));
+   assert(!RefuseDVEnhancementReprime(2));
+   if (reprime) {
+    assert(!choose(StreamHdrType::HDR_TYPE_DOLBYVISION,1));
+    assert(DVEnhancementReprimeRevision(1)==revision);
+   }
+   const auto now=std::chrono::steady_clock::now();
+   if (!reprime) {
+    assert(!ClaimDVEnhancementSeek(7,1,true,now));
+    assert(FinishCurveSwitch(2,revision,false));
+   } else if (test==1) assert(!ClaimDVEnhancementSeek(8,1,true,now)); // next movie
+   else if (test==2) assert(!ClaimDVEnhancementSeek(7,1,false,now)); // menu or no seek
+   else if (test==3) assert(!ClaimDVEnhancementSeek(7,3,true,now)); // superseded seek
+   else {
+    assert(ClaimDVEnhancementSeek(7,1,true,now)==revision);
+    assert(!ClaimDVEnhancementSeek(7,1,true,now)); // no repeated seek while waiting for flush
+    assert(!ClaimDVEnhancementSeek(7,2,true,now)); // awaiting renderer receipt
+    if (test==4) assert(!ClaimDVEnhancementSeek(7,2,true,now+std::chrono::seconds(9)));
+    else assert(RefuseDVEnhancementReprime(1));
+   }
+   assert(FrameOutputSettings().output==OutputMode::Disabled);
+   assert(!DVEnhancementReprimeRevision(1));
+  };
+  for(unsigned test=0;test<=4;++test) switchFromDefault(1,7,true,test);
+  switchFromDefault(1,7,false);
+  switchFromDefault(1,8,true);
+  switchFromDefault(2,7,true);
+  activeOutputSelectors.reset();
+ }
+
  stored->ints["dvbridge.legacycircuits"]=1;
  stored->ints["dvbridge.sdrsource"]=6;
  stored->ints["dvbridge.hdr10source"]=1;

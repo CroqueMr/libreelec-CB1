@@ -220,6 +220,8 @@ struct CDVDVideoCodecFFmpeg:CDVDVideoCodec{
  bool NeedsDVEnhancement() const {return false;}
  std::shared_ptr<Fel>m_dvFel=std::make_shared<Fel>();bool m_dvFailed=false,m_dvNativeOutput=false;
  uint64_t m_dvLayerEpoch=0;
+ bool m_dvVideoWindow=false;
+ bool (*m_rejectDVDevice)(){};
  std::deque<std::shared_ptr<VideoPicture>>m_dvPending;Context context;Context*m_pCodecContext=&context;
  unsigned m_codecControlFlags=0;static constexpr unsigned DVEnhancementPendingPictures=16;
  int reads=0;VCReturn baseResult=VC_BUFFER;bool baseOwnRpu=false;void ReportDVStartup(unsigned,const char*){}
