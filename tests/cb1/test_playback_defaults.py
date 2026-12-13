@@ -56,6 +56,10 @@ class PlaybackDefaultsTests(unittest.TestCase):
         selector = body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         bucket = body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h').read_text(),
                       'constexpr bool IsAtLeast1080p(')
+        rejection = [body((TREE / f'xbmc/windowing/gbm/WinSystemGbm{api}Context.cpp').read_text(),
+                          f'CWinSystemGbm{api}Context::RefreshPlayerLedRejection(')
+                     for api in ('GL', 'GLES')]
+        self.assertEqual(*rejection)
         program = r'''
 #include <algorithm>
 #include <atomic>
@@ -194,6 +198,25 @@ PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection SelectOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
+struct CDVBridgeState {
+ enum class Backend {NVIDIA,KERNEL};
+ Backend backend{Backend::NVIDIA};
+ Backend CapturedBackend()const{return backend;}
+};
+struct Startup {
+ CDVBridgeState m_dvState;
+ struct Bridge {bool authored{true};bool AuthoredPlayerLed()const{return authored;}} bridge;
+ Bridge* m_dvBridge=&bridge;
+ DVBRIDGE::OutputSelection m_dvSelection{};
+ DVBRIDGE::LldvConnectorStatus status{},m_dvLldvStatus{};
+ DVBRIDGE::OutputCapabilities caps{};
+ std::mutex m_dvCapabilityMutex;
+ bool m_dvSuperseded{},m_dvActivating{true},m_dvStopPending{};
+ uint64_t m_dvActivationPolicy{},m_dvActivationStream{1},m_previousSourceStream{};
+ auto GetLldvConnectorStatus(bool){return status;}
+ auto GetDVOutputCapabilities(std::nullptr_t){return caps;}
+ void Reject(const DVBRIDGE::LldvTransport& transport) REJECTED_LLDV
+};
 enum class StreamHdrType{HDR_TYPE_NONE,HDR_TYPE_DOLBYVISION,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
 struct CSettingConditions {
  static inline bool hdr10PlusSink=true;
@@ -435,6 +458,46 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   assert(SelectOutput(preferences,caps).route==OutputRoute::Vanilla);
   caps.playerLed=true;
   assert(SelectOutput(preferences,caps).route==OutputRoute::PlayerLed);
+  for(int pref:{LLDV_FORCE_422_10,LLDV_PACKED_422_12}){
+   stored->ints["dvbridge.lldvformatvalue"]=pref;
+   SelectOutputSettings();
+   Startup w;
+   w.caps=caps;
+   w.m_dvActivationPolicy=FrameOutputSettings().revision;
+   w.m_dvSelection.lldvFormat=pref;
+   const bool forced=pref==LLDV_FORCE_422_10;
+   LldvTransport t{15,forced?LldvFormat::Y422_10:LldvFormat::Y422_12,forced,5,8,!forced};
+   w.status.connectorId=t.connectorId; w.status.edidGeneration=t.edidGeneration;
+   w.Reject(t); // No matching failed atomic TEST_ONLY.
+   w.status.currentRejected=LldvTransportBit(t);
+   ++w.status.edidGeneration; w.Reject(t); --w.status.edidGeneration;
+   ++w.status.connectorId; w.Reject(t); --w.status.connectorId;
+   w.m_dvStopPending=true; w.Reject(t); w.m_dvStopPending=false;
+   w.m_dvActivating=false; w.Reject(t); w.m_dvActivating=true;
+   pendingCurveSwitch=PendingCurveSwitch{*activeOutputSelectors,1};
+   w.Reject(t); pendingCurveSwitch.reset();
+   auto ordinary=t; ordinary.forced=ordinary.experimentalPacked12=false;
+   w.status.currentRejected=LldvTransportBit(ordinary); w.Reject(ordinary);
+   w.status.currentRejected=LldvTransportBit(t);
+   w.m_previousSourceStream=1; w.Reject(t); w.m_previousSourceStream=0;
+   w.caps.hdr10MaxBpc=8; w.Reject(t); w.caps.hdr10MaxBpc=10;
+   w.caps.hdr10=false; w.Reject(t); w.caps.hdr10=true;
+   w.bridge.authored=false; w.Reject(t); w.bridge.authored=true;
+   ++w.m_dvActivationPolicy; w.Reject(t); --w.m_dvActivationPolicy;
+   w.m_dvState.backend=CDVBridgeState::Backend::KERNEL;w.Reject(t);
+   w.m_dvState.backend=CDVBridgeState::Backend::NVIDIA;
+   assert(!w.m_dvSuperseded && !FrameOutputSettings().hdr10TransportFallback);
+   w.Reject(t);
+   assert(w.m_dvSuperseded);
+   const auto fallback=FrameOutputSettings();
+   auto selected=SelectOutput(fallback,caps);
+   assert(fallback.hdr10TransportFallback && selected.route==OutputRoute::HDR10);
+   assert(selected.policy.mode==DVBRIDGE_MODE_HDR10_BASIC && selected.reason==OutputReason::NoPlayerLedTransport);
+   w.m_dvSuperseded=false;w.Reject(t);
+   assert(!w.m_dvSuperseded && FrameOutputSettings().revision==fallback.revision);
+   SelectOutputSettings();
+   assert(!FrameOutputSettings().hdr10TransportFallback && FrameOutputSettings().lldvFormat==pref);
+  }
   UsePlayerLedStartupFallback();
   assert(FrameOutputSettings().hdr10TransportFallback);
   assert(SelectOutput(FrameOutputSettings(),caps).route==OutputRoute::HDR10);
@@ -482,6 +545,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
  }
 }
 '''.replace('HEADER',header).replace('BUCKET',bucket).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('DISPLAY_DEFAULTS',display_defaults).replace('LABEL',label).replace('ACTION',action)
+        program = program.replace('REJECTED_LLDV', rejection[0])
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):

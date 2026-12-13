@@ -1,0 +1,98 @@
+From cd788a472c4fdf0ee197c5d42aed46b82e94c112 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 20:56:28 +0100
+Subject: [PATCH] kodi: recover rejected experimental NVIDIA LLDV startup via
+ HDR10
+
+A connector can initially admit a packed carrier but refuse its first
+atomic test. Use the existing per-file fallback when HDR10 is viable,
+and retire the rejected surface before presenting the new route.
+
+Keep the ordinary failure and rollback paths for manual changes, active
+streams, stale decisions, conversions and non-NVIDIA connectors.
+---
+ .../VideoPlayer/DVDCodecs/Video/DVOutputSettings.h | 14 ++++++++------
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.h      |  1 +
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp       | 13 +++++++++++++
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp     | 13 +++++++++++++
+ 4 files changed, 35 insertions(+), 6 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index 6329acb..6e9beb6 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -1130,12 +1130,14 @@ inline bool RefreshPausedStudioFrame()
+ }
+ 
+-inline void UsePlayerLedStartupFallback()
++inline bool UsePlayerLedStartupFallback(uint64_t revision = 0)
+ {
+   std::lock_guard lock(OutputSettingsMutex());
+-  if (activeOutputSelectors && activeOutputSelectors->playerLedStartup)
+-  {
+-    activeOutputSelectors->hdr10TransportFallback = true;
+-    activeOutputSelectors->playerLedStartup = false;
+-  }
++  if (!activeOutputSelectors || !activeOutputSelectors->playerLedStartup ||
++      (revision && (revision != frameOutputRevision || pendingCurveSwitch || studioEdit.Active())))
++    return false;
++
++  activeOutputSelectors->hdr10TransportFallback = true;
++  activeOutputSelectors->playerLedStartup = false;
++  return true;
+ }
+ 
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+index 9adf6fe..ec40996 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h
+@@ -329,4 +329,5 @@ public:
+                   unsigned int framebuffer = 0, bool packed422 = false);
+   bool PlayerLed() const { return m_playerLed; }
++  bool AuthoredPlayerLed() const { return m_playerLed && m_playerLedCircuit == CB1_DV_DV_LLDV; }
+   bool SetHDR10Session(const dvbridge_hdr10_session& session, uint64_t stream = 0,
+                       bool limited = false);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index d3f357b..ad35258 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -1218,4 +1218,17 @@ void CWinSystemGbmGLContext::RefreshPlayerLedRejection(const DVBRIDGE::LldvTrans
+   if (DVBRIDGE::SelectLldvTransport(status, m_dvSelection.lldvFormat).connectorId)
+     m_dvSuperseded = true;
++  else if ((transport.forced || transport.experimentalPacked12) &&
++           m_dvState.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
++           m_dvActivating && !m_dvStopPending && m_dvActivationStream &&
++           m_previousSourceStream != m_dvActivationStream && m_dvActivationPolicy &&
++           m_dvBridge && m_dvBridge->AuthoredPlayerLed())
++  {
++    // At startup a rejected experimental carrier has no previous picture to
++    // restore. Retire it through the normal rollback before preparing HDR10.
++    const auto caps = GetDVOutputCapabilities(nullptr);
++    if (caps.hdr10 && !caps.HDR10DepthLimited() &&
++        DVBRIDGE::UsePlayerLedStartupFallback(m_dvActivationPolicy))
++      m_dvSuperseded = true;
++  }
+   std::lock_guard lock(m_dvCapabilityMutex);
+   m_dvLldvStatus = std::move(status);
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index ab93e2b..c2f33eb 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -2107,4 +2107,17 @@ void CWinSystemGbmGLESContext::RefreshPlayerLedRejection(const DVBRIDGE::LldvTra
+   if (DVBRIDGE::SelectLldvTransport(status, m_dvSelection.lldvFormat).connectorId)
+     m_dvSuperseded = true;
++  else if ((transport.forced || transport.experimentalPacked12) &&
++           m_dvState.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
++           m_dvActivating && !m_dvStopPending && m_dvActivationStream &&
++           m_previousSourceStream != m_dvActivationStream && m_dvActivationPolicy &&
++           m_dvBridge && m_dvBridge->AuthoredPlayerLed())
++  {
++    // At startup a rejected experimental carrier has no previous picture to
++    // restore. Retire it through the normal rollback before preparing HDR10.
++    const auto caps = GetDVOutputCapabilities(nullptr);
++    if (caps.hdr10 && !caps.HDR10DepthLimited() &&
++        DVBRIDGE::UsePlayerLedStartupFallback(m_dvActivationPolicy))
++      m_dvSuperseded = true;
++  }
+   std::lock_guard lock(m_dvCapabilityMutex);
+   m_dvLldvStatus = std::move(status);
