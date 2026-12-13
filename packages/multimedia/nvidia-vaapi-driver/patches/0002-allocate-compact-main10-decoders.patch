@@ -1,0 +1,365 @@
+From f685e4a360907932e0b2b0354dda0aa8cb4d8f0e Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sun, 13 Dec 2026 16:45:05 +0100
+Subject: [PATCH] nvidia-vaapi-driver: allocate Main10 decode slots on demand
+ on low-VRAM cards
+
+---
+ src/vabackend.c | 198 +++++++++++++++++++++++++++++++++++-------------
+ src/vabackend.h |   5 ++
+ 2 files changed, 151 insertions(+), 52 deletions(-)
+
+diff --git a/src/vabackend.c b/src/vabackend.c
+index 67799aa..8dc3bd4 100644
+--- a/src/vabackend.c
++++ b/src/vabackend.c
+@@ -363,48 +363,48 @@ static uint64_t parseEnvU64(const char *name, uint64_t fallback) {
+ }
+ 
+ // Default byte ceiling for the detached backing-image cache, derived from the
+-// GPU's total VRAM: totalVram/64 clamped to [64 MiB, 512 MiB]. Computed once at
+-// init (deterministic per machine) -- deliberately NOT from *free* VRAM, which
+-// is a device-wide value shared with every other process and would make the
+-// cache size race with whatever else the GPU is running. ffnvcodec's loader
+-// doesn't expose cuDeviceTotalMem, so resolve it from the already-loaded
+-// libcuda; if anything fails, fall back to the fixed default.
+-static uint64_t defaultMaxDetachedBackingImageBytes(int cudaGpuId) {
++// ffnvcodec's loader does not expose cuDeviceTotalMem.
++static uint64_t queryTotalVideoMemory(int cudaGpuId) {
+     typedef CUresult CUDAAPI tcuDeviceTotalMem_l(size_t *bytes, CUdevice dev);
+ 
+     if (cu == NULL || cu->cuDeviceGet == NULL) {
+-        return DEFAULT_MAX_DETACHED_BACKING_IMAGE_BYTES;
++        return 0;
+     }
+ 
+-    // libcuda is already loaded by cuda_load_functions; RTLD_NOLOAD just takes
+-    // another reference to it without touching the filesystem.
+     void *libcuda = dlopen("libcuda.so.1", RTLD_NOW | RTLD_NOLOAD);
+     if (libcuda == NULL) {
+         libcuda = dlopen("libcuda.so.1", RTLD_NOW);
+     }
+     if (libcuda == NULL) {
+-        return DEFAULT_MAX_DETACHED_BACKING_IMAGE_BYTES;
++        return 0;
+     }
+ 
+-    uint64_t ret = DEFAULT_MAX_DETACHED_BACKING_IMAGE_BYTES;
+     tcuDeviceTotalMem_l *deviceTotalMem = (tcuDeviceTotalMem_l *) dlsym(libcuda, "cuDeviceTotalMem_v2");
+     CUdevice dev = 0;
+-    size_t totalVram = 0;
++    size_t bytes = 0;
+     if (deviceTotalMem != NULL &&
+         cu->cuDeviceGet(&dev, cudaGpuId >= 0 ? cudaGpuId : 0) == CUDA_SUCCESS &&
+-        deviceTotalMem(&totalVram, dev) == CUDA_SUCCESS && totalVram > 0) {
+-        ret = totalVram / 64;
+-        if (ret < MIN_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES) {
+-            ret = MIN_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES;
+-        } else if (ret > MAX_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES) {
+-            ret = MAX_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES;
+-        }
+-        LOG("Detached backing-image cache ceiling: %llu bytes (total VRAM %zu bytes)",
+-            (unsigned long long) ret, totalVram);
++        deviceTotalMem(&bytes, dev) != CUDA_SUCCESS) {
++        bytes = 0;
+     }
+-
+     dlclose(libcuda);
+-    return ret;
++    return bytes;
++}
++
++static uint64_t defaultMaxDetachedBackingImageBytes(uint64_t totalVideoMemory) {
++    if (totalVideoMemory == 0) {
++        return DEFAULT_MAX_DETACHED_BACKING_IMAGE_BYTES;
++    }
++    // Size the cache from total VRAM; free VRAM depends on other processes.
++    uint64_t bytes = totalVideoMemory / 64;
++    if (bytes < MIN_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES) {
++        bytes = MIN_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES;
++    } else if (bytes > MAX_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES) {
++        bytes = MAX_DYNAMIC_DETACHED_BACKING_IMAGE_BYTES;
++    }
++    LOG("Detached backing-image cache ceiling: %llu bytes (total VRAM %llu bytes)",
++        (unsigned long long) bytes, (unsigned long long) totalVideoMemory);
++    return bytes;
+ }
+ 
+ bool checkCudaErrors(CUresult err, const char *file, const char *function, const int line) {
+@@ -742,13 +742,16 @@ static bool isSurfaceResolving(NVSurface *surface) {
+ static bool acquirePictureIdxLocked(NVDriver *drv, NVContext *nvCtx, NVSurface *surface) {
+     int idx = -1;
+     NVSurface *victim = NULL;
+-    for (int i = 0; i < nvCtx->surfaceCount; i++) {
++    for (int i = 0; i < nvCtx->decoderCapacity; i++) {
+         NVSurface *holder = nvCtx->pictureIdxOwners[i];
+         if (holder == NULL) {
+             idx = i;
+             victim = NULL;
+             break;
+         }
++        if (nvCtx->compactDecoderSlots && (nvCtx->hevcReferenceIndices & (UINT32_C(1) << i))) {
++            continue;
++        }
+         if ((victim == NULL || holder->pictureIdxLastUsed < victim->pictureIdxLastUsed) &&
+             !isSurfaceResolving(holder)) {
+             idx = i;
+@@ -835,6 +838,9 @@ static void* resolveSurfaces(void *param) {
+         if (ctx->surfaceQueueReadIdx >= ctx->surfaceQueueCapacity) {
+             ctx->surfaceQueueReadIdx = 0;
+         }
++        if (ctx->compactDecoderSlots) {
++            ctx->mappingDecodeSurface = true;
++        }
+         pthread_mutex_unlock(&ctx->resolveMutex);
+ 
+         CUdeviceptr deviceMemory = (CUdeviceptr) NULL;
+@@ -847,23 +853,27 @@ static void* resolveSurfaces(void *param) {
+             .second_field = surface->secondField
+         };
+ 
+-        //LOG("Mapping surface %d", surface->pictureIdx);
+-        if (surface->decodeFailed || CHECK_CUDA_RESULT(cv->cuvidMapVideoFrame(ctx->decoder, surface->pictureIdx, &deviceMemory, &pitch, &procParams))) {
+-            finishSurfaceResolve(surface, VA_STATUS_ERROR_DECODING_ERROR);
+-            continue;
++        VAStatus status = VA_STATUS_ERROR_DECODING_ERROR;
++        if (!surface->decodeFailed && !CHECK_CUDA_RESULT(cv->cuvidMapVideoFrame(
++                ctx->decoder, surface->pictureIdx, &deviceMemory, &pitch, &procParams))) {
++            nvStatsIncrement(drv, NV_STAT_RESOLVE_FRAMES);
++            bool copied = drv->backend->exportCudaPtr(drv, deviceMemory, surface, pitch);
++            bool unmapFailed = CHECK_CUDA_RESULT(cv->cuvidUnmapVideoFrame(ctx->decoder, deviceMemory));
++            if (!copied) {
++                LOG("Unable to copy decoded picture %d to its exported surface", surface->pictureIdx);
++            }
++            if (copied && !unmapFailed) {
++                status = VA_STATUS_SUCCESS;
++            }
+         }
+-        //LOG("Mapped surface %d to %p (%d)", surface->pictureIdx, (void*)deviceMemory, pitch);
+-
+-        //update cuarray
+-        nvStatsIncrement(drv, NV_STAT_RESOLVE_FRAMES);
+-        bool copied = drv->backend->exportCudaPtr(drv, deviceMemory, surface, pitch);
+-        bool unmapFailed = CHECK_CUDA_RESULT(cv->cuvidUnmapVideoFrame(ctx->decoder, deviceMemory));
+-        if (!copied) {
+-            LOG("Unable to copy decoded picture %d to its exported surface", surface->pictureIdx);
++        finishSurfaceResolve(surface, status);
++
++        if (ctx->compactDecoderSlots) {
++            pthread_mutex_lock(&ctx->resolveMutex);
++            ctx->mappingDecodeSurface = false;
++            pthread_cond_broadcast(&ctx->resolveCondition);
++            pthread_mutex_unlock(&ctx->resolveMutex);
+         }
+-        finishSurfaceResolve(surface, copied && !unmapFailed
+-            ? VA_STATUS_SUCCESS
+-            : VA_STATUS_ERROR_DECODING_ERROR);
+     }
+ out:
+     // Clear resolving flag on any surfaces still in the queue so that
+@@ -2117,6 +2127,17 @@ static VAStatus nvCreateContext(
+         surfaceCount = 32;
+     }
+ 
++    int decoderCapacity = surfaceCount;
++    if (surfaceCount > 16 && (num_render_targets == 0 || num_render_targets > 22) &&
++        backend == DIRECT && cfg->profile == VAProfileHEVCMain10 &&
++        drv->driverContext.driverMajorVersion >= 580 &&
++        drv->totalVideoMemory > 0 && drv->totalVideoMemory <= UINT64_C(2) * 1024 * 1024 * 1024) {
++        // Keep the VA surface pool intact. NVDEC slots can grow on demand
++        // independently of the queue of decoded pictures held by the client.
++        decoderCapacity = 8;
++        LOG("Starting Main10 with %d of %d NVDEC slots", decoderCapacity, surfaceCount);
++    }
++
+     int display_area_width = picture_width;
+     int display_area_height = picture_height;
+ 
+@@ -2150,7 +2171,7 @@ static VAStatus nvCreateContext(
+         //it isn't particually efficient to do this, but it is simple
+         .ulNumOutputSurfaces = 1,
+         //just allocate as many surfaces as have been created since we can never have as much information as the decode to guess correctly
+-        .ulNumDecodeSurfaces = surfaceCount,
++        .ulNumDecodeSurfaces = decoderCapacity,
+         //.vidLock             = drv->vidLock
+     };
+     vdci.ulWidth = vdci.ulMaxWidth = vdci.ulTargetWidth = picture_width;
+@@ -2180,6 +2201,8 @@ static VAStatus nvCreateContext(
+     nvCtx->decoderChromaFormat = cfg->chromaFormat;
+     nvCtx->decoderBitDepth = cfg->bitDepth;
+     nvCtx->surfaceCount = surfaceCount;
++    nvCtx->decoderCapacity = decoderCapacity;
++    nvCtx->compactDecoderSlots = decoderCapacity < surfaceCount;
+     nvCtx->firstKeyframeValid = false;
+     
+     pthread_mutexattr_t attrib;
+@@ -2301,7 +2324,7 @@ static VAStatus recreateDecoderForSurface(NVContext *nvCtx, NVSurface *surface)
+         .bitDepthMinus8      = surface->bitDepth - 8,
+         .DeinterlaceMode     = cudaVideoDeinterlaceMode_Weave,
+         .ulNumOutputSurfaces = 1,
+-        .ulNumDecodeSurfaces = nvCtx->surfaceCount,
++        .ulNumDecodeSurfaces = nvCtx->decoderCapacity,
+     };
+     vdci.ulWidth = vdci.ulMaxWidth = vdci.ulTargetWidth = nvCtx->width;
+     vdci.ulHeight = vdci.ulMaxHeight = vdci.ulTargetHeight = nvCtx->height;
+@@ -3239,6 +3262,61 @@ done:
+     return true;
+ }
+ 
++// A compact decoder can wait for an index being mapped before growing NVDEC.
++static VAStatus acquireCompactPictureIndex(NVContext *nvCtx, NVSurface *surface) {
++    if (!nvCtx->compactDecoderSlots) {
++        return VA_STATUS_ERROR_MAX_NUM_EXCEEDED;
++    }
++
++    // The resolver must have unmapped all output before reconfiguring NVDEC.
++    pthread_mutex_lock(&nvCtx->resolveMutex);
++    while (!nvCtx->resolveThreadFailed &&
++           (nvCtx->mappingDecodeSurface || nvCtx->surfaceQueueReadIdx != nvCtx->surfaceQueueWriteIdx)) {
++        pthread_cond_wait(&nvCtx->resolveCondition, &nvCtx->resolveMutex);
++    }
++    bool resolveFailed = nvCtx->resolveThreadFailed;
++    pthread_mutex_unlock(&nvCtx->resolveMutex);
++    if (resolveFailed) {
++        return VA_STATUS_ERROR_OPERATION_FAILED;
++    }
++
++    NVDriver *drv = nvCtx->drv;
++    pthread_mutex_lock(&drv->objectCreationMutex);
++    bool acquired = acquirePictureIdxLocked(drv, nvCtx, surface);
++    const int capacity = nvCtx->decoderCapacity + 1;
++    pthread_mutex_unlock(&drv->objectCreationMutex);
++    if (acquired) {
++        return VA_STATUS_SUCCESS;
++    }
++    if (capacity > nvCtx->surfaceCount) {
++        return VA_STATUS_ERROR_MAX_NUM_EXCEEDED;
++    }
++
++    const int width = ROUND_UP(nvCtx->width, 2);
++    const int height = ROUND_UP(nvCtx->height, 2);
++    CUVIDRECONFIGUREDECODERINFO info = {
++        .ulWidth = nvCtx->width,
++        .ulHeight = nvCtx->height,
++        .ulTargetWidth = nvCtx->width,
++        .ulTargetHeight = nvCtx->height,
++        .ulNumDecodeSurfaces = capacity,
++        .display_area = {.right = width, .bottom = height},
++        .target_rect = {.right = width, .bottom = height},
++    };
++    CHECK_CUDA_RESULT_RETURN(cu->cuCtxPushCurrent(drv->cudaContext), VA_STATUS_ERROR_OPERATION_FAILED);
++    CUresult result = cv->cuvidReconfigureDecoder(nvCtx->decoder, &info);
++    CHECK_CUDA_RESULT_RETURN(cu->cuCtxPopCurrent(NULL), VA_STATUS_ERROR_OPERATION_FAILED);
++    if (CHECK_CUDA_RESULT(result)) {
++        return VA_STATUS_ERROR_ALLOCATION_FAILED;
++    }
++    pthread_mutex_lock(&drv->objectCreationMutex);
++    nvCtx->decoderCapacity = capacity;
++    acquired = acquirePictureIdxLocked(drv, nvCtx, surface);
++    pthread_mutex_unlock(&drv->objectCreationMutex);
++    LOG("Grew Main10 NVDEC allocation to %d slots", capacity);
++    return acquired ? VA_STATUS_SUCCESS : VA_STATUS_ERROR_MAX_NUM_EXCEEDED;
++}
++
+ static VAStatus nvBeginPicture(
+         VADriverContextP ctx,
+         VAContextID context,
+@@ -3325,12 +3403,15 @@ static VAStatus nvBeginPicture(
+     }
+ 
+     pthread_mutex_lock(&drv->objectCreationMutex);
+-    //if this surface doesn't hold a picture index, give it one
+     if (surface->pictureIdx == -1 && !acquirePictureIdxLocked(drv, nvCtx, surface)) {
+         pthread_mutex_unlock(&drv->objectCreationMutex);
+-        LOG("All %d picture indices are held by surfaces that are still resolving", nvCtx->surfaceCount);
+-        endDecodeCall(drv, nvCtx);
+-        return VA_STATUS_ERROR_MAX_NUM_EXCEEDED;
++        VAStatus allocation = acquireCompactPictureIndex(nvCtx, surface);
++        if (allocation != VA_STATUS_SUCCESS) {
++            LOG("No available picture index within the %d NVDEC slots", nvCtx->decoderCapacity);
++            endDecodeCall(drv, nvCtx);
++            return allocation;
++        }
++        pthread_mutex_lock(&drv->objectCreationMutex);
+     }
+     touchPictureIdx(drv, surface);
+     surface->contextId = context;
+@@ -3499,7 +3580,7 @@ static void nvApplyRequestedDisplayArea(NVContext *nvCtx) {
+         .ulHeight = nvCtx->height,
+         .ulTargetWidth = nvCtx->width,
+         .ulTargetHeight = nvCtx->height,
+-        .ulNumDecodeSurfaces = nvCtx->surfaceCount,
++        .ulNumDecodeSurfaces = nvCtx->decoderCapacity,
+         .display_area = { .left = 0, .top = 0, .right = (short) width, .bottom = (short) height },
+         .target_rect = { .left = 0, .top = 0, .right = (short) width, .bottom = (short) height },
+     };
+@@ -3577,6 +3658,18 @@ static VAStatus nvEndPicture(
+             nvApplyRequestedDisplayArea(nvCtx);
+         }
+         nvCtx->decoderHasDecoded = true;
++        if (nvCtx->compactDecoderSlots) {
++            const int current = picParams->CurrPicIdx;
++            uint32_t referenceIndices = current >= 0 && current < nvCtx->decoderCapacity
++                ? UINT32_C(1) << current : 0;
++            for (int i = 1; i < 16; ++i) {
++                int index = picParams->CodecSpecific.hevc.RefPicIdx[i];
++                if (index >= 0 && index < nvCtx->decoderCapacity) {
++                    referenceIndices |= UINT32_C(1) << index;
++                }
++            }
++            nvCtx->hevcReferenceIndices = referenceIndices;
++        }
+     }
+     if (CHECK_CUDA_RESULT(cu->cuCtxPopCurrent(NULL))) {
+         if (nvCtx->codec != NULL && nvCtx->codec->abortPicture != NULL) nvCtx->codec->abortPicture(nvCtx);
+@@ -4646,11 +4739,6 @@ VAStatus __vaDriverInit_1_0(VADriverContextP ctx) {
+     drv->cudaGpuId = gpu;
+     //make sure that we want the default GPU, and that a DRM fd that we care about is passed in
+     drv->drmFd = drmFd;
+-    drv->maxDetachedBackingImageBytes =
+-        parseEnvU64("NVD_MAX_DETACHED_BACKING_IMAGE_BYTES", defaultMaxDetachedBackingImageBytes(drv->cudaGpuId));
+-    drv->maxDetachedBackingImages =
+-        (uint32_t) parseEnvU64("NVD_MAX_DETACHED_BACKING_IMAGES", DEFAULT_MAX_DETACHED_BACKING_IMAGES);
+-
+     nvStatsInit(drv);
+ 
+     if (backend == EGL) {
+@@ -4687,6 +4775,12 @@ VAStatus __vaDriverInit_1_0(VADriverContextP ctx) {
+         return VA_STATUS_ERROR_OPERATION_FAILED;
+     }
+ 
++    drv->totalVideoMemory = queryTotalVideoMemory(drv->cudaGpuId);
++    drv->maxDetachedBackingImageBytes =
++        parseEnvU64("NVD_MAX_DETACHED_BACKING_IMAGE_BYTES", defaultMaxDetachedBackingImageBytes(drv->totalVideoMemory));
++    drv->maxDetachedBackingImages =
++        (uint32_t) parseEnvU64("NVD_MAX_DETACHED_BACKING_IMAGES", DEFAULT_MAX_DETACHED_BACKING_IMAGES);
++
+     if (CHECK_CUDA_RESULT(cu->cuCtxCreate(&drv->cudaContext, CU_CTX_SCHED_BLOCKING_SYNC, drv->cudaGpuId))) {
+         drv->backend->releaseExporter(drv);
+         free(drv);
+diff --git a/src/vabackend.h b/src/vabackend.h
+index 720bfa6..86e4fe3 100644
+--- a/src/vabackend.h
++++ b/src/vabackend.h
+@@ -220,6 +220,7 @@ typedef struct _NVDriver
+     bool                    statsEnabled;
+     uint64_t                statsLogInterval;
+     atomic_uint_fast64_t    stats[NV_STAT_COUNT];
++    uint64_t                totalVideoMemory;
+     uint64_t                maxDetachedBackingImageBytes;
+     uint32_t                maxDetachedBackingImages;
+     uint64_t                detachedBackingImageSerial;
+@@ -287,6 +288,10 @@ typedef struct _NVContext
+     volatile bool       exiting;
+     pthread_mutex_t     surfaceCreationMutex;
+     int                 surfaceCount;
++    int                 decoderCapacity;
++    bool                compactDecoderSlots;
++    bool                mappingDecodeSurface; // protected by resolveMutex
++    uint32_t            hevcReferenceIndices;
+     bool                firstKeyframeValid;
+ } NVContext;
+ 
+-- 
+2.43.0
+

@@ -23,6 +23,7 @@ class FontState(unittest.TestCase):
 #include <cstddef>
 #include <iostream>
 #include <stack>
+#include <string>
 #include <vector>
 using GLint=int; using GLfloat=float; using GLvoid=void;
 enum {GL_ARRAY_BUFFER,GL_ELEMENT_ARRAY_BUFFER,GL_FLOAT,GL_UNSIGNED_BYTE,GL_UNSIGNED_SHORT,
@@ -57,8 +58,12 @@ struct CGraphicContext {
 struct RenderBase {virtual ~RenderBase()=default;};
 struct CRenderSystemGLES:RenderBase {
   CRect scissor;
-  int GUIShaderGetPos(){return 0;} int GUIShaderGetCol(){return 1;}
-  int GUIShaderGetCoord0(){return 2;} int GUIShaderGetClip(){return 3;}
+  std::string vendor{"Mesa"};
+  GLint colourIndex = 1;
+  GLint texCoordIndex = 2;
+  const std::string& GetRenderVendor() const { return vendor; }
+  int GUIShaderGetPos(){return 0;} int GUIShaderGetCol(){return colourIndex;}
+  int GUIShaderGetCoord0(){return texCoordIndex;} int GUIShaderGetClip(){return 3;}
   int GUIShaderGetCoordStep(){return 4;} int GUIShaderGetMatrix(){return 5;}
   int GUIShaderGetDepth(){return 6;}
   CRect ClipRectToScissorRect(CRect r){return r;}
@@ -72,11 +77,12 @@ struct CServiceBroker {
   static RenderBase* GetRenderSystem(){return &renderer;}
 };
 struct CRenderSystemBase {inline static unsigned m_GUIElementCount=0;};
-unsigned draws=0;
-void glEnableVertexAttribArray(int){} void glDisableVertexAttribArray(int){}
+unsigned draws=0, enabled=0, disabled=0, pointers=0;
+void glEnableVertexAttribArray(int index) { assert(index >= 0); ++enabled; }
+void glDisableVertexAttribArray(int index) { assert(index >= 0); ++disabled; }
 void glBindBuffer(int,unsigned){} void glUniform4fv(int,int,const float*){}
 void glUniformMatrix4fv(int,int,int,const CMatrixGL&){} void glUniform1f(int,float){}
-void glVertexAttribPointer(int,int,int,int,size_t,const void*){}
+void glVertexAttribPointer(int index,int,int,int,size_t,const void*) { assert(index >= 0); ++pointers; }
 void glDrawElements(int,size_t,int,int){++draws;}
 struct Buffer {unsigned bufferHandle=1; size_t size=5;};
 struct Translation {Buffer* m_vertexBuffer;CRect m_clip;
@@ -105,6 +111,13 @@ int main(){
   // No caller stack, shader clipping and empty batches remain valid.
   font.m_scissorClip=false;font.LastEnd();assert(draws==8);
   font.m_vertexTrans.clear();font.LastEnd();assert(draws==8);
+  renderer.vendor = "NVIDIA Corporation";
+  renderer.colourIndex = -1;
+  renderer.texCoordIndex = -1;
+  font.m_vertexTrans.push_back({&glyphs,{2800,40,3700,100}});
+  enabled = disabled = pointers = 0;
+  font.LastEnd();
+  assert(draws == 9 && enabled == 1 && disabled == 1 && pointers == 1);
   std::cout<<"scrolling font preserves caller camera and restores scissors\n";
 }
 '''.replace('@@STACK@@', stack).replace('@@DRAW@@', draw)
