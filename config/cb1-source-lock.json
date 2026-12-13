@@ -804,7 +804,7 @@
     "tests/cb1/test_live_mode_admission.py": "0be73c8425fea3a2a60675eeb9c0d3d5ba13fa09dcfa66ff7cf561d609596106",
     "tests/cb1/test_live_ordinary_layer.py": "aa67f11841546c13bfc325f97b36a596b8e044b16e395faaee7cd144bdbb954a",
     "tests/cb1/test_lldv_format.py": "3b646493e41190005bfb2dc8fbb891f11cae581bb805af29199b5ae5a83a42ab",
-    "tests/cb1/test_lldv_player_info.py": "1297d6978fa5e31a33614cf7ffafb16112f82669c7d3f996f90d9778cb60504f",
+    "tests/cb1/test_lldv_player_info.py": "1c245351e783dc9f64546797101c037cc5c03865bfcbc2940cd3cf84b4f2a69a",
     "tests/cb1/test_localization_resources.py": "9cc08ae8885d60d53d003fd22a27407f238c1f2be91a166a6256b1d2f174a95c",
     "tests/cb1/test_lot_e_profiles.py": "663b5caddc8afe24aad2cde3055636c9aae381c5a90001873b631d05e5a5c9c6",
     "tests/cb1/test_master_fallback.py": "e388bf6bc7536fcc8f80af6a9029d83d8378ce4e5d8674af52dba70bf74bd5f5",
@@ -1027,7 +1027,8 @@
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba",
     "packages/mediacenter/kodi/cb1-v2/0148-fel-reprime.patch": "55d6c43c38dcbcfded152a8705a19c6bcd9838742f25665ded6cd383d3ff0ad6",
     "packages/mediacenter/kodi/cb1-v2/0149-nvidia-lldv-startup-fallback.patch": "375326ecaeaf8b68c31f4083014ed31a41d85050ff39b227a4f0046dcc09c97c",
-    "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b"
+    "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b",
+    "packages/mediacenter/kodi/cb1-v2/0150-show-applied-lldv-l8-trims.patch": "1ad9e1236ec1d53ca384327d63628c1a8da7ae7defa2e42785be1ce3617ed599"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
