@@ -21,9 +21,9 @@ This table follows the R2.1.0 integration. The native LibreELEC package recipes 
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-Current builds from `main` pin the [consolidated CB1 engine 2.1 source](https://github.com/CroqueMr/CB1/tree/b7608aba4874d5a168a94b83d582d5db20dbe9ee). The R2.1.0 entry above records the engine source and overlays used for that release.
+Current builds from `main` pin the [consolidated CB1 engine 2.1 source](https://github.com/CroqueMr/CB1/tree/9992c03cff9bb598ded0b0bf80ce0152eb2d291e). The R2.1.0 entry above records the engine source and overlays used for that release.
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/b7608aba4874d5a168a94b83d582d5db20dbe9ee/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/9992c03cff9bb598ded0b0bf80ce0152eb2d291e/docs/CIRCUITS.md).
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
