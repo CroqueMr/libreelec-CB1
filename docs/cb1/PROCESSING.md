@@ -37,12 +37,12 @@ shared direct IPT path in both Master variants.
 | --- | --- | --- | --- | --- |
 | RPU mapping / residual | Reconstruct source | Reconstruct source | Reconstruct source | Reconstruct source |
 | L1 scene min/max/average | Forward to TV | Scene guidance | Scene guidance | Expansion strength and output scene descriptors |
-| L3 offsets | Forward to TV | No creative trim pass | Retained, not executed | Apply once before curve construction |
+| L3 offsets | Forward to TV | No creative trim pass | Guide the native curve when valid | Apply once before curve construction |
 | L2 CM2.9 trims | Forward to TV | Not applied | Compatible creative controls | Guide added light and color restraint |
 | L5 active area | Preserve picture/borders | Preserve picture/borders | Preserve picture/borders | Exclude borders from expansion/analysis |
 | L6 mastering / light levels | Forward when applicable | Source reference / HDR10 signaling | Static fallback / signaling | Source descriptors |
-| L8 CM4 trims | Forward to TV | Not applied | Retained; available L2 compatibility only | Target responses and color restraint |
-| L9 / L10 | Forward when applicable | No creative anchor selection | Source mastering gamut; no full L8 render | Resolve compatible creative anchors |
+| L8 CM4 trims | Forward to TV | Not applied | Compatible HDR tone, colour and detail controls | Target responses and color restraint |
+| L9 / L10 | Forward when applicable | No creative anchor selection | Resolve mastering gamut and custom HDR trim targets | Resolve compatible creative anchors |
 
 Visible menus and subtitles use full-raster output L5 signaling so the TV does
 not hide them in the black bars. This does not expand the source picture.
@@ -76,23 +76,20 @@ standard HDR10 signal. Its contribution must be reflected in pixels before outpu
 
 ## Dolby Vision to LLDV Reference – HDR10 Output
 
-LLDV Reference – HDR10 Output maps to its separately configured display peak `T`,
-black floor and gamut. Enter the peak manually and choose an OLED/LCD/projector
-black preset or a custom black level. Presets are estimates, not measurements.
-P3-D65 is the default gamut. Disable the TV's dynamic tone mapping for this mode
-to avoid a second dynamic mapper.
+HDR10 LLDV Reference maps to the configured peak, black floor and gamut.
+Disable display-side dynamic tone mapping to use CB1's scene mapping on its own.
 
-Valid raw L1 maximum/average guide the explicit PQ-domain curve. L3 offsets are
-not added in this runtime. L1 minimum is descriptive, not a physical display-black
-measurement. Missing or unusable L1 uses valid static descriptors from this frame;
-corrupt or contradictory metadata remains guarded.
+Valid L1 statistics guide the native PQ curve. In CMv4, valid L3 offsets refine
+those statistics. A compatibility L2 uses the original L1 statistics. The L3
+minimum can shape shadows during compression. Missing or unusable L1 falls back
+to validated source descriptors.
 
-The native ST2094-10 curve compresses scenes above the target; the native clip
-curve avoids inverse expansion otherwise. Both use the configured black floor
-and display peak. Compatible L2 primary controls shape the tone LUT with protected
-black/peak endpoints, rather than a linear RGB offset. Chroma processing is bounded
-in the target gamut. L8-only sources do not receive a full CM4 creative render;
-L8 spatial and secondary controls remain unexecuted.
+Both player-led routes use one luminance curve. It applies the compatible L8
+Lift, Gain, Gamma and Mid Contrast controls, or L2 tone trims when HDR L8 is
+unavailable. The colour controls use the resolved target gamut. L8 Tone Detail
+runs on the active video area during compression. Secondary hue and saturation
+vectors are reserved for SDR. A processing profile with a replacement base
+takes over the tonal mapping and can retain the Dolby colour trims.
 
 Mapping is applied once. The final BT.2020/PQ output and scaling do not add a
 second scene tone map. Output HDR10 metadata describes the virtual rendering
