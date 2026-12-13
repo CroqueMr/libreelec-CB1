@@ -35,6 +35,11 @@ extern "C" bool dvbridge_creative_cm4_coefficients(dvbridge_cm4_coefficients* ou
   out->sop[2]=1; out->chroma_base=out->saturation_gain=1;
   out->mid_exponent=plan->cm4_weight==2 ? 1 : plan->cm4_weight;
   out->detail_mix=plan->cm4_weight==2 ? .0375 : 0;
+  if (plan->cm4_weight==3)
+  {
+    out->saturation_gain=1.1;
+    out->clip_strength=.1;
+  }
   return true;
 }
 
@@ -207,6 +212,19 @@ int main()
   using Trims = VideoProcessingInfo::PlayerLed;
   assert(LldvTrimText(1u<<8, Trims::SOP | Trims::Colour | Trims::Mid | Trims::Clip |
                             Trims::Detail)=="L8 · Tone Detail +4");
+  // A replacement mapping retained only L8 colour, but other coefficients
+  // are still present in the authored metadata used to build the plan.
+  plan.cm4_weight=3;
+  plan.l8_coverage.applied=1u<<4;
+  plan.l8_coverage.preserved=plan.l8_coverage.present & ~plan.l8_coverage.applied;
+  output=outputFor(CB1_MASTER_READY,id,id,false);
+  assert(output && output->lldv->trimGroups==Trims::Colour);
+  assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · Colour");
+
+  plan.l8_coverage.applied=(1u<<1)|(1u<<3)|(1u<<6)|(1u<<7);
+  output=outputFor(CB1_MASTER_READY,id,id,false);
+  assert(output && output->lldv->trimGroups==(Trims::Mid | Trims::Clip));
+
   plan.cm4_weight=1.5; plan.l8_coverage.applied=0xdf;
   output=outputFor(CB1_MASTER_READY,id,id,false);
   source.output=*output; source.cm4=true;
