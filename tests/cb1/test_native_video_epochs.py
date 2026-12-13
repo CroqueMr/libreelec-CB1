@@ -28,6 +28,7 @@ class EpochBoundaryTests(unittest.TestCase):
 #include <cstdint>
 #include <memory>
 #include <functional>
+#include <mutex>
 enum class StreamHdrType { HDR_TYPE_DOLBYVISION, HDR_TYPE_HDR10PLUS };
 struct Hints {
  struct { int dv_profile=7; bool el_present_flag=true; } dovi;
@@ -38,10 +39,15 @@ struct CDVDVideoCodec { virtual ~CDVDVideoCodec() = default; };
 int opens{}, refused{}, published{};
 bool canOpen{}, eligible=true, paired{};
 namespace DVBRIDGE {
+ enum class OutputMode {Disabled, Master};
+ std::mutex& OutputSettingsMutex(){static std::mutex lock;return lock;}
+ struct Selectors {OutputMode output=OutputMode::Disabled;} selectors;
+ Selectors* activeOutputSelectors=&selectors;
+ bool pendingCurveSwitch=false,expired=false;
  bool WantsNativeOutput(const Hints&) {return eligible;}
  uint64_t DVEnhancementReprimeRevision(uint64_t old) {return old==9 ? 4 : 0;}
  bool FinishCurveSwitch(uint64_t gen,uint64_t rev,bool ok) {
-  assert(gen==10 && rev==4 && !ok);++refused;return true;
+  assert(gen==10 && rev==4 && !ok);if(expired)return false;++refused;return true;
  }
  void FrameOutputSettings() {++published;}
 }
@@ -58,7 +64,7 @@ struct CDVDVideoCodecFFmpeg : CDVDVideoCodec {
   explicit operator bool() const{return valid;} int get(){return 1;}
  } m_dvFel;
  std::function<bool()> m_rejectDVDevice;
- bool m_dvNativeOutput=true;
+ bool m_dvNativeOutput=true,m_dvVideoWindow=true; uint64_t m_dvLayerEpoch=2;
  struct Queue {void clear(){}} m_dvPending;
  enum Return {VC_FATAL,VC_BUFFER,VC_PICTURE};
  Return bind(bool accepts, Return result) {
@@ -96,6 +102,15 @@ int main(){
  cache.gen=10;assert(candidate.bind(false,candidate.VC_FATAL)==candidate.VC_FATAL && refused==4);
  assert(candidate.bind(false,candidate.VC_BUFFER)==candidate.VC_BUFFER && refused==5 && published==5);
  assert(!candidate.m_dvFel && !candidate.m_dvNativeOutput && !candidate.m_rejectDVDevice);
+ assert(!candidate.m_dvLayerEpoch && !candidate.m_dvVideoWindow);
+ flush(10);
+ auto& late=static_cast<CDVDVideoCodecFFmpeg&>(*m_pVideoCodec);
+ DVBRIDGE::expired=true;
+ DVBRIDGE::pendingCurveSwitch=true;
+ assert(late.bind(false,late.VC_BUFFER)==late.VC_FATAL);
+ DVBRIDGE::pendingCurveSwitch=false;
+ assert(late.bind(false,late.VC_BUFFER)==late.VC_BUFFER && refused==5 && published==5);
+ DVBRIDGE::expired=false;
  flush(10);
  auto& admitted=static_cast<CDVDVideoCodecFFmpeg&>(*m_pVideoCodec);
  assert(admitted.bind(true,admitted.VC_BUFFER)==admitted.VC_BUFFER && !admitted.m_rejectDVDevice);

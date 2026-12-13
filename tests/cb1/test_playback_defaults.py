@@ -155,7 +155,8 @@ constexpr int TMSG_MEDIA_SEEK_TIME=1;
 struct VideoStreamInfo{int width=1280,height=720;};
 static VideoStreamInfo currentStream;
 constexpr int CURRENT_STREAM=-1;
-struct CApplicationPlayer {bool CanSeek(){return false;}bool IsInMenu(){return false;}
+struct CApplicationPlayer {uint64_t PlaybackOpenSerial()const{return 1;}
+ bool CanSeek(){return false;}bool IsInMenu(){return false;}
  bool IsPlayingVideo()const{return true;}void GetVideoStreamInfo(int,VideoStreamInfo& stream)const{stream=currentStream;}
  float GetPlaySpeed(){return 1.0f;}int GetTime(){return 0;}} player;
 struct AppComponents {template<class T>T* GetComponent(){return &player;}} appComponents;
@@ -181,7 +182,10 @@ struct CServiceBroker {static auto& GetAppComponents(){return appComponents;}
  static auto& GetResourcesComponent(){return resources;}static auto GetGUI(){return &gui;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t revision=1;return ++revision;}
  template<class... T>void DiagnosticLog(T...){}
- struct StreamTelemetry {struct Snapshot {struct {OutputCapabilities capabilities;} transaction;};static Snapshot Read(){return {};}};}
+ struct StreamTelemetry {
+   struct Snapshot {struct {OutputCapabilities capabilities;} transaction;uint64_t informationGeneration;int profile;bool el;};
+   static Snapshot Read(){return {};}
+ };}
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
 namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR,PlayerLed};

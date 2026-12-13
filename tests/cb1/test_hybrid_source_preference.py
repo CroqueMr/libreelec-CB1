@@ -237,7 +237,8 @@ struct VideoPicture {
 };
 struct Input { VCReturn result; bool eligible=false, hdr=false; };
 struct Manager {
-  bool m_dvNativeOutput=true, m_dvFailed=false, required=true;
+  bool m_dvNativeOutput=true, m_dvFailed=false, required=true, m_dvVideoWindow=false;
+  bool (*m_rejectDVDevice)(){};
   Context ctx; Context* m_pCodecContext=&ctx;
   struct { bool preferHybridHDR10Plus=true; int codecOptions{}; } m_hints;
   bool hdr=false;
@@ -311,6 +312,16 @@ int main() {
     assert(out.hdrType==(hdr?StreamHdrType::HDR_TYPE_HDR10PLUS:StreamHdrType::HDR_TYPE_DOLBYVISION));
     assert(direct.Picture(&out)==VC_EOF);
   }
+  Manager refused;
+  refused.m_hints.preferHybridHDR10Plus=false;
+  refused.m_dvLayerEpoch=9;
+  refused.m_dvVideoWindow=true;
+  refused.ctx.hw_frames_ctx=&hw;
+  refused.m_rejectDVDevice=[] { return true; };
+  refused.sequence={{VC_PICTURE}};
+  assert(refused.Picture(&out)==VC_PICTURE && out.pts==1);
+  assert(!refused.m_dvVideoWindow && !refused.m_dvLayerEpoch && !refused.m_dvNativeOutput);
+  assert(!refused.m_rejectDVDevice && !refused.m_dvFel);
   Manager blFails;
   blFails.sequence={{VC_FATAL}};
   assert(blFails.Picture(&out)==VC_FATAL && blFails.reads==1);

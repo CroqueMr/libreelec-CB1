@@ -132,6 +132,10 @@ int main(){
    assert(DVEnhancementReprimeRevision(1)==(reprime ? revision : 0));
    assert(!DVEnhancementReprimeRevision(2));
    assert(!RefuseDVEnhancementReprime(2));
+   if (reprime) {
+    assert(!choose(StreamHdrType::HDR_TYPE_DOLBYVISION,1));
+    assert(DVEnhancementReprimeRevision(1)==revision);
+   }
    const auto now=std::chrono::steady_clock::now();
    if (!reprime) {
     assert(!ClaimDVEnhancementSeek(7,1,true,now));

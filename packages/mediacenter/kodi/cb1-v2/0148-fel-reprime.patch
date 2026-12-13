@@ -1,4 +1,4 @@
-From aaf231ac4ad484ac7ff29a63f5bb0447bc6fc9a8 Mon Sep 17 00:00:00 2001
+From f2cd063768aea973daab745d48a5d7d2547c7fb5 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Sun, 13 Dec 2026 20:42:59 +0100
 Subject: [PATCH] videoplayer: re-prime the enhancement decoder on a Kodi
@@ -11,9 +11,9 @@ previous selectors on failed seek, open or first device bind.
 ---
  .../DVDCodecs/Video/DVOutputSettings.h        | 51 +++++++++++++++++++
  xbmc/cores/VideoPlayer/VideoPlayer.cpp        | 46 +++++++++++++++++
- xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   | 17 +++++++
- xbmc/dialogs/DVPlaybackModes.cpp              | 30 ++++++++---
- 4 files changed, 137 insertions(+), 7 deletions(-)
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   | 23 +++++++++
+ xbmc/dialogs/DVPlaybackModes.cpp              | 33 +++++++++---
+ 4 files changed, 145 insertions(+), 8 deletions(-)
 
 diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
 index 6329acb..66d7850 100644
@@ -179,7 +179,7 @@ index 9a7df71..6d93cc8 100644
          if (start == DVD_NOPTS_VALUE)
            start = DVD_MSEC_TO_TIME(time) - m_State.time_offset;
 diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
-index b9dfa81..52c7cd5 100644
+index b9dfa81..d7b6554 100644
 --- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
 +++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
 @@ -8,6 +8,7 @@
@@ -190,7 +190,7 @@ index b9dfa81..52c7cd5 100644
  #include "DVDCodecs/Video/DVStreamTelemetry.h"
  #include "DVDCodecs/Video/DVPlaybackInfo.h"
  #include "DVDCodecs/Video/DVPlaybackNotification.h"
-@@ -595,6 +596,22 @@ void CVideoPlayerVideo::Process()
+@@ -595,6 +596,28 @@ void CVideoPlayerVideo::Process()
      else if (pMsg->IsType(CDVDMsg::GENERAL_FLUSH)) // private message sent by (CVideoPlayerVideo::Flush())
      {
        const auto generation=CServiceBroker::GetDataCacheCore().ResetVideoProcessingInfo();
@@ -198,9 +198,15 @@ index b9dfa81..52c7cd5 100644
 +      if (const auto revision = DVBRIDGE::DVEnhancementReprimeRevision(generation - 1))
 +      {
 +        const bool ready = CDVDVideoCodecFFmpeg::ReprimeDVEnhancement(m_pVideoCodec, [generation, revision] {
-+          if (CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() != generation ||
-+              !DVBRIDGE::FinishCurveSwitch(generation, revision, false))
++          if (CServiceBroker::GetDataCacheCore().GetVideoProcessingGeneration() != generation)
 +            return false;
++          if (!DVBRIDGE::FinishCurveSwitch(generation, revision, false))
++          {
++            // The seek may have timed out and already restored Kodi Default.
++            std::lock_guard lock(DVBRIDGE::OutputSettingsMutex());
++            return !DVBRIDGE::pendingCurveSwitch && DVBRIDGE::activeOutputSelectors &&
++                   DVBRIDGE::activeOutputSelectors->output == DVBRIDGE::OutputMode::Disabled;
++          }
 +          DVBRIDGE::FrameOutputSettings();
 +          CLog::Log(LOGWARNING, "DVBridge enhancement device refused: revision={}", revision);
 +          return true;
@@ -214,7 +220,7 @@ index b9dfa81..52c7cd5 100644
        bool sync = std::static_pointer_cast<CDVDMsgBool>(pMsg)->m_value;
        if(m_pVideoCodec)
 diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
-index bbdd620..f8fe258 100644
+index bbdd620..73b9e11 100644
 --- a/xbmc/dialogs/DVPlaybackModes.cpp
 +++ b/xbmc/dialogs/DVPlaybackModes.cpp
 @@ -1358,7 +1358,7 @@ void RefreshPlaybackOptions(const std::shared_ptr<CSettingInt>& setting,
@@ -258,9 +264,13 @@ index bbdd620..f8fe258 100644
    auto* dialog=CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
    if (!dialog) return false;
    const auto settings=CServiceBroker::GetSettingsComponent()->GetSettings();
-@@ -1908,16 +1924,16 @@ bool CDVPlaybackModes::ShowMenu(bool settingsMenu)
+@@ -1906,18 +1922,19 @@ bool CDVPlaybackModes::ShowMenu(bool settingsMenu)
+         }
+         else
          {
-           if (!CB1::ToneCurves::CurveMenuCurrent(generation, cache.GetVideoProcessingGeneration()))
+-          if (!CB1::ToneCurves::CurveMenuCurrent(generation, cache.GetVideoProcessingGeneration()))
++          if (!CB1::ToneCurves::CurveMenuCurrent(generation, cache.GetVideoProcessingGeneration()) ||
++              (DVBRIDGE::pendingCurveSwitch && DVBRIDGE::pendingCurveSwitch->enhancementSerial))
              return false;
 -          if (!ApplyLivePlaybackChoice(nativeSource, generation, choice, circuit, output, adaptive,
 +          if (!ApplyLivePlaybackChoice(nativeSource, generation, playbackSerial, choice, circuit, output, adaptive,
@@ -278,7 +288,7 @@ index bbdd620..f8fe258 100644
        return true;
      };
  
-@@ -2532,7 +2548,7 @@ nlohmann::json CDVPlaybackModes::StudioCircuitRequest(const nlohmann::json& requ
+@@ -2532,7 +2549,7 @@ nlohmann::json CDVPlaybackModes::StudioCircuitRequest(const nlohmann::json& requ
      if (adaptive && std::ranges::none_of(visible,[&](int i) { return choices[i].adaptive && !blocked(i); }))
        return error("circuit-unavailable");
      const int output = adaptive ? (*circuit == CurveCircuit::DvToDvReference ? 5 : 2) : requested->output;
@@ -287,7 +297,7 @@ index bbdd620..f8fe258 100644
      if (adaptive)
      {
        if (const auto* actual = FindPlaybackChoice(family,output)) next.choice = *actual;
-@@ -2544,7 +2560,7 @@ nlohmann::json CDVPlaybackModes::StudioCircuitRequest(const nlohmann::json& requ
+@@ -2544,7 +2561,7 @@ nlohmann::json CDVPlaybackModes::StudioCircuitRequest(const nlohmann::json& requ
    next.revision = FrameOutputSettings().revision;
    next.state = "pending";
    next.deadline = CircuitClock::now() + std::chrono::seconds(8);

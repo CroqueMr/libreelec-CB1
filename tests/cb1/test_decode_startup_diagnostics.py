@@ -87,6 +87,7 @@ struct CDVDVideoCodecFFmpeg:CDVDVideoCodec{
  uint64_t m_dvLayerEpoch{};bool m_dvVideoWindow=false,drainSequence=false;
  struct SourceOwner{uint64_t Stream()const{return 7;}}m_dvSourceOwner;
  bool m_dvFailed=false,m_dvNativeOutput=true;
+ bool (*m_rejectDVDevice)(){};
  int m_codecControlFlags{},baseDecoded{};AVCodecContext context;AVCodecContext* m_pCodecContext=&context;
  static constexpr unsigned DVEnhancementPendingPictures=16;
  void ReportDVStartup(unsigned fact,const char* stage)noexcept @REPORT@
