@@ -1027,6 +1027,7 @@
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba",
     "packages/mediacenter/kodi/cb1-v2/0148-fel-reprime.patch": "55d6c43c38dcbcfded152a8705a19c6bcd9838742f25665ded6cd383d3ff0ad6",
     "packages/mediacenter/kodi/cb1-v2/0149-nvidia-lldv-startup-fallback.patch": "375326ecaeaf8b68c31f4083014ed31a41d85050ff39b227a4f0046dcc09c97c",
+    "packages/mediacenter/kodi/cb1-v2/0150-select-compatible-tv-led-timing.patch": "4d75efd359accdcfc9043e7f1829734716c2f72f85f2e798c780f51bdfe75233",
     "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b"
   },
   "staging": {
