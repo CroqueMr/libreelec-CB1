@@ -73,14 +73,15 @@ diff --git a/xbmc/dialogs/GUIDialogPlayerProcessInfo.h b/xbmc/dialogs/GUIDialogP
  #include "utils/DVRenderUsage.h"
 +
 +#include <string>
+ #if defined(HAVE_GBM)
+ #include <future>
  #endif
- 
- class CGUIDialogPlayerProcessInfo : public CGUIDialog
-@@ -30,6 +32,7 @@
+@@ -33,6 +35,7 @@
    void RefreshInfo();
    void UpdatePanelHeight();
    DVBRIDGE::RenderUsage m_renderUsage;
 +  std::string m_processingProfileName;
- #endif
-   unsigned int m_nextRefresh{0};
- };
+ #ifdef HAVE_GBM
+   std::optional<double> SampleNvidiaRenderUsage();
+   std::string m_nvidiaRenderPci;
+
