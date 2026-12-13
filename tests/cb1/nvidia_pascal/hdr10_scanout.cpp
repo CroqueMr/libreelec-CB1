@@ -84,7 +84,11 @@ void glBindTexture(int,GLuint v) { boundTexture = v; }
 void glTexStorage2D(int,int,int,int,int) {}
 void glDeleteFramebuffers(int,const GLuint*) {}
 void glDeleteTextures(int,const GLuint*) {}
-bool CPascalHDR10Scanout::Probe() const { return attempts.back() != failedProbe; }
+bool CPascalHDR10Scanout::Probe(bool copyForReadback) const
+{
+  assert(copyForReadback == (attempts.back() == DRM_FORMAT_XBGR2101010));
+  return attempts.back() != failedProbe;
+}
 
 // PASCAL_SCANOUT_METHODS
 
