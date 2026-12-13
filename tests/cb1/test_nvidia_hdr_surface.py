@@ -75,6 +75,66 @@ int main() {
             result=subprocess.run([str(binary)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
 
+    def test_pascal_native_pq_scanout_accepts_only_compatible_dolby_bases(self):
+        tree = os.environ.get('CB1_DRM_STATE_SOURCE') or os.environ.get('KODI_NATIVE_SOURCE_TREE')
+        if not tree:
+            self.skipTest('Requires the fully patched Kodi source tree')
+        path = 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp'
+        source = (Path(tree) / path).read_text()
+        compatible = re.search(r'bool HasDolbyVisionHDR10Base.*?^}', source, re.S | re.M)
+        self.assertIsNotNone(compatible)
+        native = re.search(r'const bool native = m_dvSelection[\s\S]*?;', source)
+        self.assertIsNotNone(native)
+        program = r'''
+#include <cassert>
+#include <initializer_list>
+namespace DVBRIDGE { enum class OutputRoute { Vanilla, NativeDV, HDR10 }; }
+using DVBRIDGE::OutputRoute;
+enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS, HDR_TYPE_DOLBYVISION };
+using enum StreamHdrType;
+enum { AVCOL_TRC_SMPTE2084, SDR, HLG };
+struct VideoPicture {
+  StreamHdrType hdrType;
+  int color_transfer;
+  struct { unsigned profile, compatibility; bool bl; } doviSourceInfo;
+};
+COMPATIBLE
+bool Admits(OutputRoute route, const VideoPicture* picture)
+{
+  const struct { OutputRoute route; } m_dvSelection{route};
+NATIVE
+  return native;
+}
+int main()
+{
+  const VideoPicture p7{HDR_TYPE_DOLBYVISION, AVCOL_TRC_SMPTE2084, {7, 6, true}};
+  const VideoPicture p81{HDR_TYPE_DOLBYVISION, AVCOL_TRC_SMPTE2084, {8, 1, true}};
+  assert(Admits(OutputRoute::Vanilla, &p7));
+  assert(Admits(OutputRoute::Vanilla, &p81));
+  assert(!Admits(OutputRoute::NativeDV, &p7));
+  assert(!Admits(OutputRoute::HDR10, &p7)); // Conversion uses its separate route.
+  assert(!Admits(OutputRoute::Vanilla, nullptr));
+  for (const auto& rejected : {
+      VideoPicture{HDR_TYPE_DOLBYVISION, AVCOL_TRC_SMPTE2084, {5, 0, true}},
+      VideoPicture{HDR_TYPE_DOLBYVISION, AVCOL_TRC_SMPTE2084, {7, 6, false}},
+      VideoPicture{HDR_TYPE_DOLBYVISION, AVCOL_TRC_SMPTE2084, {8, 4, true}},
+      VideoPicture{HDR_TYPE_DOLBYVISION, HLG, {8, 1, true}},
+      VideoPicture{HDR_TYPE_NONE, SDR, {0, 0, false}}})
+    assert(!Admits(OutputRoute::Vanilla, &rejected));
+  const VideoPicture hdr10{HDR_TYPE_HDR10, AVCOL_TRC_SMPTE2084, {}};
+  const VideoPicture hdr10plus{HDR_TYPE_HDR10PLUS, AVCOL_TRC_SMPTE2084, {}};
+  assert(Admits(OutputRoute::Vanilla, &hdr10));
+  assert(Admits(OutputRoute::Vanilla, &hdr10plus));
+}
+'''.replace('COMPATIBLE', compatible.group()).replace('NATIVE', native.group())
+        with tempfile.TemporaryDirectory() as directory:
+            code = Path(directory) / 'check.cpp'
+            code.write_text(program)
+            binary = Path(directory) / 'check'
+            subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
+                            str(code), '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_refused_float_output_restores_ordinary_surface_and_signal(self):
         path='xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp'
         override=os.environ.get('CB1_DRM_STATE_SOURCE')
