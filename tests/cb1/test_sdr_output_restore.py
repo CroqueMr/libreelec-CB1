@@ -142,7 +142,7 @@ struct Window{
  bool EndDVBridge(){++restores;if(!restore)return false;m_dvState.Restored();return true;}
  void AnnounceCB1Mode(bool){}void CompleteCB1Mode(bool,bool){}
  void CompleteCB1ConnectorRestore(){}void PublishVideoSource(bool,const std::shared_ptr<int>&){}
- void SetColorimetry(const Picture*p){m_queuedColorspace=p?9:0;
+ void SetColorimetry(const Picture*p,bool=false){m_queuedColorspace=p?9:0;
   auto drm=std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);drm->AddProperty(drm.get(),"Colorspace",*m_queuedColorspace);}
  bool SetHDR(const Picture*p){m_queuedHdrMetadata=p?12:0;
   auto drm=std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);drm->AddProperty(drm.get(),"HDR_OUTPUT_METADATA",*m_queuedHdrMetadata);return p;}
@@ -375,7 +375,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  bool CompleteDVOutputSurface(bool){if(!surfaceOK)return false;surfacePending=false;return true;}
  void PublishVideoSource(bool,int){}
  bool FlipDVBridgePage(CDVBridgeState&,bool,bool,bool,void*){return false;}
- void SetColorimetry(const VideoPicture* picture){if(!picture)++colorClears;}
+ void SetColorimetry(const VideoPicture* picture,bool=false){if(!picture)++colorClears;}
  bool SetHDR(const VideoPicture* picture){if(!picture){++hdrClears;
    std::dynamic_pointer_cast<CDRMAtomic>(m_DRM)->pending=true;}return picture!=nullptr;}
  void SetGuiCompositing(int value){gui=value;}

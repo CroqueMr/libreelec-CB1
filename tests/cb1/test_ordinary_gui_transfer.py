@@ -28,7 +28,7 @@ struct CWinSystemGbmGLESContext {
  std::optional<int> m_hdrDeepColorPrevious; bool m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false,m_dvStopPending=false;
  bool m_cb1RestoringPreferences=false;
  int gui=-1,hdrCalls=0; bool hdrAvailable=true; const VideoPicture* color{}; const VideoPicture* hdr{};
- void SetColorimetry(const VideoPicture* p){color=p;}
+ void SetColorimetry(const VideoPicture* p,bool=false){color=p;}
  bool SetHDR(const VideoPicture* p){++hdrCalls;hdr=p; return hdrAvailable && p &&
    (p->color_transfer==AVCOL_TRC_SMPTE2084 || p->color_transfer==AVCOL_TRC_ARIB_STD_B67);}
  void SetGuiCompositing(int transfer){gui=transfer;}
