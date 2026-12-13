@@ -165,13 +165,23 @@ int eglGetCurrentDisplay(){return 1;}int eglGetCurrentSurface(int){return curren
 int eglQuerySurface(int,int,int attr,int*value){*value=attr==EGL_WIDTH?3840:2160;return EGL_TRUE;}
 int eglMakeCurrent(int,int draw,int,int){if(failRestore)return 0;currentSurface=draw;return EGL_TRUE;}
 int eglDestroySurface(int,int value){surfaces.erase(value);return EGL_TRUE;}
-void glGetIntegerv(int attr,int*value){*value=(attr==GL_RED_BITS||attr==GL_GREEN_BITS||attr==GL_BLUE_BITS)?(surfaces[currentSurface]==30?10:8):0;}
+inline int framebufferBitsOverride=0;
+void glGetIntegerv(int attr,int*value){
+ const int bits=framebufferBitsOverride?framebufferBitsOverride:(surfaces[currentSurface]==30?10:8);
+ *value=(attr==GL_RED_BITS||attr==GL_GREEN_BITS||attr==GL_BLUE_BITS)?bits:0;
+}
 void glBindFramebuffer(int,int){}void glGetFramebufferAttachmentParameteriv(int,int,int,int*v){*v=GL_LINEAR;}
 int glCheckFramebufferStatus(int){return GL_FRAMEBUFFER_COMPLETE;}
 struct pl_opengl_t{int gpu=1;};using pl_opengl=pl_opengl_t*;inline pl_opengl_t fakeGL;
-struct pl_opengl_wrap_params{int width{},height{},framebuffer{};};using pl_tex=int*;
+struct pl_opengl_wrap_params{int width{},height{},framebuffer{};};
+enum {PL_FMT_UNORM, PL_FMT_FLOAT};
+struct pl_fmt_t {int type=PL_FMT_UNORM;};
+inline pl_fmt_t textureFormat;
+struct pl_tex_t {struct {const pl_fmt_t* format;} params;};
+using pl_tex=pl_tex_t*;
 using pl_renderer=void*;using pl_log=void*;
-inline int texture=1,packer=1,rendererToken=1;
+inline pl_tex_t texture{{&textureFormat}};
+inline int packer=1,rendererToken=1;
 pl_tex pl_opengl_wrap(int,const pl_opengl_wrap_params*){return &texture;}
 void pl_tex_destroy(int,pl_tex*p){*p=nullptr;}bool pl_opengl_has_ext(pl_opengl,const char*){return true;}
 void*dvbridge_gl_packer_create(const char*,const char*){return &packer;}
@@ -581,6 +591,18 @@ int main(){
   ++w.edidGeneration;
   check(w.PrepareDVOutputFrame(picture)&&w.GetOutputBitDepth()==10,
       "new EDID allows a fresh ten-bit candidate");
+ }
+ {
+   CDVBridgeGLES bridge;
+   bridge.m_gl=&fakeGL;
+   framebufferBitsOverride=16;
+   textureFormat.type=PL_FMT_FLOAT;
+   check(bridge.RebindOutputSurface(true) && bridge.m_outputBits==10,
+       "FP16 HDR output keeps the 10-bit code lattice");
+   textureFormat.type=PL_FMT_UNORM;
+   check(bridge.RebindOutputSurface(true) && bridge.m_outputBits==16,
+       "UNORM HDR output retains the original resolve depth");
+   framebufferBitsOverride=0;
  }
  // A second original stream can reconfigure the existing HDR10 transport.
  {

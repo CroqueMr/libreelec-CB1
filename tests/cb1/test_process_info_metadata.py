@@ -15,7 +15,7 @@ DIALOG = TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp'
 def helpers():
     # The dialog's file-local helpers, between the anonymous namespace braces.
     text = DIALOG.read_text()
-    start = text.index('namespace\n{\n')
+    start = text.rindex('namespace\n{\n', 0, text.index('const std::string& Text(unsigned id)'))
     return re.sub(r'const std::string& Text\(unsigned id\)\s*\{[^}]*\}', '',
                   text[start:text.index('} // namespace', start)+len('} // namespace')])
 
