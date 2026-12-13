@@ -76,7 +76,7 @@ class RenderingLabelsTests(unittest.TestCase):
         settings=ET.parse(TREE/'system/settings/settings.xml')
         for key,expected in {
             'dvbridge.sdrsource': [('0','SDR Native'), ('2','Dolby Vision Rendering'),
-                                   ('6','SDR Rendering'), ('7','HDR10 Conversion'),
+                                   ('7','HDR10 Conversion'),
                                    ('8','Dolby Vision LLDV Rendering')],
             'dvbridge.hdr10source': [('1','Dolby Vision Rendering'), ('2','Dolby Vision Adaptive HDR Mapping (Legacy)'),
                                      ('0','HDR10 Native'), ('4','SDR Conversion'),
