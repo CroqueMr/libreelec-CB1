@@ -46,6 +46,7 @@
   </variable>
   <variable name="DVModeDetail">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Engine))">$INFO[Window(playerprocessinfo).Property(DV.Engine)]$INFO[Window(playerprocessinfo).Property(DV.Circuit), · ]</value>
+    <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.RenderBackend))">$INFO[Window(playerprocessinfo).Property(DV.RenderBackend)]</value>
     <value>$LOCALIZE[41686]</value>
   </variable>
   <!-- The output type the display accepted, as Kodi's native telemetry reports it. -->

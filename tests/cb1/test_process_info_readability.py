@@ -93,6 +93,20 @@ class ProcessInfoReadability(unittest.TestCase):
                 self.assertEqual(actual,native and not info_visible,
                     (active,info_active,info_visible))
 
+    def test_render_engine_does_not_depend_on_the_gpu_meter(self):
+        path = (Path(__file__).resolve().parents[2] /
+                'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
+        panel = ET.parse(path).getroot()
+        values = panel.findall('./variable[@name="DVModeDetail"]/value')
+        self.assertIn('Property(DV.Engine)', values[0].get('condition'))
+        self.assertEqual(values[1].get('condition'),
+                         '!String.IsEmpty(Window(playerprocessinfo).Property(DV.RenderBackend))')
+        self.assertEqual(values[1].text, '$INFO[Window(playerprocessinfo).Property(DV.RenderBackend)]')
+        self.assertEqual(values[2].text, '$LOCALIZE[41686]')
+        source = (TREE / 'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
+        self.assertRegex(source, r'SetProperty\("DV.RenderBackend",\s*'
+                                 r'renderSystem \? renderSystem->GetRenderRenderer\(')
+
     def test_temperature_uses_kodis_regional_label(self):
         path=Path(__file__).resolve().parents[2]/'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml'
         panel=english_panel(path, TREE)
