@@ -90,7 +90,7 @@ int main(int argc,char** argv) {
   std::set<CurveCircuit> visible;
   for(auto source:{CurveSource::Sdr,CurveSource::Hdr10,CurveSource::Hdr10Plus,CurveSource::Hlg,CurveSource::Dv})
     for(const auto& choice:PlaybackChoices(source,true)) if(choice.circuit) visible.insert(*choice.circuit);
-  assert(visible.size()==(enabled ? 22 : 20));
+  assert(visible.size()==(enabled ? 21 : 19));
   assert(native(StreamHdrType::HDR_TYPE_HDR10PLUS,preferences)==CurveCircuit::Hdr10PlusKodiDefault);
   preferences.hdr10PlusSource=DVBRIDGE::HDR10SourceMode::HDR10PlusPassthrough;
   assert(native(StreamHdrType::HDR_TYPE_HDR10PLUS,preferences)==CurveCircuit::Hdr10PlusNative);

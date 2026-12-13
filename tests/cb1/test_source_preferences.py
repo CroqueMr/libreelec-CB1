@@ -20,7 +20,7 @@ class SourcePreferencesTests(unittest.TestCase):
         self.assertEqual([x.text for x in plain.findall('constraints/options/option')], ['1','2','0','4','9'])
         self.assertEqual([x.text for x in plus.findall('constraints/options/option')], ['3','5','0','4','10'])
         self.assertEqual({x.text: x.get('label') for x in sdr.findall('constraints/options/option')},
-                         {'0': '42656', '2': '40867', '6': '42602', '7': '42629', '8': '43845'})
+                         {'0': '42656', '2': '40867', '7': '42629', '8': '43845'})
         self.assertEqual(plain.findtext('default'), '0')
         self.assertEqual(plus.findtext('default'), '0')
 
@@ -112,6 +112,7 @@ bool choose(StreamHdrType type,int selected,bool settingsMenu=false){
 int main(){
  using namespace DVBRIDGE;
  stored->ints["dvbridge.legacycircuits"]=1;
+ stored->ints["dvbridge.sdrsource"]=6;
  stored->ints["dvbridge.hdr10source"]=1;
  stored->ints["dvbridge.hdr10plussource"]=3;
  stored->ints["dvbridge.outputmode"]=1;
@@ -127,6 +128,7 @@ int main(){
  assert(ResolveFixedTonePeak(0,0.5).source==FixedTonePeak::Source::Fallback);
  auto initial=FrameOutputSettings();
  assert(initial.hdr10Source==HDR10SourceMode::ReferenceDV);
+ assert(initial.sdrSource==SDRSourceMode::Native);
  assert(initial.hdr10PlusSource==HDR10SourceMode::HDR10PlusDV);
  for(int i=0;i<10;++i){
   auto plus=FrameOutputSettings(true),plain=FrameOutputSettings();
@@ -222,6 +224,9 @@ int main(){
  activeOutputSelectors.reset();
  auto sdrDefault=FrameOutputSettings();
  assert(sdrDefault.sdrSource==SDRSourceMode::Native);
+ stored->ints["dvbridge.sdrsource"]=6;
+ assert(ReadDefaultOutputSelectors().sdrSource==SDRSourceMode::Native);
+ stored->ints["dvbridge.sdrsource"]=0;
  OutputCapabilities sdrCaps;
  sdrCaps.sourceKnown=sdrCaps.isSDR=sdrCaps.processingKnown=sdrCaps.nativeDV=sdrCaps.hdr10=true;
  sdrCaps.sdrExpansion={ModeAdmission{true,OutputReason::None},ModeAdmission{true,OutputReason::None}};
@@ -243,10 +248,8 @@ int main(){
 
  assert(SelectOutput(sdrDefault,sdrCaps).route==OutputRoute::Vanilla);
  auto custom=sdrDefault;
- for(auto mode:{SDRSourceMode::CurveSDR,SDRSourceMode::CurveHDR10}) {
-  custom.sdrSource=mode;
-  assert(SelectSDRExpansionOutput(custom,sdrCaps).reason==OutputReason::NoGPUProcessing);
- }
+ custom.sdrSource=SDRSourceMode::CurveHDR10;
+ assert(SelectSDRExpansionOutput(custom,sdrCaps).reason==OutputReason::NoGPUProcessing);
  activeOutputSelectors=ReadDefaultOutputSelectors();
  const auto sdrSlot=static_cast<size_t>(CB1::ToneCurves::CurveCircuit::SdrDefault);
  assert(NativeSDRFramePreferences(sdrSlot)->revision==sdrDefault.revision);
@@ -277,7 +280,7 @@ int main(){
  assert(EffectiveProcessingValue(2.0f,1.0f)==2.0f);
  activeOutputSelectors->curveChoices={};
  StreamTelemetry::current.transaction.capabilities=sdrCaps;
- assert(choose(StreamHdrType::HDR_TYPE_NONE,3));
+ assert(choose(StreamHdrType::HDR_TYPE_NONE,2));
  auto hdr=FrameOutputSettings();
  assert(hdr.sdrSource==SDRSourceMode::CurveHDR10 && stored->ints["dvbridge.sdrsource"]==0);
  assert(CB1::ToneCurves::SelectCurveRoute(int(hdr.sdrSource),false,false,true,true,true).output==

@@ -14,7 +14,11 @@ class NativeSDRFastPath(unittest.TestCase):
         # The old renderer always executed the complete preparation and selection.
         old = "{ if (!PrepareDVOutputFrame(picture)) return false; requested=DVBridgeRequested(&picture); return true; }"
         methods = [body(s, signature) if signature in s else old for s, signature in zip(sources, signatures)]
-        self.assertEqual(methods[0],methods[1].replace("!ToneCurvePreviewActive() && ",""))
+        gles_fast_check = ("!ToneCurvePreviewActive() && DVBRIDGE::IsSDRExpansionSource(picture) &&\n"
+                           "      DVBRIDGE::NativeSDRPlayback(static_cast<size_t>(CB1::ToneCurves::CurveCircuit::SdrDefault)) &&")
+        self.assertIn(gles_fast_check, methods[1])
+        self.assertEqual(methods[0], methods[1].replace(
+            gles_fast_check, "DVBRIDGE::IsSDRExpansionSource(picture) && DVBRIDGE::NativeSDRPlayback() &&"))
         code = r"""
 #include <cassert>
 #include <cstdint>
@@ -22,9 +26,10 @@ class NativeSDRFastPath(unittest.TestCase):
 #include <mutex>
 #include <optional>
 #include <tuple>
+namespace CB1::ToneCurves {enum class CurveCircuit { SdrDefault };}
 namespace DVBRIDGE {
-bool native=true;
-bool NativeSDRPlayback(){return native;}
+bool native=true, sdrProfile=false;
+bool NativeSDRPlayback(std::size_t){return native && !sdrProfile;}
 struct SourceBinding {
  uint64_t stream=1,picture=1,revision=1;
  bool Valid()const{return stream&&picture&&revision;}
@@ -77,6 +82,12 @@ int main(){
  ++w.m_dvCapabilities.generation;++w.m_dvImportGeneration;step();assert(w.prepares==4);
  w.m_dvImportUsable=false;step();assert(w.prepares==5);
  step();assert(w.prepares==5);
+ // A profile must bypass the cached raw-frame admission.
+ Window profiled;profiled.m_dvImportBinding=p.doviSourceBinding;
+ assert(profiled.PrepareRendererFrame(p,requested)&&profiled.prepares==1);
+ DVBRIDGE::sdrProfile=true;
+ assert(profiled.PrepareRendererFrame(p,requested)&&profiled.prepares==2);
+ DVBRIDGE::sdrProfile=false;
  // Current frame still has its original binding even if playback is paused.
  DVBRIDGE::native=false;step();assert(requested && w.prepares==6);
  DVBRIDGE::native=true;w.restore=true;w.prepareOK=false;
@@ -115,6 +126,56 @@ int main(){
             self.assertEqual(build.returncode,0,build.stderr)
             result=subprocess.run([str(exe)],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_sdr_scanout_depth_is_independent_of_decode_precision(self):
+        src = (TREE / "xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp").read_text()
+        ordinary = body(src, "bool IsOrdinarySDR(")
+        depth = body(src, "int CWinSystemGbmEGLContext::VideoOutputBitDepth(")
+        code = r"""
+#include <cassert>
+enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10 };
+enum { AVCOL_TRC_BT709, AVCOL_TRC_SMPTE2084, AVCOL_TRC_ARIB_STD_B67 };
+struct VideoPicture {
+  StreamHdrType hdrType = StreamHdrType::HDR_TYPE_NONE;
+  int color_transfer = AVCOL_TRC_BT709;
+  int colorBits = 8;
+  bool wide = false;
+};
+bool IsOrdinarySDR(const VideoPicture* picture) ORDINARY
+struct Output {
+  bool m_nativeSDRDeepSurfaceBlocked = false;
+  bool deepColor = false, wideColor = false;
+  bool WantsNativeSDRBT2020(const VideoPicture* picture) const { return picture->wide; }
+  bool NativeSDRBT2020Colorspace() const { return wideColor; }
+  int SDRScanoutDepth(bool wide) const { return deepColor || wide ? 10 : 8; }
+  int VideoOutputBitDepth(const VideoPicture* picture) const DEPTH
+};
+int main(){
+  Output output;
+  VideoPicture picture;
+  assert(output.VideoOutputBitDepth(&picture) == 8);
+  picture.colorBits = 10;
+  assert(output.VideoOutputBitDepth(&picture) == 8);
+  picture.colorBits = 12;
+  assert(output.VideoOutputBitDepth(&picture) == 8);
+  output.deepColor = true;
+  assert(output.VideoOutputBitDepth(&picture) == 10);
+  output.m_nativeSDRDeepSurfaceBlocked = true;
+  assert(output.VideoOutputBitDepth(&picture) == 8);
+  output.deepColor = false;
+  output.m_nativeSDRDeepSurfaceBlocked = false;
+  output.wideColor = picture.wide = true;
+  assert(output.VideoOutputBitDepth(&picture) == 10);
+  picture.color_transfer = AVCOL_TRC_SMPTE2084;
+  assert(output.VideoOutputBitDepth(&picture) == 12);
+  assert(output.VideoOutputBitDepth(nullptr) == 8);
+}
+""".replace("ORDINARY", ordinary).replace("DEPTH", depth)
+        with tempfile.TemporaryDirectory() as root:
+            exe = Path(root) / "sdr-depth"
+            subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
+                            "-x", "c++", "-", "-o", str(exe)], input=code, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
 
     def test_sdr_buffer_reuse_does_not_mutate_a_live_lease(self):
         # Compile the same acquire/retire implementation used by GL and GLES.
