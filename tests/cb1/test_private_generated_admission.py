@@ -56,7 +56,7 @@ bool metadataOnly(const Head* head, const Window* window, const DVBRIDGE::Output
 }
 int main(int argc, char** argv) {
   using Mode = DVBRIDGE::HDR10SourceMode;
-  assert(argc == 2 && CIRCUITS.size() == 24);
+  assert(argc == 2 && CIRCUITS.size() == 28);
   Library library(argv[1]);
   Snapshot current;
   assert(library.Read(current));
