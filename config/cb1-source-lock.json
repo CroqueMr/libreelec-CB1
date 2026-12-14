@@ -587,7 +587,7 @@
     "tests/cb1/LibblurayJavaHardening.java": "aff5b38bc5846015d5da65721e921f1814e1fcecf54f64fbb26bd48ece613693",
     "tests/cb1/advanced_clf.cpp": "5acc1c5db4c2b0bd87d96f37cc2bb5e7d33d48e26fcede10db33bacb8cc22be8",
     "tests/cb1/advanced_profiles.cpp": "79004d9c57a23cfdcfc0616315ad2475cb65b5e33dea3f8b6365895668e9758d",
-    "tests/cb1/advanced_tone.cpp": "ab1a1bfc8570ac7cc097d6e1567ec12bdf8212b2123d115be247104d89e1666b",
+    "tests/cb1/advanced_tone.cpp": "19ceccc43f34e550bf6a017e64d81712a007393d3e88ac3b43bf6812e26422c3",
     "tests/cb1/amd_dv_atomic.c": "2cbc351117a7bcfa23f0075e18ff93bb086b116d4899d7e0e5db47c88acc9eef",
     "tests/cb1/amd_dv_versions.c": "d522b2a7136a726de4e8f46356daddfa4c41d1600b1a0391628363483f2336ee",
     "tests/cb1/audio_source_information.cpp": "2a182fa88e5447b279f6fa2cf89773e8c47d7e0523a5d6efec89f0eb146f0910",
@@ -1058,7 +1058,8 @@
     "config/cb1-release/R2.2.0/cb1-update-build.json": "b990b8eda674b07b1b0405c5630014e7da75a0f38a8aea49ac32c0692cb3a75b",
     "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "packages/mediacenter/kodi/cb1-v2/0168-portable-dynamic-expansion.patch": "1f3e1f4a9f3355d88ded7c0d6e6b0a27d047fb3f74e6256c9dbad5f041adf448",
-    "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45"
+    "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45",
+    "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "7c9eec7ad54b9f3c8d150f1de61fb35ca3fd460de219696b6428ba9e43169c55"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

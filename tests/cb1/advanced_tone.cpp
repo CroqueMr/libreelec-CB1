@@ -437,6 +437,15 @@ int main()
   for (auto circuit : {CurveCircuit::DvToLldv, CurveCircuit::DvToHdr10Calibrated,
                        CurveCircuit::DvToHdr10, CurveCircuit::HlgNative})
     assert(SupportsDynamicExpansion(circuit));
+  for (auto circuit : {CurveCircuit::Hdr10PlusNative, CurveCircuit::DvToHdr10Plus,
+                       CurveCircuit::Hdr10PlusKodiDefault, CurveCircuit::DvKodiDefault})
+  {
+    assert(SupportsDynamicExpansion(circuit) && SupportsProfileBase(circuit, adaptive));
+    assert(SupportsSt2094Base(circuit));
+  }
+  for (auto circuit : {CurveCircuit::HlgNative, CurveCircuit::HlgToDv,
+                       CurveCircuit::Hdr10ToDv, CurveCircuit::Hdr10PlusToDv})
+    assert(SupportsSt2094Base(circuit));
   assert(HdrBaseTarget(adaptive,CurveCircuit::DvToLldv,1000)==1000);
   assert(HdrBaseTarget(adaptive,CurveCircuit::DvToLldv,4000)==adaptive.targetNits);
   assert(HdrProfileOutputDomain(adaptive,CurveCircuit::DvToHdr10,4000)==4000);
