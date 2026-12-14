@@ -65,14 +65,15 @@ int main(int argc, char** argv)
       assert(!document.at("curves").at(0).contains("adjustDvMetadata"));
       Snapshot defaultOn;
       assert(CB1::ToneCurves::detail::Decode(document, defaultOn));
-      assert(defaultOn.curves.front().lookAhead && defaultOn.curves.front().adjustDvMetadata);
+      assert(defaultOn.curves.front().lookAhead);
 
       library.curves.front().lookAhead = false;
-      library.curves.front().adjustDvMetadata = false;
       document = CB1::ToneCurves::detail::Encode(library);
+      document["curves"][0]["adjustDvMetadata"] = false;
       Snapshot explicitOff;
       assert(CB1::ToneCurves::detail::Decode(document, explicitOff));
-      assert(!explicitOff.curves.front().lookAhead && !explicitOff.curves.front().adjustDvMetadata);
+      assert(!explicitOff.curves.front().lookAhead);
+      assert(!CB1::ToneCurves::detail::Encode(explicitOff).at("curves").at(0).contains("adjustDvMetadata"));
       auto malformedDv = document;
       malformedDv["curves"][0]["adjustDvMetadata"] = 0;
       Snapshot malformedMetadata;
