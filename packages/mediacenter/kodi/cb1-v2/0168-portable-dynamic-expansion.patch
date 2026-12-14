@@ -1,0 +1,201 @@
+From 4de6a3ac2d0b82f083f8433ee497c352bf9a2e98 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 23:00:48 +0100
+Subject: [PATCH] CB1: allow dynamic expansion on HDR rendering, LLDV and HLG
+
+Keep the HLG reference domain independent of PQ mastering fields.
+Resolve the HDR10 Basic processing domain alongside the creative peak.
+Use the rendered peak for the analyzer and keep the original session
+reference for Live Edit. Suggest a 1000-nit first mastering peak rule.
+---
+ system/cb1-studio/studio.js                       | 12 ++++++++++--
+ xbmc/cores/VideoPlayer/CB1AdvancedTone.h          |  6 ++----
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h      | 15 +++++++++++++--
+ xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h      |  7 ++-----
+ .../VideoPlayer/VideoRenderers/DVBridgeGLES.cpp   |  4 +++-
+ .../VideoRenderers/LinuxRendererGLES.cpp          |  2 +-
+ xbmc/dialogs/DVPlaybackModes.cpp                  |  2 ++
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp    |  3 ++-
+ 8 files changed, 35 insertions(+), 16 deletions(-)
+
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 4c43cbb..9782c62 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -224,6 +224,11 @@ function assignedProfileLabel(catalogue,key) {
+ }
+ const explicitRuleProfile=id=>id!=='static'&&id!=='0';
+ const ruleProfiles=rules=>[...rules.bands.map(b=>b.profile),rules.above,rules.unknown];
++function initialRuleDraft(saved) {
++  const draft={...saved,bands:saved.bands.map(band=>({...band})),mode:'peak'};
++  if(saved.mode==='static'&&!draft.bands.length)draft.bands.push({maxNits:1000,profile:'static'});
++  return draft;
++}
+ function ruleDraftChanged(draft,saved) {
+   return draft.above!==saved.above || draft.unknown!==saved.unknown || draft.bands.length!==saved.bands.length ||
+     draft.bands.some((band,i)=>band.profile!==saved.bands[i].profile || String(band.maxNits)!==String(saved.bands[i].maxNits));
+@@ -685,7 +690,7 @@ function startStudio() {
+     if(!saved||catalogue.profileRulesError||ruleBusy.has(key))return;
+     const action=button.dataset.ruleAction,editing=ruleDrafts.get(key);
+     if(action==='static'){
+-      if(editing&&ruleDraftChanged(editing,saved))
++      if(editing&&ruleDraftChanged(editing,initialRuleDraft(saved)))
+         throw Error(t('Save or cancel your changes before switching to Fixed.'));
+       ruleDrafts.delete(key);
+       if(saved.mode==='peak')await saveRules(c,saved,'static');
+@@ -693,7 +698,10 @@ function startStudio() {
+       return;
+     }
+     if(action==='peak'||action==='edit'){
+-      if(!editing){ruleDrafts.set(key,{...copy(saved),mode:'peak'});renderAssignments();}
++      if(!editing){
++        ruleDrafts.set(key,initialRuleDraft(saved));
++        renderAssignments();
++      }
+       return;
+     }
+     if(!editing)return;
+diff --git a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+index 9008aa7..fc1f182 100644
+--- a/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
++++ b/xbmc/cores/VideoPlayer/CB1AdvancedTone.h
+@@ -326,8 +326,7 @@ inline AdvancedResolution AdvancedTargetStatus(const Curve& profile, float targe
+     return AdvancedResolution::Ready;
+   if (!std::isfinite(target) || target <= 0)
+     return AdvancedResolution::Invalid;
+-  if (UsesNativeBaseMapping(profile) && (circuit == CurveCircuit::Hdr10Rendering || circuit == CurveCircuit::DvToHdr10))
+-    target = profile.targetNits;
++  target = HdrProfileOutputDomain(profile, circuit, target);
+   const float baseTarget = HdrBaseTarget(profile, circuit, target);
+   if (!pl_cb1_hdr_mapping_valid(HdrBase(profile, baseTarget)))
+     return AdvancedResolution::Invalid;
+@@ -395,8 +394,7 @@ inline std::optional<QuickPreview> SampleAdvancedQuick(const Curve& draft, float
+     domain = nativeBase && !circuit ?
+         (HasDynamicBase(draft) && draft.route == Route::SdrToSdr ? 100.0f : 10000.0f) :
+         ConversionOutputPeak(draft, domain);
+-    if (nativeBase && (circuit == CurveCircuit::Hdr10Rendering || circuit == CurveCircuit::DvToHdr10))
+-      domain = draft.targetNits;
++    domain = HdrProfileOutputDomain(draft, circuit, domain);
+     QuickPreview preview;
+     preview.resolvedPeak = nativeBase ? HdrBaseTarget(draft, circuit, domain) :
+         TonalRangePeak(*draft.advanced, draft.targetNits, domain);
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index 936a634..4a2e891 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -424,7 +424,9 @@ inline bool SupportsDvMetadataAdjustment(CurveCircuit circuit)
+ inline bool SupportsDynamicExpansion(CurveCircuit circuit)
+ {
+   // These renderers associate the scene measurements with their input picture.
+-  return circuit == CurveCircuit::Hdr10Native || SupportsDvMetadataAdjustment(circuit);
++  return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::HlgNative ||
++      circuit == CurveCircuit::DvToHdr10 || circuit == CurveCircuit::DvToHdr10Calibrated ||
++      circuit == CurveCircuit::DvToLldv || SupportsDvMetadataAdjustment(circuit);
+ }
+ 
+ inline bool HasDynamicBase(const Curve& curve)
+@@ -469,7 +471,7 @@ inline bool SupportsProfileBase(CurveCircuit circuit, const Curve& profile)
+ 
+ inline float HdrBaseTarget(const Curve& curve, std::optional<CurveCircuit> circuit, float target)
+ {
+-  if (circuit == CurveCircuit::DvToLldv ||
++  if ((circuit == CurveCircuit::DvToLldv && !HasDynamicExpansion(curve)) ||
+       (circuit == CurveCircuit::DvToHdr10Calibrated && HasSt2094Base(curve)))
+     return target;
+   if (circuit == CurveCircuit::Hdr10Rendering || circuit == CurveCircuit::DvToHdr10)
+@@ -530,6 +532,15 @@ inline pl_cb1_hdr_mapping HdrBase(const Curve& curve, float target, float source
+   return {};
+ }
+ 
++inline float HdrProfileOutputDomain(const Curve& curve, std::optional<CurveCircuit> circuit, float target)
++{
++  if (!UsesNativeBaseMapping(curve) ||
++      (circuit != CurveCircuit::Hdr10Rendering && circuit != CurveCircuit::DvToHdr10))
++    return target;
++  const auto base = HdrBase(curve, curve.targetNits);
++  return pl_cb1_mapping_limits_output(base) ? curve.targetNits : std::max(curve.targetNits, target);
++}
++
+ inline float ConversionOutputPeak(const Curve& curve, float circuitPeak)
+ {
+   if (!HasConversionPreset(curve) || UsesNativeBaseMapping(curve))
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index f1bca10..8967003 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -148,11 +148,8 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+     return false;
+   if (UsesNativeBaseMapping(curve) && adjusted)
+   {
+-    if (*selected == CurveCircuit::Hdr10Rendering || *selected == CurveCircuit::DvToHdr10)
+-    {
+-      config.target_nits = curve.targetNits;
+-      config.sdr_white_nits = std::min(config.sdr_white_nits, config.target_nits);
+-    }
++    config.target_nits = HdrProfileOutputDomain(curve, selected, config.target_nits);
++    config.sdr_white_nits = std::min(config.sdr_white_nits, config.target_nits);
+     const float target = HdrBaseTarget(curve, selected, config.target_nits);
+     config.hdr_mapping = HdrBase(curve, target, HasDynamicBase(curve) ? 0 : sourcePeak);
+     if (!pl_cb1_hdr_mapping_valid(config.hdr_mapping))
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index ff3cd4c..ab43965 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -5145,6 +5145,8 @@ bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool p
+       hdrOutput ? hdrOutput->nominal_target.hdr.max_luma :
+       m_advanced && m_effectiveMode == DVBRIDGE_MODE_ENHANCED_DV ? static_cast<float>(m_requested.peak) :
+       m_hdr10 && m_hdr10Session ? m_hdr10Session->target.hdr.max_luma : 0.0f;
++  const float analyzerPeak = !hdrOutput && m_hdr10 && m_hdr10Session && m_pendingCurveTarget > 0 ?
++      m_pendingCurveTarget : peak;
+   const auto preparedDynamicPeak = StudioDynamicPeak();
+   const bool committed = success && m_prepared && m_packed &&
+       (m_advanced ? (m_dvPolicyActive ?
+@@ -5152,7 +5154,7 @@ bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool p
+               submission.target,submission.resolveSerial) :
+           dvbridge_render_policy_commit(m_renderer,&submission.identity,submission.target)) :
+           dvbridge_render_commit(m_renderer));
+-  FinishStudioAnalyzer(committed, peak, pagePending, preparedDynamicPeak);
++  FinishStudioAnalyzer(committed, analyzerPeak, pagePending, preparedDynamicPeak);
+   CountPresentation(committed);
+   if (!committed)
+   {
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+index eb8adf8..792e9ee 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp
+@@ -2983,7 +2983,7 @@ std::optional<CLinuxRendererGLES::NativeCurveDraw> CLinuxRendererGLES::PrepareNa
+     return draw;
+   }
+   auto base = resolved->hdr_mapping;
+-  if (pl_cb1_dynamic_mapping(base.mode) && hdr && buffer.hasDisplayMetadata &&
++  if (pl_cb1_dynamic_mapping(base.mode) && hdr && !hlg && buffer.hasDisplayMetadata &&
+       buffer.displayMetadata.has_luminance)
+   {
+     const auto peak = av_q2d(buffer.displayMetadata.max_luminance);
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index 3143127..b25cb7a 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -609,6 +609,8 @@ void EditCircuitProfileRules(CurveCircuit circuit,
+ {
+   const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+   const auto path = CB1::ToneCurves::ProfileFile();
++  if (!rules.byPeak && rules.bands.empty())
++    rules.bands.push_back({1000, std::nullopt});
+   rules.byPeak = true;
+   int focus = 0;
+   while (CB1::ToneCurves::ProfileFile() == path)
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index aed953c..26ff642 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -6315,7 +6315,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
+       auto metadata = m_hdr10Session->output;
+       const bool adjusted = m_dvBridge->HasPreparedToneCurve();
+       if (adjusted && authoredCurve && authoredCurve->hdr_mapping.target_peak)
+-        metadata.max_luminance = static_cast<unsigned>(std::ceil(authoredCurve->target_nits));
++        metadata.max_luminance = static_cast<unsigned>(std::ceil(dvbridge_hdr10_output_peak(
++            m_hdr10Session->target.hdr.max_luma, authoredCurve->hdr_mapping)));
+       // Original light levels no longer describe pixels modified by the curve.
+       const std::array<unsigned, 5> signal{metadata.max_luminance, metadata.min_luminance,
+           adjusted ? 0 : metadata.max_cll, adjusted ? 0 : metadata.max_fall, ~0u};

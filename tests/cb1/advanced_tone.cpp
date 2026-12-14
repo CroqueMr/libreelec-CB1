@@ -434,7 +434,14 @@ int main()
   assert(SupportsDynamicExpansion(CurveCircuit::Hdr10Native));
    assert(SupportsDynamicExpansion(CurveCircuit::DvToDvReference));
   assert(SupportsDynamicExpansion(CurveCircuit::DvToDvMaster));
-  assert(!SupportsDynamicExpansion(CurveCircuit::DvToLldv));
+  for (auto circuit : {CurveCircuit::DvToLldv, CurveCircuit::DvToHdr10Calibrated,
+                       CurveCircuit::DvToHdr10, CurveCircuit::HlgNative})
+    assert(SupportsDynamicExpansion(circuit));
+  assert(HdrBaseTarget(adaptive,CurveCircuit::DvToLldv,1000)==1000);
+  assert(HdrBaseTarget(adaptive,CurveCircuit::DvToLldv,4000)==adaptive.targetNits);
+  assert(HdrProfileOutputDomain(adaptive,CurveCircuit::DvToHdr10,4000)==4000);
+  assert(HdrProfileOutputDomain(adaptive,CurveCircuit::DvToHdr10,1000)==adaptive.targetNits);
+  assert(HdrProfileOutputDomain(adaptive,CurveCircuit::HlgNative,1000)==1000);
   const auto adaptiveBase = HdrBase(adaptive, 2000, 1000);
   assert(pl_cb1_hdr_mapping_valid(adaptiveBase) && pl_cb1_hdr_mapping_active(adaptiveBase));
   assert(pl_cb1_hdr_mapping_sample(adaptiveBase, 10) == 10);
