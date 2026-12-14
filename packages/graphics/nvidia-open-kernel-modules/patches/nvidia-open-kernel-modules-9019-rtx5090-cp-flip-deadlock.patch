@@ -1,0 +1,52 @@
+From 7695f11ac5d1d1694565c219c6cde258b09e3f9a Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 10:29:33 +0100
+Subject: [PATCH] nvidia-drm: avoid RTX 5090 content protection flip deadlock
+
+The content protection worker holds mode_config.mutex while waiting
+for connection_mutex. A DRM atomic commit can hold connection_mutex
+while waiting for a flip queued behind a protection topology event
+that also needs mode_config.mutex.
+
+For the RTX 5090, wait for the connection lock before trying the
+global mutex. If the global mutex is contended, release the
+connection lock and retry the pending work. Both locks still protect
+the content protection state update.
+---
+ kernel-open/nvidia-drm/nvidia-drm-drv.c | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+index 2d7f105..f0f1a04 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+@@ -859,8 +859,27 @@ static void nv_drm_handle_content_protection_event_work(struct work_struct *work
+     struct drm_connector *connector;
+     struct drm_connector_list_iter conn_iter;
+ 
+-    mutex_lock(&dev->mode_config.mutex);
+-    drm_modeset_lock(&dev->mode_config.connection_mutex, NULL);
++    struct device *device = dev->dev;
++
++    if (device && dev_is_pci(device) &&
++        to_pci_dev(device)->vendor == PCI_VENDOR_ID_NVIDIA &&
++        to_pci_dev(device)->device == 0x2b85) {
++        /*
++         * An atomic commit can hold connection_mutex while waiting for
++         * a flip behind a content protection callback. Leave the global
++         * mutex free while waiting, so that callback can complete.
++         */
++        drm_modeset_lock(&dev->mode_config.connection_mutex, NULL);
++        if (!mutex_trylock(&dev->mode_config.mutex)) {
++            drm_modeset_unlock(&dev->mode_config.connection_mutex);
++            if (atomic_read(&nv_dev->enable_event_handling))
++                schedule_delayed_work(dwork, 1);
++            return;
++        }
++    } else {
++        mutex_lock(&dev->mode_config.mutex);
++        drm_modeset_lock(&dev->mode_config.connection_mutex, NULL);
++    }
+ 
+     drm_connector_list_iter_begin(dev, &conn_iter);
+ 

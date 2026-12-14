@@ -1,0 +1,63 @@
+From 399113b1a4d95797af484a93f045248f2742585e Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 09:54:49 +0100
+Subject: [PATCH] drm/fbdev: avoid RTX 5090 flip completion deadlock
+
+The fbdev damage worker can hold mode_config.mutex while waiting for
+the atomic commit to drop its plane locks. NvKMS processes a content
+protection event ahead of flip completion and waits for that global
+mutex, so the commit sleeps until the flip timeout.
+
+Use the existing per-plane and CRTC locking without the outer mutex
+for atomic fbdev lookup on the NVIDIA DRM RTX 5090. The mode objects
+are already registered and stable at that point.
+---
+ drivers/gpu/drm/clients/drm_fbdev_helper.c | 23 ++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/drivers/gpu/drm/clients/drm_fbdev_helper.c b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+index 415764e..d58476b 100644
+--- a/drivers/gpu/drm/clients/drm_fbdev_helper.c
++++ b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+@@ -31,6 +31,8 @@
+ 
+ #include <linux/console.h>
+ #include <linux/export.h>
++#include <linux/pci.h>
++#include <linux/string.h>
+ #include <linux/stringify.h>
+ 
+ #include <drm/clients/drm_fbdev_helper.h>
+@@ -266,11 +268,32 @@ static int find_crtc_index_legacy(struct drm_fb_helper *helper)
+ 	return -EINVAL;
+ }
+ 
++static bool drm_fb_helper_skip_config_mutex(struct drm_device *dev)
++{
++	const struct pci_dev *pdev;
++
++	if (!drm_drv_uses_atomic_modeset(dev) || !dev->dev ||
++	    !dev_is_pci(dev->dev) || strcmp(dev->driver->name, "nvidia-drm"))
++		return false;
++
++	pdev = to_pci_dev(dev->dev);
++	return pdev->vendor == PCI_VENDOR_ID_NVIDIA && pdev->device == 0x2b85;
++}
++
+ static int drm_fb_helper_find_crtc_index(struct drm_fb_helper *helper)
+ {
+ 	struct drm_device *dev = helper->dev;
+ 	int crtc_index;
+ 
++	/*
++	 * An earlier NvKMS display event can block flip delivery on
++	 * mode_config.mutex while the commit holds the plane locks. The
++	 * atomic lookup already locks plane and CRTC state, and the plane
++	 * list is static after registration.
++	 */
++	if (drm_fb_helper_skip_config_mutex(dev))
++		return find_crtc_index_atomic(helper);
++
+ 	mutex_lock(&dev->mode_config.mutex);
+ 
+ 	if (drm_drv_uses_atomic_modeset(dev))
