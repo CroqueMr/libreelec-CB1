@@ -432,7 +432,8 @@ int main()
   dynamic.previewDynamicAverageNits = 80;
   assert(ValidProfile(adaptive) && AdvancedSchema(adaptive) == 16);
   assert(SupportsDynamicExpansion(CurveCircuit::Hdr10Native));
-  assert(!SupportsDynamicExpansion(CurveCircuit::DvToDvReference));
+   assert(SupportsDynamicExpansion(CurveCircuit::DvToDvReference));
+  assert(SupportsDynamicExpansion(CurveCircuit::DvToDvMaster));
   assert(!SupportsDynamicExpansion(CurveCircuit::DvToLldv));
   const auto adaptiveBase = HdrBase(adaptive, 2000, 1000);
   assert(pl_cb1_hdr_mapping_valid(adaptiveBase) && pl_cb1_hdr_mapping_active(adaptiveBase));
