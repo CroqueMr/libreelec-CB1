@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Toistotila"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Poista TV:n dynaaminen sävykartoitus käytöstä"
+msgid "Turn off TV tone mapping"
+msgstr "Poista TV:n sävykartoitus käytöstä"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

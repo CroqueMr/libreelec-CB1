@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Modalità tad-daqq"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Itfi l-immappjar dinamiku tat-toni tat-TV"
+msgid "Turn off TV tone mapping"
+msgstr "Itfi l-immappjar tat-toni tat-TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Mode de reproducció"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Desactiva el mapatge de tons dinàmic del TV"
+msgid "Turn off TV tone mapping"
+msgstr "Desactiva el mapatge de tons del TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

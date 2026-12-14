@@ -30,9 +30,14 @@ assert.match(ruleProfileIssue(hdr,'99',profiles),/unavailable/i);
 assert.match(ruleProfileIssue(hdr,'12',profiles),/incompatible/i);
 assert.throws(()=>profileRulesPayload(hdr,{...saved,above:'99'},'peak',profiles,{}),/unavailable/i);
 assert.throws(()=>profileRulesPayload(hdr,{...saved,unknown:'12'},'peak',profiles,{}),/incompatible/i);
-assert.throws(()=>profileRulesPayload(lldv,saved,'peak',profiles,{}),/LLDV target unavailable/i);
-const lldvTarget=['123',revision,'4'];
-assert.deepEqual(profileRulesPayload(lldv,saved,'peak',profiles,{defaultLldvTarget:lldvTarget}),{circuit:lldv.key,...saved,lldvTarget});
+assert.deepEqual(profileRulesPayload(lldv,saved,'peak',profiles),{circuit:lldv.key,...saved});
 assert.deepEqual(profileRulesPayload(lldv,saved,'static',[],{}),{circuit:lldv.key,...saved,mode:'static'});
 assert.deepEqual(profileRulesPayload(lldv,{...saved,bands:[]},'peak',[],{}),{circuit:lldv.key,...saved,bands:[]});
 console.log('Profile rule thresholds, actions and save payload fixtures passed');
+
+const expansionProfile={id:'27',name:'trezs',route:3,advanced:{
+  conversionPreset:true,baseCurve:'cb1-dynamic-expansion'
+}};
+const lldvCircuit={key:'dv-lldv',route:3,dynamicExpansion:false};
+assert.equal(ruleProfileIssue(lldvCircuit,'27',[expansionProfile]),'');
+assert.equal(profileRulesPayload(lldvCircuit,{...saved,bands:[],above:'27',unknown:'0'},'peak',[expansionProfile]).above,'27');

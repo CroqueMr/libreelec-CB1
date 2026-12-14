@@ -17,7 +17,7 @@ class ProfileRules(unittest.TestCase):
         self.assertIn('EncodeProfileRules(rules)', save)
         self.assertIn('"saveProfileRules"', save)
         self.assertIn('HandleProcessingRequest(request, true)', save)
-        self.assertIn('LldvTargetToken(target)', save)
+        self.assertNotIn('LldvTargetToken', save)
         self.assertNotIn('ProfileRuleStore', ui)
 
     def test_native_store_and_service(self):
@@ -102,7 +102,7 @@ int main(){
         self.assertIn('op=="assign" || op=="saveProfileRules"',server)
         self.assertIn('"saveProfileRules"',gate)
         save=body(service, 'if (op == "saveProfileRules")')
-        self.assertIn('m_assignment',save)
+        self.assertIn('ProfileRuleStore(m_library).Save',save)
         self.assertIn('ReadLldvTarget',save)
         self.assertNotIn('AssignChecked',save)
         self.assertIn('detail::ProfileLock lock(m_library.Path())',store)

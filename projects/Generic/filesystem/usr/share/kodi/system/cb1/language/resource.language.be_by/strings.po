@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Рэжым прайгравання"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Адключыць дынамічнае танальнае адлюстраванне ТБ"
+msgid "Turn off TV tone mapping"
+msgstr "Адключыць танальнае адлюстраванне ТБ"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

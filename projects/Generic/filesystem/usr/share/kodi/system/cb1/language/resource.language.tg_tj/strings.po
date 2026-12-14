@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Реҷаи пахш"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Хомӯш кардани харитасозии динамикии оҳангҳои TV"
+msgid "Turn off TV tone mapping"
+msgstr "Хомӯш кардани харитасозии оҳангҳои TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

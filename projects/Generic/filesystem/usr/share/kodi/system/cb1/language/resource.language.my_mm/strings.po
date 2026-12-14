@@ -258,8 +258,8 @@ msgid "Playback mode"
 msgstr "ဖွင့်ခြင်းမုဒ်"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "TV ပြောင်းလဲနေသော တောက်ပမှု မြေပုံချခြင်း ပိတ်ရန်"
+msgid "Turn off TV tone mapping"
+msgstr "TV တောက်ပမှု မြေပုံချခြင်း ပိတ်ရန်"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

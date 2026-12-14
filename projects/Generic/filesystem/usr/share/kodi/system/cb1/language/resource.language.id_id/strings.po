@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Mode pemutaran"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Nonaktifkan pemetaan nada dinamis TV"
+msgid "Turn off TV tone mapping"
+msgstr "Nonaktifkan pemetaan nada TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

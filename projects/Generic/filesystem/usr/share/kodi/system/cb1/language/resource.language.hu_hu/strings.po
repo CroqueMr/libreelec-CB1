@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Lejátszási mód"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "TV dinamikus tónusleképezésének kikapcsolása"
+msgid "Turn off TV tone mapping"
+msgstr "Kapcsold ki a tévé tónusleképezését"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Aratau purei"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Monokia te mahere oro tae hihiri a TV"
+msgid "Turn off TV tone mapping"
+msgstr "Monokia te mahere oro tae a TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

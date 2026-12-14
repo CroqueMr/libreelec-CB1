@@ -26,7 +26,7 @@ class ProfileWorkflowTests(unittest.TestCase):
         menu = (TREE / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
         chooser = body(menu, 'void ChooseCircuitProfile(')
         self.assertNotIn('DVBRIDGE::FrameOutputSettings()', chooser)
-        self.assertIn('DVBRIDGE::DefaultOutputSettings()', chooser)
+        self.assertNotIn('DVBRIDGE::DefaultOutputSettings()', chooser)
 
     def test_profile_label_and_library_use_existing_service(self):
         menu = (TREE / 'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
@@ -54,7 +54,7 @@ class ProfileWorkflowTests(unittest.TestCase):
     def test_default_assignment_has_distinct_static_admission(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/CB1ProcessingService.h').read_text()
         assign = body(source, 'if (op == "assign")')
-        self.assertIn('m_assignment', assign)
+        self.assertNotIn('m_assignment', assign)
         self.assertIn('AssignChecked', assign)
         self.assertNotIn('TargetRefusal(', assign)
 

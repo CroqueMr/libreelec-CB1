@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "የማጫወት ሁነታ"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "የTV ተለዋዋጭ ቃና ማመሳሰልን አሰናክል"
+msgid "Turn off TV tone mapping"
+msgstr "የTV ቃና ማመሳሰልን አሰናክል"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

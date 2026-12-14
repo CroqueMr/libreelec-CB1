@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "ධාවන ප්‍රකාරය"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "රූපවාහිනී ගතික ටෝන සිතියම්කරණය අක්‍රිය කරන්න"
+msgid "Turn off TV tone mapping"
+msgstr "රූපවාහිනී ටෝන සිතියම්කරණය අක්‍රිය කරන්න"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

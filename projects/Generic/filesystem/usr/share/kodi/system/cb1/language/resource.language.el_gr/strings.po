@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Λειτουργία αναπαραγωγής"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Απενεργοποίηση δυναμικής χαρτογράφησης τόνων της TV"
+msgid "Turn off TV tone mapping"
+msgstr "Απενεργοποιήστε τη χαρτογράφηση τόνων της τηλεόρασης"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

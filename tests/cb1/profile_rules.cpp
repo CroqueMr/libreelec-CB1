@@ -10,7 +10,7 @@ int main(int argc, char** argv)
   const std::string path=argv[1];
   std::ofstream(path) << R"({"version":2,"curves":[{"id":7,"revision":1,"route":3,"name":"Cinema","targetNits":1000,"points":[[0,0],[10000,1000]]},{"id":8,"revision":1,"route":3,"name":"Expansion","targetNits":1000,"points":[[0,0],[10000,900]]}],"assignments":{"hdr10-native":7},"lastId":8})";
   Library library(path);
-  Service service(library, {}, {}, {}, {}, [](CurveCircuit,const Curve&,const std::array<uint64_t,3>&){return static_cast<const char*>(nullptr);});
+  Service service(library);
   const auto list=[&]{return service.Handle({{"version",1},{"op","list"}},true);};
   auto initial=list();
   assert(initial["ok"]==true && initial["profileRules"].is_object());
@@ -20,6 +20,10 @@ int main(int argc, char** argv)
   Json request={{"version",1},{"op","saveProfileRules"},{"circuit","hdr10-native"},{"revision",0},{"mode","peak"},
       {"bands",Json::array({{{"maxNits",1000},{"profile","8"}},{{"maxNits",4000},{"profile","7"}}})},{"above","0"},{"unknown","static"}};
   assert(service.Handle(request,true)["ok"]==true);
+  auto lldvRule=request;
+  lldvRule["circuit"]="dv-lldv";
+  assert(service.Handle(lldvRule,true)["ok"]==true);
+  assert(service.Handle(lldvRule,true)["reason"]=="conflict");
   auto next=list();
   assert(next["profileRules"]["hdr10-native"]["mode"]=="peak" && next["assignments"]["hdr10-native"]==7);
   assert(next["profileRules"]["hdr10-native"]["revision"]=="1");

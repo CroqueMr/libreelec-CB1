@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Afspeelmodus"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Dynamische tonemapping van tv uitschakelen"
+msgid "Turn off TV tone mapping"
+msgstr "Schakel tonemapping op de tv uit"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

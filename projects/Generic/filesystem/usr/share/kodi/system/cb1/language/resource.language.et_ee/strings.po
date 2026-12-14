@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Esitusrežiim"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Keela teleri dünaamiline toonivastendus"
+msgid "Turn off TV tone mapping"
+msgstr "Keela teleri toonivastendus"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"
