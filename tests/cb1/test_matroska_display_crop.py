@@ -19,6 +19,9 @@ class MatroskaDisplayCrop(unittest.TestCase):
         signature = "CRectInt CDVDDemuxUtils::GetMatroskaCrop("
         crop = (signature + "const AVCodecParameters& codec) " + body(util, signature)
                 if signature in util else "")
+        player = (demuxers.parent / "VideoPlayerVideo.cpp").read_text()
+        sizing = player[player.index("m_picture.containerCrop = m_hints.containerCrop;"):
+                        player.index("// set stereo mode if not set by decoder")]
         program = r'''
 #include <cassert>
 #include <cmath>
@@ -53,6 +56,18 @@ struct CDVDDemuxFFmpeg {
  }
 };
 double CDVDDemuxFFmpeg::SelectAspect(AVStream* st, bool& forced) ASPECT
+struct Picture
+{
+ CRectInt containerCrop;
+ int iWidth, iDisplayWidth, iDisplayHeight;
+};
+Picture Output(const CDemuxStreamVideo& m_hints)
+{
+ Picture m_picture{{},m_hints.iWidth,m_hints.iWidth,m_hints.iHeight};
+ const float m_fForcedAspectRatio = static_cast<float>(m_hints.fAspect);
+ SIZING
+ return m_picture;
+}
 int main()
 {
  CDVDDemuxFFmpeg demux;
@@ -65,6 +80,7 @@ int main()
  stream.sample_aspect_ratio = {27,32};
  auto geometry = demux.Geometry(&stream);
  assert(geometry.fAspect == 1.5 && geometry.containerCrop.IsEmpty());
+ assert(Output(geometry).iDisplayWidth == 324);
 
  auto* side = av_packet_side_data_new(&codec->coded_side_data, &codec->nb_coded_side_data,
                                       AV_PKT_DATA_FRAME_CROPPING, 16, 0);
@@ -91,9 +107,43 @@ int main()
  side->size = 15;
  geometry = demux.Geometry(&stream);
  assert(geometry.fAspect == 2 && geometry.containerCrop.IsEmpty());
+ side->size = 16;
+ // A muxer kept the uncropped display size on a square-pixel HDR stream.
+ codec->codec_id = AV_CODEC_ID_HEVC;
+ codec->color_trc = AVCOL_TRC_SMPTE2084;
+ codec->width = 3840;
+ codec->height = 2160;
+ codec->sample_aspect_ratio = {1,1};
+ std::memset(side->data, 0, side->size);
+ AV_WL32(side->data, 278);
+ AV_WL32(side->data + 4, 278);
+ stream.sample_aspect_ratio = {401,540};
+ geometry = demux.Geometry(&stream);
+ assert(geometry.bForcedAspect && geometry.fAspect == 3840.0 / 1604);
+ assert(geometry.containerCrop == CRectInt(0,278,3840,1882));
+ assert(geometry.iWidth == 3840 && geometry.iHeight == 2160);
+ auto display = Output(geometry);
+ assert(display.iDisplayWidth == 3840 && display.iDisplayHeight == 1604);
+
+ // Respect authored anamorphic video, unrelated display ratios and stereo.
+ codec->sample_aspect_ratio = {401,540};
+ assert(std::abs(demux.Geometry(&stream).fAspect - 16.0/9) < 1e-6);
+ codec->sample_aspect_ratio = {1,1};
+ stream.sample_aspect_ratio = {8,9};
+ assert(std::abs(demux.Geometry(&stream).fAspect - 3840.0/1604*8/9) < 1e-6);
+ stream.sample_aspect_ratio = {401,540};
+ av_dict_set(&stream.metadata, "stereo_mode", "left_right", 0);
+ assert(std::abs(demux.Geometry(&stream).fAspect - 8.0/9) < 1e-6);
+ av_dict_free(&stream.metadata);
+ codec->color_trc = AVCOL_TRC_BT709;
+ assert(std::abs(demux.Geometry(&stream).fAspect - 16.0/9) < 1e-6);
+ codec->color_trc = AVCOL_TRC_SMPTE2084;
+ std::memset(side->data, 0, side->size);
+ codec->height = 1604;
+ assert(std::abs(demux.Geometry(&stream).fAspect - 16.0/9) < 1e-6);
  avcodec_parameters_free(&codec);
 }
-'''.replace("CROP\n", crop + "\n").replace("GEOMETRY\n", src[start:stop] + "\n").replace(
+'''.replace("SIZING", sizing).replace("CROP\n", crop + "\n").replace("GEOMETRY\n", src[start:stop] + "\n").replace(
             "ASPECT\n", body(src, "double CDVDDemuxFFmpeg::SelectAspect(") + "\n")
         prefix = Path(os.environ["FFMPEG_TEST_PREFIX"])
         with tempfile.TemporaryDirectory() as temp:

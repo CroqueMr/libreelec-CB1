@@ -1,0 +1,59 @@
+From 32b2ddd9bb72940f7d1590cd3da1a405b911d0cb Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 20:29:10 +0100
+Subject: [PATCH] VideoPlayer: keep the visible aspect of vertically cropped PQ
+ remuxes
+
+On square-pixel HEVC, a stale full-raster Matroska display size can
+exactly undo PixelCrop. Keep the cropped geometry in that specific
+case and preserve the integral display size through picture setup.
+---
+ .../VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp      | 13 ++++++++++++-
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp         | 10 +++++++++-
+ 2 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index 34f5c53..0d7f1b7 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -2284,7 +2284,18 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
+         // Matroska's SAR describes the visible image after PixelCrop.
+         if (!st->containerCrop.IsEmpty())
+         {
+-          if (st->fAspect <= 0.0)
++          // Some HDR remuxes retain the full raster as DisplayWidth/Height.
++          // Only ignore a container SAR that exactly cancels the vertical crop.
++          const auto& codec = *pStream->codecpar;
++          const auto sar = pStream->sample_aspect_ratio;
++          const bool staleDisplaySize =
++              codec.codec_id == AV_CODEC_ID_HEVC && codec.color_trc == AVCOL_TRC_SMPTE2084 &&
++              codec.sample_aspect_ratio.num > 0 &&
++              codec.sample_aspect_ratio.num == codec.sample_aspect_ratio.den &&
++              st->containerCrop.Width() == codec.width && sar.num > 0 && sar.den > 0 &&
++              int64_t{sar.num} * codec.height == int64_t{sar.den} * st->containerCrop.Height() &&
++              !av_dict_get(pStream->metadata, "stereo_mode", nullptr, 0);
++          if (st->fAspect <= 0.0 || staleDisplaySize)
+             st->fAspect = 1.0;
+           st->fAspect *= static_cast<double>(st->containerCrop.Width()) / st->containerCrop.Height();
+           st->bForcedAspect = true;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index d7b6554..39bda1a 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -955,7 +955,15 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
+ 
+     // use forced aspect if any
+     m_picture.containerCrop = m_hints.containerCrop;
+-    if (m_fForcedAspectRatio != 0.0f)
++    const auto& crop = m_picture.containerCrop;
++    if (!crop.IsEmpty() &&
++        m_fForcedAspectRatio == static_cast<float>(crop.Width()) / crop.Height())
++    {
++      // Preserve exact square-pixel dimensions instead of truncating a float round-trip.
++      m_picture.iDisplayWidth = crop.Width();
++      m_picture.iDisplayHeight = crop.Height();
++    }
++    else if (m_fForcedAspectRatio != 0.0f)
+     {
+       m_picture.iDisplayWidth = (int) (m_picture.iDisplayHeight * m_fForcedAspectRatio);
+       if (m_picture.iDisplayWidth > m_picture.iWidth)

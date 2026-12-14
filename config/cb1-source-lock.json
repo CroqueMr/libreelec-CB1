@@ -817,7 +817,7 @@
     "tests/cb1/test_master_scaling.py": "a86e9ac29f52767ac703c67bd576cd85c8f50218bd5a16eddf448a270298926e",
     "tests/cb1/test_master_screenshot.py": "e70de5065ecfb2ae2fb501c18d061ed3e796c5cda62a9b0cd91bd1efe96ad546",
     "tests/cb1/test_master_startup.py": "4590041a6b8a830ed044e24a7711661209ce10d71d946942321c36cd1aa90b90",
-    "tests/cb1/test_matroska_display_crop.py": "a5a996fa0d6f1005959178dab8cc60e22ebafad30ff74d1a636544af46cfc7a4",
+    "tests/cb1/test_matroska_display_crop.py": "d139b0b40db6b9674855feb3b38aa9a388112b6a6ee5869c54e5109c14a915fa",
     "tests/cb1/test_matroska_rpu_carriage.py": "3948a35278902c9b6584e73c405d08d8e2b3ea129341009ae1ba4cdacc398f11",
     "tests/cb1/test_mel_reference_history.py": "037f9020ba75efa6c0a01de983bf9ba8701a7d9b40a0c836a3260497b4e443c8",
     "tests/cb1/test_mixed_pq_gui.py": "45b2564a7f8e76c31991f5eac19079265512c155979175e5d0eb439aa5507b43",
@@ -1051,7 +1051,8 @@
     "packages/mediacenter/kodi/cb1-v2/0144-preserve-native-sdr-shader-on-restore.patch": "889c68da46fa280ec279c38482d0526c519fe6a193cf008e4e7e62c348950eaa",
     "tests/cb1/test_ordinary_sdr_shader_restore.py": "165ba57b969cda91e0d46c7f257465379673b8ca3239e0df32a4dae2591a2cfb",
     "packages/mediacenter/kodi/cb1-v2/0163-share-menu-output-and-filter-transport.patch": "ef1c66ae3714f81a23881b56f7667d0e55ac412719a1f4541135fa60d340c1b6",
-    "packages/mediacenter/kodi/cb1-v2/0164-nvidia-fp16-hdr10-menu.patch": "40c4452df65df5cdf40ed683e8e093d21673d160b95cd272aa8fd5ea34e5dd9e"
+    "packages/mediacenter/kodi/cb1-v2/0164-nvidia-fp16-hdr10-menu.patch": "40c4452df65df5cdf40ed683e8e093d21673d160b95cd272aa8fd5ea34e5dd9e",
+    "packages/mediacenter/kodi/cb1-v2/0165-preserve-cropped-hdr-display-aspect.patch": "92de10b06cfc89d0a18826c392acc31f4e279750255475f2758ee6e9a70fde58"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
