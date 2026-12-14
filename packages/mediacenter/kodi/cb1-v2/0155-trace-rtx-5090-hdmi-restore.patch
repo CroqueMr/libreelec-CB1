@@ -1,0 +1,139 @@
+From 7a3f9cf6424b57a3bd182766d3bb9e550403a9bd Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 09:37:42 +0100
+Subject: [PATCH] kodi: trace HDMI restore commits on RTX 5090
+
+Correlate the existing disable/enable commits with nvidia-drm flip timeouts. Keep the current modesetting and buffer ownership behavior.
+---
+ xbmc/windowing/gbm/WinSystemGbm.cpp | 60 ++++++++++++++++++++++++++---
+ xbmc/windowing/gbm/drm/DRMUtils.cpp |  7 ++++
+ xbmc/windowing/gbm/drm/DRMUtils.h   |  1 +
+ 3 files changed, 63 insertions(+), 5 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index c973085..ca1f3c4 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -1463,29 +1463,79 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, bool a
+   bool restarted = false;
+   // Hades RC2: restart an active NVIDIA head when only the transport depth changes.
+   // A queued new mode already performs that link transition in its own commit.
+-  if (valid && restore && state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
+-      drm->IsActive() && drm->IsSelectedModeCommitted())
++  const bool restartHead = valid && restore &&
++      state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
++      drm->IsActive() && drm->IsSelectedModeCommitted();
++  const bool traceRestore = restartHead && retainSignal && hdr10Guard == 1 &&
++      drm->HasQuirk(QUIRK_NVIDIA_RTX_5090) && drm->GetConnector() && drm->GetCrtc() &&
++      drm->GetConnector()->GetType() == "HDMI-A" && DVBRIDGE::BetaExtensiveDiagnosticsEnabled();
++  struct RestoreCommitTrace
++  {
++    std::string_view phase;
++    uint64_t startMs;
++    uint64_t elapsedMs;
++    uint32_t format;
++    bool accepted;
++  };
++  std::array<RestoreCommitTrace, 2> restoreTrace;
++  size_t traceCount = 0;
++  const auto commit = [&](gbm_bo* buffer, bool restoring, bool asynchronous, std::string_view phase)
++  {
++    if (!traceRestore)
++      return drm->FlipPageTransactional(buffer, restoring, asynchronous);
++
++    const uint64_t start = DVBRIDGE::DiagnosticNowMs();
++    const auto format = buffer ? gbm_bo_get_format(buffer) : 0u;
++    const bool submitted = drm->FlipPageTransactional(buffer, restoring, asynchronous);
++    restoreTrace[traceCount++] = {phase, start, DVBRIDGE::DiagnosticNowMs() - start, format, submitted};
++    return submitted;
++  };
++  if (restartHead)
+   {
+     drm->SetActive(false);
+-    const bool off = drm->FlipPageTransactional(bo, true);
++    const bool off = commit(bo, true, false, "disable");
+     drm->SetActive(true);
+     if (off)
+     {
+       restarted = true;
+       const bool staged = stage();
+-      accepted = drm->FlipPageTransactional(staged ? bo : nullptr, true);
++      accepted = commit(staged ? bo : nullptr, true, false, "enable");
+     }
+     else
+       valid = stage();
+   }
+   if (!restarted)
+-    accepted = drm->FlipPageTransactional(valid ? bo : nullptr, restore, async);
++    accepted = commit(valid ? bo : nullptr, restore, async, "restore");
+   if (!drm->HasPendingCB1Page()) surface.CompleteTransactionalBuffer(accepted);
+   if (accepted && restore)
+   {
+     surface.EndTransactionalMode();
+     state.Restored();
+   }
++  if (traceRestore)
++  {
++    const auto* connector = drm->GetConnector();
++    const auto crtc = drm->GetCrtc()->GetCrtcId();
++    // Log only after both commits so diagnostics do not delay the head re-enable.
++    for (size_t i = 0; i < traceCount; ++i)
++    {
++      const auto& sample = restoreTrace[i];
++      DVBRIDGE::DiagnosticLog(LOGINFO,
++          "CB1 RTX 5090 HDMI restore: phase={} connector={} crtc={} clock_khz={} fourcc={:#x} "
++          "start_ms={} commit_ms={} accepted={}",
++          sample.phase, connector->GetId(), crtc, drm->GetModeClock(), sample.format,
++          sample.startMs, sample.elapsedMs, sample.accepted);
++    }
++    if (accepted)
++    {
++      // The connector readback does not confirm a hardware flip or the sink's format.
++      const auto bpc = connector->ReadPropertyValue("CB1_OUTPUT_BPC").value_or(0);
++      const auto vsif = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA");
++      DVBRIDGE::DiagnosticLog(LOGINFO,
++          "CB1 RTX 5090 HDMI restore readback: connector={} crtc={} output_bpc={} nv_vsif_blob={}",
++          connector->GetId(), crtc, bpc, vsif ? std::to_string(*vsif) : "unavailable");
++    }
++  }
+   return accepted;
+ }
+ #endif
+diff --git a/xbmc/windowing/gbm/drm/DRMUtils.cpp b/xbmc/windowing/gbm/drm/DRMUtils.cpp
+index c47993a..7f67a2b 100644
+--- a/xbmc/windowing/gbm/drm/DRMUtils.cpp
++++ b/xbmc/windowing/gbm/drm/DRMUtils.cpp
+@@ -617,6 +617,7 @@ bool CDRMUtils::OpenDrm(bool needConnector)
+ 
+     CLog::LogF(LOGDEBUG, "Opened device: {}", device->nodes[DRM_NODE_PRIMARY]);
+ 
++    m_drm_quirks &= ~QUIRK_NVIDIA_RTX_5090;
+     drmVersionPtr version = drmGetVersion(m_fd);
+     if (version)
+     {
+@@ -629,7 +630,13 @@ bool CDRMUtils::OpenDrm(bool needConnector)
+       if (m_isAmdGpu)
+         m_drm_quirks |= QUIRK_NEEDSPRIMARY | QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT;
+       else if (strcmp(version->name, "nvidia-drm") == 0)
++      {
+         m_drm_quirks |= QUIRK_NVIDIA_EGL_GBM;
++        if (device->bustype == DRM_BUS_PCI && device->deviceinfo.pci &&
++            device->deviceinfo.pci->vendor_id == 0x10de &&
++            device->deviceinfo.pci->device_id == 0x2b85)
++          m_drm_quirks |= QUIRK_NVIDIA_RTX_5090;
++      }
+       drmFreeVersion(version);
+     }
+ 
+diff --git a/xbmc/windowing/gbm/drm/DRMUtils.h b/xbmc/windowing/gbm/drm/DRMUtils.h
+index 3f65d6d..74c87e6 100644
+--- a/xbmc/windowing/gbm/drm/DRMUtils.h
++++ b/xbmc/windowing/gbm/drm/DRMUtils.h
+@@ -38,6 +38,7 @@ constexpr const char* SETTING_VIDEOSCREEN_MAXBPC = "videoscreen.maxbpc";
+ inline constexpr int QUIRK_NEEDSPRIMARY = 1 << 0;
+ inline constexpr int QUIRK_NVIDIA_EGL_GBM = 1 << 1;
+ inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 1 << 2;
++inline constexpr int QUIRK_NVIDIA_RTX_5090 = 1 << 3;
+ 
+ struct drm_fb
+ {

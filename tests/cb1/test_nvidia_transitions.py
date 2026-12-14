@@ -15,9 +15,20 @@ class NvidiaTransitions(unittest.TestCase):
         source=(Path(override)/path).read_text() if override else shipped_code(path)
         method=re.search(r'bool CWinSystemGbm::FlipDVBridgePage\(.*?^}',source,re.S|re.M).group()
         program=r'''
+#include <array>
 #include <cassert>
+#include <cstdint>
 #include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <vector>
+constexpr int LOGINFO=0,QUIRK_NVIDIA_RTX_5090=8;
+namespace DVBRIDGE {
+bool BetaExtensiveDiagnosticsEnabled(){return false;}
+uint64_t DiagnosticNowMs(){return 0;}
+template<class... Args>void DiagnosticLog(Args...){assert(false);}
+}
 constexpr unsigned DRM_MODE_FLAG_INTERLACE=1,DRM_MODE_FLAG_DBLSCAN=2;
 constexpr unsigned DRM_FORMAT_XRGB8888=1,DRM_FORMAT_ARGB8888=2;
 struct gbm_bo {};
@@ -33,8 +44,18 @@ struct CDRMAtomic {
   bool IsSelectedModeCommitted() const {return committed;}
   bool IsActive() const {return active;}
   bool SetActive(bool value) {active=value;return true;}
-  struct Connector {bool SupportsProperty(const char*)const{return false;}} connector;
+  struct Connector {
+    bool SupportsProperty(const char*)const{return false;}
+    unsigned GetId()const{return 0;}
+    std::string_view GetType()const{return "HDMI-A";}
+    std::optional<uint64_t> ReadPropertyValue(const char*)const{return {};}
+    std::optional<uint64_t> GetPropertyValue(const char*)const{return {};}
+  } connector;
+  struct Crtc {unsigned GetCrtcId()const{return 0;}} crtc;
   Connector* GetConnector(){return &connector;}
+  Crtc* GetCrtc(){return &crtc;}
+  unsigned GetModeClock()const{return mode.clock;}
+  bool HasQuirk(int)const{return false;}
   bool AddProperty(Connector*,const char*,unsigned){return true;}
   Mode* GetSelectedMode() {return &mode;}
   bool FlipPageTransactional(gbm_bo*,bool,bool=false) {

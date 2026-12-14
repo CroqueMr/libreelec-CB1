@@ -8,6 +8,16 @@ from test_native_video_source import TREE, body
 
 
 class NvidiaBufferRestore(unittest.TestCase):
+    def test_trace_uses_selected_nvidia_pci_device(self):
+        source = (TREE / 'xbmc/windowing/gbm/drm/DRMUtils.cpp').read_text()
+        device = body(source, 'else if (strcmp(version->name, "nvidia-drm") == 0)')
+        self.assertIn('device->bustype == DRM_BUS_PCI && device->deviceinfo.pci', device)
+        self.assertIn('device->deviceinfo.pci->vendor_id == 0x10de', device)
+        self.assertIn('device->deviceinfo.pci->device_id == 0x2b85', device)
+        self.assertIn('m_drm_quirks |= QUIRK_NVIDIA_RTX_5090;', device)
+        self.assertLess(source.index('m_drm_quirks &= ~QUIRK_NVIDIA_RTX_5090;'),
+                        source.index('drmGetVersion(m_fd)'))
+
     def test_restore_preserves_target_signal_and_buffer_ownership(self):
         base = TREE / 'xbmc/windowing/gbm'
         window = (base / 'WinSystemGbm.cpp').read_text()
@@ -26,6 +36,7 @@ class NvidiaBufferRestore(unittest.TestCase):
         immediate = captured[captured.index('    AnnounceCB1Mode(false);'):captured.index('    if (!restored)')]
         signature = re.search(r'bool FlipDVBridgePage\([^;]+;', header).group()
         program = r'''
+#include <array>
 #include <cassert>
 #include <cstdint>
 #include <memory>
@@ -36,6 +47,7 @@ using KODI::WINDOWING::GBM::SDRHDMIAMDGuard;
 using KODI::WINDOWING::GBM::SDRHDMIExactDepth;
 using KODI::WINDOWING::GBM::SDRHDMIYcbcr;
 using KODI::WINDOWING::GBM::SDRHDMIColorFormatName;
+#include <string>
 #include <string_view>
 #include <optional>
 #include <vector>
@@ -56,14 +68,24 @@ unsigned gbm_bo_get_height(gbm_bo*){return 2160;}
 struct CResolutionUtils {static bool IsCB1RefreshRate(double){return true;}};
 struct DRM {virtual ~DRM()=default;};
 inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 4;
+inline constexpr int QUIRK_NVIDIA_RTX_5090 = 8;
 struct CDRMAtomic:DRM {
  bool StableDPHDR10Rejected() const { return false; }
- bool HasQuirk(int)const{return false;}
- struct Connector {std::string_view GetType()const{return "HDMI-A";}
+ bool rtx5090=false;
+ bool HasQuirk(int quirk)const{return rtx5090 && quirk==QUIRK_NVIDIA_RTX_5090;}
+ struct Connector {std::string_view type="HDMI-A";
+  std::string_view GetType()const{return type;}
   bool strict=false;bool SupportsProperty(const char* name){return strict && std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR";}
   std::optional<int> GetPropertyEnumValue(const char*,const char*)const{return {};}
-  unsigned GetId()const{return 0;}
+  unsigned GetId()const{return 22;}
+  std::optional<uint64_t> ReadPropertyValue(const char* name)const{
+    assert(std::string_view(name)=="CB1_OUTPUT_BPC");
+    return 10;
+  }
   std::optional<uint64_t> GetPropertyValue(const char*)const{return {};}}connector;
+ struct Crtc {unsigned GetCrtcId()const{return 14;}}crtc;
+ auto* GetCrtc(){return &crtc;}
+ unsigned GetModeClock()const{return mode.clock;}
  struct Mode {unsigned hdisplay=3840,vdisplay=2160,flags=0,htotal=4400,vtotal=2250,clock=594000;}mode;
  bool stageOK=true,commitOK=true,active=false;unsigned accepted=0,missing=0;
  int stagedHDR=-1,stagedGuard=-1;
@@ -113,7 +135,23 @@ struct Surface {
 };
 constexpr int LOGINFO=0;
 namespace DVBRIDGE {
-bool BetaExtensiveDiagnosticsEnabled(){return false;}
+bool diagnostics=false;
+struct RestoreTrace {std::string_view phase; unsigned connector,crtc,clock,format;
+                     uint64_t start,duration; bool accepted;};
+std::vector<RestoreTrace> restoreTrace;
+unsigned restoreReadbacks=0;
+bool BetaExtensiveDiagnosticsEnabled(){return diagnostics;}
+uint64_t DiagnosticNowMs(){static uint64_t time=0;return ++time;}
+bool DiagnosticLog(int,const char*,std::string_view phase,unsigned connector,unsigned crtc,
+                   unsigned clock,unsigned format,uint64_t start,uint64_t duration,bool accepted){
+ restoreTrace.push_back({phase,connector,crtc,clock,format,start,duration,accepted});
+ return true;
+}
+bool DiagnosticLog(int,const char*,unsigned connector,unsigned crtc,uint64_t bpc,const std::string& vsif){
+ assert(connector==22 && crtc==14 && bpc==10 && vsif=="unavailable");
+ ++restoreReadbacks;
+ return true;
+}
 template<class... T>bool DiagnosticLog(T...){return false;}
 struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
 struct Window {
@@ -201,6 +239,36 @@ struct Window {
 };
 @FLIP@
 int main(){
+  for(bool rtx:{false,true})for(bool hdmi:{false,true})for(bool debug:{false,true})
+  for(bool active:{false,true})for(bool retain:{false,true})for(unsigned guard:{0u,1u,2u})
+  for(unsigned reject:{0u,1u,2u}){
+    Window window;
+    auto drm=std::static_pointer_cast<CDRMAtomic>(window.m_DRM);
+    drm->rtx5090=rtx;
+    drm->connector.type=hdmi?"HDMI-A":"DP";
+    drm->active=active;
+    drm->rejectAttempt=reject;
+    DVBRIDGE::diagnostics=debug;
+    DVBRIDGE::restoreTrace.clear();
+    DVBRIDGE::restoreReadbacks=0;
+    const bool success=window.FlipDVBridgePage(window.m_dvState,true,false,retain,nullptr,guard);
+    assert(drm->attemptedHDR.size()==(active?2u:1u));
+    assert(success==(active?reject!=2:reject!=1));
+    const bool capture=rtx&&hdmi&&debug&&active&&retain&&guard==1;
+    const auto& trace=DVBRIDGE::restoreTrace;
+    assert(trace.size()==(capture?2u:0u));
+    assert(DVBRIDGE::restoreReadbacks==(capture&&success?1u:0u));
+    if(capture){
+      assert(trace[0].phase=="disable" && trace[0].accepted==(reject!=1));
+      assert(trace[1].phase==(reject==1?"restore":"enable") && trace[1].accepted==success);
+      for(const auto& item:trace)
+        assert(item.connector==22 && item.crtc==14 && item.clock==594000 && item.format==1 &&
+               item.duration==1);
+      assert(trace[0].start+trace[0].duration<trace[1].start);
+    }
+    assert(window.m_dvState.Captured()==!success);
+  }
+  DVBRIDGE::diagnostics=false;
  {
    Window legacy;
    legacy.m_cb1ConnectorState.captured=true;
