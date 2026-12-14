@@ -24,6 +24,7 @@ struct CWinSystemGbm {
   std::shared_ptr<CDRMAtomic> m_DRM=std::make_shared<CDRMAtomic>();
   std::shared_ptr<DisplayInfo> m_info=std::make_shared<DisplayInfo>();
   bool SupportsDVOutputMode(bool) const {return true;}
+  bool SupportsKernelNativeDVMode(bool) const {return true;}
   bool SupportsNativeDVOutput(bool requireCurrentMode) const;
 };
 @ADMISSION@

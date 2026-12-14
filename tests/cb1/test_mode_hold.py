@@ -489,6 +489,7 @@ struct Window {
  void OnLostDevice(){if(!m_dispReset){m_dispReset=true;++lost;}}
  void PresentFrame(bool,bool){}
  void RefreshHDR10LinkDepth(){}
+ void RefreshNativeDVCapability(){}
  bool PendingDVStartupEdid() const {return false;}
  struct {bool Polling(uint64_t) const {return false;}} m_tvLedEdidRecovery;
  bool GetDisplayInfo() const {return false;}
