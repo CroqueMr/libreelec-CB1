@@ -1035,7 +1035,7 @@
     "packages/mediacenter/kodi/cb1-v2/0152-commit-hdr10plus-playback-timing-before-output-selection.patch": "81a185e779fe660715e8888469ab4f40db145c6360f938686fe034f8949a35e6",
     "packages/mediacenter/kodi/cb1-v2/0153-preserve-ddplus-iec-transport.patch": "c1e863a3643b8d12c4aafa74268800dd66a37fe948c18119efb1ab7222c641a4",
     "packages/mediacenter/kodi/cb1-v2/0154-protect-ddplus-joc-and-dependent-groups.patch": "03aa2ebddde3ad35a304b9e2383308e53d8645172f9a0db2719c72f61afcd8ac",
-    "packages/mediacenter/kodi/cb1-v2/0155-studio-adaptive-dv-metadata.patch": "a9de2ec5e1a398f7c432af12e9316446b90e4fe5c2c83557aea8777a1b51dd07",
+    "packages/mediacenter/kodi/cb1-v2/0155-studio-adaptive-dv-metadata.patch": "4d10a7375db02b62db860ae4f5b9ae7ddbe15565b4181065b12499ebc1271e7a",
     "packages/mediacenter/kodi/cb1-v2/0143-match-kernel-native-dv-modes.patch": "a2040e910031e0902c86c9c090589506940ac1b2b1f44e90e468954c6a95a844",
     "tests/cb1/test_native_dv_kernel_modes.py": "1375c0a15a6f091086d8bcc7be820bcd1da52c6d03188fccde2ab4b42a4dce17",
     "packages/mediacenter/kodi/cb1-v2/0144-preserve-native-sdr-shader-on-restore.patch": "889c68da46fa280ec279c38482d0526c519fe6a193cf008e4e7e62c348950eaa",

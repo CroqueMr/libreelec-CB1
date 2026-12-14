@@ -1,4 +1,4 @@
-From b0f769f7248ef206dfc31fdb7ec7c1b10e54d9b8 Mon Sep 17 00:00:00 2001
+From d532a56cd7d32686733fcf7c5825b4a5d6c8fb78 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Mon, 14 Dec 2026 12:45:56 +0100
 Subject: [PATCH] kodi: add optional authored Adaptive HDR to Reference
@@ -7,14 +7,14 @@ Subject: [PATCH] kodi: add optional authored Adaptive HDR to Reference
 ---
  system/cb1-studio/index.html                  | 12 +++++++++-
  system/cb1-studio/studio-language.js          | 24 +++++++++++++++++++
- system/cb1-studio/studio.css                  | 12 ++++++++++
+ system/cb1-studio/studio.css                  | 11 +++++++++
  system/cb1-studio/studio.js                   | 20 ++++++++++++++++
  xbmc/cores/VideoPlayer/CB1ProcessingService.h | 13 ++++++----
  xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  | 17 +++++++++++++
  xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  |  7 +++++-
  .../VideoRenderers/DVBridgeGLES.cpp           | 17 ++++++++-----
  .../VideoPlayer/VideoRenderers/DVBridgeGLES.h |  3 ++-
- 9 files changed, 111 insertions(+), 14 deletions(-)
+ 9 files changed, 110 insertions(+), 14 deletions(-)
 
 diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
 index ad3b474..61a9af4 100644
@@ -76,20 +76,19 @@ index a9f5790..e41fe80 100644
    'Input peak in nits':'Pic d’entrée en nits', 'Output peak':'Pic de sortie',
    'Output peak in nits':'Pic de sortie en nits', 'Detached preview':'Aperçu indépendant',
 diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
-index 02c33d5..00942d1 100644
+index 02c33d5..62d2c82 100644
 --- a/system/cb1-studio/studio.css
 +++ b/system/cb1-studio/studio.css
-@@ -587,6 +587,18 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
+@@ -587,6 +587,17 @@ button.graph-key[aria-pressed=false]::before { opacity:.35; }
    min-width:0; overflow:hidden; text-overflow:ellipsis;
  }
  #editor .tonal-panel .dynamic-base #base-mapping-heading { color:var(--dynamic-blue); }
-+#editor #base-mapping-heading:has(#dv-metadata-options:not([hidden])) { display:flex; align-items:center; }
-+#base-mapping-heading:has(#dv-metadata-options:not([hidden])) > span:first-child {
++#editor #base-mapping-heading { display:flex; align-items:center; }
++#base-mapping-heading > span {
 +  min-width:0; overflow:hidden; text-overflow:ellipsis;
 +}
-+#dv-metadata-options { flex:none; }
 +#dv-metadata-options {
-+  display:inline-grid; vertical-align:middle; margin-inline-start:5px; width:auto;
++  display:inline-grid; flex:none; vertical-align:middle; margin-inline-start:5px; width:auto;
 +  height:14px; min-height:0; padding-inline:4px; font-size:.62rem;
 +}
 +#dv-metadata-help { width:min(288px,calc(100vw - 16px)); padding:12px; }
