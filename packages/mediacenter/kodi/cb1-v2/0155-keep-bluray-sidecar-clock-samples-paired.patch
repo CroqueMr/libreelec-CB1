@@ -1,0 +1,220 @@
+From abd5119d52750bbfee115f9012c9c63c851316e2 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 12:14:57 +0100
+Subject: [PATCH] kodi: keep Blu-ray sidecar clock samples paired
+
+After a Blu-ray seek, audio may restart before video. Pair the subtitle
+file time with the timestamp of the packet that provided it and reset
+that reference with the demuxer. Keep the existing play time and disc
+overlay clocks for their existing consumers.
+---
+ .../DVDDemuxers/DVDDemuxFFmpeg.cpp            | 29 +++++++++++++++
+ .../VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h  |  3 ++
+ .../cores/VideoPlayer/Interface/DemuxPacket.h |  2 ++
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        | 36 +++++++++++++++++--
+ xbmc/cores/VideoPlayer/VideoPlayer.h          |  3 ++
+ 5 files changed, 71 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+index f7af7b6..34f5c53 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.cpp
+@@ -296,6 +296,8 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool
+   m_blurayPacketPositions.clear();
+   m_blurayBytes = 0;
+   m_blurayNavigationIn.reset();
++  m_bluraySubtitleDisplayTime = -1;
++  m_bluraySubtitleDts = DVD_NOPTS_VALUE;
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   m_blurayVideoWindow = {};
+@@ -849,6 +851,10 @@ void CDVDDemuxFFmpeg::Flush()
+ 
+   m_displayTime = 0;
+   m_dtsAtDisplayTime = DVD_NOPTS_VALUE;
++#ifdef HAVE_LIBBLURAY
++  m_bluraySubtitleDisplayTime = -1;
++  m_bluraySubtitleDts = DVD_NOPTS_VALUE;
++#endif
+   m_seekToKeyFrame = false;
+   m_seekPreroll = false;
+ 
+@@ -1155,6 +1161,22 @@ double CDVDDemuxFFmpeg::ConvertTimestamp(int64_t pts, int den, int num)
+ }
+ 
+ #ifdef HAVE_LIBBLURAY
++void CDVDDemuxFFmpeg::StampBluraySubtitleTime(DemuxPacket& packet, int displayTime)
++{
++  // Match a new display time to a timestamp from that time, even if the first packet has no DTS.
++  if (m_bluraySubtitleDisplayTime != displayTime)
++  {
++    m_bluraySubtitleDisplayTime = displayTime;
++    m_bluraySubtitleDts = DVD_NOPTS_VALUE;
++  }
++  if (displayTime < 0 || packet.dts == DVD_NOPTS_VALUE)
++    return;
++
++  if (m_bluraySubtitleDts == DVD_NOPTS_VALUE)
++    m_bluraySubtitleDts = packet.dts;
++  packet.bluraySubtitleTime = DVD_MSEC_TO_TIME(displayTime) + packet.dts - m_bluraySubtitleDts;
++}
++
+ void CDVDDemuxFFmpeg::CaptureBlurayClip(int bytes)
+ {
+   const auto& bluray = static_cast<const CDVDInputStreamBluray&>(*m_pInput);
+@@ -1429,6 +1451,13 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
+           if (inputStream)
+           {
+             int dispTime = inputStream->GetTime();
++#ifdef HAVE_LIBBLURAY
++            if ((stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO ||
++                 stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) &&
++                m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY) &&
++                static_cast<const CDVDInputStreamBluray&>(*m_pInput).IsNavigationPlayback())
++              StampBluraySubtitleTime(*pPacket, dispTime);
++#endif
+             if (m_displayTime != dispTime)
+             {
+               m_displayTime = dispTime;
+diff --git a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+index 8a3f6ba..62fee1b 100644
+--- a/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
++++ b/xbmc/cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h
+@@ -179,6 +179,9 @@ protected:
+   std::map<int, int64_t> m_blurayPacketPositions;
+   int64_t m_blurayBytes{0};
+   std::optional<int64_t> m_blurayNavigationIn;
++  int m_bluraySubtitleDisplayTime{-1};
++  double m_bluraySubtitleDts{DVD_NOPTS_VALUE};
++  void StampBluraySubtitleTime(DemuxPacket& packet, int displayTime);
+ #endif
+   bool IsProgramChange();
+   unsigned int HLSSelectProgram();
+diff --git a/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h b/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
+index 8ee576e..ab42e4f 100644
+--- a/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
++++ b/xbmc/cores/VideoPlayer/Interface/DemuxPacket.h
+@@ -51,6 +51,8 @@ extern "C"
+     //! @brief PTS offset correction applied to the PTS and DTS.
+     double m_ptsOffsetCorrection{0};
+ 
++    double bluraySubtitleTime{DVD_NOPTS_VALUE};
++
+     // MVC plane offsets travel with the video packet until its presentation time is known.
+     std::shared_ptr<KODI::VIDEO::BLURAY::OffsetMetadata> mvcOffsetGop;
+     double mvcOffsetFrameDuration{0.0};
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index b696dda..e19696c 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1243,6 +1243,8 @@ void CVideoPlayer::CloseDemuxer()
+   if (!IsBlurayInput())
+     m_subtitleOffsetSequence = -1;
+ 
++  m_CurrentAudio.subtitleFileOffset.reset();
++  m_CurrentVideo.subtitleFileOffset.reset();
+   m_pDemuxer.reset();
+   m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
+ 
+@@ -1286,6 +1288,31 @@ bool CVideoPlayer::KeepBluraySubtitleFile() const
+ #endif
+ }
+ 
++void CVideoPlayer::ProcessSubtitleFile()
++{
++  double offset = m_State.time_offset;
++  if (m_bluraySubtitlePlaylist && STREAM_SOURCE_MASK(m_CurrentSubtitle.source) == STREAM_SOURCE_TEXT)
++  {
++    if (!KeepBluraySubtitleFile())
++      return;
++
++#if defined(HAVE_LIBBLURAY)
++    const auto& bluray = static_cast<const CDVDInputStreamBluray&>(*m_pInputStream);
++    // Keep the existing MVC subtitle clock.
++    if (!bluray.IsStereoscopic())
++    {
++      const auto& anchor = m_CurrentVideo.subtitleFileOffset ? m_CurrentVideo.subtitleFileOffset
++                                                            : m_CurrentAudio.subtitleFileOffset;
++      if (!anchor)
++        return;
++      offset = *anchor;
++    }
++#endif
++  }
++  m_VideoPlayerSubtitle->Process(m_clock.GetClock() + offset - m_VideoPlayerVideo->GetSubtitleDelay(),
++                                 offset);
++}
++
+ void CVideoPlayer::OpenDefaultStreams(bool reset)
+ {
+   const bool keepExternalSubtitle = KeepBluraySubtitleFile();
+@@ -2098,8 +2125,7 @@ void CVideoPlayer::Process()
+     }
+ #endif
+ 
+-    // make sure we run subtitle process here
+-    m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset);
++    ProcessSubtitleFile();
+ 
+     // tell demuxer if we want to fill buffers
+     if (m_demuxerSpeed != DVD_PLAYSPEED_PAUSE)
+@@ -3143,6 +3169,8 @@ void CVideoPlayer::UpdateTimestamps(CCurrentStream& current, DemuxPacket* pPacke
+   current.dts = dts;
+ 
+   current.dispTime = pPacket->dispTime;
++  if (pPacket->bluraySubtitleTime != DVD_NOPTS_VALUE && pPacket->dts != DVD_NOPTS_VALUE)
++    current.subtitleFileOffset = pPacket->bluraySubtitleTime - pPacket->dts;
+ }
+ 
+ static void UpdateLimits(double& minimum, double& maximum, double dts)
+@@ -3209,6 +3237,8 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
+        fabs(this_dts - that_dts) < DVD_MSEC_TO_TIME(1000))
+     {
+       m_offset_pts += correction;
++      m_CurrentAudio.subtitleFileOffset.reset();
++      m_CurrentVideo.subtitleFileOffset.reset();
+       UpdateCorrection(pPacket, correction);
+       lastdts = pPacket->dts;
+       CLog::Log(LOGDEBUG, "CVideoPlayer::CheckContinuity - update correction: {:f}", correction);
+@@ -5816,11 +5846,13 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
+   }
+ 
+   m_CurrentAudio.dts         = DVD_NOPTS_VALUE;
++  m_CurrentAudio.subtitleFileOffset.reset();
+   m_CurrentAudio.replaying = false;
+   m_CurrentAudio.startpts    = startpts;
+   m_CurrentAudio.packets = 0;
+ 
+   m_CurrentVideo.dts         = DVD_NOPTS_VALUE;
++  m_CurrentVideo.subtitleFileOffset.reset();
+   m_CurrentVideo.replaying = false;
+   m_CurrentVideo.startpts    = startpts;
+   m_CurrentVideo.packets = 0;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.h b/xbmc/cores/VideoPlayer/VideoPlayer.h
+index 379af2e..50810e9 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.h
+@@ -144,6 +144,7 @@ public:
+   double cachetotal;
+   const StreamType type;
+   const int player;
++  std::optional<double> subtitleFileOffset;
+   // stuff to handle starting after seek
+   double startpts;
+   double lastdts;
+@@ -170,6 +171,7 @@ public:
+     source = STREAM_SOURCE_NONE;
+     dts = DVD_NOPTS_VALUE;
+     dur = DVD_NOPTS_VALUE;
++    subtitleFileOffset.reset();
+     hint.Clear();
+     stream = NULL;
+     changes = 0;
+@@ -555,6 +557,7 @@ protected:
+   void ProcessBdjPresentation();
+   void ResetBdjPresentation();
+   bool KeepBluraySubtitleFile() const;
++  void ProcessSubtitleFile();
+   void OpenDefaultStreams(bool reset = true);
+   void OpenDefaultSubtitleStream();
+   void UpdateHasVideoAudio();
