@@ -608,7 +608,7 @@
     "tests/cb1/dtm_dv_reference_storage.c": "47b0708ada29121f2c2d15ac77644c2ed8d3b67ef8546b076e7087208a63ac1a",
     "tests/cb1/dtm_generated_admission.cpp": "3bff1400e385c21855bbe72fdfada9f4faab091b3b7b6304133fb9836cd8e593",
     "tests/cb1/dtm_native_display_curve.c": "14b3959212d66080df165f836c6f15f4809d3f5b0c2d365b94dc3cd2ae1c620f",
-    "tests/cb1/dtm_profile.cpp": "43298399731d7693c856c186062cff99808fb01b82aee4bdb9ae42baae9a38a4",
+    "tests/cb1/dtm_profile.cpp": "9846e57e267a03bbdf59d1c13de643991241bb212608e95ccf793d45963ef340",
     "tests/cb1/dtm_quick_switch.cpp": "0a86dbd7601e7d508eaa87684763e1a985026ac380eb2d22720388dcfef3481d",
     "tests/cb1/dtm_sdr_color.cpp": "ed7689880881b1b0976c2d640b6c6feea6ee587302ce37a45b7bc35519d44059",
     "tests/cb1/dynamic_compression.c": "0c178f54903f757a0c30967ac4d1a9d1a9213da73836178210a2638ebf67dbcf",
