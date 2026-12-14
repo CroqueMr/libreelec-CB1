@@ -907,7 +907,7 @@
     "tests/cb1/test_sdr_native_fast_path.py": "df31be0cabfabc8c503e33cb53930d8b910e95ef43ec81c1622c3d264d1d496b",
     "tests/cb1/test_sdr_native_surface.py": "f5b8f7af416ec78753bd9565fbe444c6cfea47ecc6d967b36ba7e8f619af0ccd",
     "tests/cb1/test_sdr_output_policy.py": "6a6fa27dff8727e791db5dcca05c384fb1104d98f9dc907ca9e6f490ae72a02b",
-    "tests/cb1/test_sdr_output_restore.py": "5ff87d7d3004111565279a744612485082ef5c1cbdd9ade222d7a2465d4fd195",
+    "tests/cb1/test_sdr_output_restore.py": "b05b3785cd8082e348fff0827bcdd3248d721220b1ffdbca0aa07f42407a8d31",
     "tests/cb1/test_sdr_render.py": "6743c46e6c3bc73e3b345b856bec00f6ef5f1415bb05251276ccc68e320c5029",
     "tests/cb1/test_sdr_upconversion.py": "a7e4d70cc067655a41e0d9b0ebe9a7bdb12ad111ebe1c92b3bbcba0aeac1737a",
     "tests/cb1/test_sdr_ycbcr_transport.py": "8975d0fda21ecf899f0dbc23ce0dba39650b88efa4e73cb1c6c59c33b256a631",
@@ -1034,7 +1034,9 @@
     "packages/mediacenter/kodi/cb1-v2/0153-preserve-ddplus-iec-transport.patch": "c1e863a3643b8d12c4aafa74268800dd66a37fe948c18119efb1ab7222c641a4",
     "packages/mediacenter/kodi/cb1-v2/0154-protect-ddplus-joc-and-dependent-groups.patch": "03aa2ebddde3ad35a304b9e2383308e53d8645172f9a0db2719c72f61afcd8ac",
     "packages/mediacenter/kodi/cb1-v2/0143-match-kernel-native-dv-modes.patch": "a2040e910031e0902c86c9c090589506940ac1b2b1f44e90e468954c6a95a844",
-    "tests/cb1/test_native_dv_kernel_modes.py": "1375c0a15a6f091086d8bcc7be820bcd1da52c6d03188fccde2ab4b42a4dce17"
+    "tests/cb1/test_native_dv_kernel_modes.py": "1375c0a15a6f091086d8bcc7be820bcd1da52c6d03188fccde2ab4b42a4dce17",
+    "packages/mediacenter/kodi/cb1-v2/0144-preserve-native-sdr-shader-on-restore.patch": "889c68da46fa280ec279c38482d0526c519fe6a193cf008e4e7e62c348950eaa",
+    "tests/cb1/test_ordinary_sdr_shader_restore.py": "165ba57b969cda91e0d46c7f257465379673b8ca3239e0df32a4dae2591a2cfb"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
