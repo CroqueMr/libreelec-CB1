@@ -187,6 +187,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool CompleteDVBridgePage(){return completeOK;}
  bool RecoverDVActivation(){return recoveryOK;}
  void ResetDVActivation(const VideoPicture*){}
+ void RefreshNativeDVCapability(){}
  Capabilities GetDVOutputCapabilities(const VideoPicture*){return capabilities;}
  Capabilities GetDVOutputCapabilities(const VideoPicture*,DVBRIDGE::Preferences){return capabilities;}
  Selection SelectedDVOutput(const VideoPicture*){return m_dvSelection;}
@@ -194,7 +195,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool PollRejectedDVSurface(){return pollOK;}
  bool RejectDVOutputSurface(){return true;}
  bool EndDVBridge(){return restoreOK;}
- void SetColorimetry(const VideoPicture*){}
+ void SetColorimetry(const VideoPicture*,bool=false){}
  bool SetHDR(const VideoPicture* picture){++ordinaryStages;return picture && picture->color_transfer;}
  bool SetGuiCompositing(int color){m_guiCompositing=color!=0;return true;}
  bool SetVideoOutput(const VideoPicture*);

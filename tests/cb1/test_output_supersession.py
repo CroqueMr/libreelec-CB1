@@ -420,7 +420,8 @@ bool StopDVBridgePlayback();bool HoldCB1Stop(){return false;}uint64_t m_masterFr
  bool m_convertedSDRYuv422=false;
  bool RejectDVOutputSurface();
  bool EndDVBridge();
- void SetColorimetry(const VideoPicture*){}
+ void SetColorimetry(const VideoPicture*,bool=false){}
+ void RefreshNativeDVCapability(){}
  void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>){}
  bool SetHDR(const VideoPicture* picture){++ordinaryStages;return picture && picture->color_transfer;}
  bool SetGuiCompositing(int color){m_guiCompositing=color!=0;if(color)m_compositeShader=std::make_unique<int>(1);return true;}

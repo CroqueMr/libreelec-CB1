@@ -819,7 +819,7 @@
     "tests/cb1/test_matroska_rpu_carriage.py": "3948a35278902c9b6584e73c405d08d8e2b3ea129341009ae1ba4cdacc398f11",
     "tests/cb1/test_mel_reference_history.py": "037f9020ba75efa6c0a01de983bf9ba8701a7d9b40a0c836a3260497b4e443c8",
     "tests/cb1/test_mixed_pq_gui.py": "45b2564a7f8e76c31991f5eac19079265512c155979175e5d0eb439aa5507b43",
-    "tests/cb1/test_mode_hold.py": "eb31bbafcb83e8d5778501a02f710ec96f939c61d39db0a62fdb017a4c3b41bd",
+    "tests/cb1/test_mode_hold.py": "2147f1b36728bb27df497346d4bb795d5a9a078c126a8434e857b5bc1534cfbd",
     "tests/cb1/test_mt7925_roc.py": "ebd1df398e41d912fc018d97b269ffa2b11ac10fb1d9ef79ce89ebdaa5426cf9",
     "tests/cb1/test_mvc_cadence.py": "5cc7b922e99324abb6cf2e7b9bd7f997c53d33a72db23d70c1b2da2ffbadb273",
     "tests/cb1/test_native_curve_handoff.py": "e45d399002aaa67fdc4cc4acafe6e242e0b4415dc1acd38cb2731979bf571b32",
@@ -850,7 +850,7 @@
     "tests/cb1/test_nvidia_integer_rates.py": "7284bc71f34c9bf736117ae78a53296744d0cf568870d9f97d05377017249fa2",
     "tests/cb1/test_nvidia_mode_restore.py": "d14fd876acba20cd4ac1527a9bd01c1fbf6db53d883c6577e6b369c75252d6f5",
     "tests/cb1/test_nvidia_native_lldv_formats.py": "aabaa28b4a2603abb44dfb70020f602d802bfbc5b82ab1ee798b4ab9292470e5",
-    "tests/cb1/test_nvidia_output.py": "9ac722d5582bac14c8f3ff366092e8a3a6c4a318939d021e20e0859c741efd19",
+    "tests/cb1/test_nvidia_output.py": "1d0fd2729a15bc6fc3e775b8ff9bb4fd2ef09ed9f20cb6381b977f9fe227a0f1",
     "tests/cb1/test_nvidia_output_bpc.py": "a033db41e1ee1658b37d13160947c7ef71bd35f4af6177991fe4b225419460e9",
     "tests/cb1/test_nvidia_packet_bytes.py": "e2fdad7450ede6c78d71472e7f17f3c7ced183043e446ade3cc30b6aa78c9936",
     "tests/cb1/test_nvidia_pascal_build.py": "494edf9bfcaf1fd76c827ee152b9713c5f2de610d4e9b6172e89354c78a4e075",
@@ -862,10 +862,10 @@
     "tests/cb1/test_nvidia_surface_retirement.py": "8587cb6e34f243482a92d0f0aadc818f91a440cbfcab846da012df222c47dd86",
     "tests/cb1/test_nvidia_transitions.py": "f6cfb90912fdfc0357018b9eec06663c6d80553434a9114484448cd8da8ecb90",
     "tests/cb1/test_optional_gui.py": "4292bd387874bc69f48e36a40b7c341078373c53e1d05ae85acf578c82df1719",
-    "tests/cb1/test_ordinary_gui_transfer.py": "ad7ee25787b66ac2a13b4480bd9234147b8d503af2a640ada4f4fce63c6c8797",
-    "tests/cb1/test_ordinary_output_isolation.py": "f2c623cd7ab57e7d95fc45b932e51f06e1978ed52b39927eb05c7c78772efced",
+    "tests/cb1/test_ordinary_gui_transfer.py": "adbec10e398208af76af07858c2d139341dc9d92ff3b016f0067681fe6f41a5c",
+    "tests/cb1/test_ordinary_output_isolation.py": "6f12de139a2de2c478e1fac868625c5eae79f92a80091cd1a7afc0ce19440f56",
     "tests/cb1/test_output_menu_recovery.py": "30e767bf60421583dfc62e1dd14caf4d5e7e2b6b9a3943e98e0c52a3e8ed0aec",
-    "tests/cb1/test_output_supersession.py": "790a0c8cc77143972ac8a9740ed77ab48921e28e61e35067396eed182a938910",
+    "tests/cb1/test_output_supersession.py": "235c9678382215e00d2a0ad2403d4c824e1b55b46d9934a67b36537ddc9c5322",
     "tests/cb1/test_output_window_teardown.py": "7cb738115600eacd309c901e5a416eddcbbd9edac05b9ede9daa0c51902b8e89",
     "tests/cb1/test_pascal_hdr10_scanout.py": "d5270c9242c0bdc5f0f96c419dfb05856532d730b41497129f191b28263709e0",
     "tests/cb1/test_pascal_native_hdr.py": "13b6fa77868d50567456ff682dec15b03899cfa610822e9bb562cc7a1eb0710d",
@@ -1032,7 +1032,9 @@
     "packages/mediacenter/kodi/cb1-v2/0151-select-compatible-tv-led-timing.patch": "4d75efd359accdcfc9043e7f1829734716c2f72f85f2e798c780f51bdfe75233",
     "packages/mediacenter/kodi/cb1-v2/0152-commit-hdr10plus-playback-timing-before-output-selection.patch": "81a185e779fe660715e8888469ab4f40db145c6360f938686fe034f8949a35e6",
     "packages/mediacenter/kodi/cb1-v2/0153-preserve-ddplus-iec-transport.patch": "c1e863a3643b8d12c4aafa74268800dd66a37fe948c18119efb1ab7222c641a4",
-    "packages/mediacenter/kodi/cb1-v2/0154-protect-ddplus-joc-and-dependent-groups.patch": "03aa2ebddde3ad35a304b9e2383308e53d8645172f9a0db2719c72f61afcd8ac"
+    "packages/mediacenter/kodi/cb1-v2/0154-protect-ddplus-joc-and-dependent-groups.patch": "03aa2ebddde3ad35a304b9e2383308e53d8645172f9a0db2719c72f61afcd8ac",
+    "packages/mediacenter/kodi/cb1-v2/0143-match-kernel-native-dv-modes.patch": "a2040e910031e0902c86c9c090589506940ac1b2b1f44e90e468954c6a95a844",
+    "tests/cb1/test_native_dv_kernel_modes.py": "1375c0a15a6f091086d8bcc7be820bcd1da52c6d03188fccde2ab4b42a4dce17"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
