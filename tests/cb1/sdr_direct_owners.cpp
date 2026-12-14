@@ -150,7 +150,13 @@ void CDVBridgeGLES::BeginDiagnosticStream(uint64_t){}
 void CDVBridgeGLES::CountPresentation(bool,uint64_t,uint64_t){}
 void CDVBridgeGLES::ReportHDR10Plus(){}
 void CDVBridgeGLES::CollectStudioAnalyzer(){assert(false);}
-void CDVBridgeGLES::FinishStudioAnalyzer(bool,float,bool){assert(!m_analyzerPending);}
+std::array<float, 3> CDVBridgeGLES::StudioDynamicPeak() const { return {}; }
+void CDVBridgeGLES::FinishStudioAnalyzer(bool, float, bool, std::optional<std::array<float, 3>> prepared)
+{
+  assert(!m_analyzerPending);
+  if (prepared)
+    assert(*prepared == StudioDynamicPeak());
+}
 bool CDVBridgeGLES::EnsurePacked422Carrier(){assert(false);return false;}
 bool CDVBridgeGLES::BlitPacked422Carrier(){assert(false);return false;}
 bool CDVBridgeGLES::Presented(bool){return false;}
