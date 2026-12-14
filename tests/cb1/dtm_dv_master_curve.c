@@ -515,6 +515,69 @@ int main(void)
         dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
     }
     m->num_ext_blocks=ext_count;
+    // Authored Adaptive uses the chosen Reference reconstruction and transports the Legacy L1.
+    const struct dvbridge_curve_config adaptive={
+        .revision=id.revision,.source_hdr=true,.output_hdr10=true,.target_nits=10000,
+        .sdr_white_nits=203,.gamut=DVBRIDGE_GAMUT_BT2020,
+        .hdr_mapping={.target_peak=2000,.mode=PL_CB1_BASE_DYNAMIC_ADAPTIVE_HDR,
+                      .dynamic={.strength=1,.fallback_peak=1000}},
+        .adjust_dv_metadata=true,.adaptive_display={.gamut=DVBRIDGE_GAMUT_BT2020},
+    };
+    AVDOVIColorMetadata *adaptive_color=av_dovi_get_color(m);
+    const unsigned original_source_peak=adaptive_color->source_max_pq;
+    adaptive_color->source_max_pq=3079;
+    const struct cb1_cmv40_options saved_cmv40=r->cmv40;
+    const bool saved_l2_disabled=r->l2_trims_disabled;
+    for(int master=0;master<2;master++){
+        policy.mode=master?DVBRIDGE_MODE_MASTER_REFERENCE:DVBRIDGE_MODE_REFERENCE_COMPACT;
+        policy.master_ipt=!!master;
+        dvbridge_renderer_set_l2_trims_disabled(r,false);
+        dvbridge_renderer_set_cmv40(r,NULL);
+        id.picture++;
+        assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&adaptive)
+               ==DVBRIDGE_DV_PENDING);
+        assert(ready(r)==DVBRIDGE_DV_READY);
+        out=dvbridge_render_dv_policy_output(r);
+        uint16_t projected[3];
+        assert(cb1_dv_enhanced_analysis(&r->dv.enhanced_plan,projected));
+        assert(out && out->value.policy.mode==policy.mode && out->value.fel_reconstructed &&
+            out->value.output_generation==DVBRIDGE_RECONSTRUCTED_ENHANCED &&
+            !memcmp(projected,out->value.l1,sizeof(projected)));
+        assert(out->value.source_pq[1]>=out->value.l1[1] && out->value.source_pq[1]<4095 &&
+               out->value.container.hdr.max_luma==10000);
+        float input[4],expanded[4],scene,mastering,average;
+        reference_read(gpu,r->rgb,0,0,1,1,input);
+        reference_read(gpu,out->intermediate,0,0,1,1,expanded);
+        const double linear[]={10000*pq_to_linear(input[0]),10000*pq_to_linear(input[1]),
+                               10000*pq_to_linear(input[2])};
+        double expected[3];
+        assert(cb1_dv_enhanced_pixel(&r->dv.enhanced_plan,linear,expected));
+        for(unsigned c=0;c<3;c++)
+            assert(fabs(linear_to_pq(expected[c]/10000)-expanded[c])<.0002);
+        assert(dvbridge_renderer_studio_dynamic_peak(r,&scene,&mastering,&average) &&
+               scene>950 && scene<1050 && fabsf(mastering-scene)<1 && average>0 && average<scene);
+        unsigned count;
+        const uint32_t *wire=dvbridge_packets(out->candidate,&count);
+        assert(count && wire[5+61]==(master?2:0));
+        dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
+    }
+    AVDOVIDmData *adaptive_l1=av_dovi_get_ext(m,0);
+    const uint16_t original_l1_max=adaptive_l1->l1.max_pq;
+    adaptive_l1->l1.max_pq=1900;
+    id.picture++;
+    assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&adaptive)
+           ==DVBRIDGE_DV_PENDING);
+    assert(ready(r)==DVBRIDGE_DV_READY);
+    out=dvbridge_render_dv_policy_output(r);
+    assert(out && out->value.output_generation==DVBRIDGE_SOURCE_METADATA &&
+        out->value.l1[1]==1900 && out->value.fel_reconstructed && !out->value.measured);
+    assert(out->intermediate==r->rgb);
+    dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
+    adaptive_l1->l1.max_pq=original_l1_max;
+    adaptive_color->source_max_pq=original_source_peak;
+    dvbridge_renderer_set_cmv40(r,&saved_cmv40);
+    dvbridge_renderer_set_l2_trims_disabled(r,saved_l2_disabled);
+    policy.master_ipt=false;
     policy.mode=DVBRIDGE_MODE_MASTER_REFERENCE;
     source.enhancement_layer=NULL;
     assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&curve)==DVBRIDGE_DV_FAILED);
@@ -552,6 +615,26 @@ int main(void)
     assert(fmaxf(p5_rgb[0],fmaxf(p5_rgb[1],p5_rgb[2]))-
            fminf(p5_rgb[0],fminf(p5_rgb[1],p5_rgb[2]))>.03f);
     puts("P5: Master reconstructed picture identical in YCbCr and IPT carriers");
+    p5->source_max_pq=3079;
+    policy.master_ipt=true;
+    dvbridge_renderer_set_cmv40(r,NULL);
+    for(int identity=0;identity<2;identity++){
+        adaptive_l1->l1.max_pq=identity?1900:3079;
+        id.picture++;
+        assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,NAN,geom,&adaptive)
+               ==DVBRIDGE_DV_PENDING);
+        assert(ready(r)==DVBRIDGE_DV_READY);
+        out=dvbridge_render_dv_policy_output(r);
+        assert(out && !out->value.fel_reconstructed && out->value.output_generation==
+               (identity?DVBRIDGE_SOURCE_METADATA:DVBRIDGE_RECONSTRUCTED_ENHANCED));
+        unsigned count;
+        const uint32_t *wire=dvbridge_packets(out->candidate,&count);
+        assert(count && wire[5+61]==2);
+        dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
+    }
+    adaptive_l1->l1.max_pq=original_l1_max;
+    p5->source_max_pq=original_source_peak;
+    dvbridge_renderer_set_cmv40(r,&saved_cmv40);
     // Raw Master still accepts a 1080p film scaled to the UHD carrier.
     pl_tex hd_y=plane(gpu,1920,1080,"r16",p010(510),0);
     pl_tex hd_uv=plane(gpu,960,540,"rg16",p010(557),p010(564));
