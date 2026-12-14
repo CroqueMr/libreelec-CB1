@@ -1,0 +1,417 @@
+From 96092ebca58191319ad9f11733417ccb9609db61 Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 01:05:49 +0100
+Subject: [PATCH] kodi: preserve DD+ IEC transport across block-count changes
+
+Port the guarded DD+ stream parser and transport logic from CroqueMr/xbmc#178.
+---
+ .../AudioEngine/Utils/AEBitstreamPacker.cpp   |   1 +
+ xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp |  55 +++++++-
+ xbmc/cores/AudioEngine/Utils/AEStreamInfo.h   |   2 +
+ .../Utils/test/TestAEStreamParser.cpp         |  33 +++++
+ .../Audio/DVDAudioCodecPassthrough.cpp        | 123 +++++++++++++++++-
+ .../Audio/DVDAudioCodecPassthrough.h          |  13 ++
+ 6 files changed, 219 insertions(+), 8 deletions(-)
+
+diff --git a/xbmc/cores/AudioEngine/Utils/AEBitstreamPacker.cpp b/xbmc/cores/AudioEngine/Utils/AEBitstreamPacker.cpp
+index eb9bd40..989a939 100644
+--- a/xbmc/cores/AudioEngine/Utils/AEBitstreamPacker.cpp
++++ b/xbmc/cores/AudioEngine/Utils/AEBitstreamPacker.cpp
+@@ -155,6 +155,7 @@ void CAEBitstreamPacker::PackEAC3(CAEStreamInfo &info, uint8_t* data, int size)
+   {
+     /* switched streams, discard partial burst */
+     m_eac3Size = 0;
++    m_eac3FramesCount = 0;
+     m_eac3FramesPerBurst = framesPerBurst;
+   }
+ 
+diff --git a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
+index 6027074..9499519 100644
+--- a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
++++ b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.cpp
+@@ -209,6 +209,22 @@ int CAEStreamParser::AddData(uint8_t* data,
+   }
+ }
+ 
++void CAEStreamParser::ReadBufferedDolbyFrame(uint8_t** buffer, unsigned int* bufferSize)
++{
++  if (m_hasSync && m_syncFunc == &CAEStreamParser::SyncAC3 && !m_skipBytes &&
++      m_bufferSize >= 8 && m_bufferSize >= m_needBytes)
++  {
++    m_needBytes = 0;
++    if (TrySyncAC3(m_buffer, m_bufferSize, false, false) && !m_needBytes && m_fsize &&
++        m_fsize <= m_bufferSize)
++    {
++      GetPacket(buffer, bufferSize);
++      return;
++    }
++  }
++  *bufferSize = 0;
++}
++
+ namespace
+ {
+ constexpr unsigned int AC3_CRC_POLYNOMIAL = 0x18005;
+@@ -320,7 +336,8 @@ bool ReadEac3BsiWithoutExtensions(HeaderBits& bits,
+                                   bool lfe,
+                                   unsigned int rateCode,
+                                   unsigned int blocks,
+-                                  bool converted)
++                                  bool converted,
++                                  bool* startsBurst = nullptr)
+ {
+   if (bits.Read(1)) // mixmdate
+   {
+@@ -371,11 +388,12 @@ bool ReadEac3BsiWithoutExtensions(HeaderBits& bits,
+     if (rateCode != 3)
+       bits.Skip(1);
+   }
+-  if (!converted && blocks != 6)
+-    bits.Skip(1); // convsync
+-  if (converted && (blocks == 6 || bits.Read(1)))
++  const bool converterSync = blocks == 6 || bits.Read(1); // blkid or convsync
++  if (converted && converterSync)
+     bits.Skip(6); // frmsizecod
+   const bool additionalBsi = bits.Read(1);
++  if (startsBurst)
++    *startsBurst = bits.Valid() && converterSync;
+   return bits.Valid() && !additionalBsi;
+ }
+ 
+@@ -604,6 +622,35 @@ void NeutralizeDtsDialnorm(uint8_t* data, unsigned int size)
+ }
+ } // namespace
+ 
++bool CAEStreamParser::Eac3StartsBurst(const uint8_t* frame, unsigned int size)
++{
++  if (size < 8 || frame[0] != 0x0b || frame[1] != 0x77 || (frame[5] >> 3) <= 10)
++    return false;
++
++  const unsigned int streamType = frame[2] >> 6;
++  const unsigned int substream = (frame[2] >> 3) & 7;
++  const unsigned int frameSize = 2 * ((((frame[2] & 7) << 8) | frame[3]) + 1);
++  if ((streamType != 0 && streamType != 2) || substream || frameSize < 8 || frameSize > size)
++    return false;
++
++  const unsigned int rateCode = frame[4] >> 6;
++  const unsigned int code = (frame[4] >> 4) & 3;
++  const unsigned int blocks = rateCode == 3 ? 6 : AC3BlkCod[code];
++  const unsigned int mode = (frame[4] >> 1) & 7;
++  HeaderBits bits(frame, (frameSize - 2) * 8, 45);
++  bits.Skip(5); // dialnorm
++  bits.SkipOptional(8);
++  if (!mode)
++  {
++    bits.Skip(5);
++    bits.SkipOptional(8);
++  }
++  bool startsBurst = false;
++  ReadEac3BsiWithoutExtensions(bits, mode, (frame[4] & 1) != 0, rateCode, blocks, streamType == 2,
++                               &startsBurst);
++  return startsBurst;
++}
++
+ void CAEStreamParser::NeutralizeTrueHdDialnorm(uint8_t* data, unsigned int size)
+ {
+   if (size < 36 || data[4] != 0xf8 || data[5] != 0x72 || data[6] != 0x6f ||
+diff --git a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.h b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.h
+index 9662177..7fe7d78 100644
+--- a/xbmc/cores/AudioEngine/Utils/AEStreamInfo.h
++++ b/xbmc/cores/AudioEngine/Utils/AEStreamInfo.h
+@@ -57,6 +57,8 @@ public:
+ 
+   int AddData(uint8_t *data, unsigned int size, uint8_t **buffer = NULL, unsigned int *bufferSize = 0);
+ 
++  void ReadBufferedDolbyFrame(uint8_t** buffer, unsigned int* bufferSize);
++  static bool Eac3StartsBurst(const uint8_t* frame, unsigned int size);
+   void SetDialnorm(bool dolby, bool knownJoc, bool trueHd, bool dts)
+   {
+     m_dolbyDialnorm = dolby;
+diff --git a/xbmc/cores/AudioEngine/Utils/test/TestAEStreamParser.cpp b/xbmc/cores/AudioEngine/Utils/test/TestAEStreamParser.cpp
+index 361ba09..d42da12 100644
+--- a/xbmc/cores/AudioEngine/Utils/test/TestAEStreamParser.cpp
++++ b/xbmc/cores/AudioEngine/Utils/test/TestAEStreamParser.cpp
+@@ -198,6 +198,39 @@ TEST(TestAEStreamParser, DtsHdResyncIgnoresAnEac3Header)
+   EXPECT_EQ(CAEStreamInfo::STREAM_TYPE_DTSHD_MA, parser.GetDataType());
+ }
+ 
++TEST(TestAEStreamParser, DrainsShortEac3FramesFromOneDemuxPacket)
++{
++  constexpr unsigned int frameSize = 64;
++  constexpr unsigned int framesPerBurst = 6;
++  std::vector<uint8_t> packet((framesPerBurst + 1) * frameSize);
++  for (unsigned int index = 0; index <= framesPerBurst; ++index)
++  {
++    auto frame = packet.begin() + index * frameSize;
++    const uint8_t header[] = {0x0B, 0x77, 0x00, 0x1F, 0x0F, 0x86, 0xC0, 0x00};
++    std::copy(std::begin(header), std::end(header), frame);
++    if (index % framesPerBurst == 0)
++      frame[6] |= 0x04; // convsync
++    frame[8] = index;
++  }
++
++  CAEStreamParser parser;
++  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
++  uint8_t* out = nullptr;
++  unsigned int size = 0;
++  EXPECT_EQ(static_cast<int>(packet.size()),
++            parser.AddData(packet.data(), packet.size(), &out, &size));
++  for (unsigned int index = 0; index < framesPerBurst; ++index)
++  {
++    EXPECT_EQ(frameSize, size);
++    if (size == frameSize)
++      EXPECT_TRUE(std::equal(out, out + size, packet.data() + index * frameSize));
++    parser.ReadBufferedDolbyFrame(&out, &size);
++  }
++  delete[] out;
++  EXPECT_EQ(0u, size); // The last frame still needs dependent-stream lookahead.
++  EXPECT_EQ(frameSize, parser.GetBufferSize());
++}
++
+ //! At peak bit rate the word after an MA extension header can be XLL payload that reads as the XCH
+ //! sync. Taking such frames as DTS-HD HRA packs 8320-byte MA frames into 8192-byte HRA bursts.
+ TEST(TestAEStreamParser, AnMaStreamStaysMaThroughXllPayloadThatLooksLikeXch)
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.cpp b/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.cpp
+index a7f6e94..f96e00d 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.cpp
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.cpp
+@@ -27,6 +27,8 @@ extern "C"
+ namespace
+ {
+ constexpr auto TRUEHD_BUF_SIZE = 61440;
++constexpr unsigned int EAC3_BURST_PAYLOAD_SIZE =
++    OUT_FRAMESTOBYTES(EAC3_FRAME_SIZE) - IEC61937_DATA_OFFSET;
+ }
+ 
+ CDVDAudioCodecPassthrough::CDVDAudioCodecPassthrough(CProcessInfo &processInfo, CAEStreamInfo::DataType streamType) :
+@@ -90,6 +92,11 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
+   m_dataSize = 0;
+   m_bufferSize = 0;
+   m_backlogSize = 0;
++  m_assembleEac3 = m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3 && !m_deviceIsRAW;
++  m_eac3Timestamps.clear();
++  m_eac3InputBytes = 0;
++  m_eac3FramesPerBurst = 0;
++  m_eac3Frames = 0;
+   m_currentPts = DVD_NOPTS_VALUE;
+   m_nextPts = DVD_NOPTS_VALUE;
+   // Keep references to the native settings so changes take effect on the next packet.
+@@ -148,11 +155,23 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
+     }
+     m_backlogSize -= consumed;
+   }
++  else if (m_assembleEac3 && !packet.pData)
++  {
++    m_dataSize = m_bufferSize;
++    m_parser.ReadBufferedDolbyFrame(&m_buffer, &m_dataSize);
++    m_bufferSize = std::max(m_bufferSize, m_dataSize);
++  }
+ 
+   unsigned char *pData(const_cast<uint8_t*>(packet.pData));
+   int iSize(packet.iSize);
+ 
+-  if (pData)
++  if (pData && m_assembleEac3 && iSize > 0)
++  {
++    if (packet.pts != DVD_NOPTS_VALUE)
++      m_eac3Timestamps.emplace_back(m_eac3InputBytes, packet.pts);
++    m_eac3InputBytes += iSize;
++  }
++  else if (pData)
+   {
+     if (m_currentPts == DVD_NOPTS_VALUE)
+     {
+@@ -172,7 +191,7 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
+     }
+   }
+ 
+-  if (pData && !m_backlogSize)
++  if (pData && !m_backlogSize && !(m_assembleEac3 && m_dataSize))
+   {
+     if (iSize <= 0)
+       return true;
+@@ -203,11 +222,33 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
+     m_backlogSize += iSize;
+   }
+ 
++  if (m_assembleEac3)
++  {
++    // The parser may output a frame from the previous demux packet. Match
++    // timestamps to the start of the parsed frame, before grouping it.
++    const uint64_t frameOffset =
++        m_eac3InputBytes - m_backlogSize - m_parser.GetBufferSize() - m_dataSize;
++    while (m_eac3Timestamps.size() > 1 && m_eac3Timestamps[1].first <= frameOffset)
++      m_eac3Timestamps.pop_front();
++
++    m_currentPts = DVD_NOPTS_VALUE;
++    if (m_dataSize && !m_eac3Timestamps.empty() && m_eac3Timestamps.front().first <= frameOffset)
++    {
++      m_currentPts = m_eac3Timestamps.front().second;
++      m_eac3Timestamps.pop_front();
++    }
++  }
++
+   if (!m_dataSize)
+     return true;
+ 
++  const auto& streamInfo = m_parser.GetStreamInfo();
++  if (m_format.m_streamInfo.m_type != streamInfo.m_type ||
++      m_format.m_sampleRate != m_parser.GetSampleRate())
++    m_eac3FramesPerBurst = 0;
++
+   m_format.m_dataFormat = AE_FMT_RAW;
+-  m_format.m_streamInfo = m_parser.GetStreamInfo();
++  m_format.m_streamInfo = streamInfo;
+   m_format.m_sampleRate = m_parser.GetSampleRate();
+   m_format.m_frameSize = 1;
+   CAEChannelInfo layout;
+@@ -217,6 +258,9 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
+   }
+   m_format.m_channelLayout = layout;
+ 
++  if (m_assembleEac3 && m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3)
++    PackEAC3();
++
+   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
+   {
+     if (m_trueHDBuffer.empty())
+@@ -246,6 +290,60 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
+   return true;
+ }
+ 
++void CDVDAudioCodecPassthrough::PackEAC3()
++{
++  const unsigned int framesPerBurst = m_format.m_streamInfo.m_repeat;
++  if (m_eac3FramesPerBurst != framesPerBurst)
++  {
++    m_eac3Frames = 0;
++    m_eac3FramesPerBurst = framesPerBurst;
++    m_eac3SyncFramesLeft = 6;
++  }
++  if (framesPerBurst <= 1)
++    return;
++
++  // ActiveAE accounts for one 1536-sample period per E-AC-3 packet.
++  m_format.m_streamInfo.m_repeat = 1;
++  // A seek can land inside a converter frame set. Bound the search so an
++  // encoder that omits its converter sync flags can still play.
++  const bool waitForSync = m_eac3SyncFramesLeft &&
++                           !CAEStreamParser::Eac3StartsBurst(m_buffer, m_dataSize) &&
++                           --m_eac3SyncFramesLeft;
++  if (!waitForSync)
++  {
++    m_eac3SyncFramesLeft = 0;
++    if (m_eac3Frames == 0)
++    {
++      m_eac3Buffer.clear();
++      m_eac3Pts = m_currentPts;
++    }
++    else if (m_eac3Pts == DVD_NOPTS_VALUE && m_currentPts != DVD_NOPTS_VALUE)
++    {
++      const double elapsed = m_format.m_streamInfo.GetDuration() * m_eac3Frames / framesPerBurst;
++      m_eac3Pts = m_currentPts - DVD_MSEC_TO_TIME(elapsed);
++    }
++
++    if (m_eac3Buffer.size() + m_dataSize <= EAC3_BURST_PAYLOAD_SIZE)
++    {
++      m_eac3Buffer.insert(m_eac3Buffer.end(), m_buffer, m_buffer + m_dataSize);
++      if (++m_eac3Frames == framesPerBurst)
++      {
++        m_eac3Frames = 0;
++        m_currentPts = m_eac3Pts;
++        m_dataSize = static_cast<unsigned int>(m_eac3Buffer.size());
++        return;
++      }
++    }
++    else
++    {
++      m_eac3Frames = 0;
++      m_eac3SyncFramesLeft = 6;
++    }
++  }
++
++  m_dataSize = 0;
++}
++
+ unsigned int CDVDAudioCodecPassthrough::PackTrueHD()
+ {
+   unsigned int dataSize{0};
+@@ -289,10 +387,23 @@ void CDVDAudioCodecPassthrough::GetData(DVDAudioFrame &frame)
+ int CDVDAudioCodecPassthrough::GetData(uint8_t** dst)
+ {
+   if (!m_dataSize)
+-    AddData(DemuxPacket());
++  {
++    // A demux packet can contain several E-AC-3 frames. Drain its backlog
++    // before waiting for another packet to complete a burst.
++    unsigned int previousBufferedBytes;
++    do
++    {
++      previousBufferedBytes = m_backlogSize + m_parser.GetBufferSize();
++      AddData(DemuxPacket());
++    } while (!m_dataSize && m_assembleEac3 &&
++             m_backlogSize + m_parser.GetBufferSize() < previousBufferedBytes);
++  }
+ 
+   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
+     *dst = m_trueHDBuffer.data();
++  else if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3 &&
++           m_eac3FramesPerBurst > 1)
++    *dst = m_eac3Buffer.data();
+   else
+     *dst = m_buffer;
+ 
+@@ -304,6 +415,10 @@ int CDVDAudioCodecPassthrough::GetData(uint8_t** dst)
+ void CDVDAudioCodecPassthrough::Reset()
+ {
+   m_trueHDoffset = 0;
++  m_eac3Timestamps.clear();
++  m_eac3InputBytes = 0;
++  m_eac3FramesPerBurst = 0;
++  m_eac3Frames = 0;
+   m_dataSize = 0;
+   m_bufferSize = 0;
+   m_backlogSize = 0;
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.h b/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.h
+index 52a2f5f..9cd7ae6 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodecPassthrough.h
+@@ -13,8 +13,11 @@
+ #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
+ #include "cores/AudioEngine/Utils/AEStreamInfo.h"
+ 
++#include <cstdint>
++#include <deque>
+ #include <list>
+ #include <memory>
++#include <utility>
+ #include <vector>
+ 
+ class CProcessInfo;
+@@ -39,6 +42,7 @@ public:
+ 
+ private:
+   int GetData(uint8_t** dst);
++  void PackEAC3();
+   unsigned int PackTrueHD();
+   CAEStreamParser m_parser;
+   std::shared_ptr<const CSettingBool> m_dolbyDialnorm;
+@@ -56,6 +60,15 @@ private:
+   double m_nextPts = DVD_NOPTS_VALUE;
+   std::string m_codecName;
+ 
++  std::vector<uint8_t> m_eac3Buffer;
++  std::deque<std::pair<uint64_t, double>> m_eac3Timestamps;
++  uint64_t m_eac3InputBytes = 0;
++  bool m_assembleEac3 = false;
++  unsigned int m_eac3FramesPerBurst = 0;
++  unsigned int m_eac3Frames = 0;
++  unsigned int m_eac3SyncFramesLeft = 0;
++  double m_eac3Pts = DVD_NOPTS_VALUE;
++
+   // TrueHD specifics
+   std::unique_ptr<CPackerMAT> m_packerMAT;
+   std::vector<uint8_t> m_trueHDBuffer;
+-- 
+2.43.0
+

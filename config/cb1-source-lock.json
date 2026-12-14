@@ -674,7 +674,7 @@
     "tests/cb1/test_audio_information_labels.py": "ed9d6d5d8dabcbc12d3fb3c0b692777e09dad851cdbbb8c947e6df6257345d78",
     "tests/cb1/test_audio_information_wiring.py": "e1c3c4570bd19c79fd49447c2bbded7e89abb3380b76d7422530f7506dc702f9",
     "tests/cb1/test_audio_passthrough_diagnostics.py": "5c426ced21fe3871acf681c896921f3acb4a6fc9576a417c4f3b51a12654d784",
-    "tests/cb1/test_audio_passthrough_dialnorm.py": "3470c9993aabfc750d3daa768496fc3b308caac0df40b3c6a2a174bb239eaef5",
+    "tests/cb1/test_audio_passthrough_dialnorm.py": "72ef7a7ae30c811f4d717b2a53167efeeca23feb40478b634e76fa3680d4f232",
     "tests/cb1/test_audio_sink_lifecycle.py": "58e7bb2148871a122f2cbcafe530d8e5c56ced1f764ecf6353b524cc53e6b3e6",
     "tests/cb1/test_audio_source_information.py": "1458d4b17f0849cd38a8aaf41258e0ccae24f7dc5d8fc501c5e24d0114d77697",
     "tests/cb1/test_audio_track_bitrate.py": "0e83dd09868b3aedf4d769981703f3069516e5360ea90736d89e446fc1b080ba",
@@ -1030,7 +1030,9 @@
     "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b",
     "packages/mediacenter/kodi/cb1-v2/0150-show-applied-lldv-l8-trims.patch": "1ad9e1236ec1d53ca384327d63628c1a8da7ae7defa2e42785be1ce3617ed599",
     "packages/mediacenter/kodi/cb1-v2/0151-select-compatible-tv-led-timing.patch": "4d75efd359accdcfc9043e7f1829734716c2f72f85f2e798c780f51bdfe75233",
-    "packages/mediacenter/kodi/cb1-v2/0152-commit-hdr10plus-playback-timing-before-output-selection.patch": "81a185e779fe660715e8888469ab4f40db145c6360f938686fe034f8949a35e6"
+    "packages/mediacenter/kodi/cb1-v2/0152-commit-hdr10plus-playback-timing-before-output-selection.patch": "81a185e779fe660715e8888469ab4f40db145c6360f938686fe034f8949a35e6",
+    "packages/mediacenter/kodi/cb1-v2/0153-preserve-ddplus-iec-transport.patch": "c1e863a3643b8d12c4aafa74268800dd66a37fe948c18119efb1ab7222c641a4",
+    "packages/mediacenter/kodi/cb1-v2/0154-protect-ddplus-joc-and-dependent-groups.patch": "03aa2ebddde3ad35a304b9e2383308e53d8645172f9a0db2719c72f61afcd8ac"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

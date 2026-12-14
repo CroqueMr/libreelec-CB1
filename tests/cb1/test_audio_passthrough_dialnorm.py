@@ -37,7 +37,21 @@ int main(int argc, char** argv)
     const size_t consumed = parser.AddData(data.data() + pos, std::min(chunk, data.size() - pos),
                                            &packet, &packetSize);
     if (packetSize)
+    {
+      if (enabled('b'))
+      {
+        for (unsigned int shift = 0; shift < 32; shift += 8)
+          std::cout.put(static_cast<char>(packetSize >> shift));
+      }
+      if (enabled('i'))
+      {
+        const auto& stream = parser.GetStreamInfo();
+        for (unsigned int value : {stream.m_frameSize, stream.m_sampleRate})
+          for (unsigned int shift = 0; shift < 32; shift += 8)
+            std::cout.put(static_cast<char>(value >> shift));
+      }
       std::cout.write(reinterpret_cast<const char*>(packet), packetSize);
+    }
     assert(consumed || packetSize);
     pos += consumed;
     if (packetSize && enabled('l'))
@@ -218,6 +232,56 @@ class PassthroughDialnorm(unittest.TestCase):
         corrupt = bytearray(plain)
         corrupt[-1] ^= 1
         self.assertTrue(self.parse(bytes(corrupt) * 3, 'd').startswith(corrupt))
+
+    def test_joc_detection_survives_setting_refreshes(self):
+        plain = eac3_header()
+        joc = eac3_header(joc=True)
+        for chunk in (19, 67, 512):
+            with self.subTest(chunk=chunk):
+                disabled = self.parse(plain + joc + plain * 3, chunk=chunk)
+                self.assertEqual(self.parse(plain + joc + plain * 3, 'l', chunk), disabled)
+
+    def test_collect_all_eac3_dependents_before_passthrough(self):
+        frames = [eac3_header()]
+        for identifier in range(8):
+            dependent = bytearray(eac3_header(stream_type=1))
+            dependent[2] |= identifier << 3
+            if identifier == 7:
+                putbits(dependent, 50, 1, 1)  # Final dependent sets compre.
+                putbits(dependent, 62, 23, (1 << 22) | (1 << 16) | (1 << 8) | 16)
+            frames.append(seal_eac3(dependent))
+        group = b''.join(frames)
+        signal = group + eac3_header() * 3
+        for chunk in (19, 67, 512):
+            with self.subTest(chunk=chunk):
+                raw = self.parse(signal, 'b', chunk)
+                self.assertEqual(int.from_bytes(raw[:4], 'little'), len(group))
+                self.assertEqual(raw[4:4 + len(group)], group)
+                self.assertEqual(self.parse(signal, 'bd', chunk), raw)
+
+    def test_eac3_group_reports_actual_size_and_drains_final_dependent(self):
+        independent = eac3_header()
+        dependent = bytearray(eac3_header(stream_type=1))
+        putbits(dependent, 50, 1, 1)
+        group = independent + seal_eac3(dependent)
+        for chunk in (19, 67, 512):
+            with self.subTest(chunk=chunk):
+                output = self.parse(group, 'i', chunk)
+                self.assertEqual(int.from_bytes(output[:4], 'little'), len(group))
+                self.assertEqual(int.from_bytes(output[4:8], 'little'), 48000)
+                self.assertEqual(output[8:], group)
+
+    def test_half_rate_ac3_core_with_matching_eac3_dependent(self):
+        core = bytearray(128)
+        core[:7] = bytes((0x0b, 0x77, 0, 0, 0, 9 << 3, 0x40))
+        dependent = bytearray(eac3_header(stream_type=1))
+        putbits(dependent, 32, 4, 12)  # fscod=3 and fscod2=0: 24 kHz, six blocks.
+        putbits(dependent, 50, 1, 1)
+        group = bytes(core) + seal_eac3(dependent)
+        output = self.parse(group, 'i')
+        self.assertEqual(int.from_bytes(output[:4], 'little'), len(group))
+        self.assertEqual(int.from_bytes(output[4:8], 'little'), 24000)
+        self.assertEqual(output[8:], group)
 
     def test_eac3_rewrite_preserves_possible_protected_metadata(self):
         for block_code in range(4):
