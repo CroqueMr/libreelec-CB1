@@ -515,6 +515,69 @@ int main(void)
         dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
     }
     m->num_ext_blocks=ext_count;
+    // A single above-target RGB sample can be hidden by the 2x2 L1 reduction.
+    policy.mode=DVBRIDGE_MODE_MASTER_REFERENCE;
+    policy.master_ipt=false;
+    struct dvbridge_curve_config fixed={
+        .revision=id.revision,.source_hdr=true,.output_hdr10=true,.target_nits=10000,
+        .sdr_white_nits=203,.gamut=DVBRIDGE_GAMUT_BT2020,.profile_id=78,.profile_revision=1,
+        .hdr_mapping={.source_peak=4000,.target_peak=1000,.mode=PL_CB1_BASE_ST2094_10},
+        .adjust_dv_metadata=true,
+    };
+    const uint16_t ceiling=reference_static_ceiling(&fixed);
+    assert(ceiling>0 && ceiling<4095);
+    const unsigned targets[]={892,1500,3300};
+    for(size_t sample=0;sample<sizeof(targets)/sizeof(*targets);sample++){
+        struct dvbridge_curve_config rounding=fixed;
+        rounding.hdr_mapping.target_peak=targets[sample];
+        const double pq=linear_to_pq(targets[sample]/10000.0);
+        const double compact_sample=round(pq*65535.0)/65535.0;
+        const uint16_t emitted_l1=(uint16_t)floor(floor(fmax(pq,compact_sample)*100000+.5)/100000*4096+.5);
+        assert(reference_static_ceiling(&rounding)>=emitted_l1);
+        assert(reference_static_ceiling(&rounding)/4095.0>=pq);
+    }
+    pl_tex bounded_carrier=pl_tex_create(gpu,pl_tex_params(.w=3840,.h=2160,.renderable=true,
+                                       .format=pl_find_named_fmt(gpu,"rgba8")));
+    GLuint bounded_fbo=0;
+    assert(bounded_carrier && pl_opengl_unwrap(gpu,bounded_carrier,NULL,NULL,&bounded_fbo) && bounded_fbo);
+    for(unsigned frame=0;frame<7;frame++){
+        fixed.adjust_dv_metadata=frame!=4;
+        if(frame==5) {
+            fixed.profile_revision++;
+            fixed.hdr_mapping.mode=PL_CB1_BASE_HDR;
+            fixed.hdr_mapping.compressor=(struct pl_cb1_compressor){.threshold_nits=250,.ratio=4,.knee_stops=.5f};
+        }
+        if(frame==6)
+            fixed.processing=profile.processing;
+        id.picture++;
+        assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&fixed)
+               ==DVBRIDGE_DV_PENDING);
+        if(frame==0 || frame==2){
+            glFinish();
+            r->dv.delete_sync(r->dv.fence);
+            r->dv.fence=NULL;
+            const GLuint texture=pl_opengl_unwrap(gpu,r->rgb,NULL,NULL,NULL);
+            assert(texture);
+            const float spot[]={.82,0,0,1, 0,0,0,1, 0,0,0,1, 0,0,0,1};
+            GLint previous_texture;
+            glGetIntegerv(GL_TEXTURE_BINDING_2D,&previous_texture);
+            glBindTexture(GL_TEXTURE_2D,texture);
+            glTexSubImage2D(GL_TEXTURE_2D,0,0,0,2,2,GL_RGBA,GL_FLOAT,spot);
+            glBindTexture(GL_TEXTURE_2D,previous_texture);
+            assert(glGetError()==GL_NO_ERROR && dv_analyze(r,r->rgb));
+        }
+        assert(ready(r)==DVBRIDGE_DV_READY);
+        out=dvbridge_render_dv_policy_output(r);
+        assert(out && out->value.l1[1]<ceiling && out->value.container.hdr.max_luma==10000);
+        assert(out->value.source_pq[1]==(frame==1 || frame==5 ? ceiling : 4095));
+        if(frame!=0){
+            assert(dvbridge_render_dv_policy_resolve(r,bounded_carrier,bounded_fbo,false));
+            assert(dvbridge_render_dv_policy_commit(r,&id,bounded_carrier,out->resolve_serial));
+        }else dvbridge_render_dv_policy_cancel(r);
+        glFinish();
+        assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
+    }
+    pl_tex_destroy(gpu,&bounded_carrier);
     // Authored Adaptive uses the chosen Reference reconstruction and transports the Legacy L1.
     const struct dvbridge_curve_config adaptive={
         .revision=id.revision,.source_hdr=true,.output_hdr10=true,.target_nits=10000,

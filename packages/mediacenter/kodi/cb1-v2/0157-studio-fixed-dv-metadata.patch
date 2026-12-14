@@ -1,0 +1,167 @@
+From c496af6b70fb321c762a16766026528a77fccb8f Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 13:14:19 +0100
+Subject: [PATCH] kodi: enable DV metadata adjustment for fixed compression
+
+---
+ system/cb1-studio/index.html                  |  2 +-
+ system/cb1-studio/studio-language.js          | 18 ++++++++++++++++++
+ system/cb1-studio/studio.js                   |  7 ++++++-
+ xbmc/cores/VideoPlayer/CB1ProcessingService.h |  8 +++++---
+ xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h  |  6 +++---
+ xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h  |  4 ++--
+ 6 files changed, 35 insertions(+), 10 deletions(-)
+
+diff --git a/system/cb1-studio/index.html b/system/cb1-studio/index.html
+index 61a9af4..93d0972 100644
+--- a/system/cb1-studio/index.html
++++ b/system/cb1-studio/index.html
+@@ -143,7 +143,7 @@
+                        <span>Adjust Dolby Vision metadata</span>
+                        <input type="checkbox" id="adjust-dv-metadata" checked>
+                      </label>
+-                     <p>Use Adaptive HDR scene metadata on Dolby Vision TV-Led when no other adjustments are active.</p>
++                     <p id="dv-metadata-explanation">Use Adaptive HDR scene metadata on Dolby Vision TV-Led when no other adjustments are active.</p>
+                    </div>
+                   <div class="base-picker">
+                     <button id="base-curve" type="button" class="filter-toggle" data-filter-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="base-curve-options" aria-describedby="base-curve-status"><span></span></button>
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index e41fe80..4235cc0 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -32,9 +32,27 @@ for (const [locale, [name, label, help]] of Object.entries({
+   'Adjust Dolby Vision metadata': label,
+   'Use Adaptive HDR scene metadata on Dolby Vision TV-Led when no other adjustments are active.': help,
+ });
++for (const [locale, text] of Object.entries({
++  de_de: "Meldet den Profilspitzenwert, solange alle Ausgabepixel darunter liegen. Weitere Anpassungen verwenden Standardmetadaten.",
++  es_es: "Declara el pico del perfil si todos los píxeles de salida lo respetan. Los demás ajustes usan los metadatos estándar.",
++  it_it: "Dichiara il picco del profilo se tutti i pixel in uscita lo rispettano. Le altre regolazioni usano i metadati standard.",
++  ja_jp: "すべての出力ピクセルが上限内に収まる場合にプロファイルのピークを通知します。追加調整時は標準メタデータを使用します。",
++  ko_kr: "모든 출력 픽셀이 한도 이내일 때 프로필 피크를 알립니다. 추가 조정 시 표준 메타데이터를 사용합니다.",
++  nl_nl: "Declareert de profielpiek zolang alle uitvoerpixels erbinnen vallen. Extra aanpassingen gebruiken standaardmetadata.",
++  pl_pl: "Zgłasza szczyt profilu, jeśli wszystkie piksele wyjściowe mieszczą się w limicie. Dodatkowe korekty używają standardowych metadanych.",
++  pt_br: "Declara o pico do perfil se todos os pixels de saída respeitarem o limite. Ajustes adicionais usam os metadados padrão.",
++  pt_pt: "Declara o pico do perfil se todos os píxeis de saída respeitarem o limite. Ajustes adicionais utilizam os metadados padrão.",
++  ru_ru: "Указывает пик профиля, если все выходные пиксели укладываются в предел. При дополнительных настройках используются стандартные метаданные.",
++  tr_tr: "Tüm çıkış pikselleri sınırı aşmıyorsa profil tepe değerini bildirir. Ek ayarlar standart meta verileri kullanır.",
++  zh_cn: "当所有输出像素均未超出上限时，声明配置文件的峰值。额外调整使用标准元数据。",
++  zh_tw: "當所有輸出像素均未超出上限時，宣告設定檔的峰值。額外調整使用標準中繼資料。",
++  hu_hu: "A profil csúcsértékét jelzi, ha minden kimeneti képpont a határon belül marad. További korrekcióknál szabványos metaadatokat használ.",
++})) studioTranslations[locale]["Declare the profile peak in Dolby Vision TV-Led when every output pixel fits. Additional adjustments use standard metadata."]=text;
+ const studioFrenchAdjustments = {
+   'Dolby Vision metadata':'Métadonnées Dolby Vision',
+   'Adjust Dolby Vision metadata':'Ajuster les métadonnées Dolby Vision',
++  'Declare the profile peak in Dolby Vision TV-Led when every output pixel fits. Additional adjustments use standard metadata.':
++    'Déclare le pic du profil en Dolby Vision TV-Led tant que les pixels le respectent. Avec d’autres ajustements, les métadonnées standard s’appliquent.',
+   'Use Adaptive HDR scene metadata on Dolby Vision TV-Led when no other adjustments are active.':
+     'Utilise les métadonnées de scène Adaptive HDR en Dolby Vision TV-Led si aucun autre ajustement n’est actif.',
+   'Input peak':'Pic d’entrée', 'Input peak mode':'Mode du pic d’entrée',
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 977ec73..4aec6d1 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -1146,7 +1146,12 @@ function startStudio() {
+     icon.hidden=!hasTonal();
+     $('output-controls').classList.toggle('dynamic-base',isDynamicBase(key));
+     $('dynamic-base-label').hidden=!isDynamicBase(key);
+-    dvMetadataOptions.hidden=key!==adaptativeHdr||!baseOptions.some(b=>b?.key===key&&b.dvMetadata);
++    dvMetadataOptions.hidden=!baseOptions.some(b=>b?.key===key&&b.dvMetadata);
++    const dvExplanation=$('dv-metadata-explanation');
++    const dvHelp=t(key===adaptativeHdr?
++      'Use Adaptive HDR scene metadata on Dolby Vision TV-Led when no other adjustments are active.':
++      'Declare the profile peak in Dolby Vision TV-Led when every output pixel fits. Additional adjustments use standard metadata.');
++    if(dvExplanation.textContent!==dvHelp)dvExplanation.textContent=dvHelp;
+     dvMetadataCheckbox.disabled=dvMetadataOptions.hidden||toneLocked();
+     dvMetadataCheckbox.checked=draft.adjustDvMetadata!==false;
+     if(dvMetadataOptions.hidden&&dvMetadataHelp.matches(':popover-open'))dvMetadataHelp.hidePopover();
+diff --git a/xbmc/cores/VideoPlayer/CB1ProcessingService.h b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+index 3259c00..cdfe54e 100644
+--- a/xbmc/cores/VideoPlayer/CB1ProcessingService.h
++++ b/xbmc/cores/VideoPlayer/CB1ProcessingService.h
+@@ -431,6 +431,8 @@ private:
+           addBase("sdr-to-hdr", "CB1 Custom Expansion");
+           addBase("conversion-identity", "None");
+         }
++        const bool dvMetadata = draft.route == ToneCurves::Route::HdrToHdr10 &&
++            (!circuit || ToneCurves::SupportsDvMetadataAdjustment(*circuit));
+         if (draft.route == ToneCurves::Route::HdrToHdr10 || draft.route == ToneCurves::Route::SdrToSdr)
+         {
+           const bool supported = !circuit || ToneCurves::SupportsHdrBaseMapping(*circuit);
+@@ -438,20 +440,20 @@ private:
+           response["bases"].push_back({{"key", "hdr-peak-expansion"}, {"label", "CB1 Custom Expansion"},
+               {"enabled", supported}, {"reason", reason}});
+           response["bases"].push_back({{"key", "hdr-compressor"}, {"label", "CB1 Custom Compression"},
+-              {"enabled", supported}, {"reason", reason}});
++              {"enabled", supported}, {"reason", reason}, {"dvMetadata", dvMetadata}});
+         }
+         if (draft.route != ToneCurves::Route::SdrToHdr10)
+         {
+           const bool supported = !circuit || ToneCurves::SupportsSt2094Base(*circuit);
+           response["bases"].push_back({{"key", "st2094-10"}, {"label", "SMPTE ST 2094-10"},
+-              {"enabled", supported}, {"reason", supported ? "" : "Requires a compatible playback circuit."}});
++              {"enabled", supported}, {"reason", supported ? "" : "Requires a compatible playback circuit."},
++              {"dvMetadata", dvMetadata}});
+           addBase("libplacebo-compression", "Libplacebo Compression");
+           addBase("dynamic-compression", "CB1 Compression");
+         }
+         if (draft.route == ToneCurves::Route::HdrToHdr10)
+         {
+           const bool expansion = !circuit || ToneCurves::SupportsDynamicExpansion(*circuit);
+-          const bool dvMetadata = !circuit || ToneCurves::SupportsAdaptiveDvMetadata(*circuit);
+           const bool adaptive = expansion || dvMetadata;
+           constexpr auto unavailable = "Requires a compatible playback circuit.";
+           response["bases"].push_back({{"key", "cb1-adaptative-hdr"}, {"label", "CB1 Adaptative HDR"},
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index a6fa74f..5faa81f 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -423,7 +423,7 @@ inline bool SupportsDynamicExpansion(CurveCircuit circuit)
+   return circuit == CurveCircuit::Hdr10Native;
+ }
+ 
+-inline bool SupportsAdaptiveDvMetadata(CurveCircuit circuit)
++inline bool SupportsDvMetadataAdjustment(CurveCircuit circuit)
+ {
+   return circuit == CurveCircuit::DvToDvReference || circuit == CurveCircuit::DvToDvMaster;
+ }
+@@ -431,7 +431,7 @@ inline bool SupportsAdaptiveDvMetadata(CurveCircuit circuit)
+ inline bool SupportsDynamicExpansion(CurveCircuit circuit, const Curve& curve)
+ {
+   return SupportsDynamicExpansion(circuit) ||
+-      (curve.advanced->baseCurve == BaseCurve::AdaptativeHdr && SupportsAdaptiveDvMetadata(circuit));
++      (curve.advanced->baseCurve == BaseCurve::AdaptativeHdr && SupportsDvMetadataAdjustment(circuit));
+ }
+ 
+ inline bool HasDynamicBase(const Curve& curve)
+@@ -449,7 +449,7 @@ inline bool HasSt2094Base(const Curve& curve)
+ inline bool SupportsSt2094Base(CurveCircuit circuit)
+ {
+   return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::DvToHdr10 ||
+-      circuit == CurveCircuit::DvToHdr10Calibrated || circuit == CurveCircuit::DvToLldv ||
++      SupportsDvMetadataAdjustment(circuit) || circuit == CurveCircuit::DvToHdr10Calibrated || circuit == CurveCircuit::DvToLldv ||
+       circuit == CurveCircuit::Hdr10ToSdr || circuit == CurveCircuit::Hdr10PlusToSdr ||
+       circuit == CurveCircuit::DvToSdr || circuit == CurveCircuit::HlgToSdr ||
+       circuit == CurveCircuit::SdrRendering || circuit == CurveCircuit::SdrDefault;
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+index 6903c60..78fab20 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveRuntime.h
+@@ -209,7 +209,7 @@ inline bool ApplyCurvePoints(CB1::Processing::Config& config, const Curve& curve
+   if (curve.tweaks.Get(Processing::Tweak::Mapping) != 0 &&
+       config.output_hdr10 && config.target_nits == 10000)
+     config.processing_target_nits = curve.targetNits;
+-  config.adjust_dv_metadata = curve.adjustDvMetadata && SupportsAdaptiveDvMetadata(*selected);
++  config.adjust_dv_metadata = curve.adjustDvMetadata && SupportsDvMetadataAdjustment(*selected);
+   config.profile_id = curve.id;
+   config.profile_revision = curve.revision;
+   config.num_points = curve.curveEnabled ? curve.points.size() : 0;
+@@ -513,7 +513,7 @@ public:
+     const auto* signature = Describe(circuit);
+     if (!signature)
+       return std::nullopt;
+-    if (SupportsAdaptiveDvMetadata(circuit))
++    if (SupportsDvMetadataAdjustment(circuit))
+       config.adaptive_display = {0, static_cast<dvbridge_panel>(preferences.panel),
+           preferences.gamut ? static_cast<dvbridge_gamut>(preferences.gamut) : DVBRIDGE_GAMUT_BT2020};
+     if (preferences.studioDraft.profile &&
