@@ -819,7 +819,7 @@
     "tests/cb1/test_matroska_rpu_carriage.py": "3948a35278902c9b6584e73c405d08d8e2b3ea129341009ae1ba4cdacc398f11",
     "tests/cb1/test_mel_reference_history.py": "037f9020ba75efa6c0a01de983bf9ba8701a7d9b40a0c836a3260497b4e443c8",
     "tests/cb1/test_mixed_pq_gui.py": "45b2564a7f8e76c31991f5eac19079265512c155979175e5d0eb439aa5507b43",
-    "tests/cb1/test_mode_hold.py": "08312c0ee96f6d16422f5acd81447c0ecc2ae53d9a6ce95ae5f751eae84d190c",
+    "tests/cb1/test_mode_hold.py": "eb31bbafcb83e8d5778501a02f710ec96f939c61d39db0a62fdb017a4c3b41bd",
     "tests/cb1/test_mt7925_roc.py": "ebd1df398e41d912fc018d97b269ffa2b11ac10fb1d9ef79ce89ebdaa5426cf9",
     "tests/cb1/test_mvc_cadence.py": "5cc7b922e99324abb6cf2e7b9bd7f997c53d33a72db23d70c1b2da2ffbadb273",
     "tests/cb1/test_native_curve_handoff.py": "e45d399002aaa67fdc4cc4acafe6e242e0b4415dc1acd38cb2731979bf571b32",
@@ -1029,7 +1029,8 @@
     "packages/mediacenter/kodi/cb1-v2/0149-nvidia-lldv-startup-fallback.patch": "375326ecaeaf8b68c31f4083014ed31a41d85050ff39b227a4f0046dcc09c97c",
     "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b",
     "packages/mediacenter/kodi/cb1-v2/0150-show-applied-lldv-l8-trims.patch": "1ad9e1236ec1d53ca384327d63628c1a8da7ae7defa2e42785be1ce3617ed599",
-    "packages/mediacenter/kodi/cb1-v2/0151-select-compatible-tv-led-timing.patch": "4d75efd359accdcfc9043e7f1829734716c2f72f85f2e798c780f51bdfe75233"
+    "packages/mediacenter/kodi/cb1-v2/0151-select-compatible-tv-led-timing.patch": "4d75efd359accdcfc9043e7f1829734716c2f72f85f2e798c780f51bdfe75233",
+    "packages/mediacenter/kodi/cb1-v2/0152-commit-hdr10plus-playback-timing-before-output-selection.patch": "81a185e779fe660715e8888469ab4f40db145c6360f938686fe034f8949a35e6"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

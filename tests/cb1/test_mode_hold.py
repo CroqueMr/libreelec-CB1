@@ -557,6 +557,12 @@ int main(){Window w;w.present(false,false);assert(w.audio.resets==1 && !w.m_disp
     def test_held_start_does_not_queue_an_unpresented_egl_buffer(self):
         method=body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
                     'bool CWinSystemGbmGLESContext::SetFullScreen(')
+        player=(TREE/'xbmc/cores/VideoPlayer/VideoPlayer.cpp').read_text()
+        start=player.index('        using HDRSignal = DVBRIDGE::NativeHDRSignal;',
+                           player.index('const bool nativeDV = !hint.preferHybridHDR10Plus'))
+        end=player.index('#endif', start)
+        preferences=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
+        hdr10_mode=body(preferences, 'HDR10SourceMode HDR10Mode(')
         program=r'''
 #define HAVE_DVBRIDGE
 #include "ModeChangeHold.h"
@@ -568,7 +574,7 @@ int main(){Window w;w.present(false,false);assert(w.audio.resets==1 && !w.m_disp
 #include <stdexcept>
 #include <string>
 using namespace KODI::WINDOWING::GBM;
-struct RESOLUTION_INFO {int iWidth=3840,iHeight=2160,dwFlags=0; std::string strId="mode";};
+struct RESOLUTION_INFO {int iWidth=3840,iHeight=2160,dwFlags=0; std::string strId="mode"; double rate=23.976;};
 using RESOLUTION=int;
 constexpr int D3DPRESENTFLAG_MODE3DSBS=1,D3DPRESENTFLAG_MODE3DTB=2,LOGERROR=0,LOGDEBUG=1,LOGINFO=2;
 struct CLog {template<class... T> static void Log(T...) {}};
@@ -579,14 +585,40 @@ namespace DVBRIDGE {
  std::atomic<NativeHDRSignal> modeChangeNativeHDR{NativeHDRSignal::None};
  inline thread_local std::optional<int> guiModeChangeResolution;
  int DiagnosticNowMs(){return 0;}
+ enum class HDR10SourceMode {Native, HDR10PlusPassthrough, HDR10PlusDV, SDR};
+ struct Preferences {
+   HDR10SourceMode hdr10Source=HDR10SourceMode::Native,hdr10PlusSource=HDR10SourceMode::Native;
+   HDR10SourceMode hlgSource=HDR10SourceMode::Native;
+   HDR10SourceMode HDR10Mode(bool hdr10Plus) const HDR10_MODE
+   HDR10SourceMode HLGMode() const { return hlgSource; }
+ } current;
+ Preferences FrameOutputSettings(bool=false,bool hlg=false) {
+   auto copy=current;
+   if (hlg) copy.hdr10Source=copy.HLGMode();
+   return copy;
+ }
 }
 struct CDisplaySettings {
  static CDisplaySettings& GetInstance(){static CDisplaySettings value;return value;}
  RESOLUTION_INFO GetResolutionInfo(RESOLUTION) const{return {};}
 };
+enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HLG};
+constexpr int AVCOL_TRC_UNSPECIFIED=0, AVCOL_TRC_BT709=1;
+constexpr int AV_CODEC_ID_HEVC=1,AV_CODEC_ID_AV1=2,AV_CODEC_ID_VP9=3;
+struct Hint {
+ StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;
+ int colorTransferCharacteristic=AVCOL_TRC_UNSPECIFIED,codec=AV_CODEC_ID_HEVC;
+ struct {int dv_profile=0;} dovi;
+ bool interlaced=false;
+ std::string stereo_mode;
+};
 struct Base {virtual ~Base()=default;};
 struct CDRMAtomic:Base {bool IsSelectedModeCommitted()const{return true;}};
-struct CWinSystemGbm {int commits=0; bool SetFullScreen(bool,RESOLUTION_INFO&,bool){++commits;return true;}};
+struct CWinSystemGbm {
+ int commits=0;
+ double rate=120;
+ bool SetFullScreen(bool,RESOLUTION_INFO& res,bool){++commits;rate=res.rate;return true;}
+};
 struct CRenderSystemGLES {static void ResetRenderSystem(int,int){}};
 struct EGL {int swaps=0;bool TrySwapBuffers(){++swaps;return true;}};
 struct Gfx {void SetStereoMode(RenderStereoMode){}};
@@ -609,10 +641,15 @@ struct Window:CWinSystemGbm,CRenderSystemGLES {
  bool HoldCB1Mode(RESOLUTION_INFO&){return held;}
  bool EndDVBridge(){return true;} bool RetireDVContext(){return true;}
  bool PrepareNvidiaModeRestore(const RESOLUTION_INFO&) {return true;}
- bool SupportsDVOutputMode(){return true;}
+ bool SupportsDVOutputMode(){return nativeDVAvailable;}
  bool CreateNewWindow(const char*,bool,RESOLUTION_INFO&){return true;}
  Gfx& GetGfxContext(){static Gfx gfx;return gfx;}
- void RefreshDVOutputCapabilities(){}
+ bool nativeDVAvailable=true,acceptsDV=true;
+ void RefreshDVOutputCapabilities(){nativeDVAvailable=acceptsDV && rate==23.976;}
+ void open(Hint hint, RESOLUTION res) {
+   const bool nativeDV=false;
+   OPENING_SIGNAL
+ }
  bool set(bool fullScreen,RESOLUTION_INFO& res,bool blankOtherDisplays) METHOD
 };
 int main(){
@@ -635,11 +672,50 @@ int main(){
  Window unknown;
  assert(unknown.set(true,res,false));
  assert(unknown.m_modeHold.AwaitsOrdinaryPicture() && unknown.commits==0);
+ using Mode=DVBRIDGE::HDR10SourceMode;
+ for (bool supported : {true,false}) {
+   Window conversion;
+   conversion.nativeDVAvailable=false;
+   conversion.acceptsDV=supported;
+   DVBRIDGE::current.hdr10PlusSource=Mode::HDR10PlusDV;
+   conversion.open({},38);
+   assert(conversion.rate==120 && !conversion.nativeDVAvailable);
+   assert(conversion.set(true,res,false));
+   assert(conversion.commits==1 && conversion.rate==23.976);
+   assert(conversion.nativeDVAvailable==supported);
+   assert(conversion.m_modeHold.Holding()==CModeChangeHold::Kind::NONE);
+   assert(DVBRIDGE::current.hdr10Source==Mode::Native);
+
+   Hint sdr;
+   sdr.hdrType=StreamHdrType::HDR_TYPE_NONE;
+   sdr.colorTransferCharacteristic=AVCOL_TRC_BT709;
+   conversion.open(sdr,38);
+   assert(conversion.set(true,res,false));
+   assert(conversion.commits==2 && conversion.m_modeHold.Holding()==CModeChangeHold::Kind::NONE);
+
+   // A conservative commit also keeps plain HDR10 playable with mixed settings.
+   conversion.open({},38);
+   assert(conversion.set(true,res,false) && conversion.commits==3);
+ }
+ for (Mode plus : {Mode::Native,Mode::HDR10PlusPassthrough}) {
+   Window ordinary;
+   DVBRIDGE::current.hdr10PlusSource=plus;
+   ordinary.open({},38);
+   assert(ordinary.set(true,res,false));
+   assert(ordinary.commits==0 && ordinary.m_modeHold.AwaitsOrdinaryPicture());
+ }
+ Window nativeHlg;
+ nativeHlg.hdr.hlg=true;
+ DVBRIDGE::current.hdr10PlusSource=Mode::HDR10PlusDV;
+ Hint hlgHint;
+ hlgHint.hdrType=StreamHdrType::HDR_TYPE_HLG;
+ nativeHlg.open(hlgHint,38);
+ assert(nativeHlg.set(true,res,false) && nativeHlg.commits==0);
  CServiceBroker::GetSettingsComponent()->enabled=false;
  assert(hlg.set(true,res,false));
  assert(hlg.m_eglContext.swaps==2 && hlg.commits==2);
 }
-'''.replace('METHOD',method)
+'''.replace('METHOD',method).replace('HDR10_MODE',hdr10_mode).replace('OPENING_SIGNAL',player[start:end])
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary); (root/'test.cpp').write_text(program)
             build=subprocess.run(['c++','-std=c++20','-I'+str(TREE/'xbmc'),
