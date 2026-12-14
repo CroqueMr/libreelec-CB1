@@ -1,0 +1,167 @@
+From 526a78befc0221cf4fd397490738269473366936 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 19:23:33 +0100
+Subject: [PATCH] kodi: use the NVIDIA deep surface for HDR10 menus
+
+NVIDIA GBM can expose only 8-bit and FP16 windows. Reuse the guarded
+FP16 path for HDR10 menus and copy the GUI to a matching texture
+before PQ conversion. Keep the required Dolby formats unchanged.
+---
+ xbmc/windowing/gbm/GuiOutputPicture.cpp       | 13 +++++++----
+ xbmc/windowing/gbm/GuiOutputPicture.h         |  4 +++-
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 23 ++++++++++++++++---
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.h   |  2 ++
+ 4 files changed, 33 insertions(+), 9 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/GuiOutputPicture.cpp b/xbmc/windowing/gbm/GuiOutputPicture.cpp
+index 7474ea6..f11f659 100644
+--- a/xbmc/windowing/gbm/GuiOutputPicture.cpp
++++ b/xbmc/windowing/gbm/GuiOutputPicture.cpp
+@@ -216,7 +216,7 @@ bool CGuiOutputPicture::Prepare(bool gles)
+ }
+ 
+ bool CGuiOutputPicture::Render(int width, int height, unsigned whiteNits, bool limited,
+-                               unsigned framebuffer, bool flip, float linearScale)
++                               bool floating, unsigned framebuffer, bool flip, float linearScale)
+ {
+   if (!m_program || width <= 0 || height <= 0 || glGetError() != GL_NO_ERROR)
+     return false;
+@@ -235,11 +235,14 @@ bool CGuiOutputPicture::Render(int width, int height, unsigned whiteNits, bool l
+   glBindSampler(0, 0);
+   glBindTexture(GL_TEXTURE_2D, m_input);
+   glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+-  if (m_width != width || m_height != height)
++  if (m_width != width || m_height != height || m_floatInput != floating)
+   {
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
++    // GLES requires matching component types for copies from a floating-point window.
++    glTexImage2D(GL_TEXTURE_2D, 0, floating ? GL_RGBA16F : GL_RGBA8, width, height, 0,
++                 GL_RGBA, floating ? GL_HALF_FLOAT : GL_UNSIGNED_BYTE, nullptr);
++    m_floatInput = floating;
+     m_width = width;
+     m_height = height;
+   }
+@@ -324,7 +327,7 @@ bool CGuiOutputPicture::RenderTVLed(int width, int height, unsigned whiteNits, b
+   if (!m_packer)
+     m_packer = dvbridge_gl_packer_create(DVBRIDGE_VERTEX, DVBRIDGE_FRAGMENT);
+   return m_packer && PrepareIntermediate(width, height) &&
+-      Render(width, height, whiteNits, limited, m_pqFB, true) &&
++      Render(width, height, whiteNits, limited, false, m_pqFB, true) &&
+       // The OpenGL backbuffer origin is bottom left; metadata starts at display top left.
+       dvbridge_gl_pack(m_packer, m_pqTexture, 0, width, height, m_packets.data(), m_packetCount, true);
+ }
+@@ -347,7 +350,7 @@ bool CGuiOutputPicture::RenderPlayerLed(int width, int height, unsigned whiteNit
+   policy.mode = DVBRIDGE_MODE_PLAYER_LED;
+   policy.tv = {peakNits, DVBRIDGE_PANEL_UNSET, DVBRIDGE_GAMUT_BT2020};
+   const float scale = static_cast<float>(std::min<double>(whiteNits, peakNits) / peakNits);
+-  if (!Render(width, height, whiteNits, limited, m_pqFB, false, scale))
++  if (!Render(width, height, whiteNits, limited, false, m_pqFB, false, scale))
+     return false;
+ 
+   const auto gpu = m_playerLed->gl->gpu;
+diff --git a/xbmc/windowing/gbm/GuiOutputPicture.h b/xbmc/windowing/gbm/GuiOutputPicture.h
+index 611e8bb..3085a25 100644
+--- a/xbmc/windowing/gbm/GuiOutputPicture.h
++++ b/xbmc/windowing/gbm/GuiOutputPicture.h
+@@ -18,7 +18,8 @@ public:
+   CGuiOutputPicture& operator=(const CGuiOutputPicture&) = delete;
+ 
+   bool Prepare(bool gles);
+-  bool Render(int width, int height, unsigned whiteNits, bool limited, unsigned framebuffer = 0, bool flip = false, float linearScale = 0);
++  bool Render(int width, int height, unsigned whiteNits, bool limited, bool floating = false,
++              unsigned framebuffer = 0, bool flip = false, float linearScale = 0);
+   bool RenderTVLed(int width, int height, unsigned whiteNits, bool limited);
+   bool RenderPlayerLed(int width, int height, unsigned whiteNits, bool limited,
+                        double peakNits, unsigned scanoutBits, unsigned transportBits);
+@@ -37,6 +38,7 @@ private:
+   int m_pqWidth{}, m_pqHeight{};
+   unsigned m_pqFormat{};
+   int m_width{}, m_height{};
++  bool m_floatInput{};
+   int m_inputRange{-1}, m_outputRange{-1}, m_white{-1}, m_flip{-1}, m_linearScale{-1};
+ };
+ } // namespace KODI::WINDOWING::GBM
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+index 8b7a898..3f9007b 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+@@ -72,6 +72,9 @@ bool CWinSystemGbmEGLContext::InitWindowSystemEGL(EGLint renderableType, EGLint
+   m_lldvRgb16Visual = dvBridgeApi &&
+       m_eglContext.ChooseConfig(renderableType, DRM_FORMAT_ABGR16161616, false, 16, false, true);
+ 
++  m_guiFloatVisual = UsesNvidiaGbm() && renderableType == EGL_OPENGL_ES3_BIT &&
++      m_eglContext.ChooseConfig(renderableType, DRM_FORMAT_ABGR16161616F, false, 16, true, true);
++
+   if (!ChooseEGLConfig(renderableType))
+   {
+     m_eglContext.Destroy();
+@@ -440,6 +443,15 @@ GuiOutputChoice CWinSystemGbmEGLContext::GuiOutputPreference() const
+   return CGuiOutputState::Valid(choice) ? choice : GuiOutputChoice{};
+ }
+ 
++bool CWinSystemGbmEGLContext::GuiHDRFloatUsable() const
++{
++  // NVIDIA GBM may expose FP16 as its only deep EGL window surface.
++  if (!m_guiFloatVisual || !FloatOutputUsable())
++    return false;
++  const auto* plane = m_DRM->GetGuiPlane();
++  return plane && plane->SupportsFormat(DRM_FORMAT_ABGR16161616F);
++}
++
+ const char* CWinSystemGbmEGLContext::GuiOutputUnavailable(GuiOutputFormat format) const
+ {
+   if (format == GuiOutputFormat::SDR)
+@@ -480,7 +492,8 @@ const char* CWinSystemGbmEGLContext::GuiOutputUnavailable(GuiOutputFormat format
+       return "gui-output-lldv-unsupported";
+     return nullptr;
+   }
+-  if (!GuiHDR10SignalSupported(m_guiDolbyState.Before("max bpc")) || !HasLldvRgb10Scanout())
++  if (!GuiHDR10SignalSupported(m_guiDolbyState.Before("max bpc")) ||
++      (!HasLldvRgb10Scanout() && !GuiHDRFloatUsable()))
+     return "gui-output-hdr10-unsupported";
+   return nullptr;
+ }
+@@ -717,7 +730,10 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+       choice.format == GuiOutputFormat::HDR10 ? 10 :
+       (m_guiSDRRestoreFailures == 1 && display == m_guiOutputDisplay ? GetOutputBitDepth() : 8);
+   const bool prepared = (choice.format == GuiOutputFormat::SDR || m_guiOutputPicture.Prepare(gles)) &&
+-                        SetVideoOutputDepth(nullptr, depth) && GetOutputBitDepth() == depth;
++                        SetVideoOutputDepth(nullptr, depth) &&
++                        (GetOutputBitDepth() == depth ||
++                         (choice.format == GuiOutputFormat::HDR10 && HasFloatOutput() &&
++                          GuiHDRFloatUsable()));
+   UseDVOutputSurfaceTransaction(false);
+   if (!prepared)
+   {
+@@ -796,7 +812,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+     return !stageHDR || colorspace.has_value();
+   };
+   const bool encoded = transport &&
+-      (!hdr || m_guiOutputPicture.Render(m_nWidth, m_nHeight, choice->whiteNits, limited)) &&
++      (!hdr || m_guiOutputPicture.Render(m_nWidth, m_nHeight, choice->whiteNits, limited,
++                                          HasFloatOutput())) &&
+       (!tvLed || m_guiOutputPicture.RenderTVLed(m_nWidth, m_nHeight, choice->whiteNits, limited)) &&
+       (!playerLed || m_guiOutputPicture.RenderPlayerLed(m_nWidth, m_nHeight, choice->whiteNits,
+           limited, m_guiLldvPeak, m_guiLldvFrame.rgbScanoutBits,
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+index e27379f..d0a6acf 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+@@ -84,6 +84,7 @@ protected:
+   bool InitWindowSystemEGL(EGLint renderableType, EGLint apiType);
+   bool ChooseEGLConfig(EGLint renderableType, int bitDepth = 8);
+   bool FloatOutputUsable() const;
++  bool GuiHDRFloatUsable() const;
+   unsigned HDR10Reference42212Depth() const;
+   bool RejectHDR10Reference42212(bool requested);
+   std::optional<std::pair<uint64_t, std::string>> m_hdr10Reference42212Rejected;
+@@ -92,6 +93,7 @@ protected:
+   void CheckFloatOutput(bool accepted);
+   bool m_floatOutputBlocked{}, m_nativeSDRDeepSurfaceBlocked{};
+   bool m_lldvRgb16Visual{};
++  bool m_guiFloatVisual{};
+   std::vector<uint32_t> m_lldvRgb10Visuals;
+   std::unique_ptr<VideoPicture> m_floatOutputPicture;
+   virtual bool CreateContext() = 0;

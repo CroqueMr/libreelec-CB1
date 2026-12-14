@@ -150,6 +150,7 @@ struct W {
  bool NativeCurveFrameCurrent()const CURRENT
  void AbandonNativeToneCurveFrame() ABANDON
  bool RejectNativeToneCurve(uint64_t generation,uint64_t selectionRevision) REJECT
+ void TickGuiOutput(){}
  void BeginFrame(){ BEGIN }
  void Present(int& flips){ PRESENT ++flips; }
  bool CanPresentNativeCurve() CAN

@@ -247,6 +247,8 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES{
  void PresentFrame(bool,bool){if(!held){++commits;m_cb1FramePending=m_dvFrame=false;}}
  void BeginDeferredOrdinaryVideo(){}
  void BindNativePascalHDRFramebuffer(){}
+ void TickGuiOutput(){}
+ void PrepareGuiOutput(bool gles){assert(gles && !m_cb1FramePending);}
  bool BeginRender() @BEGIN@
 };
 struct CGUIWindow{void Process(unsigned,CDirtyRegionList&){dirty|=animated;}};
