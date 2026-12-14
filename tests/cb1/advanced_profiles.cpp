@@ -359,6 +359,30 @@ int main(int argc,char** argv)
       assert(std::abs(point[1]-pl_cb1_hdr_mapping_sample(mapping,point[0]))<.001f);
     assert(std::abs(pl_cb1_hdr_mapping_sample(mapping,peak)-p.targetNits)<.01f);
   }
+  {
+    Curve p;
+    p.name="SDR LLDV preview";
+    p.curveEnabled=false;
+    p.route=Route::SdrToHdr10;
+    p.targetNits=600;
+    p.advanced.emplace();
+    p.advanced->conversionPreset=true;
+    p.advanced->tonalRanges.emplace();
+    p.advanced->baseCurve=BaseCurve::SdrSoftExpansion;
+    const auto circuit=CurveCircuit::SdrToLldv;
+    const auto soft=SampleAdvancedQuick(p,.005f,203,32,1000,circuit);
+    assert(soft && soft->resolvedPeak==600);
+    assert(std::abs(soft->basePoints.back()[1]-600)<.01f);
+    p.targetNits=1000;
+    p.advanced->baseCurve=BaseCurve::SdrExtendedExpansion;
+    const auto extended=SampleAdvancedQuick(p,.005f,203,32,600,circuit);
+    assert(extended && extended->resolvedPeak==600);
+    assert(std::abs(extended->basePoints.back()[1]-600)<.01f);
+    p.advanced->baseCurve=BaseCurve::Bt2446AInverse;
+    assert(ConversionOutputPeak(p,600,circuit)==0);
+    assert(!SampleAdvancedQuick(p,.005f,203,32,600,circuit));
+    assert(SampleAdvancedQuick(p,.005f,203,32,1000,circuit));
+  }
   pl_cb1_hdr_mapping fits{1000,2000,0,{},PL_CB1_BASE_ST2094_10};
   assert(pl_cb1_hdr_mapping_sample(fits,800)==800);
   assert(pl_cb1_hdr_mapping_sample(fits,3000)==2000);

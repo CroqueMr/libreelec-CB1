@@ -15,6 +15,7 @@ class DolbyVisionOutput(unittest.TestCase):
             source.write_text(r"""
 #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
 #include <cassert>
+#include <tuple>
 using namespace DVBRIDGE;
 using namespace CB1::ToneCurves;
 int main()
@@ -38,9 +39,11 @@ int main()
          == (std::vector<int>{3, 4, 5, 6, 7, 8}));
   assert(VisiblePlaybackChoiceIndices(PlaybackChoices(CurveSource::Dv, true), false, T::TVLed)
          == (std::vector<int>{0, 1, 3, 4, 5, 6, 7}));
-  for (const auto& [source, selector] : {
-      std::pair{CurveSource::Hdr10, HDR10_LLDV}, std::pair{CurveSource::Hdr10Plus, HDR10PLUS_LLDV},
-      std::pair{CurveSource::Hlg, HLG_LLDV}, std::pair{CurveSource::Sdr, SDR_LLDV}})
+  for (const auto& [source, selector, circuit] : {
+      std::tuple{CurveSource::Hdr10, HDR10_LLDV, CurveCircuit::Hdr10ToLldv},
+      std::tuple{CurveSource::Hdr10Plus, HDR10PLUS_LLDV, CurveCircuit::Hdr10PlusToLldv},
+      std::tuple{CurveSource::Hlg, HLG_LLDV, CurveCircuit::HlgToLldv},
+      std::tuple{CurveSource::Sdr, SDR_LLDV, CurveCircuit::SdrToLldv}})
   {
     const auto choices = PlaybackChoices(source, true);
     unsigned converted = 0;
@@ -48,7 +51,7 @@ int main()
     {
       const auto& choice = choices[i];
       if (ChoiceTransport(choice) == T::Auto) continue;
-      assert(ChoiceTransport(choice) == T::LLDV && choice.output == selector && !choice.circuit);
+      assert(ChoiceTransport(choice) == T::LLDV && choice.output == selector && choice.circuit==circuit);
       ++converted;
     }
     assert(converted == 1);

@@ -14,15 +14,22 @@ int main(int argc, char** argv)
   for (const auto& choice : PLAYBACK_CHOICES)
   {
     assert(FindPlaybackChoice(choice.source, choice.output, choice.method) == &choice);
-    if (VisibleCurve(choice.circuit)) ++active;
-    else if (choice.adaptive) ++adaptive;
+    if (const auto circuit = VisibleCurve(choice.circuit))
+    {
+      ++active;
+      if (*circuit >= CurveCircuit::SdrToLldv)
+      {
+        assert(ChoiceTransport(choice) == DVBRIDGE::OutputTransport::LLDV);
+        ++converted;
+      }
+    }
     else
     {
-      assert(!choice.circuit && ChoiceTransport(choice) == DVBRIDGE::OutputTransport::LLDV);
-      ++converted;
+      assert(choice.adaptive && !choice.circuit);
+      ++adaptive;
     }
   }
-  assert(PLAYBACK_CHOICES.size() == 27 && active == 21 && converted == 4 && adaptive == 2);
+  assert(PLAYBACK_CHOICES.size() == 27 && active == 25 && converted == 4 && adaptive == 2);
   assert(PlaybackChoices(CurveSource::Sdr, true).size() == 4);
   assert(PlaybackChoices(CurveSource::Sdr, false).size() == 3);
   assert(!PlaybackCurve(CurveSource::Sdr, 1));
@@ -38,7 +45,7 @@ int main(int argc, char** argv)
   assert(static_cast<size_t>(CurveCircuit::HlgNative) == 14);
   assert(static_cast<size_t>(CurveCircuit::Hdr10PlusKodiDefault) == 15);
   assert(static_cast<size_t>(CurveCircuit::DvKodiDefault) == 16);
-  static_assert(CIRCUITS.size() == 24);
+  static_assert(CIRCUITS.size() == 28);
   static_assert(static_cast<size_t>(CurveCircuit::Hdr10ToDv) == 17);
   static_assert(static_cast<size_t>(CurveCircuit::HlgToDv) == 18);
   static_assert(static_cast<size_t>(CurveCircuit::Hdr10PlusToDv) == 19);
@@ -46,12 +53,13 @@ int main(int argc, char** argv)
   static_assert(static_cast<size_t>(CurveCircuit::DvToHdr10Plus) == 21);
   static_assert(static_cast<size_t>(CurveCircuit::SdrExpansionHdr10) == 22);
   static_assert(static_cast<size_t>(CurveCircuit::SdrExpansionDv) == 23);
-  constexpr std::array<std::string_view, 24> persistedKeys{
+  constexpr std::array<std::string_view, 28> persistedKeys{
     "sdr-rendering", "sdr-hdr10", "hdr10-sdr", "hdr10-rendering", "dv-sdr", "dv-hdr10",
     "dv-hdr10-calibrated", "dv-lldv", "hlg-sdr", "hdr10plus-sdr", "dv-dv-reference",
     "dv-dv-master", "sdr-default", "hdr10-native", "hlg-native", "hdr10plus-kodi-default",
     "dv-kodi-default", "hdr10-dv", "hlg-dv", "hdr10plus-dv", "hdr10plus-native",
-    "dv-hdr10plus", "sdr-expanded-hdr10", "sdr-expanded-dv"};
+    "dv-hdr10plus", "sdr-expanded-hdr10", "sdr-expanded-dv", "sdr-lldv-rendering",
+    "hdr10-lldv-rendering", "hdr10plus-lldv-rendering", "hlg-lldv-rendering"};
   for (size_t i = 0; i < persistedKeys.size(); ++i)
   {
     assert(CIRCUITS[i].circuit == static_cast<CurveCircuit>(i));
