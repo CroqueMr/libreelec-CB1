@@ -72,12 +72,13 @@ int main() {
         timing = body(gbm_window, 'double DVOutputTimingRate(')
         snapshot = body(gbm_window, 'CWinSystemGbm::GetDVOutputTimings()')
         support = body(gbm, 'bool CWinSystemGbmGLESContext::SupportsDVOutputTiming(')
-        select_fallback = body(gbm, 'CWinSystemGbmGLESContext::ChooseHDR10FallbackResolution(')
+        select_fallback = body(gbm, 'CWinSystemGbmGLESContext::ChooseDVCompatibleResolution(')
         fallback = body(gbm, 'CWinSystemGbmGLESContext::PlayerLedStartupHDR10Resolution(')
         program = r'''
 #define HAVE_DVBRIDGE
 #include "windowing/Resolution.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include <algorithm>
 #include <cassert>
 #include <charconv>
@@ -166,11 +167,11 @@ struct Window {
  bool available=true;bool CanRetainDVSource()const{return available;}
  bool SupportsDVOutputTiming(const RESOLUTION_INFO& mode) const;
  struct Caps {
-  bool hdr10=true, depthLimited=false;
+  bool hdr10=true, depthLimited=false, nativeDV=false;
   bool HDR10DepthLimited() const {return depthLimited;}
  } caps;
  Caps GetDVOutputCapabilities(const void*, bool) const {return caps;}
- RESOLUTION ChooseHDR10FallbackResolution(RESOLUTION chosen) const;
+ RESOLUTION ChooseDVCompatibleResolution(RESOLUTION chosen) const;
  std::optional<RESOLUTION> PlayerLedStartupHDR10Resolution(RESOLUTION resolution, int preference, bool sourceRateTooHigh=false) const;
  int PlayerLedResolutionReason(RESOLUTION, int) const {return 41212;}
  std::optional<RESOLUTION> PlayerLedResolution(double, bool, const VideoPicture*) const {return {};}
@@ -193,9 +194,8 @@ public:
 };
 namespace DVBRIDGE {
  constexpr int LLDV_DRIVER_REJECTED_LABEL = 41247;
- enum class OutputMode {Standard,Disabled};
- std::atomic<OutputMode> playbackMode{OutputMode::Standard};
- struct Preferences { bool hdr10TransportFallback{}; } preferences;
+  std::atomic<OutputMode> playbackMode{OutputMode::Standard};
+ struct Preferences { bool hdr10TransportFallback{}; OutputMode output{OutputMode::Standard}; } preferences;
  Preferences FrameOutputSettings() {return preferences;}
 }
 bool NativeDVEligible(bool source,bool software,bool interlaced,bool stereo) ELIGIBLE_CODE
@@ -204,7 +204,7 @@ RESOLUTION_CODE
 double DVOutputTimingRate(const drmModeModeInfo* mode) TIMING_CODE
 std::vector<Window::DVOutputTiming> Window::GetDVOutputTimings() const SNAPSHOT_CODE
 bool Window::SupportsDVOutputTiming(const RESOLUTION_INFO& mode) const SUPPORT_CODE
-RESOLUTION Window::ChooseHDR10FallbackResolution(RESOLUTION chosen) const SELECT_FALLBACK_CODE
+RESOLUTION Window::ChooseDVCompatibleResolution(RESOLUTION chosen) const SELECT_FALLBACK_CODE
 std::optional<RESOLUTION> Window::PlayerLedStartupHDR10Resolution(RESOLUTION resolution, int preference, bool sourceRateTooHigh) const FALLBACK_CODE
 enum class StreamHdrType {HDR_TYPE_NONE, HDR_TYPE_DOLBYVISION, HDR_TYPE_HDR10};
 struct VideoPicture {
@@ -412,6 +412,42 @@ int main() {
  drm.connector.connected=false;
  publish();
  assert(manager.GetResolution()==film8k && "a disconnected display has no eligible candidate");
+
+ // #514: the default whitelist inherits the 4096-wide desktop floor.
+ DVBRIDGE::preferences.hdr10TransportFallback=false;
+ const auto desktopDCI=add(4096,2160,60);
+ modes[RES_DESKTOP]=modes[desktopDCI];
+ drm.connector.connected=true;
+ drm.connector.modes.clear();
+ advertise(dci,237363);
+ advertise(uhd,237363);
+ publish();
+ window->caps.nativeDV=true;
+ DVBRIDGE::preferences.output=DVBRIDGE::OutputMode::MasterReference;
+ assert(choose(3840,2160)==dci);
+ assert(CRenderManager::ChoosePlaybackResolution(film,3840,2160,false,true,true)==uhd);
+ manager.m_picture.doviSourceInfo.profile=8;
+ assert(manager.GetResolution()==uhd && "the first DV picture keeps the startup mode");
+
+ manager.m_picture.doviSourceInfo.profile=0;
+ manager.m_picture.hdrType=StreamHdrType::HDR_TYPE_HDR10;
+ assert(manager.GetResolution()==dci && "HDR conversion retains its regular mode selection");
+ manager.m_picture.hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;
+ for(auto output: {DVBRIDGE::OutputMode::Disabled, DVBRIDGE::OutputMode::PlayerLed,
+                   DVBRIDGE::OutputMode::HDR10, DVBRIDGE::OutputMode::SDR}) {
+  DVBRIDGE::preferences.output=output;
+  assert(manager.GetResolution()==dci);
+ }
+ DVBRIDGE::preferences.output=DVBRIDGE::OutputMode::MasterReference;
+ window->caps.nativeDV=false;
+ assert(manager.GetResolution()==dci);
+ window->caps.nativeDV=true;
+ list({dci});
+ assert(manager.GetResolution()==dci && "explicit whitelist remains authoritative");
+ component.settings.whitelist.clear();
+ drm.connector.modes.back().clock=237600;
+ publish();
+ assert(manager.GetResolution()==dci && "24.000 Hz cannot substitute for 23.976 Hz");
 }
 '''.replace('RESOLUTION_CODE', resolution).replace('CHOICE_CODE',choice).replace('MANAGER_CODE', manager).replace(
             'TIMING_CODE', timing).replace('SNAPSHOT_CODE', snapshot).replace('SUPPORT_CODE', support).replace('SELECT_FALLBACK_CODE', select_fallback).replace('FALLBACK_CODE', fallback).replace(
