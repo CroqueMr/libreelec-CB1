@@ -526,11 +526,13 @@ int main(void)
     };
     const uint16_t ceiling=reference_static_ceiling(&fixed);
     assert(ceiling>0 && ceiling<4095);
-    for(unsigned nits=1500;nits<=3300;nits+=1800){
+    const unsigned targets[]={892,1500,3300};
+    for(size_t sample=0;sample<sizeof(targets)/sizeof(*targets);sample++){
         struct dvbridge_curve_config rounding=fixed;
-        rounding.hdr_mapping.target_peak=nits;
-        const double pq=linear_to_pq(nits/10000.0);
-        const uint16_t emitted_l1=(uint16_t)floor(floor(pq*100000+.5)/100000*4096+.5);
+        rounding.hdr_mapping.target_peak=targets[sample];
+        const double pq=linear_to_pq(targets[sample]/10000.0);
+        const double compact_sample=round(pq*65535.0)/65535.0;
+        const uint16_t emitted_l1=(uint16_t)floor(floor(fmax(pq,compact_sample)*100000+.5)/100000*4096+.5);
         assert(reference_static_ceiling(&rounding)>=emitted_l1);
         assert(reference_static_ceiling(&rounding)/4095.0>=pq);
     }
