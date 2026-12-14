@@ -1,14 +1,15 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2],'utf8');
 const handlers=source.slice(source.indexOf('  async function preset('),source.indexOf('  function queuePreview('));
-const format=source.slice(source.indexOf('  function sliderReadout('),source.indexOf('  const graphNits='));
+const {resolve}=require('node:path');
+const {sliderReadout}=require(resolve(process.argv[2]));
 const transitions=source.slice(source.indexOf('  function nextNits('),source.indexOf('  function selectedProfile('));
 // Run the actual editor handlers, controlling native API response order.
 function fixture(){
  const events={},requests=[],selectors={shadow:{value:'default'},highlight:{value:'default'}};
  const readouts=new Map();
  const a={shadowPreset:'default',shadowStrength:.25,shadowRelative:true,shadowTransition:.1,highlightPreset:'default',highlightStrength:.2,highlightRelative:true,highlightTransition:.65};
- const ctx={draft:{advanced:a,targetNits:1000},page:'editor',circuitSwitching:false,selectedSlot:0,draftVersion:0,levels:{black:0,white:203,peak:1000},dirtyCount:0,
+ const ctx={sliderReadout,draft:{advanced:a,targetNits:1000},page:'editor',circuitSwitching:false,selectedSlot:0,draftVersion:0,levels:{black:0,white:203,peak:1000},dirtyCount:0,
   pendingPresets:{},renderQuick(){},renderTweaks(){},renderLive(){},currentRef(){return ctx.levels;},markDirty(){ctx.draftVersion++;ctx.dirtyCount++},
   handle:fn=>fn,$:id=>{
    if(id==='quick-controls')return {addEventListener:(name,fn)=>events[name]=fn,querySelector:s=>selectors[s.includes('shadow')?'shadow':'highlight']};
@@ -21,7 +22,7 @@ function fixture(){
  const start=source.indexOf('  function pendingPreset(');
  const end=source.indexOf('  async function preset(');
  if(start>=0&&start<end)vm.runInContext(source.slice(start,end),ctx);
- vm.runInContext(format+transitions+handlers+'\nthis.preset=preset;this.quickChange=quickChange;this.addQuick=addQuick;this.presetPending=presetPending;',ctx);
+ vm.runInContext(transitions+handlers+'\nthis.preset=preset;this.quickChange=quickChange;this.addQuick=addQuick;this.presetPending=presetPending;',ctx);
  const result=(s,h)=>({...a,shadowPreset:s,highlightPreset:h,shadowStrength:.33,highlightStrength:.42});
  const change=(dataset,value)=>events.change({target:{dataset,value}});
  return {ctx,requests,selectors,result,change,readouts};

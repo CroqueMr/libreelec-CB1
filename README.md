@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.1.0 · CB1 2.1" width="100%">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.2.0 · CB1 2.1" width="100%">
 </picture>
 
 LibreELEC × CB1 build brings high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
