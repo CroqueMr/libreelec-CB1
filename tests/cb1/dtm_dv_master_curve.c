@@ -524,8 +524,19 @@ int main(void)
         .hdr_mapping={.source_peak=4000,.target_peak=1000,.mode=PL_CB1_BASE_ST2094_10},
         .adjust_dv_metadata=true,
     };
-    const uint16_t ceiling=reference_static_ceiling(&fixed);
+    const uint16_t ceiling=reference_metadata_ceiling(&fixed,fixed.hdr_mapping);
     assert(ceiling>0 && ceiling<4095);
+    struct pl_cb1_luminance_curve fixed_expansion={
+        .hdr_mapping={.mode=PL_CB1_BASE_HDR,.target_peak=1000,.source_peak=600,.expansion_start=100}};
+    resolve_hdr_base(&fixed_expansion,&source,m,bytes);
+    assert(fixed_expansion.hdr_mapping.source_peak==600);
+    assert(reference_metadata_ceiling(&fixed,fixed_expansion.hdr_mapping)==ceiling);
+    fixed_expansion.hdr_mapping.expansion_start=600;
+    assert(!reference_metadata_ceiling(&fixed,fixed_expansion.hdr_mapping));
+    fixed_expansion.hdr_mapping.source_peak=4000;
+    resolve_hdr_base(&fixed_expansion,&source,m,bytes);
+    assert(fixed_expansion.hdr_mapping.source_peak==4000);
+    assert(!reference_metadata_ceiling(&fixed,fixed_expansion.hdr_mapping));
     const unsigned targets[]={892,1500,3300};
     for(size_t sample=0;sample<sizeof(targets)/sizeof(*targets);sample++){
         struct dvbridge_curve_config rounding=fixed;
@@ -533,14 +544,14 @@ int main(void)
         const double pq=linear_to_pq(targets[sample]/10000.0);
         const double compact_sample=round(pq*65535.0)/65535.0;
         const uint16_t emitted_l1=(uint16_t)floor(floor(fmax(pq,compact_sample)*100000+.5)/100000*4096+.5);
-        assert(reference_static_ceiling(&rounding)>=emitted_l1);
-        assert(reference_static_ceiling(&rounding)/4095.0>=pq);
+        assert(reference_metadata_ceiling(&rounding,rounding.hdr_mapping)>=emitted_l1);
+        assert(reference_metadata_ceiling(&rounding,rounding.hdr_mapping)/4095.0>=pq);
     }
     pl_tex bounded_carrier=pl_tex_create(gpu,pl_tex_params(.w=3840,.h=2160,.renderable=true,
                                        .format=pl_find_named_fmt(gpu,"rgba8")));
     GLuint bounded_fbo=0;
     assert(bounded_carrier && pl_opengl_unwrap(gpu,bounded_carrier,NULL,NULL,&bounded_fbo) && bounded_fbo);
-    for(unsigned frame=0;frame<7;frame++){
+    for(unsigned frame=0;frame<11;frame++){
         fixed.adjust_dv_metadata=frame!=4;
         if(frame==5) {
             fixed.profile_revision++;
@@ -549,6 +560,14 @@ int main(void)
         }
         if(frame==6)
             fixed.processing=profile.processing;
+        if(frame>=7){
+            fixed.profile_revision++;
+            fixed.processing=(struct pl_cb1_processing){0};
+            fixed.hdr_mapping=(struct pl_cb1_hdr_mapping){
+                .target_peak=1000,.mode=frame==7 ? PL_CB1_BASE_DYNAMIC_COMPRESSION :
+                  frame==8 ? PL_CB1_BASE_DYNAMIC_LIBPLACEBO : PL_CB1_BASE_DYNAMIC_EXPANSION,
+                .dynamic={.strength=1,.fallback_peak=4000,.limit_highlights=frame==9}};
+        }
         id.picture++;
         assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&fixed)
                ==DVBRIDGE_DV_PENDING);
@@ -568,8 +587,11 @@ int main(void)
         }
         assert(ready(r)==DVBRIDGE_DV_READY);
         out=dvbridge_render_dv_policy_output(r);
-        assert(out && out->value.l1[1]<ceiling && out->value.container.hdr.max_luma==10000);
-        assert(out->value.source_pq[1]==(frame==1 || frame==5 ? ceiling : 4095));
+        assert(out && out->value.l1[1]<=ceiling && out->value.container.hdr.max_luma==10000);
+        if(frame==0 || frame==2)
+            assert(out->value.l1[1]<ceiling);
+        const bool bounded=frame==1 || frame==5 || (frame>=7 && frame<=9);
+        assert(out->value.source_pq[1]==(bounded ? ceiling : 4095));
         if(frame!=0){
             assert(dvbridge_render_dv_policy_resolve(r,bounded_carrier,bounded_fbo,false));
             assert(dvbridge_render_dv_policy_commit(r,&id,bounded_carrier,out->resolve_serial));
@@ -725,6 +747,54 @@ int main(void)
     assert(r->studio_peak_failed && !r->studio_peak);
     for(int c=0;c<4;c++)assert(fabsf(before[c]-after[c])<1e-6f);
     dvbridge_renderer_begin_studio_peak(r,&id);assert(!r->studio_peak);
+    pl_tex_destroy(gpu,&test_in);pl_tex_destroy(gpu,&test_out);
+    // Compare the actual libplacebo shader with and without the expansion limiter.
+    const float bright=linear_to_pq(.3);
+    for(unsigned i=0;i<256;i++){
+        test_data[i*4]=bright;
+        test_data[i*4+1]=test_data[i*4+2]=i%16<8 ? bright : linear_to_pq(.01);
+        test_data[i*4+3]=1;
+    }
+    test_in=reference_texture(gpu,16,16,test_data);
+    test_out=reference_texture(gpu,16,16,NULL);
+    test_src=reference_frame(test_in,16,16);
+    test_dst=reference_frame(test_out,16,16);
+    test_src.repr=test_dst.repr=pl_color_repr_rgb;test_src.color=test_dst.color=pl_color_space_hdr10;
+    test_src.color.hdr.max_luma=test_dst.color.hdr.max_luma=10000;
+    struct pl_cb1_luminance_curve expansion={.processing=&profile.processing,
+        .hdr_mapping={.source_peak=3000,.target_peak=2000,.expansion_start=.1f,
+         .mode=PL_CB1_BASE_DYNAMIC_EXPANSION,.dynamic={.strength=1,.fallback_peak=4000,.scene_average=100}}};
+    for(unsigned step=0;step<4;step++){
+        const bool limit=step==1 || step==2;
+        expansion.hdr_mapping.dynamic.limit_highlights=limit;
+        expansion.hdr_mapping.dynamic.strength=step==2 ? 0 : 1;
+        assert(render_video_retry(r,&test_src,&test_dst,&test_params,&expansion));
+        float gray[4],red[4];
+        reference_read(gpu,test_out,2,2,1,1,gray);
+        reference_read(gpu,test_out,12,2,1,1,red);
+        const double gray_nits=10000*pq_to_linear(gray[0]);
+        const float red_peak=fmaxf(red[0],fmaxf(red[1],red[2]));
+        if(limit){
+            assert(gray_nits<=2005);
+            assert(10000*pq_to_linear(red_peak)<=2005);
+        }else{
+            assert(gray_nits>=2950 && gray_nits<=3005);
+            assert(red_peak<=bright+.0002f);
+        }
+    }
+    reset_dynamic_peak(r);
+    expansion.hdr_mapping.dynamic.strength=0;
+    for(unsigned step=0;step<3;step++){
+        const bool limited=step!=1;
+        expansion.dynamic_peak=NULL;
+        expansion.revision++;
+        expansion.hdr_mapping.dynamic.limit_highlights=limited;
+        resolve_dynamic_peak(r,&expansion,&test_src,NULL,0,id.stream,15+step);
+        assert(r->dynamic_pending==limited);
+        assert((expansion.dynamic_peak!=NULL)==limited);
+        glFinish();
+    }
+    reset_dynamic_peak(r);
     pl_tex_destroy(gpu,&test_in);pl_tex_destroy(gpu,&test_out);
     pl_renderer_destroy(&oracle);
     av_free(m);dvbridge_renderer_destroy(r);assert(dvbridge_retirement_owner_destroy(&owner));

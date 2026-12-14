@@ -75,6 +75,8 @@ post_unpack() {
       die "Could not apply the CB1 fixed SDR gamut overlay"
     patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-dynamic-expansion.patch" ||
       die "libplacebo CB1 dynamic highlight expansion overlay failed"
+    patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${PKG_DIR}/cb1-expansion-output-bound.patch" ||
+      die "libplacebo CB1 expansion output bound overlay failed"
   fi
 }
 
