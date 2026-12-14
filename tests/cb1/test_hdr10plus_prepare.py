@@ -260,6 +260,8 @@ template<class... A>void dvbridge_renderer_set_processing_optimizations(A...){}
 template<class... A>void dvbridge_renderer_set_overlay_visible(A...){}
 template<class... A>void dvbridge_renderer_reset(A...){}
 template<class... A>bool dvbridge_render_hdr10_direct_curve(A...){++directCalls;return true;}
+int probeCalls=0;
+template<class... A>bool dvbridge_render_hdr10plus_probe(A...){++probeCalls;return true;}
 template<class... A>bool dvbridge_render_hdr10plus_rgb_curve(A...){assert(false);return false;}
 template<class... A>bool dvbridge_render_hdr10_rgb_curve(A...){++basicCalls;return true;}
 template<class... A>bool dvbridge_render_rgb(A...){++rawCalls;return true;}
@@ -280,7 +282,7 @@ struct StreamTelemetry {template<class... A>static void Metadata(A...) {}};
 }
 struct CDVPlaybackInfo {enum {HDR10=1,HDMI=2,FEL=4,CM4=8};};
 struct CDVBridgeGLES {
- bool m_hdr10plusGraded{};
+ bool m_hdr10plusGraded{}, m_hdr10plusCurveSource{};
  struct Layer {int layout{},width=32,height=32,chromaLocation=AVCHROMA_LOC_UNSPECIFIED;
  struct Plane {int width{},height{};unsigned texture{};} planes[3];
  double pts{};struct {int profile=7;}sourceInfo;};
@@ -307,6 +309,15 @@ int main(){
  }
  r.m_effectiveMode=DVBRIDGE_MODE_HDR10_BASIC;
  rawCalls=basicCalls=directCalls=0;
+ {
+  CDVBridgeGLES profiled;
+  profiled.m_hdr10plusCurveSource=true;
+  const auto rawBefore=rawCalls;
+  const auto basicBefore=basicCalls;
+  const auto directBefore=directCalls;
+  assert(profiled.Prepare(bl,&el,metadata,{},true));
+  assert(probeCalls==1 && rawCalls==rawBefore && basicCalls==basicBefore && directCalls==directBefore);
+ }
  assert(r.Prepare(bl,nullptr,metadata,{},false));assert(basicCalls==1 && !rawCalls);
  assert(r.Prepare(bl,nullptr,metadata,{},true));assert(directCalls==1);
  r.m_hdr10=false;

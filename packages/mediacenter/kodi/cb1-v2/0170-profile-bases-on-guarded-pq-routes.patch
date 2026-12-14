@@ -1,0 +1,48 @@
+diff --git a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+index e3524db..0780e36 100644
+--- a/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
++++ b/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h
+@@ -440,6 +440,8 @@ inline bool SupportsDynamicExpansion(CurveCircuit circuit)
+ {
+   // These renderers associate the scene measurements with their input picture.
+   return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::HlgNative ||
++      circuit == CurveCircuit::Hdr10PlusNative || circuit == CurveCircuit::DvToHdr10Plus ||
++      circuit == CurveCircuit::Hdr10PlusKodiDefault || circuit == CurveCircuit::DvKodiDefault ||
+       circuit == CurveCircuit::DvToHdr10 || circuit == CurveCircuit::DvToHdr10Calibrated ||
+       circuit == CurveCircuit::DvToLldv || circuit == CurveCircuit::Hdr10ToLldv ||
+       circuit == CurveCircuit::Hdr10PlusToLldv || circuit == CurveCircuit::HlgToLldv ||
+@@ -461,7 +463,11 @@ inline bool HasSt2094Base(const Curve& curve)
+ 
+ inline bool SupportsSt2094Base(CurveCircuit circuit)
+ {
+-  return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::DvToHdr10 ||
++  return circuit == CurveCircuit::Hdr10Native || circuit == CurveCircuit::HlgNative ||
++      circuit == CurveCircuit::DvToHdr10 || circuit == CurveCircuit::Hdr10PlusNative || circuit == CurveCircuit::DvToHdr10Plus ||
++      circuit == CurveCircuit::Hdr10PlusKodiDefault || circuit == CurveCircuit::DvKodiDefault ||
++      circuit == CurveCircuit::Hdr10ToDv || circuit == CurveCircuit::Hdr10PlusToDv ||
++      circuit == CurveCircuit::HlgToDv ||
+       SupportsDvMetadataAdjustment(circuit) || circuit == CurveCircuit::DvToHdr10Calibrated ||
+       (IsPlayerLedProfile(circuit) && circuit != CurveCircuit::SdrToLldv) ||
+       circuit == CurveCircuit::Hdr10ToSdr || circuit == CurveCircuit::Hdr10PlusToSdr ||
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index be8ecaf..7015727 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -2962,6 +2962,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
+       hdr10plus && m_hdr10plusGraded ?
+       dvbridge_render_hdr10plus_rgb_curve(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
+           base.pts, elPts, geometry, curve) :
++      hdr10plus && m_hdr10plusCurveSource ?
++      dvbridge_render_hdr10plus_probe(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
++          base.pts, elPts, geometry) :
+       dvbridge_render_rgb(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
+           base.pts, elPts, geometry)));
+   m_pendingInfo = 0;
+@@ -3747,6 +3750,7 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PollHDR10PlusClassification()
+     // The original reconstruction is still current. A pending switch with a different
+     // curve identity is refused by PrepareDVOutputFrame before this surface can flip.
+     m_hdr10plusCreativeRefused = true;
++    dvbridge_hdr10plus_probe_rejected(m_renderer);
+     m_pendingCurveName.clear();
+     m_pendingCurveId = m_pendingCurveRevision = 0;
+     m_pendingCurveInputHdr = false;
