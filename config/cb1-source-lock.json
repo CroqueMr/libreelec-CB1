@@ -639,7 +639,7 @@
     "tests/cb1/processing_service.cpp": "800bd516b9db8dc983ac16f12ef3323dc6ef41056817b6dc06f41ac869f5a5d5",
     "tests/cb1/quick_math.c": "4be798c770016c455baf03cca0eebcd317550d0d67c9693b9db2e9ab54ba857d",
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
-    "tests/cb1/sdr_direct_owners.cpp": "2d63f061d2ba9a0240b2279594ac9dbb0b8fce46cc6804f9424b0cf110736af1",
+    "tests/cb1/sdr_direct_owners.cpp": "88d3f73e33515f42d3f24288dd56b7e8929374c24c24474e3ce5953627d0178a",
     "tests/cb1/sdr_direct_provenance.cpp": "c8a16cfc972f8de52093762b80392a857eeea2a20ee17217f3ddd3571454a4b6",
     "tests/cb1/studio_frame_peak.c": "5293f0aa4d1fd8b499080489b17efaa1e60475224470e805077d0f852fca4bb0",
     "tests/cb1/studio_live_edit.cpp": "494975941f58ab5ac89eee4648712a359285fe976bacda94bd90db9d934bea85",
