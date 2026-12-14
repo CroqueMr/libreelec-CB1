@@ -81,7 +81,8 @@ int main(int argc,char** argv) {
   const bool enabled=argc==3;
   assert(enabled==HDR10PlusCurveLabEnabled());
   static_assert(int(CurveCircuit::Hdr10PlusNative)==20 && int(CurveCircuit::DvToHdr10Plus)==21);
-  static_assert(CIRCUITS.size()==24);
+  static_assert(CIRCUITS.size()==28);
+  static_assert(int(CurveCircuit::SdrToLldv)==24 && int(CurveCircuit::HlgToLldv)==27);
   Snapshot saved; assert(Library(argv[1]).Read(saved));
   DVBRIDGE::OutputPreferences preferences; preferences.curveChoices=saved.assignments;
   for(auto id:{CurveCircuit::Hdr10PlusNative,CurveCircuit::DvToHdr10Plus}){
@@ -90,7 +91,7 @@ int main(int argc,char** argv) {
   std::set<CurveCircuit> visible;
   for(auto source:{CurveSource::Sdr,CurveSource::Hdr10,CurveSource::Hdr10Plus,CurveSource::Hlg,CurveSource::Dv})
     for(const auto& choice:PlaybackChoices(source,true)) if(choice.circuit) visible.insert(*choice.circuit);
-  assert(visible.size()==(enabled ? 21 : 19));
+  assert(visible.size()==(enabled ? 25 : 23));
   assert(native(StreamHdrType::HDR_TYPE_HDR10PLUS,preferences)==CurveCircuit::Hdr10PlusKodiDefault);
   preferences.hdr10PlusSource=DVBRIDGE::HDR10SourceMode::HDR10PlusPassthrough;
   assert(native(StreamHdrType::HDR_TYPE_HDR10PLUS,preferences)==CurveCircuit::Hdr10PlusNative);

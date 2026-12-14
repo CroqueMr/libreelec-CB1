@@ -10,7 +10,15 @@ NO_GENERATED_CURVE = r'''
 #include "cores/VideoPlayer/VideoRenderers/GeneratedCurveAdmission.h"
 #include <array>
 #include <tuple>
-struct GeneratedAdmissionState {
+#include <optional>
+#include <vector>
+struct SnapshotFixture {
+  std::vector<int> aiCurveSnapshots;
+  std::optional<int> aiPresentedScene;
+  uint64_t aiSceneEpoch{};
+};
+void cb1_hdr10_ai_curve_destroy(void** scratch) { *scratch=nullptr; }
+struct GeneratedAdmissionState : SnapshotFixture {
   CB1::GeneratedCurveAdmission aiAdmission;
   uint64_t aiAdmissionStream{}, aiAdmissionSelection{};
   std::array<int,12> aiAdmissionFormat{};
@@ -170,7 +178,7 @@ struct Context {
  struct GL{void* gpu=this;};
  struct State : GeneratedAdmissionState {std::unique_ptr<::HDR10AISource> ai=std::make_unique<::HDR10AISource>();
  GL graphics;GL* gl=&graphics;bool aiStopping=false,aiNextFailed=false;void* aiFence=nullptr;
- unsigned aiFencedSubmission=0;std::shared_ptr<void> aiCurveLease;std::optional<CB1::Processing::Config> aiCurve;std::string aiCurveName;uint64_t aiCurveGeneration{};std::optional<CB1::ToneCurves::CurveCircuit> aiCurveCircuit;};
+ unsigned aiFencedSubmission=0;void* aiCurveScratch=nullptr;std::shared_ptr<void> aiCurveLease;std::optional<CB1::Processing::Config> aiCurve;std::string aiCurveName;uint64_t aiCurveGeneration{};std::optional<CB1::ToneCurves::CurveCircuit> aiCurveCircuit;};
  std::unique_ptr<State> m_state=std::make_unique<State>();unsigned fences=0,latency=1,busy=0;
  void ClearNextHDR10AI(){};bool Quarantined(){return false;}
  bool FenceLastUse(){++fences;busy=latency;return true;}
@@ -187,6 +195,9 @@ struct Context {
 };
 int main(){for(unsigned latency : {0,1,3}) {
  Context context;context.latency=latency;Context::Layer layer;DVBRIDGE::OutputPreferences prefs;cb1_ai_result output;
+ context.m_state->aiCurveSnapshots.push_back(1);
+ context.m_state->aiPresentedScene=1;
+ context.m_state->aiCurveScratch=&context;
  auto prepare=[&]{return context.Prepare({&layer,1},prefs,"",1,false,&output,false,0);};
  for(unsigned i=0;i<latency;++i) {
   assert(prepare()==HDR10AISource::Decision::Wait);
@@ -194,6 +205,8 @@ int main(){for(unsigned latency : {0,1,3}) {
  }
  assert(prepare()==HDR10AISource::Decision::Prepare);
  assert(!context.m_state->aiStopping && context.m_state->ai->current && context.fences==1);
+ assert(context.m_state->aiCurveSnapshots.empty() && !context.m_state->aiPresentedScene &&
+        !context.m_state->aiCurveScratch && context.m_state->aiSceneEpoch==1);
  assert(prepare()==HDR10AISource::Decision::Prepare && context.fences==1);
  }
 }
