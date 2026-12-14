@@ -701,7 +701,7 @@ struct Window
   {
     return {true,allowModeSwitch ? hdr10 : currentHDR10,limited};
   }
-  RESOLUTION ChooseHDR10FallbackResolution(RESOLUTION resolution) const {return resolution;}
+  RESOLUTION ChooseDVCompatibleResolution(RESOLUTION resolution) const {return resolution;}
   bool SupportsDVOutputTiming(const Mode& mode) const
   {
     return !mode.strId.empty() && mode.strId!="7";

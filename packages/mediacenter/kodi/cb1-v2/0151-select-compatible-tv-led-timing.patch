@@ -1,0 +1,131 @@
+From 6498c6c153ec066af51cfa2c9f864ebf22874f6f Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 00:17:03 +0100
+Subject: [PATCH] kodi: select a compatible timing for TV-led Dolby Vision
+
+With an automatic whitelist, a 4096-wide desktop can hide the 3840
+mode from Kodi playback selection. Reuse the advertised mode search
+at the same cadence for TV-led output.
+---
+ .../VideoPlayer/VideoRenderers/RenderManager.cpp  | 15 ++++++++++-----
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp      |  6 +++---
+ xbmc/windowing/gbm/WinSystemGbmGLContext.h        |  2 +-
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp    |  6 +++---
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.h      |  2 +-
+ 5 files changed, 18 insertions(+), 13 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+index 8c3c0e0..542d345 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -1107,12 +1107,17 @@ RESOLUTION CRenderManager::ChoosePlaybackResolution(double fps,
+ #endif
+   const RESOLUTION chosen = CResolutionUtils::ChooseBestResolution(fps, width, height, stereo);
+ #ifdef HAVE_DVBRIDGE
+-  // When the startup fallback is active, the empty whitelist's desktop size floor
+-  // can hide usable HDR10 modes on an 8K display. Keep the refresh Kodi selected.
++  // The default whitelist's desktop size floor can hide a compatible UHD
++  // mode. Keep Kodi's cadence for TV-led playback or its HDR10 fallback.
+   if (window && (!picture || picture->doviSourceInfo.profile ||
+-                 picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION) &&
+-      DVBRIDGE::FrameOutputSettings().hdr10TransportFallback)
+-    return window->ChooseHDR10FallbackResolution(chosen);
++                 picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION))
++  {
++    const auto preferences = DVBRIDGE::FrameOutputSettings();
++    if (preferences.hdr10TransportFallback ||
++        (DVBRIDGE::TransportForMode(preferences.output) == DVBRIDGE::OutputTransport::TVLed &&
++         window->GetDVOutputCapabilities(nullptr, true).nativeDV))
++      return window->ChooseDVCompatibleResolution(chosen);
++  }
+ #endif
+   return chosen;
+ }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index ad35258..c09bfb8 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -2258,7 +2258,7 @@ bool CWinSystemGbmGLContext::SupportsDVOutputTiming(const RESOLUTION_INFO& mode)
+   });
+ }
+ 
+-RESOLUTION CWinSystemGbmGLContext::ChooseHDR10FallbackResolution(RESOLUTION chosen) const
++RESOLUTION CWinSystemGbmGLContext::ChooseDVCompatibleResolution(RESOLUTION chosen) const
+ {
+   const auto& display = CDisplaySettings::GetInstance();
+   const auto original = display.GetResolutionInfoCopy(chosen);
+@@ -2285,7 +2285,7 @@ RESOLUTION CWinSystemGbmGLContext::ChooseHDR10FallbackResolution(RESOLUTION chos
+     }
+   }
+   if (best != chosen)
+-    CLog::Log(LOGDEBUG, "CB1 HDR10 fallback: selected {} (original mode {})",
++    CLog::Log(LOGDEBUG, "CB1 compatible output timing: selected {} (original mode {})",
+               display.GetResolutionInfoCopy(best).strMode, original.strMode);
+   return best;
+ }
+@@ -2386,7 +2386,7 @@ std::optional<RESOLUTION> CWinSystemGbmGLContext::PlayerLedStartupHDR10Resolutio
+   }
+ 
+   const bool allowModeSwitch = resolution != RES_INVALID;
+-  const auto target = allowModeSwitch ? ChooseHDR10FallbackResolution(resolution) : RES_INVALID;
++  const auto target = allowModeSwitch ? ChooseDVCompatibleResolution(resolution) : RES_INVALID;
+   if (allowModeSwitch &&
+       !SupportsDVOutputTiming(CDisplaySettings::GetInstance().GetResolutionInfoCopy(target)))
+     return std::nullopt;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.h b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+index 1d4a266..84e0e41 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+@@ -105,7 +105,7 @@ public:
+       bool allowModeSwitch = false) const;
+   bool CanRetainDVSource() const;
+   bool SupportsDVOutputTiming(const RESOLUTION_INFO& mode) const;
+-  RESOLUTION ChooseHDR10FallbackResolution(RESOLUTION chosen) const;
++  RESOLUTION ChooseDVCompatibleResolution(RESOLUTION chosen) const;
+   bool CompleteDVModeSwitch(const VideoPicture& picture);
+   std::optional<RESOLUTION> PlayerLedResolution(double fps, bool atStartup, const VideoPicture* picture) const;
+   int PlayerLedResolutionReason(RESOLUTION resolution, int preference) const;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index c2f33eb..bdbf37c 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -3299,7 +3299,7 @@ bool CWinSystemGbmGLESContext::SupportsDVOutputTiming(const RESOLUTION_INFO& mod
+   });
+ }
+ 
+-RESOLUTION CWinSystemGbmGLESContext::ChooseHDR10FallbackResolution(RESOLUTION chosen) const
++RESOLUTION CWinSystemGbmGLESContext::ChooseDVCompatibleResolution(RESOLUTION chosen) const
+ {
+   const auto& display = CDisplaySettings::GetInstance();
+   const auto original = display.GetResolutionInfoCopy(chosen);
+@@ -3326,7 +3326,7 @@ RESOLUTION CWinSystemGbmGLESContext::ChooseHDR10FallbackResolution(RESOLUTION ch
+     }
+   }
+   if (best != chosen)
+-    CLog::Log(LOGDEBUG, "CB1 HDR10 fallback: selected {} (original mode {})",
++    CLog::Log(LOGDEBUG, "CB1 compatible output timing: selected {} (original mode {})",
+               display.GetResolutionInfoCopy(best).strMode, original.strMode);
+   return best;
+ }
+@@ -3427,7 +3427,7 @@ std::optional<RESOLUTION> CWinSystemGbmGLESContext::PlayerLedStartupHDR10Resolut
+   }
+ 
+   const bool allowModeSwitch = resolution != RES_INVALID;
+-  const auto target = allowModeSwitch ? ChooseHDR10FallbackResolution(resolution) : RES_INVALID;
++  const auto target = allowModeSwitch ? ChooseDVCompatibleResolution(resolution) : RES_INVALID;
+   if (allowModeSwitch &&
+       !SupportsDVOutputTiming(CDisplaySettings::GetInstance().GetResolutionInfoCopy(target)))
+     return std::nullopt;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index 19b53a2..45bfe0f 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -143,7 +143,7 @@ public:
+       const DVBRIDGE::OutputPreferences& preferences, bool allowModeSwitch = false) const;
+   bool CanRetainDVSource() const;
+   bool SupportsDVOutputTiming(const RESOLUTION_INFO& mode) const;
+-  RESOLUTION ChooseHDR10FallbackResolution(RESOLUTION chosen) const;
++  RESOLUTION ChooseDVCompatibleResolution(RESOLUTION chosen) const;
+   bool CompleteDVModeSwitch(const VideoPicture& picture);
+   std::optional<RESOLUTION> PlayerLedResolution(double fps, bool atStartup, const VideoPicture* picture) const;
+   int PlayerLedResolutionReason(RESOLUTION resolution, int preference) const;
