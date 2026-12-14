@@ -1015,6 +1015,7 @@
     "projects/Generic/patches/linux/linux-9994-intel-displayport-hdr10-depth.patch": "4764c5696e6d4d857fd7acb8264a676c6cdfbe648740d5e07868bb0019ccfe9f",
     "projects/Generic/patches/linux/linux-9995-nvidia-rtx5090-fbdev-flip-deadlock.patch": "d788c9d5f7c3dd64f7e6667e89ae5b249f0ec78e5e646b197d8484c3de41e8a0",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9018-displayport-hdr10-link-check.patch": "90e954edbe98f8f3d71361f5b87e322aa4751fd4719da14a0abd88050414aa99",
+    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9019-rtx5090-cp-flip-deadlock.patch": "c0497b4332c8622cbe3984de4efe45d0b4383d893d30e9e14cb407de45b735f7",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9017-displayport-hdr10-link-check.patch": "ee17eef2e88a7633aca8b05e9c68edc8bb2f68e0dbf671da654aba1807146186",
     "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": "75058b55fddeeb84a3cd260ab050d0b14823abec6d13e50c12c4b2ef1fefb160",
     "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": "41c243c9a095c0be38a4e4729a6e39ae4abfd22a837d41d6c3392dba40b30c12",
