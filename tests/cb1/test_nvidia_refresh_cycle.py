@@ -101,6 +101,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm,CRenderSystemGLES {
  void RefreshDVOutputCapabilities(){}
  bool ResizeWindow(int,int,int,int){return false;}
  bool RetireDVContext() @RETIRE@
+ bool LeaveGuiOutputForModeset(){return true;}
  bool PrepareNvidiaModeRestore(const RESOLUTION_INFO&);
  bool SetFullScreen(bool,RESOLUTION_INFO&,bool);
 };

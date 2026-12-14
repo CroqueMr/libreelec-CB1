@@ -199,6 +199,13 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool SetHDR(const VideoPicture* picture){++ordinaryStages;return picture && picture->color_transfer;}
  bool SetGuiCompositing(int color){m_guiCompositing=color!=0;return true;}
  bool SetVideoOutput(const VideoPicture*);
+ bool guiDolbyOwned=false, guiRestoreOK=true;
+ bool GuiDolbyOwnsOutput() const{return guiDolbyOwned;}
+ bool LeaveGuiOutputForModeset(){
+  if(!guiRestoreOK)return false;
+  guiDolbyOwned=false;
+  return true;
+ }
  bool StageCB1ConnectorPreferences(bool){return true;}
  bool PrepareOrdinaryDVOutput(const VideoPicture*);
  bool RetireDVContext();
@@ -232,6 +239,15 @@ int main(){
   expect(!window.PrepareDVOutputFrame(picture) && DVBRIDGE::lastStage==stages[gate],
          std::string("preparation identifies deferred gate ")+stages[gate]);
   expect(window.native==0 && window.stages==0,"deferred gate does not activate output");
+ }
+ {
+  CWinSystemGbmGLESContext window; VideoPicture picture;
+  window.guiDolbyOwned=true; window.guiRestoreOK=false;
+  expect(!window.SetVideoOutput(&picture) && window.native==0 && window.guiDolbyOwned,
+         "refused menu restoration preserves ownership and blocks the ordinary output");
+  window.guiRestoreOK=true;
+  expect(window.SetVideoOutput(&picture) && window.native==1 && !window.guiDolbyOwned,
+         "ordinary output takes ownership after menu Dolby Vision retires");
  }
  for(auto hdr : {StreamHdrType::HDR_TYPE_NONE,StreamHdrType::HDR_TYPE_HDR10,StreamHdrType::HDR_TYPE_HLG}) {
   VideoPicture picture;picture.hdrType=hdr;picture.color_transfer=hdr==StreamHdrType::HDR_TYPE_NONE?0:18;

@@ -39,6 +39,9 @@ struct CWinSystemGbmGLESContext : CRenderSystemGLES {
       ++submitted; m_cb1FramePending=m_dvFrame=false;
     }
   }
+  unsigned ticks=0, preparations=0;
+  void TickGuiOutput() {++ticks;}
+  void PrepareGuiOutput(bool gles) {assert(gles); ++preparations;}
   bool BeginRender() @@BEGIN@@
 };
 int main() {
@@ -53,8 +56,10 @@ int main() {
   assert((!draw || window.submitted==1) &&
          "GUI overwrite admitted before prepared picture and its L5 snapshot were submitted");
   assert(window.submitted==1 && window.ordinaryPasses==0);
+  assert(window.ticks==2 && window.preparations==0);
   assert(window.BeginRender());
   assert(window.submitted==1 && window.ordinaryPasses==1);
+  assert(window.ticks==3 && window.preparations==1);
   // Ordinary rendering does not submit or wait for a CB1 frame.
   CWinSystemGbmGLESContext ordinary;
   ordinary.m_cb1FramePending=ordinary.m_dvFrame=false;

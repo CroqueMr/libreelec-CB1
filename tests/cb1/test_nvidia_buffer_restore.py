@@ -27,6 +27,7 @@ class NvidiaBufferRestore(unittest.TestCase):
         signature = re.search(r'bool FlipDVBridgePage\([^;]+;', header).group()
         program = r'''
 #include <cassert>
+#include <functional>
 #include <cstdint>
 #include <memory>
 #include <queue>

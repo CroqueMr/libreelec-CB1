@@ -16,6 +16,7 @@ class NvidiaHDRSurface(unittest.TestCase):
             self.skipTest('Requires the fully patched Kodi source tree')
         source = (Path(tree) / path).read_text()
         method=re.search(r'bool CWinSystemGbmEGLContext::ChooseEGLConfig.*?^}',source,re.S|re.M).group()
+        probe=re.search(r'bool CWinSystemGbmEGLContext::GuiHDRFloatUsable.*?^}',source,re.S|re.M).group()
         program=r'''
 #include <algorithm>
 #include <cassert>
@@ -28,6 +29,9 @@ struct outputformat {unsigned drm; int bpp,alpha; bool active;};
 struct DRM {
   std::vector<outputformat> formats={{1,8,8,true},{2,10,2,true},{4,16,16,true}};
   auto GetOutputFormats() {return formats;}
+  bool fp16=true;
+  const DRM* GetGuiPlane() const {return this;}
+  bool SupportsFormat(unsigned id) const {return fp16 && id==DRM_FORMAT_ABGR16161616F;}
 };
 struct EGL {
   unsigned accepted=4, selected=0;
@@ -41,7 +45,9 @@ struct EGL {
 struct CWinSystemGbmEGLContext {
   DRM drm; DRM* m_DRM=&drm; EGL m_eglContext; bool nvidia=false;
   bool m_floatOutputBlocked=false;
-  bool FloatOutputUsable() const {return nvidia;}
+  bool FloatOutputUsable() const {return nvidia && !m_floatOutputBlocked;}
+  bool m_guiFloatVisual=false;
+  bool GuiHDRFloatUsable() const;
   bool UsesNvidiaGbm() const {return nvidia;}
   bool m_dvOutputSurface{};
   bool HasLldvRgb16Scanout() const {return false;}
@@ -52,6 +58,15 @@ int main() {
   CWinSystemGbmEGLContext window;
   assert(!window.ChooseEGLConfig(1,10));
   window.nvidia=true;
+  assert(!window.GuiHDRFloatUsable());
+  window.m_guiFloatVisual=true;
+  assert(window.GuiHDRFloatUsable());
+  window.drm.fp16=false;
+  assert(!window.GuiHDRFloatUsable());
+  window.drm.fp16=true;
+  window.m_floatOutputBlocked=true;
+  assert(!window.GuiHDRFloatUsable());
+  window.m_floatOutputBlocked=false;
   assert(window.ChooseEGLConfig(1,10));
   assert(window.m_eglContext.selected==4);
   window.m_eglContext.accepted=1;
@@ -62,10 +77,11 @@ int main() {
   assert(window.ChooseEGLConfig(1,10));
   assert(window.m_eglContext.selected==2 && window.m_eglContext.preserveOnError);
   window.nvidia=false;
+  assert(!window.GuiHDRFloatUsable());
   assert(window.ChooseEGLConfig(1,10));
   assert(window.m_eglContext.selected==2 && !window.m_eglContext.preserveOnError);
 }
-'''.replace('METHOD',method)
+'''.replace('METHOD',method+'\n'+probe)
         with tempfile.TemporaryDirectory() as directory:
             code=Path(directory)/'check.cpp'; code.write_text(program)
             binary=Path(directory)/'check'

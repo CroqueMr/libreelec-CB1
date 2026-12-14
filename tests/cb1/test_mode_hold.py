@@ -641,6 +641,7 @@ struct Window:CWinSystemGbm,CRenderSystemGLES {
  bool IsHDRDisplay(){return true;}
  bool HoldCB1Mode(RESOLUTION_INFO&){return held;}
  bool EndDVBridge(){return true;} bool RetireDVContext(){return true;}
+ bool LeaveGuiOutputForModeset(){return true;}
  bool PrepareNvidiaModeRestore(const RESOLUTION_INFO&) {return true;}
  bool SupportsDVOutputMode(){return nativeDVAvailable;}
  bool CreateNewWindow(const char*,bool,RESOLUTION_INFO&){return true;}

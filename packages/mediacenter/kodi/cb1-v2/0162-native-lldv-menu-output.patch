@@ -1,0 +1,757 @@
+From 7ccaa9babb60a4c39830f09a73f7fda9031396ee Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 16:48:04 +0100
+Subject: [PATCH] kodi: add native Dolby Vision LLDV menu output
+
+Accept the current timing only. Preserve playback transport admission
+and the confirmed menu output when the display refuses an experiment.
+---
+ .../resources/strings.po                      |   8 +
+ system/cb1-studio/studio-language.js          |  20 +++
+ system/cb1-studio/studio.css                  |   3 +
+ system/cb1-studio/studio.js                   |  25 +--
+ xbmc/dialogs/DVPlaybackModes.cpp              |   4 +-
+ xbmc/utils/DVBridgeLldv.h                     |  10 ++
+ xbmc/windowing/gbm/GuiOutputPicture.cpp       | 157 +++++++++++++++++-
+ xbmc/windowing/gbm/GuiOutputPicture.h         |  15 +-
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |  27 ++-
+ xbmc/windowing/gbm/WinSystemGbm.h             |   2 +-
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp |  85 ++++++++--
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.h   |   4 +
+ 12 files changed, 318 insertions(+), 42 deletions(-)
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index a8ce93c..713655e 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29370,3 +29370,11 @@ msgstr ""
+ msgctxt "#43918"
+ msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+ msgstr ""
++
++msgctxt "#43919"
++msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
++msgstr ""
++
++msgctxt "#43920"
++msgid "No native Dolby Vision LLDV format is available on this display and output."
++msgstr ""
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 68f03a4..96822d8 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -576,3 +576,23 @@ for(const [locale,labels] of Object.entries({
+     "Limit highlights": limit,
+   });
+ }
++
++Object.assign(studioTranslations.fr_fr, {
++  "Kodi menu output":"Sortie des menus Kodi",
++  "Menu white (nits)":"Blanc des menus (nits)",
++  "Applies while Kodi is idle. Playback uses its own output.":"S’applique aux menus Kodi hors lecture.",
++  "Can you see the Kodi menu? The previous output returns automatically if you do not confirm.":"Les menus Kodi sont-ils visibles ? Sans confirmation, la sortie précédente revient automatiquement.",
++  "Keep output":"Garder cette sortie",
++  "Restore previous output":"Rétablir la sortie précédente",
++  "Waiting for the display…":"En attente de l’écran…",
++  "Active menu output":"Sortie des menus active",
++  "The display connection or refresh rate is changing.":"Changement de connexion écran ou de fréquence.",
++  "HDR output is disabled in Kodi.":"La sortie HDR est désactivée dans Kodi.",
++  "This output requires full-screen GUI redraws.":"Cette sortie nécessite un rafraîchissement complet des menus.",
++  "HDR10 is unavailable on this display or video output.":"Le HDR10 est indisponible sur cet écran ou cette sortie.",
++  "Dolby Vision TV-Led is unavailable at the current display timing.":"Le Dolby Vision TV-Led est indisponible à cette fréquence.",
++  "Dolby Vision LLDV is unavailable at the current refresh rate.":"Le Dolby Vision LLDV est indisponible à cette fréquence.",
++  "No native Dolby Vision LLDV format is available on this display and output.":"Aucun format Dolby Vision LLDV natif disponible pour cet écran et cette sortie.",
++  "The output preview is unavailable or has expired.":"L’aperçu de la sortie est indisponible ou a expiré.",
++  "This output is unavailable.":"Cette sortie est indisponible."
++});
+diff --git a/system/cb1-studio/studio.css b/system/cb1-studio/studio.css
+index e73bcab..1f7d167 100644
+--- a/system/cb1-studio/studio.css
++++ b/system/cb1-studio/studio.css
+@@ -504,6 +504,9 @@ dialog h2 { font-size:1.6rem; }
+ .setting-row .setting-scope { font-weight:600; color:var(--muted); }
+ .output-settings-heading { color:var(--muted); font-size:.82rem; padding:10px 0 2px; }
+ .output-settings-heading + .setting-row { border-top:0; }
++.gui-output-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:8px 0; color:var(--muted); }
++.gui-output-confirm { display:flex; flex-wrap:wrap; gap:8px; }
++.gui-output-confirm button { min-height:36px; }
+ .output-settings .setting-control select { background:#22282b; border-color:#3d4549; }
+ #passthrough-formats { border-top:1px solid var(--line); }
+ #passthrough-formats summary { position:relative; display:flex; justify-content:space-between; gap:8px;
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index 662d323..92f6797 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -3423,6 +3423,8 @@ function startStudio() {
+     'gui-output-partial-redraw':'This output requires full-screen GUI redraws.',
+     'gui-output-hdr10-unsupported':'HDR10 is unavailable on this display or video output.',
+     'gui-output-tv-led-unsupported':'Dolby Vision TV-Led is unavailable at the current display timing.',
++    'gui-output-lldv-timing':'Dolby Vision LLDV is unavailable at the current refresh rate.',
++    'gui-output-lldv-unsupported':'No native Dolby Vision LLDV format is available on this display and output.',
+     'gui-output-preview-busy':'The output preview is unavailable or has expired.',
+     'gui-output-unavailable':'This output is unavailable.'
+   };
+@@ -3441,23 +3443,24 @@ function startStudio() {
+   }
+   function renderGuiOutput(snapshot){
+     if(!snapshot)return '';
+-    const p=snapshot.preview;
+-    const fallback=!p&&snapshot.format!==snapshot.effective;
++    const p=snapshot.preview,playing=!!state.player?.playing;
++    const fallback=!playing&&!p&&snapshot.format!==snapshot.effective;
+     const options=snapshot.options.map(o=>'<option value="'+o.value+'"'+
+       ((p?.format??snapshot.format)===o.value?' selected':'')+(o.enabled?'':' disabled')+'>'+
+       esc(t(o.label)+(o.reason?' · '+t(o.reason):''))+'</option>').join('');
+-    const locked=state.player?.playing||p;
+-    const white=(p?.format??snapshot.format)!==0?'<label for="gui-white">'+esc(t(snapshot.whiteLabel))+
+-      '</label><input id="gui-white" type="number" min="80" max="150" step="1" value="'+
+-      (p?.white??snapshot.white)+'"'+(locked?' disabled':'')+'>':'';
++    const locked=playing||!!p;
++    const white=(p?.format??snapshot.format)!==0?'<div class="setting-row"><label for="gui-white"><strong>'+
++      esc(t(snapshot.whiteLabel))+'</strong></label><div class="setting-control"><input id="gui-white" type="number"'+
++      ' min="80" max="150" step="1" value="'+(p?.white??snapshot.white)+'"'+(locked?' disabled':'')+'></div></div>':'';
+     const note=p?.presented?'<span>'+esc(t('Can you see the Kodi menu? The previous output returns automatically if you do not confirm.'))+'</span>'+
+-      '<button id="gui-keep" type="button">'+esc(t('Keep output'))+'</button> '+
+-      '<button id="gui-restore" type="button">'+esc(t('Restore previous output'))+'</button>':
++      '<div class="gui-output-confirm"><button id="gui-keep" type="button">'+esc(t('Keep output'))+'</button> '+
++      '<button id="gui-restore" type="button">'+esc(t('Restore previous output'))+'</button></div>':
+       p?esc(t('Waiting for the display…')):fallback?esc(t('Active menu output')+' · '+
+         t(snapshot.options.find(o=>o.value===snapshot.effective)?.label||'SDR')):'';
+-    return '<div class="setting-row"><label for="gui-output">'+esc(t(snapshot.label))+
+-      '</label><select id="gui-output"'+(locked?' disabled':'')+'>'+options+'</select>'+
+-      white+(note?'<div role="status">'+note+'</div>':'')+'</div>';
++    return '<div class="setting-row"><label for="gui-output"><strong>'+esc(t(snapshot.label))+
++      '</strong><small>'+esc(t('Applies while Kodi is idle. Playback uses its own output.'))+'</small></label>'+
++      '<div class="setting-control"><select id="gui-output"'+(locked?' disabled':'')+'>'+options+'</select></div></div>'+
++      white+(note?'<div class="gui-output-note" role="status">'+note+'</div>':'');
+   }
+   function renderOutputSettings(){
+     const row=playbackSettings?.displayTarget,button=$('display-target');
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index e331225..0cf8456 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -3113,6 +3113,8 @@ int GuiOutputReason(std::string_view reason)
+   if (reason == "gui-output-partial-redraw") return 43912;
+   if (reason == "gui-output-hdr10-unsupported") return 43913;
+   if (reason == "gui-output-tv-led-unsupported") return 43918;
++  if (reason == "gui-output-lldv-timing") return 43919;
++  if (reason == "gui-output-lldv-unsupported") return 43920;
+   if (reason == "gui-output-preview-busy") return 43914;
+   if (reason == "gui-output-unavailable") return 43915;
+   if (reason == "stop-playback-to-change-display") return 43916;
+@@ -3126,7 +3128,7 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
+   const auto active = window.GuiOutputEffective();
+   const auto trial = window.GuiOutputPreview();
+   StudioJson options = StudioJson::array();
+-  for (int i = 0; i < 3; ++i)
++  for (int i = 0; i < 4; ++i)
+   {
+     const auto* reason = window.GuiOutputUnavailable(static_cast<GuiOutputFormat>(i));
+     options.push_back({{"value",i},{"label",StudioStrings().Get(43902+i)},
+diff --git a/xbmc/utils/DVBridgeLldv.h b/xbmc/utils/DVBridgeLldv.h
+index 769ae5f..6a2e56e 100644
+--- a/xbmc/utils/DVBridgeLldv.h
++++ b/xbmc/utils/DVBridgeLldv.h
+@@ -454,6 +454,16 @@ inline LldvChoice ResolveLldvTransport(const LldvConnectorStatus& status, int pr
+   return {{}, unavailable};
+ }
+ 
++inline LldvTransport SelectGuiLldvTransport(const LldvConnectorStatus& status)
++{
++  // Kodi's menu has no content cadence to negotiate. A transport for another
++  // mode, or requiring an experimental carrier, cannot own this display.
++  if (!status.currentTiming || !status.timingCommitted)
++    return {};
++  const auto selected = ResolveLldvTransport(status, 0, false).transport;
++  return selected.forced || selected.experimentalPacked12 ? LldvTransport{} : selected;
++}
++
+ inline int LldvUnavailableLabel(const LldvConnectorStatus& status, int preference,
+                                 bool allowModeSwitch)
+ {
+diff --git a/xbmc/windowing/gbm/GuiOutputPicture.cpp b/xbmc/windowing/gbm/GuiOutputPicture.cpp
+index 6b2f7bc..7474ea6 100644
+--- a/xbmc/windowing/gbm/GuiOutputPicture.cpp
++++ b/xbmc/windowing/gbm/GuiOutputPicture.cpp
+@@ -9,6 +9,9 @@ extern "C"
+ {
+ #include <dvbridge_core.h>
+ #include <dvbridge_gl_pack.h>
++#include <dvbridge_render.h>
++#include <libplacebo/opengl.h>
++#include <EGL/egl.h>
+ #include <libavutil/dovi_meta.h>
+ #include <libavutil/mem.h>
+ }
+@@ -36,6 +39,7 @@ uniform vec2 inputRange;
+ uniform vec2 outputRange;
+ uniform float white;
+ uniform bool flip;
++uniform float linearScale;
+ out vec4 color;
+ 
+ float linearize(float value)
+@@ -62,8 +66,9 @@ void main()
+     0.627404, 0.069097, 0.016391,
+     0.329283, 0.919540, 0.088013,
+     0.043313, 0.011362, 0.895596);
+-  color = vec4(pq(clamp(toBT2020 * linear, 0.0, 1.0) * white) *
+-               outputRange.x + outputRange.y, 1.0);
++  vec3 wide = clamp(toBT2020 * linear, 0.0, 1.0);
++  color = vec4(linearScale > 0.0 ? wide * linearScale :
++               pq(wide * white) * outputRange.x + outputRange.y, 1.0);
+ }
+ )";
+ 
+@@ -134,6 +139,38 @@ GLuint Compile(GLenum type, const std::string& header, const char* body)
+ }
+ } // namespace
+ 
++struct CGuiOutputPicture::PlayerLed
++{
++  pl_opengl gl{};
++  dvbridge_renderer* renderer{};
++  pl_tex carrier{};
++
++  bool Initialize()
++  {
++    pl_opengl_params params{};
++    params.get_proc_addr = eglGetProcAddress;
++    params.egl_display = eglGetCurrentDisplay();
++    params.egl_context = eglGetCurrentContext();
++    gl = pl_opengl_create(nullptr, &params);
++    if (!gl)
++      return false;
++    renderer = dvbridge_renderer_create(gl->gpu);
++    return renderer != nullptr;
++  }
++
++  ~PlayerLed()
++  {
++    if (carrier)
++      pl_tex_destroy(gl->gpu, &carrier);
++    if (renderer)
++      dvbridge_renderer_destroy(renderer);
++    if (gl)
++      pl_opengl_destroy(&gl);
++  }
++};
++
++CGuiOutputPicture::CGuiOutputPicture() = default;
++
+ CGuiOutputPicture::~CGuiOutputPicture()
+ {
+   Reset();
+@@ -168,6 +205,7 @@ bool CGuiOutputPicture::Prepare(bool gles)
+     m_outputRange = glGetUniformLocation(m_program, "outputRange");
+     m_white = glGetUniformLocation(m_program, "white");
+     m_flip = glGetUniformLocation(m_program, "flip");
++    m_linearScale = glGetUniformLocation(m_program, "linearScale");
+     glGenVertexArrays(1, &m_vao);
+     glGenTextures(1, &m_input);
+     if (m_vao && m_input)
+@@ -178,7 +216,7 @@ bool CGuiOutputPicture::Prepare(bool gles)
+ }
+ 
+ bool CGuiOutputPicture::Render(int width, int height, unsigned whiteNits, bool limited,
+-                               unsigned framebuffer, bool flip)
++                               unsigned framebuffer, bool flip, float linearScale)
+ {
+   if (!m_program || width <= 0 || height <= 0 || glGetError() != GL_NO_ERROR)
+     return false;
+@@ -227,6 +265,7 @@ bool CGuiOutputPicture::Render(int width, int height, unsigned whiteNits, bool l
+                               limited && !framebuffer ? 64.0f / 1023.0f : 0.0f);
+     glUniform1f(m_white, whiteNits / 10000.0f);
+     glUniform1i(m_flip, flip);
++    glUniform1f(m_linearScale, linearScale);
+     glDrawArrays(GL_TRIANGLES, 0, 3);
+     okay = glGetError() == GL_NO_ERROR;
+   }
+@@ -247,9 +286,10 @@ bool CGuiOutputPicture::Render(int width, int height, unsigned whiteNits, bool l
+   return okay;
+ }
+ 
+-bool CGuiOutputPicture::PrepareIntermediate(int width, int height)
++bool CGuiOutputPicture::PrepareIntermediate(int width, int height, bool float32)
+ {
+-  if (m_pqFB && m_pqWidth == width && m_pqHeight == height)
++  const unsigned format = float32 ? GL_RGBA32F : GL_RGBA16F;
++  if (m_pqFB && m_pqWidth == width && m_pqHeight == height && m_pqFormat == format)
+     return true;
+   GLint draw{}, binding{};
+   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+@@ -259,7 +299,8 @@ bool CGuiOutputPicture::PrepareIntermediate(int width, int height)
+   if (!m_pqFB)
+     glGenFramebuffers(1, &m_pqFB);
+   glBindTexture(GL_TEXTURE_2D, m_pqTexture);
+-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_HALF_FLOAT, nullptr);
++  glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, GL_RGBA,
++               float32 ? GL_FLOAT : GL_HALF_FLOAT, nullptr);
+   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_pqFB);
+   glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_pqTexture, 0);
+   const bool ready = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE &&
+@@ -268,6 +309,7 @@ bool CGuiOutputPicture::PrepareIntermediate(int width, int height)
+   glBindTexture(GL_TEXTURE_2D, binding);
+   m_pqWidth = ready ? width : 0;
+   m_pqHeight = ready ? height : 0;
++  m_pqFormat = ready ? format : 0;
+   return ready;
+ }
+ 
+@@ -287,6 +329,108 @@ bool CGuiOutputPicture::RenderTVLed(int width, int height, unsigned whiteNits, b
+       dvbridge_gl_pack(m_packer, m_pqTexture, 0, width, height, m_packets.data(), m_packetCount, true);
+ }
+ 
++bool CGuiOutputPicture::RenderPlayerLed(int width, int height, unsigned whiteNits, bool limited,
++                                       double peakNits, unsigned scanoutBits, unsigned transportBits)
++{
++  if (peakNits < 50 || peakNits > 10000 || !PrepareIntermediate(width, height, true))
++    return false;
++  if (!m_playerLed)
++  {
++    auto output = std::make_unique<PlayerLed>();
++    if (!output->Initialize())
++      return false;
++    m_playerLed = std::move(output);
++  }
++  // The idle menu starts in BT.709 and stays display-referred. The common
++  // player-led packer consumes linear BT.2020 relative to the sink peak.
++  dvbridge_policy policy{};
++  policy.mode = DVBRIDGE_MODE_PLAYER_LED;
++  policy.tv = {peakNits, DVBRIDGE_PANEL_UNSET, DVBRIDGE_GAMUT_BT2020};
++  const float scale = static_cast<float>(std::min<double>(whiteNits, peakNits) / peakNits);
++  if (!Render(width, height, whiteNits, limited, m_pqFB, false, scale))
++    return false;
++
++  const auto gpu = m_playerLed->gl->gpu;
++  pl_opengl_wrap_params input{};
++  input.texture = m_pqTexture;
++  input.iformat = GL_RGBA32F;
++  input.width = width;
++  input.height = height;
++  auto source = pl_opengl_wrap(gpu, &input);
++  if (!source)
++    return false;
++
++  GLint draw{}, read{};
++  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
++  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
++  glBindFramebuffer(GL_FRAMEBUFFER, 0);
++  bool accepted = false;
++  if (scanoutBits > 8)
++  {
++    pl_opengl_wrap_params scanout{};
++    scanout.width = width;
++    scanout.height = height;
++    auto target = pl_opengl_wrap(gpu, &scanout);
++    accepted = target && dvbridge_resolve_player_led_rgb10(m_playerLed->renderer, &policy,
++                                                           source, target, false);
++    pl_tex_destroy(gpu, &target);
++  }
++  else
++  {
++    pl_tex_params params{};
++    params.w = width;
++    params.h = height;
++    params.format = pl_find_named_fmt(gpu, "rgba8");
++    params.renderable = true;
++    params.blit_src = true;
++    if (params.format && pl_tex_recreate(gpu, &m_playerLed->carrier, &params) &&
++        dvbridge_pack_player_led_422(m_playerLed->renderer, &policy, source,
++                                   m_playerLed->carrier, transportBits, false))
++    {
++      unsigned fbo{};
++      pl_opengl_unwrap(gpu, m_playerLed->carrier, nullptr, nullptr, &fbo);
++      if (fbo)
++      {
++        const bool scissor = glIsEnabled(GL_SCISSOR_TEST);
++        const bool dither = glIsEnabled(GL_DITHER);
++#if defined(HAS_GL)
++        const bool srgb = glIsEnabled(GL_FRAMEBUFFER_SRGB);
++        glDisable(GL_FRAMEBUFFER_SRGB);
++#endif
++        glDisable(GL_SCISSOR_TEST);
++        glDisable(GL_DITHER);
++        glBindFramebuffer(GL_READ_FRAMEBUFFER, fbo);
++        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
++        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
++        accepted = glGetError() == GL_NO_ERROR;
++        if (scissor)
++          glEnable(GL_SCISSOR_TEST);
++        if (dither)
++          glEnable(GL_DITHER);
++#if defined(HAS_GL)
++        if (srgb)
++          glEnable(GL_FRAMEBUFFER_SRGB);
++#endif
++      }
++    }
++  }
++  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
++  glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
++  pl_tex_destroy(gpu, &source);
++  return accepted;
++}
++
++void CGuiOutputPicture::ReleasePlayerLed()
++{
++  m_playerLed.reset();
++  if (m_pqFormat != GL_RGBA32F)
++    return;
++  glDeleteFramebuffers(1, &m_pqFB);
++  glDeleteTextures(1, &m_pqTexture);
++  m_pqFB = m_pqTexture = m_pqFormat = 0;
++  m_pqWidth = m_pqHeight = 0;
++}
++
+ bool CGuiOutputPicture::RestoreSDR(int width, int height)
+ {
+   const bool haveSDR = m_input && m_width == width && m_height == height;
+@@ -330,6 +474,7 @@ bool CGuiOutputPicture::RestoreSDR(int width, int height)
+ 
+ void CGuiOutputPicture::Reset()
+ {
++  ReleasePlayerLed();
+   if (m_packer)
+     dvbridge_gl_packer_destroy(m_packer);
+   m_packer = nullptr;
+diff --git a/xbmc/windowing/gbm/GuiOutputPicture.h b/xbmc/windowing/gbm/GuiOutputPicture.h
+index f569a4b..611e8bb 100644
+--- a/xbmc/windowing/gbm/GuiOutputPicture.h
++++ b/xbmc/windowing/gbm/GuiOutputPicture.h
+@@ -3,6 +3,7 @@
+ 
+ #include <array>
+ #include <cstdint>
++#include <memory>
+ 
+ struct dvbridge_gl_packer;
+ 
+@@ -12,24 +13,30 @@ class CGuiOutputPicture
+ {
+ public:
+   ~CGuiOutputPicture();
+-  CGuiOutputPicture() = default;
++  CGuiOutputPicture();
+   CGuiOutputPicture(const CGuiOutputPicture&) = delete;
+   CGuiOutputPicture& operator=(const CGuiOutputPicture&) = delete;
+ 
+   bool Prepare(bool gles);
+-  bool Render(int width, int height, unsigned whiteNits, bool limited, unsigned framebuffer = 0, bool flip = false);
++  bool Render(int width, int height, unsigned whiteNits, bool limited, unsigned framebuffer = 0, bool flip = false, float linearScale = 0);
+   bool RenderTVLed(int width, int height, unsigned whiteNits, bool limited);
++  bool RenderPlayerLed(int width, int height, unsigned whiteNits, bool limited,
++                       double peakNits, unsigned scanoutBits, unsigned transportBits);
+   bool RestoreSDR(int width, int height);
++  void ReleasePlayerLed();
+   void Reset();
+ 
+ private:
+-  bool PrepareIntermediate(int width, int height);
++  struct PlayerLed;
++  std::unique_ptr<PlayerLed> m_playerLed;
++  bool PrepareIntermediate(int width, int height, bool float32 = false);
+   unsigned m_program{}, m_vao{}, m_input{}, m_sdrFB{}, m_pqTexture{}, m_pqFB{};
+   dvbridge_gl_packer* m_packer{};
+   std::array<uint32_t, 640> m_packets{};
+   unsigned m_packetCount{}, m_packetWhite{};
+   int m_pqWidth{}, m_pqHeight{};
++  unsigned m_pqFormat{};
+   int m_width{}, m_height{};
+-  int m_inputRange{-1}, m_outputRange{-1}, m_white{-1}, m_flip{-1};
++  int m_inputRange{-1}, m_outputRange{-1}, m_white{-1}, m_flip{-1}, m_linearScale{-1};
+ };
+ } // namespace KODI::WINDOWING::GBM
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index 26f6d5a..38e3372 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -2519,19 +2519,29 @@ int LldvTimingIndex(const drmModeModeInfo* mode, bool cta93FractionalOnly)
+ 
+ bool CWinSystemGbm::FlipPlayerLedPage(CDVBridgeState& state,
+                                      const DVBRIDGE::LldvTransport& packed, bool async,
+-                                     gbm_bo* carrier, std::shared_ptr<void> lease)
++                                     gbm_bo* carrier, std::shared_ptr<void> lease, bool guiOutput)
+ {
+   using namespace DVBRIDGE;
+-  if (!CompleteDVBridgePage()) return false;
++  if (!CompleteDVBridgePage())
++  {
++    if (guiOutput && carrier && m_GBM)
++      m_GBM->GetDevice().GetSurface().CompleteTransactionalBuffer(false);
++    return false;
++  }
+   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+   if (!drm) return false;
+-  const auto reject = [&]() { return drm->FlipPageTransactional(nullptr); };
++  const auto reject = [&]() {
++    if (guiOutput && carrier && m_GBM)
++      m_GBM->GetDevice().GetSurface().CompleteTransactionalBuffer(false);
++    return drm->FlipPageTransactional(nullptr);
++  };
+   if (!m_GBM || drm->IsSDRRestorePending()) return reject();
+ 
+   const auto status = GetLldvConnectorStatus();
+   const int preference = packed.forced ? LLDV_FORCE_422_10 :
+       packed.experimentalPacked12 ? LLDV_PACKED_422_12 : static_cast<int>(packed.format);
+-  if (!packed.connectorId || !(packed == SelectLldvTransport(status, preference)))
++  const auto admitted = guiOutput ? SelectGuiLldvTransport(status) : SelectLldvTransport(status, preference);
++  if (!packed.connectorId || !(packed == admitted))
+     return reject();
+ 
+   const char* name = packed.rgbScanoutBits > 8 ? LldvNativeEnumName(packed.format) :
+@@ -2545,8 +2555,8 @@ bool CWinSystemGbm::FlipPlayerLedPage(CDVBridgeState& state,
+ 
+   // The caller has swapped the packed carrier into the existing GBM surface.
+   auto& surface = m_GBM->GetDevice().GetSurface();
+-  auto* bo = carrier ? surface.AdoptTransactionalBuffer(carrier, std::move(lease)) :
+-                       surface.LockTransactionalBuffer();
++  auto* bo = guiOutput ? carrier : carrier ? surface.AdoptTransactionalBuffer(carrier, std::move(lease)) :
++                                        surface.LockTransactionalBuffer();
+   if (!bo) return reject();
+   const auto format = gbm_bo_get_format(bo);
+   const bool validFormat = packed.rgbScanoutBits == 16 ? format == DRM_FORMAT_ABGR16161616 :
+@@ -2556,7 +2566,8 @@ bool CWinSystemGbm::FlipPlayerLedPage(CDVBridgeState& state,
+       (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888);
+   const bool ready = validFormat &&
+       gbm_bo_get_width(bo) == 3840 && gbm_bo_get_height(bo) == 2160 &&
+-      state.StagePlayerLed(*drm, *value, packed.rgbScanoutBits == 16 ? 12 : packed.rgbScanoutBits) && StageTransportPreferences();
++      state.StagePlayerLed(*drm, *value, packed.rgbScanoutBits == 16 ? 12 : packed.rgbScanoutBits) &&
++      (guiOutput || StageTransportPreferences());
+   const bool stable = status.timingCommitted && status.active == packed.format &&
+                       status.activeForced == packed.forced &&
+                       status.activeRgbScanoutBits == packed.rgbScanoutBits &&
+@@ -2574,7 +2585,7 @@ bool CWinSystemGbm::FlipPlayerLedPage(CDVBridgeState& state,
+   bool formatRejected = false;
+   const bool accepted = drm->FlipPageTransactional(ready ? bo : nullptr, false, async && stable,
+       ready && !stable && timing >= 0 ? &formatRejected : nullptr);
+-  if (formatRejected)
++  if (formatRejected && !guiOutput)
+   {
+     std::lock_guard lock(m_lldvEdidMutex);
+     if (packed.connectorId == m_lldvEdidConnector && packed.edidGeneration == m_lldvEdidGeneration)
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+index 7498fc5..2555b4a 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -146,7 +146,7 @@ public:
+   std::optional<StudioDisplayEdid> GetStudioDisplayEdid(uint32_t connector, uint64_t generation) const;
+   bool FlipPlayerLedPage(CDVBridgeState& state, const DVBRIDGE::LldvTransport& packed,
+                          bool async = false, gbm_bo* carrier = nullptr,
+-                         std::shared_ptr<void> lease = {});
++                         std::shared_ptr<void> lease = {}, bool guiOutput = false);
+ #endif
+ 
+   // holding the returned reference defers video plane teardown until it is released
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+index 0b57259..8b7a898 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+@@ -469,8 +469,17 @@ const char* CWinSystemGbmEGLContext::GuiOutputUnavailable(GuiOutputFormat format
+       return "gui-output-tv-led-unsupported";
+     return nullptr;
+   }
+-  if (format != GuiOutputFormat::HDR10)
+-    return "gui-output-unavailable";
++  if (format == GuiOutputFormat::PlayerLed)
++  {
++    const auto status = GetLldvConnectorStatus();
++    if (status.display.status != DVBRIDGE::LldvEdidStatus::Ready || !status.driverFormats)
++      return "gui-output-lldv-unsupported";
++    if (!status.currentTiming || !status.timingCommitted)
++      return "gui-output-lldv-timing";
++    if (m_nWidth != 3840 || m_nHeight != 2160 || !DVBRIDGE::SelectGuiLldvTransport(status).connectorId)
++      return "gui-output-lldv-unsupported";
++    return nullptr;
++  }
+   if (!GuiHDR10SignalSupported(m_guiDolbyState.Before("max bpc")) || !HasLldvRgb10Scanout())
+     return "gui-output-hdr10-unsupported";
+   return nullptr;
+@@ -545,6 +554,10 @@ void CWinSystemGbmEGLContext::RejectGuiOutput(GuiOutputChoice choice, GuiOutputD
+   CLog::Log(LOGWARNING, "CB1 GUI output {} rejected; preserving the accepted scanout",
+             static_cast<int>(choice.format));
+   CompleteDVOutputSurface(false);
++  if (m_guiOutput.format == GuiOutputFormat::SDR)
++    m_guiOutputPicture.Reset();
++  else if (choice.format == GuiOutputFormat::PlayerLed)
++    m_guiOutputPicture.ReleasePlayerLed();
+   if (choice.format == GuiOutputFormat::SDR && m_guiOutput.format != GuiOutputFormat::SDR)
+     ++m_guiSDRRestoreFailures;
+   else
+@@ -568,7 +581,7 @@ void CWinSystemGbmEGLContext::SuspendGuiOutput()
+   m_guiSDRRestoreFailures = 0;
+ }
+ 
+-bool CWinSystemGbmEGLContext::LeaveGuiOutputForModeset()
++bool CWinSystemGbmEGLContext::RetireGuiDolbyTransport()
+ {
+   if (m_guiDolbyState.Captured())
+   {
+@@ -595,6 +608,17 @@ bool CWinSystemGbmEGLContext::LeaveGuiOutputForModeset()
+       DeferConnectorPreferences();
+     }
+   }
++  return true;
++}
++
++bool CWinSystemGbmEGLContext::LeaveGuiOutputForModeset()
++{
++  if (m_guiOutputFrame && HasPendingDVOutputSurface() && !CompleteDVOutputSurface(false))
++    return false;
++  if (!RetireGuiDolbyTransport())
++    return false;
++  if (m_guiOutput.format != GuiOutputFormat::SDR || m_guiOutputFrame)
++    m_guiOutputPicture.Reset();
+   if (m_guiOutput.format != GuiOutputFormat::SDR)
+   {
+     const bool hdr = m_guiOutput.format == GuiOutputFormat::HDR10;
+@@ -602,7 +626,7 @@ bool CWinSystemGbmEGLContext::LeaveGuiOutputForModeset()
+     if (hdr)
+       DetachGuiHDR10();
+   }
+-  else if (m_guiOutputState.Trial())
++  else if (m_guiOutputState.Trial() || m_guiOutputFrame)
+     SuspendGuiOutput();
+   return true;
+ }
+@@ -645,6 +669,30 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+   if (choice.format == GuiOutputFormat::SDR && m_guiSDRRestoreFailures >= 2 &&
+       display == m_guiOutputDisplay)
+     choice = m_guiOutput; // Keep a responsive menu in the last coherent mode.
++  if (m_guiDolbyState.Captured() &&
++      ((choice.format == GuiOutputFormat::TVLed && m_guiOutput.format == GuiOutputFormat::PlayerLed) ||
++       (choice.format == GuiOutputFormat::PlayerLed && m_guiOutput.format == GuiOutputFormat::TVLed)))
++  {
++    if (!RetireGuiDolbyTransport())
++    {
++      RejectGuiOutput(choice, display);
++      return;
++    }
++    m_guiOutputPicture.ReleasePlayerLed();
++    m_guiOutput = {};
++  }
++  m_guiLldvFrame = {};
++  if (choice.format == GuiOutputFormat::PlayerLed)
++  {
++    const auto status = GetLldvConnectorStatus();
++    m_guiLldvFrame = DVBRIDGE::SelectGuiLldvTransport(status);
++    if (!m_guiLldvFrame.connectorId)
++    {
++      RejectGuiOutput(choice, display);
++      return;
++    }
++    m_guiLldvPeak = status.display.peak;
++  }
+   const bool changed = choice != m_guiOutput || display != m_guiOutputDisplay;
+   if (choice.format == GuiOutputFormat::SDR && m_guiOutput.format == GuiOutputFormat::SDR)
+   {
+@@ -665,7 +713,8 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+   UseDVOutputSurfaceTransaction(true);
+   // If restoring SDR at 8 bits was refused, clear the HDR packet on the
+   // already-accepted surface. SDR pixels can be carried by a 10-bit buffer.
+-  const int depth = choice.format == GuiOutputFormat::HDR10 ? 10 :
++  const int depth = choice.format == GuiOutputFormat::PlayerLed ? m_guiLldvFrame.rgbScanoutBits :
++      choice.format == GuiOutputFormat::HDR10 ? 10 :
+       (m_guiSDRRestoreFailures == 1 && display == m_guiOutputDisplay ? GetOutputBitDepth() : 8);
+   const bool prepared = (choice.format == GuiOutputFormat::SDR || m_guiOutputPicture.Prepare(gles)) &&
+                         SetVideoOutputDepth(nullptr, depth) && GetOutputBitDepth() == depth;
+@@ -721,18 +770,21 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   const auto drm = std::static_pointer_cast<CDRMAtomic>(m_DRM);
+   const bool hdr = choice->format == GuiOutputFormat::HDR10;
+   const bool tvLed = choice->format == GuiOutputFormat::TVLed;
+-  const bool needsCapture = tvLed && !m_guiDolbyState.Captured();
+-  const bool restoring = !tvLed && m_guiDolbyState.Captured();
++  const bool playerLed = choice->format == GuiOutputFormat::PlayerLed;
++  const bool dolby = tvLed || playerLed;
++  const bool needsCapture = dolby && !m_guiDolbyState.Captured();
++  const bool restoring = !dolby && m_guiDolbyState.Captured();
+   const bool changed = *choice != m_guiOutput || display != m_guiOutputDisplay;
+   const bool leavingHDR = m_guiOutput.format == GuiOutputFormat::HDR10 && !hdr;
+-  const bool stageHDR = changed && (hdr || (leavingHDR && !tvLed));
++  const bool stageHDR = changed && (hdr || (leavingHDR && !dolby));
+   NativeCurveHDR packet;
+   const bool limited = m_guiDolbyState.Captured() ? m_guiDolbyLimited : UseLimitedColor();
+   if (needsCapture)
+     m_guiDolbyLimited = limited;
+   const auto* info = needsCapture ? GetDisplayInfo() : nullptr;
+   const bool transport = !needsCapture || (info && !GuiOutputUnavailable(choice->format) &&
+-      m_guiDolbyState.Capture(*drm, 0, info->GetDolbyVisionCaps().legacy_vsif));
++      (playerLed ? m_guiDolbyState.CapturePlayerLed(*drm) :
++                   m_guiDolbyState.Capture(*drm, 0, info->GetDolbyVisionCaps().legacy_vsif)));
+   std::optional<uint64_t> colorspace;
+   const auto stageGuiDestination = [&] {
+     if (stageHDR)
+@@ -745,11 +797,16 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   };
+   const bool encoded = transport &&
+       (!hdr || m_guiOutputPicture.Render(m_nWidth, m_nHeight, choice->whiteNits, limited)) &&
+-      (!tvLed || m_guiOutputPicture.RenderTVLed(m_nWidth, m_nHeight, choice->whiteNits, limited));
++      (!tvLed || m_guiOutputPicture.RenderTVLed(m_nWidth, m_nHeight, choice->whiteNits, limited)) &&
++      (!playerLed || m_guiOutputPicture.RenderPlayerLed(m_nWidth, m_nHeight, choice->whiteNits,
++          limited, m_guiLldvPeak, m_guiLldvFrame.rgbScanoutBits,
++          DVBRIDGE::LldvUses10Bits(m_guiLldvFrame.format) ? 10 : 12));
+   auto& surface = m_GBM->GetDevice().GetSurface();
+   auto* bo = encoded && m_eglContext.TrySwapBuffers() ? surface.LockTransactionalBuffer() : nullptr;
+   bool accepted;
+-  if (bo && (tvLed || restoring))
++  if (bo && playerLed)
++    accepted = FlipPlayerLedPage(m_guiDolbyState, m_guiLldvFrame, false, bo, {}, true);
++  else if (bo && (tvLed || restoring))
+     accepted = FlipDVBridgePage(m_guiDolbyState, restoring, false, false, bo, 0, stageGuiDestination);
+   else
+   {
+@@ -770,7 +827,10 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   else if (leavingHDR)
+     DetachGuiHDR10();
+   if (restoring)
++  {
++    m_guiOutputPicture.ReleasePlayerLed();
+     DeferConnectorPreferences();
++  }
+   m_guiOutput = *choice;
+   m_guiOutputDisplay = display;
+   if (!surfaceAccepted)
+@@ -782,7 +842,10 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+     return true;
+   }
+   if (choice->format == GuiOutputFormat::SDR)
++  {
++    m_guiOutputPicture.Reset();
+     m_guiSDRRestoreFailures = 0;
++  }
+   m_guiOutputState.Presented(*choice, CGuiOutputState::Clock::now());
+   if (m_guiOutputState.Trial() && m_guiOutputState.Trial()->presented)
+     m_guiOutputPresented.Set();
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+index d0cf992..e27379f 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.h
+@@ -19,6 +19,7 @@
+ #include "drm/DVBridgeState.h"
+ #include "GuiOutputPicture.h"
+ #include "GuiOutputState.h"
++#include "utils/DVBridgeLldv.h"
+ #include "threads/Event.h"
+ #endif
+ 
+@@ -127,6 +128,7 @@ protected:
+   std::shared_ptr<void> m_nativeDVProperties;
+   GuiOutputDisplay GuiDisplay() const;
+   bool GuiVideoBusy() const;
++  bool RetireGuiDolbyTransport();
+   void RedrawGuiOutput();
+   void RejectGuiOutput(GuiOutputChoice choice, GuiOutputDisplay display);
+   CGuiOutputState m_guiOutputState;
+@@ -140,6 +142,8 @@ protected:
+   std::optional<std::pair<GuiOutputDisplay, GuiOutputChoice>> m_guiOutputRejected;
+   uint64_t m_guiOutputOpening{};
+   unsigned m_guiSDRRestoreFailures{};
++  DVBRIDGE::LldvTransport m_guiLldvFrame;
++  double m_guiLldvPeak{};
+ 
+ #endif
+ 
+-- 
+2.43.0
+
