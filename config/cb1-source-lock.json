@@ -243,7 +243,7 @@
     "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
     "packages/multimedia/bdj-runtime/package.mk": "1c0e1163651be3f08d75c1524bea594f6ab8bd8b11849cfa141e8018a18d8638",
     "packages/multimedia/bdj-runtime/profile.d/90-bdj.conf": "a1328b1ad9daf6f7710b53cc10686e7b6329cdb497d3fabb6f7b7585a1924a56",
-    "packages/multimedia/cb1-engine/package.mk": "c75ae14f9078133d1abb181e2972f32cc3f3fd690b8f477dcfa82cc227a07493",
+    "packages/multimedia/cb1-engine/package.mk": "c3ae75cb6c02a2747aadf5e732ae5a20eeffcebca90e2de714f6b4e4485bff24",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0001-build-the-dv-bridge-against-desktop-opengl.patch": "36a825a68ed52ed00e72cb3adc4d877326a29005be1406b1afdb73be2b52529a",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0002-find-desktop-gl-through-glvnd-opengl-pc.patch": "80719b4bec5dd43dfcc46fab3afea22648721d393876db7ed459abff1d684fc5",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "0fe8834856f9121c470a8c0c5ee3168d5be2aa714d992e0dfe2e9caa7b565137",
