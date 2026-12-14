@@ -28,7 +28,7 @@
     "config/cb1-release/R2.0.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "config/cb1-release/R2.1.0/cb1-update-build.json": "bcb677fc15ffbe197c6a552c6767c819a257bb1f95806cd08118b2bfac645a4e",
     "config/cb1-release/R2.1.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
-    "config/cb1-versions.json": "34380ac1bcf7fab393f3ef96d0c87d48caec5a37b2ee085ac8a9b87a3f79d1ef",
+    "config/cb1-versions.json": "8abcd8961ac8a4e6f3550b21f77a60271d74e33897e436aa4e54193277f81ddc",
     "docs/cb1/AUDIO-INFORMATION.md": "6fdc265aade47661b518154e497b82d7d29e6a7c8ae97c0fae32131878b1b116",
     "docs/cb1/BLURAY-MENU-SCOPE.md": "b9740005f35b6ffb67173e35202ab3f236e105a2b8f8b93f4af5ad32757397fb",
     "docs/cb1/BUILD.md": "7c7b04164d63a3d47b06dbb4d503bf2391e5351a9e9d4d74c02642f2e354ab02",
@@ -58,7 +58,7 @@
     "docs/cb1/SOFTWARE-UPDATE.md": "c75871cdce390ea1e5423a672d4188d7d29f5ac82d3bbe67a975d70b4fedf067",
     "docs/cb1/STUDIO.md": "969267d74272ee7c5e020e308ffd3162c2722ff60890f7e603145596379c29e0",
     "docs/cb1/UPSTREAM.md": "ae0c68dbc3c6bed278b11975b60383af4603968b1d166971c34c1c5bbb2f94d1",
-    "docs/cb1/VERSIONS.md": "60c54652275d9a2d9a7d16949c771fa642ea25771a0be8844f1751e49a0847ef",
+    "docs/cb1/VERSIONS.md": "c1b782cbd865a9c3488a1db223a7bf1c6f0968101505468564a80bb03cfb281a",
     "docs/cb1/XE3-TEST.md": "dc817b38f96fc4b51c52b1710fea31c61a8b87751b9a3ee160a6cb02ff7b49c9",
     "docs/cb1/images/README.md": "f19661296d4cd823ebc5463e730ae9912bc8974cc3a63a6b3dc033e86709f8e8",
     "docs/cb1/images/cb1-preview-version-dark.svg": "8c9562398b75a29ab32dd76939a5790e20937aca4639ec3709c93e775001a351",
@@ -243,7 +243,7 @@
     "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
     "packages/multimedia/bdj-runtime/package.mk": "1c0e1163651be3f08d75c1524bea594f6ab8bd8b11849cfa141e8018a18d8638",
     "packages/multimedia/bdj-runtime/profile.d/90-bdj.conf": "a1328b1ad9daf6f7710b53cc10686e7b6329cdb497d3fabb6f7b7585a1924a56",
-    "packages/multimedia/cb1-engine/package.mk": "c3ae75cb6c02a2747aadf5e732ae5a20eeffcebca90e2de714f6b4e4485bff24",
+    "packages/multimedia/cb1-engine/package.mk": "5357c39c3860c154858b5ef291f76bdbeafb44bee98b4ba4a1816d6f2f74425d",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0001-build-the-dv-bridge-against-desktop-opengl.patch": "36a825a68ed52ed00e72cb3adc4d877326a29005be1406b1afdb73be2b52529a",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0002-find-desktop-gl-through-glvnd-opengl-pc.patch": "80719b4bec5dd43dfcc46fab3afea22648721d393876db7ed459abff1d684fc5",
     "packages/multimedia/cb1-engine/patches/1089ebee8a8573ee52d9be1aad085951f2161b92/0003-read-framebuffer-bit-depths-the-core-profile-way.patch": "0fe8834856f9121c470a8c0c5ee3168d5be2aa714d992e0dfe2e9caa7b565137",
@@ -587,7 +587,7 @@
     "tests/cb1/LibblurayJavaHardening.java": "aff5b38bc5846015d5da65721e921f1814e1fcecf54f64fbb26bd48ece613693",
     "tests/cb1/advanced_clf.cpp": "5acc1c5db4c2b0bd87d96f37cc2bb5e7d33d48e26fcede10db33bacb8cc22be8",
     "tests/cb1/advanced_profiles.cpp": "77159ad58aee362f37ca424c4dd05deab9866233bd88ca550b5ea87ce9f2a03b",
-    "tests/cb1/advanced_tone.cpp": "3e67f9847d26788800ea8d039d8b5a7b4ab22c07a0083f3816ac869077c0820e",
+    "tests/cb1/advanced_tone.cpp": "ab1a1bfc8570ac7cc097d6e1567ec12bdf8212b2123d115be247104d89e1666b",
     "tests/cb1/amd_dv_atomic.c": "2cbc351117a7bcfa23f0075e18ff93bb086b116d4899d7e0e5db47c88acc9eef",
     "tests/cb1/amd_dv_versions.c": "d522b2a7136a726de4e8f46356daddfa4c41d1600b1a0391628363483f2336ee",
     "tests/cb1/audio_source_information.cpp": "2a182fa88e5447b279f6fa2cf89773e8c47d7e0523a5d6efec89f0eb146f0910",
@@ -1056,7 +1056,8 @@
     "packages/mediacenter/kodi/cb1-v2/0166-studio-hdr-to-hdr-compression-label.patch": "cd62e4abfa100ea4417d7492189dc3f5415ef0955182efcee692a76bc93eda41",
     "packages/mediacenter/kodi/cb1-v2/0167-studio-assignment-base-compatibility.patch": "0b897135c9040d22eb67e5cbfa51d7c259f3f1ee55fec7d1a6d9726de1ce4ea6",
     "config/cb1-release/R2.2.0/cb1-update-build.json": "b990b8eda674b07b1b0405c5630014e7da75a0f38a8aea49ac32c0692cb3a75b",
-    "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1"
+    "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
+    "packages/mediacenter/kodi/cb1-v2/0168-portable-dynamic-expansion.patch": "1f3e1f4a9f3355d88ded7c0d6e6b0a27d047fb3f74e6256c9dbad5f041adf448"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
