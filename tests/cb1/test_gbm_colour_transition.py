@@ -105,6 +105,8 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm{
  void SetGuiCompositing(int){guiLimited=UseLimitedColor();}
  bool PrepareOrdinaryDVOutput(const VideoPicture*);
  bool StageCB1ConnectorPreferences(bool);
+ bool GuiDolbyOwnsOutput()const{return false;}
+ bool GuiDolbyLimited()const{return false;}
  bool ConnectorPreferencesAllowed()const override;
  std::optional<bool>TransportLimitedColor()const override;
  std::optional<uint64_t>RestoredConnectorProperty(const char*)const override;
@@ -159,7 +161,7 @@ int main(){unsigned failed=0;
         source = (base / "DVBridgeState.cpp").read_text()
         header = (base / "DVBridgeState.h").read_text()
         declaration = header[header.index("class CDVBridgeState\n"):header.rindex("}")]
-        names = ["Read", "CaptureColorPreferences", "Before", "Stage", "StageTransport"]
+        names = ["Read", "CaptureColorPreferences", "Before", "Stage", "Owns", "StageTransport"]
         methods = "\n".join(method(source, "CDVBridgeState::" + name) for name in names)
         controller = (self.root / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
         controllers = "\n".join(method(controller, "CWinSystemGbmGLESContext::" + name) for name in
@@ -413,6 +415,9 @@ struct CDRMAtomic {
  std::deque<std::unique_ptr<CDRMAtomicRequest>> m_atomicRequestQueue;
  CDRMAtomicRequest* m_req=nullptr;
  bool m_sdrRestoreFailed=false,m_signalDirty=false,m_propertyFailure=false,m_commitFellBack=false,m_colorRangeTransition=false;
+ struct Connector {std::optional<uint64_t> GetPropertyValue(const char*) const{return {};}}* m_connector=nullptr;
+ uint32_t m_guiHDRBlob=0;
+ void RecordGuiHDR(uint32_t blob,uint64_t){m_guiHDRBlob=blob;}
  int m_committedMode=0,m_inFenceFd=-1;
  void SetSDRRestorePending(bool){} void AcceptHDR10Plus(bool){} void ReportSignalState(){}
  void FinishRequest(bool);

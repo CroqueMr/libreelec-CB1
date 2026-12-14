@@ -16,6 +16,7 @@ class NvidiaTransitions(unittest.TestCase):
         method=re.search(r'bool CWinSystemGbm::FlipDVBridgePage\(.*?^}',source,re.S|re.M).group()
         program=r'''
 #include <cassert>
+#include <functional>
 #include <memory>
 #include <vector>
 constexpr unsigned DRM_MODE_FLAG_INTERLACE=1,DRM_MODE_FLAG_DBLSCAN=2;
@@ -64,7 +65,8 @@ struct CWinSystemGbm {
   unsigned requeues=0;
   bool StageTransportPreferences(){return true;}
  bool RequeueOutputProperties() {++requeues;return true;}
-  bool FlipDVBridgePage(CDVBridgeState&,bool,bool=false,bool=false,gbm_bo* = nullptr,unsigned=0);
+  bool FlipDVBridgePage(CDVBridgeState&,bool,bool=false,bool=false,gbm_bo* = nullptr,unsigned=0,
+      const std::function<bool()>& stageGuiDestination = {});
 };
 METHOD
 int main() {

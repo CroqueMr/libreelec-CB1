@@ -976,10 +976,13 @@ int main()
   selected = SelectLldvTransport(packed12, LLDV_PACKED_422_12);
   assert(selected.connectorId && selected.format == LldvFormat::Y422_12 &&
          selected.experimentalPacked12 && !selected.forced);
+  packed12.timingCommitted = true;
+  assert(!SelectGuiLldvTransport(packed12).connectorId);
   auto r615 = packed12;
   r615.rgb16Scanout = true;
   const auto preferred = SelectLldvTransport(r615, 0);
   assert(preferred.rgbScanoutBits == 16 && !preferred.experimentalPacked12);
+  assert(SelectGuiLldvTransport(r615) == preferred);
   r615.currentRejected = LldvTransportBit(preferred);
   assert(!SelectLldvTransport(r615, 0).connectorId);
   assert(SelectLldvTransport(r615, LLDV_PACKED_422_12).experimentalPacked12);
@@ -992,6 +995,16 @@ int main()
   native10.driverFormats = LLDV_422;
   selected = SelectLldvTransport(native10, LLDV_FORCE_422_10);
   assert(selected.connectorId && !selected.forced);
+  native10.timingCommitted = true;
+  assert(SelectGuiLldvTransport(native10) == selected);
+  native10.timingCommitted = false;
+  assert(!SelectGuiLldvTransport(native10).connectorId);
+  native10.timingCommitted = true;
+  native10.currentTiming = false;
+  native10.availableTiming = true;
+  assert(!SelectGuiLldvTransport(native10).connectorId);
+  forcedOnly.timingCommitted = true;
+  assert(!SelectGuiLldvTransport(forcedOnly).connectorId);
   forcedOnly.currentTiming = false;
   assert(!SelectLldvTransport(forcedOnly, LLDV_FORCE_422_10, true).connectorId);
   forcedOnly.availableTiming = true;

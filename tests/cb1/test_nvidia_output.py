@@ -64,6 +64,13 @@ int main() {
   assert(drm.staged.at("NV_CRTC_REGAMMA_DIVISOR")==17);
   assert(drm.staged.at("NV_PLANE_DEGAMMA_MULTIPLIER")==19);
   state.Restored(); assert(clones==0);
+  drm.guiColorspace=4;
+  assert(state.Capture(drm));
+  assert(state.Stage(drm,true));
+  assert(drm.staged.at("HDR_OUTPUT_METADATA")==0);
+  assert(drm.staged.at("Colorspace")==4);
+  state.Restored();
+  drm.guiColorspace.reset();
   assert(state.Capture(drm,0,true));
   assert(transportBytes.size()==24 && transportBytes[0]==3 &&
       transportBytes[1]==12 && transportBytes[2]==0);

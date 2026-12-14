@@ -604,6 +604,8 @@ struct CDRMAtomic {
  unsigned m_width=3840,m_height=2160;int m_fd=1,m_inFenceFd=-1,m_outFenceFd=-1;
  bool m_dvRestoring=false,m_dvActivating=false,m_active=true,m_propertyFailure=false;
  bool m_dvCommitReported=false,m_dvLastCommitRestore=false,m_signalDirty=false,m_hdr10plusActive=false;
+ uint32_t m_guiHDRBlob=0;
+ void RecordGuiHDR(uint32_t blob,uint64_t){m_guiHDRBlob=blob;}
  bool m_sdrRestorePending=false,m_sdrRestoreFailed=false;
  bool m_commitFellBack=false,m_colorRangeTransition=false;
  std::optional<uint64_t> m_sdrRestoreColorspace;

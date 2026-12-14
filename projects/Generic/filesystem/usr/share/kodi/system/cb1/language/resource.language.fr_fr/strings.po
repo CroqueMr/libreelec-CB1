@@ -1962,3 +1962,107 @@ msgstr "Modifier la cible écran"
 msgctxt "#43885"
 msgid "Stop playback before editing the display target."
 msgstr "Arrêtez la lecture pour modifier la cible écran."
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Formats de sortie vidéo"
+
+msgctxt "#43853"
+msgid "Choose HDMI output preferences and review the current display signal."
+msgstr "Choisir les formats HDMI et consulter le signal de sortie actuel."
+
+msgctxt "#43855"
+msgid "Dolby Vision transport"
+msgstr "Transport Dolby Vision"
+
+msgctxt "#43856"
+msgid "HDR HDMI format"
+msgstr "Format HDMI en HDR"
+
+msgctxt "#43857"
+msgid "Dolby Vision TV-Led format"
+msgstr "Format Dolby Vision TV-Led"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Sortie des menus Kodi"
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "Blanc des menus (nits)"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "Les menus Kodi sont-ils visibles ? Sans confirmation, la sortie précédente sera rétablie automatiquement."
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "Garder cette sortie"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "Rétablir la sortie précédente"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "Choisir la sortie des menus Kodi. Les vidéos utilisent leur propre réglage de sortie."
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "La connexion à l’écran ou la fréquence est en cours de modification."
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "La sortie HDR est désactivée dans Kodi."
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "Cette sortie nécessite un rafraîchissement complet de l’interface."
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "Le HDR10 est indisponible sur cet écran ou cette sortie vidéo."
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "L’aperçu de la sortie est indisponible ou a expiré."
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "Cette sortie est indisponible."
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "Arrêtez la lecture pour changer la sortie des menus."
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "Saisissez une valeur de 80 à 150 nits."
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "Dolby Vision TV-Led est indisponible avec la résolution et la fréquence actuelles."
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "Dolby Vision LLDV est indisponible à la fréquence actuelle."
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "Aucun format Dolby Vision LLDV natif disponible pour cet écran et cette sortie."

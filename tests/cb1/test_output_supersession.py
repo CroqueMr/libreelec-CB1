@@ -329,6 +329,9 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  bool FloatOutputUsable(){return false;}bool HasFloatOutput(){return false;}
  std::vector<uint64_t>OutputModifiers(unsigned){return {0};}
  bool ChooseEGLConfig(int,int depth){m_eglContext.m_eglConfig=depth>8?30:24;return true;}
+ bool LeaveGuiOutputForModeset(){return true;}
+ bool GuiDolbyOwnsOutput()const{return false;}
+ bool SetVideoOutputDepth(const VideoPicture*,std::optional<int> depth={});
  bool SetVideoOutput(const VideoPicture*);bool CompleteDVOutputSurface(bool);
  bool UsesNvidiaGbm() const{return false;}
  bool DestroyOutputSurface(){m_eglContext.DestroySurface();return true;}
@@ -473,6 +476,7 @@ void CWinSystemGbmGLESContext::ResetDVActivation(const VideoPicture* picture)__A
 bool CWinSystemGbmGLESContext::RecoverDVActivation()__ACTUAL_BODY_15_END__
 bool CWinSystemGbmGLESContext::EndDVBridge()__ACTUAL_BODY_16_END__
 bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)__ACTUAL_BODY_20_END__
+bool CWinSystemGbmEGLContext::SetVideoOutputDepth(const VideoPicture* videoPicture,std::optional<int> depth)__GUI_DEPTH_BODY__
 bool CWinSystemGbmEGLContext::CompleteDVOutputSurface(bool submitted)__ACTUAL_BODY_21_END__
 bool CEGLContextUtils::BeginOutputSurface()__ACTUAL_BODY_22_END__
 bool CEGLContextUtils::StageOutputSurface(void* nativeWindow, EGLNativeWindowType legacy)__ACTUAL_BODY_23_END__
@@ -677,6 +681,7 @@ int main(){
   program=program.replace('@ORDINARY_SDR@',body(egl,'bool IsOrdinarySDR('))
   program=program.replace('@NATIVE_SDR_DEPTH@',body(egl,'int CWinSystemGbmEGLContext::VideoOutputBitDepth('))
   program=program.replace('__ACTUAL_BODY_20_END__',body(egl,'bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)'))
+  program=program.replace('__GUI_DEPTH_BODY__',body(egl,'bool CWinSystemGbmEGLContext::SetVideoOutputDepth('))
   program=program.replace('__ACTUAL_BODY_21_END__',body(egl,'bool CWinSystemGbmEGLContext::CompleteDVOutputSurface(bool submitted)'))
   program=program.replace('__ACTUAL_BODY_22_END__',body(utils,'bool CEGLContextUtils::BeginOutputSurface()'))
   program=program.replace('__ACTUAL_BODY_23_END__',body(utils,'bool CEGLContextUtils::StageOutputSurface(void* nativeWindow, EGLNativeWindowType legacy)'))

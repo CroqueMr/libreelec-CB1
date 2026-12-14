@@ -65,8 +65,8 @@ struct DRM {
 };
 struct CDRMAtomic:DRM {
   bool range=false,accept=true,lastAccepted=false,lastAsync=false;
-  bool stageHDR=true;uint32_t stagedBlob=0;
-  bool StageFrameHDRMetadata(uint32_t blob){if(!stageHDR)return false;stagedBlob=blob;return true;}
+  bool stageHDR=true, guiHDR=false;uint32_t stagedBlob=0;
+  bool StageFrameHDRMetadata(uint32_t blob){if(!stageHDR)return false;stagedBlob=blob;range=true;return true;}
   void SetColorRangeTransition(){range=true;}
   int calls=0, discardedColorRequests=0;
   bool clearHDR10Plus=false, modeset=false, pending=false;
@@ -84,6 +84,16 @@ struct CDRMAtomic:DRM {
     }
   } connector;
   Connector* GetConnector() {return &connector;}
+  std::optional<uint64_t> GuiHDRBaseline(Connector*,std::string_view property) const {
+    if (!guiHDR) return {};
+    return property=="Colorspace" ? 7 : 0;
+  }
+  std::optional<uint64_t> stagedColorspace;
+  bool AddProperty(Connector*,std::string_view property,uint64_t value) {
+    if (property!="Colorspace") return false;
+    stagedColorspace=value;
+    return true;
+  }
   bool IsSDRRestorePending() const {return false;}
   void AllowModeset() {modeset=true;}
   void StageHDR10Plus(std::nullopt_t,uint64_t) {clearHDR10Plus=true;}
@@ -151,7 +161,7 @@ struct Window {
   std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
   std::pair<uint64_t,std::string> SDRBT2020OutputKey() const {return {m_lldvEdidGeneration,"mode"};}
   bool RejectSDRHDMIFormat(unsigned format) @REJECT_FORMAT@
-  std::optional<uint64_t> m_queuedColorspace;
+  std::optional<uint64_t> m_queuedColorspace,m_queuedHdrMetadata;
   bool StageNativeSDRSignal(bool rendered, bool& wideTransition) {
     wideTransition=rendered && (m_nativeSDRActive || m_nativeSDRFormat) &&
         static_cast<CDRMAtomic&>(*m_DRM).range;
@@ -180,9 +190,22 @@ struct Window {
     return status;
   }
   bool FlipPlayerLedPage(CDVBridgeState& state, const DVBRIDGE::LldvTransport& packed,
-                         bool async=false,gbm_bo* carrier=nullptr,std::shared_ptr<void> lease={}) @LLDV@
+                         bool async=false,gbm_bo* carrier=nullptr,std::shared_ptr<void> lease={},bool guiOutput=false) @LLDV@
 };
 int main(){
+  {
+    Window gui;auto drm=std::dynamic_pointer_cast<CDRMAtomic>(gui.m_DRM);
+    gui.FlipPage(true,false,false);
+    auto* accepted=displayed;
+    drm->guiHDR=true;drm->accept=false;
+    drm->stagedBlob=99;
+    assert(!gui.FlipPage(true,false,true,{}));
+    assert(accepted==displayed&&accepted->locked&&drm->stagedBlob==0&&drm->stagedColorspace==7);
+    drm->stagedBlob=99;drm->stagedColorspace.reset();drm->accept=true;
+    assert(gui.FlipPage(true,false,true,{}));
+    assert(accepted!=displayed&&drm->stagedBlob==0&&drm->stagedColorspace==7&&!drm->lastAsync);
+    displayed=nullptr;
+  }
   Window window;auto drm=std::dynamic_pointer_cast<CDRMAtomic>(window.m_DRM);
   window.FlipPage(true,false,true);auto* original=displayed;
   assert(original&&original->locked&&drm->lastAsync);

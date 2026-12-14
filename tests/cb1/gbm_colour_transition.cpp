@@ -37,6 +37,7 @@ struct CDRMUtils {virtual ~CDRMUtils()=default;};
 struct CDRMAtomic : CDRMUtils {
  CDRMConnector connector;std::map<std::string,uint64_t> pending;bool addSuccess=true;
  CDRMConnector* GetConnector(){return &connector;}
+ std::optional<uint64_t> GuiHDRBaseline(const CDRMObject*,std::string_view)const{return {};}
  int GetFileDescriptor(){return 1;}
  bool amd=false;
  bool HasQuirk(int quirk) const{return amd && quirk==QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT;}
@@ -81,6 +82,8 @@ struct CWinSystemGbmGLESContext {
  void SetHDR(std::nullptr_t){assert(false);}
  bool CaptureCB1ConnectorPreferences();bool StageCB1ConnectorPreferences(bool);
  bool StageTransportPreferences();bool ConnectorPreferencesAllowed() const;
+ bool GuiDolbyOwnsOutput()const{return false;}
+ bool GuiDolbyLimited()const{return false;}
  std::optional<bool> TransportLimitedColor() const;
  std::optional<uint64_t> RestoredConnectorProperty(const char*) const;
  void CompleteCB1ConnectorRestore();

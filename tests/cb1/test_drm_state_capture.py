@@ -93,6 +93,13 @@ struct CDRMAtomic {
   CDRMObject* selected=&connector;
   std::map<std::string,uint64_t> staged;
   bool acceptProperties=true;
+  std::optional<uint64_t> guiColorspace;
+  std::optional<uint64_t> GuiHDRBaseline(const CDRMObject* object, std::string_view property) const {
+    if (object!=selected || !guiColorspace) return {};
+    if (property=="HDR_OUTPUT_METADATA") return 0;
+    if (property=="Colorspace") return guiColorspace;
+    return {};
+  }
   CDRMObject* GetConnector() {return selected;}
   CDRMObject* GetCrtc() {return &crtc;}
   CDRMObject* GetGuiPlane() {return &plane;}

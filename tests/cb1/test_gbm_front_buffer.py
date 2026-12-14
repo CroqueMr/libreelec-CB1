@@ -9,7 +9,7 @@ class GbmFrontBufferTests(unittest.TestCase):
     def test_float_probe_reuses_the_front_buffer_without_a_second_lock(self):
         gbm = TREE / 'xbmc/windowing/gbm'
         method = body((gbm / 'WinSystemGbmEGLContext.cpp').read_text(),
-                      'bool CWinSystemGbmEGLContext::SetVideoOutput(')
+                      'bool CWinSystemGbmEGLContext::SetVideoOutputDepth(')
         start = method.index('    if (!m_eglContext.TrySwapBuffers()')
         end = method.index('  // No new drawable exists', start)
         surface = (gbm / 'GBMUtils.cpp').read_text()
