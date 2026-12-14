@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "حالت پخش"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "غیرفعال‌کردن نگاشت تُن پویای تلویزیون"
+msgid "Turn off TV tone mapping"
+msgstr "غیرفعال‌کردن نگاشت تُن تلویزیون"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

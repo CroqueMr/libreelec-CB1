@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Oynatma modu"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "TV dinamik ton eşlemesini kapat"
+msgid "Turn off TV tone mapping"
+msgstr "TV ton eşlemesini kapat"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

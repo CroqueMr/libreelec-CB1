@@ -263,40 +263,25 @@ int main(int argc, char** argv)
   assert(invoke({{"op", "duplicate"}, {"id", 70}, {"profileRevision", 4}, {"name", "From V2"}})["ok"] == true);
   assert(library.Read(persisted) && persisted.schema == 2 && persisted.Find(70)->revision == 4);
   assert(persisted.unknownAssignments.at("future-circuit") == 70);
-  // Persistent selection has its own target/capability check, independent of
-  // the currently playing circuit. Refusal cannot change the stored profile.
-  unsigned defaultChecks=0;
-  bool targetReady=false;
-  Service defaultService(library, {}, {}, {}, {}, [&](CurveCircuit circuit,const Curve& candidate,const std::array<uint64_t,3>& target) -> const char* {
-    ++defaultChecks;
-    assert(circuit==CurveCircuit::Hdr10Native && candidate.id==70);
-    assert((target==std::array<uint64_t,3>{}));
-    return targetReady ? nullptr : "target-unavailable";
-  });
-  Json assignment={{"version",1},{"op","assign"},{"circuit","hdr10-native"},
-      {"id",70},{"profileRevision",4},{"expectedId",70}};
-  assert(defaultService.Handle(assignment,true)["reason"]=="target-unavailable");
-  assert(library.Read(persisted) && persisted.Assigned(CurveCircuit::Hdr10Native)->id==70);
-  targetReady=true;
-  assert(defaultService.Handle(assignment,true)["ok"] && defaultChecks==2);
-  targetReady=false;
-  assignment["id"]=0;assignment["profileRevision"]=0;
-  assert(defaultService.Handle(assignment,true)["ok"] && defaultChecks==2);
-  assert(library.Read(persisted) && !persisted.Assigned(CurveCircuit::Hdr10Native));
-  Service defaultLldv(library, {}, {}, {}, {}, [](CurveCircuit circuit,const Curve& candidate,const std::array<uint64_t,3>& target) -> const char* {
-    assert(circuit==CurveCircuit::DvToLldv && candidate.id==70);
-    return target==std::array<uint64_t,3>{17,8,32} ? nullptr : "target-changed";
+  // Persist the choice even if the connector or current target is unavailable.
+  const Service offline(library, [](CurveCircuit) -> std::optional<Capabilities> {
+    return std::nullopt;
   });
   Json lldvAssign={{"version",1},{"op","assign"},{"circuit","dv-lldv"},
       {"id",70},{"profileRevision",4},{"expectedId",0}};
-  assert(defaultLldv.Handle(lldvAssign,true)["reason"]=="invalid-request");
-  lldvAssign["lldvTarget"]={17,7,32};
-  assert(defaultLldv.Handle(lldvAssign,true)["reason"]=="target-changed");
-  lldvAssign["lldvTarget"]={17,8,32};
-  assert(defaultLldv.Handle(lldvAssign,true)["ok"]);
+  assert(offline.Handle(lldvAssign,true)["ok"]);
   assert(library.Read(persisted) && persisted.Assigned(CurveCircuit::DvToLldv)->id==70);
-  lldvAssign["id"]=0;lldvAssign["profileRevision"]=0;lldvAssign["expectedId"]=70;lldvAssign.erase("lldvTarget");
-  assert(defaultLldv.Handle(lldvAssign,true)["ok"]);
+  assert(offline.Handle(lldvAssign,true)["reason"]=="conflict");
+  lldvAssign["expectedId"]=70;
+  lldvAssign["lldvTarget"]={17,8,32};
+  assert(offline.Handle(lldvAssign,true)["ok"]);
+  lldvAssign["lldvTarget"]={17,8};
+  assert(offline.Handle(lldvAssign,true)["reason"]=="invalid-request");
+  const auto result=offline.Handle({{"version",1},{"op","resolve"},{"circuit","dv-lldv"},
+      {"enabled",true}},true);
+  assert(result["status"]=="unavailable" && result["rememberedId"]==70 && result["candidateId"]==0);
+  lldvAssign["id"]=0;lldvAssign["profileRevision"]=0;lldvAssign.erase("lldvTarget");
+  assert(offline.Handle(lldvAssign,true)["ok"]);
   const auto beforePreset=library.ReadPreset(CurveCircuit::DvToDvReference);
   assert(beforePreset && library.SavePreset(CurveCircuit::DvToDvReference,PresetChoice::User(70,4),beforePreset)==Result::Ok);
   assert(library.SavePreset(CurveCircuit::DvToDvReference,PresetChoice::Adaptive(),beforePreset)==Result::Conflict);

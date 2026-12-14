@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Atkūrimo režimas"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Išjungti dinaminį TV tonų atvaizdavimą"
+msgid "Turn off TV tone mapping"
+msgstr "Išjungti TV tonų atvaizdavimą"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

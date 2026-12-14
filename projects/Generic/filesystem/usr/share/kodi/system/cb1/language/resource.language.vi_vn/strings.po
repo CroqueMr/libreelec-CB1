@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Chế độ phát"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Tắt ánh xạ tông động của TV"
+msgid "Turn off TV tone mapping"
+msgstr "Tắt ánh xạ tông của TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

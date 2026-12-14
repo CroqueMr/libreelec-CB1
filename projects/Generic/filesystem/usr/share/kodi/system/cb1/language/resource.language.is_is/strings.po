@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Spilunarhamur"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Gera kvika tónvörpun sjónvarps óvirka"
+msgid "Turn off TV tone mapping"
+msgstr "Gera tónvörpun sjónvarps óvirka"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Ludreĝimo"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "Malŝalti dinamikan tonmapadon de TV"
+msgid "Turn off TV tone mapping"
+msgstr "Malŝalti tonmapadon de TV"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

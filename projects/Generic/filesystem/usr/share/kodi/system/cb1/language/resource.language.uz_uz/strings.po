@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "Ijro rejimi"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "TV dinamik ton xaritalashini o‘chirish"
+msgid "Turn off TV tone mapping"
+msgstr "TV ton xaritalashini o‘chirish"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"

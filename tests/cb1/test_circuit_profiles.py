@@ -34,11 +34,11 @@ class CircuitProfiles(unittest.TestCase):
                             next(b for b in blocks if 'msgctxt "#42710"' in b))
         self.assertIn('msgid "Circuit profiles"', next(b for b in blocks if 'msgctxt "#42710"' in b))
         picker = body(scoped, "void ChooseCircuitProfile(")
-        for expression in ("AddCurveRows(", "AdaptiveParent(circuit)", "DefaultOutputSettings()",
-                           '"expectedId"', '"profileRevision"', '"lldvTarget"',
+        for expression in ("curve.route == Describe(circuit)->route", "AdaptiveParent(circuit)",
+                           '"expectedId"', '"profileRevision"',
                            "HandleProcessingRequest(request,true)", "ProfileFile()"):
             self.assertIn(expression, picker)
-        for forbidden in ("SavePreset(", "activeOutputSelectors", "FrameOutputSettings("):
+        for forbidden in ("SavePreset(", "activeOutputSelectors", "FrameOutputSettings(", "ReadCurveTarget(", '"lldvTarget"'):
             self.assertNotIn(forbidden, picker)
         registration = (TREE / "xbmc/settings/Settings.cpp").read_text()
         self.assertIn('"dvbridge.circuitprofiles"', registration)

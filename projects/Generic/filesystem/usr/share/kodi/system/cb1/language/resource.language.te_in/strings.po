@@ -248,8 +248,8 @@ msgid "Playback mode"
 msgstr "ప్లేబ్యాక్ మోడ్"
 
 msgctxt "#40864"
-msgid "Disable TV dynamic tone mapping"
-msgstr "TV డైనమిక్ టోన్ మ్యాపింగ్‌ను నిలిపివేయి"
+msgid "Turn off TV tone mapping"
+msgstr "TV టోన్ మ్యాపింగ్‌ను నిలిపివేయి"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"
