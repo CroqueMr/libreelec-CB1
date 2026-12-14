@@ -53,12 +53,21 @@ class RunningCurves {
  static RunningCurves& Get(){static RunningCurves curves;return curves;}
  bool ProfileRevisionMatches(uint64_t id,uint64_t revision) MATCH_PROFILE
  void Invalidate() INVALIDATE_PROFILE
+ void InvalidateAssignments() INVALIDATE_ASSIGNMENTS
+ uint64_t AssignedDefault(CurveCircuit circuit){
+  RefreshProfileDefaults(ProfileFile());
+  const auto* curve=m_snapshot.Assigned(circuit);
+  return curve?curve->id:0;
+ }
+ uint64_t ProfileCacheRevision()const{return m_revision;}
  private:
  void RefreshProfile(const std::string& path) REFRESH_PROFILE
+ void RefreshProfileDefaults(const std::string& path) REFRESH_DEFAULTS
  std::mutex m_mutex;
  std::string m_path;
  Snapshot m_snapshot;
  uint64_t m_revision{};
+ bool m_assignmentsDirty{};
 };
 }
 struct Cache {
@@ -128,6 +137,15 @@ int main(int argc,char** argv){
  remembered=video.output.toneCurveId=saved.id;
  video.output.toneCurveRevision=saved.revision;
  assert(session.Read(receipt).state==SessionState::Presented);
+ auto& running=RunningCurves::Get();
+ const auto cacheRevision=running.ProfileCacheRevision();
+ const auto editEpoch=DVBRIDGE::studioStoreEpoch.load();
+ assert(library.AssignChecked(CurveCircuit::Hdr10Native,saved.id,saved.revision,0)==Result::Ok);
+ running.InvalidateAssignments();
+ assert(running.AssignedDefault(CurveCircuit::Hdr10Native)==saved.id);
+ assert(running.ProfileCacheRevision()==cacheRevision);
+ assert(DVBRIDGE::studioStoreEpoch.load()==editEpoch);
+ assert(session.Read(receipt).state==SessionState::Presented);
  assert(library.SaveChanges(saved)==Result::Ok);
  // The old physical frame still agrees with the renderer-owned snapshot.
  assert(session.Read(receipt).state==SessionState::Presented);
@@ -177,7 +195,9 @@ int main(int argc,char** argv){
 '''.replace("OBSOLETE", obsolete).replace("READ", read).replace(
             "MATCH_PROFILE", body(runtime,"bool ProfileRevisionMatches(")).replace(
             "INVALIDATE_PROFILE", body(runtime,"void Invalidate()")).replace(
-            "REFRESH_PROFILE", body(runtime,"void RefreshProfile("))
+            "REFRESH_PROFILE", body(runtime,"void RefreshProfile(")).replace(
+            "INVALIDATE_ASSIGNMENTS", body(runtime,"void InvalidateAssignments(")).replace(
+            "REFRESH_DEFAULTS", body(runtime,"void RefreshProfileDefaults("))
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source, binary = root / "receipt.cpp", root / "receipt"
