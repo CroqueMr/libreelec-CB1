@@ -1,0 +1,328 @@
+From 6f41457f034ded329617d241d909083922435f4b Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 11:14:20 +0100
+Subject: [PATCH] gbm: offer packed 12-bit LLDV for the idle Kodi menu
+
+Let users preview the packed carrier at an eligible committed timing.
+Keep native output preferred and require a separate menu selection.
+Identify the Master Reference format in the shared output panel.
+---
+ .../resources/strings.po                      |  6 +++-
+ system/cb1-studio/studio-language.js          |  2 ++
+ system/settings/settings.xml                  |  2 +-
+ xbmc/dialogs/DVPlaybackModes.cpp              | 30 +++++++++++--------
+ xbmc/settings/windows/GUIControlSettings.cpp  |  9 ++++--
+ xbmc/utils/DVBridgeLldv.h                     | 16 ++++++----
+ xbmc/windowing/gbm/GuiOutputState.h           | 14 +++++++--
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |  3 +-
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 23 +++++++-------
+ 9 files changed, 70 insertions(+), 35 deletions(-)
+
+diff --git a/addons/resource.language.en_gb/resources/strings.po b/addons/resource.language.en_gb/resources/strings.po
+index 421f190..831d6c6 100644
+--- a/addons/resource.language.en_gb/resources/strings.po
++++ b/addons/resource.language.en_gb/resources/strings.po
+@@ -29140,7 +29140,7 @@ msgid "HDR HDMI format"
+ msgstr ""
+ 
+ msgctxt "#43857"
+-msgid "Dolby Vision TV-Led format"
++msgid "Dolby Vision Master Reference format"
+ msgstr ""
+ 
+ msgctxt "#43858"
+@@ -29382,3 +29382,7 @@ msgstr ""
+ msgctxt "#43920"
+ msgid "No native Dolby Vision LLDV format is available on this display and output."
+ msgstr ""
++
++msgctxt "#43921"
++msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
++msgstr ""
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 68b47a0..9471057 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -591,6 +591,8 @@ Object.assign(studioTranslations.fr_fr, {
+   "This output requires full-screen GUI redraws.":"Cette sortie nécessite un rafraîchissement complet des menus.",
+   "HDR10 is unavailable on this display or video output.":"Le HDR10 est indisponible sur cet écran ou cette sortie.",
+   "Dolby Vision TV-Led is unavailable at the current display timing.":"Le Dolby Vision TV-Led est indisponible à cette fréquence.",
++  "Dolby Vision LLDV 4:2:2 12-bit (Experimental)":"Dolby Vision LLDV 4:2:2 12 bits (expérimental)",
++  "Dolby Vision Master Reference format":"Format Dolby Vision Master Reference",
+   "Dolby Vision LLDV is unavailable at the current refresh rate.":"Le Dolby Vision LLDV est indisponible à cette fréquence.",
+   "No native Dolby Vision LLDV format is available on this display and output.":"Aucun format Dolby Vision LLDV natif disponible pour cet écran et cette sortie.",
+   "The output preview is unavailable or has expired.":"L’aperçu de la sortie est indisponible ou a expiré.",
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index 8562a6a..e5901b6 100755
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -618,7 +618,7 @@
+         <setting id="dvbridge.guioutput" type="integer">
+           <level>4</level>
+           <default>0</default>
+-          <constraints><minimum>0</minimum><maximum>3</maximum><step>1</step></constraints>
++          <constraints><minimum>0</minimum><maximum>4</maximum><step>1</step></constraints>
+         </setting>
+         <setting id="dvbridge.guiwhite" type="integer">
+           <level>4</level>
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index b322e24..93ec859 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -3114,10 +3114,14 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
+   const auto active = window.GuiOutputEffective();
+   const auto trial = window.GuiOutputPreview();
+   StudioJson options = StudioJson::array();
+-  for (int i = 0; i < 4; ++i)
++  for (int i = 0; i <= static_cast<int>(GuiOutputFormat::PlayerLedPacked12); ++i)
+   {
+-    const auto* reason = window.GuiOutputUnavailable(static_cast<GuiOutputFormat>(i));
+-    options.push_back({{"value",i},{"label",StudioStrings().Get(43902+i)},
++    const auto format = static_cast<GuiOutputFormat>(i);
++    const auto* reason = window.GuiOutputUnavailable(format);
++    if (format == GuiOutputFormat::PlayerLedPacked12 && reason && pref.format != format &&
++        active.format != format && (!trial || trial->choice.format != format))
++      continue;
++    options.push_back({{"value",i},{"label",StudioStrings().Get(GuiOutputLabelId(format))},
+                        {"enabled",!reason},{"reason",reason ? StudioStrings().Get(GuiOutputReason(reason)) : ""}});
+   }
+   StudioJson preview;
+@@ -3182,17 +3186,19 @@ void ShowNativeGuiOutput(CGUIDialogSelect& dialog, bool white)
+       CFileItem item(option["label"].get<std::string>());
+       item.SetLabel2(option["reason"].get<std::string>());
+       item.SetProperty("disabled", !option["enabled"].get<bool>());
+-      dialog.Add(item);
++      const int index = dialog.Add(item);
++      if (option["value"] == static_cast<int>(choice.format))
++        dialog.SetSelected(index);
+     }
+-    dialog.SetSelected(static_cast<int>(choice.format));
+     dialog.Open();
+     const auto selected = dialog.GetSelectedItem();
+     if (!dialog.IsConfirmed() || selected < 0 || static_cast<size_t>(selected) >= options.size() ||
+         !options[selected]["enabled"].get<bool>())
+       return;
+-    choice.format = static_cast<GuiOutputFormat>(selected);
++    choice.format = static_cast<GuiOutputFormat>(options[selected]["value"].get<int>());
+   }
+-  if (choice == window->GuiOutputPreference())
++  if (choice == window->GuiOutputPreference() &&
++      CGuiOutputState::Normalize(choice) == window->GuiOutputEffective())
+     return;
+   if (const auto* reason = window->PreviewGuiOutput(choice))
+     CGUIDialogOK::ShowAndGetInput(CVariant{43900}, CVariant{GuiOutputReason(reason)});
+@@ -3376,8 +3382,9 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
+     }
+     auto choice = window->GuiOutputPreference();
+     const bool white = id == "gui.white";
++    const unsigned maximum = white ? 150u : static_cast<unsigned>(GuiOutputFormat::PlayerLedPacked12);
+     if (request["expected"] != (white ? choice.whiteNits : static_cast<unsigned>(choice.format)) ||
+-        !value.is_number_unsigned() || value.get<uint64_t>() > (white ? 150u : 3u))
++        !value.is_number_unsigned() || value.get<uint64_t>() > maximum)
+       return StudioSettingError("invalid-setting-value");
+     if (white)
+     {
+@@ -3717,7 +3724,7 @@ void ShowOutputFormats()
+           item.SetProperty("CB1.LldvNote", text);
+         dialog->Add(item);
+       };
+-      addGui("label", StudioStrings().Get(43902 + guiOutput["format"].get<int>()));
++      addGui("label", StudioStrings().Get(GuiOutputLabelId(static_cast<GuiOutputFormat>(guiOutput["format"].get<int>()))));
+       if (guiWhite)
+         addGui("whiteLabel", StringUtils::Format("{} nits", guiOutput["white"].get<unsigned>()));
+     }
+@@ -3774,9 +3781,8 @@ void ShowOutputFormats()
+     dialog->Reset();
+     dialog->SetHeading(row["label"].get<std::string>());
+     dialog->SetUseDetails(true);
+-    const auto help = row["id"] == "dvbridge.masteroutput"
+-                          ? "Master Reference\n\n" + row["help"].get<std::string>()
+-                          : std::string{};
++    const auto help =
++        row["id"] == "dvbridge.masteroutput" ? row["help"].get<std::string>() : std::string{};
+     if (estuary && !help.empty())
+       dialog->SetProperty("CB1.OutputFormatHelp", help);
+     const auto& options=row["options"];
+diff --git a/xbmc/settings/windows/GUIControlSettings.cpp b/xbmc/settings/windows/GUIControlSettings.cpp
+index aca1f26..bdf28b6 100644
+--- a/xbmc/settings/windows/GUIControlSettings.cpp
++++ b/xbmc/settings/windows/GUIControlSettings.cpp
+@@ -45,6 +45,7 @@
+ #include "settings/SettingsComponent.h"
+ #include "settings/SettingConditions.h"
+ #include "dialogs/DVPlaybackModes.h"
++#include "windowing/gbm/GuiOutputState.h"
+ #include "cores/VideoPlayer/CB1ToneCurveChoices.h"
+ #ifdef HAS_WEB_SERVER
+ #include "network/Network.h"
+@@ -1185,9 +1186,11 @@ void CGUIControlButtonSetting::Update(bool fromControl, bool updateDisplayOnly)
+             strText=CDVPlaybackModes::DefaultPlaybackLabel();
+           else if (m_pSetting->GetId() == "dvbridge.guioutputmenu")
+           {
+-            const int format = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+-                "dvbridge.guioutput");
+-            strText = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(43902 + format);
++            using namespace KODI::WINDOWING::GBM;
++            const auto format = static_cast<GuiOutputFormat>(
++                CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(GUI_OUTPUT_FORMAT));
++            strText =
++                CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(GuiOutputLabelId(format));
+           }
+           else if (m_pSetting->GetId()=="dvbridge.lldvformat")
+             strText=CDVPlaybackModes::LldvPreferenceLabel();
+diff --git a/xbmc/utils/DVBridgeLldv.h b/xbmc/utils/DVBridgeLldv.h
+index 6a2e56e..03af6b7 100644
+--- a/xbmc/utils/DVBridgeLldv.h
++++ b/xbmc/utils/DVBridgeLldv.h
+@@ -454,14 +454,20 @@ inline LldvChoice ResolveLldvTransport(const LldvConnectorStatus& status, int pr
+   return {{}, unavailable};
+ }
+ 
+-inline LldvTransport SelectGuiLldvTransport(const LldvConnectorStatus& status)
++inline LldvTransport SelectGuiLldvTransport(const LldvConnectorStatus& status,
++                                            bool experimentalPacked12 = false)
+ {
+-  // Kodi's menu has no content cadence to negotiate. A transport for another
+-  // mode, or requiring an experimental carrier, cannot own this display.
++  // The idle menu retains its current timing. An experimental carrier
++  // requires its own selection and is offered when native output is unavailable.
+   if (!status.currentTiming || !status.timingCommitted)
+     return {};
+-  const auto selected = ResolveLldvTransport(status, 0, false).transport;
+-  return selected.forced || selected.experimentalPacked12 ? LldvTransport{} : selected;
++  const auto native = ResolveLldvTransport(status, 0, false).transport;
++  if (!experimentalPacked12)
++    return native;
++  if (native.connectorId)
++    return {};
++  const auto packed = ResolveLldvTransport(status, LLDV_PACKED_422_12, false).transport;
++  return packed.experimentalPacked12 ? packed : LldvTransport{};
+ }
+ 
+ inline int LldvUnavailableLabel(const LldvConnectorStatus& status, int preference,
+diff --git a/xbmc/windowing/gbm/GuiOutputState.h b/xbmc/windowing/gbm/GuiOutputState.h
+index 5d51645..a1e9913 100644
+--- a/xbmc/windowing/gbm/GuiOutputState.h
++++ b/xbmc/windowing/gbm/GuiOutputState.h
+@@ -8,7 +8,17 @@
+ 
+ namespace KODI::WINDOWING::GBM
+ {
+-enum class GuiOutputFormat { SDR, HDR10, TVLed, PlayerLed };
++enum class GuiOutputFormat { SDR, HDR10, TVLed, PlayerLed, PlayerLedPacked12 };
++
++constexpr bool IsGuiPlayerLed(GuiOutputFormat format)
++{
++  return format == GuiOutputFormat::PlayerLed || format == GuiOutputFormat::PlayerLedPacked12;
++}
++constexpr int GuiOutputLabelId(GuiOutputFormat format)
++{
++  return format == GuiOutputFormat::PlayerLedPacked12 ? 43921 : 43902 + static_cast<int>(format);
++}
++
+ inline constexpr auto GUI_OUTPUT_FORMAT = "dvbridge.guioutput";
+ inline constexpr auto GUI_OUTPUT_WHITE = "dvbridge.guiwhite";
+ 
+@@ -46,7 +56,7 @@ public:
+ 
+   static bool Valid(GuiOutputChoice choice)
+   {
+-    return static_cast<unsigned>(choice.format) <= static_cast<unsigned>(GuiOutputFormat::PlayerLed) &&
++    return static_cast<unsigned>(choice.format) <= static_cast<unsigned>(GuiOutputFormat::PlayerLedPacked12) &&
+            choice.whiteNits >= 80 && choice.whiteNits <= 150;
+   }
+ 
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index 38e3372..aa9d0a7 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -2540,7 +2540,8 @@ bool CWinSystemGbm::FlipPlayerLedPage(CDVBridgeState& state,
+   const auto status = GetLldvConnectorStatus();
+   const int preference = packed.forced ? LLDV_FORCE_422_10 :
+       packed.experimentalPacked12 ? LLDV_PACKED_422_12 : static_cast<int>(packed.format);
+-  const auto admitted = guiOutput ? SelectGuiLldvTransport(status) : SelectLldvTransport(status, preference);
++  const auto admitted = guiOutput ? SelectGuiLldvTransport(status, packed.experimentalPacked12) :
++                                      SelectLldvTransport(status, preference);
+   if (!packed.connectorId || !(packed == admitted))
+     return reject();
+ 
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+index 3f9007b..fa47142 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+@@ -481,15 +481,17 @@ const char* CWinSystemGbmEGLContext::GuiOutputUnavailable(GuiOutputFormat format
+       return "gui-output-tv-led-unsupported";
+     return nullptr;
+   }
+-  if (format == GuiOutputFormat::PlayerLed)
++  if (IsGuiPlayerLed(format))
+   {
++    const bool packed12 = format == GuiOutputFormat::PlayerLedPacked12;
+     const auto status = GetLldvConnectorStatus();
+     if (status.display.status != DVBRIDGE::LldvEdidStatus::Ready || !status.driverFormats)
+       return "gui-output-lldv-unsupported";
+     if (!status.currentTiming || !status.timingCommitted)
+       return "gui-output-lldv-timing";
+-    if (m_nWidth != 3840 || m_nHeight != 2160 || !DVBRIDGE::SelectGuiLldvTransport(status).connectorId)
+-      return "gui-output-lldv-unsupported";
++    if (m_nWidth != 3840 || m_nHeight != 2160 ||
++        !DVBRIDGE::SelectGuiLldvTransport(status, packed12).connectorId)
++      return packed12 ? "gui-output-unavailable" : "gui-output-lldv-unsupported";
+     return nullptr;
+   }
+   if (!GuiHDR10SignalSupported(m_guiDolbyState.Before("max bpc")) ||
+@@ -569,7 +571,7 @@ void CWinSystemGbmEGLContext::RejectGuiOutput(GuiOutputChoice choice, GuiOutputD
+   CompleteDVOutputSurface(false);
+   if (m_guiOutput.format == GuiOutputFormat::SDR)
+     m_guiOutputPicture.Reset();
+-  else if (choice.format == GuiOutputFormat::PlayerLed)
++  else if (IsGuiPlayerLed(choice.format))
+     m_guiOutputPicture.ReleasePlayerLed();
+   if (choice.format == GuiOutputFormat::SDR && m_guiOutput.format != GuiOutputFormat::SDR)
+     ++m_guiSDRRestoreFailures;
+@@ -683,8 +685,8 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+       display == m_guiOutputDisplay)
+     choice = m_guiOutput; // Keep a responsive menu in the last coherent mode.
+   if (m_guiDolbyState.Captured() &&
+-      ((choice.format == GuiOutputFormat::TVLed && m_guiOutput.format == GuiOutputFormat::PlayerLed) ||
+-       (choice.format == GuiOutputFormat::PlayerLed && m_guiOutput.format == GuiOutputFormat::TVLed)))
++      ((choice.format == GuiOutputFormat::TVLed && IsGuiPlayerLed(m_guiOutput.format)) ||
++       (IsGuiPlayerLed(choice.format) && m_guiOutput.format == GuiOutputFormat::TVLed)))
+   {
+     if (!RetireGuiDolbyTransport())
+     {
+@@ -695,10 +697,11 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+     m_guiOutput = {};
+   }
+   m_guiLldvFrame = {};
+-  if (choice.format == GuiOutputFormat::PlayerLed)
++  if (IsGuiPlayerLed(choice.format))
+   {
+     const auto status = GetLldvConnectorStatus();
+-    m_guiLldvFrame = DVBRIDGE::SelectGuiLldvTransport(status);
++    m_guiLldvFrame = DVBRIDGE::SelectGuiLldvTransport(
++        status, choice.format == GuiOutputFormat::PlayerLedPacked12);
+     if (!m_guiLldvFrame.connectorId)
+     {
+       RejectGuiOutput(choice, display);
+@@ -726,7 +729,7 @@ void CWinSystemGbmEGLContext::PrepareGuiOutput(bool gles)
+   UseDVOutputSurfaceTransaction(true);
+   // If restoring SDR at 8 bits was refused, clear the HDR packet on the
+   // already-accepted surface. SDR pixels can be carried by a 10-bit buffer.
+-  const int depth = choice.format == GuiOutputFormat::PlayerLed ? m_guiLldvFrame.rgbScanoutBits :
++  const int depth = IsGuiPlayerLed(choice.format) ? m_guiLldvFrame.rgbScanoutBits :
+       choice.format == GuiOutputFormat::HDR10 ? 10 :
+       (m_guiSDRRestoreFailures == 1 && display == m_guiOutputDisplay ? GetOutputBitDepth() : 8);
+   const bool prepared = (choice.format == GuiOutputFormat::SDR || m_guiOutputPicture.Prepare(gles)) &&
+@@ -786,7 +789,7 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   const auto drm = std::static_pointer_cast<CDRMAtomic>(m_DRM);
+   const bool hdr = choice->format == GuiOutputFormat::HDR10;
+   const bool tvLed = choice->format == GuiOutputFormat::TVLed;
+-  const bool playerLed = choice->format == GuiOutputFormat::PlayerLed;
++  const bool playerLed = IsGuiPlayerLed(choice->format);
+   const bool dolby = tvLed || playerLed;
+   const bool needsCapture = dolby && !m_guiDolbyState.Captured();
+   const bool restoring = !dolby && m_guiDolbyState.Captured();
+-- 
+2.43.0
+

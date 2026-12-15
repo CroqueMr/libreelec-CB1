@@ -1,14 +1,14 @@
-From a7235905856d021ca991a41734221b6e0e326bce Mon Sep 17 00:00:00 2001
+From b339badb4777671f2cf7d44e732aef38079b1047 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
-Date: Tue, 15 Dec 2026 12:06:48 +0100
-Subject: [PATCH] gbm: render the HDR10 Kodi menu at 200 nits
+Date: Tue, 15 Dec 2026 15:54:55 +0100
+Subject: [PATCH] kodi: normalize HDR10 GUI white and retain both player-led
+ choices
 
-Keep the menu reference white fixed for HDR10. Preserve the Dolby Vision white preference when switching formats.
 ---
  system/cb1-studio/studio.js         |  2 +-
  xbmc/dialogs/DVPlaybackModes.cpp    | 14 +++++++++-----
- xbmc/windowing/gbm/GuiOutputState.h |  7 +++++++
- 3 files changed, 17 insertions(+), 6 deletions(-)
+ xbmc/windowing/gbm/GuiOutputState.h |  8 ++++++++
+ 3 files changed, 18 insertions(+), 6 deletions(-)
 
 diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
 index 47b1429..ef8b3e4 100644
@@ -24,10 +24,10 @@ index 47b1429..ef8b3e4 100644
        ' min="80" max="150" step="1" value="'+(p?.white??snapshot.white)+'"'+(locked?' disabled':'')+'></div></div>':'';
      const note=p?.presented?'<span>'+esc(t('Can you see the Kodi menu? The previous output returns automatically if you do not confirm.'))+'</span>'+
 diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
-index f4b5d33..353dcdd 100644
+index 93ec859..0467e81 100644
 --- a/xbmc/dialogs/DVPlaybackModes.cpp
 +++ b/xbmc/dialogs/DVPlaybackModes.cpp
-@@ -3123,10 +3123,13 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
+@@ -3127,10 +3127,13 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
    StudioJson preview;
    if (trial)
      preview = {{"token",trial->token},{"format",static_cast<int>(trial->choice.format)},
@@ -44,7 +44,7 @@ index f4b5d33..353dcdd 100644
            {"preview",std::move(preview)}};
  }
  
-@@ -3381,7 +3384,7 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
+@@ -3388,7 +3391,7 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
        return StudioSettingError("invalid-setting-value");
      if (white)
      {
@@ -53,7 +53,7 @@ index f4b5d33..353dcdd 100644
          return StudioSettingError("invalid-setting-value");
        choice.whiteNits = value.get<unsigned>();
      }
-@@ -3707,7 +3710,8 @@ void ShowOutputFormats()
+@@ -3714,7 +3717,8 @@ void ShowOutputFormats()
  #ifdef HAVE_GBM
      const auto guiOutput = snapshot.value("guiOutput", StudioJson{});
      const bool hasGui = !guiOutput.is_null();
@@ -64,22 +64,23 @@ index f4b5d33..353dcdd 100644
      {
        const auto addGui = [&](const char* key, const std::string& text) {
 diff --git a/xbmc/windowing/gbm/GuiOutputState.h b/xbmc/windowing/gbm/GuiOutputState.h
-index 5d51645..8dcbb53 100644
+index a1e9913..91205bc 100644
 --- a/xbmc/windowing/gbm/GuiOutputState.h
 +++ b/xbmc/windowing/gbm/GuiOutputState.h
-@@ -9,6 +9,11 @@
- namespace KODI::WINDOWING::GBM
+@@ -14,6 +14,12 @@ constexpr bool IsGuiPlayerLed(GuiOutputFormat format)
  {
- enum class GuiOutputFormat { SDR, HDR10, TVLed, PlayerLed };
+   return format == GuiOutputFormat::PlayerLed || format == GuiOutputFormat::PlayerLedPacked12;
+ }
++
 +constexpr bool HasAdjustableGuiWhite(GuiOutputFormat format)
 +{
-+  return format == GuiOutputFormat::TVLed || format == GuiOutputFormat::PlayerLed;
++  return format == GuiOutputFormat::TVLed || IsGuiPlayerLed(format);
 +}
 +
- inline constexpr auto GUI_OUTPUT_FORMAT = "dvbridge.guioutput";
- inline constexpr auto GUI_OUTPUT_WHITE = "dvbridge.guiwhite";
- 
-@@ -54,6 +59,8 @@ public:
+ constexpr int GuiOutputLabelId(GuiOutputFormat format)
+ {
+   return format == GuiOutputFormat::PlayerLedPacked12 ? 43921 : 43902 + static_cast<int>(format);
+@@ -64,6 +70,8 @@ public:
    {
      if (choice.format == GuiOutputFormat::SDR)
        choice.whiteNits = 100;

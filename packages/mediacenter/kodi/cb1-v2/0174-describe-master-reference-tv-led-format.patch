@@ -1,0 +1,76 @@
+From aa6a12dff762ad82abff139e26d2fdaeaef55485 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 10:23:23 +0100
+Subject: [PATCH] settings: explain the Master Reference TV-Led format
+
+Show the existing localized guidance while choosing the output format.
+Keep the two format choices and the existing dialog dimensions.
+---
+ addons/skin.estuary/xml/Includes_DialogSelect.xml |  8 ++++++--
+ xbmc/dialogs/DVPlaybackModes.cpp                  | 11 ++++++++++-
+ 2 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/addons/skin.estuary/xml/Includes_DialogSelect.xml b/addons/skin.estuary/xml/Includes_DialogSelect.xml
+index ea06f40..a00d4b4 100644
+--- a/addons/skin.estuary/xml/Includes_DialogSelect.xml
++++ b/addons/skin.estuary/xml/Includes_DialogSelect.xml
+@@ -4,6 +4,10 @@
+ 		<value condition="!String.IsEmpty(Window.Property(CB1.LldvStatus))">white</value>
+ 		<value>grey</value>
+ 	</variable>
++	<variable name="CB1SelectSidebarNote">
++		<value condition="!String.IsEmpty(Window.Property(CB1.OutputFormatHelp))">$INFO[Window.Property(CB1.OutputFormatHelp)]</value>
++		<value>$INFO[Window.Property(CB1.LldvStatus)]</value>
++	</variable>
+ 	<include name="DefaultDialogSelectLayout">
+ 		<control type="group">
+ 			<centertop>50%</centertop>
+@@ -234,8 +238,8 @@
+ 					<height>150</height>
+ 					<align>center</align>
+ 					<font>font12</font>
+-					<label>$INFO[Window.Property(CB1.LldvStatus)]</label>
+-					<visible>!String.IsEmpty(Window.Property(CB1.LldvStatus))</visible>
++					<label>$VAR[CB1SelectSidebarNote]</label>
++					<visible>!String.IsEmpty(Window.Property(CB1.LldvStatus)) | !String.IsEmpty(Window.Property(CB1.OutputFormatHelp))</visible>
+ 				</control>
+ 			</control>
+ 		</control>
+diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
+index f4b5d33..b322e24 100644
+--- a/xbmc/dialogs/DVPlaybackModes.cpp
++++ b/xbmc/dialogs/DVPlaybackModes.cpp
+@@ -3774,6 +3774,11 @@ void ShowOutputFormats()
+     dialog->Reset();
+     dialog->SetHeading(row["label"].get<std::string>());
+     dialog->SetUseDetails(true);
++    const auto help = row["id"] == "dvbridge.masteroutput"
++                          ? "Master Reference\n\n" + row["help"].get<std::string>()
++                          : std::string{};
++    if (estuary && !help.empty())
++      dialog->SetProperty("CB1.OutputFormatHelp", help);
+     const auto& options=row["options"];
+     for (size_t i=0;i<options.size();++i)
+     {
+@@ -3782,13 +3787,17 @@ void ShowOutputFormats()
+       if (option.value("experimental",false))
+         label+=" · "+StudioStrings().Get(43862);
+       CFileItem item(label);
+-      item.SetLabel2(option.value("reason",std::string{}));
++      auto detail = option.value("reason", std::string{});
++      if (!estuary && i == 0 && detail.empty())
++        detail = help;
++      item.SetLabel2(detail);
+       item.SetProperty("disabled",!option.value("enabled",true));
+       dialog->Add(item);
+       if (option["value"]==row["value"])
+         dialog->SetSelected(static_cast<int>(i));
+     }
+     dialog->Open();
++    dialog->SetProperty("CB1.OutputFormatHelp", CVariant{});
+     const auto chosen=dialog->GetSelectedItem();
+     if (!dialog->IsConfirmed() || chosen<0 || static_cast<size_t>(chosen)>=options.size())
+       continue;
+-- 
+2.43.0
+

@@ -2601,5 +2601,11 @@
       "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp": "Honor Off during pause and keep the normal stop timeout.",
       "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.h": "Track a pause independently of streaming."
     }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9022-lldv-effective-plane-opacity.patch": {
+    "owner": "Check effective LLDV plane opacity on NVIDIA.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Require opaque alpha only on planes exposing an alpha property."
+    }
   }
 }
