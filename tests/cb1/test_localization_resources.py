@@ -61,13 +61,14 @@ class LocalizationTests(unittest.TestCase):
                 } else set()
                 dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
                 player_info = {43844, 43875, 43876}
+                output_labels = {43852, 43857, 43900, 43921}
                 display_target = (set(range(43877, 43886)) | set(range(43900, 43922)) |
-                                  {43852, 43853, 43855, 43856, 43857}) if path.parent.name in {
+                                  {43853, 43855, 43856}) if path.parent.name in {
                     'resource.language.fr_fr', 'resource.language.fr_ca'
                 } else set()
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
-                                 playback_sections | dolby_transport | player_info | display_target | (
+                                 playback_sections | dolby_transport | player_info | output_labels | display_target | (
                                      {43849} if path.parent.name in {'resource.language.fr_fr',
                                                                    'resource.language.fr_ca'}
                                      else set()))
@@ -90,7 +91,12 @@ class LocalizationTests(unittest.TestCase):
                     for term in ('Master Reference', 'LLDV Reference', 'Anime4K Fast', 'FSRCNNX', 'FSR 1'):
                         if term in original:
                             self.assertIn(term, translated, (i, term))
-                caption = dict((i, translated) for i, _, translated in rows)[41283]
+                strings = {i: value for i, _, value in rows}
+                self.assertIn('IPT', strings[40917])
+                self.assertIn('5', strings[40917])
+                self.assertIn('Dolby Vision Master Reference', strings[43857])
+                self.assertIn('Dolby Vision LLDV 4:2:2', strings[43921])
+                caption = strings[41283]
                 self.assertIn('Dolby Vision', caption)
                 if path.parent.name in ('resource.language.fr_fr', 'resource.language.fr_ca'):
                     self.assertEqual(caption, 'Le téléviseur ne déclare pas de Dolby Vision')

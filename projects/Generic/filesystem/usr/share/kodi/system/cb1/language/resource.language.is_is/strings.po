@@ -1810,3 +1810,19 @@ msgstr "Snið"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU-álag"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Snið myndúttaks"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Snið Dolby Vision Master Reference"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Úttak Kodi-valmynda"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 bita (tilraunaútgáfa)"

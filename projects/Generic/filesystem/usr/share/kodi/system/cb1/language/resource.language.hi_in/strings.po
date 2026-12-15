@@ -1810,3 +1810,19 @@ msgstr "प्रोफ़ाइल"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU का लोड"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "वीडियो आउटपुट फ़ॉर्मैट"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference फ़ॉर्मैट"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi मेन्यू आउटपुट"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12-बिट (प्रायोगिक)"

@@ -1820,3 +1820,19 @@ msgstr "ပရိုဖိုင်"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU ဝန်အား"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "ဗီဒီယို အထွက်ဖော်မတ်များ"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference ဖော်မတ်"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi မီနူး အထွက်"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 ဘစ် (စမ်းသပ်ဆဲ)"

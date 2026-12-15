@@ -1,0 +1,57 @@
+From c0ae6c445bc75c6082225f99a379b0127ccf9863 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 16:44:31 +0100
+Subject: [PATCH] studio: resolve video output labels in the selected language
+
+---
+ system/cb1-studio/studio-language.js | 6 ++++++
+ system/cb1-studio/studio.js          | 7 ++++---
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/system/cb1-studio/studio-language.js b/system/cb1-studio/studio-language.js
+index 9471057..deb9406 100644
+--- a/system/cb1-studio/studio-language.js
++++ b/system/cb1-studio/studio-language.js
+@@ -549,6 +549,12 @@ for(const locale of ['fr_fr','fr_ca']) Object.assign(studioTranslations[locale],
+ });
+ 
+ studioNativeEnglish["41370"] = "ArtCNN C4F16";
++Object.assign(studioNativeEnglish, {
++  43852: "Video output formats",
++  43857: "Dolby Vision Master Reference format",
++  43900: "Kodi menu output",
++  43921: "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
++});
+ 
+ for(const [locale,labels] of Object.entries({
+   de_de:["Limit","Start","Start (% der Mastering-Spitze)","Spitzlichter begrenzen"],
+diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
+index ef8b3e4..0d0004c 100644
+--- a/system/cb1-studio/studio.js
++++ b/system/cb1-studio/studio.js
+@@ -3453,9 +3453,10 @@ function startStudio() {
+     if(!snapshot)return '';
+     const p=snapshot.preview,playing=!!state.player?.playing;
+     const fallback=!playing&&!p&&snapshot.format!==snapshot.effective;
++    const outputLabel=o=>o.value===4?nativeText(43921,o.label):t(o.label);
+     const options=snapshot.options.map(o=>'<option value="'+o.value+'"'+
+       ((p?.format??snapshot.format)===o.value?' selected':'')+(o.enabled?'':' disabled')+'>'+
+-      esc(t(o.label)+(o.reason?' · '+t(o.reason):''))+'</option>').join('');
++      esc(outputLabel(o)+(o.reason?' · '+t(o.reason):''))+'</option>').join('');
+     const locked=playing||!!p;
+     const white=snapshot.whiteAdjustable?'<div class="setting-row"><label for="gui-white"><strong>'+
+       esc(t(snapshot.whiteLabel))+'</strong></label><div class="setting-control"><input id="gui-white" type="number"'+
+@@ -3464,8 +3465,8 @@ function startStudio() {
+       '<div class="gui-output-confirm"><button id="gui-keep" type="button">'+esc(t('Keep output'))+'</button> '+
+       '<button id="gui-restore" type="button">'+esc(t('Restore previous output'))+'</button></div>':
+       p?esc(t('Waiting for the display…')):fallback?esc(t('Active menu output')+' · '+
+-        t(snapshot.options.find(o=>o.value===snapshot.effective)?.label||'SDR')):'';
+-    return '<div class="setting-row"><label for="gui-output"><strong>'+esc(t(snapshot.label))+
++        outputLabel(snapshot.options.find(o=>o.value===snapshot.effective)||{label:'SDR'})):'';
++    return '<div class="setting-row"><label for="gui-output"><strong>'+esc(nativeText(43900,snapshot.label))+
+       '</strong><small>'+esc(t('Applies while Kodi is idle. Playback uses its own output.'))+'</small></label>'+
+       '<div class="setting-control"><select id="gui-output"'+(locked?' disabled':'')+'>'+options+'</select></div></div>'+
+       white+(note?'<div class="gui-output-note" role="status">'+note+'</div>':'');
+-- 
+2.43.0
+

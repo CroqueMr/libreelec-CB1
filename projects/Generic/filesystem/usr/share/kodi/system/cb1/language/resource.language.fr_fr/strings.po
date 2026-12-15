@@ -345,7 +345,7 @@ msgstr " - Sortie Master Reference"
 
 msgctxt "#40917"
 msgid "Preferred TV-Led transport. Profile 5 remains direct IPT."
-msgstr "Transport piloté par le téléviseur préféré. Le profil 5 reste en IPT direct."
+msgstr "Format TV-Led préféré pour Master Reference. Le profil 5 reste en IPT direct."
 
 msgctxt "#40918"
 msgid "YCbCr"

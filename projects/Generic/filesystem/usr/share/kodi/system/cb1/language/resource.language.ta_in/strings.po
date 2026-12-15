@@ -1810,3 +1810,19 @@ msgstr "சுயவிவரம்"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU சுமை"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "காணொளி வெளியீட்டு வடிவங்கள்"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference வடிவம்"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi பட்டி வெளியீடு"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 பிட் (சோதனை)"

@@ -1810,3 +1810,19 @@ msgstr "Proffil"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "Llwyth y GPU"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Fformatau allbwn fideo"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Fformat Dolby Vision Master Reference"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Allbwn dewislen Kodi"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 did (arbrofol)"
