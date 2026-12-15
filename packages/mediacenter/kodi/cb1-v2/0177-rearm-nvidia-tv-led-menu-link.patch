@@ -1,14 +1,14 @@
-From 31c693db8395b2948513d4330ad66197a635c541 Mon Sep 17 00:00:00 2001
+From df8e60dc185e7c40248ace33d23e5d138ed9df49 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Tue, 15 Dec 2026 12:28:25 +0100
 Subject: [PATCH] gbm: rearm the NVIDIA link before entering the TV-Led menu
 
 The display received the Dolby VSIF but could not read the embedded metadata when the menu switched at the same timing. Restart the active head for this preview and recover the last menu scanout if the restart cannot present.
 ---
- xbmc/windowing/gbm/WinSystemGbm.cpp           |  8 +++--
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |  8 ++--
  xbmc/windowing/gbm/WinSystemGbm.h             |  3 +-
- xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 30 ++++++++++++++++++-
- 3 files changed, 36 insertions(+), 5 deletions(-)
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 38 +++++++++++++++++--
+ 3 files changed, 42 insertions(+), 7 deletions(-)
 
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
 index 38e3372..993d103 100644
@@ -59,10 +59,28 @@ index 2555b4a..9014840 100644
    bool SupportsNativeDVOutput(bool requireCurrentMode = true) const;
    bool SupportsDVOutputMode(bool requireCurrentMode = true) const;
 diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
-index 3f9007b..f5c0a03 100644
+index 3f9007b..2e068e0 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
-@@ -801,6 +801,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+@@ -473,11 +473,15 @@ const char* CWinSystemGbmEGLContext::GuiOutputUnavailable(GuiOutputFormat format
+     const auto* info = GetDisplayInfo();
+     const double rate = mode && mode->htotal && mode->vtotal ?
+         mode->clock * 1000.0 / mode->htotal / mode->vtotal : 0;
++    const auto backend = CDVBridgeState::GetBackend(*connector);
++    // NVIDIA can announce Dolby Vision at 4K60 while the display stays black.
++    // Playback establishes its own transport and does not use this menu check.
+     if (!mode || !info || !SupportsNativeDVOutput() ||
+         mode->hdisplay != m_nWidth || mode->vdisplay != m_nHeight ||
+         (mode->vdisplay >= 2160 && rate > 30.01 && !info->GetDolbyVisionCaps().supports_2160p60) ||
+-        (CDVBridgeState::GetBackend(*connector) == CDVBridgeState::Backend::KERNEL &&
+-         drm->GetDVTransportMode() != mode))
++        (mode->hdisplay == 3840 && mode->vdisplay == 2160 && rate >= 59.9 && rate < 60.012 &&
++         backend == CDVBridgeState::Backend::NVIDIA) ||
++        (backend == CDVBridgeState::Backend::KERNEL && drm->GetDVTransportMode() != mode))
+       return "gui-output-tv-led-unsupported";
+     return nullptr;
+   }
+@@ -801,6 +805,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
    const bool transport = !needsCapture || (info && !GuiOutputUnavailable(choice->format) &&
        (playerLed ? m_guiDolbyState.CapturePlayerLed(*drm) :
                     m_guiDolbyState.Capture(*drm, 0, info->GetDolbyVisionCaps().legacy_vsif)));
@@ -71,7 +89,7 @@ index 3f9007b..f5c0a03 100644
    std::optional<uint64_t> colorspace;
    const auto stageGuiDestination = [&] {
      if (stageHDR)
-@@ -824,7 +826,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+@@ -824,7 +830,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
    if (bo && playerLed)
      accepted = FlipPlayerLedPage(m_guiDolbyState, m_guiLldvFrame, false, bo, {}, true);
    else if (bo && (tvLed || restoring))
@@ -81,7 +99,7 @@ index 3f9007b..f5c0a03 100644
    else
    {
      accepted = drm->FlipPageTransactional(bo && stageGuiDestination() ? bo : nullptr);
-@@ -832,6 +835,31 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+@@ -832,6 +839,31 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
    }
    if (!accepted)
    {

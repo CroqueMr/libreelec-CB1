@@ -1060,7 +1060,7 @@
     "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "packages/mediacenter/kodi/cb1-v2/0168-portable-dynamic-expansion.patch": "1f3e1f4a9f3355d88ded7c0d6e6b0a27d047fb3f74e6256c9dbad5f041adf448",
     "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45",
-    "packages/mediacenter/kodi/cb1-v2/0177-rearm-nvidia-tv-led-menu-link.patch": "dc916696207bf7a4ca8536a6c9e4d846575a0276430a14c85ee5ea1a2b109f83",
+    "packages/mediacenter/kodi/cb1-v2/0177-rearm-nvidia-tv-led-menu-link.patch": "1e69b21d28d4ebd7c8629c4b8eb3d55a1ea6b8a225be5f365f697181a4ad1b1b",
     "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
     "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a",
     "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d"
