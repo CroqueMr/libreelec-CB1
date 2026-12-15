@@ -90,6 +90,7 @@ struct Slot{struct Data{void reset(){}}sourceSideData;};
 struct CRenderManager{
  Renderer renderer;Renderer* m_pRenderer=&renderer;
  Resource m_overlays,m_debugRenderer,m_flushEvent;
+ struct{unsigned resets=0;void Reset(){++resets;}}m_upscalerCadence;
  struct{bool m_cb1Phase=true;double offset=12;unsigned resets=0;
   void Reset(){m_cb1Phase=false;offset=0;++resets;}}m_clockSync;
  struct{unsigned resets=0;void SetVsyncAdjust(int v){assert(v==0);++resets;}
@@ -120,6 +121,7 @@ int main(){
  assert(retained.m_presentedOverlaysValid);
  assert(!retained.m_clockSync.m_cb1Phase && retained.m_clockSync.offset==0);
  assert(retained.m_clockSync.resets==1 && retained.m_dvdClock.resets==1);
+ assert(retained.m_upscalerCadence.resets==1);
  std::mutex mutex;std::unique_lock lock(mutex);
  assert(retained.Select(lock) && (retained.observed==std::deque<int>{1}));
  CRenderManager shown;shown.m_aiGuiReady=true;shown.Flush(true);
@@ -132,6 +134,7 @@ int main(){
   assert((dropped.m_free==std::deque<int>{1,2}));
   assert(!dropped.m_presentedOverlaysValid);
   assert(dropped.m_clockSync.resets==1 && dropped.m_dvdClock.resets==1);
+  assert(dropped.m_upscalerCadence.resets==1);
   assert(!dropped.Select(lock));
  }
 }
