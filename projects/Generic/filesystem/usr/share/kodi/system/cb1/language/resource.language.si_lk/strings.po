@@ -1810,3 +1810,19 @@ msgstr "පැතිකඩ"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU භාරය"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "වීඩියෝ ප්‍රතිදාන ආකෘති"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference ආකෘතිය"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi මෙනු ප්‍රතිදානය"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 බිට් 12 (පර්යේෂණාත්මක)"

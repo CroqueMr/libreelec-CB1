@@ -1886,3 +1886,19 @@ msgstr "Perfil"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "Carga de la GPU"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Formatos de salida de vídeo"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Formato de Dolby Vision Master Reference"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Salida del menú de Kodi"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 bits (experimental)"

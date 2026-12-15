@@ -1810,3 +1810,19 @@ msgstr "Profiel"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU-belasting"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Video-uitvoerformate"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference-formaat"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi-kieslysuitvoer"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12-bis (eksperimenteel)"

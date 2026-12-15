@@ -1830,3 +1830,19 @@ msgstr "프로필"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU 부하"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "비디오 출력 형식"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference 형식"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi 메뉴 출력"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12비트 (실험적)"

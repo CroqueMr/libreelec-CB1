@@ -1810,3 +1810,19 @@ msgstr "Профил"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "Натоварване на графичния процесор"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "Формати на видеоизхода"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Формат на Dolby Vision Master Reference"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Изход за менюто на Kodi"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 бита (експериментално)"

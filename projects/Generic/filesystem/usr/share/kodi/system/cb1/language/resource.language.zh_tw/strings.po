@@ -1830,3 +1830,19 @@ msgstr "設定檔"
 msgctxt "#43876"
 msgid "GPU load"
 msgstr "GPU 負載"
+
+msgctxt "#43852"
+msgid "Video output formats"
+msgstr "視訊輸出格式"
+
+msgctxt "#43857"
+msgid "Dolby Vision Master Reference format"
+msgstr "Dolby Vision Master Reference 格式"
+
+msgctxt "#43900"
+msgid "Kodi menu output"
+msgstr "Kodi 選單輸出"
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 位元（實驗性）"
