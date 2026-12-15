@@ -1,0 +1,107 @@
+From f63e39e5dd0abccd0316068b4abf6575add8602b Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 12:28:25 +0100
+Subject: [PATCH] gbm: rearm the NVIDIA link before entering the TV-Led menu
+
+The display received the Dolby VSIF but could not read the embedded metadata when the menu switched at the same timing. Restart the active head for this preview and recover the last menu scanout if the restart cannot present.
+---
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |  8 +++++---
+ xbmc/windowing/gbm/WinSystemGbm.h             |  3 ++-
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 19 ++++++++++++++++++-
+ 3 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index 38e3372..993d103 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -1426,7 +1426,8 @@ bool CWinSystemGbm::CompleteDVBridgePage(int timeoutMs)
+ 
+ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, bool async,
+                                     bool retainSignal, struct gbm_bo* bo, unsigned hdr10Guard,
+-                                    const std::function<bool()>& stageGuiDestination)
++                                    const std::function<bool()>& stageGuiDestination,
++                                    bool restartOnEnter)
+ {
+   if (!CompleteDVBridgePage()) return false;
+   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+@@ -1467,8 +1468,9 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, bool a
+   bool accepted = false;
+   bool restarted = false;
+   // Hades RC2: restart an active NVIDIA head when only the transport depth changes.
++  // The TV-Led menu also needs the restart on entry to rearm the display.
+   // A queued new mode already performs that link transition in its own commit.
+-  if (valid && restore && state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
++  if (valid && (restore || restartOnEnter) && state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA &&
+       drm->IsActive() && drm->IsSelectedModeCommitted())
+   {
+     drm->SetActive(false);
+@@ -1481,7 +1483,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, bool a
+       accepted = drm->FlipPageTransactional(staged ? bo : nullptr, true);
+     }
+     else
+-      valid = stage();
++      valid = !restartOnEnter && stage();
+   }
+   if (!restarted)
+     accepted = drm->FlipPageTransactional(valid ? bo : nullptr, restore, async);
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+index 2555b4a..9014840 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -90,7 +90,8 @@ public:
+   bool FlipDVBridgePage(CDVBridgeState& state, bool restore, bool async = false,
+                         bool retainSignal = false, struct gbm_bo* bo = nullptr,
+                         unsigned hdr10Guard = 0,
+-                        const std::function<bool()>& stageGuiDestination = {});
++                        const std::function<bool()>& stageGuiDestination = {},
++                        bool restartOnEnter = false);
+   bool CompleteDVBridgePage(int timeoutMs = 0);
+   bool SupportsNativeDVOutput(bool requireCurrentMode = true) const;
+   bool SupportsDVOutputMode(bool requireCurrentMode = true) const;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+index 3f9007b..e2c15fe 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
+@@ -801,6 +801,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   const bool transport = !needsCapture || (info && !GuiOutputUnavailable(choice->format) &&
+       (playerLed ? m_guiDolbyState.CapturePlayerLed(*drm) :
+                    m_guiDolbyState.Capture(*drm, 0, info->GetDolbyVisionCaps().legacy_vsif)));
++  const bool restartTVLed = needsCapture && tvLed &&
++      m_guiDolbyState.CapturedBackend() == CDVBridgeState::Backend::NVIDIA;
+   std::optional<uint64_t> colorspace;
+   const auto stageGuiDestination = [&] {
+     if (stageHDR)
+@@ -824,7 +826,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   if (bo && playerLed)
+     accepted = FlipPlayerLedPage(m_guiDolbyState, m_guiLldvFrame, false, bo, {}, true);
+   else if (bo && (tvLed || restoring))
+-    accepted = FlipDVBridgePage(m_guiDolbyState, restoring, false, false, bo, 0, stageGuiDestination);
++    accepted = FlipDVBridgePage(m_guiDolbyState, restoring, false, false, bo, 0,
++                                stageGuiDestination, restartTVLed);
+   else
+   {
+     accepted = drm->FlipPageTransactional(bo && stageGuiDestination() ? bo : nullptr);
+@@ -832,6 +835,20 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+   }
+   if (!accepted)
+   {
++    const auto* crtc = drm->GetCrtc();
++    if (bo && restartTVLed && crtc && crtc->ReadPropertyValue("ACTIVE") == 0)
++    {
++      // The OFF commit succeeded, so recover the previous signal and buffer.
++      const bool staged = CompleteDVOutputSurface(false) &&
++          m_guiDolbyState.Stage(*drm, true) && (!leavingHDR || RequeueOutputProperties());
++      auto* previous = staged ? m_GBM->GetDevice().GetSurface().GetLockedFrontBuffer() : nullptr;
++      if (!drm->FlipPageTransactional(previous, true))
++      {
++        CLog::Log(LOGERROR, "CB1 could not restore the Kodi output after a failed TV-Led modeset");
++        drm->AllowModeset();
++        m_guiOutputDisplay = {};
++      }
++    }
+     if (needsCapture)
+       m_guiDolbyState.Restored();
+     RejectGuiOutput(*choice, display);
+-- 
+2.43.0
+

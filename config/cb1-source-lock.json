@@ -863,7 +863,7 @@
     "tests/cb1/test_nvidia_return_thunk.py": "f51db2e0898dfcddc4f9cce7a2e7e04f04d218fc57dde34dc30857d71416f17f",
     "tests/cb1/test_nvidia_selection.py": "d8f841667601c00ff8069ca0c50c9240c89376e55126c9af2e93c9ae10b32cfa",
     "tests/cb1/test_nvidia_surface_retirement.py": "8587cb6e34f243482a92d0f0aadc818f91a440cbfcab846da012df222c47dd86",
-    "tests/cb1/test_nvidia_transitions.py": "d26cea26f210a27e19931d6687419e59e6579c91849812d3dd773d2129041072",
+    "tests/cb1/test_nvidia_transitions.py": "1e7e875e736ebe4e4add5ae42acad69525818a655ddd9fd6200faf807a600c12",
     "tests/cb1/test_optional_gui.py": "4292bd387874bc69f48e36a40b7c341078373c53e1d05ae85acf578c82df1719",
     "tests/cb1/test_ordinary_gui_transfer.py": "adbec10e398208af76af07858c2d139341dc9d92ff3b016f0067681fe6f41a5c",
     "tests/cb1/test_ordinary_output_isolation.py": "a2d489b05b77933f2adcaf785aeb34ae6c838880d14f665c2cea4c212b80510d",
@@ -1060,6 +1060,7 @@
     "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "packages/mediacenter/kodi/cb1-v2/0168-portable-dynamic-expansion.patch": "1f3e1f4a9f3355d88ded7c0d6e6b0a27d047fb3f74e6256c9dbad5f041adf448",
     "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45",
+    "packages/mediacenter/kodi/cb1-v2/0177-rearm-nvidia-tv-led-menu-link.patch": "ea99b94b0fd576986e4ca1ce0ffc794806d43a16c091a52e97142d37ac249f1e",
     "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
     "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a",
     "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d"

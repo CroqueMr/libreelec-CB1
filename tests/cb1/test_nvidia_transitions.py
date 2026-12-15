@@ -38,7 +38,8 @@ struct CDRMAtomic {
   Connector* GetConnector(){return &connector;}
   bool AddProperty(Connector*,const char*,unsigned){return true;}
   Mode* GetSelectedMode() {return &mode;}
-  bool FlipPageTransactional(gbm_bo*,bool,bool=false) {
+  bool FlipPageTransactional(gbm_bo* buffer,bool,bool=false) {
+    if (!buffer) return false;
     commits.push_back(active); return static_cast<int>(commits.size())!=reject;
   }
 };
@@ -66,7 +67,7 @@ struct CWinSystemGbm {
   bool StageTransportPreferences(){return true;}
  bool RequeueOutputProperties() {++requeues;return true;}
   bool FlipDVBridgePage(CDVBridgeState&,bool,bool=false,bool=false,gbm_bo* = nullptr,unsigned=0,
-      const std::function<bool()>& stageGuiDestination = {});
+      const std::function<bool()>& stageGuiDestination = {}, bool restartOnEnter = false);
 };
 METHOD
 int main() {
@@ -88,6 +89,23 @@ int main() {
       window.m_DRM->reject=-1;
       assert(window.FlipDVBridgePage(state,true) && !state.captured);
     }
+  }
+
+  for (int kind=0;kind<5;++kind) {
+    CWinSystemGbm window; CDVBridgeState state;
+    if (kind==1) window.m_DRM->reject=1;
+    if (kind==2) window.m_DRM->reject=2;
+    if (kind==3) state.backend=CDVBridgeState::Backend::KERNEL;
+    const bool restart = kind!=4;
+    const bool accepted = window.FlipDVBridgePage(state,false,false,false,nullptr,0,
+        [] {return true;},restart);
+    assert(accepted==(kind!=1 && kind!=2));
+    const auto& commits=window.m_DRM->commits;
+    if (kind==0 || kind==2) assert(commits==std::vector<bool>({false,true}));
+    else if (kind==1) assert(commits==std::vector<bool>({false}));
+    else assert(commits==std::vector<bool>({true}));
+    assert(window.m_DRM->IsActive());
+    assert(state.captured);
   }
 }
 '''.replace('METHOD',method)
