@@ -76,6 +76,7 @@ struct CRenderSystemGLES {static void ResetRenderSystem(int,int){}};
 struct CWinSystemGbmGLESContext:CWinSystemGbm,CRenderSystemGLES {
  CModeChangeHold m_modeHold;CHeldModeAnnouncement m_modeAnnouncement;
  CDVBridgeState m_dvState;
+ bool m_dvOutputRetiring=true;
  std::optional<int> m_videoSourceSideData;
   std::optional<int> m_nativeKodiPQ;
  bool IsHDRDisplay() const {return false;}
@@ -145,8 +146,10 @@ int main(){
  for(unsigned cycle=0;cycle<32;++cycle){
   window.m_dvState.backend=CDVBridgeState::Backend::NVIDIA;
   window.m_dvContext=std::make_shared<Context>();window.m_dvShutdownFence=false;
+  window.m_dvOutputRetiring=true;
   gpuReady=false;
   assert(graphics.SetVideoResolutionInternal(0,false));
+  assert(!window.m_dvOutputRetiring);
   assert(graphics.m_Resolution==0 && window.m_DRM->committed==0);
   assert(graphics.SetVideoResolutionInternal(1,false));
   assert(graphics.m_Resolution==1 && window.m_DRM->committed==1);
