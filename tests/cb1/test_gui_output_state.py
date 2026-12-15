@@ -64,6 +64,7 @@ int main()
   assert(!HasAdjustableGuiWhite(GuiOutputFormat::HDR10));
   assert(HasAdjustableGuiWhite(GuiOutputFormat::TVLed));
   assert(HasAdjustableGuiWhite(GuiOutputFormat::PlayerLed));
+  assert(HasAdjustableGuiWhite(GuiOutputFormat::PlayerLedPacked12));
   const GuiOutputChoice invalid{GuiOutputFormat::HDR10, 151};
   const auto start = CGuiOutputState::Clock::time_point{};
 

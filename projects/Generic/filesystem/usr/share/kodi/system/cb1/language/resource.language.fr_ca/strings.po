@@ -1944,8 +1944,8 @@ msgid "HDR HDMI format"
 msgstr "Format HDMI en HDR"
 
 msgctxt "#43857"
-msgid "Dolby Vision TV-Led format"
-msgstr "Format Dolby Vision TV-Led"
+msgid "Dolby Vision Master Reference format"
+msgstr "Format Dolby Vision Master Reference"
 
 msgctxt "#43900"
 msgid "Kodi menu output"
@@ -2030,3 +2030,7 @@ msgstr "Dolby Vision LLDV est indisponible à la fréquence actuelle."
 msgctxt "#43920"
 msgid "No native Dolby Vision LLDV format is available on this display and output."
 msgstr "Aucun format Dolby Vision LLDV natif disponible pour cet écran et cette sortie."
+
+msgctxt "#43921"
+msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
+msgstr "Dolby Vision LLDV 4:2:2 12 bits (expérimental)"

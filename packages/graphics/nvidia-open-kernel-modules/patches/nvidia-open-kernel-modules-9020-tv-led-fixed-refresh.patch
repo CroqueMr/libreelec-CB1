@@ -1,0 +1,55 @@
+From e2ed4a6c042f619bddc9fd1cb5dbae21ba56eed1 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 14:20:50 +0100
+Subject: [PATCH] nvidia-modeset: keep fixed UHD60 TV-led tunnels off VRR
+ timing
+
+---
+ src/nvidia-modeset/kapi/src/nvkms-kapi.c | 24 ++++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index 073a35a..ac4f196 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -3470,6 +3470,21 @@ static NvBool ConfigureLldvOutput(
+     return NV_TRUE;
+ }
+ 
++/* NVKMS can advertise VRR timing even for fixed-rate flips. For a
++ * 4K60 TV-led tunnel this can leave the sink in DV with a black picture.
++ * DRM rounds both 59.94 and 60 Hz to 60000 mHz here. */
++static NvBool FixedTvLedTiming(const struct NvKmsKapiHeadModeSetConfig *config)
++{
++    static const NvU8 tvLed[27] = {0x46, 0xd0, 0, 2};
++    const struct NvKmsHdmiVsifMetadata *vsif = &config->hdmiVsifMetadata;
++    const struct NvKmsKapiDisplayModeTimings *t = &config->mode.timings;
++
++    return !config->vrrEnabled && !t->flags.interlaced &&
++           t->hVisible == 3840 && t->vVisible == 2160 &&
++           t->refreshRate == 60000 && vsif->payloadSize == sizeof(tvLed) &&
++           nvkms_memcmp(vsif->payload, tvLed, sizeof(tvLed)) == 0;
++}
++
+ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+     struct NvKmsKapiDevice *device,
+     const struct NvKmsKapiRequestedModeSetConfig *requestedConfig,
+@@ -3599,8 +3614,13 @@ static NvBool NvKmsKapiRequestedModeSetConfigToKms(
+         paramsHead->viewPortSizeIn.height =
+             headModeSetConfig->mode.timings.vVisible;
+ 
+-        paramsHead->allowGsync = NV_TRUE;
+-        paramsHead->allowAdaptiveSync = NVKMS_ALLOW_ADAPTIVE_SYNC_ALL;
++        if (FixedTvLedTiming(headModeSetConfig)) {
++            paramsHead->allowGsync = NV_FALSE;
++            paramsHead->allowAdaptiveSync = NVKMS_ALLOW_ADAPTIVE_SYNC_DISABLED;
++        } else {
++            paramsHead->allowGsync = NV_TRUE;
++            paramsHead->allowAdaptiveSync = NVKMS_ALLOW_ADAPTIVE_SYNC_ALL;
++        }
+ 
+         /* Apply dithering settings */
+         paramsHead->flip.dithering.state = headModeSetConfig->dithering.state;
+-- 
+2.43.0
+

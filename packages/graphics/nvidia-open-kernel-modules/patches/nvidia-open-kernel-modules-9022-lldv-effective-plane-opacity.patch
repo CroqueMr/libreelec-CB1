@@ -1,0 +1,30 @@
+From a31990148aa9949833143b422eb0ed0bc84c19a7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 11:27:49 +0100
+Subject: [PATCH] nvidia: check LLDV plane alpha only when exposed
+
+NVKMS ignores global alpha on a plane without that property. On R620,
+the unused plane state value can be zero even for an opaque fullscreen
+framebuffer. Retain the opaque-alpha requirement on planes that expose it.
+---
+ kernel-open/nvidia-drm/nvidia-drm-connector.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 69743d3..9cbd456 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -872,7 +872,9 @@ static bool nv_drm_lldv_supported(struct drm_connector *connector,
+         plane->src_x || plane->src_y || plane->src_w != 3840U << 16 ||
+         plane->src_h != 2160U << 16 || plane->crtc_x || plane->crtc_y ||
+         plane->crtc_w != 3840 || plane->crtc_h != 2160 ||
+-        plane->rotation != DRM_MODE_ROTATE_0 || plane->alpha != DRM_BLEND_ALPHA_OPAQUE ||
++        plane->rotation != DRM_MODE_ROTATE_0 ||
++        /* NVKMS applies global alpha only on planes exposing an alpha property. */
++        (crtc->primary->alpha_property && plane->alpha != DRM_BLEND_ALPHA_OPAQUE) ||
+         plane->color_pipeline)
+         return false;
+ 
+-- 
+2.43.0
+

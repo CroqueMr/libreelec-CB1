@@ -81,6 +81,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #define CB1_HAS_HDR10_AI
 #endif
 #include "utils/DVBridgeLldv.h"
+#include "windowing/gbm/GuiOutputState.h"
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "utils/SDROutputGamut.h"
 #include "dvbridge_policy.h"

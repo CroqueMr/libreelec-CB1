@@ -61,7 +61,7 @@ class LocalizationTests(unittest.TestCase):
                 } else set()
                 dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
                 player_info = {43844, 43875, 43876}
-                display_target = (set(range(43877, 43886)) | set(range(43900, 43921)) |
+                display_target = (set(range(43877, 43886)) | set(range(43900, 43922)) |
                                   {43852, 43853, 43855, 43856, 43857}) if path.parent.name in {
                     'resource.language.fr_fr', 'resource.language.fr_ca'
                 } else set()

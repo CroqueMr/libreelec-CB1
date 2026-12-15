@@ -114,6 +114,16 @@ int main(){
                     self.assertEqual([(v.get('condition'), v.text) for v in colors],
                                      [(lldv, 'white'), (None, 'grey')])
                     layout.remove(colors)
+                    help_note = '!String.IsEmpty(Window.Property(CB1.OutputFormatHelp))'
+                    note = layout.find("variable[@name='CB1SelectSidebarNote']")
+                    self.assertIsNotNone(note)
+                    self.assertEqual([(v.get('condition'), v.text) for v in note],
+                                     [(help_note, '$INFO[Window.Property(CB1.OutputFormatHelp)]'),
+                                      (None, '$INFO[Window.Property(CB1.LldvStatus)]')])
+                    layout.remove(note)
+                    sidebar = layout.find(".//control[label='$VAR[CB1SelectSidebarNote]']")
+                    self.assertEqual(sidebar.findtext('visible'), lldv + ' | ' + help_note)
+                    sidebar.find('visible').text = lldv
                     simple = ET.parse(tree/'addons/skin.estuary/xml/Includes.xml').find(
                         ".//include[@name='DefaultSimpleListLayout']")
                     self.assertEqual(simple.findtext("param[@name='fontcolor']"), 'grey')

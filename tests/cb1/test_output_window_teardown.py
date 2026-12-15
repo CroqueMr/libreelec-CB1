@@ -7,6 +7,49 @@ from test_native_video_source import TREE, body
 
 
 class OutputWindowTeardownTests(unittest.TestCase):
+    def test_retirement_releases_gui_only_after_close(self):
+        source = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
+        retire = body(source, 'bool CWinSystemGbmGLESContext::RetireDVContext()')
+        program = r'''
+#include <cassert>
+#include <memory>
+enum { DVBRIDGE_DV_BUSY, DVBRIDGE_DV_IDLE };
+struct Context {
+  bool GL() { return true; }
+  bool FenceLastUse() { ++fences; return true; }
+  int Poll() { return state; }
+  bool Close() { return closeOK; }
+  int fences = 0, state = DVBRIDGE_DV_BUSY;
+  bool closeOK = false;
+};
+struct Bridge { void Cancel() {} };
+struct Window {
+  Context context;
+  Context* m_dvContext = &context;
+  std::unique_ptr<Bridge> m_dvBridge;
+  bool m_dvShutdownFence = false, m_dvModeSwitchDeferred = false;
+  bool m_dvOutputRetiring = true, pageDone = false;
+  bool CompleteDVBridgePage() { return pageDone; }
+  bool RetireDVContext() METHOD
+};
+int main() {
+  Window w;
+  assert(!w.RetireDVContext() && w.m_dvOutputRetiring);
+  w.pageDone = true;
+  assert(!w.RetireDVContext() && w.m_dvOutputRetiring && w.m_dvModeSwitchDeferred);
+  w.context.state = DVBRIDGE_DV_IDLE;
+  assert(!w.RetireDVContext() && w.m_dvOutputRetiring);
+  w.context.closeOK = true;
+  assert(w.RetireDVContext() && !w.m_dvOutputRetiring && !w.m_dvShutdownFence);
+  assert(w.context.fences == 1);
+}
+'''.replace('METHOD', retire)
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'retire'
+            subprocess.run(['c++', '-std=c++20', '-x', 'c++', '-', '-o', binary],
+                           input=program, text=True, check=True)
+            subprocess.run([binary], check=True)
+
     def test_pending_surface_and_failed_recreation(self):
         source = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         destroy = body(source, 'bool CWinSystemGbmGLESContext::DestroyWindow()')

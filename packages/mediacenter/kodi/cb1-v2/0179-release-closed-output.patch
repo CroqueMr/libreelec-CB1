@@ -1,0 +1,26 @@
+From e682752ccd5947e76bd34d6f92c770931dd4882c Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 14:56:33 +0100
+Subject: [PATCH] gbm: release output retirement ownership after closing the
+ context
+
+---
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 6d203cd..41449e7 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -6797,6 +6797,8 @@ bool CWinSystemGbmGLESContext::RetireDVContext()
+   if (status != DVBRIDGE_DV_IDLE || !m_dvContext->Close()) return false;
+   // Retain the per-video setting snapshot across graphics-context recreation.
+   m_dvShutdownFence = false;
++  // A modeset may close the context while the old output is still retiring.
++  m_dvOutputRetiring = false;
+   return true;
+ }
+ 
+-- 
+2.43.0
+
