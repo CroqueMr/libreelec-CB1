@@ -1,14 +1,14 @@
-From f63e39e5dd0abccd0316068b4abf6575add8602b Mon Sep 17 00:00:00 2001
+From 31c693db8395b2948513d4330ad66197a635c541 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Tue, 15 Dec 2026 12:28:25 +0100
 Subject: [PATCH] gbm: rearm the NVIDIA link before entering the TV-Led menu
 
 The display received the Dolby VSIF but could not read the embedded metadata when the menu switched at the same timing. Restart the active head for this preview and recover the last menu scanout if the restart cannot present.
 ---
- xbmc/windowing/gbm/WinSystemGbm.cpp           |  8 +++++---
- xbmc/windowing/gbm/WinSystemGbm.h             |  3 ++-
- xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 19 ++++++++++++++++++-
- 3 files changed, 25 insertions(+), 5 deletions(-)
+ xbmc/windowing/gbm/WinSystemGbm.cpp           |  8 +++--
+ xbmc/windowing/gbm/WinSystemGbm.h             |  3 +-
+ xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp | 30 ++++++++++++++++++-
+ 3 files changed, 36 insertions(+), 5 deletions(-)
 
 diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
 index 38e3372..993d103 100644
@@ -59,7 +59,7 @@ index 2555b4a..9014840 100644
    bool SupportsNativeDVOutput(bool requireCurrentMode = true) const;
    bool SupportsDVOutputMode(bool requireCurrentMode = true) const;
 diff --git a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
-index 3f9007b..e2c15fe 100644
+index 3f9007b..f5c0a03 100644
 --- a/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
 +++ b/xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp
 @@ -801,6 +801,8 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
@@ -81,7 +81,7 @@ index 3f9007b..e2c15fe 100644
    else
    {
      accepted = drm->FlipPageTransactional(bo && stageGuiDestination() ? bo : nullptr);
-@@ -832,6 +835,20 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
+@@ -832,6 +835,31 @@ bool CWinSystemGbmEGLContext::PresentGuiOutput(bool rendered, bool videoLayer)
    }
    if (!accepted)
    {
@@ -89,10 +89,21 @@ index 3f9007b..e2c15fe 100644
 +    if (bo && restartTVLed && crtc && crtc->ReadPropertyValue("ACTIVE") == 0)
 +    {
 +      // The OFF commit succeeded, so recover the previous signal and buffer.
-+      const bool staged = CompleteDVOutputSurface(false) &&
-+          m_guiDolbyState.Stage(*drm, true) && (!leavingHDR || RequeueOutputProperties());
++      bool staged = CompleteDVOutputSurface(false) && m_guiDolbyState.Stage(*drm, true);
++      NativeCurveHDR previousHDR;
++      std::optional<uint64_t> previousColorspace;
++      if (staged && leavingHDR)
++      {
++        previousColorspace = StageGuiHDR10(true, m_guiOutput.whiteNits, previousHDR);
++        staged = previousColorspace.has_value();
++      }
 +      auto* previous = staged ? m_GBM->GetDevice().GetSurface().GetLockedFrontBuffer() : nullptr;
-+      if (!drm->FlipPageTransactional(previous, true))
++      if (drm->FlipPageTransactional(previous, true))
++      {
++        if (previousColorspace)
++          CompleteGuiHDR10(true, *previousColorspace, previousHDR);
++      }
++      else
 +      {
 +        CLog::Log(LOGERROR, "CB1 could not restore the Kodi output after a failed TV-Led modeset");
 +        drm->AllowModeset();
