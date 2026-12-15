@@ -1,4 +1,4 @@
-From 5d62afb4eef0baf95176635c36a40fccbb9be3fd Mon Sep 17 00:00:00 2001
+From a7235905856d021ca991a41734221b6e0e326bce Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Tue, 15 Dec 2026 12:06:48 +0100
 Subject: [PATCH] gbm: render the HDR10 Kodi menu at 200 nits
@@ -6,9 +6,9 @@ Subject: [PATCH] gbm: render the HDR10 Kodi menu at 200 nits
 Keep the menu reference white fixed for HDR10. Preserve the Dolby Vision white preference when switching formats.
 ---
  system/cb1-studio/studio.js         |  2 +-
- xbmc/dialogs/DVPlaybackModes.cpp    | 13 ++++++++-----
+ xbmc/dialogs/DVPlaybackModes.cpp    | 14 +++++++++-----
  xbmc/windowing/gbm/GuiOutputState.h |  7 +++++++
- 3 files changed, 16 insertions(+), 6 deletions(-)
+ 3 files changed, 17 insertions(+), 6 deletions(-)
 
 diff --git a/system/cb1-studio/studio.js b/system/cb1-studio/studio.js
 index 47b1429..ef8b3e4 100644
@@ -24,15 +24,16 @@ index 47b1429..ef8b3e4 100644
        ' min="80" max="150" step="1" value="'+(p?.white??snapshot.white)+'"'+(locked?' disabled':'')+'></div></div>':'';
      const note=p?.presented?'<span>'+esc(t('Can you see the Kodi menu? The previous output returns automatically if you do not confirm.'))+'</span>'+
 diff --git a/xbmc/dialogs/DVPlaybackModes.cpp b/xbmc/dialogs/DVPlaybackModes.cpp
-index f4b5d33..1595144 100644
+index f4b5d33..353dcdd 100644
 --- a/xbmc/dialogs/DVPlaybackModes.cpp
 +++ b/xbmc/dialogs/DVPlaybackModes.cpp
-@@ -3123,10 +3123,12 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
+@@ -3123,10 +3123,13 @@ StudioJson ReadGuiOutput(CWinSystemGbmEGLContext& window)
    StudioJson preview;
    if (trial)
      preview = {{"token",trial->token},{"format",static_cast<int>(trial->choice.format)},
 -               {"white",trial->choice.whiteNits},{"presented",trial->presented}};
-+               {"white",CGuiOutputState::Normalize(trial->choice).whiteNits},\n               {"presented",trial->presented}};
++               {"white",CGuiOutputState::Normalize(trial->choice).whiteNits},
++               {"presented",trial->presented}};
    return {{"label",StudioStrings().Get(43900)},{"whiteLabel",StudioStrings().Get(43901)},
 -          {"format",static_cast<int>(pref.format)},{"white",pref.whiteNits},
 -          {"effective",static_cast<int>(active.format)},{"options",std::move(options)},
@@ -43,7 +44,7 @@ index f4b5d33..1595144 100644
            {"preview",std::move(preview)}};
  }
  
-@@ -3381,7 +3383,7 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
+@@ -3381,7 +3384,7 @@ nlohmann::json CDVPlaybackModes::StudioSettingsRequest(const nlohmann::json& req
        return StudioSettingError("invalid-setting-value");
      if (white)
      {
@@ -52,7 +53,7 @@ index f4b5d33..1595144 100644
          return StudioSettingError("invalid-setting-value");
        choice.whiteNits = value.get<unsigned>();
      }
-@@ -3707,7 +3709,8 @@ void ShowOutputFormats()
+@@ -3707,7 +3710,8 @@ void ShowOutputFormats()
  #ifdef HAVE_GBM
      const auto guiOutput = snapshot.value("guiOutput", StudioJson{});
      const bool hasGui = !guiOutput.is_null();

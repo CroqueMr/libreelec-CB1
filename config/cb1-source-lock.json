@@ -1063,7 +1063,7 @@
     "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
     "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a",
     "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d",
-    "packages/mediacenter/kodi/cb1-v2/0176-hdr10-menu-reference-white.patch": "d95c0e6eba31135a35d4a71692e181e13f0fd74376799cab34d8cf14fd37cdb3"
+    "packages/mediacenter/kodi/cb1-v2/0176-hdr10-menu-reference-white.patch": "2f08e429846e61a59bf6e3b5248c84137fb24b2944485c652cfca556b5877868"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
