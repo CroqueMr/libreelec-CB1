@@ -656,7 +656,7 @@
     "tests/cb1/test_ai_memory_admission.py": "7abd3cfa3af260b023a0ee6cef07bcdf3833292c024c5d3cd34a34ba997ef239",
     "tests/cb1/test_ai_pool_lifetime.py": "61c6e7c39b249d6b651d41290e0644e2814ea5db28a799c67b16cead82280329",
     "tests/cb1/test_ai_producer_admission.py": "6cf251c1be4b77dca7faeee53c5f8b737faf72edcfd921fcc2a6316fcec4fa25",
-    "tests/cb1/test_ai_reentry.py": "4d94f706b8edc5d679d64052a6bfbffb2ea541e7a1b6de3b9f04af663ae51a74",
+    "tests/cb1/test_ai_reentry.py": "a86453fe22443786bcddd49191614490f96e7040834e48447c14e8f4a644e3bc",
     "tests/cb1/test_ai_reference_phase.py": "45a44d558d9dcbf470063bd40f3d73c161267446e3843ddad2476f237c91033a",
     "tests/cb1/test_ai_refresh_delay.py": "3e9cd52309fc91ec2610b26c3a839681c633d58b91fbe0b468b78cb45826f955",
     "tests/cb1/test_ai_temporal.py": "8b69ffd910fed9a182526fc68fc82dfa8870659bcda5d51556dc816afa99d756",
@@ -950,7 +950,7 @@
     "tests/cb1/test_upscaler_adapter.py": "6f1170ed0492960b8cfaa0e719fc061d09ba62a886cf5437da9e04fda1946fbb",
     "tests/cb1/test_upscaler_folder.py": "753496489f2f02b8173ac6b5f015ba4f1d649454d6c0cf73f5cf5c87f2a6dda7",
     "tests/cb1/test_upscaler_independent_contract.py": "2458e964c818d11ae95230e688be7ede313f8a7171531e0b21ea9906f4856a72",
-    "tests/cb1/test_upscaler_policy.py": "f6b63b4968254c904f68ca4c18b94aeccaacfe49d3e581f134bc0073d08c4d98",
+    "tests/cb1/test_upscaler_policy.py": "193d07a121623548de10074a787fc446564f2ccb82ed3ad94c6b9e33fb220f66",
     "tests/cb1/test_upscaler_preferences.py": "22de72066e87a98c43806de1d963b8cbeb3418f2a21e5aadec4099d459a9868f",
     "tests/cb1/test_vaapi_egl_probe.py": "1732ba41d1d9771b5e8de2570f3432bda2e82107c34570c6154bc239c166365e",
     "tests/cb1/test_vaapi_resource_lifetime.py": "d47be82fb1d1cf010360b05d03c43c7e53cd50623a2b644616f2ddc6f13535a2",
@@ -1060,7 +1060,8 @@
     "config/cb1-release/R2.2.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "packages/mediacenter/kodi/cb1-v2/0168-portable-dynamic-expansion.patch": "1f3e1f4a9f3355d88ded7c0d6e6b0a27d047fb3f74e6256c9dbad5f041adf448",
     "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45",
-    "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b"
+    "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
+    "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
