@@ -77,6 +77,73 @@ int main()
 """)
 
 
+    def test_upscaler_cadence_follows_queued_output(self):
+        header = (VIDEO / 'UpscalerPlaybackSelection.h').as_posix()
+        execute(f'#include "{header}"\n' + """
+#include <cassert>
+using namespace KODI::VIDEO::UPSCALER;
+
+int main()
+{
+  PlaybackSelection player;
+  const auto token = player.BeginPolicy({Rule::FrameRate, 16, 23, 24});
+  assert(player.SetSourceRate(token, 25, 1));
+  OutputCadence cadence;
+  double pts = 0;
+  auto feed = [&](int count, double interval, bool bob = false) {
+    for (int i = 0; i < count; ++i)
+    {
+      pts += interval;
+      if (const auto above = cadence.Observe(pts, bob))
+        player.SetOutputCadence(token, *above);
+    }
+  };
+
+  feed(12, 0.040);
+  assert(player.Preferred(false) == 23);
+  feed(1, 0.020); // One short interval cannot change the active rule.
+  assert(player.Preferred(false) == 23);
+  feed(12, 0.020); // Two post-processed pictures per source picture.
+  assert(player.Preferred(false) == 24);
+  feed(12, 0.040); // The next progressive section or half-rate deinterlacing.
+  assert(player.Preferred(false) == 23);
+  feed(12, 0.040, true); // Renderer BOB puts two fields on screen per queued picture.
+  assert(player.Preferred(false) == 24);
+  cadence.Reset();
+  pts += 500; // Seek discards the timing history without changing the chosen scaler.
+  feed(1, 0.040);
+  assert(player.Preferred(false) == 24);
+  feed(12, 0.040);
+  assert(player.Preferred(false) == 23);
+  feed(12, 1001.0 / 60000);
+  assert(player.Preferred(false) == 24);
+  feed(12, 1.0 / 30);
+  assert(player.Preferred(false) == 23);
+  feed(12, 1000.0 / 30001);
+  assert(player.Preferred(false) == 24);
+  for (const double fps : {30.0, 30000.0 / 1001})
+  {
+    for (int i = 0; i < 80; ++i)
+    {
+      pts += 1.0 / fps;
+      if (const auto above = cadence.Observe(std::round(pts * 1000) / 1000, false))
+        player.SetOutputCadence(token, *above);
+      if (i > 12)
+        assert(player.Preferred(false) == 23);
+    }
+  }
+
+  assert(player.Set(token, 27));
+  feed(12, 0.040);
+  assert(!player.Preferred(false) && player.Fallback() == 27);
+  const auto next = player.BeginPolicy({Rule::FrameRate, 16, 23, 24});
+  assert(player.SetSourceRate(next, 50000, 1000)); // PVR rate hint after fallback.
+  player.SetOutputCadence(token, false);
+  assert(player.Preferred(false) == 24);
+}
+""")
+
+
     def test_existing_settings_migrate_once(self):
         flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'tinyxml'],
                                capture_output=True, text=True)

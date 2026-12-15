@@ -1,0 +1,351 @@
+From 4be546cd855b28dbd78a21cd77294ebed0b8bd20 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 01:39:24 +0100
+Subject: [PATCH] videoplayer: select the upscaler by queued picture cadence
+
+Measure the cadence after deinterlacing and account for renderer BOB.
+Keep the stream hint as the initial rate, including the PVR fallback,
+and change rules only after a stable window of decoded timestamps.
+---
+ xbmc/cores/VideoPlayer/VideoPlayer.cpp        |  9 +--
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp   | 13 +++-
+ xbmc/cores/VideoPlayer/VideoPlayerVideo.h     |  1 +
+ .../VideoRenderers/RenderManager.cpp          | 39 ++++++++++-
+ .../VideoRenderers/RenderManager.h            | 18 ++++-
+ .../UpscalerPlaybackSelection.h               | 69 +++++++++++++++++--
+ .../VideoRenderers/UpscalerSettings.h         |  1 +
+ xbmc/settings/Settings.cpp                    |  5 ++
+ 8 files changed, 141 insertions(+), 14 deletions(-)
+
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayer.cpp b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+index e19696c..b959226 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -1723,7 +1723,9 @@ void CVideoPlayer::Prepare()
+ #ifdef HAVE_DVBRIDGE
+   m_isTestImage = m_item.GetProperty(CB1::ToneCurves::TEST_IMAGE_STILL).asBoolean();
+   m_testImageEOF = false;
+-  m_cb1UpscalerToken.store(KODI::VIDEO::UPSCALER::BeginPlayback(m_item.GetDynPath()));
++  const auto upscalerToken = KODI::VIDEO::UPSCALER::BeginPlayback(m_item.GetDynPath());
++  m_cb1UpscalerToken.store(upscalerToken);
++  m_renderManager.BindUpscalerPlayback(upscalerToken);
+   m_dvStartupPlaybackPending = true;
+   SelectDVStartupOutput(dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmDVContext*>(
+       CServiceBroker::GetWinSystem()));
+@@ -5325,10 +5327,6 @@ bool CVideoPlayer::OpenAudioStream(CDVDStreamInfo& hint, bool reset)
+ 
+ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+ {
+-#ifdef HAVE_DVBRIDGE
+-  const int sourceRate = hint.fpsrate;
+-  const int sourceScale = hint.fpsscale;
+-#endif
+   m_syncStartPtsWait.reset();
+   m_CurrentVideo.starttimePending = false;
+   if (m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD))
+@@ -5614,7 +5612,6 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
+     player->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_RESET), 0);
+ 
+ #ifdef HAVE_DVBRIDGE
+-  KODI::VIDEO::UPSCALER::SetSourceRate(m_cb1UpscalerToken.load(), sourceRate, sourceScale);
+   m_dvStartupPlaybackPending = false;
+ #endif
+   m_HasVideo = true;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+index 39bda1a..611922c 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp
+@@ -194,6 +194,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
+ #ifdef HAVE_DVBRIDGE
+   m_playbackGeneration=DVBRIDGE::PlaybackNotification::Generation();
+   m_fixedTonePeakToken = DVBRIDGE::fixedTonePeakToken.load(std::memory_order_relaxed);
++  m_renderManager.StartUpscalerCadence(hint.fpsrate, hint.fpsscale);
+ #endif
+ #ifdef HAVE_DVBRIDGE
+   m_diagnosticRender.Reset();
+@@ -953,6 +954,10 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
+     else if (m_picture.pts == DVD_NOPTS_VALUE)
+       m_picture.pts = m_picture.dts;
+ 
++#ifdef HAVE_DVBRIDGE
++    m_upscalerHasTimestamp = hasTimestamp;
++#endif
++
+     // use forced aspect if any
+     m_picture.containerCrop = m_hints.containerCrop;
+     const auto& crop = m_picture.containerCrop;
+@@ -1327,7 +1332,13 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
+   if (!m_processInfo.Supports(deintMethod))
+     deintMethod = m_processInfo.GetDeinterlacingMethodDefault();
+ 
+-  if (!m_renderManager.AddVideoPicture(*pPicture, m_bAbortOutput, deintMethod, (m_syncState == ESyncState::SYNC_STARTING)))
++  bool observeCadence = false;
++#ifdef HAVE_DVBRIDGE
++  observeCadence = m_upscalerHasTimestamp && !m_stalled && !m_paused &&
++                   m_speed == DVD_PLAYSPEED_NORMAL;
++#endif
++  if (!m_renderManager.AddVideoPicture(*pPicture, m_bAbortOutput, deintMethod,
++                                      m_syncState == ESyncState::SYNC_STARTING, observeCadence))
+   {
+     m_droppingStats.AddOutputDropGain(pPicture->pts, 1);
+     return OUTPUT_DROPPED;
+diff --git a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+index fcc2c5f..0393823 100644
+--- a/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
++++ b/xbmc/cores/VideoPlayer/VideoPlayerVideo.h
+@@ -162,6 +162,7 @@ protected:
+ #ifdef HAVE_DVBRIDGE
+   uint64_t m_playbackGeneration{};
+   uint64_t m_fixedTonePeakToken{};
++  bool m_upscalerHasTimestamp{};
+ #endif
+ 
+   EOutputState m_outputSate{OUTPUT_NORMAL};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+index 542d345..4f20c4e 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp
+@@ -7,6 +7,10 @@
+  */
+ 
+ #include "RenderManager.h"
++
++#ifdef HAVE_DVBRIDGE
++#include "UpscalerSettings.h"
++#endif
+ #ifdef HAVE_DVBRIDGE
+ #include "NativePeakLookahead.h"
+ #endif
+@@ -891,6 +895,7 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
+     {
+ #ifdef HAVE_DVBRIDGE
+       CServiceBroker::GetDataCacheCore().ClearPresentedTestImage();
++      m_upscalerCadence.Reset();
+ #endif
+       m_overlays.Flush();
+       m_discMenuBufferInvalidated = true;
+@@ -1616,7 +1621,26 @@ void CRenderManager::SetSubtitleVerticalPosition(int value, bool save)
+   m_overlays.SetSubtitleVerticalPosition(value, save);
+ }
+ 
+-bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait)
++#ifdef HAVE_DVBRIDGE
++void CRenderManager::BindUpscalerPlayback(uint64_t token)
++{
++  std::unique_lock lock(m_presentlock);
++  m_upscalerToken = token;
++}
++
++void CRenderManager::StartUpscalerCadence(int rate, int scale)
++{
++  std::unique_lock lock(m_presentlock);
++  m_upscalerCadence = {};
++  KODI::VIDEO::UPSCALER::SetSourceRate(m_upscalerToken, rate, scale);
++}
++#endif
++
++bool CRenderManager::AddVideoPicture(const VideoPicture& picture,
++                                    volatile std::atomic_bool& bStop,
++                                    EINTERLACEMETHOD deintMethod,
++                                    bool wait,
++                                    [[maybe_unused]] bool observeCadence)
+ {
+   std::unique_lock lock(m_presentlock);
+ 
+@@ -1674,6 +1698,19 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
+   }
+ 
+ 
++#ifdef HAVE_DVBRIDGE
++  if (observeCadence && m_upscalerToken)
++  {
++    // Hardware deinterlacing queues its separate fields as pictures with separate PTS.
++    // Only renderer BOB presents two fields from one queued picture.
++    if (const auto above30 = m_upscalerCadence.Observe(
++            picture.pts / DVD_TIME_BASE, presentmethod == PRESENT_METHOD_BOB))
++      KODI::VIDEO::UPSCALER::SetOutputCadence(m_upscalerToken, *above30);
++  }
++  else
++    m_upscalerCadence.Reset();
++#endif
++
+   SPresent& m = m_Queue[index];
+   m.sourceSideData = picture.sourceSideData;
+   m.presentfield = displayField;
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
+index fcf49cf..adc6e38 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h
+@@ -8,6 +8,10 @@
+ 
+ #pragma once
+ 
++#ifdef HAVE_DVBRIDGE
++#include "UpscalerPlaybackSelection.h"
++#endif
++
+ #include "DVDClock.h"
+ #include "DebugRenderer.h"
+ #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+@@ -125,7 +129,15 @@ public:
+   int GetSkippedFrames() { return m_QueueSkip.load(std::memory_order_relaxed); }
+ 
+   bool Configure(const VideoPicture& picture, float fps, unsigned int orientation, int buffers = 0);
+-  bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
++  bool AddVideoPicture(const VideoPicture& picture,
++                       volatile std::atomic_bool& bStop,
++                       EINTERLACEMETHOD deintMethod,
++                       bool wait,
++                       bool observeCadence = false);
++#ifdef HAVE_DVBRIDGE
++  void BindUpscalerPlayback(uint64_t token);
++  void StartUpscalerCadence(int rate, int scale);
++#endif
+   void SetSubtitlesEnabled(bool enabled) { m_overlays.SetSubtitlesEnabled(enabled); }
+   bool IsSubtitlesEnabled() const { return m_overlays.IsSubtitlesEnabled(); }
+   void SetSubtitleDelay(double delay) { m_overlays.SetSubtitleDelay(delay); }
+@@ -238,6 +250,10 @@ protected:
+   CDebugRenderer m_debugRenderer;
+   mutable CCriticalSection m_statelock;
+   CCriticalSection m_presentlock;
++#ifdef HAVE_DVBRIDGE
++  KODI::VIDEO::UPSCALER::OutputCadence m_upscalerCadence;
++  uint64_t m_upscalerToken{};
++#endif
+   CCriticalSection m_datalock;
+   void RequestResolutionUpdate();
+   enum class ResolutionUpdate
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
+index 8131400..b1544fb 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerPlaybackSelection.h
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ #pragma once
+ #include <atomic>
++#include <cmath>
+ #include <cstdint>
+ #include <mutex>
+ #include <optional>
+@@ -17,6 +18,53 @@ struct Policy
+   std::optional<int> upper;
+ };
+ 
++class OutputCadence
++{
++public:
++  void Reset()
++  {
++    m_previous.reset();
++    m_samples = 0;
++    m_elapsed = 0;
++  }
++
++  std::optional<bool> Observe(double ptsSeconds, bool doubleRate)
++  {
++    const double interval = ptsSeconds - m_previous.value_or(ptsSeconds);
++    m_previous = ptsSeconds;
++    if (!(interval >= 1.0 / 240 && interval <= 0.2) || doubleRate != m_doubleRate ||
++        (m_samples && std::abs(interval - m_elapsed / m_samples) > 0.0025))
++    {
++      m_doubleRate = doubleRate;
++      m_samples = 0;
++      m_elapsed = 0;
++      return std::nullopt;
++    }
++
++    m_elapsed += interval;
++    // A 30 fps stream at a 1 ms timebase has 33, 33 and 34 ms intervals.
++    constexpr int samples = 9;
++    if (++m_samples < samples)
++      return std::nullopt;
++
++    // Allow one microsecond of rounding across the full window at exactly 30 fps.
++    const bool above30 = m_elapsed + 1e-6 < samples * (doubleRate ? 2.0 : 1.0) / 30;
++    m_samples = 0;
++    m_elapsed = 0;
++    if (m_above30 == above30)
++      return std::nullopt;
++    m_above30 = above30;
++    return above30;
++  }
++
++private:
++  std::optional<double> m_previous;
++  std::optional<bool> m_above30;
++  double m_elapsed{};
++  int m_samples{};
++  bool m_doubleRate{};
++};
++
+ // VideoPlayer publishes one policy before opening the stream. Renderers don't take its lock.
+ class PlaybackSelection
+ {
+@@ -48,13 +96,14 @@ public:
+ 
+   bool SetSourceRate(uint64_t token, int rate, int scale)
+   {
+-    std::lock_guard lock(m_mutex);
+-    if (!token || token != m_token)
+-      return false;
+     const auto cadence = rate <= 0 || scale <= 0 ? Cadence::Unknown :
+         rate > 30LL * scale ? Cadence::Above30 : Cadence::AtMost30;
+-    m_cadence.store(cadence, std::memory_order_relaxed);
+-    return true;
++    return SetCadence(token, cadence);
++  }
++
++  void SetOutputCadence(uint64_t token, bool above30)
++  {
++    SetCadence(token, above30 ? Cadence::Above30 : Cadence::AtMost30);
+   }
+ 
+   uint64_t Token() const
+@@ -106,6 +155,16 @@ public:
+ 
+ private:
+   enum class Cadence { Unknown, AtMost30, Above30 };
++
++  bool SetCadence(uint64_t token, Cadence cadence)
++  {
++    std::lock_guard lock(m_mutex);
++    if (!token || token != m_token)
++      return false;
++    m_cadence.store(cadence, std::memory_order_relaxed);
++    return true;
++  }
++
+   static constexpr int INHERIT = -2;
+   mutable std::mutex m_mutex;
+   std::atomic<int> m_method{INHERIT};
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
+index a2e38d0..eebc8a7 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/UpscalerSettings.h
+@@ -47,6 +47,7 @@ uint64_t BeginPlayback(const std::string& path);
+ std::optional<int> RuleMethod(unsigned int sourceWidth, unsigned int sourceHeight);
+ std::optional<std::string> FolderPathForSettings(const std::string& path);
+ void SetSourceRate(uint64_t token, int rate, int scale);
++void SetOutputCadence(uint64_t token, bool above30);
+ void EndPlayback(uint64_t token);
+ uint64_t PlaybackToken();
+ bool SetPlaybackMethod(uint64_t token, int method);
+diff --git a/xbmc/settings/Settings.cpp b/xbmc/settings/Settings.cpp
+index f8584c2..0cb6b10 100644
+--- a/xbmc/settings/Settings.cpp
++++ b/xbmc/settings/Settings.cpp
+@@ -909,6 +909,11 @@ void KODI::VIDEO::UPSCALER::SetSourceRate(uint64_t token, int rate, int scale)
+   playbackSelection.SetSourceRate(token, rate, scale);
+ }
+ 
++void KODI::VIDEO::UPSCALER::SetOutputCadence(uint64_t token, bool above30)
++{
++  playbackSelection.SetOutputCadence(token, above30);
++}
++
+ void KODI::VIDEO::UPSCALER::EndPlayback(uint64_t token) { playbackSelection.End(token); }
+ uint64_t KODI::VIDEO::UPSCALER::PlaybackToken() { return playbackSelection.Token(); }
+ bool KODI::VIDEO::UPSCALER::SetPlaybackMethod(uint64_t token, int method)
+-- 
+2.43.0
+

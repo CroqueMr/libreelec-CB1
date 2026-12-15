@@ -949,7 +949,7 @@
     "tests/cb1/test_upscaler_adapter.py": "6f1170ed0492960b8cfaa0e719fc061d09ba62a886cf5437da9e04fda1946fbb",
     "tests/cb1/test_upscaler_folder.py": "753496489f2f02b8173ac6b5f015ba4f1d649454d6c0cf73f5cf5c87f2a6dda7",
     "tests/cb1/test_upscaler_independent_contract.py": "2458e964c818d11ae95230e688be7ede313f8a7171531e0b21ea9906f4856a72",
-    "tests/cb1/test_upscaler_policy.py": "f6b63b4968254c904f68ca4c18b94aeccaacfe49d3e581f134bc0073d08c4d98",
+    "tests/cb1/test_upscaler_policy.py": "193d07a121623548de10074a787fc446564f2ccb82ed3ad94c6b9e33fb220f66",
     "tests/cb1/test_upscaler_preferences.py": "22de72066e87a98c43806de1d963b8cbeb3418f2a21e5aadec4099d459a9868f",
     "tests/cb1/test_vaapi_egl_probe.py": "1732ba41d1d9771b5e8de2570f3432bda2e82107c34570c6154bc239c166365e",
     "tests/cb1/test_vaapi_resource_lifetime.py": "d47be82fb1d1cf010360b05d03c43c7e53cd50623a2b644616f2ddc6f13535a2",
