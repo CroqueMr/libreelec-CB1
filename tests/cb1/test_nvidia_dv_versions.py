@@ -20,13 +20,16 @@ class NvidiaVersions(unittest.TestCase):
             code=r'''
 #include <assert.h>
 #include <stddef.h>
+#include <string.h>
+#define nvkms_memcmp memcmp
+#define NVT_VIDEO_INFOFRAME_BYTE1_S1S0_UNDERSCANNED 2
 #include <stdint.h>
 #include "nvkms-dv-vsif.h"
 #define TRUE NV_TRUE
 typedef int NvEvoInfoFrameTransmitControl;
 typedef struct {int unused;} NVDpyAttributeColor;
 typedef struct {int unused;} NVT_EDID_INFO;
-typedef struct {unsigned video_format_id,color_space,colorimetry,extended_colorimetry,rgb_quantization_range;} NVT_VIDEO_INFOFRAME_CTRL;
+typedef struct {unsigned scan_info,video_format_id,color_space,colorimetry,extended_colorimetry,rgb_quantization_range;} NVT_VIDEO_INFOFRAME_CTRL;
 typedef struct {unsigned length; NvU8 byte5;} NVT_VIDEO_INFOFRAME;
 typedef struct {int unused;} NVT_INFOFRAME_HEADER;
 typedef int NVT_STATUS;
@@ -36,7 +39,7 @@ typedef struct NVDispEvoRec NVDispEvoRec;
 typedef void (*Sender)(const NVDispEvoRec *,NvU32,@@TRANSMIT@@,NVT_INFOFRAME_HEADER *,size_t,NvBool);
 typedef struct {struct{Sender SendHdmiInfoFrame;}*hal;} NVDevEvoRec;
 struct NVDispEvoRec {NVDevEvoRec*pDevEvo;struct{
- struct{NvU8 payload[27];NvU32 payloadSize;}hdmiVsifMetadata;}headState[1];};
+ struct NvKmsHdmiVsifMetadata {NvU8 payload[27];NvU32 payloadSize;NvBool hdr10Packed422;}hdmiVsifMetadata;}headState[1];};
 enum{NVT_STATUS_SUCCESS,NV_EVO_INFOFRAME_TRANSMIT_FREQUENCY_EVERY_FRAME,
  NV_EVO_INFOFRAME_TRANSMIT_CONTROL_EVERY_FRAME};
 #define nvEvoLogDispDebug(...) ((void)0)
@@ -83,7 +86,8 @@ int main(void){
  p[3]=32;p[4]=0;assert(!nvDoviLegacy(p,24));p[4]=1;assert(nvDoviLegacy(p,24));
  p[0]=0x46;p[1]=0xd0;p[3]=2;p[4]=0;
  disp.headState[0].hdmiVsifMetadata.payloadSize=27;
- @@CALL@@ assert(observed==95); /* Modern V1/V2 are untouched. */
+ @@CALL@@ assert(observed==95); /* Keep the modern VIC. */
+ assert(observed_ctrl.scan_info==@@SCAN@@);
  assert(observed_ctrl.color_space==0 && observed_byte5==0xd0);
  for(unsigned vic=93;vic<=95;vic++){
   info.ctrl.video_format_id=vic;
@@ -92,7 +96,7 @@ int main(void){
   @@CALL@@
   assert(observed==vic && observed_ctrl.color_space==1 && observed_ctrl.colorimetry==3);
   assert(observed_ctrl.extended_colorimetry==6 && observed_ctrl.rgb_quantization_range==0);
-  assert(observed_byte5==0x10);
+  assert(observed_byte5==0x10 && observed_ctrl.scan_info==0);
   p[26]=1;
   assert(!nvDoviLowLatency(p,27));
   @@CALL@@
@@ -101,6 +105,7 @@ int main(void){
  }
 }
 '''
+            code=code.replace("@@SCAN@@","2" if location==locations[1] else "0")
             call="SendVideoInfoFrame(&disp,0,&color,&info,"+("&a,&b," if "currentTransmitCtrl" in native else "")+"&edid);"
             control_type = "NvEvoInfoFrameTransmitControl *" if "currentTransmitCtrl" in native else "int "
             code=code.replace("@@NATIVE@@",native).replace("@@CALL@@",call)

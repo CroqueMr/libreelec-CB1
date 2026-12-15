@@ -2565,6 +2565,18 @@
       "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Wait for the connection lock with the global mutex free and retry pending protection work if needed."
     }
   },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9020-tv-led-fixed-refresh.patch": {
+    "owner": "Keep fixed UHD60 TV-led tunnels on fixed HDMI timing.",
+    "files": {
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Exclude variable timing for the exact TV-led packet at fixed 59.94/60 Hz."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9021-tv-led-underscan.patch": {
+    "owner": "Signal full-raster TV-led video on HDMI.",
+    "files": {
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Request underscan for the modern TV-led VSIF without changing the image."
+    }
+  },
   "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": {
     "owner": "Refresh subtitles at presentation while preserving CB1 subtitle clocks.",
     "files": {

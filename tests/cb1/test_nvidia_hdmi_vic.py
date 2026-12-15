@@ -48,6 +48,8 @@ class NvidiaHdmiVic(unittest.TestCase):
 #define FALSE NV_FALSE
 #define NVMISC_MEMCPY memcpy
 #define nvkms_memcpy memcpy
+#define nvkms_memcmp memcmp
+#define NvKmsHdmiVsifMetadata NvKmsCb1Vsif
 #define nvkms_memset memset
 #define ct_assert(x) _Static_assert(x,#x)
 #define nvAssert assert
@@ -70,7 +72,7 @@ typedef struct {NvEvoInfoFrameTransmitControl videoInfoframeTransmitCtrl,
 typedef struct {NVT_VIDEO_INFOFRAME_CTRL ctrl; NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL vendorSpecificCtrl;
  NvBool hdTimings;} NVDispHeadInfoFrameStateEvoRec;
 typedef struct {int unused;} NVDpyAttributeColor;
-struct NvKmsCb1Vsif {NvU8 payload[27];NvU32 payloadSize;};
+struct NvKmsCb1Vsif {NvU8 payload[27];NvU32 payloadSize;NvBool hdr10Packed422;};
 struct NvKmsHDRStaticMetadata {NvU16 data[12];};
 typedef struct {struct NvKmsCb1Vsif hdmiVsifMetadata;
  NvBool bypassComposition;

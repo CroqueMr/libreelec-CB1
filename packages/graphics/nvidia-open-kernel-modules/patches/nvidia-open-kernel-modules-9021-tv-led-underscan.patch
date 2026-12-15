@@ -1,0 +1,35 @@
+From efe31320dcfa120d082b11f130c298263e5931ec Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 15 Dec 2026 14:37:49 +0100
+Subject: [PATCH] nvidia-modeset: signal the full TV-led raster in the HDMI AVI
+
+---
+ src/nvidia-modeset/src/nvkms-hdmi.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+index 49eceb3..250000f 100644
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -772,6 +772,18 @@ static void SendVideoInfoFrame(const NVDispEvoRec *pDispEvo,
+         videoCtrl.video_format_id = 0;
+     }
+ 
++    /* A TV-led tunnel carries the whole raster. A receiver may overscan
++     * the picture if the AVI scan preference is left unspecified. */
++    {
++        static const NvU8 tvLed[27] = {0x46, 0xd0, 0, 2};
++        const struct NvKmsHdmiVsifMetadata *vsif =
++            &pDispEvo->headState[head].hdmiVsifMetadata;
++
++        if (vsif->payloadSize == sizeof(tvLed) &&
++            nvkms_memcmp(vsif->payload, tvLed, sizeof(tvLed)) == 0)
++            videoCtrl.scan_info = NVT_VIDEO_INFOFRAME_BYTE1_S1S0_UNDERSCANNED;
++    }
++
+     status = NvTiming_ConstructVideoInfoframe(pEdidInfo,
+                                               &videoCtrl,
+                                               NULL, &VideoInfoFrame);
+-- 
+2.43.0
+
