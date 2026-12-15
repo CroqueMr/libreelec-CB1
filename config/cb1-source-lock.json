@@ -1065,7 +1065,8 @@
     "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
     "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a",
     "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d",
-    "packages/mediacenter/kodi/cb1-v2/0178-retire-inherited-tv-led-vsif.patch": "56965d86acb4980f4fec18bdae1e6b81cc47bd422060702d631a836e662634e1"
+    "packages/mediacenter/kodi/cb1-v2/0178-retire-inherited-tv-led-vsif.patch": "56965d86acb4980f4fec18bdae1e6b81cc47bd422060702d631a836e662634e1",
+    "packages/mediacenter/kodi/cb1-v2/0179-release-closed-output.patch": "b5ab5e3613c910afdd6bf3f8e0a028cf9798b860398b3e17e6bdadde009940a3"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
