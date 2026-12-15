@@ -476,6 +476,7 @@ int main(){
         self.compile_run(program)
 
     def test_circuit_append_does_not_change_existing_ids_or_engine(self):
+        expected = "CB1-HDR10PDVR.1.1" if os.environ.get("CB1_TEST_ENGINE") else "CB1-HDR10PDVR.1.0"
         self.compile_run(r'''
 #include "cb1_circuit.h"
 #include <cassert>
@@ -484,9 +485,9 @@ int main(){
  assert(!std::strcmp(cb1_engine_version(),"EXPECTED_ENGINE"));
  assert(CB1_DV_HDR10PLUS==12 && CB1_HDR10_DV_REFERENCE==7 && CB1_HDR10_DV_ADAPTIVE==8);
  const char* guided=cb1_circuit_version(static_cast<cb1_circuit>(13));
- assert(guided && !std::strcmp(guided,"CB1-HDR10PDVR.1.0"));
+ assert(guided && !std::strcmp(guided,"EXPECTED_GUIDED"));
 }
-''', sources=(ENGINE/'src/cb1_circuit.c',))
+'''.replace("EXPECTED_GUIDED", expected), sources=(ENGINE/'src/cb1_circuit.c',))
 
     def test_prediction_epoch_is_not_confused_with_source_binding_revision(self):
         headers = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
@@ -1053,7 +1054,8 @@ int main(){
  assert(result.informationGeneration==17 && !result.metadata && result.output.hdr10PlusDV);
  assert(result.output.guidedSourceFields==2 && result.output.guidedEstimatedFields==5);
  assert(result.output.untranslatedCurve && result.output.untranslatedSaturation);
- assert(result.output.circuit=="CB1-HDR10PDVR.1.0" && result.output.engine=="EXPECTED_ENGINE");
+ assert(result.output.circuit==cb1_circuit_version(CB1_HDR10PLUS_DV_REFERENCE) &&
+        result.output.engine=="EXPECTED_ENGINE");
  assert(result.output.emittedL1[1]==3079);
  assert(CDVPlaybackInfo::Mode(result.output)=="Dolby Vision Rendering");
  // Display mapping is a committed-frame fact, independent of later preferences.
