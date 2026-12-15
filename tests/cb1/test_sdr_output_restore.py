@@ -544,6 +544,10 @@ struct CServiceBroker {
  static Services& GetLogging(){return *GetGUI();}
  static Services& GetAppComponents(){return *GetGUI();}
 };
+uint8_t vsif[27]={0x46,0xd0,0,2};
+drmModePropertyBlobRes retained{47,sizeof(vsif),vsif};
+drmModePropertyBlobPtr drmModeGetPropertyBlob(int,uint32_t id){return id==47 ? &retained : nullptr;}
+void drmModeFreePropertyBlob(drmModePropertyBlobPtr p){assert(p==&retained);}
 struct Object {
  int id=1; bool metadata=true; std::map<std::string,uint64_t> cache;
  std::string type="HDMI-A";
@@ -638,6 +642,26 @@ METHODS
 int main(int argc,char** argv){
  assert(argc==2);int scenario=std::stoi(argv[1]);
  CDRMAtomic drm;
+ if(scenario>=24){
+  drm.mode.clock=594000;
+  const char* key="NV_HDMI_VSIF_METADATA";
+  const uint64_t id=scenario==28 ? 48 : 47;
+  drm.connector.cache[key]=signal[key]=id;
+  if(scenario==25)vsif[3]=3;
+  if(scenario==26)vsif[26]=1;
+  if(scenario==27)retained.length=4;
+  if(scenario==29)drm.m_committedMode.clock=594000;
+  if(scenario==30){
+   rejectTest=true;
+   assert(!drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+   assert(signal[key]==id && drm.connector.cache[key]==id);
+   rejectTest=false;
+  }
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  const uint64_t expected=(scenario==24 || scenario==30) ? 0 : id;
+  assert(signal[key]==expected && drm.connector.cache[key]==expected);
+  return 0;
+ }
  if(scenario==20){
   // The optional VRR reset must be attempted even when a prior owner left HDR10+ metadata.
   drm.mode.clock=594000;
@@ -804,7 +828,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(24):
+            for scenario in range(31):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
