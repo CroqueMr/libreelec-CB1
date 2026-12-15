@@ -56,6 +56,14 @@ int main()
   CGuiOutputState state;
   GuiOutputDisplay display{1, 2, {148500}, 3};
   const GuiOutputChoice hdr{GuiOutputFormat::HDR10, 100};
+  const GuiOutputChoice hdrRendered{GuiOutputFormat::HDR10, 200};
+  const GuiOutputChoice dv{GuiOutputFormat::TVLed, 120};
+  assert(CGuiOutputState::Normalize(hdr) == hdrRendered);
+  assert(CGuiOutputState::Normalize(dv) == dv);
+  assert(!HasAdjustableGuiWhite(GuiOutputFormat::SDR));
+  assert(!HasAdjustableGuiWhite(GuiOutputFormat::HDR10));
+  assert(HasAdjustableGuiWhite(GuiOutputFormat::TVLed));
+  assert(HasAdjustableGuiWhite(GuiOutputFormat::PlayerLed));
   const GuiOutputChoice invalid{GuiOutputFormat::HDR10, 151};
   const auto start = CGuiOutputState::Clock::time_point{};
 
@@ -68,15 +76,17 @@ int main()
   assert(state.Tick(display, 4, false, start + 5s));
 
   assert(state.Start(hdr, display, 4, start));
-  state.Presented(hdr, start + 4s);
+  state.Presented(hdr, start + 3s);
+  assert(!state.Trial()->presented);
+  state.Presented(hdrRendered, start + 4s);
   assert(!state.Finish(token, true));
-  state.Presented(hdr, start + 17s);
+  state.Presented(hdrRendered, start + 17s);
   assert(!state.Tick(display, 4, false, start + 18s));
   assert(state.Tick(display, 4, false, start + 19s));
 
   assert(state.Start(hdr, display, 4, start));
   const auto confirmed = state.Trial()->token;
-  state.Presented(hdr, start);
+  state.Presented(hdrRendered, start);
   assert(state.Finish(confirmed, true));
   assert(!state.Finish(confirmed, true));
 
