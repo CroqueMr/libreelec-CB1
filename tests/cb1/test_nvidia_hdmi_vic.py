@@ -13,7 +13,7 @@ class NvidiaHdmiVic(unittest.TestCase):
     sources = native_hdr.NvidiaNativeHdr.sources
 
     def test_advertised_cta_identity_preserves_hdr_and_sdr_clear(self):
-        for root in self.sources():
+        for stack, root in enumerate(self.sources()):
             source = (root/'src/nvidia-modeset/src/nvkms-hdmi.c').read_text()
             timing = (root/'src/common/modeset/timing/nvt_edidext_861.c').read_text()
             private = (root/'src/common/modeset/timing/nvtiming_pvt.h').read_text()
@@ -184,6 +184,25 @@ int main(void){
  edid->hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=0;
  edid->hdr_static_metadata_info.supported_eotf.@@HLG_CAP@@=0;
  run(&disp,&display,&info);assert(vendor_count==1 && avi[6]==0);
+ /* Compare complete AVI bytes with the same timing and a non-CB1 VSIF. */
+ const NvU8 tvLed[27]={0x46,0xd0,0,2};
+ struct NvKmsCb1Vsif *vsif=&disp.headState[0].hdmiVsifMetadata;
+ info.vendorSpecificCtrl.HDMI_VIC=0;
+ for(unsigned vic=93;vic<=97;vic+=4){
+  info.ctrl.video_format_id=vic;
+  memcpy(vsif->payload,tvLed,sizeof(tvLed));
+  vsif->payloadSize=sizeof(tvLed);
+  vsif->payload[26]=1;
+  run(&disp,&display,&info);
+  NvU8 expected[sizeof(avi)];
+  memcpy(expected,avi,sizeof(avi));
+  assert(avi[6]==vic && (avi[3]&3)==0);
+  vsif->payload[26]=0;
+  run(&disp,&display,&info);
+  expected[3]|=@@TV_SCAN@@;
+  assert(!memcmp(expected,avi,sizeof(avi)));
+  assert(vendor_count==1 && !memcmp(vendor+3,tvLed,sizeof(tvLed)));
+ }
  /* Player-led overrides only AVI color fields and retains the selected CTA VIC. */
  info.ctrl.video_format_id=93;info.vendorSpecificCtrl.HDMI_VIC=0;
  disp.headState[0].hdmiVsifMetadata.payloadSize=sizeof(nvDoviLowLatencyPayload);
@@ -199,6 +218,7 @@ int main(void){
 '''
             program = program.replace('@@SDK@@', sdk).replace('@@HELPERS@@', helpers).replace('@@NATIVE@@', native)
             replacements = {
+                '@@TV_SCAN@@': '2' if stack == 0 else '0',
                 '@@CONTROL@@': ('typedef struct {int frequency,newEnabled,newFid,newFlipSynchronized,curFid,activeSlot,curEnabled,curFlipSynchronized;} NvEvoInfoFrameTransmitControl;' if modern else 'typedef int NvEvoInfoFrameTransmitControl;'),
                 '@@CTRLTYPE@@': ('const NvEvoInfoFrameTransmitControl*' if modern else 'NvEvoInfoFrameTransmitControl'),
                 '@@DISABLECTRL@@': ('const NvEvoInfoFrameTransmitControl*control,' if modern else ''),
