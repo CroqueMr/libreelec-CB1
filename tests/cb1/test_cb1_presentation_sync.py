@@ -272,6 +272,49 @@ class CB1PresentationSyncTests(unittest.TestCase):
  check("25p@60",{60,25},1.0,1.0,0);
  check("24p@50",{50,24},1.0,1.0,0);''')
 
+    def test_live_25p_at_50hz_latches_on_every_second_refresh(self):
+        # The render thread wakes independently of KMS on live async DV.
+        result = run(r"""
+ constexpr double period=20000, frame=2*period;
+ for(double clockPhase : {0.,4800.,9200.,13800.,19800.}){
+   window={};window.gfx.refresh=50;window.gfx.latencyMs=60;
+   CRenderManager r;r.m_fps=50;r.m_clockSync.m_enabled=true;
+   // The renderer's interlaced mode hint says 50 even when submitted pictures are 25 fps.
+   double now=0,nextPts=0,lastLatch=-1,latchDue=0,lastCompletion=0,pendingPts=0;
+   std::mt19937 random(7);
+   std::uniform_int_distribution<int> tick(5000,15000), work(1000,3100);
+   int irregular=0, total=0;
+   for(int i=1;i<8;i++)r.m_free.push_back(i);
+   for(int i=0;i<3000;i++,now+=tick(random)){
+     if(latchDue && latchDue<=now){
+       lastCompletion=latchDue;latchDue=0;
+       window.presented=std::make_pair(pendingPts,uint64_t(lastCompletion*1000));
+     }
+     window.age=lastCompletion && now-lastCompletion<=50000 ?
+         std::optional<double>(now-lastCompletion) : std::nullopt;
+     while(!r.m_discard.empty()){r.m_free.push_back(r.m_discard.front());r.m_discard.pop_front();}
+     while(r.m_queued.size()<3 && !r.m_free.empty()){
+       int slot=r.m_free.front();r.m_free.pop_front();
+       r.m_Queue[slot].pts=nextPts;r.m_Queue[slot].duration=frame;
+       nextPts+=frame;r.m_queued.push_back(slot);
+     }
+     g_nowNs=uint64_t(now*1000+1);r.m_dvdClock.now=now+clockPhase;
+     r.m_presentstep=PRESENT_READY;
+     r.PrepareNextRender();
+     if(r.m_presentstep==PRESENT_FLIP){
+       const double latch=std::ceil((now+work(random))/period)*period;
+       if(i>200){irregular+=latch-lastLatch!=frame;total++;}
+       pendingPts=r.m_Queue[r.m_presentsource].pts;latchDue=lastLatch=latch;
+     }
+   }
+   std::printf("phase %.1f ms: irregular %d/%d, skips %d\n",
+               clockPhase/1000.,irregular,total,r.m_QueueSkip.load());
+   if(total<650 || total>750 || irregular*100>total || r.m_QueueSkip)
+     return 1;
+ }
+""")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_overloaded_scanout_does_not_keep_a_frame_of_lag(self):
         # A GPU that sometimes misses its refresh may skip, but must not stay a picture late.
         self.assertRuns(r'''
