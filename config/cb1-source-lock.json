@@ -759,7 +759,7 @@
     "tests/cb1/test_generated_selector.py": "6b34cfb2cb6f927357e54a27dbc076d0733b57dc6922e21e71503c2b5935d538",
     "tests/cb1/test_gl_handoff_slots.py": "6dcc1635f45a8f28ed736793e73d56baadba29daa5e8039e88c7315e5f97bddb",
     "tests/cb1/test_gui_cache.py": "81c312b047bcdd7c68b13ebc75998162ebadbf0720eca7a4ca403704edf7ebdc",
-    "tests/cb1/test_gui_output_state.py": "1e21ca9a4c6f3989e5480f9ecfab95f86af03aff136fd9417ff09f3a61a512de",
+    "tests/cb1/test_gui_output_state.py": "470110202d6f11fcf50d3025028263165b327e9e3561f8d930c66b56c6bb16ae",
     "tests/cb1/test_gui_composite_clip.py": "19357c2e630b7d96e7655e9fdae523aacc8de2f77d504f5f7e23935376d31151",
     "tests/cb1/test_gui_coverage_alpha.py": "2b150e3170004e2ba6cf60b9533bba7dcc6125c556edb33b5e351922b71f64b7",
     "tests/cb1/test_gui_prepared_frame.py": "727aa31ed50fb6bb16bc47b1b411702e7c30d87e782b8507ee0f5984621f7ce6",
@@ -1062,7 +1062,8 @@
     "packages/mediacenter/kodi/cb1-v2/0169-generated-dolby-profile-routes.patch": "2e8c885d126848206e013e3eadc907d21a6fc016f68146f68d03827aa827eb45",
     "packages/mediacenter/kodi/cb1-v2/0170-profile-bases-on-guarded-pq-routes.patch": "2e54d28cc8b921a85811686f0dba4b883edb5e82a1c3d9d8314bfdf5a873735b",
     "packages/mediacenter/kodi/cb1-v2/0171-upscaler-output-cadence.patch": "53b194f676e5986e40109116de443f88bd4ec7993c31163b980d39f25193630a",
-    "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d"
+    "packages/mediacenter/kodi/cb1-v2/0173-keep-upscaler-cadence-through-dropped-fields.patch": "80253f7557e3cccf6ee596af01c454662f2b1e6187eed060326b9dbe66cc201d",
+    "packages/mediacenter/kodi/cb1-v2/0176-hdr10-menu-reference-white.patch": "d95c0e6eba31135a35d4a71692e181e13f0fd74376799cab34d8cf14fd37cdb3"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
