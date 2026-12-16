@@ -1,4 +1,4 @@
-"""Check the RX 550 route before it can request the native DV property."""
+"""Check the RX 550 and RX 540X admission and timing limits."""
 import os
 from pathlib import Path
 import subprocess
@@ -10,7 +10,7 @@ from test_hdr10_transport import function
 
 @unittest.skipUnless(os.environ.get('CB1_KERNEL_SOURCE'), 'matched kernel required')
 class RX550Transport(unittest.TestCase):
-    def test_only_native_standard_at_the_reported_mode(self):
+    def test_polaris_admission_and_cta_timing(self):
         kernel = Path(os.environ['CB1_KERNEL_SOURCE'])
         owner = (kernel / 'drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c').read_text()
         code = r'''
@@ -31,17 +31,28 @@ int main(void)
     struct drm_display_mode mode = { 3840, 2160, 296703, 93 };
     assert(dv_rx550(&ctx));
     assert(dv_rx550_mode(&mode, false));
-    mode.clock = 296700;
-    assert(!dv_rx550_mode(&mode, false));
-    assert(dv_rx550_mode(&mode, true));
+    ctx.asic_id.chip_id = 0x6987;
+    assert(dv_rx550(&ctx));
+
+    for (mode.vic = 93; mode.vic <= 95; mode.vic++) {
+        mode.clock = 297000;
+        assert(dv_rx550_mode(&mode, true));
+        assert(!dv_rx550_mode(&mode, false));
+        mode.clock = 296703;
+        assert(dv_rx550_mode(&mode, true) == (mode.vic != 94));
+        assert(dv_rx550_mode(&mode, false) == (mode.vic == 93));
+        mode.clock = 296700;
+        assert(dv_rx550_mode(&mode, true) == (mode.vic != 94));
+        assert(!dv_rx550_mode(&mode, false));
+    }
     mode.clock = 297000;
     assert(!dv_rx550_mode(&mode, true));
-    assert(!dv_rx550_mode(&mode, false));
-    mode.clock = 296703;
-    mode.vic = 95;
-    assert(!dv_rx550_mode(&mode, false));
     mode.vic = 93;
+    mode.clock = 296000;
+    assert(!dv_rx550_mode(&mode, true));
+    mode.clock = 296703;
     mode.hdisplay = 4096;
+    assert(!dv_rx550_mode(&mode, true));
     assert(!dv_rx550_mode(&mode, false));
     ctx.asic_id.chip_id = 0x67df;
     assert(!dv_rx550(&ctx));

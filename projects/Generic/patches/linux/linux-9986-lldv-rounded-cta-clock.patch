@@ -13,8 +13,7 @@ diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/
 index 305ea78..56384ee 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
-@@ -31,11 +31,15 @@ static bool dv_rx550(const struct dc_context *ctx)
- 		(ctx->asic_id.chip_id == 0x699f ||	/* RX 550 */
+@@ -33,10 +33,15 @@ static bool dv_rx550(const struct dc_context *ctx)
  		 ctx->asic_id.chip_id == 0x6987);	/* RX 540X */
  }
  
@@ -25,10 +24,11 @@ index 305ea78..56384ee 100644
 -		mode->clock == 296703 && drm_match_cea_mode(mode) == 93;
 +	const unsigned int vic = drm_match_cea_mode(mode);
 +
-+	/* The rounded 296.7 MHz clock is only used by LLDV. */
-+	if (!lldv && mode->clock == DRM_DVBRIDGE_LLDV_MIN_CLOCK)
++	if (mode->hdisplay != 3840 || mode->vdisplay != 2160)
 +		return false;
-+	return drm_dvbridge_lldv_timing(vic, mode->clock);
++	if (lldv)
++		return drm_dvbridge_lldv_timing(vic, mode->clock);
++	return mode->clock == 296703 && vic == 93;
  }
  
  static bool dv_display_supported(enum dce_version version)

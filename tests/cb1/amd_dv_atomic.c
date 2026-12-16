@@ -13,7 +13,8 @@ typedef uint64_t u64;
 #define BIT(n) (1u<<(n))
 #include "drm_dvbridge.h"
 enum amdgpu_transfer_function {AMDGPU_TRANSFER_FUNCTION_DEFAULT,AMDGPU_TRANSFER_FUNCTION_IDENTITY,AMDGPU_TRANSFER_FUNCTION_PQ};
-enum {DRM_PLANE_TYPE_PRIMARY=1,DRM_PLANE_TYPE_CURSOR,DRM_FORMAT_XRGB8888,DRM_FORMAT_XBGR8888,
+enum {DRM_PLANE_TYPE_PRIMARY=1,DRM_PLANE_TYPE_CURSOR,DRM_PLANE_TYPE_OVERLAY,DRM_FORMAT_XRGB8888,DRM_FORMAT_XBGR8888,
+      DRM_FORMAT_ARGB8888,DRM_FORMAT_ABGR8888,
       DRM_MODE_ROTATE_0,DRM_BLEND_ALPHA_OPAQUE,AMDGPU_HDR_MULT_DEFAULT,ROTATION_ANGLE_0,
       VRR_STATE_ACTIVE_FIXED,VRR_STATE_ACTIVE_VARIABLE,DITHER_OPTION_DISABLE,
       COLOR_SPACE_SRGB,SIGNAL_TYPE_HDMI_TYPE_A,TIMING_3D_FORMAT_NONE,PIXEL_ENCODING_RGB,
@@ -137,7 +138,7 @@ static void check_transport(bool low_latency){
  u8*b=sink.dc_edid.raw_edid+128;b[0]=2;b[1]=3;b[2]=16;b[4]=0xeb;
  b[5]=1;b[6]=0x46;b[7]=0xd0;b[9]=(2<<5)|2;b[11]=low_latency?3:2;
  checksum(sink.dc_edid.raw_edid);checksum(b);
- assert(dv_plane_neutral(&ps.base,&cs.base.mode,false));assert(!amdgpu_dm_dv_atomic_check(&atomic));
+ assert(dv_plane_neutral(&ps.base,&cs.base.mode,false,false));assert(!amdgpu_dm_dv_atomic_check(&atomic));
  unsigned missed=0;
  #define REJECT(field,bad) do {typeof(false ? (field) : (field)) saved=(field);(field)=(bad);if(amdgpu_dm_dv_atomic_check(&atomic)!=-EINVAL){fprintf(stderr,"Unprotected: %s\n",#field);++missed;}stream.dv_standard=false;assert(!amdgpu_dm_dv_atomic_check(&atomic));stream.dv_standard=true;(field)=saved;assert(!amdgpu_dm_dv_atomic_check(&atomic));}while(0)
  REJECT(dp.in_transfer_func.type,TF_TYPE_BYPASS+1);REJECT(dp.cm.blend_func.type,TF_TYPE_BYPASS+1);
@@ -158,6 +159,19 @@ static void check_transport(bool low_latency){
   con.lldv_format=1;
   REJECT(cs.base.mode.vic,97);
   REJECT(cs.base.mode.clock,594000);
+  REJECT(format.format,DRM_FORMAT_ARGB8888);
+  ctx.dce_version=DCE_VERSION_11_2;ctx.asic_id.chip_id=0x6987;
+  stream.dither_option=DITHER_OPTION_TRUN8;
+  format.format=DRM_FORMAT_ARGB8888;
+  assert(!amdgpu_dm_dv_atomic_check(&atomic));
+  REJECT(dp.per_pixel_alpha,true);
+  REJECT(dp.global_alpha,true);
+  REJECT(plane.type,DRM_PLANE_TYPE_OVERLAY);
+  format.format=DRM_FORMAT_ABGR8888;
+  assert(!amdgpu_dm_dv_atomic_check(&atomic));
+  format.format=DRM_FORMAT_XRGB8888;
+  stream.dither_option=DITHER_OPTION_DISABLE;
+  ctx.dce_version=0;ctx.asic_id.chip_id=0;
  }
  REJECT(con.base.max_requested_bpc,10);REJECT(connector.connector_type,999);
  REJECT(cs.base.vrr_enabled,true);REJECT(cs.base.ctm,&cs);REJECT(cs.base.connector_mask,3);
@@ -194,7 +208,7 @@ static void check_transport(bool low_latency){
   format.format=DRM_FORMAT_XRGB2101010;
   con.base.max_requested_bpc=10;
   con.lldv_format=AMDGPU_LLDV_RGB10_LAB;
-  assert(dv_plane_neutral(&ps.base,&cs.base.mode,true));
+  assert(dv_plane_neutral(&ps.base,&cs.base.mode,true,false));
   assert(!amdgpu_dm_dv_atomic_check(&atomic));
   REJECT(format.format,DRM_FORMAT_XRGB8888);
   REJECT(stream.dither_option,DITHER_OPTION_TRUN8);
@@ -204,7 +218,8 @@ static void check_transport(bool low_latency){
   REJECT(con.base.max_requested_bpc,8);
   REJECT(con.lldv_format,1);
   ctx.dce_version=DCE_VERSION_11_2;ctx.asic_id.chip_id=0x699f;
-  assert(amdgpu_dm_dv_atomic_check(&atomic)==-EINVAL);
+  assert(!amdgpu_dm_dv_atomic_check(&atomic));
+  REJECT(cs.base.mode.vic,97);
   cs.base.mode=(struct drm_display_mode){3840,2160,24,296703,93};
   stream.timing.pix_clk_100hz=cs.base.mode.clock*10;
   assert(!amdgpu_dm_dv_atomic_check(&atomic));
