@@ -75,6 +75,56 @@ int main() {
         self.assertLess(managed.index("m_pendingExpansion = false"), managed.index("ImportDVLayer("))
         self.assertIn("ImportDVLayer(&imported,m_gl->gpu,base,nullptr,true)", managed)
 
+    def test_curve_waits_for_previous_dv_policy(self):
+        renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
+        managed = body(renderer, "CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareCurveFrame(")
+        admission = managed[1:managed.index("BeginDiagnosticStream(")]
+        program = r"""
+#include <cassert>
+enum Status { DVBRIDGE_DV_FAILED, DVBRIDGE_DV_BUSY, DVBRIDGE_DV_IDLE };
+enum class FrameStatus { Failed, Busy, Unsupported, Ready };
+struct Context {
+  int releases = 0, polls = 0;
+  void SourceReadComplete() { ++releases; }
+  Status Poll() { ++polls; return DVBRIDGE_DV_IDLE; }
+};
+struct Layer {
+  bool lease = true;
+  struct Binding { bool Valid() const { return true; } } binding;
+};
+Status dvbridge_render_dv_policy_poll(Status* status) { return *status; }
+struct Bridge {
+  Status status = DVBRIDGE_DV_BUSY;
+  Status* m_renderer = &status;
+  bool m_scanout = true, m_dvPolicyActive = true;
+  Context context;
+  Context* m_context = &context;
+  FrameStatus prepare(const Layer& base) {
+    ADMISSION
+    return FrameStatus::Ready;
+  }
+};
+int main() {
+  Bridge b;
+  assert(b.prepare({}) == FrameStatus::Busy);
+  assert(b.m_dvPolicyActive && !b.context.releases && !b.context.polls);
+  b.status = DVBRIDGE_DV_IDLE;
+  assert(b.prepare({}) == FrameStatus::Ready);
+  assert(!b.m_dvPolicyActive && b.context.releases == 1 && b.context.polls == 1);
+  b.status = DVBRIDGE_DV_FAILED;
+  assert(b.prepare({}) == FrameStatus::Ready);
+  assert(b.context.releases == 1 && b.context.polls == 2);
+  b.m_dvPolicyActive = true;
+  assert(b.prepare({}) == FrameStatus::Failed);
+  assert(b.m_dvPolicyActive && b.context.releases == 1 && b.context.polls == 2);
+}
+""".replace("ADMISSION", admission)
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "curve_retirement"
+            subprocess.run(["c++", "-std=c++20", "-x", "c++", "-", "-o", str(exe)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_expansion_profiles_reach_the_same_surface_and_keep_raw_wrappers(self):
         engine = Path(os.environ["CB1_TEST_ENGINE"]) / "src"
         window = (TREE / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp").read_text()
