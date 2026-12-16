@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi இயல்புநிலை"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HLG அடிப்படையிலான Dolby Vision உட்பட Dolby Vision மூலங்களுக்கான இயல்புநிலை இயக்கப் பாதையைத் தேர்ந்தெடுக்கவும். புதிய கோப்புகள் இந்த இயல்புநிலையைப் பயன்படுத்தும். இயக்கப் பட்டித் தேர்வுகள் தற்போதைய கோப்புக்கு மட்டுமே பொருந்தும். Kodi இயல்புநிலை Kodi-யின் அசல் இயக்கத்தைப் பயன்படுத்தும்."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "இயக்கி தகவல்"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : தகவமைப்பு HDR வரைபடுத்தல்"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision தகவமைப்பு HDR வரைபடுத்தல்"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 மூலங்களுக்கான இயல்புநிலை இயக்கப் பாதையைத் தேர்ந்தெடுக்கவும். புதிய கோப்புகள் இந்த இயல்புநிலையைப் பயன்படுத்தும். இயக்கப் பட்டித் தேர்வுகள் தற்போதைய கோப்புக்கு மட்டுமே பொருந்தும். தகவமைப்புக்குத் தொலைக்காட்சி சுயவிவரம் தேவை. Kodi இயல்புநிலை Kodi-யின் அசல் இயக்கத்தைப் பயன்படுத்தும்."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision: தகவமைப்பு HDR மேப்பிங்"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ இயல்புநிலை இயக்கம்"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ மூலங்களுக்கான இயல்புநிலை இயக்கப் பாதையைத் தேர்ந்தெடுக்கவும். புதிய கோப்புகள் இந்த இயல்புநிலையைப் பயன்படுத்தும். இயக்கப் பட்டித் தேர்வுகள் தற்போதைய கோப்புக்கு மட்டுமே பொருந்தும். Kodi இயல்புநிலை Kodi-யின் அசல் இயக்கத்தைப் பயன்படுத்தும்."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG இயல்புநிலை இயக்கம்"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "அசல் HLG காணொளியின் இயல்புநிலை இயக்கப் பாதையைத் தேர்ந்தெடுக்கவும். இயக்கப் பட்டித் தேர்வுகள் தற்போதைய கோப்புக்கு மட்டுமே பொருந்தும். Kodi இயல்புநிலை அசல் HLG இயக்கத்தைப் பயன்படுத்தும். SDR காட்சியாக்கம் அமைக்கப்பட்ட HDR/DV முதல் SDR இலக்கைப் பயன்படுத்தும்."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV வெளியீட்டு வடிவம்"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference-க்கான விருப்ப வடிவத்தைத் தேர்ந்தெடுக்கவும். கிடைக்கும் நிலை திரை, இயக்கி மற்றும் தற்போதைய HDMI நேரமைவைப் பொறுத்தது."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "மேம்பட்டது"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "இயல்பு CB1 எச்சரிக்கைகள், பிழைகள் மற்றும் முக்கிய இயக்க, திரை நிகழ்வுகளைப் பேணும். மேம்பட்டது விரிவான CB1 கண்டறிதல்களை உள்ளடக்கும். Kodi பிழைத்திருத்தப் பதிவு தனியாகக் கட்டுப்படுத்தப்படும்."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "இயல்பு CB1 எச்சரிக்கைகள், பிழைகள் மற்றும் முக்கிய இயக்க, திரை நிகழ்வுகளைப் பேணும். மேம்பட்டது விரிவான CB1 கண்டறிதல்களை உள்ளடக்கும். Kodi பிழைத்திருத்தப் பதிவு முடக்கப்பட்டிருந்தாலும், இடையகக் காத்திருப்பு நேரம் முடிந்தால் Beta extensive படமளிப்பு வரிசையின் நிலையையும் பதிவு செய்யும்."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID இலக்கு நிறப் பரப்பு செல்லாது"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : இயல்புநிலை"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "தெளிவுத்திறன் உயர்த்தி – 1080p-க்குக் கீழ்"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "மூலக் காணொளியின் தெளிவுத்திறனைப் பொறுத்து வடிகட்டியைத் தேர்ந்தெடுக்கவும். Kodi இயல்புநிலை தற்போதைய காணொளி அளவுமாற்ற அமைப்புகளைப் பேணும்."
 
 msgctxt "#41305"

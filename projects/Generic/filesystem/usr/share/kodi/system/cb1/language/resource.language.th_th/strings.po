@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi ค่าเริ่มต้น"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง Dolby Vision รวมถึง Dolby Vision ที่ใช้ HLG ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "ข้อมูลตัวเล่น"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision การแมป HDR แบบปรับตามภาพ"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง HDR10 ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน โหมดปรับตามภาพต้องใช้โปรไฟล์ทีวี ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : การแมป HDR แบบปรับตามภาพ"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "การเล่น HDR10+ เริ่มต้น"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับแหล่ง HDR10+ ไฟล์ใหม่จะใช้ค่าเริ่มต้นนี้ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่นดั้งเดิมของ Kodi"
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "การเล่น HLG เริ่มต้น"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "เลือกเส้นทางการเล่นเริ่มต้นสำหรับวิดีโอ HLG ต้นฉบับ ตัวเลือกในเมนูการเล่นมีผลเฉพาะไฟล์ปัจจุบัน ค่าเริ่มต้นของ Kodi ใช้การเล่น HLG ดั้งเดิม การเรนเดอร์ SDR ใช้เป้าหมายแปลง HDR/DV เป็น SDR ที่กำหนดไว้"
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "รูปแบบเอาต์พุต LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "เลือกรูปแบบที่ต้องการสำหรับ Dolby Vision : LLDV Reference ความพร้อมใช้งานขึ้นอยู่กับจอ ไดรเวอร์ และไทมิง HDMI ปัจจุบัน"
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "ละเอียด"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "แบบปกติจะเก็บคำเตือน ข้อผิดพลาด และเหตุการณ์การเล่นและแสดงผลสำคัญของ CB1 แบบละเอียดรวมข้อมูลวินิจฉัย CB1 โดยละเอียด การบันทึกดีบักของ Kodi ควบคุมแยกกัน"
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "แบบปกติจะเก็บคำเตือน ข้อผิดพลาด และเหตุการณ์การเล่นและแสดงผลสำคัญของ CB1 แบบละเอียดรวมข้อมูลวินิจฉัย CB1 โดยละเอียด Beta extensive จะบันทึกสถานะคิวเรนเดอร์ด้วยเมื่อบัฟเฟอร์หมดเวลารอ แม้จะปิดบันทึกการดีบักของ Kodi"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "ขอบเขตสีเป้าหมาย EDID ไม่ถูกต้อง"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : ค่าเริ่มต้น"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "ตัวเพิ่มความละเอียด – ต่ำกว่า 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "เลือกตัวกรองตามความละเอียดวิดีโอต้นทาง ค่าเริ่มต้นของ Kodi คงการตั้งค่าปรับขนาดวิดีโอเดิม"
 
 msgctxt "#41305"

@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Standaard"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Kies het standaard afspeelpad voor Dolby Vision-bronnen, inclusief op HLG gebaseerde Dolby Vision. Nieuwe bestanden gebruiken deze instelling. Keuzes in het afspeelmenu gelden alleen voor het huidige bestand. Kodi-standaard gebruikt de native weergave van Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Spelerinformatie"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Adaptieve HDR-mapping"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Adaptieve HDR-mapping"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Kies het standaard afspeelpad voor HDR10-bronnen. Nieuwe bestanden gebruiken deze instelling. Keuzes in het afspeelmenu gelden alleen voor het huidige bestand. Adaptief vereist een tv-profiel. Kodi-standaard gebruikt de native weergave van Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Adaptieve HDR-mapping"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Standaardweergave HDR10+"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Kies het standaard afspeelpad voor HDR10+-bronnen. Nieuwe bestanden gebruiken deze instelling. Keuzes in het afspeelmenu gelden alleen voor het huidige bestand. Kodi-standaard gebruikt de native weergave van Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Standaardweergave HLG"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Kies het standaard afspeelpad voor oorspronkelijke HLG-video. Keuzes in het afspeelmenu gelden alleen voor het huidige bestand. Kodi-standaard gebruikt native HLG-weergave. SDR-rendering gebruikt het ingestelde HDR/DV-naar-SDR-doel."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV-uitvoerformaat"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Kies het voorkeursformaat voor Dolby Vision : LLDV Reference. Beschikbaarheid hangt af van het scherm, het stuurprogramma en de huidige HDMI-timing."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Uitgebreid"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Normaal registreert CB1-waarschuwingen, fouten en belangrijke afspeel- en schermgebeurtenissen. Uitgebreid bevat gedetailleerde CB1-diagnostiek. Kodi-foutopsporingslogboeken worden apart geregeld."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Normaal registreert CB1-waarschuwingen, fouten en belangrijke afspeel- en schermgebeurtenissen. Uitgebreid bevat gedetailleerde CB1-diagnostiek. Beta extensive legt ook de status van de renderwachtrij vast wanneer de wachttijd van een buffer verstrijkt, zelfs met het foutopsporingslogboek van Kodi uitgeschakeld."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Ongeldig EDID-doelgamut"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi-standaard"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Opschaling – Onder 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Selecteer het filter op basis van de bronvideoresolutie. Kodi-standaard behoudt de bestaande instellingen voor videoschaling."
 
 msgctxt "#41305"

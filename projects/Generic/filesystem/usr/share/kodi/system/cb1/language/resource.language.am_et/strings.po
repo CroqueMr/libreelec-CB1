@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi ነባሪ"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "ለDolby Vision ምንጮች፣ HLG ላይ የተመሠረተ Dolby Visionን ጨምሮ ነባሪውን የማጫወቻ ዑደት ምረጥ። አዲስ ፋይሎች ይህን ነባሪ ይጠቀማሉ። የማጫወቻ ምናሌ ምርጫዎች ለአሁኑ ፋይል ብቻ ይተገበራሉ። የKodi ነባሪ የKodi መደበኛ ማጫወቻን ይጠቀማል።"
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "የማጫወቻ መረጃ"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision ተለዋዋጭ HDR ማመሳሰል"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "ለHDR10 ምንጮች ነባሪውን የማጫወቻ ዑደት ምረጥ። አዲስ ፋይሎች ይህን ነባሪ ይጠቀማሉ። የማጫወቻ ምናሌ ምርጫዎች ለአሁኑ ፋይል ብቻ ይተገበራሉ። ተለዋዋጭ ሁነታ የTV መገለጫ ይፈልጋል። የKodi ነባሪ የKodi መደበኛ ማጫወቻን ይጠቀማል።"
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : ተለዋዋጭ HDR ማመሳሰል"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "ነባሪ የHDR10+ ማጫወት"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "ለHDR10+ ምንጮች ነባሪውን የማጫወቻ ዑደት ምረጥ። አዲስ ፋይሎች ይህን ነባሪ ይጠቀማሉ። የማጫወቻ ምናሌ ምርጫዎች ለአሁኑ ፋይል ብቻ ይተገበራሉ። የKodi ነባሪ የKodi መደበኛ ማጫወቻን ይጠቀማል።"
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "ነባሪ የHLG ማጫወት"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "ለመጀመሪያ HLG ቪዲዮ ነባሪውን የማጫወቻ ዑደት ምረጥ። የማጫወቻ ምናሌ ምርጫዎች ለአሁኑ ፋይል ብቻ ይተገበራሉ። የKodi ነባሪ የHLG መደበኛ ማጫወቻን ይጠቀማል። የSDR ምስል አቀራረብ የተዘጋጀውን ከHDR/DV ወደ SDR ዒላማ ይጠቀማል።"
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "የLLDV ውጤት ቅርጸት"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "ለDolby Vision : LLDV Reference የሚመረጠውን ቅርጸት ምረጥ። ተደራሽነቱ በማሳያው፣ በነጂው እና በአሁኑ HDMI ጊዜ አወቃቀር ላይ ይወሰናል።"
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "የተሻሻለ"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "መደበኛ የCB1 ማስጠንቀቂያዎችን፣ ስህተቶችንና ዋና የማጫወትና የማሳያ ክስተቶችን ይመዘግባል። የተሻሻለ ዝርዝር የCB1 ምርመራ መረጃን ያካትታል። የKodi ስህተት መፈለጊያ ምዝገባ በተለየ ይቆጣጠራል።"
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "መደበኛ የCB1 ማስጠንቀቂያዎችን፣ ስህተቶችንና ዋና የማጫወትና የማሳያ ክስተቶችን ይመዘግባል። የተሻሻለ ዝርዝር የCB1 ምርመራ መረጃን ያካትታል። Beta extensive የቋት የጊዜ ገደብ ሲያልፍ የምስል ማቅረቢያ ወረፋውን ሁኔታም ይመዘግባል፣ የKodi ማረሚያ ምዝግብ ባይነቃም።"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "ልክ ያልሆነ የEDID ዒላማ ቀለም ክልል"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "የKodi ነባሪ"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "የምስል ማሳደጊያ – ከ1080p በታች"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "ማጣሪያውን በምንጭ ቪዲዮ ጥራት መሠረት ምረጥ። የKodi ነባሪ ያሉትን የቪዲዮ መጠን ማስተካከያ ቅንብሮች ይጠብቃል።"
 
 msgctxt "#41305"

@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Lalai"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Pilih laluan main balik lalai untuk sumber Dolby Vision, termasuk Dolby Vision berasaskan HLG. Fail baharu menggunakan lalai ini. Pilihan menu main balik hanya terpakai kepada fail semasa. Lalai Kodi menggunakan main balik asli Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Maklumat pemain"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Pemetaan HDR Adaptif"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Pemetaan HDR Adaptif"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Pilih laluan main balik lalai untuk sumber HDR10. Fail baharu menggunakan lalai ini. Pilihan menu main balik hanya terpakai kepada fail semasa. Adaptif memerlukan profil TV. Lalai Kodi menggunakan main balik asli Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Pemetaan HDR Adaptif"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Main balik HDR10+ lalai"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Pilih laluan main balik lalai untuk sumber HDR10+. Fail baharu menggunakan lalai ini. Pilihan menu main balik hanya terpakai kepada fail semasa. Lalai Kodi menggunakan main balik asli Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Main balik HLG lalai"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Pilih laluan main balik lalai untuk video HLG asal. Pilihan menu main balik hanya terpakai kepada fail semasa. Lalai Kodi menggunakan main balik HLG asli. Pemaparan SDR menggunakan sasaran HDR/DV kepada SDR yang dikonfigurasi."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "Format output LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Pilih keutamaan format untuk Dolby Vision : LLDV Reference. Ketersediaan bergantung pada paparan, pemacu dan pemasaan HDMI semasa."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Dipertingkat"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Biasa mengekalkan amaran, ralat dan peristiwa utama main balik serta paparan CB1. Dipertingkat merangkumi diagnostik CB1 terperinci. Pengelogan nyahpepijat Kodi dikawal secara berasingan."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Biasa mengekalkan amaran, ralat dan peristiwa utama main balik serta paparan CB1. Dipertingkat merangkumi diagnostik CB1 terperinci. Beta extensive turut merekodkan keadaan baris gilir pemaparan apabila masa menunggu penimbal tamat, walaupun pengelogan nyahpepijat Kodi dimatikan."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Gamut sasaran EDID tidak sah"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : Lalai"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Peningkat resolusi – Di bawah 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Pilih penapis mengikut resolusi video sumber. Lalai Kodi mengekalkan tetapan penskalaan video sedia ada."
 
 msgctxt "#41305"

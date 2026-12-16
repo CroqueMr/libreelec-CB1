@@ -40,7 +40,9 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(len(rows), len(ids))
                 self.assertEqual(len(rows), len(re.findall(r'^msgctxt "#\d+"$', content, re.M)))
                 native_fixes = {177, 178} if path.parent.name == "resource.language.my_mm" else set()
-                beta_logging = {41229} if path.parent.name == "resource.language.fr_fr" else set()
+                beta_logging = {41229} if path.parent.name in {
+                    "resource.language.fr_fr", "resource.language.hu_hu"
+                } else set()
                 folder_upscaling = set(range(41312, 41318))
                 policy_labels = set(range(41346, 41358))
                 localized_folder = folder_upscaling if path.parent.name in {
@@ -62,27 +64,24 @@ class LocalizationTests(unittest.TestCase):
                 dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
                 player_info = {43844, 43875, 43876}
                 output_labels = {43852, 43857, 43900, 43921}
-                display_target = (set(range(43877, 43886)) | set(range(43900, 43922)) |
-                                  {43853, 43855, 43856}) if path.parent.name in {
+                french_outputs = path.parent.name in {
                     'resource.language.fr_fr', 'resource.language.fr_ca'
-                } else set()
+                }
+                localized_outputs = french_outputs or path.parent.name in {
+                    'resource.language.de_de', 'resource.language.es_ar', 'resource.language.es_es',
+                    'resource.language.es_mx', 'resource.language.hu_hu', 'resource.language.it_it',
+                    'resource.language.pt_br', 'resource.language.pt_pt',
+                }
+                display_target = (set(range(43877, 43886)) | set(range(43901, 43921))
+                                  if localized_outputs else set())
+                french_help = {43849, 43853, 43855, 43856} if french_outputs else set()
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
-                                 playback_sections | dolby_transport | player_info | output_labels | display_target | (
-                                     {43849} if path.parent.name in {'resource.language.fr_fr',
-                                                                   'resource.language.fr_ca'}
-                                     else set()))
+                                 playback_sections | dolby_transport | player_info | output_labels |
+                                 display_target | french_help)
                 for i, original, translated in rows:
-                    expected = source[i]
-                    if i == 41228 and not beta_logging:
-                        # These shipped translations predate the added Beta-only logging level.
-                        expected = ('Normal keeps CB1 warnings, errors and key playback and display '
-                                    'events. Enhanced includes detailed CB1 diagnostics. Kodi debug '
-                                    'logging is controlled separately.')
-                    self.assertEqual(
-                        original.replace('Kodi default', 'Kodi Default').replace('Dolby Vision : ', 'Dolby Vision '),
-                        expected.replace('Kodi default', 'Kodi Default').replace('Dolby Vision : ', 'Dolby Vision '),
-                        i)
+                    # Kodi falls back to English if the source text differs for the same ID.
+                    self.assertEqual(original, source[i], i)
                     self.assertTrue(translated.strip(), i)
                     self.assertNotIn('\ufffd', translated)
                     self.assertNotIn('\x00', translated)

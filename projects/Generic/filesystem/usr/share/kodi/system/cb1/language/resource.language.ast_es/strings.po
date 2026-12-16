@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Predetermináu"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Escueyi el circuitu de reproducción predetermináu pa fontes Dolby Vision, incluyendo Dolby Vision basáu en HLG. Los ficheros nuevos usen esti predetermináu. Les opciones del menú de reproducción aplíquense solo al ficheru actual. El predetermináu de Kodi usa la reproducción nativa de Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Información del reproductor"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mapéu HDR adaptativu"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Mapéu HDR adaptativu"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Escueyi el circuitu de reproducción predetermináu pa fontes HDR10. Los ficheros nuevos usen esti predetermináu. Les opciones del menú de reproducción aplíquense solo al ficheru actual. El mou adaptativu requier un perfil de TV. El predetermináu de Kodi usa la reproducción nativa de Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mapéu HDR adaptativu"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Reproducción predeterminada de HDR10+"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Escueyi el circuitu de reproducción predetermináu pa fontes HDR10+. Los ficheros nuevos usen esti predetermináu. Les opciones del menú de reproducción aplíquense solo al ficheru actual. El predetermináu de Kodi usa la reproducción nativa de Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Reproducción predeterminada de HLG"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Escueyi'l circuitu de reproducción predetermináu pal videu HLG orixinal. Les opciones del menú de reproducción aplíquense solo al ficheru actual. El predetermináu de Kodi usa la reproducción HLG nativa. El renderizáu SDR usa'l destín HDR/DV a SDR configuráu."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "Formatu de salida LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Escueyi'l formatu preferíu pa Dolby Vision : LLDV Reference. La disponibilidá depende de la pantalla, el controlador y la temporización HDMI actual."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Ampliáu"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Normal caltién los avisos, errores y eventos clave de reproducción y pantalla de CB1. Ameyoráu incluye diagnósticos detallaos de CB1. El rexistru de depuración de Kodi contrólase por separao."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Normal caltién los avisos, errores y eventos clave de reproducción y pantalla de CB1. Ameyoráu incluye diagnósticos detallaos de CB1. Beta extensive tamién rexistra l'estáu de la cola de renderizáu cuando escosa'l tiempu d'espera del búfer, inclusive ensin el rexistru de depuración de Kodi."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Gama de destín EDID inválida"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Predetermináu de Kodi"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Reescalador – Menos de 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Escueyi'l filtru según la resolución del videu d'orixe. El predetermináu de Kodi caltién los axustes de reescaláu de videu existentes."
 
 msgctxt "#41305"

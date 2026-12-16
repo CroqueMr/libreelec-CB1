@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Sjálfgefið"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Veldu sjálfgefna spilunarleið fyrir Dolby Vision-efni, þar á meðal Dolby Vision byggt á HLG. Nýjar skrár nota þessa stillingu. Val í spilunarvalmynd gildir aðeins um núverandi skrá. Sjálfgefin stilling Kodi notar upprunalega spilun Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Upplýsingar um spilara"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Aðlagandi HDR-vörpun"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Aðlagandi HDR-vörpun"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Veldu sjálfgefna spilunarleið fyrir HDR10-efni. Nýjar skrár nota þessa stillingu. Val í spilunarvalmynd gildir aðeins um núverandi skrá. Aðlagandi hamur krefst sjónvarpssniðs. Sjálfgefin stilling Kodi notar upprunalega spilun Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Aðlagandi HDR-vörpun"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Sjálfgefin HDR10+-spilun"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Veldu sjálfgefna spilunarleið fyrir HDR10+-efni. Nýjar skrár nota þessa stillingu. Val í spilunarvalmynd gildir aðeins um núverandi skrá. Sjálfgefin stilling Kodi notar upprunalega spilun Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Sjálfgefin HLG-spilun"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Veldu sjálfgefna spilunarleið fyrir upprunalegt HLG-myndskeið. Val í spilunarvalmynd gildir aðeins um núverandi skrá. Sjálfgefin stilling Kodi notar upprunalega HLG-spilun. SDR-myndgerð notar stillt markgildi HDR/DV í SDR."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV-úttakssnið"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Veldu æskilegt snið fyrir Dolby Vision : LLDV Reference. Tiltækni ræðst af skjá, rekli og núverandi HDMI-tímasetningu."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Ítarlegt"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Venjulegt heldur CB1-viðvörunum, villum og lykilatburðum spilunar og skjás. Ítarlegt felur í sér ítarlega CB1-greiningu. Villuleitarskráningu Kodi er stjórnað sérstaklega."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Venjulegt heldur CB1-viðvörunum, villum og lykilatburðum spilunar og skjás. Ítarlegt felur í sér ítarlega CB1-greiningu. Beta extensive skráir einnig stöðu myndvinnsluraðarinnar þegar biðtími biðminnis rennur út, jafnvel þótt villuleitarskráning Kodi sé óvirk."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Ógilt marklitróf EDID"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Sjálfgefið í Kodi"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Uppkvörðun – undir 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Veldu síu út frá upplausn upprunamyndar. Sjálfgefin stilling Kodi heldur núverandi kvörðunarstillingum myndskeiða."
 
 msgctxt "#41305"

@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Predefinito"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Scegli il percorso di riproduzione predefinito per le sorgenti Dolby Vision, incluse le sorgenti Dolby Vision basate su HLG. I nuovi file usano questa impostazione. Le scelte nel menu di riproduzione valgono solo per il file corrente. La modalità predefinita di Kodi usa la riproduzione nativa di Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Informazioni del lettore"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mappatura HDR adattiva"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Mappatura HDR adattiva"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Scegli il percorso di riproduzione predefinito per le sorgenti HDR10. I nuovi file usano questa impostazione. Le scelte nel menu di riproduzione valgono solo per il file corrente. La modalità adattiva richiede un profilo TV. La modalità predefinita di Kodi usa la riproduzione nativa di Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mappatura HDR adattiva"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Riproduzione HDR10+ predefinita"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Scegli il percorso di riproduzione predefinito per le sorgenti HDR10+. I nuovi file usano questa impostazione. Le scelte nel menu di riproduzione valgono solo per il file corrente. La modalità predefinita di Kodi usa la riproduzione nativa di Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Riproduzione HLG predefinita"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Scegli il percorso di riproduzione predefinito per i video HLG originali. Le scelte nel menu di riproduzione valgono solo per il file corrente. La modalità predefinita di Kodi usa la riproduzione HLG nativa. Il rendering SDR usa la destinazione HDR/DV verso SDR configurata."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "Formato di uscita LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Scegli il formato preferito per Dolby Vision : LLDV Reference. La disponibilità dipende da schermo, driver e temporizzazione HDMI corrente."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Avanzato"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Normale conserva avvisi, errori ed eventi principali di riproduzione e visualizzazione di CB1. Avanzato include diagnostica dettagliata di CB1. Il registro di debug di Kodi è gestito separatamente."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Normale conserva avvisi, errori ed eventi principali di riproduzione e visualizzazione di CB1. Avanzato include diagnostica dettagliata di CB1. Beta extensive registra anche lo stato della coda di rendering quando scade il tempo di attesa del buffer, anche con il log di debug di Kodi disattivato."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Gamut di destinazione EDID non valido"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Predefinito Kodi"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Upscaling – Sotto 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Seleziona il filtro in base alla risoluzione video della sorgente. La modalità predefinita di Kodi mantiene le impostazioni di ridimensionamento video esistenti."
 
 msgctxt "#41305"
@@ -1895,9 +1895,125 @@ msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"
 msgstr "Formato Dolby Vision Master Reference"
 
+msgctxt "#43877"
+msgid "Display target"
+msgstr "Obiettivo del display"
+
+msgctxt "#43878"
+msgid "Enter a peak from 50 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "Inserisci una luminanza di picco tra 50 e 10.000 nit e un livello del nero tra 0 e 0,5 nit."
+
+msgctxt "#43879"
+msgid "Used for Dolby Vision LLDV and HDR10 LLDV Reference."
+msgstr "Usato per Dolby Vision LLDV e HDR10 LLDV Reference."
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Luminanza di picco (nit)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Livello del nero (nit)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gamut di destinazione"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Non configurato"
+
+msgctxt "#43884"
+msgid "Edit display target"
+msgstr "Modifica obiettivo del display"
+
+msgctxt "#43885"
+msgid "Stop playback before editing the display target."
+msgstr "Interrompi la riproduzione prima di modificare l’obiettivo del display."
+
 msgctxt "#43900"
 msgid "Kodi menu output"
 msgstr "Uscita dei menu di Kodi"
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "Bianco del menu (nit)"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "Vedi il menu di Kodi? Se non confermi, l’uscita precedente verrà ripristinata automaticamente."
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "Mantieni uscita"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "Ripristina l’uscita precedente"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "Scegli l’uscita dei menu di Kodi. La riproduzione video usa la propria uscita."
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "La connessione del display o la frequenza di aggiornamento sta cambiando."
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "L’uscita HDR è disattivata in Kodi."
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "Questa uscita richiede il ridisegno dell’interfaccia a schermo intero."
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "HDR10 non è disponibile per questo display o questa uscita video."
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "L’anteprima dell’uscita non è disponibile o è scaduta."
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "Questa uscita non è disponibile."
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "Interrompi la riproduzione per cambiare l’uscita del menu."
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "Inserisci un valore compreso tra 80 e 150 nit."
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "Dolby Vision TV-Led non è disponibile con la temporizzazione attuale del display."
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "Dolby Vision LLDV non è disponibile alla frequenza di aggiornamento attuale."
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "Nessun formato Dolby Vision LLDV nativo è disponibile per questo display e questa uscita."
 
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
