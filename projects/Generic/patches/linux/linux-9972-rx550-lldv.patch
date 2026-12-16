@@ -19,7 +19,7 @@ index 382f760..73af893 100644
 +		lldv_23976_only = drm_property_create_bool(connector->base.dev,
 +				DRM_MODE_PROP_IMMUTABLE, "CB1_LLDV_CTA93_23976_ONLY");
 +		if (lldv_23976_only)
-+			drm_object_attach_property(&connector->base.base, lldv_23976_only, 1);
++			drm_object_attach_property(&connector->base.base, lldv_23976_only, 0);
 +	}
 +	if (!rx550 || lldv_23976_only) {
  		static const struct drm_prop_enum_list formats[] = {
