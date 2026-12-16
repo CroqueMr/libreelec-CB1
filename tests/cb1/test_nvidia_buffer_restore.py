@@ -147,8 +147,9 @@ struct Window {
      assert(!wideSDRMaxBpc && "legacy transport must not assert the AMD guard");
      return !colorFormat;}
  } m_cb1ConnectorState;
+ std::optional<bool> m_cb1LimitedRange=true;
  bool m_cb1RestoringPreferences=false,m_hdrConversion=false;
- std::optional<uint64_t> m_cb1LimitedBroadcastRange,m_hdr10AutoColorFormat;
+ std::optional<uint64_t> m_cb1BroadcastRange,m_hdr10AutoColorFormat;
  void ApplyColorspace(){}
  std::optional<int> m_queuedColorspace;
  int GetOutputBitDepth(){return 8;}

@@ -32,6 +32,7 @@ struct CDRMConnector:CDRMObject {
  std::string GetType() const{return type;}
  bool SupportsProperty(const char* name) const{return cache.contains(name);}
 };
+enum class ColorRange {AUTO, FULL, LIMITED};
 inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 4;
 struct CDRMUtils {virtual ~CDRMUtils()=default;};
 struct CDRMAtomic : CDRMUtils {
@@ -71,10 +72,13 @@ struct CWinSystemGbmGLESContext {
  bool requestedLimited=false,ordinaryLimited=false;int deferred=0,colorSpaceRefreshes=0;
  std::shared_ptr<void> m_nativeDVProperties;
  std::optional<bool> m_cb1LimitedRange,m_cb1OrdinaryLimitedRange;
- std::optional<uint64_t> m_cb1LimitedBroadcastRange,m_hdr10AutoColorFormat;
+ std::optional<uint64_t> m_cb1BroadcastRange,m_hdr10AutoColorFormat;
  bool HasPendingDVBridgeRestore() const {return pendingRestore;}
  bool HasPendingDVOutputSurface() const {return pendingSurface;}
- bool RequestedLimitedColor() const{return requestedLimited;}
+ bool automaticRange=false;
+ ColorRange GetColorRange() const {
+  return requestedLimited ? ColorRange::LIMITED : automaticRange ? ColorRange::AUTO : ColorRange::FULL;
+ }
  bool OrdinaryShaderLimitedColor(){return ordinaryLimited;}
  std::optional<uint64_t> DefaultMaxBpc() const{return 12;}
  void DeferConnectorPreferences(){++deferred;}
@@ -160,8 +164,9 @@ int main(){
  output->Commit(false);assert(w.m_cb1ConnectorState.Captured());
  assert(w.StageCB1ConnectorPreferences(true));output->Commit(true);w.CompleteCB1ConnectorRestore();
  assert(!w.m_cb1ConnectorState.Captured() && !w.m_cb1LimitedRange && !w.m_cb1OrdinaryLimitedRange);
- assert(!w.m_cb1LimitedBroadcastRange && !w.m_hdr10AutoColorFormat);
- for (bool limited : {false,true}) {
+ assert(!w.m_cb1BroadcastRange && !w.m_hdr10AutoColorFormat);
+ for (auto range : {ColorRange::AUTO,ColorRange::FULL,ColorRange::LIMITED}) {
+  const bool limited=range==ColorRange::LIMITED;
   for (int device : {0,1,2,3,4,5,6}) {
    CWinSystemGbmGLESContext hdr;
    auto native=std::dynamic_pointer_cast<CDRMAtomic>(hdr.m_DRM);
@@ -171,7 +176,9 @@ int main(){
    if (device!=3 && device!=6) native->connector.cache["DVBRIDGE_HDR10_DEEP_COLOR"]=0;
    if (device==4) native->connector.enums["color format"].erase("AUTO");
    if (device==5) native->connector.cache.erase("Broadcast RGB");
+   native->connector.enums["Broadcast RGB"]["Automatic"]=0;
    hdr.requestedLimited=limited;
+   hdr.automaticRange=range==ColorRange::AUTO;
    assert(hdr.CaptureCB1ConnectorPreferences());
    assert(hdr.m_dvState.CaptureColorPreferences(*native,8));
    assert(hdr.m_dvState.Stage(*native,false) && hdr.StageTransportPreferences());
@@ -180,16 +187,20 @@ int main(){
    hdr.m_hdrConversion=true;
    assert(hdr.StageTransportPreferences());
    const bool automatic=device==0 || device==2;
-   assert(hdr.TransportLimitedColor()==(limited && !automatic));
+   assert(hdr.TransportLimitedColor()==(limited && device==5));
    assert(native->pending.at("color format")==uint64_t(automatic ? 0 : 1));
    assert(native->pending.at("max bpc")==12);
    if (device!=5)
-     assert(native->pending.at("Broadcast RGB")==uint64_t(automatic && limited ? 2 : 1));
+     assert(native->pending.at("Broadcast RGB")==static_cast<uint64_t>(range));
    native->Commit(false);
    assert(native->connector.cache.at("color format")==1 && hdr.m_dvState.Captured());
    assert(hdr.StageTransportPreferences());
    native->Commit(true);
    assert(native->connector.cache.at("color format")==uint64_t(automatic ? 0 : 1));
+   hdr.m_dvSelection.hdr10Reference42212=8;
+   assert(hdr.StageTransportPreferences() && hdr.TransportLimitedColor()==false);
+   if (device!=5) assert(native->pending.at("Broadcast RGB")==1);
+   hdr.m_dvSelection.hdr10Reference42212=0;
    hdr.m_sdrConversion=true; // SDR also uses the HDR conversion compositor.
    assert(hdr.StageTransportPreferences() && native->pending.at("color format")==1);
    hdr.m_sdrConversion=false;
