@@ -99,6 +99,49 @@ int main()
   assert(timeout.Inspect(534, 31, good, true, 2901) == Result::Failed);
   assert(!timeout.Begin(Cause::Committed, owner, 2902));
 
+  // #579: the same paused film loses its EDID on AVR wake, 47 minutes
+  // after activation. DRM can report a zero blob or no property at all.
+  constexpr uint64_t wake = 2856378;
+  for (uint64_t missing : {uint64_t{0}, UINT64_MAX})
+  {
+    Recovery paused;
+    paused.Track(owner, 534, 30, good, 1000);
+    assert(!paused.UpdatePause(owner, true, wake));
+    paused.FirstPresented(owner, 1010);
+    assert(!paused.UpdatePause(next, true, wake));
+    assert(!paused.UpdatePause({3, 6, 7}, true, wake));
+    assert(!paused.UpdatePause(owner, false, wake));
+    if (!missing)
+      assert(paused.PublishedLoss(534, good, wake));
+    assert(paused.UpdatePause(owner, true, wake));
+    assert(!paused.BeginHandoff(next, wake + 1));
+    assert(paused.Inspect(534, missing, absent, false, wake + 327) == Result::Waiting);
+    assert(paused.Inspect(534, 31, good, true, wake + 3008) == Result::Ready);
+    paused.Finish();
+
+    // A second standby cycle must not spin for hours or reuse a stale sink.
+    assert(paused.UpdatePause(owner, true, wake + 4000));
+    constexpr uint64_t resume = wake + 7200000;
+    assert(!paused.UpdatePause(owner, true, resume));
+    assert(!paused.Polling(resume));
+    assert(paused.Inspect(534, missing, absent, false, resume) == Result::Waiting);
+    assert(paused.Inspect(535, missing, absent, false, resume) == Result::Failed);
+    assert(paused.Inspect(534, 31, other, true, resume) == Result::Failed);
+    assert(paused.Inspect(534, 31, good, false, resume) == Result::Failed);
+    assert(paused.Inspect(534, 31, absent, false, resume) == Result::Failed);
+    assert(paused.Inspect(534, 30, good, true, resume) == Result::Ready);
+
+    assert(paused.UpdatePause(owner, false, resume));
+    assert(paused.Polling(resume));
+    assert(!paused.UpdatePause(owner, false, resume + 3008));
+    assert(paused.Inspect(534, 30, good, true, resume + 3008) == Result::Ready);
+    assert(paused.Inspect(534, missing, absent, false, resume + 4999) == Result::Waiting);
+    assert(paused.Inspect(534, missing, absent, false, resume + 5000) == Result::Failed);
+    paused.Stop();
+    assert(!paused.PauseRecovery());
+    assert(!paused.UpdatePause(owner, true, resume + 5001));
+  }
+
   Recovery normalCableLoss;
   normalCableLoss.Track(owner, 534, 30, good, 1000);
   assert(!normalCableLoss.Begin(Cause::Committed, owner, 10000));
