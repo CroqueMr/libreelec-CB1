@@ -1,6 +1,6 @@
 # CB1 Studio
 
-This guide covers the [CB1-R2.0.0](https://github.com/CroqueMr/libreelec-CB1/releases/tag/R2.0.0).
+This guide follows the [R2.2.1 source integration](SOURCES.md).
 
 CB1 Studio is the browser interface for configuring picture processing in LibreELEC × CB1. Kodi owns playback, saved profiles and display output. The browser connects to the Kodi device on your network.
 
@@ -23,15 +23,29 @@ Onscreen can show the currently presented image during compatible playback and p
 
 The playback header shows the source, effective circuit, applied profile and output. For example, Master Reference can fall back to HDR10 Rendering on a projector whose EDID has no Dolby Vision. Assign the profile to the effective circuit. If Live Edit is disabled, use the reason shown by Studio to check the route, display or playback state.
 
+## Dynamic tone mapping
+
+Select **Source to display** to see the mapping together with the adjustments. **Adjustments only** isolates the changes made on top of the base. During compatible playback the live curve follows the scene. The **Input peak** control follows the title during playback. Set the display target in **Base mapping**.
+
+| Profile | Dynamic base choices |
+| --- | --- |
+| HDR → HDR | Libplacebo Compression, CB1 Compression, CB1 Adaptative HDR, CB1 Expansion |
+| HDR → SDR or SDR → SDR | Libplacebo Compression, CB1 Compression |
+| SDR → HDR | Fixed conversion and custom expansion options |
+
+Use **Speed** to tune how quickly compression follows a change in brightness. **Simulate peak** lets you explore the curve without changing the playing title. The CB1 Adaptative HDR preset is distinct from selecting a legacy circuit.
+
+Expand **Video Analyzer** to inspect the histogram, luminance history, waveform and chromaticity for the current selection. The analyzer can show the sampled picture peak while the graph shows the peak used for mapping. See the [measurement definitions](STUDIO-API.md).
+
 ## Assign profiles
 
 Open **Circuit Profiles** in Studio or **Circuit profiles** under **CB1 Profiles & Studio** in Kodi. Both edit the same assignments. **Fixed** assigns a profile for that circuit. **By mastering peak** selects a profile using the declared mastering peak when the movie opens. The chosen profile stays active for that title. Quick Switch can select a compatible profile for the current video.
 
-Choose **None** to clear an assignment. The **Processing profiles** toggle bypasses assigned profiles while keeping saved assignments. Adaptive HDR legacy circuits apply their existing processing and do not accept profiles. Profiles are currently unavailable on the HDR10, HDR10+ and HLG conversions that produce Dolby Vision.
+Choose **None** to clear an assignment. The **Processing profiles** toggle bypasses assigned profiles while keeping saved assignments. Adaptive HDR legacy circuits apply their existing processing and do not accept profiles. For Dolby Vision conversions, match the input and output families shown for the active circuit. A profile association on a TV-led circuit can update the outgoing Dolby Vision metadata. The player handles the mapping on LLDV routes.
 
 ## Logs and system
 
-- **Playback Settings** contains settings shared with Kodi. **Display** shows the connected display, EDID and reported format support.
+- **Playback Settings** contains settings shared with Kodi. **Display & output settings** shows EDID capabilities and the output controls shared with Kodi.
 - **Logs** shows the raw current or previous Kodi log. You can copy it, download it or create a share link. Check what the log contains before sharing the link. [Diagnostics](DIAGNOSTICS.md)
 - **System** shows the installed build, engine details and available components, including NScale when installed. It can restart the device and, on signed builds with the updater provisioned, check for updates, display release notes and install an authorized version. [Software update](SOFTWARE-UPDATE.md)
 

@@ -2504,16 +2504,6 @@
       "include/drm/drm_dvbridge.h": "Define canonical and rounded fractional CTA timing admission."
     }
   },
-  "packages/mediacenter/kodi/cb1-v2/0133-kodi-displayport-hdr10.patch": {
-    "owner": "Admit guarded HDR10 conversion on external DisplayPort and restore the connector after playback.",
-    "files": {
-      "xbmc/windowing/gbm/WinSystemGbmGLContext.cpp": "Check HDR10 depth and select the Pascal scanout on eligible external DP.",
-      "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp": "Apply the same guarded HDR10 policy as the desktop GL backend.",
-      "xbmc/windowing/gbm/drm/DRMAtomic.cpp": "Clear inherited DP HDR state in the first accepted SDR transaction.",
-      "xbmc/windowing/gbm/drm/DRMConnector.h": "Require verified TMDS routing before offering dynamic HDR10+ on a DP connector.",
-      "xbmc/windowing/gbm/drm/DRMAtomic.h": "Track repeated static HDR10 DisplayPort commit failures for bounded recovery."
-    }
-  },
   "projects/Generic/patches/linux/linux-9993-amd-displayport-hdr10.patch": {
     "owner": "Validate the AMD DisplayPort HDR10 stream and its active converter limits.",
     "files": {
@@ -2575,31 +2565,6 @@
     "owner": "Signal full-raster TV-led video on HDMI.",
     "files": {
       "src/nvidia-modeset/src/nvkms-hdmi.c": "Request underscan for the modern TV-led VSIF without changing the image."
-    }
-  },
-  "packages/mediacenter/kodi/cb1-v2/0134-refresh-subtitles-while-paused.patch": {
-    "owner": "Refresh subtitles at presentation while preserving CB1 subtitle clocks.",
-    "files": {
-      "xbmc/cores/VideoPlayer/MediaPipelineWebOS.cpp": "Use the shared overlay renderer for WebOS.",
-      "xbmc/cores/VideoPlayer/MediaPipelineWebOS.h": "Remove the old WebOS overlay queue and duplicate subtitle settings.",
-      "xbmc/cores/VideoPlayer/VideoPlayer.cpp": "Give RenderManager the overlay container and invalidate subtitle presentation on seek.",
-      "xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp": "Select overlays at presentation instead of decoded-frame submission.",
-      "xbmc/cores/VideoPlayer/VideoPlayerVideo.h": "Share subtitle settings with RenderManager.",
-      "xbmc/cores/VideoPlayer/VideoPlayerWebOS.cpp": "Use the shared overlay owner in both WebOS player configurations.",
-      "xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.cpp": "Select at the current subtitle clock and compare the presented overlay selection across queue slots.",
-      "xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer.h": "Own shared subtitle settings and weak references to the last displayed selection.",
-      "xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp": "Refresh overlays at the presented timestamp and discard pre-seek subtitle state.",
-      "xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.h": "Share subtitle controls and track whether the selected frame has a usable presentation time.",
-      "xbmc/cores/VideoPlayer/test/CMakeLists.txt": "Register the subtitle overlay test fixture.",
-      "xbmc/cores/VideoPlayer/test/TestOverlayRenderer.cpp": "Exercise pause, timing, forced captions, and bitmap groups."
-    }
-  },
-  "packages/mediacenter/kodi/cb1-v2/0135-keep-audio-device-open-while-paused.patch": {
-    "owner": "Keep the audio device open during an active pause when keep-alive is enabled.",
-    "files": {
-      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAE.cpp": "Preserve pause on reconfigure and notify the sink on resume.",
-      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.cpp": "Honor Off during pause and keep the normal stop timeout.",
-      "xbmc/cores/AudioEngine/Engines/ActiveAE/ActiveAESink.h": "Track a pause independently of streaming."
     }
   },
   "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9022-lldv-effective-plane-opacity.patch": {

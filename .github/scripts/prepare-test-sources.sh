@@ -71,25 +71,24 @@ fi
 python3 scripts/cb1-stage.py
 mkdir "$test_root/engine" "$test_root/kodi" "$test_root/ffmpeg" "$test_root/libplacebo" "$test_root/libbluray" "$test_root/linux"
 tar -xf "$test_root/engine.tar.gz" -C "$test_root/engine" --strip-components=1
-# The engine manifest describes the archive before LibreELEC applies overlays.
-python3 "$test_root/engine/tools/verify.py"
-for patch_file in packages/multimedia/cb1-engine/patches/"$engine_revision"/*.patch; do
-  patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < "$patch_file"
-done
-patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < tests/cb1/engine-luminance-callback.patch
 tar -xf "$test_root/kodi-cb1.tar.gz" -C "$test_root/kodi" --strip-components=1
-for patch_file in packages/mediacenter/kodi/cb1-v2/*.patch; do
-  patch --batch --forward --fuzz=0 -p1 -d "$test_root/kodi" < "$patch_file"
-done
 test -f "$test_root/kodi/xbmc/cores/VideoPlayer/CB1ToneCurveLibrary.h"
 tar -xf "$test_root/ffmpeg-cb1.tar.gz" -C "$test_root/ffmpeg" --strip-components=1
 tar -xf "$test_root/libplacebo.tar.gz" -C "$test_root/libplacebo" --strip-components=1
-cp -a "$test_root/libplacebo/src/include" "$test_root/libplacebo-legacy-include"
-for overlay in cb1-v2-r130.patch cb1-studio-source-peak.patch cb1-dynamic-compression.patch cb1-studio-dynamic-spline.patch cb1-dynamic-compression-shoulder.patch cb1-lldv-source-black-offset.patch cb1-lldv-mid-contrast.patch cb1-dynamic-adaptation-speed.patch cb1-studio-video-analyzer.patch cb1-st2094-fixed.patch cb1-mastering-peak.patch cb1-fixed-sdr-gamut.patch cb1-dynamic-expansion.patch cb1-expansion-output-bound.patch; do
-  patch --batch --forward --fuzz=0 -p1 -d "$test_root/libplacebo" < "${placebo_recipe%/*}/$overlay"
-done
+# The ABI probe must compile against the headers from before the CB1 extensions.
+download "$placebo_fork/archive/5f00846ac146d6afd8dd024ca070230994913e89.tar.gz" \
+  "$test_root/legacy-placebo.tar.gz" "92f53ec7e5f5f83cd6e27d30cfc584ed3eb14452aa7a3ed56d69845b2949bb16"
+mkdir "$test_root/libplacebo-legacy-include"
+tar -xf "$test_root/legacy-placebo.tar.gz" --strip-components=3 \
+  -C "$test_root/libplacebo-legacy-include" --wildcards '*/src/include/*'
+test -f "$test_root/libplacebo-legacy-include/libplacebo/renderer.h"
 tar -xf "$test_root/libbluray.tar.gz" -C "$test_root/libbluray" --strip-components=1
 tar -xf "$linux_archive" -C "$test_root/linux" --strip-components="$linux_strip_components"
+
+# Check the production inputs together before installing the test-only callback.
+python3 "$test_root/engine/tools/verify.py" --ffmpeg-source "$test_root/ffmpeg" \
+  --libplacebo-source "$test_root/libplacebo"
+patch --batch --forward --fuzz=0 -p1 -d "$test_root/engine" < tests/cb1/engine-luminance-callback.patch
 
 # Verify the Generic kernel stack against the same pinned source as the package build.
 for patch_file in packages/linux/patches/default/*.patch projects/Generic/patches/linux/*.patch; do

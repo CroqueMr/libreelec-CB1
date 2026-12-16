@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="1efdf90e7737794ec3716edfafd16e51de5230dd"
-CB1_KODI_SOURCE_SHA256="73c9b1f5ce7413f8eeb9e4fdc90380f6e5bee25391e0997561c0460d838c6003"
+CB1_KODI_SOURCE_COMMIT="412f6b481db4fa2d7fc70c9d5d824623a54c0f9e"
+CB1_KODI_SOURCE_SHA256="bcdeb74b2e30385c916e5553f264034b0b1ed3c50bf02d1075813e3d9d98bb6e"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   # This fork already contains the package and Generic GBM patch series.
@@ -365,16 +365,6 @@ makeinstall_host() {
   sed -e "s:INCLUDE_DIR /usr/include/kodi:INCLUDE_DIR ${SYSROOT_PREFIX}/usr/include/kodi:g" \
       -e "s:CMAKE_MODULE_PATH /usr/lib/kodi /usr/share/kodi/cmake:CMAKE_MODULE_PATH ${SYSROOT_PREFIX}/usr/share/kodi/cmake:g" \
       -i ${SYSROOT_PREFIX}/usr/lib/kodi/cmake/KodiConfig.cmake
-}
-
-post_unpack() {
-  if [ "${PKG_SKIP_PATCHES}" = "yes" ]; then
-    local LC_ALL=C overlay
-    for overlay in "${PKG_DIR}"/cb1-v2/*.patch; do
-      patch --batch --forward --fuzz=0 -p1 -d "${PKG_BUILD}" < "${overlay}" ||
-        die "Kodi DTM overlay failed: ${overlay##*/}"
-    done
-  fi
 }
 
 pre_configure_target() {

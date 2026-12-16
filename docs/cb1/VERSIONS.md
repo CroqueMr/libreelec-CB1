@@ -6,12 +6,12 @@ This table follows the R2.2.1 integration. The native LibreELEC package recipes 
 | --- | --- |
 | R2.2.1 build | CB1-R2.2.1 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/1efdf90e7737794ec3716edfafd16e51de5230dd) |
-| CB1 engine | 2.2 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/7d1eb6628298c5d548450e4f1b3e092c032c78c3) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/412f6b481db4fa2d7fc70c9d5d824623a54c0f9e) |
+| CB1 engine | 2.2 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/1987c58e57296eb1935b4395f7e20649433c45f7) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/26763411b04649d11df0f6c3f05d8c3b8546f05f) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/189ee04ca4af58b4dce084dc3828d119aedc862d) |
-| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/5f00846ac146d6afd8dd024ca070230994913e89) |
+| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/64e5d452235ed609c5d9fe19bac7ecb9e60e3df8) |
 | libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
@@ -21,7 +21,9 @@ This table follows the R2.2.1 integration. The native LibreELEC package recipes 
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/7d1eb6628298c5d548450e4f1b3e092c032c78c3/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/1987c58e57296eb1935b4395f7e20649433c45f7/docs/CIRCUITS.md).
+
+[Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
