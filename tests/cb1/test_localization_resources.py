@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 from localization_helpers import catalog
 from test_native_video_source import TREE
@@ -99,6 +100,23 @@ class LocalizationTests(unittest.TestCase):
                 self.assertIn('Dolby Vision', caption)
                 if path.parent.name in ('resource.language.fr_fr', 'resource.language.fr_ca'):
                     self.assertEqual(caption, 'Le téléviseur ne déclare pas de Dolby Vision')
+
+    def test_studio_fallback_matches_native_labels(self):
+        studio = TREE / 'system/cb1-studio/studio-language.js'
+        # Evaluate the final table, including overrides from later Kodi overlays.
+        program = studio.read_text(encoding='utf8') + '''
+process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
+'''
+        labels, locales = json.loads(subprocess.check_output(
+            ['node', '-'], input=program.encode('utf8')))
+        shipped = {p.parent.name.removeprefix('resource.language.')
+                   for p in (ROOT / 'language').glob('resource.language.*/strings.po')}
+        self.assertCountEqual(locales, shipped | {'en_gb'})
+        source = catalog(TREE)
+        for key, label in labels.items():
+            self.assertEqual(label, source[int(key)], key)
+        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921)):
+            self.assertIn(str(key), labels)
 
     def test_hungarian_playback_terms_in_kodi_and_studio(self):
         path = ROOT / 'language/resource.language.hu_hu/strings.po'
