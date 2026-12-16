@@ -25,7 +25,8 @@
 
 ### Blu-ray playback and subtitles
 
-- Fixed an issue where **external SRT subtitles** could drift out of sync when playing a Blu-ray ISO through its original menu. Kodi now follows the playlist time of the picture being displayed, even when the disc reader has already moved to the next clip. This also keeps subtitles aligned after seeking. Thanks to [MrPhenix007](https://github.com/CroqueMr/libreelec-CB1/issues/447) for the timing proposal and retesting R2.2.0.
+- Fixed an issue where **external SRT subtitles** could drift out of sync when playing a Blu-ray ISO through its original menu. Kodi now follows the playlist time of the picture being displayed, even when the disc reader has already moved to the next clip. This also keeps subtitles aligned after seeking.
+- Special thanks to **[MrPhenix007](https://github.com/MrPhenix007)** for reporting [#447](https://github.com/CroqueMr/libreelec-CB1/issues/447), retesting both discs on R2.2.0 and [proposing the patch](https://github.com/CroqueMr/libreelec-CB1/issues/447#issuecomment-7760560649) that uses video timestamps to keep subtitles in sync.
 
 ### Kodi and CB1 Studio languages
 
