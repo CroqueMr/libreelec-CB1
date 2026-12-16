@@ -1,0 +1,53 @@
+From d01e90c9d94a4a382d54e67050f296f1929a4fc3 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 13:02:34 +0100
+Subject: [PATCH] kodi: carry the FEL grid and L2 preference into HDR10 LLDV
+
+---
+ system/settings/settings.xml                              | 4 ++++
+ xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h | 2 +-
+ xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp    | 3 ++-
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/system/settings/settings.xml b/system/settings/settings.xml
+index e5901b6..d6101d1 100755
+--- a/system/settings/settings.xml
++++ b/system/settings/settings.xml
+@@ -729,6 +729,10 @@
+           <dependencies><dependency type="visible"><or>
+             <condition setting="dvbridge.outputmode" operator="is">0</condition>
+             <condition setting="dvbridge.outputmode" operator="is">4</condition><condition setting="dvbridge.outputmode" operator="is">7</condition>
++            <and>
++              <condition setting="dvbridge.outputmode" operator="is">1</condition>
++              <condition setting="dvbridge.hdr10method" operator="is">1</condition>
++            </and>
+           </or></dependency></dependencies>
+           <control type="toggle" />
+         </setting>
+diff --git a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+index 76f3590..d5a8caa 100644
+--- a/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
++++ b/xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h
+@@ -191,7 +191,7 @@ struct OutputPreferences
+   {
+     return disableL2Trims && !hdr10AI &&
+         (mode == DVBRIDGE_MODE_STANDARD || dvbridge_mode_native_reference(mode) ||
+-         mode == DVBRIDGE_MODE_PLAYER_LED);
++         mode == DVBRIDGE_MODE_PLAYER_LED || mode == DVBRIDGE_MODE_HDR10_EXPERT);
+   }
+   cb1_cmv40_options CMv40Options(dvbridge_mode mode, bool hdr10AI = false) const
+   {
+diff --git a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+index 7015727..50a3b17 100644
+--- a/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
++++ b/xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp
+@@ -3068,7 +3068,8 @@ CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(const Layer& base, const
+   const bool asyncSetting = m_playerLed || m_context->AsyncPreparation(base.binding.stream);
+   auto policy = selected ? *selected : preferences.Policy();
+   cb1_master_el_source referenceEL{};
+-  if (policy.mode == DVBRIDGE_MODE_REFERENCE_COMPACT && enhancement)
++  if (enhancement && (policy.mode == DVBRIDGE_MODE_REFERENCE_COMPACT ||
++                      policy.mode == DVBRIDGE_MODE_HDR10_EXPERT))
+   {
+     referenceEL.filter = enhancement->layout == DVBRIDGE_Y416 ? PL_CB1_DOVI_EL_PREFILTERED :
+         preferences.felUpscaling == 2 ? PL_CB1_DOVI_EL_MASTER : PL_CB1_DOVI_EL_BILINEAR;

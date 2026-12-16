@@ -191,6 +191,9 @@ int main(){
         self.assertEqual(option.findtext('default'), 'false')
         self.assertEqual(option.findtext('level'), '3')
         self.assertEqual([item.text for item in option.findall('dependencies/dependency/or/condition')], ['0', '4', '7'])
+        expert = option.findall('dependencies/dependency/or/and/condition')
+        self.assertEqual([(item.get('setting'), item.get('operator'), item.text) for item in expert],
+                         [('dvbridge.outputmode', 'is', '1'), ('dvbridge.hdr10method', 'is', '1')])
 
 
 if __name__ == '__main__':
