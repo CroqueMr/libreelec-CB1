@@ -1,0 +1,225 @@
+From d5ad5de255a21e22da7843d9286104006a4ddb60 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 15:31:05 +0100
+Subject: [PATCH] gbm: keep rendered levels and HDMI RGB quantization in sync
+
+Keep driver conversion independent of the color format property.
+Pass Automatic and Limited through for HDR10 conversions. Keep
+the packed 4:2:2 and Dolby paths in control of their own payload.
+
+NVKMS without Broadcast RGB cannot signal a software squeeze.
+Keep its native range in that case and warn on the fallback.
+---
+ xbmc/windowing/gbm/WinSystemGbm.cpp           | 19 +++++++++++++++++--
+ xbmc/windowing/gbm/WinSystemGbm.h             |  3 +--
+ xbmc/windowing/gbm/WinSystemGbmGLContext.cpp  | 18 ++++++++++++------
+ xbmc/windowing/gbm/WinSystemGbmGLContext.h    |  2 +-
+ .../windowing/gbm/WinSystemGbmGLESContext.cpp | 18 ++++++++++++------
+ xbmc/windowing/gbm/WinSystemGbmGLESContext.h  |  2 +-
+ 6 files changed, 44 insertions(+), 18 deletions(-)
+
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.cpp b/xbmc/windowing/gbm/WinSystemGbm.cpp
+index aa9d0a7..9aa905e 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbm.cpp
+@@ -349,7 +349,7 @@ bool CWinSystemGbm::InitWindowSystem()
+   if (auto rangeSetting = settings->GetSetting(SETTING_VIDEOSCREEN_COLORRANGE))
+   {
+     m_colorRange = settings->GetInt(SETTING_VIDEOSCREEN_COLORRANGE);
+-    m_shaderColorRange = m_colorRange.load();
++    m_shaderColorRange = static_cast<int>(GetColorRange());
+     rangeSetting->SetVisible(true);
+     if (auto legacySetting = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE))
+       legacySetting->SetVisible(false);
+@@ -899,6 +899,16 @@ ColorRange CWinSystemGbm::GetColorRange() const
+   if (value < static_cast<int>(ColorRange::AUTO) || value > static_cast<int>(ColorRange::LIMITED))
+     return ColorRange::AUTO;
+ 
++  // NVKMS selects the output range and AVI Q together. Without Broadcast RGB,
++  // compressing the framebuffer would change the pixels but not the signal.
++  if (value == static_cast<int>(ColorRange::LIMITED) && m_DRM &&
++      m_DRM->HasQuirk(QUIRK_NVIDIA_EGL_GBM))
++  {
++    auto* connector = m_DRM->GetConnector();
++    if (!connector || !connector->SupportsProperty(BROADCAST_RGB))
++      return ColorRange::AUTO;
++  }
++
+   return static_cast<ColorRange>(value);
+ }
+ 
+@@ -939,9 +949,14 @@ void CWinSystemGbm::ApplyConnectorProperties(bool retry)
+     return;
+   }
+   m_connectorPreferencesDeferred = false;
+-  m_shaderColorRange = m_colorRange.load();
++  m_shaderColorRange = static_cast<int>(GetColorRange());
+   if (!retry)
++  {
+     m_connectorRetries = 0;
++    if (m_colorRange == static_cast<int>(ColorRange::LIMITED) &&
++        m_shaderColorRange == static_cast<int>(ColorRange::AUTO))
++      CLog::LogF(LOGWARNING, "Broadcast RGB unavailable on NVIDIA, keeping driver quantization");
++  }
+ 
+   ApplyBroadcastRange();
+   ApplyMaxBpc();
+diff --git a/xbmc/windowing/gbm/WinSystemGbm.h b/xbmc/windowing/gbm/WinSystemGbm.h
+index d7b8cde..f68d844 100644
+--- a/xbmc/windowing/gbm/WinSystemGbm.h
++++ b/xbmc/windowing/gbm/WinSystemGbm.h
+@@ -201,7 +201,7 @@ protected:
+ #endif
+   virtual std::optional<bool> TransportLimitedColor() const { return {}; }
+   bool OrdinaryShaderLimitedColor();
+-  bool RequestedLimitedColor() const { return GetColorRange() == ColorRange::LIMITED; }
++  ColorRange GetColorRange() const;
+   virtual bool StageTransportPreferences() { return true; }
+   virtual bool HasLldvRgb16Scanout() const { return false; }
+   virtual bool HasLldvRgb10Scanout() const { return false; }
+@@ -287,7 +287,6 @@ private:
+   //! True if the connector offers the format, or if that is not known
+   bool IsColorFormatOffered(ColorFormat format) const;
+ 
+-  ColorRange GetColorRange() const;
+   ColorFormat GetColorFormat() const;
+   //! The format to ask the driver for: the choice or Adaptive's pick, if listed and not refused
+   ColorFormat GetRequestedColorFormat() const;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+index 9896c99..5d517a8 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.cpp
+@@ -3369,14 +3369,17 @@ bool CWinSystemGbmGLContext::CaptureCB1ConnectorPreferences()
+     return false;
+   if (!m_cb1LimitedRange)
+   {
+-    m_cb1LimitedRange = RequestedLimitedColor();
++    const auto range = GetColorRange();
++    m_cb1LimitedRange = range == ColorRange::LIMITED;
+     m_cb1OrdinaryLimitedRange = OrdinaryShaderLimitedColor();
+     auto* connector = drm->GetConnector();
+     if (connector && !connector->IsPropertyImmutable("Broadcast RGB").value_or(false))
+     {
+       const auto limited = connector->GetPropertyEnumValue("Broadcast RGB", "Limited 16:235");
+-      if (*m_cb1LimitedRange)
+-        m_cb1LimitedBroadcastRange = limited;
++      if (range == ColorRange::LIMITED)
++        m_cb1BroadcastRange = limited;
++      else if (range == ColorRange::AUTO)
++        m_cb1BroadcastRange = connector->GetPropertyEnumValue("Broadcast RGB", "Automatic");
+       // Deep-color HDR10 can need YCbCr at high pixel clocks. Dolby Vision
+       // keeps its own transport format and never uses this preference.
+       if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
+@@ -3400,7 +3403,7 @@ std::optional<bool> CWinSystemGbmGLContext::TransportLimitedColor() const
+     return false;
+   if (m_dvSelection.hdr10Reference42212) return false;
+   // When the driver owns RGB quantization, give it full-range pixels.
+-  if ((m_sdrConversion || (m_hdrConversion && m_hdr10AutoColorFormat)) &&
++  if ((m_sdrConversion || m_hdrConversion) &&
+       m_cb1ConnectorState.Before("Broadcast RGB"))
+     return false;
+   return m_cb1LimitedRange;
+@@ -3461,8 +3464,11 @@ bool CWinSystemGbmGLContext::StageCB1ConnectorPreferences(bool restore)
+         !m_cb1ConnectorState.Before("max bpc"))
+       return false;
+   }
++  // RGB quantization is independent of the optional pixel format selector.
++  // Leave packed transports and the SDR Auto policy with their own owners.
++  const bool useRange = m_sdrConversion ? m_cb1LimitedRange.value_or(false) : m_hdrConversion;
+   const bool staged = drm && m_cb1ConnectorState.Stage(*drm, restore,
+-      !exact && (m_sdrConversion || colorFormat) ? m_cb1LimitedBroadcastRange : std::nullopt,
++      !exact && useRange ? m_cb1BroadcastRange : std::nullopt,
+       colorFormat, sdrMaxBpc, sdrFormat ? SDRHDMIAMDGuard(sdrFormat) : 1, nativeGuard) &&
+       (!exact || (m_cb1ConnectorState.Before("max bpc") &&
+           drm->AddProperty(drm->GetConnector(), "max bpc",
+@@ -3495,7 +3501,7 @@ void CWinSystemGbmGLContext::CompleteCB1ConnectorRestore()
+   m_convertedSDRYuv422 = false;
+   m_cb1LimitedRange.reset();
+   m_cb1OrdinaryLimitedRange.reset();
+-  m_cb1LimitedBroadcastRange.reset();
++  m_cb1BroadcastRange.reset();
+   m_hdr10AutoColorFormat.reset();
+   DeferConnectorPreferences();
+ }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLContext.h b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+index 2438a18..618a72b 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLContext.h
+@@ -387,7 +387,7 @@ private:
+   CDVBridgeState m_cb1ConnectorState;
+   bool m_cb1RestoringPreferences{};
+   std::optional<bool> m_cb1LimitedRange, m_cb1OrdinaryLimitedRange;
+-  std::optional<uint64_t> m_cb1LimitedBroadcastRange;
++  std::optional<uint64_t> m_cb1BroadcastRange;
+   std::optional<uint64_t> m_hdr10AutoColorFormat;
+   DVBRIDGE::DiagnosticFailures m_dvSetupFailures;
+   DVBRIDGE::DiagnosticFailures m_dvScreenshotFailures;
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+index 75c6be0..d1beecd 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+@@ -4770,14 +4770,17 @@ bool CWinSystemGbmGLESContext::CaptureCB1ConnectorPreferences()
+     return false;
+   if (!m_cb1LimitedRange)
+   {
+-    m_cb1LimitedRange = RequestedLimitedColor();
++    const auto range = GetColorRange();
++    m_cb1LimitedRange = range == ColorRange::LIMITED;
+     m_cb1OrdinaryLimitedRange = OrdinaryShaderLimitedColor();
+     auto* connector = drm->GetConnector();
+     if (connector && !connector->IsPropertyImmutable("Broadcast RGB").value_or(false))
+     {
+       const auto limited = connector->GetPropertyEnumValue("Broadcast RGB", "Limited 16:235");
+-      if (*m_cb1LimitedRange)
+-        m_cb1LimitedBroadcastRange = limited;
++      if (range == ColorRange::LIMITED)
++        m_cb1BroadcastRange = limited;
++      else if (range == ColorRange::AUTO)
++        m_cb1BroadcastRange = connector->GetPropertyEnumValue("Broadcast RGB", "Automatic");
+       // Deep-color HDR10 can need YCbCr at high pixel clocks. Dolby Vision
+       // keeps its own transport format and never uses this preference.
+       if (limited && m_cb1ConnectorState.Before("Broadcast RGB") &&
+@@ -4801,7 +4804,7 @@ std::optional<bool> CWinSystemGbmGLESContext::TransportLimitedColor() const
+     return false;
+   if (m_dvSelection.hdr10Reference42212) return false;
+   // When the driver owns RGB quantization, give it full-range pixels.
+-  if ((m_sdrConversion || (m_hdrConversion && m_hdr10AutoColorFormat)) &&
++  if ((m_sdrConversion || m_hdrConversion) &&
+       m_cb1ConnectorState.Before("Broadcast RGB"))
+     return false;
+   return m_cb1LimitedRange;
+@@ -4862,8 +4865,11 @@ bool CWinSystemGbmGLESContext::StageCB1ConnectorPreferences(bool restore)
+         !m_cb1ConnectorState.Before("max bpc"))
+       return false;
+   }
++  // RGB quantization is independent of the optional pixel format selector.
++  // Leave packed transports and the SDR Auto policy with their own owners.
++  const bool useRange = m_sdrConversion ? m_cb1LimitedRange.value_or(false) : m_hdrConversion;
+   const bool staged = drm && m_cb1ConnectorState.Stage(*drm, restore,
+-      !exact && (m_sdrConversion || colorFormat) ? m_cb1LimitedBroadcastRange : std::nullopt,
++      !exact && useRange ? m_cb1BroadcastRange : std::nullopt,
+       colorFormat, sdrMaxBpc, sdrFormat ? SDRHDMIAMDGuard(sdrFormat) : 1, nativeGuard) &&
+       (!exact || (m_cb1ConnectorState.Before("max bpc") &&
+           drm->AddProperty(drm->GetConnector(), "max bpc",
+@@ -4896,7 +4902,7 @@ void CWinSystemGbmGLESContext::CompleteCB1ConnectorRestore()
+   m_convertedSDRYuv422 = false;
+   m_cb1LimitedRange.reset();
+   m_cb1OrdinaryLimitedRange.reset();
+-  m_cb1LimitedBroadcastRange.reset();
++  m_cb1BroadcastRange.reset();
+   m_hdr10AutoColorFormat.reset();
+   DeferConnectorPreferences();
+ }
+diff --git a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+index 4be4f4e..7acfdff 100644
+--- a/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
++++ b/xbmc/windowing/gbm/WinSystemGbmGLESContext.h
+@@ -520,7 +520,7 @@ private:
+   CDVBridgeState m_cb1ConnectorState;
+   bool m_cb1RestoringPreferences{};
+   std::optional<bool> m_cb1LimitedRange, m_cb1OrdinaryLimitedRange;
+-  std::optional<uint64_t> m_cb1LimitedBroadcastRange;
++  std::optional<uint64_t> m_cb1BroadcastRange;
+   std::optional<uint64_t> m_hdr10AutoColorFormat;
+   DVBRIDGE::DiagnosticFailures m_dvSetupFailures;
+   DVBRIDGE::DiagnosticFailures m_dvScreenshotFailures;

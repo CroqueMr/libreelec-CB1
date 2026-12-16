@@ -59,7 +59,10 @@ struct CDRMConnector {
  int GetMaxFrlRate() const {return frl;}
  bool HasModeAboveClock(uint32_t clock) const {return highestClock>clock;}
 };
+inline constexpr int QUIRK_NVIDIA_EGL_GBM=2;
 struct CDRMUtils {
+ bool nvidia=false;
+ bool HasQuirk(int q) const {return nvidia && q==QUIRK_NVIDIA_EGL_GBM;}
  virtual ~CDRMUtils()=default;CDRMConnector connector;uint32_t clock=594000;
  bool videoPlane=true,guiPlane=false;
  bool GetVideoPlane() const {return videoPlane;} bool GetGuiPlane() const {return guiPlane;}
@@ -243,8 +246,16 @@ int main() {
  drm->connector.cache.erase("Broadcast RGB");drm->connector.enums.erase("Broadcast RGB");
  w.m_colorRange=2;w.ApplyConnectorProperties();drm->Commit(true);w.RetryConnectorProperties();
  assert(w.UseLimitedColor()); // missing range property requires shader conversion
+ drm->nvidia=true;
+ w.ApplyConnectorProperties();
+ assert(w.m_colorRange==2 && w.GetColorRange()==ColorRange::AUTO);
+ assert(!w.UseLimitedColor() && !drm->pending.count("Broadcast RGB"));
  drm->connector.cache["Broadcast RGB"]=1;
  drm->connector.enums["Broadcast RGB"]={{"Automatic",0},{"Full",1},{"Limited 16:235",2}};
+ w.ApplyConnectorProperties();
+ assert(w.GetColorRange()==ColorRange::LIMITED && drm->pending.at("Broadcast RGB")==2);
+ assert(!w.UseLimitedColor());
+ drm->nvidia=false;
  w.m_colorFormat=5;w.m_contentBits=10;w.m_maxBpc=0;
  assert(w.GetRequestedColorFormat()==ColorFormat::YUV422);
  drm->connector.enums["color format"].erase("YUV 4:2:2");

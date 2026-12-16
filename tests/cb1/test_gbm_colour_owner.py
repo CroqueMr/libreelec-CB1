@@ -46,7 +46,7 @@ def native_owner_program(root):
     members = header[header.index("  static void ApplyColorRangeSetting"):header.index("  // Claim no 3D")]
     depth = re.search(r"^  uint64_t GetEffectiveMaxBpc.*;", header, re.M)[0]
     wide_members = "\n".join(re.search(r"^  [^\n]*\b" + name + r"\b[^;]*;", header, re.M)[0]
-                        for name in ["SDRBT2020DeepColorSupported", "SDRBT2020MaxBpc",
+                        for name in ["GetColorRange", "SDRBT2020DeepColorSupported", "SDRBT2020MaxBpc",
                                      "WantsNativeSDRBT2020", "NativeSDRBT2020Colorspace",
                                      "SupportsSDRHDMIDepth", "GetSDRHDMIFormatUnavailableReason",
                                      "NativeSDRHDMIFormatGuard", "SDRHDMIOutputFormat",
