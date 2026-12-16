@@ -1079,6 +1079,8 @@
     "packages/mediacenter/kodi/cb1-v2/0183-preserve-playback-on-calibration-exit.patch": "01812f4bb9418662df56509f7bf1794fd8f7b88bcb0d73b67930f758995de6a6",
     "packages/mediacenter/kodi/cb1-v2/0184-match-rgb-range-to-hdmi.patch": "5157418516bd6dd37f21bd525aa044480d80758b00ad4eb4e5078c8405fc29ed",
     "packages/mediacenter/kodi/cb1-v2/0185-anchor-bluray-sidecars-to-picture-time.patch": "a607c6e613924adaaf4315391aaaedca59d2635cff9707dfa784eac55e13aab8",
+    "packages/mediacenter/kodi/cb1-v2/0187-restore-window-animations-on-reuse.patch": "c4b8595214b1dabf1572775c1d063b3449722001c74f2f3480ac95b800a2fa87",
+    "tests/cb1/test_dim_window.py": "84ee4719d7d03971b74a41a209e346153bf5f105f8fbf74dbd5f7900b576ece8",
     "packages/mediacenter/kodi/cb1-v2/0179-release-closed-output.patch": "b5ab5e3613c910afdd6bf3f8e0a028cf9798b860398b3e17e6bdadde009940a3",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9022-lldv-effective-plane-opacity.patch": "7540fa0c4c33e807dd81534225c5c2d962c83e4d429d961c9ee1a9e6bf1dac6e",
     "packages/mediacenter/kodi/cb1-v2/0174-describe-master-reference-tv-led-format.patch": "d5f496bdca9f7d69aa168b10e692d35df33445e6d7120341d21adf226fc07b79",

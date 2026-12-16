@@ -1,0 +1,45 @@
+From 16514714319c329299107ce38a88e2a9a6ce3c71 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 20:06:54 +0100
+Subject: [PATCH] guilib: restore animations when reusing the Dim window
+
+Re-enable animations on window init, including windows with no XML
+that skip SetDefaults after a skin reload. Do not start or wait for
+a close animation while animations are disabled.
+
+Adapted from v-lix's pannal/xbmc PR 151 and Lang45's report in
+pannal/CoreELEC issue 145. The init fix is also in Kodi PR 30584.
+
+https://github.com/pannal/xbmc/commit/674be07da5f888a12873072d387dab3b198dd428
+https://github.com/xbmc/xbmc/pull/30584
+---
+ xbmc/guilib/GUIWindow.cpp | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/xbmc/guilib/GUIWindow.cpp b/xbmc/guilib/GUIWindow.cpp
+index d41892b..f2ec7e1 100644
+--- a/xbmc/guilib/GUIWindow.cpp
++++ b/xbmc/guilib/GUIWindow.cpp
+@@ -372,5 +372,7 @@ void CGUIWindow::AfterRender()
+   // the controls rendering after the window has finished it's animation
+   // we call the base class instead of this class so that we can find the change
+-  if (m_closing && !CGUIControlGroup::IsAnimating(ANIM_TYPE_WINDOW_CLOSE))
++  // Animate cannot finish a queued or running fade once animations are disabled.
++  if (m_closing &&
++      (!m_animationsEnabled || !CGUIControlGroup::IsAnimating(ANIM_TYPE_WINDOW_CLOSE)))
+     Close(true);
+ 
+@@ -387,5 +389,5 @@ void CGUIWindow::Close_Internal(bool forceClose /*= false*/, int nextWindowID /*
+                  nextWindowID == WINDOW_FULLSCREEN_GAME);
+ 
+-  if (!forceClose && HasAnimation(ANIM_TYPE_WINDOW_CLOSE))
++  if (!forceClose && m_animationsEnabled && HasAnimation(ANIM_TYPE_WINDOW_CLOSE))
+   {
+     if (!m_closing)
+@@ -568,4 +570,6 @@ void CGUIWindow::OnInitWindow()
+   m_closing = false;
+   m_active = true;
++  // DeInitialize disables animations. Reused windows without XML skip SetDefaults.
++  m_animationsEnabled = true;
+   ResetAnimations();  // we need to reset our animations as those windows that don't dynamically allocate
+                       // need their anims reset. An alternative solution is turning off all non-dynamic
