@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi అప్రమేయం"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HLG ఆధారిత Dolby Visionతో సహా Dolby Vision మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "ప్లేయర్ సమాచారం"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision అనుకూల HDR మ్యాపింగ్"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. అనుకూల మోడ్‌కు TV ప్రొఫైల్ అవసరం. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : అనుకూల HDR మ్యాపింగ్"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ అప్రమేయ ప్లేబ్యాక్"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ మూలాల అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. కొత్త ఫైల్‌లు ఈ అప్రమేయాన్ని ఉపయోగిస్తాయి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం Kodi మూల ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG అప్రమేయ ప్లేబ్యాక్"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "అసలు HLG వీడియో అప్రమేయ ప్లేబ్యాక్ మార్గాన్ని ఎంచుకోండి. ప్లేబ్యాక్ మెనూ ఎంపికలు ప్రస్తుత ఫైల్‌కు మాత్రమే వర్తిస్తాయి. Kodi అప్రమేయం మూల HLG ప్లేబ్యాక్‌ను ఉపయోగిస్తుంది. SDR రెండరింగ్ కాన్ఫిగర్ చేసిన HDR/DV నుంచి SDR లక్ష్యాన్ని ఉపయోగిస్తుంది."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV అవుట్‌పుట్ ఫార్మాట్"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference కోసం ప్రాధాన్య ఫార్మాట్ ఎంచుకోండి. లభ్యత డిస్‌ప్లే, డ్రైవర్, ప్రస్తుత HDMI టైమింగ్‌పై ఆధారపడి ఉంటుంది."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "మెరుగైనది"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "సాధారణం CB1 హెచ్చరికలు, లోపాలు, ముఖ్య ప్లేబ్యాక్, డిస్‌ప్లే ఘటనలను ఉంచుతుంది. మెరుగైనది వివరణాత్మక CB1 నిర్ధారణలను కలిగి ఉంటుంది. Kodi డీబగ్ లాగింగ్ విడిగా నియంత్రించబడుతుంది."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "సాధారణం CB1 హెచ్చరికలు, లోపాలు, ముఖ్య ప్లేబ్యాక్, డిస్‌ప్లే ఘటనలను ఉంచుతుంది. మెరుగైనది వివరణాత్మక CB1 నిర్ధారణలను కలిగి ఉంటుంది. Kodi డీబగ్ లాగ్ నిలిపివేసినా, బఫర్ గడువు ముగిసినప్పుడు Beta extensive రెండరింగ్ క్రమం స్థితిని కూడా నమోదు చేస్తుంది."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID లక్ష్య రంగు వ్యాప్తి చెల్లదు"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : అప్రమేయం"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "రిజల్యూషన్ పెంచేది – 1080p కంటే తక్కువ"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "మూల వీడియో రిజల్యూషన్ ఆధారంగా ఫిల్టర్‌ను ఎంచుకోండి. Kodi అప్రమేయం ప్రస్తుత వీడియో స్కేలింగ్ సెట్టింగ్‌లను ఉంచుతుంది."
 
 msgctxt "#41305"

@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Типово"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Виберіть типовий тракт відтворення джерел Dolby Vision, зокрема Dolby Vision на основі HLG. Нові файли використовують це налаштування. Вибір у меню відтворення діє лише для поточного файла. Типовий режим Kodi використовує нативне відтворення Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Інформація програвача"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Адаптивне відображення HDR"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Адаптивне відображення HDR"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Виберіть типовий тракт відтворення джерел HDR10. Нові файли використовують це налаштування. Вибір у меню відтворення діє лише для поточного файла. Адаптивний режим потребує профілю ТБ. Типовий режим Kodi використовує нативне відтворення Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision: адаптивний HDR-мапінг"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Типове відтворення HDR10+"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Виберіть типовий тракт відтворення джерел HDR10+. Нові файли використовують це налаштування. Вибір у меню відтворення діє лише для поточного файла. Типовий режим Kodi використовує нативне відтворення Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Типове відтворення HLG"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Виберіть типовий тракт відтворення початкового HLG-відео. Вибір у меню відтворення діє лише для поточного файла. Типовий режим Kodi використовує нативне відтворення HLG. Рендеринг SDR використовує налаштовану ціль перетворення HDR/DV у SDR."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "Формат виводу LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Виберіть бажаний формат для Dolby Vision : LLDV Reference. Доступність залежить від дисплея, драйвера й поточних таймінгів HDMI."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Розширений"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Звичайний режим зберігає попередження, помилки та ключові події відтворення й дисплея CB1. Розширений містить детальну діагностику CB1. Журнал налагодження Kodi керується окремо."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Звичайний режим зберігає попередження, помилки та ключові події відтворення й дисплея CB1. Розширений містить детальну діагностику CB1. Beta extensive також записує стан черги рендерингу, коли спливає час очікування буфера, навіть якщо журнал налагодження Kodi вимкнено."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Недійсне цільове охоплення EDID"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Типове Kodi"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Масштабування – нижче 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Виберіть фільтр за роздільністю вихідного відео. Типовий режим Kodi зберігає наявні налаштування масштабування відео."
 
 msgctxt "#41305"

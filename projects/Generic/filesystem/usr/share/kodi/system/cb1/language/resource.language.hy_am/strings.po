@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Լռելյայն"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Ընտրեք Dolby Vision աղբյուրների լռելյայն նվագարկման ուղին, ներառյալ HLG-ի վրա հիմնված Dolby Vision-ը։ Նոր ֆայլերն օգտագործում են այս արժեքը։ Նվագարկման ընտրացանկի ընտրությունները վերաբերում են միայն ընթացիկ ֆայլին։ Kodi-ի լռելյայն ռեժիմն օգտագործում է Kodi-ի բնիկ նվագարկումը։"
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Նվագարկիչի տեղեկություն"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Հարմարվող HDR քարտեզագրում"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Հարմարվող HDR քարտեզագրում"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Ընտրեք HDR10 աղբյուրների լռելյայն նվագարկման ուղին։ Նոր ֆայլերն օգտագործում են այս արժեքը։ Նվագարկման ընտրացանկի ընտրությունները վերաբերում են միայն ընթացիկ ֆայլին։ Հարմարվող ռեժիմը պահանջում է հեռուստացույցի պրոֆիլ։ Kodi-ի լռելյայն ռեժիմն օգտագործում է Kodi-ի բնիկ նվագարկումը։"
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision: հարմարվող HDR մափինգ"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ լռելյայն նվագարկում"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Ընտրեք HDR10+ աղբյուրների լռելյայն նվագարկման ուղին։ Նոր ֆայլերն օգտագործում են այս արժեքը։ Նվագարկման ընտրացանկի ընտրությունները վերաբերում են միայն ընթացիկ ֆայլին։ Kodi-ի լռելյայն ռեժիմն օգտագործում է Kodi-ի բնիկ նվագարկումը։"
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG լռելյայն նվագարկում"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Ընտրեք սկզբնական HLG տեսանյութի լռելյայն նվագարկման ուղին։ Նվագարկման ընտրացանկի ընտրությունները վերաբերում են միայն ընթացիկ ֆայլին։ Kodi-ի լռելյայն ռեժիմն օգտագործում է բնիկ HLG նվագարկումը։ SDR պատկերումն օգտագործում է սահմանված HDR/DV-ից SDR թիրախը։"
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV ելքի ձևաչափ"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Ընտրեք Dolby Vision : LLDV Reference-ի նախընտրելի ձևաչափը։ Հասանելիությունը կախված է էկրանից, դրայվերից և ընթացիկ HDMI ժամանակավորումից։"
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Ընդլայնված"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Սովորական ռեժիմը պահպանում է CB1 զգուշացումները, սխալները և նվագարկման ու ցուցադրման հիմնական իրադարձությունները։ Ընդլայնվածը ներառում է CB1 մանրամասն ախտորոշումը։ Kodi-ի վրիպազերծման մատյանը կառավարվում է առանձին։"
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Սովորական ռեժիմը պահպանում է CB1 զգուշացումները, սխալները և նվագարկման ու ցուցադրման հիմնական իրադարձությունները։ Ընդլայնվածը ներառում է CB1 մանրամասն ախտորոշումը։ Beta extensive-ը նաև գրանցում է արտապատկերման հերթի վիճակը բուֆերի սպասման ժամկետը լրանալիս, նույնիսկ եթե Kodi-ի վրիպազերծման մատյանն անջատված է։"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID թիրախային գունային տիրույթն անվավեր է"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : Լռելյայն"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Լուծաչափի մեծացում – 1080p-ից ցածր"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Ընտրեք զտիչը՝ ըստ աղբյուրի տեսանյութի լուծաչափի։ Kodi-ի լռելյայն ռեժիմը պահպանում է տեսանյութի մասշտաբավորման առկա կարգավորումները։"
 
 msgctxt "#41305"

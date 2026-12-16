@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Alapértelmezett"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Válaszd ki a Dolby Vision-források alapértelmezett lejátszási láncát, beleértve a HLG-alapú Dolby Visiont. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Lejátszási információk"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Adaptív HDR-leképezés"
 
 msgctxt "#40820"
@@ -249,7 +249,7 @@ msgstr "Lejátszási mód"
 
 msgctxt "#40864"
 msgid "Turn off TV tone mapping"
-msgstr "Kapcsold ki a tévé tónusleképezését"
+msgstr "Kapcsold ki a kijelző tónusleképezését"
 
 msgctxt "#40865"
 msgid "HDR10 default playback"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Adaptív HDR-leképezés"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Válaszd ki a HDR10-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. Az adaptív mód TV-profilt igényel. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Adaptív HDR-leképezés"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Alapértelmezett HDR10+-lejátszás"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Válaszd ki a HDR10+-források alapértelmezett lejátszási láncát. Az új fájlok ezt az alapértelmezést használják. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése a Kodi natív lejátszását használja."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Alapértelmezett HLG-lejátszás"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Válaszd ki az eredeti HLG-videók alapértelmezett lejátszási láncát. A lejátszási menü választásai csak az aktuális fájlra érvényesek. A Kodi alapértelmezése natív HLG-lejátszást használ. Az SDR-megjelenítés a beállított HDR/DV–SDR célt használja."
 
 msgctxt "#41133"
@@ -676,8 +676,8 @@ msgid "LLDV output format"
 msgstr "LLDV-kimeneti formátum"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
-msgstr "Válaszd ki a Dolby Vision : LLDV Reference előnyben részesített formátumát. Az elérhetőség a kijelzőtől, az illesztőprogramtól és az aktuális HDMI-időzítéstől függ."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgstr "Válaszd ki a Dolby Vision LLDV Reference előnyben részesített formátumát. Az elérhetőség a kijelzőtől, az illesztőprogramtól és az aktuális HDMI-időzítéstől függ."
 
 msgctxt "#41202"
 msgid "Automatic"
@@ -776,8 +776,12 @@ msgid "Enhanced"
 msgstr "Bővített"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "A Normál megőrzi a CB1 figyelmeztetéseit, hibáit és a fontos lejátszási és kijelzőeseményeket. A Bővített részletes CB1-diagnosztikát is tartalmaz. A Kodi hibakeresési naplózása külön szabályozható."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "A Normál megőrzi a CB1 fontos eseményeit. A Bővített részletes diagnosztikát ad. A Beta kiterjedt ezen felül a Kodi hibakeresési naplózása nélkül is rögzíti a megjelenítési sor állapotát puffer-időtúllépéskor."
+
+msgctxt "#41229"
+msgid "Beta extensive"
+msgstr "Beta kiterjedt"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +916,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Érvénytelen EDID-célgamut"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi alapértelmezése"
 
 msgctxt "#41302"
@@ -924,7 +928,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Felskálázó – 1080p alatt"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "A forrásvideó felbontása alapján válaszd ki a szűrőt. A Kodi alapértelmezése megőrzi a meglévő videóméretezési beállításokat."
 
 msgctxt "#41305"
@@ -1935,9 +1939,125 @@ msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"
 msgstr "Dolby Vision Master Reference formátum"
 
+msgctxt "#43877"
+msgid "Display target"
+msgstr "Kijelző célértéke"
+
+msgctxt "#43878"
+msgid "Enter a peak from 50 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "Adj meg 50 és 10000 nits közötti csúcsfényességet, valamint 0 és 0.5 nits közötti feketeszintet."
+
+msgctxt "#43879"
+msgid "Used for Dolby Vision LLDV and HDR10 LLDV Reference."
+msgstr "A Dolby Vision LLDV és a HDR10 LLDV Reference használja."
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Csúcsfényesség (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Feketeszint (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Cél színgamut"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Nincs beállítva"
+
+msgctxt "#43884"
+msgid "Edit display target"
+msgstr "Kijelző célértékének szerkesztése"
+
+msgctxt "#43885"
+msgid "Stop playback before editing the display target."
+msgstr "Állítsd le a lejátszást a kijelző célértékének szerkesztése előtt."
+
 msgctxt "#43900"
 msgid "Kodi menu output"
 msgstr "Kodi menü kimenete"
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "Menü fehérszintje (nits)"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "Látod a Kodi menüt? Ha nem erősíted meg, az előző kimenet automatikusan visszaáll."
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "Kimenet megtartása"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "Előző kimenet visszaállítása"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "Válaszd ki a Kodi menük kimenetét. A videólejátszás a saját kimenetét használja."
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "A kijelző csatlakozása vagy a képfrissítési gyakoriság éppen változik."
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "A HDR-kimenet ki van kapcsolva a Kodiban."
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "Ez a kimenet a teljes képernyős felület újrarajzolását igényli."
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "A HDR10 nem érhető el ezen a kijelzőn vagy videokimeneten."
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "A kimenet előnézete nem érhető el, vagy lejárt."
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "Ez a kimenet nem érhető el."
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "Állítsd le a lejátszást a menükimenet módosításához."
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "Adj meg egy 80 és 150 nits közötti értéket."
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "A Dolby Vision TV-led nem érhető el a kijelző jelenlegi időzítésénél."
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "A Dolby Vision LLDV nem érhető el a jelenlegi képfrissítési gyakoriságon."
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "Ezen a kijelzőn és kimeneten nincs natív Dolby Vision LLDV formátum."
 
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"

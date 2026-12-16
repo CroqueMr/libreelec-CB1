@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi സ്ഥിരസ്ഥിതി"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HLG അടിസ്ഥാനമാക്കിയുള്ള Dolby Vision ഉൾപ്പെടെ Dolby Vision ഉറവിടങ്ങളുടെ സ്ഥിരസ്ഥിതി പ്ലേബാക്ക് പാത തിരഞ്ഞെടുക്കുക. പുതിയ ഫയലുകൾ ഈ സ്ഥിരസ്ഥിതി ഉപയോഗിക്കും. പ്ലേബാക്ക് മെനുവിലെ തിരഞ്ഞെടുപ്പുകൾ നിലവിലെ ഫയലിന് മാത്രമാണ് ബാധകം. Kodi സ്ഥിരസ്ഥിതി Kodi-യുടെ തനത് പ്ലേബാക്ക് ഉപയോഗിക്കുന്നു."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "പ്ലെയർ വിവരങ്ങൾ"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : അനുകൂല HDR മാപ്പിങ്"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision അനുകൂല HDR മാപ്പിങ്"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 ഉറവിടങ്ങളുടെ സ്ഥിരസ്ഥിതി പ്ലേബാക്ക് പാത തിരഞ്ഞെടുക്കുക. പുതിയ ഫയലുകൾ ഈ സ്ഥിരസ്ഥിതി ഉപയോഗിക്കും. പ്ലേബാക്ക് മെനുവിലെ തിരഞ്ഞെടുപ്പുകൾ നിലവിലെ ഫയലിന് മാത്രമാണ് ബാധകം. അനുകൂല മോഡിന് TV പ്രൊഫൈൽ ആവശ്യമാണ്. Kodi സ്ഥിരസ്ഥിതി Kodi-യുടെ തനത് പ്ലേബാക്ക് ഉപയോഗിക്കുന്നു."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : അനുകൂല HDR മാപ്പിങ്"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ സ്ഥിരസ്ഥിതി പ്ലേബാക്ക്"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ ഉറവിടങ്ങളുടെ സ്ഥിരസ്ഥിതി പ്ലേബാക്ക് പാത തിരഞ്ഞെടുക്കുക. പുതിയ ഫയലുകൾ ഈ സ്ഥിരസ്ഥിതി ഉപയോഗിക്കും. പ്ലേബാക്ക് മെനുവിലെ തിരഞ്ഞെടുപ്പുകൾ നിലവിലെ ഫയലിന് മാത്രമാണ് ബാധകം. Kodi സ്ഥിരസ്ഥിതി Kodi-യുടെ തനത് പ്ലേബാക്ക് ഉപയോഗിക്കുന്നു."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG സ്ഥിരസ്ഥിതി പ്ലേബാക്ക്"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "യഥാർഥ HLG വീഡിയോയുടെ സ്ഥിരസ്ഥിതി പ്ലേബാക്ക് പാത തിരഞ്ഞെടുക്കുക. പ്ലേബാക്ക് മെനുവിലെ തിരഞ്ഞെടുപ്പുകൾ നിലവിലെ ഫയലിന് മാത്രമാണ് ബാധകം. Kodi സ്ഥിരസ്ഥിതി തനത് HLG പ്ലേബാക്ക് ഉപയോഗിക്കുന്നു. SDR റെൻഡറിങ് ക്രമീകരിച്ച HDR/DV മുതൽ SDR വരെയുള്ള ലക്ഷ്യം ഉപയോഗിക്കുന്നു."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV ഔട്ട്പുട്ട് ഫോർമാറ്റ്"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference-നുള്ള അഭികാമ്യ ഫോർമാറ്റ് തിരഞ്ഞെടുക്കുക. ലഭ്യത ഡിസ്പ്ലേ, ഡ്രൈവർ, നിലവിലെ HDMI ടൈമിങ് എന്നിവയെ ആശ്രയിച്ചിരിക്കുന്നു."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "മെച്ചപ്പെടുത്തിയത്"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "സാധാരണം CB1 മുന്നറിയിപ്പുകൾ, പിശകുകൾ, പ്രധാന പ്ലേബാക്ക്, ഡിസ്പ്ലേ സംഭവങ്ങൾ എന്നിവ സൂക്ഷിക്കുന്നു. മെച്ചപ്പെടുത്തിയത് വിശദമായ CB1 ഡയഗ്നോസ്റ്റിക്സ് ഉൾക്കൊള്ളുന്നു. Kodi ഡീബഗ് ലോഗിങ് പ്രത്യേകം നിയന്ത്രിക്കുന്നു."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "സാധാരണം CB1 മുന്നറിയിപ്പുകൾ, പിശകുകൾ, പ്രധാന പ്ലേബാക്ക്, ഡിസ്പ്ലേ സംഭവങ്ങൾ എന്നിവ സൂക്ഷിക്കുന്നു. മെച്ചപ്പെടുത്തിയത് വിശദമായ CB1 ഡയഗ്നോസ്റ്റിക്സ് ഉൾക്കൊള്ളുന്നു. Kodi ഡീബഗ് ലോഗിങ് പ്രവർത്തനരഹിതമായാലും, ബഫറിന്റെ കാത്തിരിപ്പ് സമയപരിധി കഴിയുമ്പോൾ Beta extensive റെൻഡർ ക്യൂവിന്റെ നിലയും രേഖപ്പെടുത്തുന്നു."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID ലക്ഷ്യ വർണ വ്യാപ്തി അസാധു"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : സ്ഥിരസ്ഥിതി"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "അപ്‌സ്‌കെയിലർ – 1080p-യ്ക്ക് താഴെ"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "ഉറവിട വീഡിയോയുടെ റെസല്യൂഷനെ അടിസ്ഥാനമാക്കി ഫിൽട്ടർ തിരഞ്ഞെടുക്കുക. Kodi സ്ഥിരസ്ഥിതി നിലവിലുള്ള വീഡിയോ സ്കെയിലിങ് ക്രമീകരണങ്ങൾ നിലനിർത്തും."
 
 msgctxt "#41305"

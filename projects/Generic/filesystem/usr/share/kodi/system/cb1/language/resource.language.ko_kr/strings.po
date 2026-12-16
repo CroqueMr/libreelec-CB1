@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi 기본값"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HLG 기반 Dolby Vision을 포함한 Dolby Vision 소스의 기본 재생 경로를 선택합니다. 새 파일에는 이 기본값이 사용됩니다. 재생 메뉴의 선택은 현재 파일에만 적용됩니다. Kodi 기본값은 Kodi의 기본 재생 경로를 사용합니다."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "플레이어 정보"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : 적응형 HDR 매핑"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision 적응형 HDR 매핑"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 소스의 기본 재생 경로를 선택합니다. 새 파일에는 이 기본값이 사용됩니다. 재생 메뉴의 선택은 현재 파일에만 적용됩니다. 적응형에는 TV 프로파일이 필요합니다. Kodi 기본값은 Kodi의 기본 재생 경로를 사용합니다."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : 적응형 HDR 매핑"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ 기본 재생"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ 소스의 기본 재생 경로를 선택합니다. 새 파일에는 이 기본값이 사용됩니다. 재생 메뉴의 선택은 현재 파일에만 적용됩니다. Kodi 기본값은 Kodi의 기본 재생 경로를 사용합니다."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG 기본 재생"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "원본 HLG 영상의 기본 재생 경로를 선택합니다. 재생 메뉴의 선택은 현재 파일에만 적용됩니다. Kodi 기본값은 네이티브 HLG 재생을 사용합니다. SDR 렌더링은 설정된 HDR/DV에서 SDR로의 변환 목표를 사용합니다."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV 출력 형식"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference의 선호 형식을 선택합니다. 사용 가능 여부는 디스플레이, 드라이버 및 현재 HDMI 타이밍에 따라 다릅니다."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "상세"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "일반은 CB1 경고, 오류 및 주요 재생·디스플레이 이벤트를 기록합니다. 상세는 자세한 CB1 진단 정보를 포함합니다. Kodi 디버그 로그는 별도로 제어합니다."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "일반은 CB1 경고, 오류 및 주요 재생·디스플레이 이벤트를 기록합니다. 상세는 자세한 CB1 진단 정보를 포함합니다. Beta extensive는 Kodi 디버그 로그를 끈 상태에서도 버퍼 시간 초과 시 렌더링 대기열 상태를 추가로 기록합니다."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "유효하지 않은 EDID 목표 색역"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi 기본값"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "업스케일러 – 1080p 미만"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "소스 영상의 해상도에 따라 필터를 선택합니다. Kodi 기본값은 기존 영상 스케일링 설정을 유지합니다."
 
 msgctxt "#41305"

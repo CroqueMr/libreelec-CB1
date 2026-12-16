@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Rhagosodiad"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Dewiswch y gylched chwarae ragosodedig ar gyfer ffynonellau Dolby Vision, gan gynnwys Dolby Vision sy’n seiliedig ar HLG. Mae ffeiliau newydd yn defnyddio’r rhagosodiad hwn. Mae dewisiadau’r ddewislen chwarae yn berthnasol i’r ffeil gyfredol yn unig. Mae rhagosodiad Kodi yn defnyddio chwarae brodorol Kodi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Gwybodaeth y chwaraewr"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mapio HDR addasol"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Mapio HDR addasol"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Dewiswch y gylched chwarae ragosodedig ar gyfer ffynonellau HDR10. Mae ffeiliau newydd yn defnyddio’r rhagosodiad hwn. Mae dewisiadau’r ddewislen chwarae yn berthnasol i’r ffeil gyfredol yn unig. Mae’r modd addasol angen proffil TV. Mae rhagosodiad Kodi yn defnyddio chwarae brodorol Kodi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Mapio HDR addasol"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "Chwarae HDR10+ rhagosodedig"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Dewiswch y gylched chwarae ragosodedig ar gyfer ffynonellau HDR10+. Mae ffeiliau newydd yn defnyddio’r rhagosodiad hwn. Mae dewisiadau’r ddewislen chwarae yn berthnasol i’r ffeil gyfredol yn unig. Mae rhagosodiad Kodi yn defnyddio chwarae brodorol Kodi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "Chwarae HLG rhagosodedig"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Dewiswch y gylched chwarae ragosodedig ar gyfer fideo HLG gwreiddiol. Mae dewisiadau'r ddewislen chwarae yn berthnasol i'r ffeil gyfredol yn unig. Mae rhagosodiad Kodi yn defnyddio chwarae HLG brodorol. Mae rendro SDR yn defnyddio'r targed HDR/DV i SDR a gyfluniwyd."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "Fformat allbwn LLDV"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dewiswch y fformat a ffefrir ar gyfer Dolby Vision : LLDV Reference. Mae argaeledd yn dibynnu ar y sgrin, y gyrrwr a'r amseriad HDMI presennol."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Estynedig"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Mae Arferol yn cadw rhybuddion CB1, gwallau a digwyddiadau chwarae a sgrin allweddol. Mae Estynedig yn cynnwys diagnosteg CB1 fanwl. Rheolir logio dadfygio Kodi ar wahân."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Mae Arferol yn cadw rhybuddion CB1, gwallau a digwyddiadau chwarae a sgrin allweddol. Mae Estynedig yn cynnwys diagnosteg CB1 fanwl. Mae Beta extensive hefyd yn cofnodi cyflwr y ciw rendro pan ddaw amser aros y byffer i ben, hyd yn oed heb log dadfygio Kodi."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Gamut targed EDID annilys"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Rhagosodiad Kodi"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Uwchraddiwr cydraniad – Islaw 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Dewiswch yr hidlydd ar sail cydraniad y fideo ffynhonnell. Mae rhagosodiad Kodi yn cadw'r gosodiadau graddio fideo presennol."
 
 msgctxt "#41305"

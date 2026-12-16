@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Noklusējums"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Izvēlieties noklusējuma atskaņošanas ķēdi Dolby Vision avotiem, tostarp Dolby Vision uz HLG pamata. Jauniem failiem izmanto šo iestatījumu. Atskaņošanas izvēlnes izvēles attiecas tikai uz pašreizējo failu. Kodi noklusējums izmanto sākotnējo Kodi atskaņošanu."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Atskaņotāja informācija"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Adaptīvā HDR kartēšana"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Adaptīvā HDR kartēšana"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "Izvēlieties noklusējuma atskaņošanas ķēdi HDR10 avotiem. Jauniem failiem izmanto šo iestatījumu. Atskaņošanas izvēlnes izvēles attiecas tikai uz pašreizējo failu. Adaptīvajam režīmam nepieciešams TV profils. Kodi noklusējums izmanto sākotnējo Kodi atskaņošanu."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Adaptīvā HDR kartēšana"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ noklusējuma atskaņošana"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Izvēlieties noklusējuma atskaņošanas ķēdi HDR10+ avotiem. Jauniem failiem izmanto šo iestatījumu. Atskaņošanas izvēlnes izvēles attiecas tikai uz pašreizējo failu. Kodi noklusējums izmanto sākotnējo Kodi atskaņošanu."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG noklusējuma atskaņošana"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Izvēlieties noklusējuma atskaņošanas ķēdi sākotnējam HLG video. Atskaņošanas izvēlnes izvēles attiecas tikai uz pašreizējo failu. Kodi noklusējums izmanto sākotnējo HLG atskaņošanu. SDR renderēšanā izmanto iestatīto HDR/DV uz SDR pārveides mērķi."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV izvades formāts"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Izvēlieties vēlamo formātu Dolby Vision : LLDV Reference. Pieejamība ir atkarīga no displeja, draivera un pašreizējiem HDMI laika parametriem."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Paplašināts"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Parasts saglabā CB1 brīdinājumus, kļūdas un svarīgākos atskaņošanas un displeja notikumus. Paplašināts ietver detalizētu CB1 diagnostiku. Kodi atkļūdošanas žurnālu pārvalda atsevišķi."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Parasts saglabā CB1 brīdinājumus, kļūdas un svarīgākos atskaņošanas un displeja notikumus. Paplašināts ietver detalizētu CB1 diagnostiku. Beta extensive reģistrē arī renderēšanas rindas stāvokli, kad beidzas bufera gaidīšanas laiks, pat ja Kodi atkļūdošanas žurnāls ir izslēgts."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "Nederīga EDID mērķa krāsu gamma"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi noklusējums"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Izšķirtspējas palielināšana – zem 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Atlasiet filtru atbilstoši avota video izšķirtspējai. Kodi noklusējums saglabā esošos video mērogošanas iestatījumus."
 
 msgctxt "#41305"
