@@ -8,6 +8,76 @@ import unittest
 
 @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'),'Set patched Kodi source tree')
 class SettingsPlaybackResizeTests(unittest.TestCase):
+    def test_calibration_exit_keeps_the_video_mode_until_playback_stops(self):
+        from test_native_video_source import TREE, body
+        source = (TREE / 'xbmc/settings/windows/GUIWindowSettingsScreenCalibration.cpp').read_text()
+        exit_handler = body(source, 'case GUI_MSG_WINDOW_DEINIT:')
+        program = r'''
+#include <cassert>
+enum { GUI_MSG_NOTIFY_ALL, WINDOW_SCREEN_CALIBRATION, GUI_MSG_WINDOW_RESIZE };
+enum Mode { GUI_1080P120, FILM_2160P23976 };
+struct CApplicationPlayer {
+  bool playing, video;
+  bool IsPlayingVideo() const { return playing && video; }
+};
+struct CDisplaySettings {
+  int updates = 0;
+  static CDisplaySettings& GetInstance() { static CDisplaySettings d; return d; }
+  void UpdateCalibrations() { ++updates; }
+  Mode GetCurrentResolution() const { return GUI_1080P120; }
+};
+struct Services {
+  CApplicationPlayer player{};
+  bool calibrating = true;
+  Mode mode = FILM_2160P23976;
+  int requests = 0, saves = 0, resizes = 0;
+  template<class T> T* GetComponent() { return &player; }
+  Services* GetSettings() { return this; }
+  Services& GetGfxContext() { return *this; }
+  Services& GetWindowManager() { return *this; }
+  void Save() { ++saves; }
+  void SetCalibrating(bool value) { calibrating = value; }
+  void SetVideoResolution(Mode next, bool force) {
+    assert(!force && !calibrating);
+    ++requests;
+    mode = next;
+  }
+  void SendMessage(int message, int sender, int, int event) {
+    assert(message == GUI_MSG_NOTIFY_ALL && sender == WINDOW_SCREEN_CALIBRATION);
+    assert(event == GUI_MSG_WINDOW_RESIZE && !calibrating);
+    ++resizes;
+  }
+} services;
+struct CServiceBroker {
+  static Services& GetAppComponents() { return services; }
+  static Services* GetSettingsComponent() { return &services; }
+  static Services* GetWinSystem() { return &services; }
+  static Services* GetGUI() { return &services; }
+};
+void closeCalibration() EXIT_HANDLER
+void check(CApplicationPlayer player, bool restore) {
+  services = {};
+  services.player = player;
+  CDisplaySettings::GetInstance().updates = 0;
+  closeCalibration();
+  assert(services.requests == (restore ? 1 : 0));
+  assert(services.mode == (restore ? GUI_1080P120 : FILM_2160P23976));
+  assert(CDisplaySettings::GetInstance().updates == 1);
+  assert(services.saves == 1 && services.resizes == 1 && !services.calibrating);
+}
+int main() {
+  check({true, true}, false); // Video, including paused playback.
+  check({false, true}, true); // Stopped while calibrating.
+  check({true, false}, true); // Audio only.
+  check({false, false}, true);
+}
+'''.replace('EXIT_HANDLER', exit_handler)
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'calibration'
+            subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror', '-x', 'c++',
+                            '-', '-o', str(binary)], input=program, text=True, check=True)
+            subprocess.run([binary], check=True)
+
     def test_playback_resize_never_prompts_or_saves_the_desktop_mode(self):
         from test_native_video_source import body
         source=(Path(os.environ['KODI_NATIVE_SOURCE_TREE'])/
