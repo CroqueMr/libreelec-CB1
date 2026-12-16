@@ -912,7 +912,7 @@
     "tests/cb1/test_sdr_native_fast_path.py": "df31be0cabfabc8c503e33cb53930d8b910e95ef43ec81c1622c3d264d1d496b",
     "tests/cb1/test_sdr_native_surface.py": "f5b8f7af416ec78753bd9565fbe444c6cfea47ecc6d967b36ba7e8f619af0ccd",
     "tests/cb1/test_sdr_output_policy.py": "6a6fa27dff8727e791db5dcca05c384fb1104d98f9dc907ca9e6f490ae72a02b",
-    "tests/cb1/test_sdr_output_restore.py": "7788473733f26ce2d678bbf7b85743186f9f2f37df551295803511d6138094bb",
+    "tests/cb1/test_sdr_output_restore.py": "9a4f9d419c8fbc5e2e6276ce45a239a5737bd90ddf55a22706231383ca6d37f4",
     "tests/cb1/test_sdr_render.py": "6743c46e6c3bc73e3b345b856bec00f6ef5f1415bb05251276ccc68e320c5029",
     "tests/cb1/test_sdr_upconversion.py": "a2976bebb3aac1a9eeb0af2461d335f6dd27fad12ce8e143acfb12b6abc00071",
     "tests/cb1/test_sdr_ycbcr_transport.py": "df64d6e61505e8e50d361123509a1c35479a9216a543cb086c2d9973ff500e63",

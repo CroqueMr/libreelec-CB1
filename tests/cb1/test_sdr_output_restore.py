@@ -55,6 +55,8 @@ struct CServiceBroker{struct Cache{unsigned generation=1;unsigned GetVideoProces
  static Cache& GetDataCacheCore(){static Cache c;return c;}};
 struct DRM{virtual ~DRM()=default;};
 struct CDRMAtomic:DRM{
+ bool activating=false;
+ void SetDVActivationPending(bool pending){activating=pending;}
  bool accept=false;unsigned commits=0,failures=0;
  bool StableDPHDR10Rejected() const { return false; }
  std::map<std::string,uint64_t> request;
@@ -220,9 +222,13 @@ int main(int argc,char**argv){
   assert(w.Prepare() && "Accepted ordinary restore poisoned later playback");
  }else if(scenario=="recovery"){
   w.m_dvOrdinaryFrame=false;w.pending=false;w.m_dvRecoveryPending=true;
+  w.m_dvActivating=true;
+  drm->SetDVActivationPending(true);
   assert(!w.Prepare() && w.m_dvRecoveryPending && w.m_dvState.captured);
+  assert(w.m_dvActivating && drm->activating);
   w.restore=true;
   assert(w.Prepare() && !w.m_dvRecoveryPending && !w.m_dvState.captured);
+  assert(!w.m_dvActivating && !drm->activating);
   assert(w.restores==2 && "Rejected restoration must retry through its original owner");
  }else{
   w.m_dvOrdinaryFrame=false;w.m_dvActivating=true;
