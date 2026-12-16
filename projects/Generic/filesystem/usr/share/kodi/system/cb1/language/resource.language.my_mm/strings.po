@@ -106,7 +106,7 @@ msgid "Kodi Default"
 msgstr "Kodi မူလသတ်မှတ်ချက်"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HLG အခြေခံ Dolby Vision အပါအဝင် Dolby Vision ရင်းမြစ်များအတွက် မူလဖွင့်ခြင်းလမ်းကြောင်းကို ရွေးပါ။ ဖိုင်အသစ်များတွင် ဤသတ်မှတ်ချက်ကို သုံးမည်။ ဖွင့်နေစဉ် မီနူးမှရွေးချယ်မှုသည် လက်ရှိဖိုင်အတွက်သာ ဖြစ်သည်။ Kodi မူလသတ်မှတ်ချက်သည် Kodi ၏ မူရင်းဖွင့်ခြင်းကို သုံးသည်။"
 
 msgctxt "#40816"
@@ -122,7 +122,7 @@ msgid "Player information"
 msgstr "ဖွင့်စက် အချက်အလက်"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : လိုက်လျောညီထွေ HDR မြေပုံချခြင်း"
 
 msgctxt "#40820"
@@ -278,7 +278,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision လိုက်လျောညီထွေ HDR မြေပုံချခြင်း"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 ရင်းမြစ်များအတွက် မူလဖွင့်ခြင်းလမ်းကြောင်းကို ရွေးပါ။ ဖိုင်အသစ်များတွင် ဤသတ်မှတ်ချက်ကို သုံးမည်။ ဖွင့်နေစဉ် မီနူးမှရွေးချယ်မှုသည် လက်ရှိဖိုင်အတွက်သာ ဖြစ်သည်။ လိုက်လျောညီထွေမုဒ်တွင် TV ပရိုဖိုင် လိုအပ်သည်။ Kodi မူလသတ်မှတ်ချက်သည် Kodi ၏ မူရင်းဖွင့်ခြင်းကို သုံးသည်။"
 
 msgctxt "#40876"
@@ -342,7 +342,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : လိုက်လျောညီထွေ HDR မြေပုံချခြင်း"
 
 msgctxt "#40915"
@@ -558,7 +558,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ မူလသတ်မှတ်ဖွင့်ခြင်း"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ ရင်းမြစ်များအတွက် မူလဖွင့်ခြင်းလမ်းကြောင်းကို ရွေးပါ။ ဖိုင်အသစ်များတွင် ဤသတ်မှတ်ချက်ကို သုံးမည်။ ဖွင့်နေစဉ် မီနူးမှရွေးချယ်မှုသည် လက်ရှိဖိုင်အတွက်သာ ဖြစ်သည်။ Kodi မူလသတ်မှတ်ချက်သည် Kodi ၏ မူရင်းဖွင့်ခြင်းကို သုံးသည်။"
 
 msgctxt "#41014"
@@ -638,7 +638,7 @@ msgid "HLG default playback"
 msgstr "HLG မူလသတ်မှတ်ဖွင့်ခြင်း"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "မူရင်း HLG ဗီဒီယိုအတွက် မူလဖွင့်ခြင်းလမ်းကြောင်းကို ရွေးပါ။ ဖွင့်နေစဉ် မီနူးမှရွေးချယ်မှုသည် လက်ရှိဖိုင်အတွက်သာ ဖြစ်သည်။ Kodi မူလသတ်မှတ်ချက်သည် မူရင်း HLG ဖွင့်ခြင်းကို သုံးသည်။ SDR ပုံဖော်ခြင်းသည် သတ်မှတ်ထားသော HDR/DV မှ SDR ပစ်မှတ်ကို သုံးသည်။"
 
 msgctxt "#41133"
@@ -686,7 +686,7 @@ msgid "LLDV output format"
 msgstr "LLDV အထွက်ဖော်မတ်"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference အတွက် ဦးစားပေးဖော်မတ်ကို ရွေးပါ။ ရရှိနိုင်မှုသည် ပြသစက်၊ ဒရိုင်ဘာနှင့် လက်ရှိ HDMI အချိန်သတ်မှတ်ချက်ပေါ် မူတည်သည်။"
 
 msgctxt "#41202"
@@ -786,8 +786,8 @@ msgid "Enhanced"
 msgstr "အသေးစိတ်"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "ပုံမှန်အဆင့်တွင် CB1 သတိပေးချက်၊ အမှားနှင့် အရေးကြီးသော ဖွင့်ခြင်းနှင့် ပြသခြင်းဖြစ်ရပ်များကို မှတ်တမ်းတင်သည်။ အသေးစိတ်အဆင့်တွင် CB1 ချို့ယွင်းချက် စစ်ဆေးရေး အချက်အလက်များ ပါဝင်သည်။ Kodi အမှားရှာမှတ်တမ်းကို သီးခြား ထိန်းချုပ်သည်။"
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "ပုံမှန်အဆင့်တွင် CB1 သတိပေးချက်၊ အမှားနှင့် အရေးကြီးသော ဖွင့်ခြင်းနှင့် ပြသခြင်းဖြစ်ရပ်များကို မှတ်တမ်းတင်သည်။ အသေးစိတ်အဆင့်တွင် CB1 ချို့ယွင်းချက် စစ်ဆေးရေး အချက်အလက်များ ပါဝင်သည်။ Beta extensive သည် Kodi အမှားရှာဖွေမှု မှတ်တမ်း ပိတ်ထားလျှင်ပင် ကြားခံမှတ်ဉာဏ်၏ စောင့်ဆိုင်းချိန် ကုန်ဆုံးသည့်အခါ ပုံဖော်မှုတန်းစီစာရင်း၏ အခြေအနေကိုပါ မှတ်တမ်းတင်သည်။"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -922,7 +922,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID ပစ်မှတ်အရောင်လွှမ်းခြုံမှု မမှန်ကန်ပါ"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi : မူလသတ်မှတ်ချက်"
 
 msgctxt "#41302"
@@ -934,7 +934,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "ရုပ်ထွက်မြှင့်စက် – 1080p အောက်"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "ရင်းမြစ်ဗီဒီယို ရုပ်ထွက်အရည်အသွေးအလိုက် စစ်ထုတ်ကိရိယာကို ရွေးပါ။ Kodi မူလသတ်မှတ်ချက်သည် ရှိပြီးသား ဗီဒီယိုအရွယ်ချိန်သတ်မှတ်ချက်များကို ထိန်းထားသည်။"
 
 msgctxt "#41305"

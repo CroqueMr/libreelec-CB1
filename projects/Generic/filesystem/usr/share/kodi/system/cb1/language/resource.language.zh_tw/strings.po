@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi 預設"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "選擇 Dolby Vision 來源的預設播放路徑，包括以 HLG 為基礎的 Dolby Vision。新檔案使用此預設值。播放選單中的選擇僅適用於目前的檔案。Kodi 預設模式使用 Kodi 原生播放方式。"
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "播放器資訊"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision：自適應 HDR 映射"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision 自適應 HDR 映射"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "選擇 HDR10 來源的預設播放路徑。新檔案使用此預設值。播放選單中的選擇僅適用於目前的檔案。自適應模式需要電視設定檔。Kodi 預設模式使用 Kodi 原生播放方式。"
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision：自適應 HDR 映射"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ 預設播放方式"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "選擇 HDR10+ 來源的預設播放路徑。新檔案使用此預設值。播放選單中的選擇僅適用於目前的檔案。Kodi 預設模式使用 Kodi 原生播放方式。"
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG 預設播放方式"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "選擇原始 HLG 視訊的預設播放路徑。播放選單中的選擇僅適用於目前的檔案。Kodi 預設模式使用原生 HLG 播放。SDR 算繪使用已設定的 HDR/DV 轉 SDR 目標。"
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV 輸出格式"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "選擇 Dolby Vision：LLDV Reference 的偏好格式。可用性取決於顯示裝置、驅動程式及目前 HDMI 時序。"
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "進階"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "一般會記錄 CB1 警告、錯誤及主要播放與顯示事件。進階包含詳細的 CB1 診斷資訊。Kodi 除錯記錄另行控制。"
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "一般會記錄 CB1 警告、錯誤及主要播放與顯示事件。進階包含詳細的 CB1 診斷資訊。Beta extensive 也會在緩衝區等候逾時時記錄算繪佇列的狀態，即使未啟用 Kodi 偵錯記錄。"
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID 目標色域無效"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi 預設"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "放大濾鏡 – 低於 1080p"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "依據來源視訊解析度選擇濾鏡。Kodi 預設保留現有視訊縮放設定。"
 
 msgctxt "#41305"

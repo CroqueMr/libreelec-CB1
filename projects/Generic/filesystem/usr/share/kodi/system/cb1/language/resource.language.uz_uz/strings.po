@@ -96,7 +96,7 @@ msgid "Kodi Default"
 msgstr "Kodi Standart"
 
 msgctxt "#40815"
-msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for Dolby Vision sources, including HLG-based Dolby Vision. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "Dolby Vision manbalari, jumladan HLG asosidagi Dolby Vision uchun standart ijro sxemasini tanlang. Yangi fayllar shu standartdan foydalanadi. Ijro menyusidagi tanlovlar faqat joriy faylga tegishli. Kodi standarti Kodi asl ijrosidan foydalanadi."
 
 msgctxt "#40816"
@@ -112,7 +112,7 @@ msgid "Player information"
 msgstr "Pleyer ma’lumotlari"
 
 msgctxt "#40819"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision : Moslashuvchan HDR xaritalash"
 
 msgctxt "#40820"
@@ -268,7 +268,7 @@ msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision Moslashuvchan HDR xaritalash"
 
 msgctxt "#40870"
-msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10 sources. New files use this default. Playback-menu choices apply only to the current file. Adaptive requires a TV profile. Kodi Default uses native Kodi playback."
 msgstr "HDR10 manbalari uchun standart ijro sxemasini tanlang. Yangi fayllar shu standartdan foydalanadi. Ijro menyusidagi tanlovlar faqat joriy faylga tegishli. Moslashuvchan rejim TV profilini talab qiladi. Kodi standarti Kodi asl ijrosidan foydalanadi."
 
 msgctxt "#40876"
@@ -332,7 +332,7 @@ msgid "Dolby Vision Master Reference"
 msgstr "Dolby Vision Master Reference"
 
 msgctxt "#40914"
-msgid "Dolby Vision : Adaptive HDR Mapping"
+msgid "Dolby Vision Adaptive HDR Mapping"
 msgstr "Dolby Vision: adaptiv HDR xaritalash"
 
 msgctxt "#40915"
@@ -548,7 +548,7 @@ msgid "HDR10+ default playback"
 msgstr "HDR10+ standart ijrosi"
 
 msgctxt "#41013"
-msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi default uses native Kodi playback."
+msgid "Choose the default playback circuit for HDR10+ sources. New files use this default. Playback-menu choices apply only to the current file. Kodi Default uses native Kodi playback."
 msgstr "HDR10+ manbalari uchun standart ijro sxemasini tanlang. Yangi fayllar shu standartdan foydalanadi. Ijro menyusidagi tanlovlar faqat joriy faylga tegishli. Kodi standarti Kodi asl ijrosidan foydalanadi."
 
 msgctxt "#41014"
@@ -628,7 +628,7 @@ msgid "HLG default playback"
 msgstr "HLG standart ijrosi"
 
 msgctxt "#41132"
-msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
+msgid "Choose the default playback circuit for original HLG video. Playback-menu choices apply only to the current file. Kodi Default uses native HLG playback. SDR Rendering uses the configured HDR/DV to SDR target."
 msgstr "Asl HLG video uchun standart ijro sxemasini tanlang. Ijro menyusidagi tanlovlar faqat joriy faylga tegishli. Kodi standarti asl HLG ijrosidan foydalanadi. SDR renderlash sozlangan HDR/DV dan SDR ga o‘girish maqsadidan foydalanadi."
 
 msgctxt "#41133"
@@ -676,7 +676,7 @@ msgid "LLDV output format"
 msgstr "LLDV chiqish formati"
 
 msgctxt "#41201"
-msgid "Choose the format preference for Dolby Vision : LLDV Reference. Availability depends on the display, driver and current HDMI timing."
+msgid "Choose the format preference for Dolby Vision LLDV Reference. Availability depends on the display, driver and current HDMI timing."
 msgstr "Dolby Vision : LLDV Reference uchun afzal formatni tanlang. Mavjudlik ekran, drayver va joriy HDMI vaqt rejimiga bog‘liq."
 
 msgctxt "#41202"
@@ -776,8 +776,8 @@ msgid "Enhanced"
 msgstr "Kengaytirilgan"
 
 msgctxt "#41228"
-msgid "Normal keeps CB1 warnings, errors and key playback and display events. Enhanced includes detailed CB1 diagnostics. Kodi debug logging is controlled separately."
-msgstr "Oddiy rejim CB1 ogohlantirishlari, xatolari hamda asosiy ijro va ekran hodisalarini saqlaydi. Kengaytirilgan rejim batafsil CB1 diagnostikasini o‘z ichiga oladi. Kodi nosozliklarni tuzatish jurnali alohida boshqariladi."
+msgid "Normal keeps key CB1 events. Enhanced adds detailed diagnostics. Beta extensive also records render queue state on buffer timeouts without Kodi debug logging."
+msgstr "Oddiy rejim CB1 ogohlantirishlari, xatolari hamda asosiy ijro va ekran hodisalarini saqlaydi. Kengaytirilgan rejim batafsil CB1 diagnostikasini o‘z ichiga oladi. Beta extensive buferning kutish vaqti tugaganda render navbatining holatini ham yozadi, hatto Kodi sozlash jurnali o‘chirilgan bo‘lsa ham."
 
 msgctxt "#41260"
 msgid "Disable dialogue normalization for Dolby Digital / Dolby Digital Plus"
@@ -912,7 +912,7 @@ msgid "Invalid EDID target gamut"
 msgstr "EDID maqsadli rang qamrovi yaroqsiz"
 
 msgctxt "#41301"
-msgid "Kodi default"
+msgid "Kodi Default"
 msgstr "Kodi standarti"
 
 msgctxt "#41302"
@@ -924,7 +924,7 @@ msgid "Upscaler – Below 1080p"
 msgstr "Kattalashtirgich – 1080p dan past"
 
 msgctxt "#41304"
-msgid "Select the filter based on the source video resolution. Kodi default keeps the existing video scaling settings."
+msgid "Select the filter based on the source video resolution. Kodi Default keeps the existing video scaling settings."
 msgstr "Filtrni manba video aniqligiga qarab tanlang. Kodi standarti mavjud video masshtablash sozlamalarini saqlaydi."
 
 msgctxt "#41305"
