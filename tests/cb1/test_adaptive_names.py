@@ -75,7 +75,8 @@ int main() {
   for(int mode=0;mode<DVBRIDGE_MODE_COUNT;++mode){
     assert(a.L2TrimsDisabled(static_cast<dvbridge_mode>(mode))==
         (mode==DVBRIDGE_MODE_STANDARD || mode==DVBRIDGE_MODE_MASTER_REFERENCE ||
-         mode==DVBRIDGE_MODE_REFERENCE_COMPACT || mode==DVBRIDGE_MODE_PLAYER_LED));
+         mode==DVBRIDGE_MODE_REFERENCE_COMPACT || mode==DVBRIDGE_MODE_PLAYER_LED ||
+         mode==DVBRIDGE_MODE_HDR10_EXPERT));
     assert(!a.L2TrimsDisabled(static_cast<dvbridge_mode>(mode),true));
   }
   a.output=OutputMode::Standard;assert(a.Policy().mode==DVBRIDGE_MODE_REFERENCE_COMPACT);

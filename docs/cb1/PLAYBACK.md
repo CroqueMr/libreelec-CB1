@@ -108,9 +108,10 @@ FEL preference.
 **Master Reference output**, at Expert level, selects YCbCr or IPT-PQc2 transport.
 YCbCr is the default. Profile 5 keeps its direct IPT path in either Master output.
 
-**Disable L2 trims** is an Expert option, off by default, for Reference and Master
-Reference only. It removes outgoing L2 blocks without changing movie pixels or
-source metadata. L8 remains active. Adaptive, AI and HDR conversions ignore it.
+**Disable L2 trims** is an Expert option, off by default. Reference and Master
+Reference omit outgoing L2 blocks. Dolby Vision LLDV Reference and HDR10 LLDV
+Reference exclude L2 when computing the picture. Authored L8 remains available
+and the source metadata stays intact. The setting does not enable CM4 generation.
 
 ## CM2.9 to CM4 metadata
 
