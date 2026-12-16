@@ -1,0 +1,30 @@
+# Source changes by repository
+
+Use [component versions](VERSIONS.md) to reproduce a Generic x86-64 build. Each recipe pins a commit and an archive digest. Branch names help contributors find the current code. They do not select a build.
+
+| Component | Source and reviews | What to change there |
+| --- | --- | --- |
+| CB1 2.2 | [main](https://github.com/CroqueMr/CB1/tree/main) · [115](https://github.com/CroqueMr/CB1/pull/115) · [116](https://github.com/CroqueMr/CB1/pull/116) | FEL reconstruction, colour, trim selection, tone curve execution and the rendering contract |
+| Kodi | [main](https://github.com/CroqueMr/xbmc/tree/main) · [186](https://github.com/CroqueMr/xbmc/pull/186) | Playback, output switching, profile selection, look-ahead, CB1 Studio and its HTTP handlers |
+| libplacebo | [main](https://github.com/CroqueMr/libplacebo/tree/main) · [21](https://github.com/CroqueMr/libplacebo/pull/21) | GPU processing, tone curves and Video Analyzer sampling |
+| FFmpeg | [main](https://github.com/CroqueMr/FFmpeg/tree/main) · [22](https://github.com/CroqueMr/FFmpeg/pull/22) | Decoding, packet metadata and MV-HEVC |
+| libbluray | [main](https://github.com/CroqueMr/libbluray-cb1/tree/main) · [28](https://github.com/CroqueMr/libbluray-cb1/pull/28) | Blu-ray disc and menu handling |
+| LibreELEC Settings | [master](https://github.com/CroqueMr/service.libreelec.settings/tree/master) · [2](https://github.com/CroqueMr/service.libreelec.settings/pull/2) | The provisioned software updater |
+| LibreELEC × CB1 | [integration PRs](https://github.com/CroqueMr/libreelec-CB1/pulls?q=is%3Apr+is%3Amerged) | Recipes, platform configuration, kernel and drivers, packaging, integration tests |
+
+## Reproducing the migration
+
+The [patch ledger](SOURCE-HISTORY.md) links all 180 Kodi and 14 libplacebo inputs to their replacement commits. The reference is [1176510d](https://github.com/CroqueMr/libreelec-CB1/tree/1176510d6e443e415f10431fe6fab99c6da19fae). For Kodi, replay the reference recipe in C locale. For libplacebo, follow its explicit recipe order. Compare paths, bytes, executable modes and link targets against the pinned fork archives. GNU patch wrote 25 Kodi and two libplacebo backup files with the suffix `.orig` during replay. The archives omit these generated backups. All 10,581 Kodi and 255 libplacebo files and links matched. The engine changed three documentation files and the dependency manifest.
+
+FFmpeg and libbluray keep their original archive pins. The merge commits on their main branches have the same trees. The older CB1 snapshot in this repository is still used by historical staging checks. The Generic Kodi build links the separate [cb1-engine package](../../packages/multimedia/cb1-engine/package.mk). The [31 retired engine patches](https://github.com/CroqueMr/libreelec-CB1/tree/1176510d6e443e415f10431fe6fab99c6da19fae/packages/multimedia/cb1-engine/patches) targeted seven older revisions.
+
+## Review and verification
+
+1. Submit each behaviour change to the owning repository. Use a focused label such as `Patch DV`, `Patch HDR`, `Patch TM`, `Patch Studio`, `Patch upscaling`, `Patch i18n`, `Patch UI`, `Patch 3D`, `Patch pilotes`, `Patch perf`, `Patch fix`, `Patch build` or `Docs`.
+2. Link the source review from the integration PR. Update the recipe, the [version inventory](../../config/cb1-versions.json), the [source lock](../../config/cb1-source-lock.json) and the component links together.
+3. Run `python3 scripts/cb1-stage.py --check` and the [integration tests](../../.github/workflows/cb1-source-checks.yml). CI checks the engine against the selected FFmpeg and libplacebo trees before applying the test callback. The legacy ABI probe deliberately uses headers from the earlier libplacebo revision.
+4. For a source-only move, compare the effective files before and after the move. Keep functional changes in their own review. The previous recipe remains available at its original commit.
+
+### Earlier reviews
+
+[Kodi 175](https://github.com/CroqueMr/xbmc/pull/175) is represented by patches 0039–0048. [Kodi 178](https://github.com/CroqueMr/xbmc/pull/178) is represented by 0153 with a follow-up in 0154. External Blu-ray subtitles use the picture-timing work in [550](https://github.com/CroqueMr/libreelec-CB1/pull/550) and [589](https://github.com/CroqueMr/libreelec-CB1/pull/589). The alternative clock in [Kodi 171](https://github.com/CroqueMr/xbmc/pull/171) differs. The reference does not include [Kodi 177](https://github.com/CroqueMr/xbmc/pull/177) or [Kodi 172](https://github.com/CroqueMr/xbmc/pull/172). Assess them separately for seek ordering and output recovery.

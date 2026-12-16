@@ -13,18 +13,37 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/cb1-stage.py"
 
 
 class StagingTests(unittest.TestCase):
-    def test_v2_overlay_inventory_is_locked(self):
+    def test_generic_source_pins_match_the_inventory(self):
         tree = SCRIPT.parents[1]
-        lock = json.loads((tree / 'config/cb1-source-lock.json').read_text())
-        engine = tree / 'packages/multimedia/cb1-engine'
-        revision = re.search(r'^PKG_VERSION="([0-9a-f]{40})"$',
-                             (engine / 'package.mk').read_text(), re.M).group(1)
-        paths = [*(tree / 'packages/mediacenter/kodi/cb1-v2').glob('*.patch'),
-                 *(engine / 'patches' / revision).glob('*.patch'),
-                 *(tree / 'projects/Generic/filesystem/usr/share/kodi/media/cb1').rglob('*')]
-        expected = {p.relative_to(tree).as_posix() for p in paths if p.is_file()}
-        self.assertFalse(expected - lock['integration_files'].keys(),
-                         sorted(expected - lock['integration_files'].keys()))
+        versions = json.loads((tree / "config/cb1-versions.json").read_text())
+        recipes = {
+            "CB1": ("packages/multimedia/cb1-engine", "PKG_VERSION"),
+            "Kodi": ("packages/mediacenter/kodi", "CB1_KODI_SOURCE_COMMIT"),
+            "FFmpeg": ("packages/multimedia/ffmpeg", "CB1_FFMPEG_SOURCE_COMMIT"),
+            "libplacebo": ("packages/addons/addon-depends/multimedia-tools-depends/libplacebo",
+                           "CB1_PLACEBO_SOURCE_COMMIT"),
+            "libbluray": ("packages/multimedia/libbluray", "CB1_BLURAY_SOURCE_COMMIT"),
+        }
+        for component, (path, key) in recipes.items():
+            with self.subTest(component=component):
+                recipe = (tree / path / "package.mk").read_text()
+                version = versions[component]
+                revision = version.get("source_revision") or version["revision"]
+                self.assertRegex(revision, r"^[0-9a-f]{40}$")
+                self.assertIn(f'{key}="{revision}"', recipe.splitlines())
+                if component in ("Kodi", "libplacebo"):
+                    self.assertNotIn("post_unpack()", recipe)
+        engine = tree / recipes["CB1"][0]
+        self.assertFalse(list((engine / "patches" / versions["CB1"]["revision"]).glob("*.patch")))
+        self.assertFalse(list((tree / recipes["Kodi"][0] / "cb1-v2").glob("*.patch")))
+        self.assertFalse(list((tree / recipes["libplacebo"][0]).glob("cb1-*.patch")))
+
+    def test_generic_media_inventory_is_locked(self):
+        tree = SCRIPT.parents[1]
+        lock = json.loads((tree / "config/cb1-source-lock.json").read_text())
+        media = tree / "projects/Generic/filesystem/usr/share/kodi/media/cb1"
+        expected = {p.relative_to(tree).as_posix() for p in media.rglob("*") if p.is_file()}
+        self.assertFalse(expected - lock["integration_files"].keys())
 
     def test_kodi_patch_inventory_matches_its_owners(self):
         tree = SCRIPT.parents[1]
