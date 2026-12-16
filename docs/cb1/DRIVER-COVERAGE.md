@@ -63,8 +63,7 @@ Intel DP converters remain subject to their native protocol validation.
 AMD DV remains limited to its explicit display-engine allowlist. Vega M is a
 separate supported DCE11.22 path. DCN4.01/4.2/4.2B reuse verified native neutral
 color-block programming; physical RX9000 output remains unqualified.
-Discrete Polaris/Vega are outside the general DV allowlist, apart from the narrow experimental RX 550 Lexa route. Native HDR admission is separate from
-the custom DV allowlist.
+The experimental DCE 11.2 route covers the RX 550 (1002:699f) and RX 540X (1002:6987). Other discrete Polaris and Vega devices are outside the general DV allowlist. Native HDR uses independent admission checks.
 
 R620 uses matched 620.73.04 modules, firmware and userspace. Its native depth
 ceiling is 12 bits; EDID and bandwidth still gate selection. This can also raise

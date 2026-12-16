@@ -134,11 +134,18 @@ int main(void){
     assert(s.timing.pixel_encoding==PIXEL_ENCODING_RGB &&
            s.timing.display_color_depth==COLOR_DEPTH_888);
     mode.clock=297000;
-    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==-EOPNOTSUPP);
+    s.timing.pix_clk_100hz=2970000;
+    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==0);
     mode.clock=296703;
     mode.vic=95;
-    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==-EOPNOTSUPP);
+    mode.refresh=30;
+    s.timing.pix_clk_100hz=2967030;
+    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==0);
+    ctx.asic_id.chip_id=0x6987;
+    assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==0);
+    ctx.asic_id.chip_id=0x699f;
     mode.vic=93;
+    mode.refresh=24;
     state.lldv_format=AMDGPU_LLDV_RGB10_LAB;
     assert(amdgpu_dm_dv_configure_stream(&s,&state,&mode)==-EOPNOTSUPP);
     {
@@ -173,8 +180,12 @@ int main(void){
                 assert(amdgpu_dm_dv_configure_stream(&native_stream, &native_state, &mode) == -EOPNOTSUPP);
                 native_ctx.asic_id.chip_id = 0x699f;
                 mode.clock = 297000;
-                assert(amdgpu_dm_dv_configure_stream(&native_stream, &native_state, &mode) == -EOPNOTSUPP);
+                native_stream = s;
+                native_stream.ctx = &native_ctx;
+                native_stream.timing.pix_clk_100hz = 2970000;
+                assert(amdgpu_dm_dv_configure_stream(&native_stream, &native_state, &mode) == 0);
                 mode.clock = 296703;
+                native_stream.timing.pix_clk_100hz = 2967030;
             }
             {
                 struct dc_stream_state y444 = s;

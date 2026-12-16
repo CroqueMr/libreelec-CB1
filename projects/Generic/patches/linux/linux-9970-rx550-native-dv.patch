@@ -9,14 +9,15 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
 
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
-@@ -25,6 +25,18 @@
+@@ -25,6 +25,19 @@
  module_param_named(dv_lldv, dv_lldv, bool, 0444);
  MODULE_PARM_DESC(dv_lldv, "Legacy CB1 parameter; LLDV is selected per HDMI connector");
  
 +static bool dv_rx550(const struct dc_context *ctx)
 +{
 +	return ctx && ctx->dce_version == DCE_VERSION_11_2 &&
-+		ctx->asic_id.chip_id == 0x699f; /* Polaris12 / Lexa */
++		(ctx->asic_id.chip_id == 0x699f ||	/* RX 550 */
++		 ctx->asic_id.chip_id == 0x6987);	/* RX 540X */
 +}
 +
 +static bool dv_rx550_mode(const struct drm_display_mode *mode)
@@ -28,7 +29,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  static bool dv_display_supported(enum dce_version version)
  {
  	/* Explicit families, not a >= comparison that enables unknown hardware. */
-@@ -50,8 +62,9 @@
+@@ -50,8 +63,9 @@
  {
  	struct amdgpu_device *adev = drm_to_adev(connector->base.dev);
  
@@ -40,7 +41,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  	const bool hdmi = connector->base.connector_type == DRM_MODE_CONNECTOR_HDMIA &&
  		connector->dc_link &&
  		connector->dc_link->connector_signal == SIGNAL_TYPE_HDMI_TYPE_A;
-@@ -72,7 +85,7 @@
+@@ -72,7 +86,7 @@
  			drm_object_attach_property(&connector->base.base,
  					connector->dv_standard_property, 0);
  	}
@@ -49,7 +50,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  		static const struct drm_prop_enum_list formats[] = {
  			{ 0, "Off" },
  			{ 1, "YCbCr 4:2:2 10 bits forced" },
-@@ -214,10 +227,11 @@
+@@ -214,10 +228,11 @@
  	struct dc_info_packet avi_packet, vsp_packet;
  	u8 wire[HDMI_INFOFRAME_SIZE(DOLBY_VENDOR)];
  	const bool lldv = state->lldv_format != 0;
@@ -63,7 +64,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  		.sink_standard = lldv ? lldv_sink_supported(&caps, mode) :
  			dv_sink_supported(&caps, mode),
  		.hdmi = stream->signal == SIGNAL_TYPE_HDMI_TYPE_A &&
-@@ -239,6 +253,8 @@
+@@ -239,6 +254,8 @@
  
  	if (!link.requested)
  		return 0;
@@ -72,7 +73,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  	if (state->hdr10_deep_color || (lldv && (state->dv_standard ||
  	    state->lldv_format != 1 || state->base.hdr10plus_metadata)))
  		return -EINVAL;
-@@ -302,7 +318,7 @@
+@@ -302,7 +319,7 @@
  	stream->output_color_space = COLOR_SPACE_SRGB;
  	stream->out_transfer_func.type = TF_TYPE_BYPASS;
  	stream->out_transfer_func.tf = TRANSFER_FUNCTION_LINEAR;
@@ -81,7 +82,7 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  	stream->qs_bit = 1;
  	return 0;
  }
-@@ -448,13 +464,15 @@
+@@ -448,13 +465,15 @@
  		    dm->freesync_config.state == VRR_STATE_ACTIVE_VARIABLE ||
  		    cs->ctm || cs->gamma_lut || cs->degamma_lut || cs->vrr_enabled ||
  		    cs->async_flip || !dv_identity_tf(dm->regamma_tf) ||
@@ -187,12 +188,13 @@ extends CB1's existing Vega M path and keeps the other DCE routes unchanged.
  			dce_ipp_reset_dv(dc->res_pool->ipps[i]);
  		xfm = dc->res_pool->transforms[i];
  		xfm->funcs->transform_reset(xfm);
-@@ -3194,6 +3203,8 @@
+@@ -3194,6 +3203,9 @@
  
  	/* Moved programming gamma from dc to hwss */
  	if (dc->ctx->dce_version == DCE_VERSION_11_22 ||
 +			(dc->ctx->dce_version == DCE_VERSION_11_2 &&
-+			 dc->ctx->asic_id.chip_id == 0x699f) ||
++			 (dc->ctx->asic_id.chip_id == 0x699f ||
++			  dc->ctx->asic_id.chip_id == 0x6987)) ||
  			pipe_ctx->plane_state->update_bits.full_update ||
  			pipe_ctx->plane_state->update_bits.in_transfer_func_change ||
  			pipe_ctx->plane_state->update_bits.gamma_change)
