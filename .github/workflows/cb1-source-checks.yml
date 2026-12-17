@@ -27,8 +27,8 @@ jobs:
           CB1_MINISIGN_TEST: /usr/bin/minisign
           CB1_SODIUM_PREFIX: /usr
         run: |
-          # Preserve unittest discovery, including module-level skips.
-          printf 'test_%s*.py\0' {a..z} '[!a-z]' |
+          # Group existing modules by the first two letters after test_.
+          find tests/cb1 -name 'test_*.py' -printf '%.7f*\0' | sort -zu |
             xargs -0 -P4 -n1 python3 -m unittest discover -q -s tests/cb1 -p
       - name: Test circuit defaults and curve migration
         run: |
