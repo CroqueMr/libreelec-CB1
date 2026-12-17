@@ -12,6 +12,7 @@ class PascalLldv(unittest.TestCase):
         native = self.native('src/nvidia-modeset/kapi/src/nvkms-kapi.c',
                              'ConfigureCb1VsifOutput')
         root = Path(os.environ['CB1_PASCAL_SOURCE'])
+        cb1 = (root/'src/common/inc/nvkms-cb1-vsif.h').read_text().replace('#include "nvtypes.h"', '')
         vsif = (root/'src/common/inc/nvkms-dv-vsif.h').read_text().replace('#include "nvtypes.h"', '')
         self.run_c(r'''
 #include <assert.h>
@@ -23,12 +24,11 @@ typedef unsigned NvU32;typedef unsigned char NvU8;typedef int NvBool;
 #define FALSE 0
 enum NvKmsOutputTf {NVKMS_OUTPUT_TF_NONE,NVKMS_OUTPUT_TF_PQ};
 enum {NVKMS_INFOFRAME_EOTF_ST2084=2};
-enum {NVKMS_OUTPUT_COLORIMETRY_DEFAULT,NVKMS_OUTPUT_COLORIMETRY_BT2100};
+enum {NVKMS_OUTPUT_COLORIMETRY_DEFAULT,NVKMS_OUTPUT_COLORIMETRY_BT2100,NVKMS_OUTPUT_COLORIMETRY_BT709};
 enum {NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_RGB,
- NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422};
+ NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr422,NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr444};
 enum {NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL,NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED};
-struct NvKmsCb1Vsif {NvU32 payloadSize;NvU8 payload[27];NvBool disableDithering,hdr10Packed422;};
-static NvBool nvCb1VsifValid(const struct NvKmsCb1Vsif*p){return p->payloadSize>=3 && p->payloadSize<=27;}
+''' + cb1 + r'''
 struct NvKmsKapiHeadModeSetConfig {
  struct NvKmsCb1Vsif hdmiVsifMetadata;unsigned colorBpc,colorimetry,numDisplays;
  int strictDeepOutput;struct {int enabled,eotf;}hdrInfoFrame,hdr10plus;
