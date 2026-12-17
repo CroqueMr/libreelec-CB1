@@ -28,21 +28,6 @@ class PlayerLedInfoTests(unittest.TestCase):
 
 bool InfoValueFits(const std::string& text) { return text.size() < 36; }
 
-extern "C" bool dvbridge_creative_cm4_coefficients(dvbridge_cm4_coefficients* out,
-    const dvbridge_creative_plan* plan)
-{
-  *out={}; out->sop[0]=plan->cm4_weight==2 ? 1 : 1.25;
-  out->sop[2]=1; out->chroma_base=out->saturation_gain=1;
-  out->mid_exponent=plan->cm4_weight==2 ? 1 : plan->cm4_weight;
-  out->detail_mix=plan->cm4_weight==2 ? .0375 : 0;
-  if (plan->cm4_weight==3)
-  {
-    out->saturation_gain=1.1;
-    out->clip_strength=.1;
-  }
-  return true;
-}
-
 std::string LldvTrimText(unsigned levels, unsigned groups) TRIM_TEXT
 
 int main()
@@ -195,14 +180,18 @@ int main()
 
   plan.backend=DVBRIDGE_CREATIVE_CM4; plan.cmv40_status=CB1_CMV40_EXISTING;
   plan.applied_levels=(1u<<1)|(1u<<3)|(1u<<8);
-  plan.l8_coverage.applied=0xdf; plan.l8_coverage.preserved=32; plan.cm4_weight=1.5;
+  plan.l8_coverage.present=0x3ff;
+  plan.l8_coverage.applied=1u|(1u<<6);
   connector.active=LldvFormat::Y422_12;
   packed.format=LldvFormat::Y422_12;
   output=outputFor(CB1_MASTER_READY,id,id,false);
   assert(output && output->bits==12 && !output->lldv->cm4Appended);
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · SOP · Mid");
-  plan.cm4_weight=2; // Only the Tone Detail coefficient is non-neutral.
-  plan.l8_coverage.present=0x3ff;
+  // Clip below the target and opposing Mid trims can be present but inactive.
+  plan.l8_coverage.applied=1u;
+  output=outputFor(CB1_MASTER_READY,id,id,false);
+  assert(output && LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · SOP");
+  plan.l8_coverage.applied=0;
   output=outputFor(CB1_MASTER_READY,id,id,false);
   assert(output && LldvTrimText(output->creativeApplied,output->lldv->trimGroups).empty());
   plan.l8_coverage.applied|=1u<<5; // Confirmed by the renderer after the spatial pass.
@@ -214,18 +203,17 @@ int main()
                             Trims::Detail)=="L8 · Tone Detail +4");
   // A replacement mapping retained only L8 colour, but other coefficients
   // are still present in the authored metadata used to build the plan.
-  plan.cm4_weight=3;
   plan.l8_coverage.applied=1u<<4;
   plan.l8_coverage.preserved=plan.l8_coverage.present & ~plan.l8_coverage.applied;
   output=outputFor(CB1_MASTER_READY,id,id,false);
   assert(output && output->lldv->trimGroups==Trims::Colour);
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · Colour");
 
-  plan.l8_coverage.applied=(1u<<1)|(1u<<3)|(1u<<6)|(1u<<7);
+  plan.l8_coverage.applied=(1u<<6)|(1u<<7);
   output=outputFor(CB1_MASTER_READY,id,id,false);
   assert(output && output->lldv->trimGroups==(Trims::Mid | Trims::Clip));
 
-  plan.cm4_weight=1.5; plan.l8_coverage.applied=0xdf;
+  plan.l8_coverage.applied=1u|(1u<<6);
   output=outputFor(CB1_MASTER_READY,id,id,false);
   source.output=*output; source.cm4=true;
   for (unsigned profile : {5u,7u,8u})
