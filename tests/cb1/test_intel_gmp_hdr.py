@@ -69,10 +69,17 @@ static bool warning(void*d,bool r){(void)d;return r;}
 #define drm_WARN_ON(d,r) warning(d,r)
 #define drm_dbg_kms(...) ((void)0)
 static u32 registers[0x70000/4];static unsigned read_count,write_count;
+/* Snapshot the packet at the header write, before later writes can hide a stale payload. */
+static unsigned packet_base;
+static u8 latched[VIDEO_DIP_ASYNC_DATA_SIZE];
+static unsigned packet_size=VIDEO_DIP_DATA_SIZE;
 static u32 intel_de_read(struct intel_display*d,intel_reg_t r)
 {(void)d;assert(r<0x70000&&!(r&3));read_count++;return registers[r/4];}
 static void intel_de_write(struct intel_display*d,intel_reg_t r,u32 v)
-{(void)d;assert(r<0x70000&&!(r&3));registers[r/4]=v;write_count++;}
+{
+ (void)d;assert(r<0x70000&&!(r&3));registers[r/4]=v;write_count++;
+ if(r==packet_base)memcpy(latched,&registers[r/4],packet_size);
+}
 static void intel_de_posting_read(struct intel_display*d,intel_reg_t r){(void)intel_de_read(d,r);}
 static u32 g4x_infoframe_enable(unsigned t){(void)t;return 0;}
 static void assert_hdmi_transcoder_func_disabled(struct intel_display*d,enum transcoder t){(void)d;(void)t;}
@@ -93,15 +100,20 @@ int main(void){
  port_fixture.write_infoframe=hsw_write_infoframe;port_fixture.infoframes_enabled=hsw_infoframes_enabled;
  union hdmi_infoframe f={0};assert(!hdmi_drm_infoframe_init(&f.drm));
  f.drm.eotf=HDMI_EOTF_SMPTE_ST2084;f.drm.max_fall=0x1234;f.drm.max_cll=0xabcd;
- for(int gen=9;gen<=12;gen+=3)for(int trans=0;trans<3;trans++){
+ const int generations[]={20,12,9};
+ for(unsigned g=0;g<ARRAY_SIZE(generations);g++)for(int trans=0;trans<3;trans++){
+  int gen=generations[g];
   display_fixture.version=gen;s.cpu_transcoder=trans;
   f.drm.eotf=gen==9&&trans==2?HDMI_EOTF_BT_2100_HLG:HDMI_EOTF_SMPTE_ST2084;
   s.infoframes.enable=intel_hdmi_infoframe_enable(HDMI_INFOFRAME_TYPE_DRM);
-  memset(registers,0,sizeof(registers));intel_write_infoframe(&e,&s,HDMI_INFOFRAME_TYPE_DRM,&f);
-  unsigned base=(gen==9?0x602e0:0x60440)+trans*0x1000;
+  memset(registers,0,sizeof(registers));
+  packet_base=(gen==9?0x602e0:0x60440)+trans*0x1000;
+  memset(latched,0xff,sizeof(latched));
+  intel_write_infoframe(&e,&s,HDMI_INFOFRAME_TYPE_DRM,&f);
   unsigned ctl=0x60200+trans*0x1000;
   u32 want=gen==9?BIT(4):BIT(28);assert(registers[ctl/4]==want);
-  u8 hardware[32];memcpy(hardware,&registers[base/4],32);
+  u8 hardware[32];memcpy(hardware,&registers[packet_base/4],32);
+  assert(!memcmp(latched,hardware,packet_size));
   assert(hardware[0]==0x87&&hardware[1]==1&&hardware[2]==26&&hardware[3]==0);
   assert(hardware[5]==f.drm.eotf);
   assert(hardware[27]==0xcd&&hardware[28]==0xab&&hardware[29]==0x34&&hardware[30]==0x12);
@@ -113,11 +125,30 @@ int main(void){
   if(gen==9){
    s.infoframes.drm=f;write_count=0;
    intel_hdmi_fastset_infoframes(&e,&s,&conn);assert(!write_count);
-   registers[base/4]=0x010a; // A foreign inherited GMP is not HDR10.
+   registers[packet_base/4]=0x010a; // A foreign inherited GMP is not HDR10.
    assert(intel_hdmi_infoframes_enabled(&e,&s)==intel_hdmi_infoframe_enable(HDMI_PACKET_TYPE_GAMUT_METADATA));
+  }
+  if(gen==20){
+   /* Same timing, new HDR metadata. The first header must latch the new MaxCLL. */
+   s.infoframes.drm=f;
+   s.infoframes.drm.drm.max_cll=1000;
+   intel_hdmi_fastset_infoframes(&e,&s,&conn);
+   assert(latched[27]==0xe8&&latched[28]==0x03);
+   assert(!memcmp(latched,&registers[packet_base/4],packet_size));
+   s.infoframes.enable=0;
+   intel_hdmi_fastset_infoframes(&e,&s,&conn);
+   assert(!(registers[ctl/4]&want));
   }
   hsw_set_infoframes(&e,false,&s,&conn);assert(!registers[ctl/4]);
  }
+ /* A short DP Adaptive-Sync packet must also latch zeroed ECC padding. */
+ display_fixture.version=20;s.cpu_transcoder=TRANSCODER_A;s.has_hdmi_sink=false;
+ packet_base=0x60484;packet_size=VIDEO_DIP_ASYNC_DATA_SIZE;
+ u32 as_sdp[3]={0x00072200,0x12345678,0x00112233};
+ memset(&registers[packet_base/4],0xff,packet_size);
+ hsw_write_infoframe(&e,&s,DP_SDP_ADAPTIVE_SYNC,as_sdp,sizeof(as_sdp));
+ assert(!memcmp(latched,as_sdp,sizeof(as_sdp)));
+ for(unsigned i=sizeof(as_sdp);i<packet_size;i++)assert(latched[i]==0);
  /* Native DP/LSPCON still owns GMP; do not alias it to HDMI DRM. */
  display_fixture.version=9;s.has_hdmi_sink=false;s.cpu_transcoder=TRANSCODER_A;
  memset(registers,0,sizeof(registers));u8 payload[32];memset(payload,0x39,sizeof(payload));
