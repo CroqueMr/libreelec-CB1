@@ -44,7 +44,7 @@
   },
   "CB1": {
     "version": "2.2",
-    "revision": "1fc713178e8442e6d05fe517bf9333a99bbd8543",
+    "revision": "41f7a199db244ec4f6220d25d570b44dc35cea99",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
