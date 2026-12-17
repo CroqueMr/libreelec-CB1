@@ -186,6 +186,13 @@
       "drivers/net/wireless/mediatek/mt76/mt792x.h": "Keep the active MT7925 association owner on the shared PHY."
     }
   },
+  "projects/Generic/patches/linux/0105-drm-i915-dip-write-header-last.patch": {
+    "summary": "Backport Linux 05a8c5ba73a4 to write Intel display packet headers last",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Program the complete DIP payload and ECC padding before the header on the shared i915 and Xe display path."
+    }
+  },
   "projects/Generic/patches/linux/linux-9900-00-drivers__gpu__drm__i915__display__intel_atomic.c.patch": {
     "summary": "Expose the validated Dolby Vision connector control",
     "component": "linux",
