@@ -28,7 +28,7 @@
     "version": "7.387.0",
     "revision": "275f7dea27924cdd34ab2e6c20e448b6bc4fab65",
     "modified": true,
-    "source_revision": "6012b937dedac7cf62712851d52a7ee66e900673"
+    "source_revision": "b6c3e046759ff58625280284b55eb6019c2b81b9"
   },
   "Mesa": {
     "version": "26.3.0",
@@ -44,7 +44,7 @@
   },
   "CB1": {
     "version": "2.2",
-    "revision": "fdb9952530c77c13c602b0f83ce279f521893435",
+    "revision": "1fc713178e8442e6d05fe517bf9333a99bbd8543",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
