@@ -17,7 +17,7 @@
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "1d7820275d5317a80cd778cc765c5dcc00212a115af00b644f786fff109c2b4e",
     "README.md": "bc881c9f2de5a58fe640b3eb37b58b9d6126ef72ee4bff9d122b06582de27ae8",
-    "config/cb1-patch-index.json": "a3c9d7672a30097e17fad7923610507cb236adb1c5c882c0cf66b6c0b6778645",
+    "config/cb1-patch-index.json": "7bb05e7111c6dab1828310fde086002affc4549da0c5f6e1fa8514d0ca5de867",
     "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
     "config/cb1-release/R1.4.1/cb1-update-build.json": "108775902566e650b88b7044fdbe9c9a8e54289a6fe31727aa690793d0663622",
@@ -846,9 +846,9 @@
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9016-static-hdr-displayport.patch": "5c08fa72b498a8cc58e07608156b772620edd8305915e54389409569ae771e31",
     "projects/Generic/patches/linux/linux-9993-amd-displayport-hdr10.patch": "a235298f049343965802ff57540af74ff38522fa778b564adad1aae20aa12179",
     "projects/Generic/patches/linux/linux-9994-intel-displayport-hdr10-depth.patch": "4764c5696e6d4d857fd7acb8264a676c6cdfbe648740d5e07868bb0019ccfe9f",
-    "projects/Generic/patches/linux/linux-9995-nvidia-rtx5090-fbdev-flip-deadlock.patch": "d788c9d5f7c3dd64f7e6667e89ae5b249f0ec78e5e646b197d8484c3de41e8a0",
+    "projects/Generic/patches/linux/linux-9995-nvidia-blackwell-fbdev-flip-deadlock.patch": "343a807ffe58f48f09e725f0f27d164f47c66fec6f14c2da0cb820d03dfcddf9",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9018-displayport-hdr10-link-check.patch": "90e954edbe98f8f3d71361f5b87e322aa4751fd4719da14a0abd88050414aa99",
-    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9019-rtx5090-cp-flip-deadlock.patch": "c0497b4332c8622cbe3984de4efe45d0b4383d893d30e9e14cb407de45b735f7",
+    "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9019-blackwell-cp-flip-deadlock.patch": "71b9ced6213b86275cdac239c529bed3d8cb156e323478fde0f001365b89a3d1",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9020-tv-led-fixed-refresh.patch": "69092679b6aa8d9b27752b1d39010db788847075cf5b33b82229630824c78f56",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9021-tv-led-underscan.patch": "08c05881e4c1c2aa72708bd8a1ecddedc34e3a3fd8a4244099351569a5dc1304",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9017-displayport-hdr10-link-check.patch": "ee17eef2e88a7633aca8b05e9c68edc8bb2f68e0dbf671da654aba1807146186",
@@ -864,7 +864,8 @@
     "tests/cb1/test_dim_window.py": "84ee4719d7d03971b74a41a209e346153bf5f105f8fbf74dbd5f7900b576ece8",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9022-lldv-effective-plane-opacity.patch": "7540fa0c4c33e807dd81534225c5c2d962c83e4d429d961c9ee1a9e6bf1dac6e",
     "docs/cb1/SOURCES.md": "662eb82bd81e189c1c0239d0dbf427a7752c4e47a31f26365ec74e38aafe8701",
-    "docs/cb1/SOURCE-HISTORY.md": "d8d95f7834405a3cba97bae0ac70a89ee5a73aa793f3e56c62d72853e3be0653"
+    "docs/cb1/SOURCE-HISTORY.md": "d8d95f7834405a3cba97bae0ac70a89ee5a73aa793f3e56c62d72853e3be0653",
+    "tests/cb1/test_nvidia_blackwell_flip.py": "d38108d81f87d986ce45538b4b71b04fa0885f9014c9643a064c9446380e8c33"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
