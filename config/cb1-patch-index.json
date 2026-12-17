@@ -2518,10 +2518,11 @@
       "drivers/gpu/drm/i915/display/intel_dp.c": "Try guarded deep-color formats before accepting a link configuration."
     }
   },
-  "projects/Generic/patches/linux/linux-9995-nvidia-rtx5090-fbdev-flip-deadlock.patch": {
-    "owner": "Prevent the RTX 5090 fbdev worker from blocking flip completion.",
+  "projects/Generic/patches/linux/linux-9995-nvidia-blackwell-fbdev-flip-deadlock.patch": {
+    "owner": "Prevent the NVIDIA Blackwell fbdev worker from blocking flip completion.",
     "files": {
-      "drivers/gpu/drm/clients/drm_fbdev_helper.c": "Use the existing atomic plane and CRTC locks without the outer config mutex on RTX 5090."
+      "drivers/gpu/drm/clients/drm_fbdev_helper.c": "Use the existing atomic plane and CRTC locks without the outer config mutex on NVIDIA Blackwell.",
+      "include/drm/drm_cb1_nvidia.h": "Share the GB20x PCI device list with the NVIDIA DRM protection worker."
     }
   },
   "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9016-static-hdr-displayport.patch": {
@@ -2549,8 +2550,8 @@
       "src/nvidia-modeset/src/nvkms-hdmi.c": "Require the sink VSC extended colorimetry capability for guarded DP HDR10."
     }
   },
-  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9019-rtx5090-cp-flip-deadlock.patch": {
-    "owner": "Prevent the RTX 5090 NVIDIA protection worker from blocking flip completion.",
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9019-blackwell-cp-flip-deadlock.patch": {
+    "owner": "Prevent the NVIDIA Blackwell protection worker from blocking flip completion.",
     "files": {
       "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Wait for the connection lock with the global mutex free and retry pending protection work if needed."
     }

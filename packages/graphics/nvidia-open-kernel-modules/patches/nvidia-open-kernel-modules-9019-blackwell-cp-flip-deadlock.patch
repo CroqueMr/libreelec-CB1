@@ -1,36 +1,40 @@
-From 7695f11ac5d1d1694565c219c6cde258b09e3f9a Mon Sep 17 00:00:00 2001
+From ba580e2281fa3d93e00e54a6ab1364792cbf2fe0 Mon Sep 17 00:00:00 2001
 From: Codex <codex@openai.com>
 Date: Mon, 14 Dec 2026 10:29:33 +0100
-Subject: [PATCH] nvidia-drm: avoid RTX 5090 content protection flip deadlock
+Subject: [PATCH] nvidia-drm: avoid Blackwell content protection flip deadlock
 
 The content protection worker holds mode_config.mutex while waiting
 for connection_mutex. A DRM atomic commit can hold connection_mutex
 while waiting for a flip queued behind a protection topology event
 that also needs mode_config.mutex.
 
-For the RTX 5090, wait for the connection lock before trying the
+For Blackwell, wait for the connection lock before trying the
 global mutex. If the global mutex is contended, release the
 connection lock and retry the pending work. Both locks still protect
 the content protection state update.
 ---
- kernel-open/nvidia-drm/nvidia-drm-drv.c | 23 +++++++++++++++++++++--
- 1 file changed, 21 insertions(+), 2 deletions(-)
+ kernel-open/nvidia-drm/nvidia-drm-drv.c | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
 
 diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
-index 2d7f105..f0f1a04 100644
+index 2d7f105..5eec29e 100644
 --- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
 +++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
-@@ -859,8 +859,27 @@ static void nv_drm_handle_content_protection_event_work(struct work_struct *work
+@@ -50,6 +50,7 @@
+ #include <drm/drm_atomic_uapi.h>
+ #endif
+ 
++#include <drm/drm_cb1_nvidia.h>
+ #include <drm/drm_vblank.h>
+ #include <drm/drm_file.h>
+ #include <drm/drm_prime.h>
+@@ -859,8 +860,23 @@ static void nv_drm_handle_content_protection_event_work(struct work_struct *work
      struct drm_connector *connector;
      struct drm_connector_list_iter conn_iter;
  
 -    mutex_lock(&dev->mode_config.mutex);
 -    drm_modeset_lock(&dev->mode_config.connection_mutex, NULL);
-+    struct device *device = dev->dev;
-+
-+    if (device && dev_is_pci(device) &&
-+        to_pci_dev(device)->vendor == PCI_VENDOR_ID_NVIDIA &&
-+        to_pci_dev(device)->device == 0x2b85) {
++    if (drm_cb1_nvidia_blackwell(dev->dev)) {
 +        /*
 +         * An atomic commit can hold connection_mutex while waiting for
 +         * a flip behind a content protection callback. Leave the global

@@ -1,0 +1,142 @@
+From b527e7e638a368b36282483f5bb4366140f099bf Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Mon, 14 Dec 2026 09:54:49 +0100
+Subject: [PATCH] drm/fbdev: avoid Blackwell flip completion deadlock
+
+The fbdev damage worker can hold mode_config.mutex while waiting for
+the atomic commit to drop its plane locks. NvKMS processes a content
+protection event ahead of flip completion and waits for that global
+mutex, so the commit sleeps until the flip timeout.
+
+Use the existing per-plane and CRTC locking without the outer mutex
+for atomic fbdev lookup on NVIDIA DRM Blackwell. The mode objects
+are already registered and stable at that point.
+---
+ drivers/gpu/drm/clients/drm_fbdev_helper.c | 18 ++++++
+ include/drm/drm_cb1_nvidia.h               | 72 ++++++++++++++++++++++
+ 2 files changed, 90 insertions(+)
+ create mode 100644 include/drm/drm_cb1_nvidia.h
+
+diff --git a/drivers/gpu/drm/clients/drm_fbdev_helper.c b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+index 415764e..595bbcd 100644
+--- a/drivers/gpu/drm/clients/drm_fbdev_helper.c
++++ b/drivers/gpu/drm/clients/drm_fbdev_helper.c
+@@ -31,10 +31,12 @@
+ 
+ #include <linux/console.h>
+ #include <linux/export.h>
++#include <linux/string.h>
+ #include <linux/stringify.h>
+ 
+ #include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_atomic.h>
++#include <drm/drm_cb1_nvidia.h>
+ #include <drm/drm_drv.h>
+ #include <drm/drm_fourcc.h>
+ #include <drm/drm_framebuffer.h>
+@@ -266,11 +268,27 @@ static int find_crtc_index_legacy(struct drm_fb_helper *helper)
+ 	return -EINVAL;
+ }
+ 
++static bool drm_fb_helper_skip_config_mutex(struct drm_device *dev)
++{
++	return drm_drv_uses_atomic_modeset(dev) &&
++	       !strcmp(dev->driver->name, "nvidia-drm") &&
++	       drm_cb1_nvidia_blackwell(dev->dev);
++}
++
+ static int drm_fb_helper_find_crtc_index(struct drm_fb_helper *helper)
+ {
+ 	struct drm_device *dev = helper->dev;
+ 	int crtc_index;
+ 
++	/*
++	 * An earlier NvKMS display event can block flip delivery on
++	 * mode_config.mutex while the commit holds the plane locks. The
++	 * atomic lookup already locks plane and CRTC state, and the plane
++	 * list is static after registration.
++	 */
++	if (drm_fb_helper_skip_config_mutex(dev))
++		return find_crtc_index_atomic(helper);
++
+ 	mutex_lock(&dev->mode_config.mutex);
+ 
+ 	if (drm_drv_uses_atomic_modeset(dev))
+diff --git a/include/drm/drm_cb1_nvidia.h b/include/drm/drm_cb1_nvidia.h
+new file mode 100644
+index 0000000..2477104
+--- /dev/null
++++ b/include/drm/drm_cb1_nvidia.h
+@@ -0,0 +1,72 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef DRM_CB1_NVIDIA_H
++#define DRM_CB1_NVIDIA_H
++
++#include <linux/pci.h>
++
++/* GB20x PCI IDs from R620.73.04 supported-gpus.json, including RTX 6000D.
++ * Keep fbdev and the NVIDIA protection worker on the same lock policy.
++ */
++static inline bool drm_cb1_nvidia_blackwell(struct device *dev)
++{
++	const struct pci_dev *pdev;
++
++	if (!dev || !dev_is_pci(dev))
++		return false;
++
++	pdev = to_pci_dev(dev);
++	if (pdev->vendor != PCI_VENDOR_ID_NVIDIA)
++		return false;
++
++	switch (pdev->device) {
++	case 0x2b85:
++	case 0x2b87:
++	case 0x2b8c:
++	case 0x2bb1:
++	case 0x2bb3:
++	case 0x2bb4:
++	case 0x2bb5:
++	case 0x2bb9:
++	case 0x2bbd:
++	case 0x2c02:
++	case 0x2c05:
++	case 0x2c09:
++	case 0x2c18:
++	case 0x2c19:
++	case 0x2c31:
++	case 0x2c33:
++	case 0x2c34:
++	case 0x2c38:
++	case 0x2c39:
++	case 0x2c3a:
++	case 0x2c58:
++	case 0x2c59:
++	case 0x2c77:
++	case 0x2c79:
++	case 0x2d04:
++	case 0x2d05:
++	case 0x2d18:
++	case 0x2d19:
++	case 0x2d30:
++	case 0x2d39:
++	case 0x2d58:
++	case 0x2d59:
++	case 0x2d79:
++	case 0x2d83:
++	case 0x2d98:
++	case 0x2db8:
++	case 0x2db9:
++	case 0x2dd8:
++	case 0x2df9:
++	case 0x2f04:
++	case 0x2f06:
++	case 0x2f18:
++	case 0x2f38:
++	case 0x2f58:
++		return true;
++	default:
++		return false;
++	}
++}
++
++#endif
