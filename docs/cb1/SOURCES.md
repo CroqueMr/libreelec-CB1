@@ -4,9 +4,9 @@ Use [component versions](VERSIONS.md) to reproduce a Generic x86-64 build. Each 
 
 | Component | Source and reviews | What to change there |
 | --- | --- | --- |
-| CB1 2.2 | [main](https://github.com/CroqueMr/CB1/tree/main) · [115](https://github.com/CroqueMr/CB1/pull/115) · [116](https://github.com/CroqueMr/CB1/pull/116) · [117](https://github.com/CroqueMr/CB1/pull/117) | FEL reconstruction, colour, trim selection, tone curve execution and the rendering contract |
+| CB1 2.2 | [main](https://github.com/CroqueMr/CB1/tree/main) · [115](https://github.com/CroqueMr/CB1/pull/115) · [116](https://github.com/CroqueMr/CB1/pull/116) · [117](https://github.com/CroqueMr/CB1/pull/117) · [118](https://github.com/CroqueMr/CB1/pull/118) | FEL reconstruction, colour, trim selection, tone curve execution and the rendering contract |
 | Kodi | [main](https://github.com/CroqueMr/xbmc/tree/main) · [186](https://github.com/CroqueMr/xbmc/pull/186) | Playback, output switching, profile selection, look-ahead, CB1 Studio and its HTTP handlers |
-| libplacebo | [main](https://github.com/CroqueMr/libplacebo/tree/main) · [21](https://github.com/CroqueMr/libplacebo/pull/21) · [22](https://github.com/CroqueMr/libplacebo/pull/22) | GPU processing, tone curves and Video Analyzer sampling |
+| libplacebo | [main](https://github.com/CroqueMr/libplacebo/tree/main) · [21](https://github.com/CroqueMr/libplacebo/pull/21) · [22](https://github.com/CroqueMr/libplacebo/pull/22) · [23](https://github.com/CroqueMr/libplacebo/pull/23) | GPU processing, tone curves and Video Analyzer sampling |
 | FFmpeg | [main](https://github.com/CroqueMr/FFmpeg/tree/main) · [22](https://github.com/CroqueMr/FFmpeg/pull/22) | Decoding, packet metadata and MV-HEVC |
 | libbluray | [main](https://github.com/CroqueMr/libbluray-cb1/tree/main) · [28](https://github.com/CroqueMr/libbluray-cb1/pull/28) | Blu-ray disc and menu handling |
 | LibreELEC Settings | [master](https://github.com/CroqueMr/service.libreelec.settings/tree/master) · [2](https://github.com/CroqueMr/service.libreelec.settings/pull/2) | The provisioned software updater |
