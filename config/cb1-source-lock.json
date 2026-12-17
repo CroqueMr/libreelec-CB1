@@ -13,7 +13,7 @@
     ".github/scripts/fetch-kernel-source.sh": "0be5fe7c2860f93c21687b05ec2e0f019d95028572bbeeb1e218f730cec859a5",
     ".github/scripts/prepare-test-sources.sh": "3aadeea3296165cc1cc624eb70a5d55f50ef755bea2ba666ee0d5fc24f932fa4",
     ".github/scripts/verify-kernel-tree.py": "b0bed91993ecccf77ae4aef416f45ede58af36d7bd958f534c1bff3f52322366",
-    ".github/workflows/cb1-source-checks.yml": "4e85d60c390db66a791838dd1efd74d3c92eca7c86276cfc60f050d352619317",
+    ".github/workflows/cb1-source-checks.yml": "b4fddf2a575f18729377598859b19864f67efb8dff31c9aa9ab1c4a0369b8747",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "1d7820275d5317a80cd778cc765c5dcc00212a115af00b644f786fff109c2b4e",
     "README.md": "1838f1a444cdc6c2d576f34d02d44d2d00fccf09018d92759ddf6acac5f935ed",

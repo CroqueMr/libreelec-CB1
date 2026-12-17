@@ -1,5 +1,11 @@
 name: CB1 integration checks
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: cb1-integration-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
   staging:
     runs-on: ubuntu-latest
@@ -20,7 +26,10 @@ jobs:
         env:
           CB1_MINISIGN_TEST: /usr/bin/minisign
           CB1_SODIUM_PREFIX: /usr
-        run: python3 -m unittest discover -s tests/cb1 -p 'test_*.py'
+        run: |
+          # Preserve unittest discovery, including module-level skips.
+          printf 'test_%s*.py\0' {a..z} '[!a-z]' |
+            xargs -0 -P4 -n1 python3 -m unittest discover -q -s tests/cb1 -p
       - name: Test circuit defaults and curve migration
         run: |
           g++ -std=c++20 -Wall -Wextra -Werror -I "$KODI_NATIVE_SOURCE_TREE/xbmc" tests/cb1/dtm_profile.cpp -lpcre2-8 -ltinyxml2 -o "$RUNNER_TEMP/dtm-profile"
@@ -42,6 +51,7 @@ jobs:
           EGL_PLATFORM: surfaceless
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
+          LP_NUM_THREADS: 2
         run: |
           export PKG_CONFIG_PATH="$FFMPEG_TEST_PREFIX/lib/pkgconfig"
           gcc -std=c11 -O2 -Wall -Wextra -Werror $(pkg-config --cflags libplacebo) tests/cb1/quick_math.c -lm -o "$RUNNER_TEMP/quick-math"
@@ -69,7 +79,7 @@ jobs:
           gcc -std=gnu11 -Wall -Wextra -Werror -I "$CB1_LP_LEGACY_INCLUDE" tests/cb1/dtm_abi_legacy.c $(pkg-config --cflags --libs libplacebo egl) -o "$RUNNER_TEMP/dtm-abi-legacy"
           "$RUNNER_TEMP/dtm-abi-legacy" render
           "$RUNNER_TEMP/dtm-abi-legacy" shader
-          ctest --test-dir "$RUNNER_TEMP/dtm-native" --output-on-failure --no-tests=error
+          ctest --test-dir "$RUNNER_TEMP/dtm-native" --parallel 2 --output-on-failure --no-tests=error
           gcc -O2 -std=gnu11 -ffp-contract=off -frounding-math -ffunction-sections -fdata-sections -Wl,--gc-sections \
             -I "$CB1_TEST_ENGINE/src" -I "$CB1_TEST_ENGINE/tests" -I "$RUNNER_TEMP/dtm-native/src" \
             $(pkg-config --cflags libplacebo libavutil egl glesv2 libdrm) tests/cb1/dtm_dv_master_curve.c \
