@@ -35,12 +35,21 @@ class MasterPanelSurface(unittest.TestCase):
 #include <iostream>
 #include <optional>
 #include <string>
+#include <tuple>
 #include "dvbridge_policy.h"
 namespace DVBRIDGE { uint64_t NextRevisionAfter(uint64_t value){return value+1;} }
 struct Binding {uint64_t stream=1,picture=42,revision=7;bool operator==(const Binding&)const=default;};
 struct Layer {Binding binding;bool lease=true;int scalingMethod=0;};
 struct Geometry {int source_width=3840,source_height=2160,x=0,y=0,width=3840,height=2160;
  int target_width=3840,target_height=2160;float crop[4]{},placement[4]{};bool ignore_l5=false;};
+bool dvbridge_geometry_source(Geometry g,float crop[4]){
+ if(g.crop[2] && g.crop[3])
+  std::copy(std::begin(g.crop),std::end(g.crop),crop);
+ else {
+  crop[0]=crop[1]=0;crop[2]=g.source_width;crop[3]=g.source_height;
+ }
+ return true;
+}
 enum class FrameStatus {Failed,Ready,Pending};
 namespace CB1::Processing { struct Config : dvbridge_curve_config {}; }
 struct Admission {
@@ -57,12 +66,15 @@ struct Admission {
  bool m_committedOverlayRequiresFullRaster=false,m_pendingOverlayRequiresFullRaster=false,
       m_overlayRequiresFullRaster=false;
  bool m_nativeOverlayEnabled=true;int m_nativeOverlay=0;
- int m_effectiveMode=5,m_committedMode=5;struct {int mode=5;uint64_t lldv_edid_generation{};struct {int gamut{};} sdr;}policy;
+ int m_effectiveMode=5,m_committedMode=5;struct {int mode=5;uint64_t lldv_edid_generation{};struct {int gamut{};} sdr;struct {double peak_nits{1000};} tv;}policy;
  int m_sdrGamut{};
  int m_spatialMethod=0;
  struct {uint64_t revision=3;} preferences;
  Binding m_committedBinding,m_pendingBinding,m_failedIdentity{0,0,0},m_pendingIdentity;
  uint64_t m_committedRevision=7,m_geometryRevision=0,m_lldvEdidGeneration=0,m_overlayRefreshRevision=0;
+ std::tuple<uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,int,uint64_t,double> m_dynamicContext{};
+ uint64_t m_dynamicRevision{1},appliedDynamicRevision{};
+ float appliedCrop[4]{};
  uint64_t m_nativeOverlayRevision=2,m_committedOverlayRevision=1,m_pendingOverlayRevision=2;
  bool allowAsync=true,asyncSetting=true,fallback=false,m_fallback=false;
  bool m_pendingHDR10Fallback=false,m_directUsable=false,m_pendingMetadata=false;
@@ -72,6 +84,10 @@ struct Admission {
  FrameStatus run(){
   const auto scalingMethod = base.scalingMethod;
   @@ADMISSION@@
+  if(activeCurve){
+    appliedDynamicRevision=activeCurve->dynamic_revision;
+    std::copy(std::begin(activeCurve->dynamic_source_crop),std::end(activeCurve->dynamic_source_crop),appliedCrop);
+  }
   result=eligible;selectedRevision=revision;return FrameStatus::Ready;
  }
 };
@@ -84,6 +100,28 @@ int main(){
   panel.m_committedRevision=panel.selectedRevision;
   panel.m_committedOverlayRevision=panel.m_nativeOverlayRevision++;
  }
+ // A profile must retain its analysis identity when only the GUI is rekeyed.
+ Admission dtm;
+ CB1::Processing::Config profile{};
+ profile.revision=7;profile.profile_id=1;profile.profile_revision=1;
+ dtm.curve=&profile;
+ dtm.run();
+ const uint64_t history=dtm.appliedDynamicRevision;
+ assert(history && dtm.appliedCrop[2]==3840);
+ for(unsigned i=0;i<32;++i){
+  dtm.m_committedRevision=dtm.selectedRevision;
+  dtm.m_committedOverlayRevision=dtm.m_nativeOverlayRevision++;
+  dtm.run();
+  assert(dtm.appliedDynamicRevision==history);
+ }
+ ++profile.profile_revision;
+ dtm.run();
+ assert(dtm.appliedDynamicRevision!=history);
+ const uint64_t changedProfile=dtm.appliedDynamicRevision;
+ dtm.geometry.crop[1]=16;dtm.geometry.crop[2]=3840;dtm.geometry.crop[3]=2128;
+ dtm.run();
+ assert(dtm.appliedDynamicRevision!=changedProfile);
+ assert(dtm.appliedCrop[1]==16 && dtm.appliedCrop[3]==2128);
  Admission next;next.base.binding.picture++;next.run();assert(next.result);
  Admission paused;paused.m_nativeOverlayRevision=1;paused.run();assert(paused.result);
  Admission standard;standard.policy.mode=standard.m_committedMode=1;standard.m_directUsable=true;
