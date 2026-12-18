@@ -680,7 +680,7 @@
     "tests/cb1/test_live_mode_admission.py": "0be73c8425fea3a2a60675eeb9c0d3d5ba13fa09dcfa66ff7cf561d609596106",
     "tests/cb1/test_live_ordinary_layer.py": "aa67f11841546c13bfc325f97b36a596b8e044b16e395faaee7cd144bdbb954a",
     "tests/cb1/test_lldv_format.py": "e33f71bc38d4c335780d96efb902e7ae649d03e701bcda6d23ee1dff569f3ade",
-    "tests/cb1/test_lldv_player_info.py": "00647a16880fd621540e7d04512720dbf91c306bb3562b8c898d55528b7f74d6",
+    "tests/cb1/test_lldv_player_info.py": "eeeb203ddfe316fa7ddb0ef9cd88d929c75278ad47763236128b19d9f38a16e9",
     "tests/cb1/test_localization_resources.py": "e739f3f3179e097e354923e2684f55fcfa7a4e33e3dff539d88041e41d87eaee",
     "tests/cb1/test_lot_e_profiles.py": "5d64ba6c11bed0daa370e28502d306bba3cb5ab8192b3fc80ff445d1091d7dfe",
     "tests/cb1/test_master_fallback.py": "e388bf6bc7536fcc8f80af6a9029d83d8378ce4e5d8674af52dba70bf74bd5f5",
