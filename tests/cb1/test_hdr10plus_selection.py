@@ -80,7 +80,10 @@ OutputSelection SelectOutput(const OutputPreferences& p,const Caps& c){return se
 OutputPreferences preferences;Caps capabilities;
 struct Binding {bool Valid()const{return true;}};
 }
+constexpr int AVCOL_TRC_SMPTE2084=16;
+enum class StreamHdrType {HDR_TYPE_HDR10PLUS,HDR_TYPE_HDR10};
 struct VideoPicture {
+ StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  DVBRIDGE::Binding doviSourceBinding;
  struct {DVBRIDGE::Binding Binding()const{return {};}} doviMetadata;
  struct {unsigned profile=0;} doviSourceInfo;

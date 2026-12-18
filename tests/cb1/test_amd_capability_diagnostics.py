@@ -56,7 +56,9 @@ static void* drm_property_create_enum(void* dev,int flags,const char* name,
  const struct drm_prop_enum_list *formats,size_t count){
  assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
  if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
-  assert(count==3 && formats[2].value==2 && !strcmp(formats[2].name,"YCbCr 4:2:2 12 bits"));
+  assert(count==5 && formats[2].value==2 && !strcmp(formats[2].name,"YCbCr 4:2:2 12 bits"));
+  assert(formats[3].value==3 && !strcmp(formats[3].name,"YCbCr 4:4:4 10 bits"));
+  assert(formats[4].value==4 && !strcmp(formats[4].name,"YCbCr 4:2:2 10 bits"));
   hdr10_exact=true;
  } else {
   assert(!strcmp(name,"CB1_LLDV_FORMAT") && count==5);
@@ -116,7 +118,7 @@ int main(){
  ctx.dce_version=DCE_VERSION_11_2; ctx.asic_id.chip_id=0x699f; dv_standard=true; properties=0;
  c.lldv_format_property=NULL;hdr10_exact=false;
  amdgpu_dm_dv_attach(&c);
- assert(properties==5 && c.lldv_format_property && !hdr10_exact && strstr(message,"family_supported=1"));
+ assert(properties==5 && c.lldv_format_property && hdr10_exact && strstr(message,"family_supported=1"));
  ctx.asic_id.chip_id=0x67df;properties=0;
  amdgpu_dm_dv_attach(&c);assert(properties==0 && strstr(message,"family_supported=0"));
  device.dm.dc=NULL;properties=0;message[0]=0;

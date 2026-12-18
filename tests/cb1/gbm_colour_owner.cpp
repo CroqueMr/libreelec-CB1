@@ -127,6 +127,7 @@ struct CWinSystemGbm {
  bool BeginGuiComposite(bool) {return IsHdrComposite() && fboAvailable;}
  bool IsHdrComposite() const {return guiTransfer!=0;}
 
+ bool NativeHDR10Yuv()const{return false;}
  void DeferConnectorPreferences();bool UseLimitedColor();void ApplyColorspace(std::optional<bool> = {});
  void SetColorimetry(const VideoPicture*, bool sdrToBT709=false);
  void SetColorimetryForOutput(const VideoPicture*,bool,std::optional<bool>);

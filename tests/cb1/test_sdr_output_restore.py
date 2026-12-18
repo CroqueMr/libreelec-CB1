@@ -109,8 +109,11 @@ struct Window{
  enum class PascalHDRMode {None,Conversion,Native};
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None,m_priorPascalHDRMode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode mode){m_pascalHDRMode=mode;}
- struct PascalHDRScanout{void Presented(){assert(false);}}* m_pascalHDRScanout=nullptr;
+ struct PascalHDRScanout{void Presented(){assert(false);}}* m_pascalHDRScanout=nullptr, *m_packedHDR=nullptr;
  std::shared_ptr<gbm_bo> BlitNativePascalHDRFrame(){assert(m_pascalHDRMode!=PascalHDRMode::Native);return {};}
+ bool NativePacked422()const{return false;}
+ bool StageNativeHDR10(bool force){assert(force);return true;}
+ void CompleteNativeHDR10(bool accepted){assert(accepted);}
  bool StageNativePascalHDR10(){assert(false);return false;}
  void StageNativeHDR10Plus(){assert(false);}
  unsigned HDR10Framebuffer()const{return 0;}
@@ -371,8 +374,11 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode mode){m_pascalHDRMode=mode;}
  struct PascalHDRScanout{void Presented(){assert(false);}};
- std::unique_ptr<PascalHDRScanout> m_pascalHDRScanout;
+ std::unique_ptr<PascalHDRScanout> m_pascalHDRScanout,m_packedHDR;
  std::shared_ptr<gbm_bo> BlitNativePascalHDRFrame(){assert(m_pascalHDRMode!=PascalHDRMode::Native);return {};}
+ bool NativePacked422()const{return false;}
+ bool StageNativeHDR10(bool force){assert(force);return true;}
+ void CompleteNativeHDR10(bool accepted){assert(accepted);}
  bool StageNativePascalHDR10(){assert(false);return false;}
  void StageNativeHDR10Plus(){assert(false);}
  void AnnounceCB1Mode(bool){}void CompleteCB1Mode(bool,bool){}

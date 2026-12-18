@@ -129,6 +129,7 @@ struct CDRMAtomic:DRM {
   }
   void DiscardPendingColorRequest(){++discardedColorRequests;range=false;}
   bool HasColorRangeTransition()const{return range;}
+  bool LastCommitFellBack()const{return false;}
   bool LastPageAccepted()const{return lastAccepted;}
   void FlipPage(gbm_bo* bo,bool rendered,bool,bool async)override {
     ++calls;lastAsync=async;lastAccepted=accept;range=false;
@@ -162,6 +163,11 @@ struct Window {
   std::pair<uint64_t,std::string> SDRBT2020OutputKey() const {return {m_lldvEdidGeneration,"mode"};}
   bool RejectSDRHDMIFormat(unsigned format) @REJECT_FORMAT@
   std::optional<uint64_t> m_queuedColorspace,m_queuedHdrMetadata;
+  bool hdrStageOK=true;
+  bool StageNativeHDR10(){return hdrStageOK;}
+  void CompleteNativeHDR10(bool accepted){
+    assert(accepted==(hdrStageOK && static_cast<CDRMAtomic&>(*m_DRM).LastPageAccepted()));
+  }
   bool StageNativeSDRSignal(bool rendered, bool& wideTransition) {
     wideTransition=rendered && (m_nativeSDRActive || m_nativeSDRFormat) &&
         static_cast<CDRMAtomic&>(*m_DRM).range;
@@ -197,6 +203,11 @@ int main(){
     Window gui;auto drm=std::dynamic_pointer_cast<CDRMAtomic>(gui.m_DRM);
     gui.FlipPage(true,false,false);
     auto* accepted=displayed;
+    gui.hdrStageOK=false;
+    assert(!gui.FlipPage(true,false,true,{}));
+    assert(displayed==accepted && accepted->locked && !gui.m_GBM->m_pendingBuffer);
+    assert(drm->discardedColorRequests==1);
+    gui.hdrStageOK=true;
     drm->guiHDR=true;drm->accept=false;
     drm->stagedBlob=99;
     assert(!gui.FlipPage(true,false,true,{}));

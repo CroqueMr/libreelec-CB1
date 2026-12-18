@@ -155,7 +155,8 @@ int main(){
 #include <cassert>
 #include <iostream>
 enum {LOGWARNING,LOGERROR,LOGDEBUG,AVCOL_TRC_SMPTE2084=16};
-struct VideoPicture {int color_transfer=16;};
+enum class StreamHdrType {HDR_TYPE_DOLBYVISION,HDR_TYPE_HDR10};
+struct VideoPicture {int color_transfer=16;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;};
 struct CLog {template<class...T>static void Log(T...) {}};
 namespace DVBRIDGE {enum class OutputRoute {NativeDV,HDR10,Vanilla,SDR};}
 struct WindowBase {virtual ~WindowBase()=default;
