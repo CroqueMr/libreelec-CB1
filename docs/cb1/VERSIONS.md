@@ -6,7 +6,7 @@ This table follows the R2.2.1 integration. The native LibreELEC package recipes 
 | --- | --- |
 | R2.2.1 build | CB1-R2.2.1 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/76413cd955f2bfe51c99ef389a26ee5c30c81dd4) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/6f5b6a14916c184874194ce938d2acbd76753ce0) |
 | CB1 engine | 2.2 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/cf4e16565c943db5f1038993f12852006243cbf0) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/26763411b04649d11df0f6c3f05d8c3b8546f05f) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
