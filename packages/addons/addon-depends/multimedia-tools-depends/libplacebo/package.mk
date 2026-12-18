@@ -13,8 +13,8 @@ PKG_LONGDESC="Reusable library for GPU-accelerated image/video processing primit
 PKG_BUILD_FLAGS=""
 
 CB1_PLACEBO_SOURCE_REPOSITORY="https://github.com/CroqueMr/libplacebo"
-CB1_PLACEBO_SOURCE_COMMIT="1b9eeae8f3a4d6dee7490ed01f93717fa36bcf4e"
-CB1_PLACEBO_SOURCE_SHA256="eadf597441382305be934d0ab964a55dc145f06dd306f5aa28152f9f5133df9b"
+CB1_PLACEBO_SOURCE_COMMIT="2a7275470a67c40bfd047bd0a23a83310ef65b13"
+CB1_PLACEBO_SOURCE_SHA256="56ee03ae115ee531ff424bb53eb56caddac63d862bd15b395cc570ddb5c4878d"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ]; then
   PKG_VERSION="7.387.0"
