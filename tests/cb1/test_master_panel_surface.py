@@ -104,6 +104,8 @@ int main(){
  Admission dtm;
  CB1::Processing::Config profile{};
  profile.revision=7;profile.profile_id=1;profile.profile_revision=1;
+ profile.hdr_mapping.mode=PL_CB1_BASE_DYNAMIC_LIBPLACEBO;
+ profile.hdr_mapping.target_peak=1000;profile.hdr_mapping.dynamic.strength=1;
  dtm.curve=&profile;
  dtm.run();
  const uint64_t history=dtm.appliedDynamicRevision;

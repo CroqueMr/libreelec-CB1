@@ -207,7 +207,26 @@ static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
         pl_dispatch_reset_frame(dp);
         pl_shader sh = pl_dispatch_begin(dp);
         assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
-        pl_shader_cb1_sample_dynamic_peak(sh,buf,&c,true,NULL);
+        // A full-frame analysis must see the brighter fixed strip in the
+        // dark SDR scene. The former aligned grid missed it completely.
+        if (!hdr_in && j==0) {
+            pl_shader_cb1_sample_dynamic_peak(sh,buf,&c,true,NULL);
+            assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
+            while(pl_buf_poll(gpu,buf,1000000000)) {}
+            uint32_t full_bins[PL_CB1_DYNAMIC_BINS];
+            memcpy(full_bins,buf->data,sizeof(full_bins));
+            struct pl_cb1_scene_peak full={0};
+            const float full_peak=pl_cb1_update_scene_peak(&full,full_bins);
+            assert(fabsf(log2f(full_peak/50.f)) <= .13f);
+            pl_buf_write(gpu,buf,0,zero,sizeof(zero));
+            sh=pl_dispatch_begin(dp);
+            assert(pl_shader_sample_nearest(sh,pl_sample_src(.tex=in)));
+        }
+        // Measure the changing surroundings. The fixed probe and saturated
+        // patch occupy the left five columns and deliberately stay outside
+        // this scene-analysis window.
+        const float analysis_area[4] = {5,0,W,H};
+        pl_shader_cb1_sample_dynamic_peak(sh,buf,&c,true,analysis_area);
         assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
         assert(!pl_buf_poll(gpu,buf,1000000000));
         uint32_t bins[PL_CB1_DYNAMIC_BINS];
