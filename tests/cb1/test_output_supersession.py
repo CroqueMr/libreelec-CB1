@@ -64,7 +64,14 @@ using KODI::WINDOWING::GBM::CHeldModeAnnouncement;
 ACTUAL_RETIREMENT_STATUS
 constexpr int LOGWARNING=1,LOGERROR=2,LOGINFO=3,AVCOL_TRC_GAMMA22=4,AVCOL_TRC_SMPTE2084=16,AVCOL_TRC_ARIB_STD_B67=18,AVCOL_PRI_BT2020=9,AVCOL_SPC_BT2020_NCL=9,EGL_OPENGL_ES3_BIT=64;
 struct Services {Services& GetWindowManager(){return *this;}void MarkDirty(){}};
-struct Cache{void ClearPresentedTestImage(){} unsigned GetVideoProcessingGeneration(){return 1;}};struct CServiceBroker {static Cache&GetDataCacheCore(){static Cache cache;return cache;}static Services* GetGUI(){static Services value;return &value;}};
+struct Cache{void ClearPresentedTestImage(){} unsigned GetVideoProcessingGeneration(){return 1;}};struct CGUIDialogKaiToast {
+ enum { Warning };
+ static void QueueNotification(int,int title,int message){assert(title==41310 && message==43913);}
+};
+struct CServiceBroker {
+ struct Strings{int Get(int n)const{return n;} Strings GetLocalizeStrings()const{return {};}};
+ static Strings GetResourcesComponent(){return {};}
+ static Cache&GetDataCacheCore(){static Cache cache;return cache;}static Services* GetGUI(){static Services value;return &value;}};
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
 struct Binding {uint64_t stream=0,picture=0,revision=0; bool Valid() const {return stream!=0;} bool operator==(const Binding&)const=default;};
 constexpr unsigned DVP_FLAG_INTERLACED=1;
@@ -280,6 +287,8 @@ struct Connector {unsigned guard=0;bool SupportsProperty(const char*){return tru
 struct DRM {virtual ~DRM()=default;Mode mode;const Mode*GetSelectedMode(){return &mode;}};
 struct gbm_bo;
 struct CDRMAtomic : DRM {
+ bool rangeTransition=false;
+ void SetColorRangeTransition(){rangeTransition=true;}
  bool StableDPHDR10Rejected() const { return false; }
  void AllowModeset(){}
  unsigned failures=0;unsigned DVActivationFailures(){return failures;}void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}void SetCB1TimingPeriod(uint64_t){}bool retryAllowed=true,modeTestRejected=false;bool CanRetryDVActivation(bool){return retryAllowed;}int DVActivationError(){return failures?22:0;}bool DVActivationModeTestRejected(){return modeTestRejected;}
@@ -314,7 +323,22 @@ struct CWinSystemGbm {
 
  bool SetVideoOutput(const VideoPicture*){return true;}
 };
+struct CPascalHDR10Scanout {
+ unsigned bits;
+ bool Matches(int,int,unsigned b)const{return b==bits;}
+ static auto CreatePacked422(void*,CDRMAtomic&,int,int,unsigned b){
+  return std::make_unique<CPascalHDR10Scanout>(b);
+ }
+};
 struct CWinSystemGbmEGLContext:CWinSystemGbm {
+ enum class NativeLink @NATIVE_LINK@;
+ NativeLink requested=NativeLink::Off,m_nativeLink=NativeLink::Off,m_priorNativeLink=NativeLink::Off;
+ NativeLink NativeHDR10Link(const VideoPicture* picture)const{return picture?requested:NativeLink::Off;}
+ bool UsesPacked422()const @USES_PACKED@
+ bool NativePacked422()const @HAS_PACKED@
+ bool m_nativeLinkPending=false,m_packedHDR10TenBit=false,m_nativeLinkRefused=false;
+ State m_nativeHDMIState;
+ std::unique_ptr<CPascalHDR10Scanout>m_packedHDR;
  CEGLContextUtils m_eglContext;
  bool m_dvOutputSurface=false,m_dvSurfacePending=false,m_floatOutputBlocked=false,m_priorOutputVideo=false;
  bool m_nativeSDRDeepSurfaceBlocked=false,strictNative=false;
@@ -506,6 +530,26 @@ int main(){
  auto request=[](Mode mode){DVBRIDGE::current.output=mode;++DVBRIDGE::current.revision;};
  {
   CWinSystemGbmEGLContext native;
+  VideoPicture pq;
+  pq.hdrType=StreamHdrType::HDR_TYPE_HDR10;
+  native.requested=decltype(native)::NativeLink::Unavailable;
+  check(!native.SetVideoOutput(&pq) && !native.m_nativeLinkPending,
+        "an unavailable native HDR10 request cannot fall through to ordinary output");
+  using Link=CWinSystemGbmEGLContext::NativeLink;
+  pq.color_transfer=AVCOL_TRC_SMPTE2084;
+  for(unsigned bits:{10u,12u,10u}){
+   native.requested=bits==10 ? Link::Packed422_10 : Link::Packed422;
+   check(native.SetVideoOutput(&pq) && native.NativePacked422() &&
+         native.m_packedHDR->bits==bits && native.m_nativeLinkPending,
+         "the packed carrier follows every HDR10 precision change");
+  }
+  native.requested=Link::Off;
+  check(native.SetVideoOutput(nullptr) && !native.m_packedHDR && !native.m_nativeLinkPending &&
+        native.m_DRM->rangeTransition && native.m_DRM->guard==0,
+        "leaving packed HDR10 restores connector ownership");
+ }
+ {
+  CWinSystemGbmEGLContext native;
   native.strictNative=true;native.m_GBM->refuseDeep=true;
   VideoPicture sdr;sdr.colorBits=8;
   check(native.SetVideoOutput(&sdr) && native.m_nativeSDRDeepSurfaceBlocked &&
@@ -683,6 +727,10 @@ int main(){
  return failed?1:0;
 }
 '''
+  header=(TREE/'xbmc/windowing/gbm/WinSystemGbmEGLContext.h').read_text()
+  program=program.replace('@NATIVE_LINK@',body(header,'enum class NativeLink'))
+  program=program.replace('@USES_PACKED@',body(header,'bool UsesPacked422() const'))
+  program=program.replace('@HAS_PACKED@',body(header,'bool NativePacked422() const'))
   program=program.replace('ACTUAL_RETIREMENT_STATUS',status_enum)
   program=program.replace('LAYOUT_ENUM',body((engine/'src/dvbridge_gl_frame.h').read_text(), 'enum dvbridge_gl_layout'))
   program=program.replace('EL_SOURCE',body((engine/'src/cb1_master_reference.h').read_text(), 'struct cb1_master_el_source'))

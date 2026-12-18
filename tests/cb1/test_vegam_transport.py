@@ -194,7 +194,9 @@ static void *drm_property_create_enum(void *dev,int flags,const char *name,
  (void)dev;
  assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
  if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
-  assert(count==3 && formats[2].value==2);
+  assert(count==5 && formats[2].value==2);
+  assert(formats[3].value==3 && !strcmp(formats[3].name,"YCbCr 4:4:4 10 bits"));
+  assert(formats[4].value==4 && !strcmp(formats[4].name,"YCbCr 4:2:2 10 bits"));
   hdr10_exact=true;
   ++hdr_properties;
   return &hdr_properties;
@@ -216,11 +218,13 @@ int main(void) {
  struct link link={SIGNAL_TYPE_HDMI_TYPE_A};
  struct amdgpu_dm_connector con={.base={&dev,DRM_MODE_CONNECTOR_HDMIA,{0}},.dc_link=&link};
  dv_standard=true; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
- assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && !hdr10_exact);
+ assert(dv_properties==1 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && hdr10_exact);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
+ hdr10_exact=false;
  dv_standard=false; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
- assert(dv_properties==0 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1);
+ assert(dv_properties==0 && hdr_properties==1 && lldv_properties==1 && sdr_properties==1 && hdr10_exact);
  dv_properties=hdr_properties=lldv_properties=sdr_properties=0;
+ hdr10_exact=false;
  con.base.connector_type=DRM_MODE_CONNECTOR_DisplayPort;
  link.connector_signal=SIGNAL_TYPE_DISPLAY_PORT;
  amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);

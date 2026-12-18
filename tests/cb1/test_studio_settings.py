@@ -96,6 +96,21 @@ int main()
         self.assertIn("else visible=true;", item)
         self.assertIn("setting->IsEnabled() && visible && blocked.empty()", item)
 
+    def test_native_hdr10_shares_one_guarded_kodi_studio_selection(self):
+        settings = ET.parse(TREE / "system/settings/settings.xml")
+        item = settings.find(".//setting[@id='dvbridge.hdr10nativeformat']")
+        self.assertEqual(item.findtext("default"), "0")
+        self.assertEqual({row.text: row.attrib["label"] for row in
+                          item.findall("constraints/options/option")},
+                         {"0": "16316", "1": "41207", "3": "41203", "2": "41204"})
+        native = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
+        self.assertIn('{"output-formats","dvbridge.hdr10nativeformat","transport"}', native)
+        self.assertIn('HDR10NativeAvailable(option', body(native, "StudioJson SettingsRead("))
+        apply = body(native, "nlohmann::json CDVPlaybackModes::StudioSettingsRequest(")
+        self.assertIn('!HDR10NativeAvailable(value', apply)
+        self.assertIn('stop-playback-to-change-display', apply)
+        self.assertIn('StudioSettingsRequest', body(native, "void ShowOutputFormats()"))
+
     def test_sdr_hdmi_format_and_depth_share_the_native_inventory_and_apply_gate(self):
         settings = ET.parse(TREE / "system/settings/settings.xml")
         for key, options in [

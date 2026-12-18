@@ -644,7 +644,9 @@ int main(){
 #define CB1_HAS_HDR10_AI
 #define HAVE_DVBRIDGE
 constexpr int LOGWARNING=1,LOGERROR=2,LOGDEBUG=3;
-struct VideoPicture{bool dv=false;int color_transfer=0;};
+constexpr int AVCOL_TRC_SMPTE2084=16;
+enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10};
+struct VideoPicture{bool dv=false;int color_transfer=0;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_NONE;};
 namespace DVBRIDGE {enum class OutputRoute{Vanilla,NativeDV,HDR10,SDR};}
 struct WindowBase{virtual ~WindowBase()=default;
  virtual bool SetVideoOutput(const VideoPicture*)=0;
@@ -679,6 +681,9 @@ struct Renderer{
 int main(){
  VideoPicture dv{true},native{false};
  Renderer retry;window.output=false;
+ VideoPicture pq{false,AVCOL_TRC_SMPTE2084,StreamHdrType::HDR_TYPE_HDR10};
+ Renderer hdr;
+ assert(!hdr.ConfigureVideoOutput(pq) && !hdr.m_bConfigured && !hdr.m_passthroughHDR);
  assert(!retry.ConfigureVideoOutput(dv) && !retry.m_bConfigured);
  window.output=true;assert(retry.ConfigureVideoOutput(dv) && retry.m_bConfigured);
  assert(window.colourUpdates==0);

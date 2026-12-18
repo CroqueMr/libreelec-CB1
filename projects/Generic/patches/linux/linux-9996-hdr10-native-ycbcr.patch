@@ -1,0 +1,267 @@
+From ea4031b4577fe2498b0b6c53d2271070a9520b1e Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 19:59:21 +0100
+Subject: [PATCH] drm: enforce native HDR10 HDMI YCbCr requests on Intel and
+ AMD
+
+Keep the automatic deep-color policy independent of exact output modes.
+Check EDID, bandwidth and the final link before accepting an exact mode.
+---
+ .../display/amdgpu_dm/amdgpu_dm_connector.c   | 16 +++---
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 51 ++++++++++++++-----
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h  |  2 +
+ drivers/gpu/drm/i915/display/intel_atomic.c   |  2 +-
+ drivers/gpu/drm/i915/display/intel_hdmi.c     | 36 +++++++++++++
+ 5 files changed, 87 insertions(+), 20 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 5a8759f..e3bc3a5 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -2083,7 +2083,7 @@ int amdgpu_dm_connector_atomic_set_property(struct drm_connector *connector,
+ 
+ 	if (to_amdgpu_dm_connector(connector)->hdr10_deep_color_property &&
+ 	    property == to_amdgpu_dm_connector(connector)->hdr10_deep_color_property) {
+-		if (val > AMDGPU_HDR10_422_12)
++		if (val > AMDGPU_HDR10_422_10)
+ 			return -EINVAL;
+ 		dm_new_state->hdr10_deep_color = val;
+ 		return 0;
+@@ -2639,7 +2639,9 @@ amdgpu_dm_create_validate_stream_for_sink(struct drm_connector *connector,
+ 	u32 encoding_mask = 0;
+ 	u32 bpc_mask = 0;
+ 	bool is_hdmi_ep = false;
+-	const bool exact = dm_state && dm_state->hdr10_deep_color == AMDGPU_HDR10_422_12;
++	const bool exact10 = dm_state && dm_state->hdr10_deep_color == AMDGPU_HDR10_422_10;
++	const bool exact = exact10 || (dm_state && dm_state->hdr10_deep_color == AMDGPU_HDR10_422_12);
++	const bool exact444 = dm_state && dm_state->hdr10_deep_color == AMDGPU_HDR10_444_10;
+ 	unsigned int i, j;
+ 
+ 	if (!dm_state || amdgpu_dm_sdr_bt2020_validate(dm_state))
+@@ -2664,10 +2666,10 @@ amdgpu_dm_create_validate_stream_for_sink(struct drm_connector *connector,
+ 	}
+ 
+ 	signal = aconnector->dc_link->connector_signal;
+-	if (exact && (signal != SIGNAL_TYPE_HDMI_TYPE_A || drm_mode_is_420_only(info, drm_mode) ||
++	if ((exact || exact444) && (signal != SIGNAL_TYPE_HDMI_TYPE_A || drm_mode_is_420_only(info, drm_mode) ||
+ 	    (drm_mode->flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) ||
+ 	    (aconnector->force_yuv_pixel_format != PIXEL_ENCODING_UNDEFINED &&
+-	     aconnector->force_yuv_pixel_format != PIXEL_ENCODING_YCBCR422)))
++	     aconnector->force_yuv_pixel_format != (exact ? PIXEL_ENCODING_YCBCR422 : PIXEL_ENCODING_YCBCR444))))
+ 		return NULL;
+ 	/* SDR and HDR use the same encoding-specific CTA deep-color capabilities. */
+ 	deep_tmds = amdgpu_dm_hdr10_tmds(drm_state, signal) ||
+@@ -2790,14 +2792,16 @@ amdgpu_dm_create_validate_stream_for_sink(struct drm_connector *connector,
+ 	for (i = 0; i < ARRAY_SIZE(encoding_order); i++) {
+ 		enum dc_pixel_encoding enc = encoding_order[i];
+ 
+-		if (!(encoding_mask & BIT(enc)) || (exact && enc != PIXEL_ENCODING_YCBCR422))
++		if (!(encoding_mask & BIT(enc)) || (exact && enc != PIXEL_ENCODING_YCBCR422) ||
++		    (exact444 && enc != PIXEL_ENCODING_YCBCR444))
+ 			continue;
+ 
+ 		for (j = 0; j < ARRAY_SIZE(bpc_order); j++) {
+ 			u8 bpc = bpc_order[j];
+ 
+ 			if (!(bpc_mask & BIT(bpc)) ||
+-			    (exact ? bpc != 12 :
++			    (exact444 && bpc != 10) ||
++			    (exact ? bpc != (exact10 ? 10 : 12) :
+ 			     (deep_tmds || deep_pcon) && !amdgpu_dm_hdr10_encoding_depth(info, enc, bpc)))
+ 				continue;
+ 
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 87bf435..7a2e60f 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -167,11 +167,12 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 			drm_object_attach_property(&connector->base.base,
+ 					connector->lldv_format_property, 0);
+ 	}
+-	if (ctx->dce_version >= DCN_VERSION_1_0 && ctx->dce_version < DCN_VERSION_MAX &&
+-	    connector->dc_link->connector_signal == SIGNAL_TYPE_HDMI_TYPE_A) {
++	{
+ 		static const struct drm_prop_enum_list hdr10[] = {
+ 			{ 0, "Off" }, { 1, "Auto deep color" },
+ 			{ AMDGPU_HDR10_422_12, "YCbCr 4:2:2 12 bits" },
++			{ AMDGPU_HDR10_444_10, "YCbCr 4:4:4 10 bits" },
++			{ AMDGPU_HDR10_422_10, "YCbCr 4:2:2 10 bits" },
+ 		};
+ 
+ 		connector->hdr10_deep_color_property = drm_property_create_enum(connector->base.dev,
+@@ -179,8 +180,6 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 		if (connector->hdr10_deep_color_property)
+ 			drm_object_attach_property(&connector->base.base,
+ 					connector->hdr10_deep_color_property, 0);
+-	} else {
+-		amdgpu_dm_hdr10_attach_auto(connector);
+ 	}
+ }
+ 
+@@ -213,9 +212,20 @@ int amdgpu_dm_hdr10_validate(const struct dm_connector_state *state)
+ 	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC) ||
+ 	    !con->hdr_output_metadata || con->hdr_output_metadata->length < sizeof(*hdr))
+ 		return -EINVAL;
+-	if (state->hdr10_deep_color == AMDGPU_HDR10_422_12 &&
++	if (state->hdr10_deep_color == AMDGPU_HDR10_444_10 &&
+ 	    (con->hdr10plus_metadata || state->sdr_bt2020_deep_color ||
+-	     con->max_requested_bpc != 12 || con->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR422 ||
++	     con->max_requested_bpc != 10 || con->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR444 ||
++	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC ||
++	     !con->connector->display_info.is_hdmi ||
++	     !con->connector->display_info.has_hdmi_infoframe ||
++	     !(con->connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444)) ||
++	     !(con->connector->display_info.edid_hdmi_ycbcr444_dc_modes & DRM_EDID_HDMI_DC_30)))
++		return -EINVAL;
++	if ((state->hdr10_deep_color == AMDGPU_HDR10_422_12 ||
++	     state->hdr10_deep_color == AMDGPU_HDR10_422_10) &&
++	    (con->hdr10plus_metadata || state->sdr_bt2020_deep_color ||
++	     con->max_requested_bpc != (state->hdr10_deep_color == AMDGPU_HDR10_422_10 ? 10 : 12) ||
++	     con->color_format != DRM_CONNECTOR_COLOR_FORMAT_YCBCR422 ||
+ 	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC ||
+ 	     !con->connector->display_info.is_hdmi ||
+ 	     !con->connector->display_info.has_hdmi_infoframe ||
+@@ -239,18 +249,24 @@ unsigned int amdgpu_dm_hdr10_depth(enum dc_color_depth depth)
+ 	}
+ }
+ 
+-static bool amdgpu_dm_hdr10_422_12_accepted(const struct dc_stream_state *stream,
+-					 const struct drm_framebuffer *fb)
++static bool amdgpu_dm_hdr10_422_accepted(const struct dc_stream_state *stream,
++					 const struct drm_framebuffer *fb, bool ten)
+ {
++	if (!fb || (ten ? fb->format->format != DRM_FORMAT_XRGB2101010 &&
++			  fb->format->format != DRM_FORMAT_ARGB2101010 &&
++			  fb->format->format != DRM_FORMAT_XBGR2101010 &&
++			  fb->format->format != DRM_FORMAT_ABGR2101010 :
++			  fb->format->format != DRM_FORMAT_ABGR16161616))
++		return false;
++
+ 	return stream->signal == SIGNAL_TYPE_HDMI_TYPE_A &&
+ 	       stream->link->connector_signal == SIGNAL_TYPE_HDMI_TYPE_A &&
+ 	       stream->timing.pixel_encoding == PIXEL_ENCODING_YCBCR422 &&
+-	       stream->timing.display_color_depth == COLOR_DEPTH_121212 &&
++	       stream->timing.display_color_depth == (ten ? COLOR_DEPTH_101010 : COLOR_DEPTH_121212) &&
+ 	       !stream->timing.flags.DSC &&
+ 	       stream->output_color_space == COLOR_SPACE_2020_YCBCR_LIMITED &&
+ 	       stream->hdr_static_metadata.valid &&
+-	       stream->hdr_static_metadata.sb[1] == HDMI_EOTF_SMPTE_ST2084 &&
+-	       fb && fb->format->format == DRM_FORMAT_ABGR16161616;
++	       stream->hdr_static_metadata.sb[1] == HDMI_EOTF_SMPTE_ST2084;
+ }
+ 
+ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+@@ -296,7 +312,15 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+ 			   !dc_is_hdmi_signal(stream->link->connector_signal)) {
+ 			return -EINVAL;
+ 		}
+-		if (to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_422_12) {
++		if (to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_444_10 &&
++		    (stream->timing.pixel_encoding != PIXEL_ENCODING_YCBCR444 ||
++		     stream->timing.display_color_depth != COLOR_DEPTH_101010 ||
++		     stream->output_color_space != COLOR_SPACE_2020_YCBCR_LIMITED ||
++		     !stream->hdr_static_metadata.valid ||
++		     stream->hdr_static_metadata.sb[1] != HDMI_EOTF_SMPTE_ST2084))
++			return -EINVAL;
++		if (to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_422_12 ||
++		    to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_422_10) {
+ 			struct drm_plane *primary = con->crtc->primary;
+ 			const struct drm_plane_state *plane =
+ 				drm_atomic_get_new_plane_state(state, primary);
+@@ -306,7 +330,8 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+ 			if (!plane || plane->crtc != con->crtc ||
+ 			    cs->plane_mask != drm_plane_mask(primary) ||
+ 			    cs->connector_mask != drm_connector_mask(connector) ||
+-			    !amdgpu_dm_hdr10_422_12_accepted(stream, plane->fb))
++			    !amdgpu_dm_hdr10_422_accepted(stream, plane->fb,
++				to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_422_10))
+ 				return -EINVAL;
+ 		}
+ 	}
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
+index 8bedb94..545cdbe 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h
+@@ -9,6 +9,8 @@
+ #define AMDGPU_LLDV_RGB10_LAB 3
+ #define AMDGPU_LLDV_444_10 4
+ #define AMDGPU_HDR10_422_12 2
++#define AMDGPU_HDR10_444_10 3
++#define AMDGPU_HDR10_422_10 4
+ 
+ static inline bool amdgpu_dm_dv_transport(const struct dm_connector_state *state)
+ {
+diff --git a/drivers/gpu/drm/i915/display/intel_atomic.c b/drivers/gpu/drm/i915/display/intel_atomic.c
+index 0cc8531..dd8da7c 100644
+--- a/drivers/gpu/drm/i915/display/intel_atomic.c
++++ b/drivers/gpu/drm/i915/display/intel_atomic.c
+@@ -133,7 +133,7 @@ int intel_digital_connector_atomic_set_property(struct drm_connector *connector,
+ 	}
+ 	if (to_intel_connector(connector)->dv_hdr10_property &&
+ 	    property == to_intel_connector(connector)->dv_hdr10_property) {
+-		if (val > (connector->connector_type == DRM_MODE_CONNECTOR_HDMIA ? 2 : 1) ||
++		if (val > (connector->connector_type == DRM_MODE_CONNECTOR_HDMIA ? 3 : 1) ||
+ 		    (connector->connector_type != DRM_MODE_CONNECTOR_HDMIA &&
+ 			       connector->connector_type != DRM_MODE_CONNECTOR_DisplayPort))
+ 			return -EINVAL;
+diff --git a/drivers/gpu/drm/i915/display/intel_hdmi.c b/drivers/gpu/drm/i915/display/intel_hdmi.c
+index 29dc585..8260009 100644
+--- a/drivers/gpu/drm/i915/display/intel_hdmi.c
++++ b/drivers/gpu/drm/i915/display/intel_hdmi.c
+@@ -2671,6 +2671,37 @@ static int intel_hdmi_compute_packed_hdr10(struct intel_encoder *encoder,
+ 	return 0;
+ }
+ 
++static int intel_hdmi_compute_hdr10_444(struct intel_encoder *encoder,
++					struct intel_crtc_state *pipe_config,
++					const struct drm_connector_state *state)
++{
++	struct intel_connector *connector = to_intel_connector(state->connector);
++	const struct drm_display_info *info = &connector->base.display_info;
++	int ret;
++
++	if (DISPLAY_VER(to_intel_display(encoder)) < 11 ||
++	    !intel_dvbridge_hdr_deep_requested(to_intel_display(encoder), state) ||
++	    state->hdr10plus_metadata || state->max_requested_bpc != 10 ||
++	    state->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC ||
++	    to_intel_digital_connector_state(state)->lldv_format ||
++	    !pipe_config->has_hdmi_sink || !info->has_hdmi_infoframe ||
++	    !(info->color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444)) ||
++	    !(info->edid_hdmi_ycbcr444_dc_modes & DRM_EDID_HDMI_DC_30) ||
++	    drm_mode_is_420_only(info, &pipe_config->hw.adjusted_mode) ||
++	    !intel_dv_lab_native_hdmi(enc_to_dig_port(encoder)->lspcon.active,
++		enc_to_intel_hdmi(encoder)->dp_dual_mode.type != DRM_DP_DUAL_MODE_NONE,
++		intel_bios_encoder_supports_dp_dual_mode(encoder->devdata)) ||
++	    intel_hdmi_is_cloned(pipe_config))
++		return -EINVAL;
++
++	pipe_config->pipe_bpp = min_t(int, pipe_config->pipe_bpp, 30);
++	ret = intel_hdmi_compute_output_format(encoder, pipe_config, connector, true,
++					      INTEL_OUTPUT_FORMAT_YCBCR444);
++	if (ret)
++		return ret;
++	return pipe_config->pipe_bpp == 30 ? 0 : -EINVAL;
++}
++
+ static int intel_hdmi_compute_sdr_format(struct intel_encoder *encoder,
+ 					struct intel_crtc_state *pipe_config,
+ 					const struct drm_connector_state *conn_state)
+@@ -2750,6 +2781,10 @@ int intel_hdmi_compute_config(struct intel_encoder *encoder,
+ 		ret = intel_hdmi_compute_sdr_format(encoder, pipe_config, conn_state);
+ 		if (ret)
+ 			return ret;
++	} else if (to_intel_digital_connector_state(conn_state)->dv_hdr10_deep_color == 3) {
++		ret = intel_hdmi_compute_hdr10_444(encoder, pipe_config, conn_state);
++		if (ret)
++			return ret;
+ 	} else if (packed_hdr10) {
+ 		ret = intel_hdmi_compute_packed_hdr10(encoder, pipe_config, conn_state);
+ 		if (ret)
+@@ -3213,6 +3248,7 @@ intel_hdmi_add_properties(struct intel_hdmi *intel_hdmi, struct drm_connector *_
+ 		static const struct drm_prop_enum_list hdr10[] = {
+ 			{ 0, "Off" }, { 1, "Auto deep color" },
+ 			{ 2, "YCbCr 4:2:2 12 bits packed" },
++			{ 3, "YCbCr 4:4:4 10 bits" },
+ 		};
+ 
+ 		connector->dv_hdr10_property = drm_property_create_enum(display->drm,
