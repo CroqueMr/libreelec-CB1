@@ -57,7 +57,7 @@ Other circuit defaults and assignments are unchanged.
 Configure the display characteristics for **Adaptive HDR Mapping**, including
 the display peak in nits and the supported gamut. These
 settings are hidden when the selected mode does not use them. The peak also
-appears when a selected CM4 Auto/Auto 2 rule needs it; that does not enable
+appears when a selected CM4 Auto rule needs it; that does not enable
 Adaptive processing in Reference or Master.
 
 P3-D65 is the default gamut. Keep it unless the display profile calls for another
@@ -116,13 +116,13 @@ and the source metadata stays intact. The setting does not enable CM4 generation
 ## CM2.9 to CM4 metadata
 
 At Advanced level, select **Off**, **Only if source has no L2 trims**, **Always**,
-**Auto** or **Auto 2** for Reference/Master. Off is the default.
+**Auto** or **Auto 2** for Reference/Master and both LLDV outputs. Off is the default.
 The option adds compatible neutral CM4 blocks; it does not recover authored L8
 trims or alter reconstructed pixels. Auto uses mastering brightness and its
-selected trigger. Auto 2 uses scene L1 and TV peak, with 20% headroom by default.
+selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/84e56c817d8efcbed82f9cd94db07ff337d3ec45/docs/CM4-APPEND.md).
 
 ## Playback panels
 

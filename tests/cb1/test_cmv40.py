@@ -58,6 +58,11 @@ int main(){
         self.assertEqual(trigger.findtext("dependencies/dependency[@setting='dvbridge.cmv40']"),'3')
         self.assertEqual(margin.findtext("dependencies/dependency[@setting='dvbridge.cmv40']"),'4')
         self.assertEqual((margin.findtext('default'),margin.findtext('constraints/minimum'),margin.findtext('constraints/maximum')),('20','0','50'))
+        for control in (append, trigger):
+            expert=control.find(".//and/condition[@setting='dvbridge.hdr10method']")
+            self.assertIsNotNone(expert)
+            self.assertEqual(expert.text,'1')
+        self.assertEqual([x.text for x in margin.findall(".//condition[@setting='dvbridge.outputmode']")],['0','4'])
 
     def test_frame_preferences_exclude_non_authored_modes_and_track_revisions(self):
         from test_native_video_source import body, fixed_tone_peak
@@ -117,7 +122,11 @@ int main(){
   assert(p.CMv40Options(mode,true).mode==CB1_CMV40_DISABLED);
   assert(p.L2TrimsDisabled(mode) && !p.L2TrimsDisabled(mode,true));
  }
- for(auto mode:{DVBRIDGE_MODE_DISABLED,DVBRIDGE_MODE_ENHANCED_DV,DVBRIDGE_MODE_HDR10_BASIC,DVBRIDGE_MODE_HDR10_EXPERT,DVBRIDGE_MODE_HDR10PLUS,DVBRIDGE_MODE_SDR})
+ auto expert=lldv;expert.mode=DVBRIDGE_MODE_HDR10_EXPERT;expert.tv.peak_nits=600;
+ assert(prepareOptions(&expert)==FrameStatus::Ready && prepared.mode==CB1_CMV40_AUTO2);
+ assert(prepared.tv_peak==600);
+ assert(p.CMv40Options(DVBRIDGE_MODE_HDR10_EXPERT,true).mode==CB1_CMV40_DISABLED);
+ for(auto mode:{DVBRIDGE_MODE_DISABLED,DVBRIDGE_MODE_ENHANCED_DV,DVBRIDGE_MODE_HDR10_BASIC,DVBRIDGE_MODE_HDR10PLUS,DVBRIDGE_MODE_SDR})
   assert(p.CMv40Options(mode).mode==CB1_CMV40_DISABLED);
  auto other=p;assert(p.SameValues(other));
  other.cmv40Mode=0;assert(!p.SameValues(other));other=p;
