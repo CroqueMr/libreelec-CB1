@@ -52,7 +52,7 @@ class HDR10Transport(unittest.TestCase):
         helpers = [function(sdr, name) for name in ('amdgpu_dm_sdr_is_explicit',
                    'amdgpu_dm_sdr_is_ycbcr', 'amdgpu_dm_sdr_uses_deep_color')]
         helpers.extend(function(dv,name) for name in ('amdgpu_dm_hdr10_external_dp','amdgpu_dm_hdr10_validate',
-                   'amdgpu_dm_hdr10_depth','amdgpu_dm_hdr10_422_12_accepted','amdgpu_dm_hdr10_atomic_check',
+                   'amdgpu_dm_hdr10_depth','amdgpu_dm_hdr10_422_accepted','amdgpu_dm_hdr10_atomic_check',
                    'amdgpu_dm_sdr_exact_depth','amdgpu_dm_sdr_depth_supported',
                    'amdgpu_dm_sdr_bt2020_validate','amdgpu_dm_sdr_bt2020_stream_valid',
                    'amdgpu_dm_sdr_bt2020_atomic_check'))
@@ -76,7 +76,13 @@ class HDR10Transport(unittest.TestCase):
 #include <stdint.h>
 #define EINVAL 22
 #define AMDGPU_HDR10_422_12 2
+#define AMDGPU_HDR10_444_10 3
+#define AMDGPU_HDR10_422_10 4
 @@SDR_MODE@@
+#define DRM_FORMAT_XRGB2101010 1
+#define DRM_FORMAT_ARGB2101010 2
+#define DRM_FORMAT_XBGR2101010 3
+#define DRM_FORMAT_ABGR2101010 4
 #define DRM_FORMAT_ABGR16161616 0x38344241
 #define DRM_MODE_FLAG_INTERLACE 1
 #define DRM_MODE_FLAG_DBLSCAN 2
@@ -481,6 +487,65 @@ int main(void)
  assert(!amdgpu_dm_create_validate_stream_for_sink(&c.base,&exact_mode,&state,NULL));
  cs.stream=&wire;
 
+ /* Native 422/10 must not negotiate 422/12 or 444/10 in its place. */
+ c.base.display_info=defaults; state=preferences; exact_mode.flags=0;
+ state.hdr10_deep_color=AMDGPU_HDR10_422_10;
+ state.base.max_requested_bpc=10;
+ state.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_YCC;
+ state.base.color_format=DRM_CONNECTOR_COLOR_FORMAT_YCBCR422;
+ for (int clock=297000;clock<=594000;clock*=2) {
+  exact_mode.clock=clock;
+  tested_formats=0;
+  exact=amdgpu_dm_create_validate_stream_for_sink(&c.base,&exact_mode,&state,NULL);
+  assert(exact && tested_formats==BIT(PIXEL_ENCODING_YCBCR422));
+  assert(exact->timing.display_color_depth==COLOR_DEPTH_101010);
+  cs.stream=exact;
+  fmt.format=DRM_FORMAT_XRGB2101010;
+  exact->hdr_static_metadata.valid=true;
+  exact->hdr_static_metadata.sb[1]=HDMI_EOTF_SMPTE_ST2084;
+  assert(amdgpu_dm_hdr10_atomic_check(&commit)==0);
+  exact->timing.display_color_depth=COLOR_DEPTH_121212;
+  assert(amdgpu_dm_hdr10_atomic_check(&commit)==-EINVAL);
+  exact->timing.display_color_depth=COLOR_DEPTH_888;
+  assert(amdgpu_dm_hdr10_atomic_check(&commit)==-EINVAL);
+  dc_stream_release(exact);
+ }
+ exact_mode.clock=297000;
+ state.base.max_requested_bpc=12;
+ assert(amdgpu_dm_hdr10_validate(&state)==-EINVAL);
+ cs.stream=&wire;
+
+ /* Native 444/10 must survive both DC selection and the final atomic check. */
+ c.base.display_info=defaults; state=preferences; exact_mode.flags=0;
+ c.base.display_info.color_formats|=BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444);
+ c.base.display_info.edid_hdmi_ycbcr444_dc_modes=DRM_EDID_HDMI_DC_30;
+ state.hdr10_deep_color=AMDGPU_HDR10_444_10;
+ state.base.max_requested_bpc=10;
+ state.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_YCC;
+ state.base.color_format=DRM_CONNECTOR_COLOR_FORMAT_YCBCR444;
+ assert(amdgpu_dm_hdr10_validate(&state)==0);
+ tested_formats=0;
+ exact=amdgpu_dm_create_validate_stream_for_sink(&c.base,&exact_mode,&state,NULL);
+ assert(exact && tested_formats==BIT(PIXEL_ENCODING_YCBCR444));
+ assert(exact->timing.display_color_depth==COLOR_DEPTH_101010);
+ cs.stream=exact;
+ exact->hdr_static_metadata.valid=true;
+ exact->hdr_static_metadata.sb[1]=HDMI_EOTF_SMPTE_ST2084;
+ assert(amdgpu_dm_hdr10_atomic_check(&commit)==0);
+ exact->timing.display_color_depth=COLOR_DEPTH_888;
+ assert(amdgpu_dm_hdr10_atomic_check(&commit)==-EINVAL);
+ exact->timing.display_color_depth=COLOR_DEPTH_101010;
+ exact->timing.pixel_encoding=PIXEL_ENCODING_RGB;
+ assert(amdgpu_dm_hdr10_atomic_check(&commit)==-EINVAL);
+ cs.stream=&wire;
+ dc_stream_release(exact);
+ state.base.hdr10plus_metadata=&state;
+ assert(amdgpu_dm_hdr10_validate(&state)==-EINVAL);
+ state.base.hdr10plus_metadata=NULL;
+ c.base.display_info.edid_hdmi_ycbcr444_dc_modes=0;
+ assert(amdgpu_dm_hdr10_validate(&state)==-EINVAL);
+ c.base.display_info=defaults;
+
  /* SDR opt-in must select an actual matching wide, deep HDMI transport.
   * Preserve all HDR10 cases above unchanged. */
  for(int i=0;i<16;++i) {
@@ -675,7 +740,8 @@ int main(void)
                  'intel_hdmi_sink_bpc_possible', 'intel_hdmi_sink_format_valid',
                  'intel_hdmi_compute_bpc', 'intel_hdmi_compute_clock',
                  'intel_hdmi_output_format', 'intel_hdmi_compute_output_format',
-                 'intel_dvbridge_hdr_deep_requested', 'intel_hdmi_compute_formats')
+                 'intel_dvbridge_hdr_deep_requested', 'intel_hdmi_compute_hdr10_444',
+                 'intel_hdmi_compute_formats')
         config = function(source, 'intel_hdmi_compute_config')
         transport = next(line for line in config.splitlines() if 'lldv =' in line)
         admission = config.split('/* This opt-in', 1)[1].split('pipe_config->has_audio', 1)[0]
@@ -707,12 +773,12 @@ struct hdr_output_metadata { int metadata_type; struct {int metadata_type,eotf;}
 struct drm_property_blob { size_t length; void *data; };
 struct drm_hdmi_info {unsigned y420_dc_modes;};
 struct drm_display_info {struct drm_hdmi_info hdmi;unsigned edid_hdmi_rgb444_dc_modes,edid_hdmi_ycbcr444_dc_modes,color_formats;
- int max_tmds_clock;bool also420,only420;};
+ int max_tmds_clock;bool also420,only420,has_hdmi_infoframe;};
 struct drm_connector {struct drm_display_info display_info;bool ycbcr_420_allowed;};
 struct intel_connector {struct drm_connector base;int dv_log_limit;};
 struct drm_connector_state {struct drm_connector *connector;unsigned max_requested_bpc;int colorspace;
  struct drm_property_blob *hdr_output_metadata;void *hdr10plus_metadata;};
-struct intel_digital_connector_state {struct drm_connector_state base;bool dv_hdr10_deep_color,dv_lab_standard;unsigned lldv_format;};
+struct intel_digital_connector_state {struct drm_connector_state base;unsigned dv_hdr10_deep_color;bool dv_lab_standard;unsigned lldv_format;};
 struct drm_display_mode {int crtc_clock,flags;};
 #define drm_err(...) ((void)0)
 struct intel_display {int version;void *drm;struct{bool skylake,kabylake;}platform;};
@@ -725,6 +791,9 @@ static struct intel_display display_state={.version=12};
 #define to_intel_connector(p) ((struct intel_connector *)(p))
 #define to_intel_digital_connector_state(p) ((struct intel_digital_connector_state *)(p))
 #define enc_to_intel_hdmi(p) (p)
+#define intel_dv_lab_native_hdmi(...) true
+#define intel_hdmi_is_cloned(p) false
+#define min_t(t,a,b) min(a,b)
 static bool drm_mode_is_420_also(const struct drm_display_info *i,const struct drm_display_mode *m)
 {(void)m;return i->also420;}
 static bool drm_mode_is_420_only(const struct drm_display_info *i,const struct drm_display_mode *m)
@@ -756,6 +825,30 @@ int main(void) {
  struct intel_digital_connector_state state={.base={&connector.base,10,DRM_MODE_COLORIMETRY_BT2020_RGB,&blob},
    .dv_hdr10_deep_color=true};
  struct intel_encoder encoder={600000,&connector};
+ for(int scenario=0;scenario<9;++scenario) {
+  struct intel_connector saved=connector;
+  struct intel_digital_connector_state want=state;
+  struct intel_crtc_state pipe={.hw={.adjusted_mode={297000,0}},.pipe_bpp=30,
+     .has_hdmi_sink=true,.connector=&connector};
+  struct drm_display_info *sink=&connector.base.display_info;
+  sink->has_hdmi_infoframe=true;
+  sink->color_formats=BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444);
+  sink->edid_hdmi_ycbcr444_dc_modes=DRM_EDID_HDMI_DC_30;
+  want.dv_hdr10_deep_color=3;
+  want.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_YCC;
+  if(scenario==1)pipe.hw.adjusted_mode.crtc_clock=296703;
+  if(scenario==2)pipe.hw.adjusted_mode.crtc_clock=594000;
+  if(scenario==3)sink->only420=true;
+  if(scenario==4)sink->edid_hdmi_ycbcr444_dc_modes=0;
+  if(scenario==5)pipe.pipe_bpp=24;
+  if(scenario==6)want.base.hdr10plus_metadata=&blob;
+  if(scenario==7)want.base.max_requested_bpc=8;
+  if(scenario==8)want.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_RGB;
+  int ret=intel_hdmi_compute_hdr10_444(&encoder,&pipe,&want.base);
+  assert((ret==0)==(scenario<2));
+  if(!ret)assert(pipe.output_format==INTEL_OUTPUT_FORMAT_YCBCR444 && pipe.pipe_bpp==30);
+  connector=saved;
+ }
  for(int scenario=0;scenario<31;++scenario) {
   struct intel_connector saved_connector=connector;
   struct intel_digital_connector_state saved_state=state;

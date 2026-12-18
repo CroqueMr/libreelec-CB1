@@ -86,6 +86,8 @@ int main(void){
         end = atomic.index('/* Encoding changes require a modeset', start)
         wire = (root/'src/common/inc/nvkms-dv-vsif.h').read_text().replace('#include "nvtypes.h"', '')
         admission = function(native, 'nv_drm_connector_cb1_tv_led')
+        flag = atomic.index('const bool exact422')
+        exact422 = atomic[flag:atomic.index(';', flag)+1]
         code = r"""
 #include <assert.h>
 #include <stdbool.h>
@@ -101,9 +103,12 @@ enum {
  NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_UNKNOWN=0,
  NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_8=8,
  NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_FORMAT_RGB=1, Y444=3,
+ NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_FORMAT_YCbCr444=Y444,
+ NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_FORMAT_YCbCr422=2,
+ DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2,
 };
 struct drm_property_blob { unsigned length; const NvU8 *data; };
-struct connector_state { int color_format, output_bpc, lldv_format; bool cb1_deep_color; };
+struct connector_state { int color_format, output_bpc, lldv_format; u8 cb1_deep_color,cb1_sdr_hdmi_format; };
 static int nv_drm_connector_translate_color_format(int n, NvU32 *value)
 { *value=n; return 0; }
 static int nv_drm_connector_translate_output_bpc(int n, NvU32 *value)
@@ -111,19 +116,25 @@ static int nv_drm_connector_translate_output_bpc(int n, NvU32 *value)
 static NvU32 nvLldvNativeBpc(unsigned int n) { (void)n; return 12; }
 struct config {
  struct { bool colorFormatChanged,colorBpcChanged; } flags;
- struct { unsigned colorFormat,colorBpc; struct { bool enabled,deepColor; } cb1Hdr; } modeSetConfig;
+ struct { unsigned colorFormat,colorBpc; struct { bool enabled;u8 deepColor; } cb1Hdr; } modeSetConfig;
 };
 @@POLICY@@
 static int apply(struct config *req_config,const struct drm_property_blob *blob)
 {
  const bool tv_led=nv_drm_connector_cb1_tv_led(blob);
- struct { bool max_bpc_property; } c={true},*connector=&c;
+ const u8 mode=req_config->modeSetConfig.cb1Hdr.deepColor;
+ const bool sdr_ycbcr=false;
+ const u8 sdr_format=0,sdr_bpc=0;
+ struct { bool max_bpc_property;struct {unsigned edid_hdmi_ycbcr444_dc_modes;} display_info; }
+   c={true,{3}},*connector=&c;
  struct { u8 max_requested_bpc; bool hdr10plus_metadata; } s={12,false},
    *new_connector_state=&s,*old_connector_state=&s;
- struct connector_state n={.color_format=Y444,.output_bpc=6};
+ struct connector_state n={.color_format=mode?1:Y444,.output_bpc=6,.cb1_deep_color=mode};
+ if(mode==3 || mode==4)s.max_requested_bpc=10;
  struct connector_state *nv_new_connector_state=&n,*nv_old_connector_state=&n;
  unsigned nvkms_fmt,nvkms_bpc;
  int ret;
+@@EXACT422@@
 @@ATOMIC@@
  return 0;
 }
@@ -144,12 +155,20 @@ int main(void)
   assert(requested.flags.colorFormatChanged && requested.flags.colorBpcChanged);
   assert(requested.modeSetConfig.colorFormat==Y444 && requested.modeSetConfig.colorBpc==6);
  }
+ struct config native={0};
+ native.modeSetConfig.cb1Hdr.deepColor=3;
+ assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==10 && native.modeSetConfig.colorFormat==Y444);
+ native.modeSetConfig.cb1Hdr.deepColor=4;
+ assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==10 && native.modeSetConfig.colorFormat==2);
+ native.modeSetConfig.cb1Hdr.deepColor=2;
+ assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==12 && native.modeSetConfig.colorFormat==2);
  assert(!nv_drm_connector_cb1_tv_led(&PlayerLed));
  modern[10]=1;
  assert(!nv_drm_connector_cb1_tv_led(&Dolby));
 }
 """
         self.compile_run(code.replace('@@POLICY@@', wire + admission)
+                             .replace('@@EXACT422@@', exact422)
                              .replace('@@ATOMIC@@', atomic[start:end]))
 
     def compile_run(self, program):
@@ -319,26 +338,28 @@ int main(void){
 typedef unsigned NvU32;typedef int NvBool;typedef long long NvS64;
 typedef unsigned NvKmsKapiDisplay;
 struct NvKmsKapiDevice {unsigned hKmsDevice,hKmsDisp;void*pKmsOpen;};
-struct NvKmsGetDpyAttributeParams {
- struct {unsigned deviceHandle,dispHandle,dpyId;int attribute;}request;
- struct {NvS64 value;}reply;
-};
-enum {NVKMS_IOCTL_GET_DPY_ATTRIBUTE=17,NV_KMS_DPY_ATTRIBUTE_HEAD=3,
- NV_KMS_DPY_ATTRIBUTE_DPMS=25,NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC=15,
- NV_KMS_DPY_ATTRIBUTE_DPMS_ON=0,NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_MAX=@@MAX@@};
+struct NvKmsCb1OutputBpcQueryParams {struct {unsigned device,disp,dpy,head;}display;unsigned bpc;};
+struct NvKmsKapiOutputBpc {unsigned deviceHandle,dispHandle,display,head,bpc;};
+enum {NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC=17,NVKMS_IOCTL_KAPI_OUTPUT_BPC=18,
+ NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_MAX=@@MAX@@};
 #define nvNvU32ToDpyId(x) (x)
 static unsigned calls,fail,head,depth=8,off;
-static NvBool nvkms_ioctl_from_kapi(void*open,unsigned cmd,
- struct NvKmsGetDpyAttributeParams*p,size_t size){
- assert(open==(void*)1 && cmd==17 && size==sizeof(*p));
- assert(p->request.deviceHandle==4 && p->request.dispHandle==7 && p->request.dpyId==9);
- calls++;if(calls==fail)return 0;
- switch(p->request.attribute){
- case NV_KMS_DPY_ATTRIBUTE_HEAD:p->reply.value=head;break;
- case NV_KMS_DPY_ATTRIBUTE_DPMS:p->reply.value=off;break;
- case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC:p->reply.value=depth;break;
- default:assert(0);
- }return 1;
+static NvBool nvkms_ioctl_from_kapi(void*open,unsigned cmd,void*data,size_t size){
+ assert(open==(void*)1);
+ calls++;if(calls==fail || off)return 0;
+ if(cmd==NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC){
+  struct NvKmsCb1OutputBpcQueryParams *p=data;
+  assert(size==sizeof(*p) && p->display.device==4 && p->display.disp==7 && p->display.dpy==9);
+  if(p->display.head!=head)return 0;
+  p->bpc=depth;
+ }else{
+  struct NvKmsKapiOutputBpc *p=data;
+  assert(cmd==NVKMS_IOCTL_KAPI_OUTPUT_BPC && size==sizeof(*p));
+  assert(p->deviceHandle==4 && p->dispHandle==7 && p->display==9);
+  if(p->head!=head)return 0;
+  p->bpc=depth;
+ }
+ return 1;
 }
 @@NATIVE@@
 int main(void){
@@ -351,12 +372,12 @@ int main(void){
  depth=10;head=1;calls=0;assert(GetCurrentOutputBpc(&dev,9,0)==0);
  head=0;off=1;calls=0;assert(GetCurrentOutputBpc(&dev,9,0)==0);
  off=0;
- for(fail=1;fail<=3;fail++){calls=0;assert(GetCurrentOutputBpc(&dev,9,0)==0);}
+ fail=1;calls=0;assert(GetCurrentOutputBpc(&dev,9,0)==0 && calls==1);
  fail=0;calls=0;depth=8;assert(GetCurrentOutputBpc(&dev,9,0)==8);
  depth=10;calls=0;assert(GetCurrentOutputBpc(&dev,9,0)==10);
 }
 '''
-            maximum = '12' if root.name == 'nvidia615' else '10'
+            maximum = '12' if root == self.sources()[0] else '10'
             self.compile_run(program.replace('@@NATIVE@@', native).replace('@@MAX@@', maximum))
 
     def test_depth_property_is_bound_to_current_connector_and_head(self):

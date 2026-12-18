@@ -44,7 +44,7 @@ typedef int NvBool;
 struct NvKmsKapiHeadModeSetConfig {
  int strictDeepOutput,staticHdrDp,colorBpc,numDisplays,bActive,colorimetry;
  struct {int enabled;} hdr10plus;
- struct {int payloadSize;} hdmiVsifMetadata;
+ struct {int payloadSize,hdr10Y444;} hdmiVsifMetadata;
  struct {int enabled,eotf;}hdrInfoFrame;
 };
 struct NvKmsSetModeOneHeadRequest {
@@ -60,6 +60,9 @@ int main(void){
  h.hdrInfoFrame.enabled=1;h.hdrInfoFrame.eotf=2;
  assert(ConfigureCb1DeepOutput(&h,&r));
  assert(r.colorSpaceSpecified && r.colorSpace==4 && r.colorBpcSpecified && r.colorBpc==10);
+ h.hdmiVsifMetadata.hdr10Y444=1;r.colorSpace=5;
+ assert(ConfigureCb1DeepOutput(&h,&r) && r.colorSpace==5 && r.colorBpc==10);
+ h.hdmiVsifMetadata.hdr10Y444=0;
  h.staticHdrDp=1;r=(struct NvKmsSetModeOneHeadRequest){0};
  assert(ConfigureCb1DeepOutput(&h,&r));
  assert(!r.colorSpaceSpecified && r.colorBpcSpecified && r.colorBpc==10);
@@ -276,11 +279,12 @@ struct NvKmsCb1Hdr10plus {int strictDeepOutput,enabled;};
 #define NVKMS_CONNECTOR_SIGNAL_FORMAT_TMDS 2
 #define NVKMS_OUTPUT_COLORIMETRY_BT2100 3
 #define NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr422 4
+#define NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_SPACE_YCbCr444 5
 #define NV_YUV420_MODE_NONE 0
 typedef struct {int bpc,colorimetry,format;}NVDpyAttributeColor;
 typedef struct {NVT_VIDEO_INFOFRAME_CTRL ctrl;NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL vendorSpecificCtrl;
  struct {int EnableVRR;}empCtrl;}NVDispHeadInfoFrameStateEvoRec;
-struct NvKmsCb1Vsif {int payloadSize;};
+struct NvKmsCb1Vsif {int payloadSize,hdr10Packed422,hdr10Y444;};
 typedef struct {struct {unsigned type,signalFormat;}*pConnectorEvo;int hdmi,dp,internal,mst,capable,vsc;
  struct {int valid;NVT_EDID_INFO info;}parsedEdid;}NVDpyEvoRec;
 typedef struct {struct {int dispClass;}*pDevEvo;struct {unsigned hwHeadsMask;}apiHeadState[1];}NVDispEvoRec;
@@ -323,8 +327,14 @@ int main(void){
  dpy.dp=1;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));dpy.dp=0;
  connector.signalFormat=3;assert(!nvCb1Hdr10plusRoute(&disp,0,1,&color,&info,&vsif,0));
  struct NvKmsCb1Hdr10plus intent={.strictDeepOutput=1};
- connector.signalFormat=3;dpy.dp=1;dpy.hdmi=0;dpy.capable=1;dpy.vsc=1;color.format=0;
  #define ROUTE(depth) nvCb1DeepOutputRoute(&disp,0,1,&color,&info,&vsif,0,&intent,depth)
+ connector.type=2;connector.signalFormat=2;vsif.hdr10Y444=1;color.format=5;
+ assert(ROUTE(NVKMS_PIXEL_DEPTH_30_444));
+ assert(!ROUTE(NVKMS_PIXEL_DEPTH_20_422));
+ color.bpc=8;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));color.bpc=10;
+ color.format=4;assert(!ROUTE(NVKMS_PIXEL_DEPTH_20_422));
+ vsif.hdr10Y444=0;connector.type=3;
+ connector.signalFormat=3;dpy.dp=1;dpy.hdmi=0;dpy.capable=1;dpy.vsc=1;color.format=0;
  assert(ROUTE(NVKMS_PIXEL_DEPTH_30_444));
  assert(!ROUTE(NVKMS_PIXEL_DEPTH_20_422));
  intent.enabled=1;assert(!ROUTE(NVKMS_PIXEL_DEPTH_30_444));intent.enabled=0;

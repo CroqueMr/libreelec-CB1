@@ -18,6 +18,12 @@ struct gbm_device {};
 struct gbm_bo { uint32_t format; };
 using GLint = int;
 using GLuint = unsigned;
+using GLenum = unsigned;
+constexpr int LOGERROR = 1, GBM_BO_USE_LINEAR = 4;
+struct CLog { template<class... Args> static void Log(Args...) {} };
+void glDeleteProgram(GLuint) {}
+void glDeleteVertexArrays(int, const GLuint*) {}
+bool CPascalHDR10Scanout::Probe422() const { assert(false); return false; }
 constexpr auto GL_TEXTURE_BINDING_2D = 0, GL_TEXTURE_2D = 0, GL_RGB10_A2 = 0;
 std::vector<uint32_t> attempts, imports, atomic;
 uint32_t failedImport{}, failedAtomic{}, failedProbe{}, failedUpload{};

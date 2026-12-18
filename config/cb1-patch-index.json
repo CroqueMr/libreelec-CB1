@@ -2580,5 +2580,111 @@
     "files": {
       "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Require opaque alpha only on planes exposing an alpha property."
     }
+  },
+  "projects/Generic/patches/linux/linux-9996-hdr10-native-ycbcr.patch": {
+    "owner": "enforce native HDR10 HDMI YCbCr requests on Intel and AMD.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Accept the new HDMI enum value while preserving DP limits.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Require YCbCr 4:4:4 at ten bits with PQ and BT.2020 on native HDMI.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Constrain mode selection to the requested HDMI encoding and depth.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Check exact HDMI requests before and after DC bandwidth selection.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Define distinct ten-bit HDMI encodings."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9023-hdr10-native-ycbcr.patch": {
+    "owner": "verify native HDR10 YCbCr output at ten bits.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Request the exact YCbCr encoding for static HDR10.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Advertise both ten-bit HDMI encodings.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Reject substitutions of encoding, range or precision."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9018-hdr10-native-ycbcr.patch": {
+    "owner": "retain exact HDR10 YCbCr 444 through modeset.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate static PQ and pass the exact request to the modeset owner.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Advertise the HDMI 4:4:4 ten-bit request.",
+      "src/common/inc/nvkms-cb1-vsif.h": "Keep the exact request distinct from packed transport.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Prevent automatic 4:2:2 selection from overriding 4:4:4.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Validate the resolved HDMI pixel depth.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Require compatible EDID, limited BT.2020 and PQ on the selected head."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9015-lldv-packed-neutral-plane.patch": {
+    "owner": "Preserve the packed 12-bit LLDV carrier on R620.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9016-native-hdr10-422-12.patch": {
+    "owner": "Validate exact native HDR10 YCbCr422 at 12 bpc.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS.",
+      "kernel-open/nvidia-drm/nvidia-drm-connector.h": "Store the connector selection with the atomic state.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register the matching connector property.",
+      "src/common/inc/nvkms-cb1-hdr.h": "Pass the connector selection to the open modeset module.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Check the selected HDMI format and emit the requested transport."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9017-native-sdr-ycbcr.patch": {
+    "owner": "Expose native SDR YCbCr HDMI selection.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS.",
+      "kernel-open/nvidia-drm/nvidia-drm-connector.h": "Store the connector selection with the atomic state.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register the matching connector property.",
+      "kernel-open/nvidia-drm/nvidia-drm-priv.h": "Keep the device property handle.",
+      "src/common/inc/nvkms-cb1-hdr.h": "Pass the connector selection to the open modeset module.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Transfer the selected format to the head request.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Check the selected HDMI format and emit the requested transport."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9013-lldv-packed-422-12.patch": {
+    "owner": "Expose packed 12-bit LLDV on R580 HDMI.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register the matching connector property."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9014-packed-hdr10-422-12.patch": {
+    "owner": "Add guarded packed HDR10 on R580 HDMI.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS.",
+      "kernel-open/nvidia-drm/nvidia-drm-connector.h": "Store the connector selection with the atomic state.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register the matching connector property.",
+      "src/common/inc/nvkms-cb1-vsif.h": "Keep the format selection on the Pascal modeset request.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Transfer the selected format to the head request.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Check the selected HDMI format and emit the requested transport.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Check the final format after link selection."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9015-native-sdr-ycbcr.patch": {
+    "owner": "Expose native SDR YCbCr HDMI selection.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Validate connector capabilities and pass the selected transport to NVKMS.",
+      "kernel-open/nvidia-drm/nvidia-drm-connector.h": "Store the connector selection with the atomic state.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register the matching connector property.",
+      "kernel-open/nvidia-drm/nvidia-drm-priv.h": "Keep the device property handle.",
+      "src/common/inc/nvkms-cb1-vsif.h": "Keep the format selection on the Pascal modeset request.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Transfer the selected format to the head request.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Check the final format after link selection."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9988-amd-hdr10-422-12.patch": {
+    "owner": "Validate exact HDR10 YCbCr 4:2:2 at twelve bits.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Store the HDR10 guard in the atomic connector state.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Restrict exact output selection to twelve-bit 4:2:2.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Check the stream, PQ metadata and scanout before modeset.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Define the exact 4:2:2 guard."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9990-intel-hdr10-packed-422-12.patch": {
+    "owner": "Validate exact HDR10 YCbCr 4:2:2 at twelve bits.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Accept the packed HDMI enum value.",
+      "drivers/gpu/drm/i915/display/intel_display.c": "Require a neutral carrier on the primary plane.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Store the multi-value guard.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Advertise and validate packed HDR10 HDMI output."
+    }
   }
 }
