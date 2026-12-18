@@ -130,6 +130,14 @@ struct CModeChangeHold{enum class Kind{START,STOP};};
 struct CDVWindowRetirement {static void PollOnce(){}};
 
 struct dvbridge_geometry{int source_width=3840,source_height=2160,x=0,y=0,width=3840,height=2160,target_width=3840,target_height=2160;bool ignore_l5=false;int crop[4]{},placement[4]{};};
+bool dvbridge_geometry_source(dvbridge_geometry g,float crop[4]){
+  if(g.crop[2] && g.crop[3])
+    std::copy(std::begin(g.crop),std::end(g.crop),crop);
+  else {
+    crop[0]=crop[1]=0;crop[2]=g.source_width;crop[3]=g.source_height;
+  }
+  return true;
+}
 template<class...T>void dvbridge_renderer_set_l2_trims_disabled(T...){}
 template<class...T>void dvbridge_renderer_set_cmv40(T...){}
 template<class...T>bool dvbridge_render_dv_policy_update_overlay(T...){return true;}
@@ -239,6 +247,8 @@ struct CDVBridgeGLES {
  bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
  uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
+ std::tuple<uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,dvbridge_mode,uint64_t,double> m_dynamicContext{};
+ uint64_t m_dynamicRevision{1};
  Binding m_committedBinding{},m_pendingBinding{},m_pendingIdentity{};
  std::optional<bool> m_pendingCurveInputHdr;
  bool m_pendingHDR10NativeProfile{};

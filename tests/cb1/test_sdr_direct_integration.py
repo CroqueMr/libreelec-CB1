@@ -96,10 +96,17 @@ class SDRDirectIntegration(unittest.TestCase):
             built = subprocess.run(['cc','-std=gnu11','-ffunction-sections','-fdata-sections','-I'+str(ROOT/'CB1/src'),
                 *flags,'-c',str(ROOT/'CB1/src/cb1_hdr10plus_dovi.c'),'-o',str(root/'describe.o')],env=env,capture_output=True,text=True)
             self.assertEqual(built.returncode,0,built.stderr)
+            engine = Path(os.environ.get('CB1_TEST_ENGINE', str(ROOT/'CB1'))) / 'src'
+            geometry_signature = 'bool dvbridge_geometry_source(struct dvbridge_geometry geometry,float crop[4])'
+            (root/'geometry.c').write_text('#include "dvbridge_core.h"\n#include <math.h>\n#include <string.h>\n' +
+                geometry_signature + body((engine/'dvbridge_core.c').read_text(), geometry_signature))
+            geometry = subprocess.run(['cc','-std=gnu11','-I'+str(engine),*flags,
+                '-c',str(root/'geometry.c'),'-o',str(root/'geometry.o')],env=env,capture_output=True,text=True)
+            self.assertEqual(geometry.returncode,0,geometry.stderr)
             build = subprocess.run(['c++','-std=c++20','-DFMT_HEADER_ONLY','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-I'+str(root),'-I'+str(Path(os.environ.get('CB1_TEST_ENGINE',str(ROOT/'CB1')))/'src'),'-I'+str(ROOT/'CB1/src'),'-I'+str(ROOT/'CB1/tests'),'-I'+str(TREE/'xbmc'),
                 str(root/'check.cpp'),str(TREE/'xbmc/utils/Crc32.cpp'),str(TREE/'xbmc/cores/VideoSourceSideData.cpp'),
                 str(TREE/'xbmc/utils/Base64.cpp'),str(TREE/'xbmc/utils/Variant.cpp'),str(TREE/'xbmc/utils/JSONVariantWriter.cpp'),
-                str(root/'describe.o'),str(ROOT/'CB1/src/dvbridge_policy.c'),*flags,'-o',str(root/'check')],env=env,capture_output=True,text=True)
+                str(root/'describe.o'),str(root/'geometry.o'),str(ROOT/'CB1/src/dvbridge_policy.c'),*flags,'-o',str(root/'check')],env=env,capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             run = subprocess.run([str(root/'check')],env=env,capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
