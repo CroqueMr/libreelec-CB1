@@ -26,7 +26,7 @@ class PlayerLedInfoTests(unittest.TestCase):
 #include <cassert>
 #include <bit>
 
-bool InfoValueFits(const std::string& text) { return text.size() < 36; }
+bool InfoValueFits(const std::string& text) { return text.size() < 30; }
 
 std::string LldvTrimText(unsigned levels, unsigned groups) TRIM_TEXT
 
@@ -111,6 +111,10 @@ int main()
   assert(output->target==1000 && output->displayBlack==0.002 && output->lldv->cm4Appended);
   assert(output->lldv->scenePQ[0]==3300 && output->lldv->scenePQ[1]==1800);
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L2 · SOP");
+  plan.l2_coverage.applied=1u<<5;
+  const auto detailOnly=outputFor(CB1_MASTER_READY,id,id,true);
+  assert(detailOnly && LldvTrimText(detailOnly->creativeApplied,detailOnly->lldv->trimGroups)=="L2 · Tone Detail");
+  plan.l2_coverage.applied=31;
   assert(CDVPlaybackInfo::Mode(*output)=="Dolby Vision LLDV Reference");
 
   StreamSnapshot source;
@@ -199,6 +203,7 @@ int main()
   assert(output && (output->creativeApplied & (1u<<8)));
   assert(LldvTrimText(output->creativeApplied,output->lldv->trimGroups)=="L8 · Tone Detail");
   using Trims = VideoProcessingInfo::PlayerLed;
+  assert(LldvTrimText(1u<<2, Trims::SOP | Trims::Colour | Trims::Detail)=="L2 · Tone Detail +2");
   assert(LldvTrimText(1u<<8, Trims::SOP | Trims::Colour | Trims::Mid | Trims::Clip |
                             Trims::Detail)=="L8 · Tone Detail +4");
   // A replacement mapping retained only L8 colour, but other coefficients
