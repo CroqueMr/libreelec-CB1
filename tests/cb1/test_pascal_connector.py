@@ -27,6 +27,11 @@ class PascalConnector(unittest.TestCase):
 #include <stdlib.h>
 #include <errno.h>
 #include "nvkms-dv-vsif.h"
+#include "nvkms-cb1-vsif.h"
+#define DRM_MODE_CONNECTOR_HDMIA 11
+#define KERNEL_VERSION(a,b,c) (((a)<<16)|((b)<<8)|(c))
+#define LINUX_VERSION_CODE KERNEL_VERSION(7,KERNEL_MINOR,0)
+#define ERR_PTR(error) ((void *)(intptr_t)(error))
 #define connector_status_connected 1
 #define NVKMS_CONNECTOR_TYPE_HDMI 2
 #define NVKMS_CONNECTOR_TYPE_DP 3
@@ -36,7 +41,8 @@ struct drm_property {int id;};
 struct drm_property_blob {struct {unsigned id;} base; unsigned length; int refs; NvU8 data[27];};
 struct nv_drm_device {struct drm_property *cb1_vsif_property,*cb1_bpc_property,*cb1_dither_property;
  struct drm_property *cb1_output_bpc_property,*cb1_hdr10plus_status_property,*cb1_deep_color_property,
- *cb1_native_tmds_property,*cb1_lldv_format_property;void*pDevice;};
+ *cb1_native_tmds_property,*cb1_lldv_format_property,*cb1_sdr_hdmi_format_property,
+ *cb1_native_lldv_422_property,*cb1_native_lldv_active_property;void*pDevice;};
 struct drm_crtc {struct {int active;}*state;unsigned head;};
 struct drm_encoder {unsigned hDisplay;int signal_format;};
 #define nv_drm_encoder drm_encoder
@@ -44,12 +50,13 @@ struct drm_encoder {unsigned hDisplay;int signal_format;};
 #define to_nv_encoder(x) (x)
 static unsigned query(void*d,unsigned display,unsigned head){(void)d;(void)display;(void)head;return 0;}
 static struct {unsigned(*getCurrentOutputBpc)(void*,unsigned,unsigned);
- unsigned(*getHdr10plusStatus)(void*,unsigned,unsigned);}api={query,query},*nvKms=&api;
+ unsigned(*getHdr10plusStatus)(void*,unsigned,unsigned);
+ NvBool(*getNativeLldv422)(void*,unsigned,unsigned,NvBool*);}api={query,query,NULL},*nvKms=&api;
 struct drm_connector;
 struct drm_connector_state {struct drm_connector *connector; unsigned max_requested_bpc,max_bpc;
  struct drm_crtc*crtc;struct drm_encoder*best_encoder;};
 struct drm_connector {struct drm_connector_state *state; struct nv_drm_device *dev;int status;
- int type,internal;char dpAddress[8];struct drm_encoder*nv_detected_encoder;};
+ int type,internal,connector_type;char dpAddress[8];struct drm_encoder*nv_detected_encoder;};
 #define nv_drm_connector drm_connector
 #define to_nv_connector(c) (c)
 static bool alloc_fail;
@@ -67,17 +74,30 @@ static struct drm_property_blob *drm_property_blob_get(struct drm_property_blob 
 static void drm_property_blob_put(struct drm_property_blob *b){if(b){assert(b->refs>0);b->refs--;}}
 static struct drm_property_blob *drm_property_lookup_blob(struct nv_drm_device *d,uint64_t id){(void)d;return id==91?drm_property_blob_get(&blob):NULL;}
 static void __drm_atomic_helper_connector_destroy_state(struct drm_connector_state *s){(void)s;}
+#if KERNEL_MINOR >= 4
+static void __drm_atomic_helper_connector_state_init(struct drm_connector_state *s,struct drm_connector *c){s->connector=c;}
+#else
 static void __drm_atomic_helper_connector_reset(struct drm_connector *c,struct drm_connector_state *s){c->state=s;s->connector=c;}
+#endif
 static void __drm_atomic_helper_connector_duplicate_state(struct drm_connector *c,struct drm_connector_state *s){*s=*c->state;}
 '''+helpers+'\n'+struct+'\n'+source[start:end]+r'''
+#if KERNEL_MINOR >= 4
+static void reset_connector(struct drm_connector *c){
+ if(c->state) nv_cb1_destroy_state(c,c->state);
+ c->state=nv_cb1_create_state(c);
+ if(alloc_fail){assert(c->state==ERR_PTR(-ENOMEM));c->state=NULL;}
+}
+#else
+#define reset_connector nv_cb1_reset
+#endif
 int main(void){
- struct drm_property vsif={1},bpc={2},dither={3},other={4},deep={5},depth={6},status={7},tmds={8},lldv={9};
+ struct drm_property vsif={1},bpc={2},dither={3},other={4},deep={5},depth={6},status={7},tmds={8},lldv={9},sdr={10};
  struct nv_drm_device d={.cb1_vsif_property=&vsif,.cb1_bpc_property=&bpc,.cb1_dither_property=&dither,
  .cb1_deep_color_property=&deep,.cb1_output_bpc_property=&depth,.cb1_hdr10plus_status_property=&status,
- .cb1_native_tmds_property=&tmds,.cb1_lldv_format_property=&lldv};
+ .cb1_native_tmds_property=&tmds,.cb1_lldv_format_property=&lldv,.cb1_sdr_hdmi_format_property=&sdr};
  struct drm_connector c={.dev=&d,.status=1};
  uint64_t value;
- nv_cb1_reset(&c);assert(c.state && c.state->max_requested_bpc==12);
+ reset_connector(&c);assert(c.state && c.state->max_requested_bpc==12);
  /* fbdev can duplicate the initial connector state before Kodi sets a VSIF. */
  struct drm_connector_state *boot_copy=nv_cb1_duplicate_state(&c);
  assert(boot_copy && !nv_cb1_state(boot_copy)->vsif && blob.refs==1);
@@ -87,7 +107,13 @@ int main(void){
  assert(nv_cb1_set_property(&c,c.state,&tmds,0)==-EINVAL);
  c.status=0;assert(nv_cb1_get_property(&c,c.state,&tmds,&value)==0 && value==0);c.status=1;
  assert(nv_cb1_get_property(&c,c.state,&lldv,&value)==0 && value==0);
- assert(nv_cb1_set_property(&c,c.state,&lldv,2)==-EINVAL);
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_YCBCR444_10)==-EINVAL);
+ c.connector_type=DRM_MODE_CONNECTOR_HDMIA;
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_YCBCR444_10)==0);
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_RGB10+1)==-EINVAL);
+ assert(nv_cb1_set_property(&c,c.state,&lldv,2)==0);
+ assert(nv_cb1_set_property(&c,c.state,&lldv,3)==0);
+ assert(nv_cb1_set_property(&c,c.state,&lldv,4)==-EINVAL);
  assert(nv_cb1_set_property(&c,c.state,&lldv,1)==0);
  for(unsigned i=0;i<27;i++) blob.data[i]=nvDoviLowLatencyPayload[i];
  assert(nv_cb1_set_property(&c,c.state,&vsif,91)==-EINVAL && blob.refs==1);
@@ -95,6 +121,9 @@ int main(void){
  assert(nv_cb1_set_property(&c,c.state,&vsif,91)==0 && blob.refs==2);
  struct drm_connector_state *copy=nv_cb1_duplicate_state(&c);
  assert(copy && blob.refs==3);
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_AUTO)==0);
+ assert(nv_cb1_get_property(&c,copy,&sdr,&value)==0 && value==NV_CB1_SDR_YCBCR444_10);
+ assert(nv_cb1_get_property(&c,c.state,&sdr,&value)==0 && value==NV_CB1_SDR_AUTO);
  assert(nv_cb1_get_property(&c,copy,&lldv,&value)==0 && value==1);
  assert(nv_cb1_set_property(&c,c.state,&vsif,999)==-EINVAL && blob.refs==3);
  assert(nv_cb1_get_property(&c,c.state,&vsif,&value)==0 && value==91);
@@ -117,17 +146,18 @@ int main(void){
  assert(nv_cb1_set_property(&c,c.state,&other,1)==-EINVAL);
  alloc_fail=true;assert(!nv_cb1_duplicate_state(&c));alloc_fail=false;
  nv_cb1_destroy_state(&c,copy);assert(blob.refs==1);
- nv_cb1_reset(&c);assert(c.state && !nv_cb1_state(c.state)->vsif && !nv_cb1_state(c.state)->dither_off && !nv_cb1_state(c.state)->lldv_format);
- alloc_fail=true;nv_cb1_reset(&c);assert(!c.state);alloc_fail=false;
+ reset_connector(&c);assert(c.state && !nv_cb1_state(c.state)->vsif && !nv_cb1_state(c.state)->dither_off && !nv_cb1_state(c.state)->lldv_format);
+ alloc_fail=true;reset_connector(&c);assert(!c.state);alloc_fail=false;
  assert(blob.refs==1);
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'check.c'; path.write_text(code)
-            subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Wno-unused-parameter','-I'+str(root.parent.parent/'src/common/inc'),
-                '-I'+str(root.parent.parent/'src/common/sdk/nvidia/inc'),
-                str(path),'-o',str(Path(tmp)/'check')],check=True)
-            subprocess.run([str(Path(tmp)/'check')],check=True)
+            for minor in (3, 4):
+                subprocess.run(['cc',f'-DKERNEL_MINOR={minor}','-std=c11','-Wall','-Wextra','-Wno-unused-parameter','-I'+str(root.parent.parent/'src/common/inc'),
+                    '-I'+str(root.parent.parent/'src/common/sdk/nvidia/inc'),
+                    str(path),'-o',str(Path(tmp)/'check')],check=True)
+                subprocess.run([str(Path(tmp)/'check')],check=True)
 
 
 if __name__ == '__main__':

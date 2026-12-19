@@ -188,6 +188,98 @@ int main(void)
             self.skipTest('requires privately replayed matched R620 and R580 source')
         return [Path(root) for root in roots]
 
+    def test_native_ycc_selection_and_retirement(self):
+        for root in self.sources():
+            src = root/'src/nvidia-modeset/src'
+            evo = (src/'nvkms-evo3.c').read_text()
+            select = function(evo.replace('NvKmsCscMatrix* nvEvoGetOCsc1MatrixC5',
+                                          'NvKmsCscMatrix *nvEvoGetOCsc1MatrixC5'),
+                              'nvEvoGetOCsc1MatrixC5')
+            mode = (src/'nvkms-modeset.c').read_text()
+            assignment = re.search(r'pHeadState->cb1NativeYcc\s*=[^;]+;', mode)[0]
+            modern = 'cb1Hdr.deepColor' in assignment
+            header = 'nvkms-cb1-hdr.h' if modern else 'nvkms-cb1-vsif.h'
+            sdr = (root/'src/common/inc'/header).read_text()
+            sdr = sdr[sdr.index('enum NvKmsCb1SdrFormat'):sdr.index('static inline NvU8 nvCb1SdrBpc')]
+            code = r'''
+#include <assert.h>
+#include <stddef.h>
+#define nvAssert assert
+typedef unsigned char NvU8, NvBool;
+enum {NVT_COLORIMETRY_RGB, NVT_COLORIMETRY_YUV_601, NVT_COLORIMETRY_YUV_709,
+      NVT_COLORIMETRY_BT2020RGB, NVT_COLORIMETRY_BT2020YCC};
+enum {NVT_COLOR_RANGE_FULL, NVT_COLOR_RANGE_LIMITED};
+struct NvKmsCscMatrix { int id; };
+static const struct NvKmsCscMatrix nativeYcc709, nativeYcc2020, RGBToLimitedRangeRGB,
+ RGBToLimitedRangeYCbCrRec601Matrix, RGBToLimitedRangeYCbCrRec709Matrix, RGBToLimitedRangeYCbCrRec2020Matrix;
+typedef struct { struct {int colorRange,colorimetry;} procAmp;
+ int cb1NativeYcc, postcompColorPassthrough; } NVDispHeadStateEvoRec;
+''' + sdr + select + r'''
+int main(void){
+ NVDispHeadStateEvoRec head={0},*pHeadState=&head;
+ struct {struct {int sdrFormat, deepColor, hdr10Y444;} cb1Hdr,hdmiVsifMetadata;} api={0},*pProposedApiHead=&api;
+ head.procAmp.colorRange=NVT_COLOR_RANGE_LIMITED;
+ for(int i=0;i<5;i++){
+   api.cb1Hdr.sdrFormat=api.hdmiVsifMetadata.sdrFormat=i==0?NV_CB1_SDR_YCBCR444_10:NV_CB1_SDR_AUTO;
+   api.cb1Hdr.deepColor=i==2?3:i==3?1:0;
+   api.hdmiVsifMetadata.hdr10Y444=i==2;
+   ''' + assignment + r'''
+   head.procAmp.colorimetry=NVT_COLORIMETRY_YUV_709;
+   assert(nvEvoGetOCsc1MatrixC5(&head)==((i==0||i==2)?&nativeYcc709:&RGBToLimitedRangeYCbCrRec709Matrix));
+   head.procAmp.colorimetry=NVT_COLORIMETRY_BT2020YCC;
+   assert(nvEvoGetOCsc1MatrixC5(&head)==((i==0||i==2)?&nativeYcc2020:&RGBToLimitedRangeYCbCrRec2020Matrix));
+   head.procAmp.colorimetry=NVT_COLORIMETRY_RGB;
+   assert(nvEvoGetOCsc1MatrixC5(&head)==&RGBToLimitedRangeRGB);
+ }
+ head.procAmp.colorRange=NVT_COLOR_RANGE_FULL;
+ assert(!nvEvoGetOCsc1MatrixC5(&head));
+}
+'''
+            self.compile_run(code)
+
+    def test_pascal_fixed_output_uses_limited_709_and_2020(self):
+        root = self.sources()[1]
+        evo = (root/'src/nvidia-modeset/src/nvkms-evo2.c').read_text()
+        sdk = root/'src/common/sdk/nvidia/inc'
+        code = r'''
+#include <assert.h>
+#include "nvmisc.h"
+#include "class/cl977d.h"
+#define nvAssert assert
+#define ct_assert(x) _Static_assert(x,#x)
+enum {NVT_COLORIMETRY_RGB, NVT_COLORIMETRY_YUV_601, NVT_COLORIMETRY_YUV_709,
+      NVT_COLORIMETRY_BT2020RGB, NVT_COLORIMETRY_BT2020YCC};
+enum {NVT_COLOR_RANGE_FULL, NVT_COLOR_RANGE_LIMITED};
+typedef int NVEvoUpdateState;
+typedef NvU32 *NVEvoChannelPtr;
+typedef struct {int subDevMaskStackDepth; NVEvoChannelPtr core;} Device, *NVDevEvoPtr;
+typedef struct {struct {int colorimetry,colorRange,satCos;} procAmp;} NVDispHeadStateEvoRec;
+typedef struct {NVDevEvoPtr pDevEvo; NVDispHeadStateEvoRec headState[1];} Display, *NVDispEvoPtr;
+#define nvUpdateUpdateState(d,u,c) ((void)(u))
+#define nvDmaSetStartEvoMethod(c,m,n) assert((m)==NV977D_HEAD_SET_PROCAMP(0))
+#define nvDmaSetEvoMethodData(c,v) (*(c)=(v))
+''' + function(evo, 'EvoSetProcAmp97') + r'''
+int main(void){
+ NvU32 reg=0;
+ Device dev={1,&reg};
+ Display disp={.pDevEvo=&dev};
+ for(int mode=0;mode<3;mode++){
+    disp.headState[0].procAmp.colorimetry=mode==0?NVT_COLORIMETRY_YUV_709:
+        mode==1?NVT_COLORIMETRY_BT2020YCC:NVT_COLORIMETRY_RGB;
+    disp.headState[0].procAmp.colorRange=mode==2?NVT_COLOR_RANGE_FULL:NVT_COLOR_RANGE_LIMITED;
+    EvoSetProcAmp97(&disp,0,0);
+    assert(DRF_VAL(977D,_HEAD_SET_PROCAMP,_COLOR_SPACE,reg)==(mode==0?2u:mode==1?3u:0u));
+    assert(DRF_VAL(977D,_HEAD_SET_PROCAMP,_DYNAMIC_RANGE,reg)==(mode!=2));
+    assert(DRF_VAL(977D,_HEAD_SET_PROCAMP,_RANGE_COMPRESSION,reg)==(mode!=2));
+ }
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp)/'procamp'
+            subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','-I'+str(sdk),
+                            '-x','c','-','-o',str(binary)], input=code, text=True, check=True)
+            subprocess.run([binary], check=True)
+
     def test_requested_eotf_and_actual_vsif_owner(self):
         # Removing the requested-EOTF guard or retaining the sink-wide 3D skip
         # must fail these actual emitter observations (not a parallel policy).

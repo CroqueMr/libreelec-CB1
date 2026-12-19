@@ -2686,5 +2686,33 @@
       "drivers/gpu/drm/i915/display/intel_display_types.h": "Store the multi-value guard.",
       "drivers/gpu/drm/i915/display/intel_hdmi.c": "Advertise and validate packed HDR10 HDMI output."
     }
+  },
+  "projects/Generic/patches/linux/linux-9997-native-ycbcr-precision.patch": {
+    "owner": "keep neutral colours neutral in native HDMI YCbCr.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_color.c": "Balance quantized Cr/Y/Cb rows for explicitly requested YCbCr.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Track the native HDMI colour transform in the atomic state.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Select the transform only for native 4:4:4.",
+      "drivers/gpu/drm/amd/display/dc/dc_stream.h": "Track ownership of the native HDMI matrix per stream.",
+      "drivers/gpu/drm/amd/display/dc/core/dc_resource.c": "Rebuild the colour state when matrix ownership changes.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Scope the output CSC to explicit HDMI YCbCr streams.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_color.c": "Apply balanced limited-range coefficients at the stream depth."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9024-native-ycbcr-precision.patch": {
+    "owner": "preserve neutral grays in native HDMI output CSC.",
+    "files": {
+      "src/nvidia-modeset/include/nvkms-types.h": "Remember native YCbCr selection for the current head.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Derive ownership from the proposed modeset.",
+      "src/nvidia-modeset/src/nvkms-evo3.c": "Keep chroma row sums zero on programmable OCSC1 engines."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9019-native-ycbcr-precision.patch": {
+    "owner": "preserve neutral grays in native HDMI output CSC.",
+    "files": {
+      "src/nvidia-modeset/include/nvkms-types.h": "Remember native YCbCr selection for the current head.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Derive ownership from the proposed modeset.",
+      "src/nvidia-modeset/src/nvkms-evo3.c": "Keep chroma row sums zero on programmable OCSC1 engines."
+    }
   }
 }

@@ -37,6 +37,53 @@ class HDR10Transport(unittest.TestCase):
             result = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_amd_csc_follows_native_encoding_depth_and_gamut(self):
+        root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
+        csc = function((root/'amdgpu_dm_color.c').read_text(), 'dm_native_hdmi_csc')
+        self.compile_run(r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+typedef uint16_t u16;
+enum { PIXEL_ENCODING_YCBCR444=1, PIXEL_ENCODING_YCBCR422 };
+enum { COLOR_SPACE_YCBCR709_LIMITED=1, COLOR_SPACE_2020_YCBCR_LIMITED };
+enum { COLOR_DEPTH_888=8, COLOR_DEPTH_101010=10, COLOR_DEPTH_121212=12 };
+struct dc_csc_transform { u16 matrix[12]; bool enable_adjustment; };
+struct dc_stream_state {
+    bool native_hdmi_ycc, dv_standard;
+    struct { int pixel_encoding, display_color_depth; } timing;
+    int output_color_space;
+    struct dc_csc_transform csc_color_matrix;
+};
+''' + csc + r'''
+int main(void)
+{
+    const unsigned center[] = {0x1010,0x1004,0x1001};
+    for (int hdr=0; hdr<2; ++hdr)
+    for (int encoding=1; encoding<=2; ++encoding)
+    for (int step=0; step<3; ++step)
+    for (int scenario=0; scenario<6; ++scenario) {
+        struct dc_stream_state s = {.native_hdmi_ycc=true, .timing={encoding,8+step*2},
+            .output_color_space=hdr ? COLOR_SPACE_2020_YCBCR_LIMITED : COLOR_SPACE_YCBCR709_LIMITED};
+        if (scenario==1) s.native_hdmi_ycc=false;
+        if (scenario==2) s.dv_standard=true;
+        if (scenario==3) s.timing.pixel_encoding=0;
+        if (scenario==4) s.timing.display_color_depth=6;
+        if (scenario==5) s.output_color_space=0;
+        dm_native_hdmi_csc(&s);
+        assert(s.csc_color_matrix.enable_adjustment == (scenario==0));
+        if (scenario) continue;
+        const u16 *m=s.csc_color_matrix.matrix;
+        assert(m[3]==center[step] && m[11]==center[step]);
+        const double max_code=(1u<<(8+step*2))-1;
+        const double kr=hdr?0.2627:0.2126;
+        const double red_gain=kr*219*(1u<<(step*2))*8192/max_code;
+        assert(m[4]>=red_gain-1 && m[4]<=red_gain+1);
+    }
+}
+''')
+
     def test_amd_hdmi_preserves_deep_color_through_format_selection_and_atomic_check(self):
         root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
         source = (root/'amdgpu_dm_connector.c').read_text()

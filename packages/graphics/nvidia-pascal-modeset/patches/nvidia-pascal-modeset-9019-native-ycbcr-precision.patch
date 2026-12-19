@@ -1,0 +1,77 @@
+From 4508e9462e990a3220f6a6a68360b3405b02d7e8 Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@localhost>
+Date: Sat, 19 Dec 2026 20:40:19 +0100
+Subject: [PATCH] nvidia: preserve neutral grays in native HDMI output CSC
+
+Use balanced quantized coefficients on programmable OCSC1 hardware.
+Keep the stock transforms for automatic and unrelated output modes.
+---
+ src/nvidia-modeset/include/nvkms-types.h |  1 +
+ src/nvidia-modeset/src/nvkms-evo3.c      | 19 +++++++++++++++++--
+ src/nvidia-modeset/src/nvkms-modeset.c   |  3 +++
+ 3 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/src/nvidia-modeset/include/nvkms-types.h b/src/nvidia-modeset/include/nvkms-types.h
+index 4998f3e..ab1cfc4 100644
+--- a/src/nvidia-modeset/include/nvkms-types.h
++++ b/src/nvidia-modeset/include/nvkms-types.h
+@@ -1909,6 +1909,7 @@ typedef struct _NVDispHeadStateEvoRec {
+         NVT_COLOR_RANGE colorRange;
+         NvU32 satCos;
+     } procAmp;
++    NvBool cb1NativeYcc;
+
+     /*
+      * The activeRmId is the identifier that we use to talk to RM
+diff --git a/src/nvidia-modeset/src/nvkms-evo3.c b/src/nvidia-modeset/src/nvkms-evo3.c
+index 27e533a..641e051 100644
+--- a/src/nvidia-modeset/src/nvkms-evo3.c
++++ b/src/nvidia-modeset/src/nvkms-evo3.c
+@@ -1702,6 +1702,19 @@ static void EvoSetProcAmpC3(NVDispEvoPtr pDispEvo, const NvU32 head,
+         DRF_DEF(C37D, _HEAD_SET_PROCAMP, _BLACK_LEVEL, _GRAPHICS));
+ }
+
++/* OCSC1 coefficients are programmed in multiples of four. Keep the
++ * quantized Cr and Cb rows neutral, and the Y row at 219/256. */
++static const struct NvKmsCscMatrix nativeYcc709 = {{
++    {   0x7000, 0x1f9a44, 0x1ff5bc, 0x8000 },
++    {   0x2e90,   0x9ca0,    0xfd0, 0x1000 },
++    { 0x1fe654, 0x1fa9ac,   0x7000, 0x8000 },
++}};
++static const struct NvKmsCscMatrix nativeYcc2020 = {{
++    {   0x7000, 0x1f9904, 0x1ff6fc, 0x8000 },
++    {   0x3988,   0x947c,    0xcfc, 0x1000 },
++    { 0x1fe0b8, 0x1faf48,   0x7000, 0x8000 },
++}};
++
+ static const struct NvKmsCscMatrix RGBToLimitedRangeYCbCrRec2020Matrix = {{
+     {   0x7000, 0x1f9900, 0x1ff700, 0x8000 },
+     {   0x3988,   0x947c,    0xcfc, 0x1000 },
+@@ -1750,9 +1763,11 @@ const struct NvKmsCscMatrix* nvEvoGetOCsc1MatrixC5(const NVDispHeadStateEvoRec *
+             case NVT_COLORIMETRY_YUV_601:
+                 return &RGBToLimitedRangeYCbCrRec601Matrix;
+             case NVT_COLORIMETRY_YUV_709:
+-                return &RGBToLimitedRangeYCbCrRec709Matrix;
++                return pHeadState->cb1NativeYcc ? &nativeYcc709 :
++                    &RGBToLimitedRangeYCbCrRec709Matrix;
+             case NVT_COLORIMETRY_BT2020YCC:
+-                return &RGBToLimitedRangeYCbCrRec2020Matrix;
++                return pHeadState->cb1NativeYcc ? &nativeYcc2020 :
++                    &RGBToLimitedRangeYCbCrRec2020Matrix;
+             default:
+                 nvAssert(!"Unexpected colorimetry");
+                 return NULL;
+diff --git a/src/nvidia-modeset/src/nvkms-modeset.c b/src/nvidia-modeset/src/nvkms-modeset.c
+index 36a10ef..85241e5 100644
+--- a/src/nvidia-modeset/src/nvkms-modeset.c
++++ b/src/nvidia-modeset/src/nvkms-modeset.c
+@@ -2980,6 +2980,9 @@ ApplyProposedModeSetHwStateOneHeadPreUpdate(
+                           updateState);
+
+     /* Update hardware's current colorSpace and colorRange */
++    pHeadState->cb1NativeYcc =
++        nvCb1SdrYcbcr(pProposedApiHead->hdmiVsifMetadata.sdrFormat) ||
++        pProposedApiHead->hdmiVsifMetadata.hdr10Y444;
+     nvUpdateCurrentHardwareColorSpaceAndRangeEvo(pDispEvo,
+                                                  head,
+                                                  &pProposedApiHead->attributes.color,
