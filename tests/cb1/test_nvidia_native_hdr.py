@@ -188,6 +188,41 @@ int main(void)
             self.skipTest('requires privately replayed matched R620 and R580 source')
         return [Path(root) for root in roots]
 
+    def test_auto_pq_modeset_tracks_transfer_not_luminance(self):
+        connector = (self.sources()[0] / 'kernel-open/nvidia-drm/nvidia-drm-connector.c').read_text()
+        end = connector.index('req_config->modeSetConfig.hdrInfoFrame.eotf =')
+        start = connector.rindex('if (connector->connector_type', 0, end)
+        self.compile_run(r"""
+#include <assert.h>
+#include <stddef.h>
+struct hdr_metadata_infoframe {int eotf, max_cll;};
+struct hdr_output_metadata {struct hdr_metadata_infoframe hdmi_metadata_type1;};
+enum {DRM_MODE_CONNECTOR_HDMIA=1, PQ=2, HLG=3};
+static int needs_modeset(int from, int to, int hdmi, int deep, int plus)
+{
+    struct {int connector_type;} port={hdmi},*connector=&port;
+    struct {int cb1_deep_color;} state={deep},*nv_new_connector_state=&state,*nv_old_connector_state=&state;
+    struct hdr_output_metadata old={{from,4000}},next={{to,1000}},*hdr_metadata=&next;
+    struct hdr_metadata_infoframe *info_frame=&next.hdmi_metadata_type1;
+    struct blob {int length;void *data;} old_hdr_blob={sizeof(old),&old};
+    struct {struct blob *hdr_output_metadata;int hdr10plus_metadata;}
+        c={&old_hdr_blob,plus},*new_connector_state=&c,*old_connector_state=&c;
+    struct {struct {int colorBpcChanged;} flags;} req={0},*req_config=&req;
+    """ + connector[start:end] + r"""
+    return req.flags.colorBpcChanged;
+}
+int main(void)
+{
+    assert(needs_modeset(PQ,HLG,1,1,0));
+    assert(needs_modeset(HLG,PQ,1,1,0));
+    assert(!needs_modeset(PQ,PQ,1,1,0));
+    assert(!needs_modeset(HLG,HLG,1,1,0));
+    assert(!needs_modeset(PQ,HLG,0,1,0));
+    assert(!needs_modeset(PQ,HLG,1,0,0));
+    assert(!needs_modeset(PQ,HLG,1,1,1));
+}
+""")
+
     def test_native_ycc_selection_and_retirement(self):
         for root in self.sources():
             src = root/'src/nvidia-modeset/src'
@@ -201,6 +236,10 @@ int main(void)
             header = 'nvkms-cb1-hdr.h' if modern else 'nvkms-cb1-vsif.h'
             sdr = (root/'src/common/inc'/header).read_text()
             sdr = sdr[sdr.index('enum NvKmsCb1SdrFormat'):sdr.index('static inline NvU8 nvCb1SdrBpc')]
+            auto = (re.search(r'pProposedApiHead->cb1AutoPqHdmi\s*=[^;]+;', mode)[0]
+                    if modern else '')
+            tables = evo[evo.index('static const struct NvKmsCscMatrix nativeYcc709'):
+                         evo.index('const struct NvKmsCscMatrix* nvEvoGetOCsc1MatrixC5')]
             code = r'''
 #include <assert.h>
 #include <stddef.h>
@@ -209,15 +248,20 @@ typedef unsigned char NvU8, NvBool;
 enum {NVT_COLORIMETRY_RGB, NVT_COLORIMETRY_YUV_601, NVT_COLORIMETRY_YUV_709,
       NVT_COLORIMETRY_BT2020RGB, NVT_COLORIMETRY_BT2020YCC};
 enum {NVT_COLOR_RANGE_FULL, NVT_COLOR_RANGE_LIMITED};
-struct NvKmsCscMatrix { int id; };
-static const struct NvKmsCscMatrix nativeYcc709, nativeYcc2020, RGBToLimitedRangeRGB,
- RGBToLimitedRangeYCbCrRec601Matrix, RGBToLimitedRangeYCbCrRec709Matrix, RGBToLimitedRangeYCbCrRec2020Matrix;
+enum {NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB,
+      NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422,
+      NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444};
+struct NvKmsCscMatrix { int row[3][4]; };
 typedef struct { struct {int colorRange,colorimetry;} procAmp;
  int cb1NativeYcc, postcompColorPassthrough; } NVDispHeadStateEvoRec;
-''' + sdr + select + r'''
+''' + tables + sdr + select + r'''
 int main(void){
  NVDispHeadStateEvoRec head={0},*pHeadState=&head;
- struct {struct {int sdrFormat, deepColor, hdr10Y444;} cb1Hdr,hdmiVsifMetadata;} api={0},*pProposedApiHead=&api;
+ struct {
+   struct {int sdrFormat, deepColor, hdr10Y444, enabled;} cb1Hdr,hdmiVsifMetadata;
+   struct {struct {int format;} color;} attributes;
+   int nativeLldv,cb1AutoPqHdmi,dpyIdList;
+ } api={0},*pProposedApiHead=&api;
  head.procAmp.colorRange=NVT_COLOR_RANGE_LIMITED;
  for(int i=0;i<5;i++){
    api.cb1Hdr.sdrFormat=api.hdmiVsifMetadata.sdrFormat=i==0?NV_CB1_SDR_YCBCR444_10:NV_CB1_SDR_AUTO;
@@ -230,6 +274,53 @@ int main(void){
    assert(nvEvoGetOCsc1MatrixC5(&head)==((i==0||i==2)?&nativeYcc2020:&RGBToLimitedRangeYCbCrRec2020Matrix));
    head.procAmp.colorimetry=NVT_COLORIMETRY_RGB;
    assert(nvEvoGetOCsc1MatrixC5(&head)==&RGBToLimitedRangeRGB);
+ }
+ if (''' + str(int(modern)) + r''') {
+   head.procAmp.colorimetry=NVT_COLORIMETRY_BT2020YCC;
+   /* Reuse one head across native LLDV, RGB and a packed transport. */
+   for(int i=0;i<4;i++){
+     api.nativeLldv=i!=3;
+     api.attributes.color.format=i==0?NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422:
+       i==1?NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444:NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB;
+     ''' + assignment + r'''
+     const struct NvKmsCscMatrix *m=nvEvoGetOCsc1MatrixC5(&head);
+     if(i<2){
+       /* Same chroma on two pedestals near an integer rounding boundary. */
+       const int *cb=m->row[2];
+       int r=cb[0]-(1<<21), g=cb[1]-(1<<21);
+       for(int bits=10;bits<=12;bits+=2){
+         int red=bits==10?4:3, lift=3<<(bits-2);
+         int base=(cb[3]<<bits)+r*red;
+         assert(((base+32768)>>16)==((base+(r+g+cb[2])*lift+32768)>>16));
+       }
+       assert(m==&nativeYcc2020);
+     } else assert(m==&RGBToLimitedRangeYCbCrRec2020Matrix);
+   }
+   enum {NVKMS_INFOFRAME_EOTF_ST2084=2};
+   enum {NVKMS_CONNECTOR_TYPE_HDMI=1};
+   struct port {int type;} port={0};
+   struct {int hdmi,dp;struct port *pConnectorEvo;} display={1,0,&port},*dpy=&display;
+   #define nvCountDpyIdsInDpyIdList(list) (list)
+   #define nvDpyIsHdmiEvo(d) ((d)->hdmi)
+   #define nvDpyUsesDPLib(d) ((d)->dp)
+   struct {struct {struct {struct {int eotf;} hdrInfoFrame;} flip;} head[1];} sd={0},*pProposedSd=&sd;
+   (void)pProposedSd; (void)dpy;
+   for(int i=0;i<9;i++){
+     api.dpyIdList=i==7?2:1;
+     port.type=i==8?0:NVKMS_CONNECTOR_TYPE_HDMI;
+     api.cb1Hdr.deepColor=i==6?0:1;
+     api.cb1Hdr.enabled=i==1;
+     display.hdmi=i!=2;display.dp=i==3;
+     sd.head[0].flip.hdrInfoFrame.eotf=i==4?3:NVKMS_INFOFRAME_EOTF_ST2084;
+     api.attributes.color.format=i==5?NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB:
+        NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422;
+     { int head=0; (void)head;
+       ''' + auto + r'''
+     }
+     ''' + assignment + r'''
+     assert(head.cb1NativeYcc==(i==0));
+   }
+   head.procAmp.colorimetry=NVT_COLORIMETRY_RGB;
  }
  head.procAmp.colorRange=NVT_COLOR_RANGE_FULL;
  assert(!nvEvoGetOCsc1MatrixC5(&head));

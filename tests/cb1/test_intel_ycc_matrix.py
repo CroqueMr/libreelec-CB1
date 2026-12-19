@@ -114,6 +114,16 @@ int main(void){
    assert(!memcmp(m,&previous,sizeof(*m)));
   }
  }
+ /* A negotiated Auto 420 link must use the same BT.2020 codes as 444. */
+ s.output_format=INTEL_OUTPUT_FORMAT_YCBCR420;
+ s.native_hdmi_ycc=true;
+ s.infoframes.enable=1;
+ s.infoframes.avi.avi.colorspace=HDMI_COLORSPACE_YUV420;
+ icl_assign_csc(&s);
+ assert(!memcmp(&s.output_csc,&hdmi_ycc2020,sizeof(s.output_csc)));
+ s.native_hdmi_ycc=false;
+ icl_assign_csc(&s);
+ assert(!memcmp(&s.output_csc,&ilk_csc_matrix_rgb_to_ycbcr2020,sizeof(s.output_csc)));
  s.output_format=INTEL_OUTPUT_FORMAT_RGB;s.limited_color_range=false;s.csc_enable=false;s.csc_mode=0;
  ilk_assign_csc(&s);assert(!memcmp(&s.csc,&(struct intel_csc_matrix){0},sizeof(s.csc)));
  icl_assign_csc(&s);assert(!memcmp(&s.output_csc,&(struct intel_csc_matrix){0},sizeof(s.csc)));

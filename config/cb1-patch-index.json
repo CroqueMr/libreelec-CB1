@@ -2714,5 +2714,22 @@
       "src/nvidia-modeset/src/nvkms-modeset.c": "Derive ownership from the proposed modeset.",
       "src/nvidia-modeset/src/nvkms-evo3.c": "Keep chroma row sums zero on programmable OCSC1 engines."
     }
+  },
+  "projects/Generic/patches/linux/linux-9998-hdr-auto-ycbcr.patch": {
+    "owner": "preserve BT.2020 codes when deep HDMI Auto negotiates YCbCr.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_color.c": "Use the balanced matrix for signalled BT.2020 YCbCr 4:2:0.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Resolve matrix ownership after HDMI link negotiation.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Select the depth-correct transform for 12-bit Auto PQ on HDMI.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_color.c": "Include subsampled Auto output in the HDMI stream transform."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9025-lldv-ycbcr.patch": {
+    "owner": "select the balanced NVIDIA output CSC on native LLDV and HDR Auto.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Re-evaluate Auto CSC on transfer changes, including metadata-only flips.",
+      "src/nvidia-modeset/include/nvkms-modeset-types.h": "Keep Auto PQ eligibility in the proposed head state.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Select native CSC for validated HDMI YCbCr signals only."
+    }
   }
 }

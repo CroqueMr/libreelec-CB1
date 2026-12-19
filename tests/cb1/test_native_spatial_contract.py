@@ -34,7 +34,7 @@ bool run(int mode){Context context;auto* m_context=&context;
  struct{int mode;}policy{mode}; CALL return context.exact;}
 int main(){for(int mode=0;mode<DVBRIDGE_MODE_COUNT;++mode)
  assert(run(mode)==(mode==DVBRIDGE_MODE_MASTER_REFERENCE || mode==DVBRIDGE_MODE_REFERENCE_COMPACT ||
-                   (PLAYER_LED && mode==DVBRIDGE_MODE_PLAYER_LED)));}
+                   (PLAYER_LED && (mode==DVBRIDGE_MODE_PLAYER_LED || mode==DVBRIDGE_MODE_HDR10_EXPERT))));}
 '''.replace('CALL',call).replace('PLAYER_LED &&',('true' if player_led else 'false')+' &&'))
 
     def test_native_supported_hdr_types_include_advertised_hdr10plus(self):

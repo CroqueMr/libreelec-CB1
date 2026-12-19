@@ -37,6 +37,51 @@ class HDR10Transport(unittest.TestCase):
             result = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_amd_auto_selects_deep_bt2020_only_on_static_hdmi(self):
+        root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
+        source = (root/'amdgpu_dm_connector.c').read_text()
+        start = source.index('stream->native_hdmi_ycc =')
+        selector = source[start:source.index(';', start)+1]
+        self.compile_run(r'''
+#include <assert.h>
+#include <stdbool.h>
+#include <stddef.h>
+enum { AMDGPU_HDR10_422_12=2, AMDGPU_HDR10_444_10, AMDGPU_HDR10_422_10 };
+enum { SIGNAL_TYPE_HDMI_TYPE_A=1, COLOR_SPACE_2020_YCBCR_LIMITED, COLOR_DEPTH_121212 };
+#define dc_is_hdmi_signal(signal) ((signal)==SIGNAL_TYPE_HDMI_TYPE_A)
+#define amdgpu_dm_dv_transport(state) ((state)->dv)
+#define amdgpu_dm_sdr_is_ycbcr(value) (value)
+int main(void)
+{
+    for (int scenario=0; scenario<9; ++scenario) {
+        struct test_link { int connector_signal; } link={SIGNAL_TYPE_HDMI_TYPE_A};
+        struct {
+            int signal, output_color_space;
+            struct test_link *link;
+            struct { int display_color_depth; } timing;
+            bool native_hdmi_ycc;
+        } stream_data={SIGNAL_TYPE_HDMI_TYPE_A, COLOR_SPACE_2020_YCBCR_LIMITED,
+                       &link, {COLOR_DEPTH_121212}, false}, *stream=&stream_data;
+        struct {
+            int hdr10_deep_color, sdr_bt2020_deep_color;
+            bool dv;
+            struct { bool hdr10plus_metadata; } base;
+        } state={1,0,false,{false}}, *dm_state=&state;
+        if (scenario==1) stream->signal=0;
+        if (scenario==2) state.dv=true;
+        if (scenario==3) state.hdr10_deep_color=0;
+        if (scenario==4) state.base.hdr10plus_metadata=true;
+        if (scenario==5) stream->link=NULL;
+        if (scenario==6) link.connector_signal=0;
+        if (scenario==7) stream->output_color_space=0;
+        if (scenario==8) stream->timing.display_color_depth=0;
+        ''' + selector + r'''
+        assert(stream->native_hdmi_ycc == (scenario==0));
+    }
+}
+''')
+
+
     def test_amd_csc_follows_native_encoding_depth_and_gamut(self):
         root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/amd/display/amdgpu_dm'
         csc = function((root/'amdgpu_dm_color.c').read_text(), 'dm_native_hdmi_csc')
@@ -46,7 +91,7 @@ class HDR10Transport(unittest.TestCase):
 #include <stdbool.h>
 #include <string.h>
 typedef uint16_t u16;
-enum { PIXEL_ENCODING_YCBCR444=1, PIXEL_ENCODING_YCBCR422 };
+enum { PIXEL_ENCODING_YCBCR444=1, PIXEL_ENCODING_YCBCR422, PIXEL_ENCODING_YCBCR420 };
 enum { COLOR_SPACE_YCBCR709_LIMITED=1, COLOR_SPACE_2020_YCBCR_LIMITED };
 enum { COLOR_DEPTH_888=8, COLOR_DEPTH_101010=10, COLOR_DEPTH_121212=12 };
 struct dc_csc_transform { u16 matrix[12]; bool enable_adjustment; };
@@ -61,9 +106,10 @@ int main(void)
 {
     const unsigned center[] = {0x1010,0x1004,0x1001};
     for (int hdr=0; hdr<2; ++hdr)
-    for (int encoding=1; encoding<=2; ++encoding)
+    for (int encoding=1; encoding<=3; ++encoding)
     for (int step=0; step<3; ++step)
     for (int scenario=0; scenario<6; ++scenario) {
+        if (encoding==PIXEL_ENCODING_YCBCR420 && (!hdr || step!=2)) continue;
         struct dc_stream_state s = {.native_hdmi_ycc=true, .timing={encoding,8+step*2},
             .output_color_space=hdr ? COLOR_SPACE_2020_YCBCR_LIMITED : COLOR_SPACE_YCBCR709_LIMITED};
         if (scenario==1) s.native_hdmi_ycc=false;
@@ -831,7 +877,7 @@ struct drm_display_mode {int crtc_clock,flags;};
 struct intel_display {int version;void *drm;struct{bool skylake,kabylake;}platform;};
 struct intel_encoder {int limit;struct intel_connector *connector;};
 struct intel_crtc_state {struct {struct drm_display_mode adjusted_mode;} hw;
- int pipe_bpp,port_clock;enum intel_output_format sink_format,output_format;bool has_hdmi_sink;
+ int pipe_bpp,port_clock;enum intel_output_format sink_format,output_format;bool has_hdmi_sink,native_hdmi_ycc;
  struct intel_connector *connector;};
 static struct intel_display display_state={.version=12};
 #define to_intel_display(p) ((void)(p),&display_state)
@@ -954,6 +1000,8 @@ int main(void) {
   int result=native_config(&encoder,&stream,&state.base);
   if(result!=want_result) return 20+scenario;
   if(!result && (stream.sink_format!=want_format || stream.pipe_bpp!=want_bpp)) return 50+scenario;
+  if(!result) assert(stream.native_hdmi_ycc==(want_format==INTEL_OUTPUT_FORMAT_YCBCR420 &&
+      state.dv_hdr10_deep_color==1 && !state.base.hdr10plus_metadata));
   assert(stream.hw.adjusted_mode.crtc_clock==clock);
   connector=saved_connector;state=saved_state;encoder.limit=600000;display_state.version=12;
   display_state.platform.kabylake=false;

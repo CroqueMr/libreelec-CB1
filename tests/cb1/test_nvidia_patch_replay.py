@@ -55,6 +55,9 @@ class NvidiaPatchReplay(unittest.TestCase):
                 # into kernel-open/common; compare direct owners before staging.
                 for name in ('src/nvidia-modeset/src/nvkms-hdmi.c',
                              'src/nvidia-modeset/src/nvkms-evo1.c',
+                             'src/nvidia-modeset/src/nvkms-evo3.c',
+                             'src/nvidia-modeset/src/nvkms-modeset.c',
+                             'src/nvidia-modeset/include/nvkms-modeset-types.h',
                              'kernel-open/nvidia-drm/nvidia-drm-connector.c',
                              'kernel-open/nvidia-drm/nvidia-drm-connector.h',
                              'kernel-open/nvidia-drm/nvidia-drm-encoder.c',
