@@ -139,6 +139,25 @@ int main(int argc,char** argv) {
    assert(!window.SetHDR(nullptr) && drm->pending);
    picture.color_transfer=AVCOL_TRC_BT709;
    assert(!window.SetHDR(&picture) && drm->pending);
+ } else if(scenario==12) {
+   md.has_primaries=true;
+   md.display_primaries[0][0]={35400,50000}; md.display_primaries[0][1]={14600,50000};
+   md.display_primaries[1][0]={8500,50000}; md.display_primaries[1][1]={39850,50000};
+   md.display_primaries[2][0]={6550,50000}; md.display_primaries[2][1]={2300,50000};
+   md.white_point[0]={15635,50000}; md.white_point[1]={16450,50000};
+   assert(window.SetHDR(&picture));
+   const auto& signal=CDRMPropertyBlob::payload.hdmi_metadata_type1;
+   const auto& p=signal.display_primaries;
+   for(int i=0;i<3;i++) {
+     assert(p[i].x==md.display_primaries[i][0].num);
+     assert(p[i].y==md.display_primaries[i][1].num);
+   }
+   assert(signal.white_point.x==15635 && signal.white_point.y==16450);
+   assert(md.display_primaries[0][0].num==35400);
+   md.display_primaries[0][0]={680,1000};
+   assert(MakeHDRMetadata(picture,Eotf::PQ).hdmi_metadata_type1.display_primaries[0].x==34000);
+   md.has_primaries=false;
+   assert(MakeHDRMetadata(picture,Eotf::PQ).hdmi_metadata_type1.display_primaries[0].x==0);
  } else if(scenario==11) {
    drm->connected=false;
    assert(!window.SetHDR(nullptr) && drm->pending);
@@ -151,7 +170,7 @@ int main(int argc,char** argv) {
             built = subprocess.run(['c++', '-std=c++20', str(root / 'test.cpp'),
                                     '-o', str(root / 'test')], capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(12):
+            for scenario in range(13):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(root / 'test'), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stderr)
