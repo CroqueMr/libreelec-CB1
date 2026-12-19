@@ -1,0 +1,82 @@
+From 2b1128c5456ae557ad00b07a676f460c9dc7be3b Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@localhost>
+Date: Sat, 19 Dec 2026 22:18:02 +0100
+Subject: [PATCH] modeset: preserve neutral chroma on native LLDV and HDR Auto
+
+Use balanced BT.2020 coefficients on native HDMI YCbCr. Recheck
+the output transform on PQ/HLG transitions even when the head
+can update infoframes through a flip alone. Preserve RGB, packed
+carriers and DisplayPort.
+---
+ kernel-open/nvidia-drm/nvidia-drm-connector.c    | 13 +++++++++++++
+ src/nvidia-modeset/include/nvkms-modeset-types.h |  1 +
+ src/nvidia-modeset/src/nvkms-modeset.c           | 13 ++++++++++++-
+ 3 files changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 6373548..85ce47f 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -1205,6 +1205,19 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+         req_config->modeSetConfig.hdrInfoFrame.staticMetadata.maxFALL =
+             info_frame->max_fall;
+
++        /* PQ and HLG can use the same link. A metadata-only flip cannot change the CSC. */
++        if (connector->connector_type == DRM_MODE_CONNECTOR_HDMIA &&
++            nv_new_connector_state->cb1_deep_color == 1 &&
++            nv_old_connector_state->cb1_deep_color == 1 &&
++            !new_connector_state->hdr10plus_metadata &&
++            old_connector_state->hdr_output_metadata &&
++            old_connector_state->hdr_output_metadata->length == sizeof(*hdr_metadata)) {
++            const struct hdr_output_metadata *old_hdr = old_connector_state->hdr_output_metadata->data;
++
++            req_config->flags.colorBpcChanged |=
++                old_hdr->hdmi_metadata_type1.eotf != info_frame->eotf;
++        }
++
+         req_config->modeSetConfig.hdrInfoFrame.eotf = info_frame->eotf;
+
+         req_config->modeSetConfig.hdrInfoFrame.enabled = NV_TRUE;
+diff --git a/src/nvidia-modeset/include/nvkms-modeset-types.h b/src/nvidia-modeset/include/nvkms-modeset-types.h
+index bf36622..6c5a81f 100644
+--- a/src/nvidia-modeset/include/nvkms-modeset-types.h
++++ b/src/nvidia-modeset/include/nvkms-modeset-types.h
+@@ -54,6 +54,7 @@ typedef struct {
+     NvBool hs10bpcHint              : 1;
+     NvBool hdmiVsifMetadataEnabled  : 1;
+     NvBool nativeLldv                : 1;
++    NvBool cb1AutoPqHdmi             : 1;
+     NvBool changed                  : 1;
+ } NVProposedModeSetStateOneApiHead;
+
+diff --git a/src/nvidia-modeset/src/nvkms-modeset.c b/src/nvidia-modeset/src/nvkms-modeset.c
+index 701f9a7..e72652d 100644
+--- a/src/nvidia-modeset/src/nvkms-modeset.c
++++ b/src/nvidia-modeset/src/nvkms-modeset.c
+@@ -2340,6 +2340,14 @@ ValidateProposedFlipHwStateOneSubDev(
+                 }
+                 /* Only the selected slot is retained; TEST_ONLY never programs it. */
+                 pProposedApiHead->cb1Slot = slot;
++                /* Auto can negotiate YCC. Keep HLG, HDR10+ and DP separate. */
++                pProposedApiHead->cb1AutoPqHdmi =
++                    pProposedApiHead->cb1Hdr.deepColor == 1 &&
++                    !pProposedApiHead->cb1Hdr.enabled &&
++                    pProposedSd->head[head].flip.hdrInfoFrame.eotf == NVKMS_INFOFRAME_EOTF_ST2084 &&
++                    nvCountDpyIdsInDpyIdList(pProposedApiHead->dpyIdList) == 1 &&
++                    dpy && dpy->pConnectorEvo && dpy->pConnectorEvo->type == NVKMS_CONNECTOR_TYPE_HDMI &&
++                    nvDpyIsHdmiEvo(dpy) && !nvDpyUsesDPLib(dpy);
+             }
+         }
+     }
+@@ -3071,7 +3079,10 @@ ApplyProposedModeSetHwStateOneHeadPreUpdate(
+         nvCb1SdrYcbcr(pProposedApiHead->cb1Hdr.sdrFormat) ||
+         pProposedApiHead->cb1Hdr.deepColor == 2 ||
+         pProposedApiHead->cb1Hdr.deepColor == 3 ||
+-        pProposedApiHead->cb1Hdr.deepColor == 4;
++        pProposedApiHead->cb1Hdr.deepColor == 4 ||
++        ((pProposedApiHead->nativeLldv || pProposedApiHead->cb1AutoPqHdmi) &&
++         (pProposedApiHead->attributes.color.format == NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422 ||
++          pProposedApiHead->attributes.color.format == NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444));
+     nvUpdateCurrentHardwareColorFormatAndRangeEvo(pDispEvo,
+                                                  head,
+                                                  &pProposedApiHead->attributes.color,

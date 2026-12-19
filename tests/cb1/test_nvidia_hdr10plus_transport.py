@@ -26,13 +26,16 @@ class NvidiaHdr10PlusTransport(unittest.TestCase):
 typedef struct {struct {int type;}vrr;struct {int possibleUsage;}viewPort;} NVHwModeTimingsEvo;
 typedef struct {int unused;} NVDispHeadInfoFrameStateEvoRec;
 typedef struct {unsigned bpc;} NVDpyAttributeColor;
-typedef struct {int unused;} NVFlipEvoHwState;
+#define NVKMS_INFOFRAME_EOTF_ST2084 2
+#define NVKMS_CONNECTOR_TYPE_HDMI 1
+#define nvDpyUsesDPLib(dpy) 0
+typedef struct {struct {int eotf;} hdrInfoFrame;} NVFlipEvoHwState;
 struct Dev;
 typedef struct {struct Dev*pDevEvo;struct {unsigned activeRmId;struct NvKmsCb1HdrLedger cb1HdrLedger;}headState[1];} NVDispEvoRec;
 typedef struct Dev {unsigned numApiHeads;NVDispEvoRec*pDispEvo[1];struct {int supportsGenericSharedInfoFrames;}caps;} NVDevEvoRec;
-typedef struct {int hdmi;} NVDpyEvoRec;
+typedef struct {int hdmi;struct {int type;} *pConnectorEvo;} NVDpyEvoRec;
 typedef struct {int changed,dpyIdList;unsigned hwHeadsMask;struct {NVDpyAttributeColor color;}attributes;
- NVDispHeadInfoFrameStateEvoRec infoFrame;struct NvKmsCb1Hdr cb1Hdr;int cb1Primary;unsigned cb1Slot;NvBool nativeLldv;} NVProposedModeSetStateOneApiHead;
+ NVDispHeadInfoFrameStateEvoRec infoFrame;struct NvKmsCb1Hdr cb1Hdr;int cb1Primary;unsigned cb1Slot;NvBool nativeLldv,cb1AutoPqHdmi;} NVProposedModeSetStateOneApiHead;
 typedef struct {NVProposedModeSetStateOneApiHead apiHead[1];struct {NVHwModeTimingsEvo timings;void*pConnectorEvo;}head[1];} NVProposedModeSetHwStateOneDisp;
 typedef struct {struct {NVFlipEvoHwState flip;}head[1];} NVProposedModeSetHwStateOneSubDev;
 struct NvKmsSetModeOneDispReply {struct {int status;}head[1];};
@@ -45,7 +48,7 @@ struct NvKmsSetModeOneDispReply {struct {int status;}head[1];};
 #define NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_12 12
 /* The packet/depth contract is tested separately; isolate native slot handoff. */
 #define nvCb1HdrValidate(d,c,t,i,f,h,p,s) (*(s)=0,NV_TRUE)
-static NVDpyEvoRec testDpy={1};
+static NVDpyEvoRec testDpy={.hdmi=1};
 #define nvGetOneArbitraryDpyEvo(list,disp) ((void)(list),(void)(disp),&testDpy)
 #define nvPopCount32(x) ((x)&1)
 #define nvCountDpyIdsInDpyIdList(x) ((x)?1:0)
