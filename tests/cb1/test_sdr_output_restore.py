@@ -343,7 +343,7 @@ struct CWinSystemGbmEGLContext{
  bool destroyOK=true;bool DestroyWindow(){return destroyOK;}
 };
 struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
- struct {void Stop(){}} m_tvLedEdidRecovery;
+ struct {void Stop(bool){}} m_tvLedEdidRecovery;
  bool CanPresentNativeCurve(){return true;}
  bool CompleteNativeCurveFrame(bool){return false;}
  template<class F>bool SubmitNativeCurveRestore(CDRMAtomic&,F submit){return submit();}
@@ -369,7 +369,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  std::optional<uint64_t> m_hdrDeepColorPrevious;
  std::optional<int> m_hdr10Session,m_hdr10BasicSignal,m_hdr10Signal;
  unsigned m_hdr10SessionStream=1;int m_videoSourceSideData=0;
- struct Bridge{void Reset(){}};std::unique_ptr<Bridge> m_dvBridge;
+ struct Bridge{void Reset(){} bool PlayerLed() const {return false;}};std::unique_ptr<Bridge> m_dvBridge;
  enum class PascalHDRMode {None,Conversion,Native};
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode mode){m_pascalHDRMode=mode;}
@@ -623,7 +623,7 @@ struct CDRMAtomic {
  uint32_t m_guiHDRBlob=0;
  void RecordGuiHDR(uint32_t blob,uint64_t){m_guiHDRBlob=blob;}
  bool m_sdrRestorePending=false,m_sdrRestoreFailed=false;
- bool m_commitFellBack=false,m_colorRangeTransition=false;
+ bool m_commitFellBack=false,m_colorRangeTransition=false,m_lastPageBusy=false;
  std::optional<uint64_t> m_sdrRestoreColorspace;
  int m_cb1TimingInput=-1;uint64_t m_cb1SubmittedNs=0;
  struct Failures {

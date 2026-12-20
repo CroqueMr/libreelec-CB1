@@ -13,6 +13,7 @@ class GbmColourBuffer(unittest.TestCase):
         surface=(root/'GBMUtils.cpp').read_text()
         program=Path(__file__).with_name('gbm_colour_buffer.cpp').read_text()
         owners={
+            'STAGE_SOURCE':body((root/'WinSystemGbmGLESContext.h').read_text(), 'void StageVideoSource('),
             'FLIP':body(window,'void CWinSystemGbm::FlipPage('),
             'FLIP_CARRIER':body(window,'bool CWinSystemGbm::FlipPage('),
             'REJECT_FORMAT':body(window,'bool CWinSystemGbm::RejectSDRHDMIFormat('),

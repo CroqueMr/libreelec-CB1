@@ -10,7 +10,7 @@ from test_native_video_source import TREE,body
 class OrdinaryTests(unittest.TestCase):
     def test_composited_native_video_has_source_bits(self):
         code=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
-        snippet=code.split('DVBRIDGE::PlaybackNotification::OrdinaryOutputAccepted(drm->LastPageAccepted());',1)[1].split('\n    }\n#endif',1)[0]
+        snippet=code.split('DVBRIDGE::PlaybackNotification::OrdinaryOutputAccepted(committed);',1)[1].split('\n    }\n#endif',1)[0]
         methods=(TREE/'xbmc/cores/DataCacheCore.cpp').read_text()
         cache='\n'.join(signature+body(methods, signature) for signature in (
             'uint64_t CDataCacheCore::ResetVideoProcessingInfo()',
@@ -55,7 +55,7 @@ namespace DVBRIDGE {
  struct StreamTelemetry {static VideoProcessingInfo Read() {VideoProcessingInfo info; info.informationGeneration=decodedGeneration; info.sourceBits=8; return info;}};
  VideoProcessingInfo NativeProcessingInfo(VideoProcessingInfo info) {return info;}
 }
-void present(DRM* drm,bool videoLayer) { const int nativeHDR10PlusFallback=0; const bool m_studioCapturePending=false; SNIPPET }
+void present(DRM* drm,bool videoLayer) { const bool committed=drm->accepted; const int nativeHDR10PlusFallback=0; const bool m_studioCapturePending=false; SNIPPET }
 int main() {
  DRM drm; DVBRIDGE::decodedGeneration=cache.ResetVideoProcessingInfo();
  present(&drm,false); assert(cache.GetVideoProcessingInfo().sourceBits==8);

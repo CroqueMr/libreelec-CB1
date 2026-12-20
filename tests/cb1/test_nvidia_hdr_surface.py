@@ -160,8 +160,10 @@ int main()
         program=r'''
 #include <cassert>
 #include <memory>
+#define HAVE_DVBRIDGE
 struct VideoPicture {};
 struct CWinSystemGbmEGLContext {
+  bool m_nativeLinkPending=false;
   bool m_floatOutputBlocked=false, floating=true, restore=true;
   unsigned rebuilds=0,requeues=0;
   std::unique_ptr<VideoPicture> m_floatOutputPicture=std::make_unique<VideoPicture>();
@@ -174,6 +176,9 @@ METHOD
 int main() {
   CWinSystemGbmEGLContext window;
   window.CheckFloatOutput(true); assert(!window.m_floatOutputBlocked && !window.rebuilds);
+  window.m_nativeLinkPending=true;
+  window.CheckFloatOutput(false); assert(!window.m_floatOutputBlocked && !window.rebuilds);
+  window.m_nativeLinkPending=false;
   window.CheckFloatOutput(false);
   assert(window.m_floatOutputBlocked && window.rebuilds==1 && window.requeues==1);
   window.CheckFloatOutput(false); assert(window.rebuilds==1);

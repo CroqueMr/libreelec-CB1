@@ -25,7 +25,7 @@ struct CRenderSystemGLES {
   bool BeginRender() { ++guiPasses; return true; }
 };
 struct CWinSystemGbmGLESContext : CRenderSystemGLES {
-  struct { void reset(){} } m_nativeCurveDraw;bool m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+  struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
   std::optional<int> m_nativeStudioPeak=1;
  bool m_cb1FramePending=true,m_dvFrame=true,kmsPending=true;
   bool m_guiCacheValid=true;

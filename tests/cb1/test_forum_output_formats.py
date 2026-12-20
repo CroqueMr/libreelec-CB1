@@ -13,7 +13,7 @@ from test_process_info_metadata import run, statement
 class OutputFormats(unittest.TestCase):
     def test_accepted_ordinary_output_format(self):
         source = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
-        code = body(source, 'if (drm->LastPageAccepted() &&')
+        code = body(source, 'if (committed &&')
         program = r'''
 #include <cassert>
 #include <chrono>
