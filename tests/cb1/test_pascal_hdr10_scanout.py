@@ -18,7 +18,8 @@ class PascalHDR10Scanout(unittest.TestCase):
         source = (directory / "PascalHDR10Scanout.cpp").read_text()
         methods = []
         for signature in (
-            "CPascalHDR10Scanout::Create",
+            "CPascalHDR10Scanout::Create(",
+            "CPascalHDR10Scanout::CreatePacked422(",
             "CPascalHDR10Scanout::~CPascalHDR10Scanout",
             "CPascalHDR10Scanout::Init",
         ):

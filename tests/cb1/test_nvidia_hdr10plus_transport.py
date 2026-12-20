@@ -359,6 +359,8 @@ int main(void){
  assert(!nvCb1HdrSetMode(&dev,&p)&&calls==2&&!writes);
  calls=0;p.hdr[0][0].enabled=0;p.u.mode.request.disp[0].head[0].colorBpc=12;
  assert(!nvCb1HdrSetMode(&dev,&p)&&calls==1&&!writes);
+ calls=0;p.hdr[0][0].deepColor=5;maxDepth=10;
+ assert(!nvCb1HdrSetMode(&dev,&p)&&calls==1&&!writes&&p.u.mode.request.disp[0].head[0].colorBpc==12);
  calls=0;p.hdr[0][0].deepColor=1;maxDepth=12;
  assert(nvCb1HdrSetMode(&dev,&p)&&calls==1&&writes==1);
 }
@@ -539,6 +541,16 @@ int main(void){
  c.deepColor=0;assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  assert(nvCb1HdrValidate(NULL,NULL,NULL,NULL,NULL,&c,0,&slot)&&slot==0);
  flip.hdrInfoFrame.enabled=1;flip.hdrInfoFrame.eotf=2;
+ c.deepColor=5;color.bpc=12;color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444;
+ color.range=NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED;
+ d.parsedEdid.info.hdmiLlcInfo.dc_y444=1;
+ d.parsedEdid.info.hdmiLlcInfo.dc_30_bit=1;
+ assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ d.parsedEdid.info.hdmiLlcInfo.dc_36_bit=1;
+ assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
+ color.bpc=10;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));color.bpc=12;
+ color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422;
+ assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  c.deepColor=2;color.bpc=12;color.format=NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422;
  assert(nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));
  color.bpc=10;assert(!nvCb1HdrValidate(&d,&color,&timing,&info,&flip,&c,0,&slot));color.bpc=12;

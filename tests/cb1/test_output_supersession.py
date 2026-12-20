@@ -323,7 +323,7 @@ struct CWinSystemGbm {
 
  bool SetVideoOutput(const VideoPicture*){return true;}
 };
-enum class HDR10Packing { Y422, Y444, Expand422 };
+enum class HDR10Packing { Y422, Y444, Expand422, Y444AB48, Expand422AB48 };
 struct CPascalHDR10Scanout {
  unsigned bits;
  HDR10Packing layout;
@@ -336,6 +336,8 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  enum class NativeLink @NATIVE_LINK@;
  NativeLink requested=NativeLink::Off,m_nativeLink=NativeLink::Off,m_priorNativeLink=NativeLink::Off;
  NativeLink NativeHDR10Link(const VideoPicture* picture)const{return picture?requested:NativeLink::Off;}
+ HDR10Packing HDR10Y444Packing(bool expand)const
+ {return expand?HDR10Packing::Expand422:HDR10Packing::Y444;}
  bool UsesPacked422()const @USES_PACKED@
  bool NativePacked422()const @HAS_PACKED@
  bool m_waitForNativeHDR10Frame=false;

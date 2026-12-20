@@ -96,7 +96,7 @@ enum { COLOR_SPACE_YCBCR709_LIMITED=1, COLOR_SPACE_2020_YCBCR_LIMITED };
 enum { COLOR_DEPTH_888=8, COLOR_DEPTH_101010=10, COLOR_DEPTH_121212=12 };
 struct dc_csc_transform { u16 matrix[12]; bool enable_adjustment; };
 struct dc_stream_state {
-    bool native_hdmi_ycc, dv_standard;
+    bool native_hdmi_ycc, dv_standard, preencoded_hdmi_ycc;
     struct { int pixel_encoding, display_color_depth; } timing;
     int output_color_space;
     struct dc_csc_transform csc_color_matrix;
@@ -104,6 +104,11 @@ struct dc_stream_state {
 ''' + csc + r'''
 int main(void)
 {
+    struct dc_stream_state raw = {.preencoded_hdmi_ycc=true};
+    dm_native_hdmi_csc(&raw);
+    assert(raw.csc_color_matrix.enable_adjustment);
+    for (int i=0; i<12; ++i)
+        assert(raw.csc_color_matrix.matrix[i] == (i%5==0 ? 8192 : 0));
     const unsigned center[] = {0x1010,0x1004,0x1001};
     for (int hdr=0; hdr<2; ++hdr)
     for (int encoding=1; encoding<=3; ++encoding)
@@ -158,6 +163,8 @@ int main(void)
         start = mode_valid.index('dm_state = to_dm_connector_state(connector->state);')
         probe = mode_valid[start:mode_valid.index('stream = amdgpu_dm_create_validate_stream_for_sink', start)]
         dm = (root/'amdgpu_dm.c').read_text()
+        start = dm.index('if (state && plane_state->crtc && fb->format->format == DRM_FORMAT_ABGR16161616)')
+        opacity = dm[start:dm.index('\n\t}',start)+3]
         start = dm.index('/* DPMS off has no')
         owner = dm.rindex('dm_old_conn_state = to_dm_connector_state(drm_old_conn_state);', 0, start)
         start = dm.index('\n', owner)
@@ -171,6 +178,8 @@ int main(void)
 #define AMDGPU_HDR10_422_12 2
 #define AMDGPU_HDR10_444_10 3
 #define AMDGPU_HDR10_422_10 4
+#define AMDGPU_HDR10_444_12 5
+#define DITHER_OPTION_DISABLE 17
 @@SDR_MODE@@
 #define DRM_FORMAT_XRGB2101010 1
 #define DRM_FORMAT_ARGB2101010 2
@@ -234,6 +243,7 @@ struct dc_crtc_timing { enum dc_pixel_encoding pixel_encoding; enum dc_color_dep
  unsigned pix_clk_100hz; struct { bool DSC; } flags; struct {bool is_frl;} dsc_cfg; };
 struct dc_stream_state { enum signal_type signal; struct dc_link *link; struct dc_crtc_timing timing;
  struct dc_sink *sink;
+ bool preencoded_hdmi_ycc; int dither_option;
  bool dv_standard,dv_native_lldv,dv_low_latency; int output_color_space,phy_pix_clk;
  struct {bool valid; u8 sb[32];} hdr_static_metadata,vsc_infopacket;
  bool use_vsc_sdp_for_colorimetry; struct {int tf;} out_transfer_func; };
@@ -242,7 +252,13 @@ struct drm_framebuffer { struct { unsigned format; } *format; };
 struct drm_plane_state { struct drm_crtc *crtc; struct drm_framebuffer *fb; };
 struct drm_plane { struct drm_plane_state *state; };
 struct drm_crtc { struct drm_plane *primary; };
-struct drm_crtc_state { bool active; struct dc_stream_state *stream; unsigned plane_mask,connector_mask; };
+struct drm_crtc_state { bool active; struct dc_stream_state *stream; unsigned plane_mask,connector_mask;
+ struct drm_display_mode mode; bool ctm, gamma_lut, degamma_lut; };
+static bool neutral=true;
+static bool dm_preencoded_plane_neutral(const struct drm_plane_state *p,const struct drm_display_mode *mode)
+{ (void)p;(void)mode;return neutral; }
+static bool dm_preencoded_crtc_neutral(const struct drm_crtc_state *cs)
+{ return !cs->ctm && !cs->gamma_lut && !cs->degamma_lut; }
 struct drm_atomic_commit { struct drm_connector_state *con; struct drm_crtc_state *cs; };
 #define drm_atomic_get_new_plane_state(state, plane) ((void)(state), (plane)->state)
 #define drm_plane_mask(plane) ((void)(plane), 1U)
@@ -330,6 +346,9 @@ static enum dc_status dc_validate_stream(void *dc,struct dc_stream_state *s)
  if(s->timing.pixel_encoding!=PIXEL_ENCODING_YCBCR422 &&
     s->timing.display_color_depth==COLOR_DEPTH_101010)
   s->phy_pix_clk=s->phy_pix_clk*10/8;
+ if(s->timing.pixel_encoding==PIXEL_ENCODING_YCBCR444 &&
+    s->timing.display_color_depth==COLOR_DEPTH_121212)
+  s->phy_pix_clk=s->phy_pix_clk*12/8;
  if(frl_to_tmds) s->signal=SIGNAL_TYPE_HDMI_TYPE_A;
  return DC_OK;
 }
@@ -411,7 +430,7 @@ int main(void)
  state=preferences;
  struct dc_stream_state wire={.signal=SIGNAL_TYPE_HDMI_TYPE_A,.link=&link,
   .timing={PIXEL_ENCODING_YCBCR422,COLOR_DEPTH_101010,5940000,{false},{false}}};
- struct drm_crtc_state cs={true,&wire,1,1};
+ struct drm_crtc_state cs={.active=true,.stream=&wire,.plane_mask=1,.connector_mask=1};
  struct drm_atomic_commit commit={&state.base,&cs};
  assert(amdgpu_dm_hdr10_atomic_check(&commit)==0);
  wire.signal=SIGNAL_TYPE_HDMI_FRL;
@@ -639,6 +658,56 @@ int main(void)
  assert(amdgpu_dm_hdr10_validate(&state)==-EINVAL);
  c.base.display_info=defaults;
 
+ state.hdr10_deep_color=AMDGPU_HDR10_444_12;
+ state.base.max_requested_bpc=12;
+ c.base.display_info.color_formats|=BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR444);
+ c.base.display_info.bpc=12;
+ c.base.display_info.edid_hdmi_ycbcr444_dc_modes=DRM_EDID_HDMI_DC_30;
+ assert(amdgpu_dm_hdr10_validate(&state)==-EINVAL);
+ c.base.display_info.edid_hdmi_ycbcr444_dc_modes|=DRM_EDID_HDMI_DC_36;
+ assert(amdgpu_dm_hdr10_validate(&state)==0);
+ tested_formats=0;
+ exact=amdgpu_dm_create_validate_stream_for_sink(&c.base,&exact_mode,&state,NULL);
+ assert(exact && tested_formats==BIT(PIXEL_ENCODING_YCBCR444));
+ assert(exact->timing.display_color_depth==COLOR_DEPTH_121212 && exact->phy_pix_clk==445500);
+ exact->hdr_static_metadata.valid=true;
+ exact->hdr_static_metadata.sb[1]=HDMI_EOTF_SMPTE_ST2084;
+ exact->preencoded_hdmi_ycc=true;
+ exact->dither_option=DITHER_OPTION_DISABLE;
+ fmt.format=DRM_FORMAT_ABGR16161616;
+ cs.stream=exact;
+ assert(amdgpu_dm_hdr10_atomic_check(&commit)==0);
+ for (int i=0;i<4;i++) {
+   struct drm_atomic_commit *state=&commit;
+   struct drm_plane_state *plane_state=&ps;
+   const struct drm_framebuffer *fb=ps.fb;
+   struct {bool per_pixel_alpha;} info={true},*plane_info=&info;
+   exact->preencoded_hdmi_ycc=i!=1;
+   if (i==2) fmt.format=DRM_FORMAT_XRGB2101010;
+   if (i==3) state=NULL;
+   @@OPACITY@@
+   assert(info.per_pixel_alpha==(i!=0));
+   fmt.format=DRM_FORMAT_ABGR16161616;
+ }
+ #define BAD(field,bad,good) do { field=bad; assert(amdgpu_dm_hdr10_atomic_check(&commit)==-EINVAL); field=good; } while(0)
+ BAD(fmt.format,DRM_FORMAT_XRGB2101010,DRM_FORMAT_ABGR16161616);
+ BAD(cs.plane_mask,3,1);
+ BAD(cs.gamma_lut,true,false);
+ BAD(neutral,false,true);
+ BAD(exact->dither_option,0,DITHER_OPTION_DISABLE);
+ BAD(exact->preencoded_hdmi_ycc,false,true);
+ BAD(exact->timing.display_color_depth,COLOR_DEPTH_101010,COLOR_DEPTH_121212);
+ BAD(exact->timing.pixel_encoding,PIXEL_ENCODING_YCBCR422,PIXEL_ENCODING_YCBCR444);
+ BAD(exact->timing.flags.DSC,true,false);
+ BAD(state.base.max_requested_bpc,10,12);
+ BAD(state.base.hdr10plus_metadata,&state,NULL);
+ #undef BAD
+ cs.stream=&wire;
+ dc_stream_release(exact);
+ exact_mode.clock=594000;
+ assert(!amdgpu_dm_create_validate_stream_for_sink(&c.base,&exact_mode,&state,NULL));
+ c.base.display_info=defaults;
+
  /* SDR opt-in must select an actual matching wide, deep HDMI transport.
   * Preserve all HDR10 cases above unchanged. */
  for(int i=0;i<16;++i) {
@@ -727,7 +796,7 @@ int main(void)
  state.sdr_bt2020_deep_color=false; cs.active=true;
  assert(amdgpu_dm_sdr_bt2020_atomic_check(&commit)==0);
 }
-'''.replace('@@SDR_MODE@@', sdr_mode).replace('@@HELPERS@@','\n'.join(helpers)).replace('@@SELECTOR@@',selector)
+'''.replace('@@SDR_MODE@@', sdr_mode).replace('@@HELPERS@@','\n'.join(helpers)).replace('@@SELECTOR@@',selector).replace('@@OPACITY@@',opacity)
         .replace('@@ADMISSION@@',admission).replace('@@DEPTH@@',depth).replace('@@PROBE@@',probe)
         .replace('@@DPMS@@', dpms))
 
