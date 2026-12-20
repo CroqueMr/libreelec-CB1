@@ -854,7 +854,7 @@
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9021-tv-led-underscan.patch": "08c05881e4c1c2aa72708bd8a1ecddedc34e3a3fd8a4244099351569a5dc1304",
     "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9017-displayport-hdr10-link-check.patch": "ee17eef2e88a7633aca8b05e9c68edc8bb2f68e0dbf671da654aba1807146186",
     "tests/cb1/test_audio_pause_keepalive.py": "c89f2124ad828cafcf6179ac64712e21e451ad486cf6a507b9015aec6cc239ba",
-    "tests/cb1/test_native_video_epochs.py": "0d3bb39568bedacb1490fe9c6bd0040a6a176391998a9e33ae198a38e7b5025b",
+    "tests/cb1/test_native_video_epochs.py": "0e12ba006ead888f626a0139d4bf1f5cceeb940b712cd8f8cd7bf0c41c78b36a",
     "tests/cb1/test_bluray_sidecar_anchor.py": "98ddf7ac37101f35dc0b42637bc505a7b91662e37cfb3e718a16d62f2120c8d8",
     "tests/cb1/test_native_dv_kernel_modes.py": "1375c0a15a6f091086d8bcc7be820bcd1da52c6d03188fccde2ab4b42a4dce17",
     "tests/cb1/test_ordinary_sdr_shader_restore.py": "165ba57b969cda91e0d46c7f257465379673b8ca3239e0df32a4dae2591a2cfb",

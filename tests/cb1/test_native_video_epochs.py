@@ -29,6 +29,7 @@ class EpochBoundaryTests(unittest.TestCase):
 #include <memory>
 #include <functional>
 #include <mutex>
+#include <string_view>
 enum class StreamHdrType { HDR_TYPE_DOLBYVISION, HDR_TYPE_HDR10PLUS };
 struct Hints {
  struct { int dv_profile=7; bool el_present_flag=true; } dovi;
@@ -67,7 +68,10 @@ struct CDVDVideoCodecFFmpeg : CDVDVideoCodec {
  bool m_dvNativeOutput=true,m_dvVideoWindow=true; uint64_t m_dvLayerEpoch=2;
  struct Queue {void clear(){}} m_dvPending;
  enum Return {VC_FATAL,VC_BUFFER,VC_PICTURE};
+ std::string_view failure;
  Return bind(bool accepts, Return result) {
+  failure={};
+  auto reportFailure=[&](const char* reason){failure=reason;};
   struct Frames {int device_ref{};} frame;
   Frames* frames=&frame;
   auto dvbridge_fel_device=[&](int,int){return accepts;};
@@ -99,8 +103,10 @@ int main(){
  flush(10);assert(opens==3 && refused==4 && published==4);
  auto& candidate=static_cast<CDVDVideoCodecFFmpeg&>(*m_pVideoCodec);
  cache.gen=11;assert(candidate.bind(false,candidate.VC_BUFFER)==candidate.VC_FATAL && refused==4);
+ assert(candidate.failure=="decoder device rejected");
  cache.gen=10;assert(candidate.bind(false,candidate.VC_FATAL)==candidate.VC_FATAL && refused==4);
  assert(candidate.bind(false,candidate.VC_BUFFER)==candidate.VC_BUFFER && refused==5 && published==5);
+ assert(candidate.failure.empty());
  assert(!candidate.m_dvFel && !candidate.m_dvNativeOutput && !candidate.m_rejectDVDevice);
  assert(!candidate.m_dvLayerEpoch && !candidate.m_dvVideoWindow);
  flush(10);
@@ -114,7 +120,9 @@ int main(){
  flush(10);
  auto& admitted=static_cast<CDVDVideoCodecFFmpeg&>(*m_pVideoCodec);
  assert(admitted.bind(true,admitted.VC_BUFFER)==admitted.VC_BUFFER && !admitted.m_rejectDVDevice);
+ assert(admitted.failure.empty());
  assert(admitted.bind(false,admitted.VC_BUFFER)==admitted.VC_FATAL && refused==5);
+ assert(admitted.failure=="decoder device rejected");
 }
 '''.replace('REOPEN', reopen).replace('HOOK', hook).replace('DEVICE_BINDING', device)
         with tempfile.TemporaryDirectory() as temporary:
