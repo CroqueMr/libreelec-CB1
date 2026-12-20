@@ -1,4 +1,4 @@
-From 9da5a41675abcaf5bb06bbd89fc9a0f90ff67658 Mon Sep 17 00:00:00 2001
+From f7a935ecd2bc6274121972695de22f9eec015913 Mon Sep 17 00:00:00 2001
 From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 17:59:30 +0100
 Subject: [PATCH] drm/amd: admit opaque 12-bit HDR10 4:4:4 on DCN
@@ -10,10 +10,10 @@ pre-encoded samples and keep all other modes on their native path.
  .../gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c |  9 +++
  .../amd/display/amdgpu_dm/amdgpu_dm_color.c   | 11 +++
  .../display/amdgpu_dm/amdgpu_dm_connector.c   | 13 +++-
- .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 77 +++++++++++++++----
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 78 +++++++++++++++----
  .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h  |  1 +
  drivers/gpu/drm/amd/display/dc/dc_stream.h    |  1 +
- 6 files changed, 94 insertions(+), 18 deletions(-)
+ 6 files changed, 95 insertions(+), 18 deletions(-)
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 index 3b0b28c..ca0e3d5 100644
@@ -110,10 +110,16 @@ index ade692e..fbb2c7c 100644
  			     (deep_tmds || deep_pcon) && !amdgpu_dm_hdr10_encoding_depth(info, enc, bpc)))
  				continue;
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
-index 7a2e60f..b1fbce5 100644
+index 7a2e60f..093c69f 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
-@@ -173,10 +173,11 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+@@ -168,15 +168,17 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 					connector->lldv_format_property, 0);
+ 	}
+ 	{
++		const bool dce = rx550 || ctx->dce_version == DCE_VERSION_11_22;
+ 		static const struct drm_prop_enum_list hdr10[] = {
+ 			{ 0, "Off" }, { 1, "Auto deep color" },
  			{ AMDGPU_HDR10_422_12, "YCbCr 4:2:2 12 bits" },
  			{ AMDGPU_HDR10_444_10, "YCbCr 4:4:4 10 bits" },
  			{ AMDGPU_HDR10_422_10, "YCbCr 4:2:2 10 bits" },
@@ -122,11 +128,11 @@ index 7a2e60f..b1fbce5 100644
  
  		connector->hdr10_deep_color_property = drm_property_create_enum(connector->base.dev,
 -			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10, ARRAY_SIZE(hdr10));
-+			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10, ARRAY_SIZE(hdr10) - rx550);
++			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10, ARRAY_SIZE(hdr10) - dce);
  		if (connector->hdr10_deep_color_property)
  			drm_object_attach_property(&connector->base.base,
  					connector->hdr10_deep_color_property, 0);
-@@ -188,6 +189,7 @@ int amdgpu_dm_hdr10_validate(const struct dm_connector_state *state)
+@@ -188,6 +190,7 @@ int amdgpu_dm_hdr10_validate(const struct dm_connector_state *state)
  	const struct drm_connector_state *con = &state->base;
  	const struct hdr_output_metadata *hdr;
  	const bool dp = amdgpu_dm_hdr10_external_dp(con->connector);
@@ -134,7 +140,7 @@ index 7a2e60f..b1fbce5 100644
  
  	if (!state->hdr10_deep_color && !con->hdr10plus_metadata)
  		return 0;
-@@ -212,14 +214,16 @@ int amdgpu_dm_hdr10_validate(const struct dm_connector_state *state)
+@@ -212,14 +215,16 @@ int amdgpu_dm_hdr10_validate(const struct dm_connector_state *state)
  	     con->colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC) ||
  	    !con->hdr_output_metadata || con->hdr_output_metadata->length < sizeof(*hdr))
  		return -EINVAL;
@@ -154,7 +160,7 @@ index 7a2e60f..b1fbce5 100644
  		return -EINVAL;
  	if ((state->hdr10_deep_color == AMDGPU_HDR10_422_12 ||
  	     state->hdr10_deep_color == AMDGPU_HDR10_422_10) &&
-@@ -269,6 +273,21 @@ static bool amdgpu_dm_hdr10_422_accepted(const struct dc_stream_state *stream,
+@@ -269,6 +274,21 @@ static bool amdgpu_dm_hdr10_422_accepted(const struct dc_stream_state *stream,
  	       stream->hdr_static_metadata.sb[1] == HDMI_EOTF_SMPTE_ST2084;
  }
  
@@ -176,7 +182,7 @@ index 7a2e60f..b1fbce5 100644
  int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
  {
  	struct drm_connector *connector;
-@@ -312,6 +331,30 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
+@@ -312,6 +332,30 @@ int amdgpu_dm_hdr10_atomic_check(struct drm_atomic_commit *state)
  			   !dc_is_hdmi_signal(stream->link->connector_signal)) {
  			return -EINVAL;
  		}
@@ -207,7 +213,7 @@ index 7a2e60f..b1fbce5 100644
  		if (to_dm_connector_state(con)->hdr10_deep_color == AMDGPU_HDR10_444_10 &&
  		    (stream->timing.pixel_encoding != PIXEL_ENCODING_YCBCR444 ||
  		     stream->timing.display_color_depth != COLOR_DEPTH_101010 ||
-@@ -815,9 +858,8 @@ static bool dv_identity_tf(enum amdgpu_transfer_function tf)
+@@ -815,9 +859,8 @@ static bool dv_identity_tf(enum amdgpu_transfer_function tf)
  	return tf == AMDGPU_TRANSFER_FUNCTION_DEFAULT || tf == AMDGPU_TRANSFER_FUNCTION_IDENTITY;
  }
  
@@ -219,7 +225,7 @@ index 7a2e60f..b1fbce5 100644
  {
  	const struct dm_plane_state *dm = to_dm_plane_state(p);
  	const struct dc_plane_state *dc = dm->dc_state;
-@@ -837,13 +879,6 @@ static bool dv_plane_neutral(const struct drm_plane_state *p,
+@@ -837,13 +880,6 @@ static bool dv_plane_neutral(const struct drm_plane_state *p,
  		return false;
  
  	return p->plane->type != DRM_PLANE_TYPE_CURSOR && p->fb &&
@@ -233,7 +239,7 @@ index 7a2e60f..b1fbce5 100644
  		p->rotation == DRM_MODE_ROTATE_0 && p->alpha == DRM_BLEND_ALPHA_OPAQUE &&
  		/* Polaris GBM can use ARGB/ABGR for packed LLDV. The DC checks
  		 * below still require both pixel and global blending disabled.
-@@ -868,6 +903,20 @@ static bool dv_plane_neutral(const struct drm_plane_state *p,
+@@ -868,6 +904,20 @@ static bool dv_plane_neutral(const struct drm_plane_state *p,
  		!dc->input_csc_color_matrix.enable_adjustment;
  }
  

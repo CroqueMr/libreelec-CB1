@@ -537,7 +537,7 @@
     "tests/cb1/test_ai_transport_admission.py": "b1a610057bee7b3364d105e88017f81f08ffd72befec3173abfa1aa894c303c1",
     "tests/cb1/test_alsa_hdmi_dts.py": "1ce66212dc04b075ed74c3e089acd38c176320c6991ea1cf53bb216f4cd5340e",
     "tests/cb1/test_alsa_stereo_map.py": "97bc942b28f21bdd4920f1d955f0b2e13b029c4759976c1a60e61e8dd6a1eae4",
-    "tests/cb1/test_amd_capability_diagnostics.py": "5d834c5923b688460f965fe152141ca12a12ab63213f403c0a546a03291b4c5e",
+    "tests/cb1/test_amd_capability_diagnostics.py": "fa8dcdf67c9a36a35f9442be4b4b5a3485baea9c8f2c783756ff9be715603516",
     "tests/cb1/test_amd_hdmi_packet_owner.py": "e9f142ab831d7b34a8bd77332f5d155a7935da3d211e4c6164e2ae343b66d36e",
     "tests/cb1/test_amd_lldv_formats.py": "16cb75339bd0f035f26c66c3413a825105b35b9b876c9458027e61712c068401",
     "tests/cb1/test_amd_stereo_owner.py": "bfec9d64cc08e8df56df0e611dfcabfc4ffd884b05625ddd77a2f3cc4163dac5",
@@ -829,7 +829,7 @@
     "tests/cb1/test_vaapi_resource_lifetime.py": "d47be82fb1d1cf010360b05d03c43c7e53cd50623a2b644616f2ddc6f13535a2",
     "tests/cb1/test_vaapi_stream_depth.py": "d26e3e4661465e507cb1f8b26e2a1fab3be3703212bf2df5318349908ca6a0a7",
     "tests/cb1/test_vegam_lifecycle.py": "2fb3f0a121cd7876f75d144a373937656a7a799d6f47ddb81613d840f96b4391",
-    "tests/cb1/test_vegam_transport.py": "3e2ceb191395006dd62c454be4ba59fd9885963c9e536956ca57557254ba31a3",
+    "tests/cb1/test_vegam_transport.py": "a0b106486ea9100e076c6a8e6bf6bbe019e1a8add857a98a7115a3eb08132fc8",
     "tests/cb1/test_video_buffer_cancel.py": "57457d792af63adc2dc495d1474146d0995bbc129f6ded2bb63b34aecfefbfe9",
     "tests/cb1/test_vulkan_addons.py": "269250dad60291d670fb2a3778eb89a65c3df0e77068666e0267bb3373c8c0d8",
     "tests/cb1/test_windowed_hdr_video.py": "e4e40680aeb45c0f27cc38e850af59641f89e628ece98baa658e6bcfc76f5159",
@@ -887,7 +887,7 @@
     "projects/Generic/patches/linux/7.4-rc4/0001-drm-i915-hdr10-xv36.patch": "4afe8c68213670f3474d2a2c71144f9be4bd79db623f12f959a09726bc14e8fb",
     "tests/cb1/test_nvidia_framebuffer.py": "a5dd29c0a76fcbecbbc2dcbffdc807f43db0a66298c0d5a564ac105097a7dce5",
     "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0002-drm-nvidia-hdr10-ab48.patch": "e93ea60cb2342e4932806f93779d48a0df6bc6e64149fd3af50625ca4676cf21",
-    "projects/Generic/patches/linux/7.4-rc4/0002-drm-amd-hdr10-ab48.patch": "7f2de4f4bf9a53656559ca1aac527af09ae647840af8a5683bd9a9eb20765da3"
+    "projects/Generic/patches/linux/7.4-rc4/0002-drm-amd-hdr10-ab48.patch": "f5967d685f5d5d2831085bd3328b4647c34c122ad9df52b8438044f88289662b"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
