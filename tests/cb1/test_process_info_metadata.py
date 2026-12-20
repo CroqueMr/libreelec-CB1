@@ -115,6 +115,9 @@ int main() {
  refresh();assert(text["DV.UsedL1PQ"]=="3000 | 1000");
  assert(text["DV.CreativeTrims"].empty()&&!used["DV.UsedHDRStatic"]);
  data.output.flags=8;data.output.effective=3;refresh();assert(text["DV.UsedL1PQ"]=="3000 | 1000"&&text["DV.UsedL3"]=="2100 | 2000");
+ data.output.hdr10ScenePQ={{3052,952}};refresh();
+ assert(text["DV.L1PQ"]=="11 | 3000 | 1000"&&text["DV.UsedL1PQ"]=="3052 | 952");
+ data.output.hdr10ScenePQ.reset();refresh();assert(text["DV.UsedL1PQ"]=="3000 | 1000");
  data.output.effective=2;refresh();assert(text["DV.UsedL1PQ"]=="3000 | 1000");
  data.output.effective=3;data.appliedBlocks[3]=false;refresh();assert(text["DV.UsedL3"].empty());
  data.output.flags=1;data.output.effective=1;refresh();assert(text["DV.UsedL1PQ"].empty()&&!text["DV.UsedL1Nits"].empty());
@@ -140,7 +143,7 @@ int main() {
   assert(text["DV.ProfileDetail"]==(profile==8?"8.4":profile==10?"10.4":std::to_string(profile)));}
  data.profile=10;data.compatibility=1;refresh();assert(text["DV.ProfileDetail"]=="10.1");
 }
-'''.replace('NITS', nits).replace('RAW_LUMINANCE',statement('DV.L1Nits')).replace('SDR_BLOCK', sdr).replace('L3_BLOCK',statement('DV.UsedL3')).replace('GUIDANCE_BLOCK', guidance).replace(
+'''.replace('NITS', nits).replace('RAW_LUMINANCE',statement('DV.L1PQ') + statement('DV.L1Nits')).replace('SDR_BLOCK', sdr).replace('L3_BLOCK',statement('DV.UsedL3')).replace('GUIDANCE_BLOCK', guidance).replace(
             'PROFILE_BLOCK', statement('DV.ProfileDetail')).replace('CREATIVE_BLOCK', statement('DV.CreativeTrims'))
         run(self, {'test.cpp': program})
 
