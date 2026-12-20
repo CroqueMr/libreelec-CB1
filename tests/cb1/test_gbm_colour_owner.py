@@ -24,7 +24,7 @@ def native_owner_program(root):
     header = (root / "xbmc/windowing/gbm/WinSystemGbm.h").read_text()
     names = ["ApplyMaxBpcSetting", "GetEffectiveMaxBpc", "SDRBT2020DeepColorSupported", "SDRBT2020MaxBpc",
              "SupportsSDRHDMIDepth", "GetSDRHDMIFormatUnavailableReason", "NativeSDRHDMIFormatGuard",
-             "SDRHDMIOutputFormat", "SDRHDMIOutputDepth", "RejectSDRHDMIFormat",
+             "SDRHDMIOutputFormat", "NativeSDRPresentationFormat", "SDRHDMIOutputDepth", "RejectSDRHDMIFormat",
              "WantsNativeSDRBT2020", "ApplyColorFormatSetting",
              "IsColorFormatOffered", "GetColorFormat", "GetRequestedColorFormat",
              "IsHdmiFrlLink", "ContentNeedsSubsampling", "IsYuvRequested",
@@ -50,7 +50,7 @@ def native_owner_program(root):
                                      "WantsNativeSDRBT2020", "NativeSDRBT2020Colorspace",
                                      "SupportsSDRHDMIDepth", "GetSDRHDMIFormatUnavailableReason",
                                      "NativeSDRHDMIFormatGuard", "SDRHDMIOutputFormat",
-                                     "SDRHDMIOutputDepth", "RejectSDRHDMIFormat", "m_sdrHDMIRejected"]
+                                     "NativeSDRPresentationFormat", "SDRHDMIOutputDepth", "RejectSDRHDMIFormat", "m_sdrHDMIRejected"]
                         if name not in members)
     members = depth + "\n" + wide_members + "\n" + members
     program = ('#include "windowing/gbm/SDROutputGamut.h"\n'

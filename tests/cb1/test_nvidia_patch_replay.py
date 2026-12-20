@@ -21,6 +21,7 @@ class NvidiaPatchReplay(unittest.TestCase):
         ):
             folder=ROOT/'packages/graphics'/package
             patches=sorted((folder/'patches').glob('*.patch'))
+            patches+=sorted((folder/'patches'/version).glob('*.patch'))
             archive=Path(os.environ['CB1_NVIDIA_ARCHIVES'])/package/f'{package}-{version}.tar.gz'
             expected=re.search(r'PKG_SHA256="([0-9a-f]+)"',(folder/'package.mk').read_text())[1]
             with self.subTest(stack=package),archive.open('rb') as stream:
@@ -53,7 +54,11 @@ class NvidiaPatchReplay(unittest.TestCase):
                     self.assertTrue((tree/name).is_file(),'missing shipped owner '+name)
                 # The package separately copies the authoritative KAPI header
                 # into kernel-open/common; compare direct owners before staging.
-                for name in ('src/nvidia-modeset/src/nvkms-hdmi.c',
+                for name in ('src/nvidia-modeset/src/nvkms-evo.c',
+                             'src/nvidia-modeset/include/nvkms-types.h',
+                             'src/nvidia-modeset/kapi/src/nvkms-kapi.c',
+                             'kernel-open/nvidia-drm/nvidia-drm-drv.c',
+                             'src/nvidia-modeset/src/nvkms-hdmi.c',
                              'src/nvidia-modeset/src/nvkms-evo1.c',
                              'src/nvidia-modeset/src/nvkms-evo3.c',
                              'src/nvidia-modeset/src/nvkms-modeset.c',
