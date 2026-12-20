@@ -31,7 +31,7 @@ static struct intel_crtc crtc_fixture;
 #define DISPLAY_VER(p) ((p)->version)
 #define drm_dbg_kms(...) ((void)0)
 struct intel_crtc_state{struct{void*crtc;bool mode_changed;}uapi;
- bool has_hdmi_sink,dv,update_lrr,update_m_n,update_pipe,forced;int cpu_transcoder,dp_m_n;
+ bool has_hdmi_sink,hdmi_xv36,dv,update_lrr,update_m_n,update_pipe,forced;int cpu_transcoder,dp_m_n;
  struct{bool in_range;}vrr;struct{unsigned enable,drm[8];}infoframes;};
 static bool intel_dv_lab_active(const struct intel_crtc_state*s){return s->dv;}
 static void intel_crtc_flag_modeset(struct intel_crtc_state*s){s->forced=true;}
@@ -54,7 +54,7 @@ static bool intel_crtc_needs_modeset(const struct intel_crtc_state*s){return s->
 @@HELPERS@@
 @@OWNER@@
 int main(void){
- for(int scenario=0;scenario<8;scenario++){
+ for(int scenario=0;scenario<11;scenario++){
   display_fixture.version=9;display_fixture.platform.kabylake=true;
   struct intel_crtc_state old={.has_hdmi_sink=true},next=old;
   next.uapi.mode_changed=true;next.update_lrr=next.update_m_n=true;
@@ -67,9 +67,15 @@ int main(void){
   if(scenario==5)old.cpu_transcoder=next.cpu_transcoder=TRANSCODER_EDP;
   if(scenario==6){next.dv=true;display_fixture.version=12;}
   if(scenario==7){old.infoframes.enable=2;next.infoframes.drm[0]=0;}
+  if(scenario>=8){
+   display_fixture.version=13;
+   old.hdmi_xv36=scenario!=8;
+   next.hdmi_xv36=scenario!=9;
+   want=scenario!=10;
+  }
   intel_crtc_check_fastset(&old,&next);
   assert(next.forced==want && next.uapi.mode_changed==want);
-  if(scenario==0||scenario==6)assert(!next.update_lrr&&!next.update_m_n);
+  if(scenario==0||scenario==6||scenario==8||scenario==9)assert(!next.update_lrr&&!next.update_m_n);
  }
 }
 '''.replace('@@HELPERS@@',helpers).replace('@@OWNER@@',function(source,'intel_crtc_check_fastset'))

@@ -75,7 +75,7 @@ struct Sub {bool requireHDR10Plus; bool hdr10plusAccepted{}; int selectionRevisi
 struct DRM {bool fellBack{};bool HDR10PlusActive(){return true;} bool LastCommitFellBack(){return fellBack;}};
 int exported{};
 bool CreateCB1GPUFence(const Sub&){++exported;return true;}
-bool async(Sub submitted){bool guardedCurve=false,signalChange=false,pascal=false; ASYNC return asynchronous;}
+bool async(Sub submitted,bool separate=false){bool guardedCurve=false,signalChange=false; ASYNC return asynchronous;}
 bool applied(Sub submitted, DRM* drm){bool presented=true; ACK return submitted.hdr10plusAccepted;}
 int main(int argc,char** argv) {
   const bool enabled=argc==3;
@@ -110,7 +110,9 @@ int main(int argc,char** argv) {
   assert(!capture(&draw)&&!strictWire(&draw)&&!strictWire(nullptr));
   draw.pixelsChanged=true;assert(capture(&draw)&&strictWire(&draw));
   DRM drm;Sub strict{true},plain{false};
-  assert(!async(strict)&&!exported);assert(async(plain)&&exported==1);
+  assert(!async(strict)&&!exported);
+  assert(!async(plain,true)&&!exported);
+  assert(async(plain)&&exported==1);
   assert(applied(strict,&drm));drm.fellBack=true;
   assert(!applied(strict,&drm)&&applied(plain,&drm));
 }

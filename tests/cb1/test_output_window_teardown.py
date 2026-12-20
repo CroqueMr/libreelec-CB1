@@ -86,7 +86,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool recreateOK=true; int rollbacks=0,swaps=0,m_nWidth=1280,m_nHeight=720;
  struct EGL {int* swaps; bool TrySwapBuffers(){++*swaps; return true;}} m_eglContext{&swaps};
  std::shared_ptr<DRM> m_DRM;
- std::unique_ptr<int> m_pascalHDRScanout,m_packedHDR;
+ std::unique_ptr<int> m_pascalHDRScanout,m_packedHDR,m_reference444;
  enum class PascalHDRMode { None, Native };
  PascalHDRMode mode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode output){mode=output;}
@@ -109,10 +109,12 @@ int main() {
  ordinary.pending=ordinary.m_dvOrdinaryFrame=ordinary.m_dvStopPending=true;
  ordinary.mode=CWinSystemGbmGLESContext::PascalHDRMode::Native;
  ordinary.m_packedHDR=std::make_unique<int>(2);
+ ordinary.m_reference444=std::make_unique<int>(3);
  ordinary.m_pascalHDRScanout=std::make_unique<int>(1);
  ordinary.m_deferredOrdinaryPicture=std::make_shared<VideoPicture>();
  ordinary.m_deferredOrdinaryDraw=CWinSystemGbmGLESContext::OrdinaryDraw::Drawn;
  assert(ordinary.DestroyWindow());
+ assert(!ordinary.m_reference444);
  // Drawable rollback does not complete the stopped movie's SDR cleanup.
  assert(ordinary.destroyed==1 && ordinary.rollbacks==1 && !ordinary.m_dvOrdinaryFrame && ordinary.m_dvStopPending);
  assert(ordinary.mode==CWinSystemGbmGLESContext::PascalHDRMode::None && !ordinary.m_pascalHDRScanout && !ordinary.m_packedHDR);
