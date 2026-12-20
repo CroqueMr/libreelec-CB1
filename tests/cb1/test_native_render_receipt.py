@@ -37,7 +37,7 @@ struct CServiceBroker {
 namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:WindowBase {
  std::shared_ptr<const VideoSourceSideData> m_videoSourceSideData;
- void StageVideoSource(std::shared_ptr<const VideoSourceSideData> source,double pts) @@NATIVE_STAGE@@
+ void StageVideoSource(bool rendered,std::shared_ptr<const VideoSourceSideData> source,double pts) @@NATIVE_STAGE@@
  void PublishVideoSource(bool accepted,const std::shared_ptr<const VideoSourceSideData>& source) @@NATIVE_PUBLISH@@
  void Commit(bool accepted){PublishVideoSource(accepted,m_videoSourceSideData);}
 };
@@ -138,7 +138,7 @@ namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:WindowBase {
  std::shared_ptr<int> staged=std::make_shared<int>(1),accepted=staged;
  double stagedPts{};
- void StageVideoSource(std::shared_ptr<int> source,double pts){staged=std::move(source);stagedPts=pts;}
+ void StageVideoSource(bool rendered,std::shared_ptr<int> source,double pts){staged=rendered ? std::move(source) : nullptr;stagedPts=pts;}
  void GUICommit(){if(staged) accepted=staged;}
 };
 }

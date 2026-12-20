@@ -336,6 +336,7 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  NativeLink NativeHDR10Link(const VideoPicture* picture)const{return picture?requested:NativeLink::Off;}
  bool UsesPacked422()const @USES_PACKED@
  bool NativePacked422()const @HAS_PACKED@
+ bool m_waitForNativeHDR10Frame=false;
  bool m_nativeLinkPending=false,m_packedHDR10TenBit=false,m_nativeLinkRefused=false;
  State m_nativeHDMIState;
  std::unique_ptr<CPascalHDR10Scanout>m_packedHDR;

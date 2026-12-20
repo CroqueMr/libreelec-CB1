@@ -123,6 +123,7 @@ struct CWinSystemGbmEGLContext {
 enum {DVBRIDGE_GAMUT_BT709=1,DVBRIDGE_GAMUT_BT2020=3};
 struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  bool m_dvEndPending=false;
+ struct {void CancelStopCheck(){}} m_tvLedEdidRecovery;
  bool WaitForCommittedTVLedEdid(const VideoPicture&){return false;}
  int TVLedEdidOwner(const VideoPicture&)const{return 0;}
  void TrackTVLedEdid(int){}

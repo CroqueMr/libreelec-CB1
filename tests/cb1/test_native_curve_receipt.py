@@ -140,7 +140,7 @@ struct W {
  std::optional<int> m_nativeStudioPeak=1;
  std::shared_ptr<Source> m_videoSourceSideData=std::make_shared<Source>();
  bool m_studioCapturePending{}, m_studioCaptureAccepted{};
- bool m_nativeSourceStaged{}, m_dvStopPending{}, m_nativeCurveFrameAbandoned{}; Eotf signal=Eotf::PQ; Eotf GetEotf()const{return signal;}
+ bool m_videoFrameRendered{}, m_nativeSourceStaged{}, m_dvStopPending{}, m_nativeCurveFrameAbandoned{}; Eotf signal=Eotf::PQ; Eotf GetEotf()const{return signal;}
  void StageNativeToneCurve(uint64_t generation,uint64_t serial,uint64_t selectionRevision,
                            uint64_t curveId,uint64_t profileRevision,const std::string& name,
                            Circuit circuit,bool pixelsChanged,bool curveAvailable,

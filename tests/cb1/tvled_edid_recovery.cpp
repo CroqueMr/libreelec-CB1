@@ -32,7 +32,7 @@ int main()
   handoff.Track(owner, 534, 30, good, 1000);
   assert(!handoff.BeginHandoff(next, 1020));
   handoff.FirstPresented(owner, 1100);
-  handoff.Stop();
+  handoff.Stop(true);
   assert(!handoff.Begin(Cause::RejectedTest, owner, 1120));
   assert(!handoff.PublishedLoss(535, good, 9999));
   assert(handoff.PublishedLoss(534, good, 10000));
@@ -49,6 +49,124 @@ int main()
   handoff.Track(next, 534, 31, good, 11001);
   assert(handoff.Begin(Cause::RejectedTest, next, 11002));
   assert(handoff.Inspect(534, 31, good, true, 11003) == Result::Failed);
+
+  // An EDID withdrawal spans multiple chapter changes. Keep the initial deadline.
+  Recovery chapters;
+  chapters.Track(owner, 534, 30, good, 1000);
+  chapters.FirstPresented(owner, 1100);
+  assert(chapters.PublishedLoss(534, good, 10000));
+  assert(chapters.BeginHandoff(next, 10002));
+  assert(!chapters.DeferStaleHandoff({5,5,8}, 8, 10286));
+  assert(chapters.Matches({5,5,8}));
+  assert(chapters.DeferStaleHandoff(next, 8, 10290)); // Older stream.
+  assert(!chapters.DeferStaleHandoff({6,5,9}, 9, 10400));
+  assert(chapters.DeferStaleHandoff({7,5,8}, 9, 10401)); // Superseded generation.
+  assert(chapters.DeferStaleHandoff({8,5,10}, 11, 10402)); // Stale at the renderer.
+  assert(!chapters.DeferStaleHandoff({8,6,10}, 10, 10403)); // New output policy.
+  assert(chapters.Matches({6,5,9}));
+  for (uint64_t i = 0; i < 3; ++i)
+    assert(!chapters.DeferStaleHandoff({7+i,5,10+i}, 10+i, 10600+300*i));
+  assert(chapters.Matches({9,5,12}));
+  assert(chapters.Inspect(534, 0, absent, false, 11790) == Result::Waiting);
+  assert(chapters.Inspect(535, 31, good, true, 11791) == Result::Failed);
+  assert(chapters.Inspect(534, 31, other, true, 11792) == Result::Failed);
+  assert(chapters.Inspect(534, 31, good, false, 11793) == Result::Failed);
+  assert(chapters.Inspect(534, 31, good, true, 11799) == Result::Ready);
+  assert(!chapters.DeferStaleHandoff({10,5,13}, 13, 11800));
+  assert(chapters.Matches({9,5,12}));
+  assert(chapters.Inspect(534, 31, good, true, 11800) == Result::Failed);
+  chapters.Finish();
+  assert(!chapters.BeginHandoff({10,5,13}, 11900));
+
+  // Successful re-admission may keep the existing HDMI mode across the seek.
+  chapters = {};
+  assert(!chapters.NeedsFirstFrame());
+  chapters.Track(next, 534, 31, good, 15000);
+  assert(chapters.NeedsFirstFrame());
+  chapters.FirstPresented(owner, 15001);
+  assert(chapters.NeedsFirstFrame());
+  chapters.FirstPresented(next, 15002);
+  assert(!chapters.NeedsFirstFrame());
+  chapters.Stop(true);
+  assert(!chapters.TakeStopCheck(16000));
+  assert(chapters.TakeStopCheck(17000) == 534);
+
+  // A missed handoff must not suppress the next distinct EDID withdrawal.
+  Recovery missed;
+  missed.Track(owner, 534, 30, good, 1000);
+  missed.FirstPresented(owner, 1100);
+  missed.Stop(true);
+  assert(missed.PublishedLoss(534, good, 10000));
+  assert(!missed.PublishedLoss(534, good, 11799));
+  assert(!missed.BeginHandoff(next, 11800));
+  assert(!missed.PublishedLoss(534, absent, 14500));
+  assert(!missed.PublishedLoss(535, good, 16000));
+  assert(!missed.PublishedLoss(534, other, 17500));
+  assert(missed.PublishedLoss(534, good, 20000));
+  assert(missed.BeginHandoff(next, 20010));
+  assert(missed.Inspect(534, 31, good, true, 20100) == Result::Ready);
+  missed.Finish();
+  assert(!missed.PublishedLoss(534, good, 24000));
+
+  // Check one second after the GUI returns, even if restoration took two seconds.
+  Recovery stopped;
+  stopped.Track(owner, 534, 30, good, 1000);
+  stopped.Stop(true);
+  assert(!stopped.TakeStopCheck(2100));
+  stopped.FirstPresented(owner, 2300);
+  stopped.Stop(true);
+  stopped.Stop(false);
+  assert(!stopped.TakeStopCheck(12000));
+  assert(!stopped.TakeStopCheck(12999));
+  assert(stopped.TakeStopCheck(13000) == 534);
+  assert(!stopped.TakeStopCheck(14000));
+  stopped.FirstPresented(owner, 14100);
+  stopped.Stop(false); // The film switched to player-led before it ended.
+  assert(!stopped.TakeStopCheck(15000));
+  assert(!stopped.TakeStopCheck(16000));
+  stopped.FirstPresented(owner, 17000);
+  stopped.Stop(true);
+  assert(!stopped.TakeStopCheck(18000));
+  assert(!stopped.TakeStopCheck(25000));
+  stopped.FirstPresented(owner, 26000);
+  stopped.Stop(true);
+  assert(!stopped.TakeStopCheck(27000));
+  stopped.Track(next, 534, 32, good, 27400);
+  assert(!stopped.TakeStopCheck(28000));
+
+  // A short SDR / player-led successor may already have stopped at the check.
+  Recovery successor;
+  successor.Track(owner, 534, 30, good, 1000);
+  successor.FirstPresented(owner, 1100);
+  successor.Stop(true);
+  assert(!successor.TakeStopCheck(1300));
+  successor.CancelStopCheck();
+  successor.Stop(false);
+  assert(!successor.StopCheckPending() && !successor.TakeStopCheck(2300));
+
+  // Chapter seeks replace the stream key without reactivating the HDMI transport.
+  Recovery seeking;
+  seeking.Track(owner, 534, 30, good, 1000);
+  seeking.FirstPresented(owner, 1100);
+  seeking.Track({4, 5, 7}, 534, 30, good, 1800);
+  seeking.Track({5, 5, 7}, 534, 30, good, 3000);
+  seeking.Stop(true);
+  assert(!seeking.TakeStopCheck(5100));
+  assert(seeking.TakeStopCheck(6100) == 534);
+  seeking.Stop(true);
+  assert(!seeking.TakeStopCheck(7100));
+  assert(!seeking.TakeStopCheck(8100));
+
+  for (bool samePort : {false, true})
+  {
+    Recovery changed;
+    changed.Track(owner, 534, 30, good, 1000);
+    changed.FirstPresented(owner, 1100);
+    changed.Track(next, samePort ? 534 : 535, 31, samePort ? other : good, 1500);
+    changed.Stop(true);
+    assert(!changed.TakeStopCheck(2000));
+    assert(!changed.TakeStopCheck(3000));
+  }
 
   Recovery preflight;
   preflight.Track(owner, 534, 30, good, 1000);
@@ -137,7 +255,7 @@ int main()
     assert(paused.Inspect(534, 30, good, true, resume + 3008) == Result::Ready);
     assert(paused.Inspect(534, missing, absent, false, resume + 4999) == Result::Waiting);
     assert(paused.Inspect(534, missing, absent, false, resume + 5000) == Result::Failed);
-    paused.Stop();
+    paused.Stop(true);
     assert(!paused.PauseRecovery());
     assert(!paused.UpdatePause(owner, true, resume + 5001));
   }

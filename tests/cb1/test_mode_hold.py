@@ -482,6 +482,9 @@ struct Resource {int resets=0;void OnResetDisplay(){++resets;}};
 struct Window {
  CHeldModeAnnouncement m_modeAnnouncement;CModeChangeHold m_modeHold;
  bool m_bRenderCreated=true,m_dispReset=false,pending=false;
+ bool m_dvStopPending=false, m_dvOrdinaryFrame=false;
+ struct {bool Captured() const {return false;}} m_dvState;
+ bool CheckStoppedTVLedLink(){return false;}
  int lost=0;Timer m_dispResetTimer,m_lldvEdidRefresh;
  struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::NativeDV;} m_dvSelection;
  std::mutex m_resourceSection;

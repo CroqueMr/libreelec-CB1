@@ -241,7 +241,7 @@ struct CServiceBroker{static auto*GetGUI(){return &services;}static auto*GetWinS
  static auto&GetAppComponents(){return services;}};
 struct CRenderSystemGLES{unsigned passes=0;bool BeginRender(){++passes;return true;}};
 struct CWinSystemGbmGLESContext:CRenderSystemGLES{
- struct { void reset(){} } m_nativeCurveDraw;bool m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+ struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
  std::optional<int> m_nativeStudioPeak=1;
  bool m_cb1FramePending=true,m_dvFrame=true,held=true;bool&m_guiCacheValid=cache;unsigned commits=0;
  void PresentFrame(bool,bool){if(!held){++commits;m_cb1FramePending=m_dvFrame=false;}}

@@ -22,6 +22,7 @@ struct gbm_bo{};struct drm_fb{int fb_id=42;};
 struct CDRMUtils {static drm_fb* DrmFbGetFromBo(gbm_bo*){return nullptr;}static void DestroyDrm(){}};
 struct CDRMAtomic {
  unsigned m_dpHDR10Failures=1;
+ bool m_lastPageBusy=false;
  bool m_colorRangeTransition=true;
  void FinishRequest(bool accepted){assert(!accepted);m_colorRangeTransition=false;}
  bool m_commitFellBack=false;
