@@ -194,7 +194,12 @@ static void *drm_property_create_enum(void *dev,int flags,const char *name,
  (void)dev;
  assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
  if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
-  assert(count==5 && formats[2].value==2);
+  const enum dce_version family=((struct amdgpu_device *)dev)->dm.dc->ctx->dce_version;
+  const bool ab48=family!=DCE_VERSION_11_22 && family!=DCE_VERSION_11_2;
+  assert(count==(ab48 ? 6u : 5u));
+  if (ab48)
+   assert(formats[5].value==5 && !strcmp(formats[5].name,"YCbCr 4:4:4 12 bits AB48"));
+  assert(formats[2].value==2);
   assert(formats[3].value==3 && !strcmp(formats[3].name,"YCbCr 4:4:4 10 bits"));
   assert(formats[4].value==4 && !strcmp(formats[4].name,"YCbCr 4:2:2 10 bits"));
   hdr10_exact=true;

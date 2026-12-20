@@ -9,6 +9,74 @@ from test_native_video_source import TREE, body
 
 
 class HDR10LinkDepthTests(unittest.TestCase):
+    def test_explicit_44412_needs_the_matched_carrier_and_a_36_bit_sink(self):
+        src = (TREE/'xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp').read_text()
+        code = r'''
+#include <cassert>
+#include <optional>
+#include <string_view>
+#include <utility>
+enum class HDR10Packing { Y422, Y444, Expand422, Y444AB48, Expand422AB48 };
+enum { DRM_FORMAT_XVYU12_16161616=1, DRM_FORMAT_ABGR16161616=2 };
+namespace KODI::UTILS { enum class Colorimetry { BT2020_YCC }; }
+struct Fixture {
+  const Fixture *m_DRM=this;
+  int layout=0, formats=0, maxBpc=12;
+  bool dc36=true, hdtv=true, y444=true, plugged=true;
+  const Fixture *GetConnector()const {return this;}
+  const Fixture *GetDisplayInfo()const {return this;}
+  const Fixture *GetGuiPlane()const {return this;}
+  const Fixture *GetVideoPlane()const {return nullptr;}
+  const Fixture &GetDisplayHDRCapabilities()const {return *this;}
+  bool SupportsHDR10()const {return hdtv;}
+  bool SupportsColorimetry(KODI::UTILS::Colorimetry)const {return true;}
+  bool SupportsHDMI44412Bit()const {return dc36;}
+  bool SupportsFormat(int f)const {return formats&f;}
+  bool SupportsYCbCr444()const {return y444;}
+  bool SupportsYCbCr422()const {return false;}
+  bool SupportsHDMI10Bit(bool)const {return true;}
+  bool IsConnected()const {return plugged;}
+  std::string_view GetType()const {return "HDMI-A";}
+  int GetEffectiveMaxBpc(int)const {return maxBpc;}
+  unsigned HDR10Y422ScanoutDepth()const {return 0;}
+  std::optional<bool> IsPropertyImmutable(const char*)const {return false;}
+  std::optional<std::pair<unsigned,unsigned>> GetRangePropertyLimits(const char*)const
+  {return std::pair{8u,12u};}
+  int GetPropertyEnumValue(std::string_view key,std::string_view name)const {
+    if(key=="Colorspace")return 1;
+    if(key!="DVBRIDGE_HDR10_DEEP_COLOR")return 0;
+    if(name=="YCbCr 4:4:4 10 bits")return 3;
+    if(name=="YCbCr 4:4:4 12 bits AB48" && layout==2)return 5;
+    if(name=="YCbCr 4:4:4 12 bits XV36" && layout==1)return 5;
+    return 0;
+  }
+  HDR10Packing HDR10Y444Packing(bool expand)const @PACK@
+  bool SupportsNativeHDR10Format(unsigned selection)const @CHECK@
+};
+int main(){
+  for(int layout : {0,1,2})for(int formats : {0,1,2,3}){
+    Fixture f;
+    f.layout=layout; f.formats=formats;
+    assert(f.SupportsNativeHDR10Format(0) && f.SupportsNativeHDR10Format(1));
+    assert(f.SupportsNativeHDR10Format(4)==bool(layout&formats));
+    if (layout && (layout&formats)) {
+      assert(f.HDR10Y444Packing(true)==(layout==1?HDR10Packing::Expand422:HDR10Packing::Expand422AB48));
+      assert(f.HDR10Y444Packing(false)==(layout==1?HDR10Packing::Y444:HDR10Packing::Y444AB48));
+    }
+    f.dc36=false; assert(!f.SupportsNativeHDR10Format(4)); f.dc36=true;
+    f.y444=false; assert(!f.SupportsNativeHDR10Format(4)); f.y444=true;
+    f.maxBpc=10; assert(!f.SupportsNativeHDR10Format(4)); f.maxBpc=12;
+    f.plugged=false; assert(!f.SupportsNativeHDR10Format(4));
+  }
+}
+'''.replace('@PACK@',body(src,'::HDR10Y444Packing(')).replace(
+            '@CHECK@',body(src,'::SupportsNativeHDR10Format('))
+        with tempfile.TemporaryDirectory() as work:
+            exe=Path(work)/'check'
+            subprocess.run(['g++','-std=c++20','-Wall','-Wextra','-Werror','-x','c++','-','-o',exe],
+                           input=code,text=True,check=True)
+            subprocess.run([exe],check=True)
+
     def test_startup_rejects_depth_before_timing_and_audio_setup(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoPlayer.cpp').read_text()
         video = body(source, 'bool CVideoPlayer::OpenVideoStream(')
@@ -179,6 +247,8 @@ struct Snapshot {
 struct Win {
   DRM drm; DRM* m_DRM=&drm; Snapshot m_cb1ConnectorState,m_dvState;
   int m_maxBpc=0; bool m_maxBpcFallback=false; uint64_t m_hdr10MaxBpc=0;
+  bool m_hdr10Y44412Capable=false;
+  bool SupportsNativeHDR10Format(unsigned selection) const {assert(selection==4);return false;}
   bool SDRBT2020DeepColorSupported() const { return true; }
   std::optional<uint64_t> DefaultMaxBpc() const { return 8; }
   uint64_t GetEffectiveMaxBpc(std::optional<uint64_t> restored={}) const @EFFECTIVE@

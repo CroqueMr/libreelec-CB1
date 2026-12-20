@@ -86,8 +86,8 @@ int main(void){
         end = atomic.index('/* Encoding changes require a modeset', start)
         wire = (root/'src/common/inc/nvkms-dv-vsif.h').read_text().replace('#include "nvtypes.h"', '')
         admission = function(native, 'nv_drm_connector_cb1_tv_led')
-        flag = atomic.index('const bool exact422')
-        exact422 = atomic[flag:atomic.index(';', flag)+1]
+        flag = atomic.index('const bool ab48')
+        exact422 = atomic[flag:atomic.index(';', atomic.index('const bool exact422'))+1]
         code = r"""
 #include <assert.h>
 #include <stdbool.h>
@@ -158,6 +158,8 @@ int main(void)
  struct config native={0};
  native.modeSetConfig.cb1Hdr.deepColor=3;
  assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==10 && native.modeSetConfig.colorFormat==Y444);
+ native.modeSetConfig.cb1Hdr.deepColor=5;
+ assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==12 && native.modeSetConfig.colorFormat==Y444);
  native.modeSetConfig.cb1Hdr.deepColor=4;
  assert(apply(&native,NULL)==0 && native.modeSetConfig.colorBpc==10 && native.modeSetConfig.colorFormat==2);
  native.modeSetConfig.cb1Hdr.deepColor=2;
@@ -233,6 +235,8 @@ int main(void)
             mode = (src/'nvkms-modeset.c').read_text()
             assignment = re.search(r'pHeadState->cb1NativeYcc\s*=[^;]+;', mode)[0]
             modern = 'cb1Hdr.deepColor' in assignment
+            if modern:
+                assignment += re.search(r'pHeadState->cb1PreencodedYcc\s*=[^;]+;', mode)[0]
             header = 'nvkms-cb1-hdr.h' if modern else 'nvkms-cb1-vsif.h'
             sdr = (root/'src/common/inc'/header).read_text()
             sdr = sdr[sdr.index('enum NvKmsCb1SdrFormat'):sdr.index('static inline NvU8 nvCb1SdrBpc')]
@@ -253,7 +257,7 @@ enum {NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB,
       NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444};
 struct NvKmsCscMatrix { int row[3][4]; };
 typedef struct { struct {int colorRange,colorimetry;} procAmp;
- int cb1NativeYcc, postcompColorPassthrough; } NVDispHeadStateEvoRec;
+ int cb1NativeYcc, cb1PreencodedYcc, postcompColorPassthrough; } NVDispHeadStateEvoRec;
 ''' + tables + sdr + select + r'''
 int main(void){
  NVDispHeadStateEvoRec head={0},*pHeadState=&head;
@@ -322,6 +326,17 @@ int main(void){
    }
    head.procAmp.colorimetry=NVT_COLORIMETRY_RGB;
  }
+ if (''' + str(int(modern)) + r''') {
+   head.procAmp.colorimetry=NVT_COLORIMETRY_BT2020YCC;
+   api.cb1AutoPqHdmi=api.nativeLldv=0;
+   for (int i=0;i<2;++i) {
+     api.cb1Hdr.deepColor=i ? 3 : 5;
+     ''' + assignment + r'''
+     assert(head.cb1PreencodedYcc==!i);
+     assert((nvEvoGetOCsc1MatrixC5(&head)==NULL)==!i);
+   }
+ }
+ head.procAmp.colorimetry=NVT_COLORIMETRY_RGB;
  head.procAmp.colorRange=NVT_COLOR_RANGE_FULL;
  assert(!nvEvoGetOCsc1MatrixC5(&head));
 }

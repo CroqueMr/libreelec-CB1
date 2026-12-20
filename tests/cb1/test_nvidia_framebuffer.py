@@ -30,7 +30,7 @@ class NvidiaFramebuffer(unittest.TestCase):
 #include <cstring>
 #include <cerrno>
 constexpr unsigned DRM_FORMAT_XRGB8888=1,DRM_FORMAT_XRGB2101010=2,DRM_FORMAT_ARGB8888=3,
- DRM_FORMAT_ARGB2101010=4,DRM_FORMAT_XBGR2101010=5,DRM_FORMAT_ABGR2101010=6,DRM_FORMAT_ABGR16161616F=7,DRM_FORMAT_ABGR16161616=8;
+ DRM_FORMAT_ARGB2101010=4,DRM_FORMAT_XBGR2101010=5,DRM_FORMAT_ABGR2101010=6,DRM_FORMAT_ABGR16161616F=7,DRM_FORMAT_ABGR16161616=8,DRM_FORMAT_XVYU12_16161616=9;
 #define HAS_GBM_MODIFIERS
 constexpr uint64_t DRM_FORMAT_MOD_LINEAR=0,DRM_FORMAT_MOD_INVALID=0x00ffffffffffffffull;
 constexpr uint64_t EXPLICIT_MODIFIER=0x0200000000000001ull;
@@ -85,6 +85,7 @@ int main(){CDRMUtils drm;gbm_bo bo;
  assert(drm.DrmOpaqueFbGetFromBo(&bo)==23 && calls==4);
  drm.fb.format=DRM_FORMAT_ABGR16161616F;assert(drm.DrmOpaqueFbGetFromBo(&bo)==12);
  drm.fb.format=DRM_FORMAT_ABGR16161616;assert(drm.DrmOpaqueFbGetFromBo(&bo)==12);
+ drm.fb.format=DRM_FORMAT_XVYU12_16161616;assert(drm.DrmOpaqueFbGetFromBo(&bo)==12);
  drm.fb.format=99;assert(drm.DrmOpaqueFbGetFromBo(&bo)==0);
 }
 '''.replace('METHOD',method))
@@ -108,7 +109,7 @@ int result=0,calls=0;
 int drmModeAtomicCommit(int,void*,int flags,void*){assert(flags==3);++calls;return result;}
 struct CDRMAtomic {CDRMPlane plane,*m_gui_plane=&plane,*m_video_plane=nullptr; Crtc crtc,*m_crtc=&crtc;
  Mode mode,*m_mode=&mode;int m_fd=1;unsigned m_width=3840,m_height=2160;drm_fb fb;
- drm_fb* DrmFbGetFromBo(gbm_bo*){return &fb;}bool TestFramebuffer(gbm_bo*);
+ drm_fb* DrmFbGetFromBo(gbm_bo*,bool xv36){assert(!xv36);return &fb;}bool TestFramebuffer(gbm_bo*,bool=false);
 };
 METHOD
 int main(){CDRMAtomic drm;gbm_bo bo;assert(drm.TestFramebuffer(&bo)&&calls==1);

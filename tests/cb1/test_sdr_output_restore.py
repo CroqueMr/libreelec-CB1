@@ -374,7 +374,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None;
  void SelectPascalHDRMode(PascalHDRMode mode){m_pascalHDRMode=mode;}
  struct PascalHDRScanout{void Presented(){assert(false);}};
- std::unique_ptr<PascalHDRScanout> m_pascalHDRScanout,m_packedHDR;
+ std::unique_ptr<PascalHDRScanout> m_pascalHDRScanout,m_packedHDR,m_reference444;
  std::shared_ptr<gbm_bo> BlitNativePascalHDRFrame(){assert(m_pascalHDRMode!=PascalHDRMode::Native);return {};}
  bool NativePacked422()const{return false;}
  bool StageNativeHDR10(bool force){assert(force);return true;}

@@ -238,8 +238,8 @@ enum class HDR10SourceMode{ReferenceDV,HDR10PlusDV};
 struct Binding{int stream=1,revision=2;bool Valid()const{return true;}bool operator==(const Binding&)const=default;};
 struct OutputCapabilities{bool nativeDV=true,hdr10=true,isHDR10=false,isHLG=false,isDV=true,hdr10PlusSource=false;
  struct{bool usable=true;OutputReason reason{};}processing[9];};
-struct OutputPreferences{int revision=3;bool allowMasterFallback=true,hdr10Reference42212=false;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
-struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};unsigned hdr10Reference42212{};};
+struct OutputPreferences{int revision=3;bool allowMasterFallback=true,hdr10Reference42212=false,hdr10Reference44412=false;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
+struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};unsigned hdr10Reference42212{};bool hdr10Reference44412{};};
 OutputSelection SelectOutput(const OutputPreferences&,const OutputCapabilities&){return {OutputRoute::NativeDV,{DVBRIDGE_MODE_MASTER_REFERENCE,true}};}
 using SourceBinding=Binding;
 }

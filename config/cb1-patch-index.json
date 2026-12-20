@@ -2756,5 +2756,40 @@
       "src/nvidia-modeset/src/nvkms-evo.c": "Keep hardware range compression off for pre-encoded RGB.",
       "src/nvidia-modeset/src/nvkms-modeset.c": "Set and retire the pre-encoded RGB state at modeset."
     }
+  },
+  "projects/Generic/patches/linux/7.4-rc4/0001-drm-i915-hdr10-xv36.patch": {
+    "owner": "admit direct 12-bit YCbCr 4:4:4 scanout for explicit HDR10 output on Intel HDMI.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Accept the exact XV36 selector on HDMI only.",
+      "drivers/gpu/drm/i915/display/intel_color.c": "Bypass the output matrix for pre-encoded YCbCr samples.",
+      "drivers/gpu/drm/i915/display/intel_display.c": "Check plane ownership and prevent fastsets from reusing a different layout.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Track the dedicated 12-bit YCbCr transport per pipe.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Require explicit HDR10, 36-bit sink support and sufficient HDMI bandwidth.",
+      "drivers/gpu/drm/i915/display/skl_universal_plane.c": "Preserve the three original words on an unscaled XV36 plane."
+    }
+  },
+  "projects/Generic/patches/linux/7.4-rc4/0002-drm-amd-hdr10-ab48.patch": {
+    "owner": "guard pre-encoded 12-bit HDR10 4:4:4 on AMD DCN HDMI.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Treat the 12-bit YCbCr carrier as opaque on both modesets and flips.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_color.c": "Use identity output coefficients when the HDMI samples are already encoded.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Request native HDMI 4:4:4 at exactly 12 bpc and disable dithering for this carrier.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Check DCN, sink depth, the single unscaled neutral plane and the final link.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Name the explicit HDMI 4:4:4 12-bit mode.",
+      "drivers/gpu/drm/amd/display/dc/dc_stream.h": "Track pre-encoded HDMI samples separately from native CSC selection."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0002-drm-nvidia-hdr10-ab48.patch": {
+    "owner": "guard pre-encoded 12-bit HDR10 4:4:4 on NVIDIA R620 HDMI.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Check an unscaled AB48 plane and require 12 bpc, 4:4:4 and neutral color controls.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Advertise the explicit AB48 carrier through the R620 connector property.",
+      "kernel-open/nvidia-drm/nvidia-drm-modeset.c": "Recheck the carrier on plane flips and retire its state on disable.",
+      "src/nvidia-modeset/include/nvkms-types.h": "Track pre-encoded Cr/Y/Cb separately from RGB on each head.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Prevent reduced-depth retries of explicit 12-bit 4:4:4 requests.",
+      "src/nvidia-modeset/src/nvkms-evo3.c": "Bypass output color conversion and preserve the full code domain on pre-encoded surfaces.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Require 36-bit EDID support and validate the final 4:4:4 12-bit HDMI encoding.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Select the pre-encoded YCbCr path only for the AB48 contract."
+    }
   }
 }

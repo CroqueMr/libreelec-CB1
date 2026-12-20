@@ -43,7 +43,7 @@ static unsigned intel_hdmi_infoframe_enable(unsigned t){return t==HDMI_INFOFRAME
 struct intel_display {void *drm;struct{bool geminilake;}platform;};
 struct hdmi_avi_infoframe {int colorspace,colorimetry,extended_colorimetry;};
 struct drm_dp_vsc_sdp {int pixelformat,colorimetry;};
-struct intel_crtc_state {struct{void*ctm;}hw;bool csc_enable,limited_color_range,native_hdmi_ycc;
+struct intel_crtc_state {struct{void*ctm;}hw;bool csc_enable,limited_color_range,native_hdmi_ycc,hdmi_xv36;
  unsigned csc_mode;int output_format;struct intel_csc_matrix csc,output_csc;
  struct{unsigned enable;struct{struct hdmi_avi_infoframe avi;}avi;
  struct drm_dp_vsc_sdp vsc;}infoframes;};
@@ -114,6 +114,15 @@ int main(void){
    assert(!memcmp(m,&previous,sizeof(*m)));
   }
  }
+ /* Preserve native samples on entry, then restore the output CSC on exit. */
+ s.output_format=INTEL_OUTPUT_FORMAT_YCBCR444;
+ s.hdmi_xv36=true;
+ s.csc_mode=0;
+ memset(&s.output_csc,0xff,sizeof(s.output_csc));
+ icl_assign_csc(&s);
+ assert(!memcmp(&s.output_csc,&(struct intel_csc_matrix){0},sizeof(s.output_csc)));
+ s.hdmi_xv36=false;
+ s.csc_mode=ICL_OUTPUT_CSC_ENABLE;
  /* A negotiated Auto 420 link must use the same BT.2020 codes as 444. */
  s.output_format=INTEL_OUTPUT_FORMAT_YCBCR420;
  s.native_hdmi_ycc=true;

@@ -82,7 +82,7 @@ struct Context{int Poll(){return DVBRIDGE_DV_IDLE;}};
 struct FBO{void Cleanup(){}};
 struct Picture{};
 struct Window{
- struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::SDR;dvbridge_policy policy{};unsigned lldvRgbScanoutBits{8},hdr10Reference42212{};}m_dvSelection;
+ struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::SDR;dvbridge_policy policy{};unsigned lldvRgbScanoutBits{8},hdr10Reference42212{};bool hdr10Reference44412{};}m_dvSelection;
  State m_dvState;bool m_sdrConversion=true,m_hdrConversion=true,m_dvPriorHDRConversion=true,m_dvPriorSDRConversion=true,m_dvPriorGuiCompositing=true;
  enum class PascalHDRMode { None, Conversion };
  PascalHDRMode m_pascalHDRMode=PascalHDRMode::None,m_priorPascalHDRMode=PascalHDRMode::None;
