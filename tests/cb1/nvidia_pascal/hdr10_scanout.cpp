@@ -12,7 +12,7 @@ class CDRMPlane;
 
 using namespace KODI::WINDOWING::GBM;
 constexpr uint32_t DRM_FORMAT_XRGB2101010 = 1, DRM_FORMAT_XBGR2101010 = 2,
-    DRM_FORMAT_ABGR2101010 = 3, XR24 = 4;
+    DRM_FORMAT_ABGR2101010 = 3, XR24 = 4, DRM_FORMAT_XVYU12_16161616 = 5, DRM_FORMAT_MOD_LINEAR = 0;
 constexpr uint32_t GBM_BO_USE_SCANOUT = 1, GBM_BO_USE_RENDERING = 2;
 struct gbm_device {};
 struct gbm_bo { uint32_t format; };
@@ -24,7 +24,7 @@ struct CLog { template<class... Args> static void Log(Args...) {} };
 void glDeleteProgram(GLuint) {}
 void glDeleteVertexArrays(int, const GLuint*) {}
 bool CPascalHDR10Scanout::Probe422() const { assert(false); return false; }
-constexpr auto GL_TEXTURE_BINDING_2D = 0, GL_TEXTURE_2D = 0, GL_RGB10_A2 = 0;
+constexpr auto GL_TEXTURE_BINDING_2D = 0, GL_TEXTURE_2D = 0, GL_RGB10_A2 = 0, GL_RGBA8 = 0;
 std::vector<uint32_t> attempts, imports, atomic;
 uint32_t failedImport{}, failedAtomic{}, failedProbe{}, failedUpload{};
 unsigned liveBuffers{}, boundTexture{};
@@ -47,8 +47,8 @@ public:
   CDRMPlane plane;
   CDRMPlane* GetGuiPlane() { return &plane; }
   CDRMPlane* GetVideoPlane() { return nullptr; }
-  bool TestFramebuffer(gbm_bo* bo)
-  { atomic.push_back(bo->format); return bo->format != failedAtomic; }
+  bool TestFramebuffer(gbm_bo* bo, bool xv36)
+  { assert(!xv36); atomic.push_back(bo->format); return bo->format != failedAtomic; }
 };
 gbm_bo* gbm_bo_create(gbm_device*, int, int, uint32_t f, uint32_t)
 { attempts.push_back(f); ++liveBuffers; return new gbm_bo{f}; }

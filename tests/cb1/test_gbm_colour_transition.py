@@ -77,7 +77,7 @@ struct Surface{Surface&GetDevice(){return *this;}Surface&GetSurface(){return *th
 struct CWinSystemGbmGLESContext:CWinSystemGbm{
  State m_cb1ConnectorState,m_dvState;
  static constexpr int DVBRIDGE_GAMUT_BT2020=3;
- struct{struct{struct{int gamut=1;}sdr;}policy;unsigned hdr10Reference42212=0;}m_dvSelection;
+ struct{struct{struct{int gamut=1;}sdr;}policy;unsigned hdr10Reference42212=0;bool hdr10Reference44412{};}m_dvSelection;
  bool m_cb1RestoringPreferences=false,m_dvOrdinaryFrame=false,m_dvOrdinaryHDR=false,m_dvStopPending=false;
  struct DeferredPicture{struct{unsigned informationGeneration=0;}doviSourceInfo;};
  std::shared_ptr<const DeferredPicture> m_deferredOrdinaryPicture;

@@ -128,7 +128,7 @@ struct Window {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<Surface> m_GBM=std::make_shared<Surface>();
  CDVBridgeState m_dvState;bool m_dvStopPending=false,m_sdrConversion=false;
- struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};}m_dvSelection;
+ struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};bool hdr10Reference44412{};}m_dvSelection;
  unsigned SDRHDMIOutputFormat(bool)const{return 0;}
  uint64_t NativeSDRHDMIFormatGuard(unsigned format)const{assert(!format);return 0;}
  bool SDRBT2020DeepColorSupported()const{return false;}
@@ -189,7 +189,7 @@ struct Window {
  @SIGNATURE@
  bool SameDrawableRestore(){const bool traceRestore=DVBRIDGE::BetaExtensiveDiagnosticsEnabled(); @IMMEDIATE@ return restored;}
  bool Ordinary(bool rendered){@ORDINARY@}
- bool HDR(std::shared_ptr<gbm_bo> carrier={}){bool presented=false,asynchronous=false;
+ bool HDR(std::shared_ptr<gbm_bo> carrier={}){auto* scanout=m_pascalHDRScanout;bool presented=false,asynchronous=false;
    // This fixture exercises the circuit without a curve.
    constexpr bool signalChange=false,guardedCurve=false,authoredHDR10=false;
    @PACKED_422@

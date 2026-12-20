@@ -2756,5 +2756,16 @@
       "src/nvidia-modeset/src/nvkms-evo.c": "Keep hardware range compression off for pre-encoded RGB.",
       "src/nvidia-modeset/src/nvkms-modeset.c": "Set and retire the pre-encoded RGB state at modeset."
     }
+  },
+  "projects/Generic/patches/linux/7.4-rc4/0001-drm-i915-hdr10-xv36.patch": {
+    "owner": "admit direct 12-bit YCbCr 4:4:4 scanout for explicit HDR10 output on Intel HDMI.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Accept the exact XV36 selector on HDMI only.",
+      "drivers/gpu/drm/i915/display/intel_color.c": "Bypass the output matrix for pre-encoded YCbCr samples.",
+      "drivers/gpu/drm/i915/display/intel_display.c": "Check plane ownership and prevent fastsets from reusing a different layout.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Track the dedicated 12-bit YCbCr transport per pipe.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Require explicit HDR10, 36-bit sink support and sufficient HDMI bandwidth.",
+      "drivers/gpu/drm/i915/display/skl_universal_plane.c": "Preserve the three original words on an unscaled XV36 plane."
+    }
   }
 }

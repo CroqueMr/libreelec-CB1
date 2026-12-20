@@ -102,12 +102,16 @@ int main()
         self.assertEqual(item.findtext("default"), "0")
         self.assertEqual({row.text: row.attrib["label"] for row in
                           item.findall("constraints/options/option")},
-                         {"0": "16316", "1": "41207", "3": "41203", "2": "41204"})
+                         {"0": "16316", "1": "41207", "4": "41208", "3": "41203", "2": "41204"})
         native = (TREE / "xbmc/dialogs/DVPlaybackModes.cpp").read_text()
         self.assertIn('{"output-formats","dvbridge.hdr10nativeformat","transport"}', native)
         self.assertIn('HDR10NativeAvailable(option', body(native, "StudioJson SettingsRead("))
         apply = body(native, "nlohmann::json CDVPlaybackModes::StudioSettingsRequest(")
         self.assertIn('!HDR10NativeAvailable(value', apply)
+        self.assertIn('id=="dvbridge.hdr10reference42212" && value==2 && !HDR10NativeAvailable(4)', apply)
+        ref = settings.find(".//setting[@id='dvbridge.hdr10reference42212']")
+        self.assertEqual(ref.findtext("default"), "0")
+        self.assertEqual(ref.find("constraints/options/option[.='2']").get("label"), "41208")
         self.assertIn('stop-playback-to-change-display', apply)
         self.assertIn('StudioSettingsRequest', body(native, "void ShowOutputFormats()"))
 

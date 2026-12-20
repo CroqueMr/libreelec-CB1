@@ -289,7 +289,7 @@ int main(){for(bool videoLayer:{false,true})for(bool reusable:{false,true})for(b
         present=body(native,'void CWinSystemGbmGLESContext::PresentFrame(')
         prefixes=[]
         for marker, submit in [
-                ('if (m_hdrConversion)', '      if (pascal ?'),
+                ('if (m_hdrConversion)', '      if (separate ?'),
                 ('if (m_dvState.Captured())', '      if (m_eglContext.TrySwapBuffers())')]:
             route=body(present,marker)
             end=route.index(submit)
@@ -350,11 +350,11 @@ struct Window{
  int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
- struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;unsigned hdr10Reference42212=0;}m_dvSelection;
+ struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;unsigned hdr10Reference42212=0;bool hdr10Reference44412{};}m_dvSelection;
  unsigned SDRHDMIOutputFormat(bool)const{assert(m_sdrConversion);return 0;}
  uint64_t NativeSDRHDMIFormatGuard(unsigned format)const{assert(!format);return 0;}
  bool RejectSDRHDMIFormat(unsigned){assert(false);return false;}
- bool RejectHDR10Reference42212(unsigned){assert(false);return false;}
+ bool RejectHDR10Reference42212(unsigned,bool){assert(false);return false;}
  CDVBridgeGLES::CaptureReceipt m_preparedCapture;
  bool SDRBT2020DeepColorSupported() const{return false;}
  std::optional<uint64_t> SDRBT2020MaxBpc() const{return {};}
@@ -367,7 +367,9 @@ struct Window{
    unsigned blits=0;
    std::shared_ptr<int> Blit(){++blits;return std::make_shared<int>();}
  } scanout;
- PascalScanout* m_pascalHDRScanout=&scanout;
+ struct Handle {PascalScanout* value; PascalScanout* get(){return value;}};
+ PascalScanout reference;
+ Handle m_pascalHDRScanout{&scanout}, m_reference444{&reference};
  std::shared_ptr<DRM>m_DRM=std::make_shared<CDRMAtomic>();
  CDVBridgeGLES bridge;CDVBridgeGLES*m_dvBridge=&bridge;unsigned swaps=0,swapped=0;
  struct ManagedStudio {
@@ -408,6 +410,12 @@ int main(){for(bool rendered:{false,true}){Window w;
  packed.m_pascalHDRMode=Window::PascalHDRMode::Conversion;
  packed.HDR(rendered);
  assert(packed.bridge.packedHDR10 && packed.scanout.blits==1 && packed.swapped==1);
+ Window expanded;
+ expanded.m_dvSelection.hdr10Reference42212=8;
+ expanded.m_dvSelection.hdr10Reference44412=true;
+ expanded.HDR(rendered);
+ assert(expanded.bridge.packedHDR10 && expanded.reference.blits==1 &&
+        !expanded.scanout.blits && expanded.swapped==1 && !expanded.swaps);
 }}
 '''.replace('@HDR@',prefixes[0]).replace('@DV@',prefixes[1]))
 

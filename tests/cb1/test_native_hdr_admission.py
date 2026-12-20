@@ -33,7 +33,7 @@ class NativeHDRAdmission(unittest.TestCase):
         program = r'''
 #include <cassert>
 #include <memory>
-enum class NativeLink { Off, Auto, Y444, Y422_10, Y422, Packed422_10 };
+enum class NativeLink { Off, Auto, Y444, Y422_10, Y422, Packed422_10, Y444_12 };
 constexpr int LOGERROR=0, LOGINFO=1, LOGWARNING=2, TMSG_MEDIA_STOP=1;
 struct CLog { template<class... T> static void Log(T...) {} };
 struct CGUIDialogKaiToast { enum {Warning}; static void QueueNotification(int,int,int) {} };
@@ -81,6 +81,10 @@ int main(){
   e.m_nativeLink=NativeLink::Off;
   e.complete(false,true);
   assert(gui.stops==3 && gui.dirty==2);
+  Admission xv;
+  xv.m_nativeLink=NativeLink::Y444_12;
+  xv.complete(false,true);
+  assert(xv.m_nativeLinkRefused && gui.stops==4 && gui.dirty==2);
 }'''.replace('METHOD', complete)
         with tempfile.TemporaryDirectory() as tmp:
             binary = Path(tmp) / 'admission'

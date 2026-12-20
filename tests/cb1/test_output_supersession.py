@@ -323,11 +323,13 @@ struct CWinSystemGbm {
 
  bool SetVideoOutput(const VideoPicture*){return true;}
 };
+enum class HDR10Packing { Y422, Y444, Expand422 };
 struct CPascalHDR10Scanout {
  unsigned bits;
- bool Matches(int,int,unsigned b)const{return b==bits;}
- static auto CreatePacked422(void*,CDRMAtomic&,int,int,unsigned b){
-  return std::make_unique<CPascalHDR10Scanout>(b);
+ HDR10Packing layout;
+ bool Matches(int,int,unsigned b,HDR10Packing p)const{return b==bits && p==layout;}
+ static auto CreatePacked422(void*,CDRMAtomic&,int,int,unsigned b,HDR10Packing p){
+  return std::make_unique<CPascalHDR10Scanout>(b,p);
  }
 };
 struct CWinSystemGbmEGLContext:CWinSystemGbm {
@@ -349,7 +351,8 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
  bool RejectSDRHDMIFormat(unsigned format){assert(format==0);return false;}
  unsigned HDR10Reference42212Depth()const{return 0;}
- bool RejectHDR10Reference42212(bool requested){assert(!requested);return false;}
+ bool PrepareReference444(){assert(false);return false;}
+ bool RejectHDR10Reference42212(bool requested,bool xv36){assert(!requested && !xv36);return false;}
  std::optional<std::pair<uint64_t,std::string>> m_hdr10Reference42212Rejected;
  bool WantsNativeSDRBT2020(const VideoPicture* p)const{return strictNative && p;}
  std::optional<uint64_t> NativeSDRBT2020Colorspace()const{return strictNative ? std::optional<uint64_t>{1} : std::nullopt;}
@@ -439,6 +442,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  Selection m_dvSelection;
  std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;
  std::unique_ptr<CDVBridgeGLES> m_dvBridge;
+ std::unique_ptr<int> m_reference444;
 
 
 bool StopDVBridgePlayback();bool HoldCB1Stop(){return false;}uint64_t m_masterFramePeriodNs=0,m_previousSourceStream=0;bool m_continuousFrameEligible=false;double m_previousSourcePts=0;
@@ -543,6 +547,13 @@ int main(){
    check(native.SetVideoOutput(&pq) && native.NativePacked422() &&
          native.m_packedHDR->bits==bits && native.m_nativeLinkPending,
          "the packed carrier follows every HDR10 precision change");
+  }
+  for(auto mode:{Link::Y444_12,Link::Packed422,Link::Y444_12}){
+   native.requested=mode;
+   check(native.SetVideoOutput(&pq) && native.NativePacked422() &&
+         native.m_packedHDR->bits==12 && native.m_packedHDR->layout==
+             (mode==Link::Y444_12 ? HDR10Packing::Y444 : HDR10Packing::Y422),
+         "12-bit modes with different channel layouts cannot share a carrier");
   }
   native.requested=Link::Off;
   check(native.SetVideoOutput(nullptr) && !native.m_packedHDR && !native.m_nativeLinkPending &&
@@ -718,6 +729,12 @@ int main(){
       DVBRIDGE::OutputReason::TVLedModeRejected:DVBRIDGE::OutputReason::ActivationFailed;
   check(w.RecoverDVActivation()&&w.m_dvActivationReason==expected,
         "only a rejected TV-led modeset has the HDMI-specific playback reason");
+ }
+ {
+  CWinSystemGbmGLESContext w;
+  w.m_hdrConversion=true;
+  w.m_reference444=std::make_unique<int>(1);
+  check(w.EndDVBridge() && !w.m_reference444,"release XV36 buffers after HDR conversion retires");
  }
  {CWinSystemGbmGLESContext w;w.m_dvSuperseded=true;check(w.EndDVBridge()&&!w.m_dvSuperseded,"successful already-ordinary cleanup clears cancellation state");}
  {

@@ -59,7 +59,7 @@ const CTA* di_edid_cta_get_flags(const CTA* value){return value;}
 const Vendor* di_cta_data_block_get_vendor_hdmi(const Vendor* value){return value;}
 struct Display {
  bool m_ycbcr444=false,m_ycbcr422=false,m_hdmiVendorBlock=false,m_rgbDeepColor=false;
- bool m_rgb10Bit=false,m_ycbcr44410Bit=false;
+ bool m_rgb10Bit=false,m_ycbcr44410Bit=false,m_ycbcr44412Bit=false;
  GETTERS
  void Parse(const CTA* cta,const Vendor* block){CTA_CODE VENDOR_CODE}
 };
@@ -220,7 +220,7 @@ struct Context:CWinSystemGbm {
  bool m_cb1RestoringPreferences=false,m_dvStopPending=false,m_hdrConversion=true,m_sdrConversion=true;
  optional<uint64_t> m_hdr10AutoColorFormat=0,m_cb1BroadcastRange=2;
  State m_cb1ConnectorState;
- struct {struct {struct {int gamut=2;}sdr;}policy;unsigned hdr10Reference42212=0;}m_dvSelection;
+ struct {struct {struct {int gamut=2;}sdr;}policy;unsigned hdr10Reference42212=0;bool hdr10Reference44412{};}m_dvSelection;
  void SetHDR(void*){}
  optional<bool> signalOverride;
  void SetColorimetryForOutput(const int*,bool,optional<bool> yuv){signalOverride=yuv;}

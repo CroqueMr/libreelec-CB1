@@ -179,6 +179,8 @@ struct Snapshot {
 struct Win {
   DRM drm; DRM* m_DRM=&drm; Snapshot m_cb1ConnectorState,m_dvState;
   int m_maxBpc=0; bool m_maxBpcFallback=false; uint64_t m_hdr10MaxBpc=0;
+  bool m_hdr10XV36Capable=false;
+  bool SupportsNativeHDR10Format(unsigned selection) const {assert(selection==4);return false;}
   bool SDRBT2020DeepColorSupported() const { return true; }
   std::optional<uint64_t> DefaultMaxBpc() const { return 8; }
   uint64_t GetEffectiveMaxBpc(std::optional<uint64_t> restored={}) const @EFFECTIVE@
