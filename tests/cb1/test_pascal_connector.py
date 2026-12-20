@@ -109,8 +109,12 @@ int main(void){
  assert(nv_cb1_get_property(&c,c.state,&lldv,&value)==0 && value==0);
  assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_YCBCR444_10)==-EINVAL);
  c.connector_type=DRM_MODE_CONNECTOR_HDMIA;
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_LIMITED_RGB8)==0);
+ assert(nv_cb1_get_property(&c,c.state,&sdr,&value)==0 && value==NV_CB1_SDR_LIMITED_RGB8);
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_LIMITED_RGB10)==0);
+ assert(nv_cb1_get_property(&c,c.state,&sdr,&value)==0 && value==NV_CB1_SDR_LIMITED_RGB10);
  assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_YCBCR444_10)==0);
- assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_RGB10+1)==-EINVAL);
+ assert(nv_cb1_set_property(&c,c.state,&sdr,NV_CB1_SDR_LIMITED_RGB10+1)==-EINVAL);
  assert(nv_cb1_set_property(&c,c.state,&lldv,2)==0);
  assert(nv_cb1_set_property(&c,c.state,&lldv,3)==0);
  assert(nv_cb1_set_property(&c,c.state,&lldv,4)==-EINVAL);

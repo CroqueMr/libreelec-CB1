@@ -1,0 +1,155 @@
+From b7c44bbff481fcebd9578da3e89946fd8f024fa9 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 14:48:34 +0100
+Subject: [PATCH] nvidia-pascal-modeset: preserve pre-encoded limited SDR RGB
+
+Request the exact RGB depth and signal limited quantization on HDMI
+sinks with selectable range. Keep ProcAmp at unity for these buffers
+on modesets and later updates, so codes above nominal white survive.
+---
+ kernel-open/nvidia-drm/nvidia-drm-connector.c | 4 +++-
+ kernel-open/nvidia-drm/nvidia-drm-drv.c       | 2 +-
+ src/common/inc/nvkms-cb1-vsif.h               | 9 +++++++++
+ src/nvidia-modeset/include/nvkms-types.h      | 1 +
+ src/nvidia-modeset/kapi/src/nvkms-kapi.c      | 4 ++--
+ src/nvidia-modeset/src/nvkms-evo.c            | 6 +++++-
+ src/nvidia-modeset/src/nvkms-modeset.c        | 4 ++++
+ 7 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index 434c7e7..0d09bbc 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -311,7 +311,7 @@ static int nv_cb1_set_property(struct drm_connector *c, struct drm_connector_sta
+     struct nv_drm_device *d = to_nv_device(c->dev);
+     struct nv_cb1_connector_state *ns = nv_cb1_state(s);
+     if (p == d->cb1_sdr_hdmi_format_property) {
+-        if (c->connector_type != DRM_MODE_CONNECTOR_HDMIA || val > NV_CB1_SDR_RGB10)
++        if (c->connector_type != DRM_MODE_CONNECTOR_HDMIA || val > NV_CB1_SDR_LIMITED_RGB10)
+             return -EINVAL;
+         ns->sdr_hdmi_format = val;
+         return 0;
+@@ -700,6 +700,8 @@ __nv_drm_connector_atomic_check(struct drm_connector *connector,
+                           colorspace != DRM_MODE_COLORIMETRY_BT2020_YCC) :
+                          (colorspace != DRM_MODE_COLORIMETRY_DEFAULT &&
+                           colorspace != DRM_MODE_COLORIMETRY_BT2020_RGB)) ||
++                (nvCb1SdrLimitedRgb(ns->sdr_hdmi_format) &&
++                 !info->rgb_quant_range_selectable) ||
+                 sdr_bpc > new_connector_state->max_requested_bpc ||
+                 (sdr_bpc == 10 && !(sink_deep_color & DRM_EDID_HDMI_DC_30)) ||
+                 new_connector_state->hdr_output_metadata || strict ||
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+index ac80be2..bd1a0db 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+@@ -682,7 +682,7 @@ static int nv_drm_create_properties(struct nv_drm_device *nv_dev)
+         0, "CB1_NATIVE_TMDS");
+     if (!nv_dev->cb1_native_tmds_property) return -ENOMEM;
+     nv_dev->cb1_sdr_hdmi_format_property = drm_property_create_range(nv_dev->dev,
+-        DRM_MODE_PROP_ATOMIC, "CB1_SDR_HDMI_FORMAT", NV_CB1_SDR_AUTO, NV_CB1_SDR_RGB10);
++        DRM_MODE_PROP_ATOMIC, "CB1_SDR_HDMI_FORMAT", NV_CB1_SDR_AUTO, NV_CB1_SDR_LIMITED_RGB10);
+     if (!nv_dev->cb1_sdr_hdmi_format_property) return -ENOMEM;
+ 
+     nv_dev->cb1_output_bpc_property = drm_property_create_range(nv_dev->dev,
+diff --git a/src/common/inc/nvkms-cb1-vsif.h b/src/common/inc/nvkms-cb1-vsif.h
+index a08d733..aeec543 100644
+--- a/src/common/inc/nvkms-cb1-vsif.h
++++ b/src/common/inc/nvkms-cb1-vsif.h
+@@ -11,6 +11,8 @@ enum NvKmsCb1SdrFormat {
+     NV_CB1_SDR_RGB,
+     NV_CB1_SDR_RGB8,
+     NV_CB1_SDR_RGB10,
++    NV_CB1_SDR_LIMITED_RGB8,
++    NV_CB1_SDR_LIMITED_RGB10,
+ };
+ 
+ static inline NvBool nvCb1SdrYcbcr(NvU8 format)
+@@ -18,8 +20,15 @@ static inline NvBool nvCb1SdrYcbcr(NvU8 format)
+     return format >= NV_CB1_SDR_YCBCR444 && format <= NV_CB1_SDR_YCBCR444_10;
+ }
+ 
++static inline NvBool nvCb1SdrLimitedRgb(NvU8 format)
++{
++    return format == NV_CB1_SDR_LIMITED_RGB8 || format == NV_CB1_SDR_LIMITED_RGB10;
++}
++
+ static inline NvU8 nvCb1SdrBpc(NvU8 format)
+ {
++    if (nvCb1SdrLimitedRgb(format))
++        return format == NV_CB1_SDR_LIMITED_RGB8 ? 8 : 10;
+     return format == NV_CB1_SDR_YCBCR444_8 || format == NV_CB1_SDR_RGB8 ? 8 :
+            format == NV_CB1_SDR_YCBCR444_10 || format == NV_CB1_SDR_RGB10 ? 10 : 0;
+ }
+diff --git a/src/nvidia-modeset/include/nvkms-types.h b/src/nvidia-modeset/include/nvkms-types.h
+index ab1cfc4..c11ce51 100644
+--- a/src/nvidia-modeset/include/nvkms-types.h
++++ b/src/nvidia-modeset/include/nvkms-types.h
+@@ -1910,6 +1910,7 @@ typedef struct _NVDispHeadStateEvoRec {
+         NvU32 satCos;
+     } procAmp;
+     NvBool cb1NativeYcc;
++    NvBool cb1PreencodedRgb;
+ 
+     /*
+      * The activeRmId is the identifier that we use to talk to RM
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index 96f3d52..3d5162d 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -3418,7 +3418,7 @@ static NvBool ConfigureCb1VsifOutput(
+     if (vsif->sdrFormat) {
+         const NvBool ycbcr = nvCb1SdrYcbcr(vsif->sdrFormat);
+ 
+-        if (vsif->sdrFormat > NV_CB1_SDR_RGB10 || vsif->payloadSize ||
++        if (vsif->sdrFormat > NV_CB1_SDR_LIMITED_RGB10 || vsif->payloadSize ||
+             vsif->hdr10Packed422 || head->hdrInfoFrame.enabled ||
+             head->strictDeepOutput || head->hdr10plus.enabled ||
+             head->numDisplays != 1 || tf != NVKMS_OUTPUT_TF_NONE ||
+@@ -3429,7 +3429,7 @@ static NvBool ConfigureCb1VsifOutput(
+         request->colorSpaceSpecified = NV_TRUE;
+         request->colorSpace = ycbcr ? NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_YCbCr444 :
+                                        NV_KMS_DPY_ATTRIBUTE_REQUESTED_COLOR_SPACE_RGB;
+-        if (ycbcr) {
++        if (ycbcr || nvCb1SdrLimitedRgb(vsif->sdrFormat)) {
+             request->colorRangeSpecified = NV_TRUE;
+             request->colorRange = NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED;
+         }
+diff --git a/src/nvidia-modeset/src/nvkms-evo.c b/src/nvidia-modeset/src/nvkms-evo.c
+index 55094fc..28ea381 100644
+--- a/src/nvidia-modeset/src/nvkms-evo.c
++++ b/src/nvidia-modeset/src/nvkms-evo.c
+@@ -3148,7 +3148,11 @@ void nvUpdateCurrentHardwareColorSpaceAndRangeEvo(
+             pHeadState->procAmp.colorRange = NVT_COLOR_RANGE_FULL;
+             break;
+         case NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED:
+-            pHeadState->procAmp.colorRange = NVT_COLOR_RANGE_LIMITED;
++            /* Keep AVI Q limited. The SDR framebuffer already contains video codes. */
++            pHeadState->procAmp.colorRange =
++                (pHeadState->cb1PreencodedRgb &&
++                 pHeadState->procAmp.colorFormat == NVT_COLOR_FORMAT_RGB) ?
++                NVT_COLOR_RANGE_FULL : NVT_COLOR_RANGE_LIMITED;
+             break;
+         default:
+             nvAssert(!"Invalid colorRange");
+diff --git a/src/nvidia-modeset/src/nvkms-modeset.c b/src/nvidia-modeset/src/nvkms-modeset.c
+index 85241e5..7ef4234 100644
+--- a/src/nvidia-modeset/src/nvkms-modeset.c
++++ b/src/nvidia-modeset/src/nvkms-modeset.c
+@@ -2980,6 +2980,8 @@ ApplyProposedModeSetHwStateOneHeadPreUpdate(
+                           updateState);
+ 
+     /* Update hardware's current colorSpace and colorRange */
++    pHeadState->cb1PreencodedRgb =
++        nvCb1SdrLimitedRgb(pProposedApiHead->hdmiVsifMetadata.sdrFormat);
+     pHeadState->cb1NativeYcc =
+         nvCb1SdrYcbcr(pProposedApiHead->hdmiVsifMetadata.sdrFormat) ||
+         pProposedApiHead->hdmiVsifMetadata.hdr10Y444;
+@@ -4163,6 +4165,8 @@ NvBool nvSetDispModeEvoWithVsif(NVDevEvoPtr pDevEvo,
+ 
+                     if (nvPopCount32(proposed->hwHeadsMask) != 1 || color->format != format ||
+                         (bpc && color->bpc != bpc) ||
++                        (nvCb1SdrLimitedRgb(sdrFormat) &&
++                         color->range != NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED) ||
+                         color->colorimetry != request->flip.colorimetry.val ||
+                         proposed->tf != NVKMS_OUTPUT_TF_NONE || proposed->hdrInfoFrameOverride ||
+                         proposed->hdrStaticMetadataLayerMask)

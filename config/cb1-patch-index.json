@@ -2731,5 +2731,30 @@
       "src/nvidia-modeset/include/nvkms-modeset-types.h": "Keep Auto PQ eligibility in the proposed head state.",
       "src/nvidia-modeset/src/nvkms-modeset.c": "Select native CSC for validated HDMI YCbCr signals only."
     }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0001-preencoded-limited-rgb.patch": {
+    "owner": "preserve limited SDR RGB codes and signal the same range over HDMI.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Check the selected RGB depth and sink quantization support.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Expose exact pre-encoded RGB formats on the SDR property.",
+      "src/common/inc/nvkms-cb1-hdr.h": "Define private limited RGB formats and bit depths.",
+      "src/nvidia-modeset/include/nvkms-types.h": "Remember pre-encoded RGB on the active head.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Request limited HDMI quantization for pre-encoded RGB.",
+      "src/nvidia-modeset/src/nvkms-evo.c": "Keep hardware range compression off for pre-encoded RGB.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Require limited quantization for the selected signal.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Set and retire the pre-encoded RGB state at modeset."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0001-preencoded-limited-rgb.patch": {
+    "owner": "preserve limited SDR RGB codes and signal the same range over HDMI.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Check the selected RGB depth and sink quantization support.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Expose exact pre-encoded RGB formats on the SDR property.",
+      "src/common/inc/nvkms-cb1-vsif.h": "Define private limited RGB formats and bit depths.",
+      "src/nvidia-modeset/include/nvkms-types.h": "Remember pre-encoded RGB on the active head.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Request limited HDMI quantization for pre-encoded RGB.",
+      "src/nvidia-modeset/src/nvkms-evo.c": "Keep hardware range compression off for pre-encoded RGB.",
+      "src/nvidia-modeset/src/nvkms-modeset.c": "Set and retire the pre-encoded RGB state at modeset."
+    }
   }
 }

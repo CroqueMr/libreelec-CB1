@@ -10,6 +10,7 @@
 #include "utils/DVBridgeLldv.h"
 #include "windowing/gbm/SDROutputGamut.h"
 using KODI::WINDOWING::GBM::SDRHDMIColorFormatName;
+using KODI::WINDOWING::GBM::SDR_LIMITED_RGB8;
 using KODI::WINDOWING::GBM::SDRHDMIExactDepth;
 constexpr uint32_t DRM_FORMAT_XRGB8888=1, DRM_FORMAT_ARGB8888=2;
 constexpr uint32_t DRM_FORMAT_XRGB2101010=3, DRM_FORMAT_ARGB2101010=4;
@@ -298,6 +299,17 @@ int main(){
   window.FlipPage(true,false,true);
   assert(displayed!=previousWide && !window.m_nativeSDRSubmitted);
   auto* previousNative=displayed;
+  window.m_nativeSDRFormat=SDR_LIMITED_RGB8;
+  drm->range=true;drm->accept=false;drm->busy=true;
+  assert(!window.FlipPage(true,false,true,{}) && displayed==previousNative && previousNative->locked);
+  assert(!window.m_sdrHDMIRejected && !window.m_nativeSDRRetryAuto);
+  window.StageVideoSource(true,nullptr,0);
+  drm->range=true;drm->accept=true;drm->busy=false;
+  assert(window.FlipPage(true,false,true,{}) && window.m_nativeSDRFormatSubmitted==SDR_LIMITED_RGB8);
+  window.m_nativeSDRFormat=0;
+  drm->range=true;
+  assert(window.FlipPage(true,false,true,{}) && !window.m_nativeSDRFormatSubmitted);
+  previousNative=displayed;
   window.m_nativeSDRFormat=10;
   window.m_nativeSDRColorFormatBefore=3;
   drm->range=true;drm->accept=false;
