@@ -130,4 +130,5 @@ printf '%s\n' \
   "CB1_FMT_INCLUDE=/usr/include" \
   "FFMPEG_MATCHED_SOURCE=$test_root/ffmpeg" \
   "FFMPEG_SOURCE_ARCHIVE=$test_root/ffmpeg.tar.xz" \
+  "LIBRARY_PATH=$test_root/prefix/lib" \
   "LD_LIBRARY_PATH=$test_root/prefix/lib" >> "${GITHUB_ENV:?}"
