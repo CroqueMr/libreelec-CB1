@@ -60,6 +60,73 @@ class TVLedEdidRecovery(unittest.TestCase):
         self.assertIn("m_publishedEdidBlob != UINT64_MAX && !publishedBlob", refresh)
         self.assertLess(refresh.index("PublishedLoss("), refresh.index("m_displayEdid ="))
 
+    def test_paused_tvled_follows_the_presented_page_across_two_edid_losses(self):
+        for name in ('WinSystemGbmGLContext', 'WinSystemGbmGLESContext'):
+            with self.subTest(backend=name), tempfile.TemporaryDirectory() as tmp:
+                source = (TREE / "xbmc/windowing/gbm" / f"{name}.cpp").read_text()
+                present = body(source, f"void C{name}::PresentFrame(")
+                start = present.index("if (presented && (m_dvActivating || m_tvLedEdidRecovery.NeedsFirstFrame())")
+                accepted = present[start:present.index(';', start) + 1]
+                gate = body(source, f"bool C{name}::WaitForCommittedTVLedEdid(")
+                changed = body(gate, "if (result == Recovery::Result::Failed && !handoff")
+                program = r'''
+#include "windowing/gbm/TVLedEdidRecovery.h"
+#include <cassert>
+#include <optional>
+using Recovery = KODI::WINDOWING::GBM::CTVLedEdidRecovery;
+namespace DVBRIDGE {
+enum class OutputRoute { NativeDV, PlayerLed };
+uint64_t DiagnosticNowMs() { return 1000; }
+}
+int main()
+{
+  Recovery m_tvLedEdidRecovery;
+  auto& link = m_tvLedEdidRecovery;
+  const Recovery::Owner first{3,5,7}, current{3,5,8};
+  const std::vector<uint8_t> good{1,2}, other{3,4};
+  link.Track(first,534,30,good,100);
+  link.FirstPresented(first,110);
+  link.Track(current,534,30,good,900);
+  const bool m_dvActivating = false;
+  struct { DVBRIDGE::OutputRoute route; } m_dvSelection{DVBRIDGE::OutputRoute::NativeDV};
+  auto flip = [&](Recovery::Owner page, bool presented) {
+    struct { struct { uint64_t stream; } identity; uint64_t selectionRevision, informationGeneration; }
+      submitted{{page.stream},page.policy,page.generation};
+    ACCEPTED
+  };
+  flip(first,true);
+  flip(current,false);
+  assert(!link.UpdatePause(current,true,950));
+  flip(current,true);
+  for (uint64_t loss : {100000,133650})
+  {
+    assert(link.PublishedLoss(534,good,loss));
+    assert(!link.BeginHandoff(current,loss+33));
+    assert(link.UpdatePause(current,true,loss+45));
+    assert(link.Inspect(534,0,{},false,loss+46)==Recovery::Result::Waiting);
+    const uint64_t delay = loss == 100000 ? 492 : 3004;
+    assert(link.Inspect(534,31,good,true,loss+delay)==Recovery::Result::Ready);
+    link.Finish();
+  }
+  assert(link.UpdatePause(current,true,140000));
+  assert(link.Inspect(534,32,other,true,140500)==Recovery::Result::Failed);
+  link.Finish();
+  bool m_dvEndPending = false;
+  std::optional<int> m_dvConfiguredOutput{1};
+  auto reject = [&]() CHANGED;
+  assert(reject() && m_dvEndPending && !m_dvConfiguredOutput && !link.Matches(current));
+  link.Track(current,534,32,other,141000);
+  assert(!link.UpdatePause(current,true,141010));
+  link.FirstPresented(current,141020);
+  assert(link.PublishedLoss(534,other,150000));
+}
+'''.replace('ACCEPTED', accepted).replace('CHANGED', changed)
+                binary = Path(tmp) / 'standby'
+                subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
+                                '-I', str(TREE / 'xbmc'), '-x', 'c++', '-', '-o', str(binary)],
+                               input=program, text=True, check=True)
+                subprocess.run([binary], check=True)
+
     def test_seek_during_edid_read_never_admits_the_stale_picture(self):
         for name in ('WinSystemGbmGLContext', 'WinSystemGbmGLESContext'):
             with self.subTest(backend=name), tempfile.TemporaryDirectory() as tmp:
