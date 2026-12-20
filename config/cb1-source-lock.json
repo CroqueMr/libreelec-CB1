@@ -302,8 +302,8 @@
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/FSRCNNX_x2_8-0-4-1.glsl": "133e966a9a405d6c47dc2694bea9b6eede7c92db74d2be53d9aafc6ccc2e208f",
     "projects/Generic/filesystem/usr/share/kodi/system/shaders/cb1/PROVENANCE.txt": "8eda74d77c08cc571098b4379bc5aebf1cfdf56a6abc50c0dbad1e0e2a5dfb8f",
     "projects/Generic/kodi/guisettings.xml": "2704fef2639d7751689d8cd8a5f8ec2a0e87212b261a4c0fc9be72a690ee67a1",
-    "projects/Generic/linux/7.4-rc4/linux.x86_64.conf": "d57791ccf0b6b1066b801e42cb5b97b5bc10e415f9d12fdb1b573520e2fd6a66",
-    "projects/Generic/linux/linux.x86_64.conf": "5324b15f511630d4b35701e2f727ace029ed8b23667514234878daea0d263ef6",
+    "projects/Generic/linux/7.4-rc4/linux.x86_64.conf": "db0dadae35f6fe24739e58cc088c2087dc666062e5eb5cff7293fe2d548dbb53",
+    "projects/Generic/linux/linux.x86_64.conf": "8f2092bc72c35ba7a72c8b64e8c49acc75cb2a250e09b4578e4845012ba0d7c5",
     "projects/Generic/filesystem/usr/bin/cb1-boot-target": "130be16feeaba1b5dd1a9b5a9ec2110db30f10e1a4211ed015b91c6c71909e71",
     "projects/Generic/options": "7b647c52f01928ca243e9dd2c917a343c5356cb85b52cf449d624843c52f6eab",
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-06-hevc-picture-clock.patch": "2e89e948d1d4631e6a8161c77af3ea0791348c8ac2eb172ec197afe0a2404bb8",
@@ -878,7 +878,8 @@
     "tests/cb1/test_pascal_connector.py": "8d70eaf20e546d8510b1eb2ad6ae8153cb24452deb133d97994b5b5c93a67fc9",
     "projects/Generic/patches/linux/linux-9998-hdr-auto-ycbcr.patch": "acbeb4637893cd7bae9fe35c3bd68c9ae39682a583c8f908438b3cfdf0e0ca4c",
     "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9025-lldv-ycbcr.patch": "bcd1f465e3fc0283c8f7573bf3f3aa85c1660207d8d960311cf1204203186456",
-    "tests/cb1/test_native_hdr_admission.py": "fa7fda93567e1ba36283b3d171fa92c868d6bce3a6bb1eeeb755451403e1815d"
+    "tests/cb1/test_native_hdr_admission.py": "fa7fda93567e1ba36283b3d171fa92c868d6bce3a6bb1eeeb755451403e1815d",
+    "tests/cb1/test_usb4_support.py": "e2b497c4b7ef2899e1e0e4a08f30d4a5d2cf84e7967cd7854967bb31eea52722"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
