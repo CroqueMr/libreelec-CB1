@@ -210,7 +210,9 @@ bool dvbridge_fel_drain(Fel*f,const char** reason=nullptr){
 }
 enum{LOGWARNING,LOGERROR};
 int missingEnhancementLogs=0;
+std::string reasonLogged;
 struct CLog{
+ static void Log(decltype(LOGERROR),const char*,const char* reason,size_t,uint64_t,unsigned){reasonLogged=reason;}
  template<class... T>static void Log(T...){}
  static void Log(decltype(LOGERROR),const char* format,const char*){if(std::string(format).find("Kodi Default")!=std::string::npos)++missingEnhancementLogs;}
 };
@@ -239,6 +241,16 @@ int main(){
  auto base=std::make_shared<VideoPicture>();base->doviSourcePts=AV_NOPTS_VALUE;
  missingTime.m_dvPending.push_back(base);
  assert(missingTime.GetPicture(&out)==CDVDVideoCodec::VC_FATAL);
+ assert(reasonLogged=="missing picture timestamp");
+ CDVDVideoCodecFFmpeg full;
+ for(unsigned i=0;i<full.DVEnhancementPendingPictures;++i)
+   full.m_dvPending.push_back(std::make_shared<VideoPicture>());
+ assert(full.GetPicture(&out)==CDVDVideoCodec::VC_FATAL);
+ assert(reasonLogged=="base queue full");
+ reasonLogged.clear();
+ full.m_hints.preferHybridHDR10Plus=true;
+ assert(full.GetPicture(&out)==CDVDVideoCodec::VC_BUFFER && !full.m_dvFel);
+ assert(reasonLogged.empty());
  CDVDVideoCodecFFmpeg lost;lost.m_dvFel->result=-1;
  lost.m_dvPending.push_back(std::make_shared<VideoPicture>());
  assert(lost.GetPicture(&out)==CDVDVideoCodec::VC_FATAL);
@@ -317,8 +329,13 @@ int main(){
  syncError=0;
  CDVDVideoCodecFFmpeg invalidMetadata;invalidMetadata.m_dvLayerEpoch=1;invalidMetadata.m_dvFel->result=1;
  auto invalid=std::make_shared<VideoPicture>();invalid->doviMetadata.valid=false;
+ invalid->doviPairPts=1;
  invalidMetadata.m_dvPending.push_back(invalid);
  assert(invalidMetadata.GetPicture(&out)==CDVDVideoCodec::VC_FATAL);
+ assert(reasonLogged=="missing metadata");
+ invalid->doviMetadata.valid=true;invalid->doviSourceBinding=2;
+ assert(invalidMetadata.GetPicture(&out)==CDVDVideoCodec::VC_FATAL);
+ assert(reasonLogged=="metadata binding mismatch");
  CDVDVideoCodecFFmpeg wait;
  assert(wait.GetPicture(&out)==CDVDVideoCodec::VC_BUFFER);
  CDVDVideoCodecFFmpeg vanilla;vanilla.m_dvFel.reset();vanilla.baseResult=CDVDVideoCodec::VC_ERROR;
