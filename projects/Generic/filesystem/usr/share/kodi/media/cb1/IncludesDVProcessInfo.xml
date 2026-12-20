@@ -415,9 +415,9 @@
         <control type="grouplist" id="$PARAM[col2]"><left>654</left><top>108</top><width>548</width><height>1500</height><itemgap>0</itemgap><usecontrolcoords>true</usecontrolcoords>
           <include>DVColumnSpacer</include>
           <include>DVRenderingFields</include>
-          <include content="DVSection"><param name="label" value="$LOCALIZE[41711]"/><param name="visible" value="[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | [[![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))] + $EXP[DVHasStaticSourceMetadata]]"/></include>
+          <include content="DVSection"><param name="label" value="$LOCALIZE[41711]"/><param name="visible" value="[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | $EXP[DVHasStaticSourceMetadata]"/></include>
           <include condition="$PARAM[dv]">DVSourceMetadataFields</include>
-          <include condition="![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))">DVStaticHDRFields</include>
+          <include>DVStaticHDRFields</include>
           <include condition="![$PARAM[dv]]">DVHDR10PlusFields</include>
           <include>DVUsedHDRFields</include>
           <include>DVUsedHDR10PlusFields</include>

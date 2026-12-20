@@ -11,7 +11,7 @@
       {"name": "DVColumnEnd", "params": {}},
       {"name": "DVColumnSpacer", "params": {}},
       {"name": "DVRenderingFields", "params": {}},
-      {"name": "DVSection", "params": {"label": "Source metadata", "visible": "[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | [[![$PARAM[dv]] | String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))] + $EXP[DVHasStaticSourceMetadata]]"}},
+      {"name": "DVSection", "params": {"label": "Source metadata", "visible": "[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | $EXP[DVHasStaticSourceMetadata]"}},
       {"name": "DVSourceMetadataFields", "params": {}},
       {"name": "DVStaticHDRFields", "params": {}},
       {"name": "DVHDR10PlusFields", "params": {}},

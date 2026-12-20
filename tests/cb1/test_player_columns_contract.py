@@ -87,10 +87,24 @@ int main(){
   dv=panel.find('./include[@name="DVInputDolbyVisionFields"]')
   self.assertIsNone(dv.find('.//param[@name="value"][@value="$INFO[Window(playerprocessinfo).Property(DV.HDR10PlusCarried)]"]'))
   self.assertIn('SetProperty("DV.HDR10PlusCarried"',patch)
-  layout=panel.find('./include[@name="DVProcessLayout"]')
-  static=layout.find('.//include[.="DVStaticHDRFields"]')
-  self.assertIn('String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))',static.get('condition'))
   self.assertIn('const bool metadata = active && data.metadata;', (TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text())
+ def test_static_source_rows_survive_reopening_with_an_active_dv_transport(self):
+  panel=english_panel(PANEL, TREE)
+  processing=panel.find('./include[@name="DVProcessLayout"]//control[@id="$PARAM[col2]"]')
+  # On reopen DV.Transport is populated before Kodi resolves the includes.
+  fields=processing.findall('./include[.="DVStaticHDRFields"]')
+  self.assertEqual(len(fields),1)
+  self.assertIsNone(fields[0].get('condition'))
+  rows=panel.findall('./include[@name="DVStaticHDRFields"]/definition/include[@content="DVInfoRow"]')
+  self.assertEqual(len(rows),2)
+  conditions=[]
+  for row,field in zip(rows,('SourceMastering','SourceLight')):
+   prop=f'Window(playerprocessinfo).Property(DV.{field})'
+   self.assertEqual(row.find('./param[@name="value"]').get('value'),f'$INFO[{prop}]')
+   visible=f'!String.IsEmpty({prop}) + !String.IsEqual({prop},N/A)'
+   self.assertEqual(row.find('./param[@name="visible"]').get('value'),visible)
+   conditions.append(f'[{visible}]')
+  self.assertEqual(panel.find('./expression[@name="DVHasStaticSourceMetadata"]').text,' | '.join(conditions))
  def test_forwarded_trims_have_dedicated_output_properties(self):
   panel=PANEL.read_text(encoding="utf8");patch=PATCH.read_text(encoding="utf8")
   for level in (2,8):
@@ -186,6 +200,7 @@ int main(){
   self.assertLess(list(processing).index(heading),list(processing).index(processing.find('./include[.="DVSourceMetadataFields"]')))
   self.assertLess(list(processing).index(heading),list(processing).index(processing.find('./include[.="DVStaticHDRFields"]')))
   visible=heading.find('./param[@name="visible"]').get('value')
+  self.assertEqual(visible,'[$PARAM[dv] + $EXP[DVHasAppliedSourceMetadata]] | $EXP[DVHasStaticSourceMetadata]')
   for expression in ('DVHasAppliedSourceMetadata','DVHasStaticSourceMetadata'):
    self.assertIn(f'$EXP[{expression}]',visible)
    self.assertIsNotNone(panel.find(f'./expression[@name="{expression}"]'))
