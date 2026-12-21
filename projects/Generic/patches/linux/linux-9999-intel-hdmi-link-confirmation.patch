@@ -1,0 +1,445 @@
+From 611e1319b8eb3d9f84a88a97d76ab78b66c58ec1 Mon Sep 17 00:00:00 2001
+From: CB1 <cb1@localhost>
+Date: Mon, 21 Dec 2026 19:02:12 +0100
+Subject: [PATCH] drm/i915: keep HPD retry deadlines and confirm HDMI
+ scrambling loss
+
+An HPD worker woken by hw_done or a fresh edge may run before the
+original detection deadline. Keep deadlines per pin and wake the worker
+for the earliest outstanding check. Keep an existing retry when an active
+HDMI receiver changes EDID before its SCDC registers settle.
+
+At high TMDS rates a receiver can retain its configuration but stop
+descrambling. Confirm a valid unlocked status on the same sink, pipe and
+clock after 200 ms. Reuse the internal modeset recovery once per loss,
+without blocking the worker or treating a failed read as loss of lock.
+---
+ drivers/gpu/drm/i915/display/intel_ddi.c      |  84 ++++++++++---
+ .../gpu/drm/i915/display/intel_display_core.h |   1 +
+ .../drm/i915/display/intel_display_types.h    |  15 +++
+ drivers/gpu/drm/i915/display/intel_hotplug.c  | 116 +++++++++++++-----
+ 4 files changed, 168 insertions(+), 48 deletions(-)
+
+diff --git a/drivers/gpu/drm/i915/display/intel_ddi.c b/drivers/gpu/drm/i915/display/intel_ddi.c
+index 4fc3fce..824e7c1 100644
+--- a/drivers/gpu/drm/i915/display/intel_ddi.c
++++ b/drivers/gpu/drm/i915/display/intel_ddi.c
+@@ -4808,6 +4808,46 @@ static void intel_ddi_cleanup_dp_connector(struct intel_digital_port *dig_port)
+ 	kfree(connector);
+ }
+ 
++/*
++ * The sink can keep TMDS_CONFIG but lose lock while an AVR powers up.
++ * Give it the same 200 ms as intel_hdmi_poll_for_scrambling_enable().
++ * The HPD worker verifies the current link without sleeping under modeset locks.
++ */
++static bool intel_hdmi_confirm_unlock(struct intel_encoder *encoder,
++				      enum pipe pipe, int port_clock,
++				      u64 epoch, int status)
++{
++	struct intel_display *display = to_intel_display(encoder);
++	bool same_link, lost = false;
++
++	spin_lock_irq(&display->irq.lock);
++	same_link = encoder->scdc.epoch == epoch && encoder->scdc.pipe == pipe &&
++		encoder->scdc.port_clock == port_clock;
++
++
++	/* One attempt per link until a positive lock reading. */
++	if (encoder->scdc.state == INTEL_SCDC_RECOVERED && same_link && status <= 0)
++		goto out;
++
++	if (status || encoder->hpd_pin == HPD_NONE ||
++	    (display->hotplug.hdmi_cancelled_encoders & drm_encoder_mask(&encoder->base))) {
++		encoder->scdc.state = INTEL_SCDC_IDLE;
++	} else if (encoder->scdc.state == INTEL_SCDC_CONFIRM) {
++		/* A stale confirmation must not start another poll. */
++		lost = same_link;
++	} else if (encoder->scdc.state != INTEL_SCDC_WAIT || !same_link) {
++		encoder->scdc.state = INTEL_SCDC_WAIT;
++		encoder->scdc.epoch = epoch;
++		encoder->scdc.pipe = pipe;
++		encoder->scdc.port_clock = port_clock;
++		encoder->scdc.due = jiffies + msecs_to_jiffies(200);
++	}
++out:
++	spin_unlock_irq(&display->irq.lock);
++
++	return lost;
++}
++
+ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 				 struct drm_modeset_acquire_ctx *ctx)
+ {
+@@ -4818,8 +4858,9 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 	struct drm_connector_state *conn_state;
+ 	struct intel_crtc_state *crtc_state;
+ 	struct intel_crtc *crtc;
+-	u8 config;
+-	int ret;
++	bool match, verify, lost;
++	u8 config, status;
++	int ret, status_ret = -ENODATA;
+ 
+ 	if (connector->base.status != connector_status_connected) {
+ 		intel_hpd_hdmi_cancel(encoder);
+@@ -4896,6 +4937,8 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 
+ 	ret = drm_scdc_readb(ddc, SCDC_TMDS_CONFIG, &config);
+ 	if (ret < 0) {
++		intel_hdmi_confirm_unlock(encoder, crtc->pipe, crtc_state->port_clock,
++					  connector->base.epoch_counter, ret);
+ 		drm_dbg_kms(display->drm,
+ 			    "HDMI SCDC reset-link: reason=config-read-error connector=%u config_ret=%d\n",
+ 			    connector->base.base.id, ret);
+@@ -4904,15 +4947,14 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 		return 0;
+ 	}
+ 
+-	/* Observation only: never read STATUS unless KMS diagnostics are enabled.
+-	 * Keep typed I/O errors separate from a valid unlocked status, and leave
+-	 * every recovery decision below based on its original CONFIG predicate.
+-	 */
+-	if (drm_debug_enabled(DRM_UT_KMS)) {
+-		u8 status;
+-		int status_ret;
+-
++	match = !!(config & SCDC_TMDS_BIT_CLOCK_RATIO_BY_40) ==
++		crtc_state->hdmi_high_tmds_clock_ratio &&
++		!!(config & SCDC_SCRAMBLING_ENABLE) == crtc_state->hdmi_scrambling;
++	verify = match && crtc_state->hdmi_high_tmds_clock_ratio && crtc_state->hdmi_scrambling;
++	if (verify || drm_debug_enabled(DRM_UT_KMS))
+ 		status_ret = drm_scdc_readb(ddc, SCDC_SCRAMBLER_STATUS, &status);
++
++	if (drm_debug_enabled(DRM_UT_KMS)) {
+ 		if (status_ret < 0)
+ 			drm_dbg_kms(display->drm,
+ 				    "HDMI SCDC reset-link: reason=observe connector=%u config_ret=0 config=0x%02x status_ret=%d status=unavailable\n",
+@@ -4923,10 +4965,11 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 				    connector->base.base.id, config, status_ret, status);
+ 	}
+ 
+-	if (!!(config & SCDC_TMDS_BIT_CLOCK_RATIO_BY_40) ==
+-	    crtc_state->hdmi_high_tmds_clock_ratio &&
+-	    !!(config & SCDC_SCRAMBLING_ENABLE) ==
+-	    crtc_state->hdmi_scrambling) {
++	lost = intel_hdmi_confirm_unlock(encoder, crtc->pipe, crtc_state->port_clock,
++					 connector->base.epoch_counter,
++					 verify && !status_ret ?
++					 status & SCDC_SCRAMBLING_STATUS : -ENODATA);
++	if (match && !lost) {
+ 		drm_dbg_kms(display->drm,
+ 			    "HDMI SCDC reset-link: reason=config-match connector=%u\n",
+ 			    connector->base.base.id);
+@@ -4943,9 +4986,16 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+ 	 * the SCDC settings on the fly.
+ 	 */
+ 	drm_dbg_kms(display->drm,
+-		    "HDMI SCDC reset-link: reason=config-mismatch reset=full-modeset connector=%u\n",
+-		    connector->base.base.id);
+-	return intel_modeset_commit_pipes(display, BIT(crtc->pipe), ctx);
++		    "HDMI SCDC reset-link: reason=%s reset=full-modeset connector=%u\n",
++		    match ? "scrambling-lost" : "config-mismatch", connector->base.base.id);
++	ret = intel_modeset_commit_pipes(display, BIT(crtc->pipe), ctx);
++	if (lost && ret != -EDEADLK) {
++		spin_lock_irq(&display->irq.lock);
++		if (encoder->scdc.state == INTEL_SCDC_CONFIRM)
++			encoder->scdc.state = INTEL_SCDC_RECOVERED;
++		spin_unlock_irq(&display->irq.lock);
++	}
++	return ret;
+ }
+ 
+ static void intel_ddi_link_check(struct intel_encoder *encoder)
+diff --git a/drivers/gpu/drm/i915/display/intel_display_core.h b/drivers/gpu/drm/i915/display/intel_display_core.h
+index 3b07c60..f16a24f 100644
+--- a/drivers/gpu/drm/i915/display/intel_display_core.h
++++ b/drivers/gpu/drm/i915/display/intel_display_core.h
+@@ -169,6 +169,7 @@ struct intel_hotplug {
+ 
+ 	struct {
+ 		unsigned long last_jiffies;
++		unsigned long retry_at;
+ 		int count;
+ 		int blocked_count;
+ 		enum {
+diff --git a/drivers/gpu/drm/i915/display/intel_display_types.h b/drivers/gpu/drm/i915/display/intel_display_types.h
+index 6f481f1..9cb97fa 100644
+--- a/drivers/gpu/drm/i915/display/intel_display_types.h
++++ b/drivers/gpu/drm/i915/display/intel_display_types.h
+@@ -163,6 +163,13 @@ enum intel_hotplug_state {
+ 	INTEL_HOTPLUG_RETRY,
+ };
+ 
++enum intel_scdc_state {
++	INTEL_SCDC_IDLE,
++	INTEL_SCDC_WAIT,
++	INTEL_SCDC_CONFIRM,
++	INTEL_SCDC_RECOVERED,
++};
++
+ struct intel_encoder {
+ 	struct drm_encoder base;
+ 
+@@ -301,6 +308,14 @@ struct intel_encoder {
+ 				  const struct intel_crtc_state *crtc_state);
+ 
+ 	enum hpd_pin hpd_pin;
++	/* Scrambling confirmation belongs to one HDMI sink and pipe (irq.lock). */
++	struct {
++		enum intel_scdc_state state;
++		int port_clock;
++		enum pipe pipe;
++		u64 epoch;
++		unsigned long due;
++	} scdc;
+ 	enum intel_display_power_domain power_domain;
+ 
+ 	/* VBT information for this encoder (may be NULL for older platforms) */
+diff --git a/drivers/gpu/drm/i915/display/intel_hotplug.c b/drivers/gpu/drm/i915/display/intel_hotplug.c
+index f2031fd..eaf7303 100644
+--- a/drivers/gpu/drm/i915/display/intel_hotplug.c
++++ b/drivers/gpu/drm/i915/display/intel_hotplug.c
+@@ -421,6 +421,7 @@ void intel_hpd_hdmi_cancel(struct intel_encoder *encoder)
+ 
+ 	spin_lock_irq(&display->irq.lock);
+ 	hdmi_clear_check(display, drm_encoder_mask(&encoder->base));
++	encoder->scdc.state = INTEL_SCDC_IDLE;
+ 	spin_unlock_irq(&display->irq.lock);
+ }
+ 
+@@ -443,6 +444,8 @@ bool intel_hpd_hdmi_wait_for_commit(struct intel_encoder *encoder, enum pipe pip
+ 		if (pending)
+ 			hotplug->hdmi_wait_encoders[pipe] |= encoder_mask;
+ 	}
++	if (pending && encoder->scdc.state != INTEL_SCDC_RECOVERED)
++		encoder->scdc.state = INTEL_SCDC_IDLE;
+ 	spin_unlock_irq(&display->irq.lock);
+ 
+ 	return pending;
+@@ -467,16 +470,46 @@ void intel_hpd_hdmi_commit_done(struct intel_display *display, u8 pipe_mask)
+ 	spin_unlock_irq(&display->irq.lock);
+ }
+ 
+-static void queue_hotplug_event_work(struct intel_display *display)
++/* An urgent wakeup must not consume a later retry on this or another pin. */
++static void schedule_hotplug_retry(struct intel_display *display)
+ {
+ 	struct intel_hotplug *hotplug = &display->hotplug;
++	u32 blocked = get_blocked_hpd_pin_mask(display);
++	struct intel_encoder *encoder;
++	unsigned long now = jiffies, next = 0;
++	bool pending = false;
++	enum hpd_pin pin;
++
++	lockdep_assert_held(&display->irq.lock);
++
++	for_each_hpd_pin(pin) {
++		unsigned long due = hotplug->stats[pin].retry_at;
++
++		if (!(hotplug->retry_bits & ~blocked & BIT(pin)))
++			continue;
+ 
+-	/* A new edge on a retrying pin is a fresh event, not a retry. */
+-	if (hotplug->event_bits & hotplug->retry_bits &
+-	    ~get_blocked_hpd_pin_mask(display))
++		if (!pending || time_before(due, next))
++			next = due;
++		pending = true;
++	}
++
++	for_each_intel_encoder(display->drm, encoder) {
++		unsigned long due = encoder->scdc.due;
++
++		if (encoder->scdc.state != INTEL_SCDC_WAIT ||
++		    (blocked & BIT(encoder->hpd_pin)))
++			continue;
++
++		if (!pending || time_before(due, next))
++			next = due;
++		pending = true;
++	}
++
++	if ((hotplug->event_bits & ~blocked) || hdmi_ready_encoders(display))
+ 		mod_delayed_detection_work(display, &hotplug->hotplug_work, 0);
+-	else
+-		queue_delayed_detection_work(display, &hotplug->hotplug_work, 0);
++	else if (pending)
++		mod_delayed_detection_work(display, &hotplug->hotplug_work,
++					   time_after(next, now) ? next - now : 0);
+ }
+ 
+ static void i915_digport_work_func(struct work_struct *work)
+@@ -526,7 +559,7 @@ static void i915_digport_work_func(struct work_struct *work)
+ 	if (old_bits) {
+ 		spin_lock_irq(&display->irq.lock);
+ 		display->hotplug.event_bits |= old_bits;
+-		queue_hotplug_event_work(display);
++		mod_delayed_detection_work(display, &hotplug->hotplug_work, 0);
+ 		spin_unlock_irq(&display->irq.lock);
+ 	}
+ }
+@@ -563,7 +596,9 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 	struct intel_hotplug *hotplug = &display->hotplug;
+ 	struct drm_connector_list_iter conn_iter;
+ 	struct intel_connector *connector;
+-	u32 changed = 0, retry = 0;
++	u32 changed = 0, retry_encoders = 0, connected_hdmi = 0;
++	unsigned long now;
++	enum hpd_pin pin;
+ 	u32 hpd_event_bits;
+ 	u32 hpd_retry_bits;
+ 	u32 hdmi_ready, hdmi_running = 0;
+@@ -581,11 +616,23 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 	hpd_event_bits = hotplug->event_bits & ~blocked_hpd_pin_mask;
+ 	hotplug->event_bits &= ~hpd_event_bits;
+ 	hpd_retry_bits = hotplug->retry_bits & ~blocked_hpd_pin_mask;
++	now = jiffies;
++	for_each_hpd_pin(pin) {
++		if ((hpd_retry_bits & BIT(pin)) && time_before(now, hotplug->stats[pin].retry_at))
++			hpd_retry_bits &= ~BIT(pin);
++	}
+ 	hotplug->retry_bits &= ~hpd_retry_bits;
+ 	hdmi_ready = hotplug->ignore_long_hpd ? 0 : hdmi_ready_encoders(display);
+ 	hotplug->hdmi_ready_encoders &= ~hdmi_ready;
+ 	if (!hotplug->ignore_long_hpd) {
+ 		for_each_intel_encoder(display->drm, encoder) {
++			if (encoder->scdc.state == INTEL_SCDC_WAIT &&
++			    !(hpd_event_bits & BIT(encoder->hpd_pin)) &&
++			    !(blocked_hpd_pin_mask & BIT(encoder->hpd_pin)) &&
++			    !time_before(now, encoder->scdc.due)) {
++				encoder->scdc.state = INTEL_SCDC_CONFIRM;
++				hdmi_ready |= drm_encoder_mask(&encoder->base);
++			}
+ 			if (encoder->hpd_pin != HPD_NONE &&
+ 			    (((hpd_event_bits | hpd_retry_bits) & BIT(encoder->hpd_pin)) ||
+ 			     (hdmi_ready & drm_encoder_mask(&encoder->base))))
+@@ -608,7 +655,6 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 
+ 	drm_connector_list_iter_begin(display->drm, &conn_iter);
+ 	for_each_intel_connector_iter(connector, &conn_iter) {
+-		enum hpd_pin pin;
+ 		u32 hpd_bit;
+ 
+ 		pin = intel_connector_hpd_pin(connector);
+@@ -637,6 +683,9 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 				break;
+ 			case INTEL_HOTPLUG_CHANGED:
+ 				changed |= hpd_bit;
++				if (connector->base.connector_type == DRM_MODE_CONNECTOR_HDMIA &&
++				    connector->base.status == connector_status_connected)
++					connected_hdmi |= hpd_bit;
+ 				changed_connectors++;
+ 				if (!first_changed_connector) {
+ 					drm_connector_get(&connector->base);
+@@ -645,13 +694,29 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 				break;
+ 			case INTEL_HOTPLUG_RETRY:
+ 				if ((hpd_event_bits | hpd_retry_bits) & hpd_bit)
+-					retry |= hpd_bit;
++					retry_encoders |= drm_encoder_mask(&encoder->base);
+ 				break;
+ 			}
+ 		}
+ 	}
+ 	drm_connector_list_iter_end(&conn_iter);
+ 	spin_lock_irq(&display->irq.lock);
++	/* A connected sink can publish a new EDID before SCDC settles. */
++	hotplug->retry_bits &= ~(changed & ~connected_hdmi);
++	retry_encoders &= ~hotplug->hdmi_cancelled_encoders;
++	now = jiffies;
++	for_each_intel_encoder(display->drm, encoder) {
++		pin = encoder->hpd_pin;
++		if (encoder->scdc.state == INTEL_SCDC_CONFIRM)
++			encoder->scdc.state = INTEL_SCDC_IDLE;
++		if (!(retry_encoders & drm_encoder_mask(&encoder->base)) ||
++		    (changed & BIT(pin)))
++			continue;
++
++		hotplug->retry_bits |= BIT(pin);
++		hotplug->stats[pin].retry_at = now + msecs_to_jiffies(HPD_RETRY_DELAY);
++	}
++	schedule_hotplug_retry(display);
+ 	hotplug->hdmi_running_encoders &= ~hdmi_running;
+ 	hotplug->hdmi_cancelled_encoders &= ~hdmi_running;
+ 	spin_unlock_irq(&display->irq.lock);
+@@ -664,23 +729,6 @@ static void i915_hotplug_work_func(struct work_struct *work)
+ 
+ 	if (first_changed_connector)
+ 		drm_connector_put(first_changed_connector);
+-
+-	/* Remove shared HPD pins that have changed */
+-	retry &= ~changed;
+-	if (retry) {
+-		spin_lock_irq(&display->irq.lock);
+-		display->hotplug.retry_bits |= retry;
+-
+-		/* Preserve urgent work queued while this pass was running. */
+-		if ((retry & hotplug->event_bits &
+-		     ~get_blocked_hpd_pin_mask(display)) ||
+-		    hdmi_ready_encoders(display))
+-			mod_delayed_detection_work(display, &hotplug->hotplug_work, 0);
+-		else
+-			mod_delayed_detection_work(display, &hotplug->hotplug_work,
+-						   msecs_to_jiffies(HPD_RETRY_DELAY));
+-		spin_unlock_irq(&display->irq.lock);
+-	}
+ }
+ 
+ 
+@@ -811,7 +859,7 @@ void intel_hpd_irq_handler(struct intel_display *display,
+ 	if (queue_dig)
+ 		queue_work(display->hotplug.dp_wq, &display->hotplug.dig_port_work);
+ 	if (queue_hp)
+-		queue_hotplug_event_work(display);
++		mod_delayed_detection_work(display, &display->hotplug.hotplug_work, 0);
+ 
+ 	spin_unlock(&display->irq.lock);
+ }
+@@ -1087,6 +1135,8 @@ static bool cancel_all_detection_work(struct intel_display *display)
+ 
+ void intel_hpd_cancel_work(struct intel_display *display)
+ {
++	struct intel_encoder *encoder;
++
+ 	if (!HAS_DISPLAY(display))
+ 		return;
+ 
+@@ -1109,6 +1159,8 @@ void intel_hpd_cancel_work(struct intel_display *display)
+ 	display->hotplug.hdmi_ready_encoders = 0;
+ 	display->hotplug.hdmi_running_encoders = 0;
+ 	display->hotplug.hdmi_cancelled_encoders = 0;
++	for_each_intel_encoder(display->drm, encoder)
++		encoder->scdc.state = INTEL_SCDC_IDLE;
+ 	spin_unlock_irq(&display->irq.lock);
+ }
+ 
+@@ -1143,7 +1195,9 @@ static void queue_work_for_missed_irqs(struct intel_display *display)
+ 		queue_work(hotplug->dp_wq, &hotplug->dig_port_work);
+ 
+ 	if (queue_hp_work)
+-		queue_delayed_detection_work(display, &display->hotplug.hotplug_work, 0);
++		mod_delayed_detection_work(display, &display->hotplug.hotplug_work, 0);
++	else
++		schedule_hotplug_retry(display);
+ }
+ 
+ static bool block_hpd_pin(struct intel_display *display, enum hpd_pin pin)
+@@ -1259,6 +1313,7 @@ void intel_hpd_clear_and_unblock(struct intel_encoder *encoder)
+ 	spin_lock_irq(&display->irq.lock);
+ 
+ 	hdmi_clear_check(display, drm_encoder_mask(&encoder->base));
++	encoder->scdc.state = INTEL_SCDC_IDLE;
+ 	hotplug->hdmi_cancelled_encoders |= hotplug->hdmi_running_encoders &
+ 		drm_encoder_mask(&encoder->base);
+ 	if (unblock_hpd_pin(display, pin)) {
+@@ -1269,8 +1324,7 @@ void intel_hpd_clear_and_unblock(struct intel_encoder *encoder)
+ 	}
+ 
+ 	/* A sibling sharing this pin may still own a completed check. */
+-	if (hdmi_ready_encoders(display))
+-		queue_delayed_detection_work(display, &hotplug->hotplug_work, 0);
++	schedule_hotplug_retry(display);
+ 	spin_unlock_irq(&display->irq.lock);
+ }
+ 

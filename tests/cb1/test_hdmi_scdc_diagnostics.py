@@ -11,6 +11,7 @@ KERNEL=Path(os.environ.get('CB1_KERNEL_SOURCE','/nonexistent'))
 class SCDCDiagnostics(unittest.TestCase):
  def test_typed_scdc_observation_preserves_every_guard_return_and_reset(self):
   source=(KERNEL/'drivers/gpu/drm/i915/display/intel_ddi.c').read_text(encoding='utf-8')
+  confirm=body(source,'static bool intel_hdmi_confirm_unlock(')
   owner=body(source,'static int intel_hdmi_reset_link(')
   program=r'''
 #include <cassert>
@@ -23,6 +24,7 @@ class SCDCDiagnostics(unittest.TestCase):
 using u8=unsigned char;
 #define SCDC_TMDS_CONFIG 0x20
 #define SCDC_SCRAMBLER_STATUS 0x21
+#define SCDC_SCRAMBLING_STATUS 1
 #define SCDC_TMDS_BIT_CLOCK_RATIO_BY_40 2
 #define SCDC_SCRAMBLING_ENABLE 1
 constexpr int connector_status_connected=1,DRM_UT_KMS=4,INTEL_OUTPUT_HDMI=1;
@@ -38,17 +40,29 @@ struct drm_modeset_acquire_ctx{};
 struct i2c_adapter{u8 config=3,status=0;int config_error=0,status_error=0;std::vector<int>reads;};
 int drm_scdc_readb(i2c_adapter*bus,u8 offset,u8*value){bus->reads.push_back(offset);const int error=offset==SCDC_TMDS_CONFIG?bus->config_error:bus->status_error;if(error)return error;*value=offset==SCDC_TMDS_CONFIG?bus->config:bus->status;return 0;}
 struct drm_device{struct{int connection_mutex=1;}mode_config;};
-struct intel_display{drm_device*drm;int resets=0,result=0;};
+struct intel_display{drm_device*drm;int resets=0,result=0;
+ struct{int lock=0;}irq{};
+ struct{unsigned hdmi_cancelled_encoders=0;}hotplug{};};
+constexpr unsigned long jiffies=0;
+unsigned msecs_to_jiffies(unsigned ms){return ms;}
+constexpr int HPD_NONE=0;
+unsigned drm_encoder_mask(unsigned*base){return BIT(*base);}
+void spin_lock_irq(int*){}
+void spin_unlock_irq(int*){}
 struct drm_crtc_state{virtual ~drm_crtc_state()=default;};
-struct intel_crtc_state:drm_crtc_state{struct{bool active=true;}hw;bool hdmi_high_tmds_clock_ratio=true,hdmi_scrambling=true;};
+struct intel_crtc_state:drm_crtc_state{int port_clock=594000;struct{bool active=true;}hw;bool hdmi_high_tmds_clock_ratio=true,hdmi_scrambling=true;};
 struct drm_crtc{int mutex=2;drm_crtc_state*state;};
 struct intel_crtc{drm_crtc base;int pipe=0;};
 struct commit{bool hw_done=true;};
 struct drm_connector_state{drm_crtc*crtc;::commit*commit;};
-struct drm_connector{int status=connector_status_connected;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;};
+struct drm_connector{int status=connector_status_connected;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;unsigned long long epoch_counter=0;};
 struct intel_connector{drm_connector base;};
 struct intel_hdmi{intel_connector*attached_connector;};
-struct intel_encoder{intel_display*display;intel_hdmi*hdmi;};
+enum intel_scdc_state{INTEL_SCDC_IDLE,INTEL_SCDC_WAIT,INTEL_SCDC_CONFIRM,INTEL_SCDC_RECOVERED};
+struct intel_encoder{
+ intel_display*display;intel_hdmi*hdmi;unsigned base=0;int hpd_pin=1;
+ struct{intel_scdc_state state=INTEL_SCDC_IDLE;int pipe=0,port_clock=0;unsigned long long epoch=0;unsigned long due=0;}scdc{};
+};
 intel_display*to_intel_display(intel_encoder*e){return e->display;}
 intel_hdmi*enc_to_intel_hdmi(intel_encoder*e){return e->hdmi;}
 intel_crtc*to_intel_crtc(drm_crtc*c){return reinterpret_cast<intel_crtc*>(c);}
@@ -63,6 +77,7 @@ int intel_modeset_commit_pipes(intel_display*d,unsigned,drm_modeset_acquire_ctx*
 int admissions=0;
 void intel_hpd_hdmi_cancel(intel_encoder*){}
 bool intel_hpd_hdmi_wait_for_commit(intel_encoder*,int,commit*c){++admissions;return c&&!try_wait_for_completion(&c->hw_done);}
+static bool intel_hdmi_confirm_unlock(intel_encoder*encoder,int pipe,int port_clock,unsigned long long epoch,int status) CONFIRM_BODY
 static int intel_hdmi_reset_link(intel_encoder*encoder,drm_modeset_acquire_ctx*ctx) OWNER
 struct Fixture{
  drm_device device;intel_display display{&device};i2c_adapter bus;intel_crtc_state state;
@@ -100,7 +115,9 @@ int main(){int failures=0,cases=0;auto check=[&](bool good,const std::string&nam
   check(result==expected_return&&f.display.resets==expected_resets,label+" unchanged return/reset");
   check(admissions==int(scenario<6||scenario==10||scenario>12),label+" admission follows current-state guards");
   check(config_reads==expected_config_reads,label+" unchanged CONFIG I/O");
-  check(status_reads==(debug&&expected_config_reads&&!f.bus.config_error?1:0),label+" STATUS is diagnostic-only and guarded");
+  const bool verify=scenario==0||scenario==1||scenario==2||scenario==13||scenario==15;
+  check(status_reads==((debug||verify)&&expected_config_reads&&!f.bus.config_error?1:0),label+" guarded STATUS read, shared with diagnostics");
+  check((f.encoder.scdc.state==INTEL_SCDC_WAIT)==(scenario==0||scenario==13),label+" only a valid unlocked high-rate STATUS arms a confirmation");
   if(debug){check(has(reason),label+" guard/decision reason");
    if(expected_config_reads&&!f.bus.config_error){check(has("expected_scrambling="),label+" expected CRTC facts");check(has("hw_done="),label+" completion fact");
     if(f.bus.status_error)check(has((std::string("status_ret=")+std::to_string(f.bus.status_error)).c_str())&&has("status=unavailable"),label+" typed STATUS failure");
@@ -110,7 +127,7 @@ int main(){int failures=0,cases=0;auto check=[&](bool good,const std::string&nam
  }
  std::cout<<cases-failures<<'/'<<cases<<" invariants pass\n";return failures?1:0;
 }
-'''.replace('OWNER',owner)
+'''.replace('CONFIRM_BODY',confirm).replace('OWNER',owner)
   with tempfile.TemporaryDirectory() as temporary:
    root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program,encoding='utf-8')
    built=subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(code),'-o',str(binary)],capture_output=True,text=True)
