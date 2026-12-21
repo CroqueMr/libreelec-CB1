@@ -41,7 +41,11 @@ class PascalHDR10Scanout(unittest.TestCase):
         tree = os.environ.get("KODI_NATIVE_SOURCE_TREE")
         if not tree:
             self.skipTest("Requires the selected Kodi source")
-        subprocess.run(["python3", str(Path(tree) / "tools/test_native_hdr10.py")], check=True)
+        env = os.environ.copy()
+        if prefix := env.get("FFMPEG_TEST_PREFIX"):
+            env["CPATH"] = os.pathsep.join(filter(None, (env.get("CPATH"), f"{prefix}/include")))
+        subprocess.run(["python3", str(Path(tree) / "tools/test_native_hdr10.py")],
+                       check=True, env=env)
 
     def test_gpu_flip_keeps_ten_bit_codes(self):
         source = shipped_code("xbmc/windowing/gbm/PascalHDR10Scanout.cpp")
