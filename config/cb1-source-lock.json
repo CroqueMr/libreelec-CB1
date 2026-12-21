@@ -741,7 +741,7 @@
     "tests/cb1/test_ordinary_gui_transfer.py": "adbec10e398208af76af07858c2d139341dc9d92ff3b016f0067681fe6f41a5c",
     "tests/cb1/test_ordinary_output_isolation.py": "03663dcf7c3a28308682ee1584050802b95128ebf8b7b7418f1f927a8ca599d4",
     "tests/cb1/test_output_menu_recovery.py": "30e767bf60421583dfc62e1dd14caf4d5e7e2b6b9a3943e98e0c52a3e8ed0aec",
-    "tests/cb1/test_output_supersession.py": "789499d9d99bffa0eb3d5ec2bbb8e665ebac4afcfe3d0951369bb24de3232a9b",
+    "tests/cb1/test_output_supersession.py": "b2240334a9b06d373810c2606faecca472c1cc35fe6ac5b516b4ee9cc5d15136",
     "tests/cb1/test_output_window_teardown.py": "9c2fdda1b29d61a114c9addeda331f53f87bd372001bea6fbf8af610e6a16660",
     "tests/cb1/test_pascal_hdr10_scanout.py": "53050f833dfb9cb7219234422513ce7adee9bc16d9b6a283d9e90ab2c33b5774",
     "tests/cb1/test_pascal_native_hdr.py": "13b6fa77868d50567456ff682dec15b03899cfa610822e9bb562cc7a1eb0710d",
