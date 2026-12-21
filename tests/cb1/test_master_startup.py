@@ -4,7 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, build_geometry
 
 
 class MasterStartupTests(unittest.TestCase):
@@ -12,7 +12,7 @@ class MasterStartupTests(unittest.TestCase):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         # The production entry is kept real up to the independent geometry work.
         entry = body(source, 'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
-        entry = entry.split('  // Capture the proven observation key')[0] + 'return FrameStatus::Ready;}'
+        entry = entry.split('  // Capture the proven observation key')[0] + 'linearZoom = geometry.linear_zoom; return FrameStatus::Ready;}'
         signature = 'void CDVBridgeGLES::BeginDiagnosticStream('
         begin = body(source, signature) if signature in source else '{}'
         summary = body(source, 'void CDVBridgeGLES::Summary(')
@@ -31,6 +31,8 @@ class MasterStartupTests(unittest.TestCase):
 #define FMT_HEADER_ONLY
 #include <fmt/format.h>
 #include "utils/DVBridgeDiagnosticState.h"
+#include "dvbridge_core.h"
+#include "cores/VideoSettings.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cb1_master_reference.h"
@@ -60,11 +62,11 @@ template<class...T>bool DiagnosticRendererCounterLog(int level,fmt::format_strin
 }
 enum {LOGINFO};
 struct CDVMetadataBuffer {DVBRIDGE::Binding binding;auto Binding()const{return binding;} const void* Data()const{return this;}};
-struct dvbridge_geometry {};
 struct CDVBridgeGLES {
- bool m_playerLed{};
+ bool m_playerLed{},linearZoom{};
  enum class FrameStatus{Ready,Pending,Busy,Failed,Reused,Unsupported};
- struct Layer {DVBRIDGE::Binding binding;double pts=1;bool sdrInput=false;struct {int profile=7;}sourceInfo;
+ struct Layer {ESCALINGMETHOD scalingMethod=VS_SCALINGMETHOD_LINEAR;
+ DVBRIDGE::Binding binding;double pts=1;bool sdrInput=false;struct {int profile=7;}sourceInfo;
  dvbridge_gl_layout layout=DVBRIDGE_P010;int originalELWidth=1920,originalELHeight=1080,chromaLocation=0;};
  struct Context {bool bad=false;bool Quarantined()const{return bad;}
  bool AsyncPreparation(uint64_t)const{return true;}}context;
@@ -85,8 +87,8 @@ struct CDVBridgeGLES {
  bool Failure(const char* stage){++errors;m_failures.Record(1,stage);return false;}
  void Summary(const char* event){++summaries; SUMMARY }
  void BeginDiagnosticStream(uint64_t stream) BEGIN
- static int OutputScalingMethod(const Layer&, const dvbridge_geometry&)
- { return 0; }
+ static auto OutputScalingMethod(const Layer& layer, const dvbridge_geometry&)
+ { return std::pair{layer.scalingMethod,VS_SCALINGMETHOD_MAX}; }
  FrameStatus PrepareFrame(const Layer& base,const Layer* enhancement,
  const CDVMetadataBuffer& metadata,dvbridge_geometry geometry,
  const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,
@@ -108,7 +110,8 @@ int main(){
             code, binary = root / 'check.cpp', root / 'check'
             code.write_text(program)
             built = subprocess.run(['c++', '-std=c++20', '-fsanitize=address,undefined',
-                '-I'+str(TREE/'xbmc'), '-I'+str(engine/'src'), str(code), '-o', str(binary)],
+                '-I'+str(TREE/'xbmc'), '-I'+str(engine/'src'), str(code),
+                build_geometry(root, engine/'src'), '-o', str(binary)],
                 capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)
@@ -131,6 +134,28 @@ int main(){
  metadata.binding=layer.binding;renderer.context.bad=true;
  assert(renderer.PrepareFrame(layer,nullptr,metadata,{},preferences,false,nullptr,true)==Status::Failed);
  assert(renderer.errors==2);
+''')
+
+    def test_linear_zoom_needs_native_crop_and_no_curve(self):
+        self.run_entry(r'''
+ dvbridge_geometry g{3840,2160,0,0,3840,2160,3840,2160};
+ auto prepare=[&](const void* curve=nullptr){
+  assert(renderer.PrepareFrame(layer,nullptr,metadata,g,preferences,true,nullptr,true,curve)
+         ==CDVBridgeGLES::FrameStatus::Ready);
+  return renderer.linearZoom;
+ };
+ g.full_source_zoom=true;
+ assert(!prepare());
+ g.crop[0]=480;g.crop[1]=270;g.crop[2]=3360;g.crop[3]=1890;
+ assert(prepare());
+ assert(!prepare(&g));
+ layer.scalingMethod=VS_SCALINGMETHOD_LANCZOS3;
+ assert(!prepare());
+ layer.scalingMethod=VS_SCALINGMETHOD_LINEAR;
+ g.full_source_zoom=false;
+ assert(!prepare());
+ g.full_source_zoom=true;g.target_width=g.width=1920;
+ assert(!prepare());
 ''')
 
     def test_compact_reference_passes_el_filter_and_native_geometry(self):
