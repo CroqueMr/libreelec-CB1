@@ -57,6 +57,15 @@ int main(int argc, char** argv)
     if (packetSize && enabled('l'))
       parser.SetDialnorm(true, false, false, false);
   }
+  if (enabled('r'))
+  {
+    do
+    {
+      parser.ReadBufferedDolbyFrame(&packet, &packetSize);
+      if (packetSize)
+        std::cout.write(reinterpret_cast<const char*>(packet), packetSize);
+    } while (packetSize);
+  }
   delete[] packet;
   assert(data == original);
 }
@@ -258,6 +267,39 @@ class PassthroughDialnorm(unittest.TestCase):
                 self.assertEqual(int.from_bytes(raw[:4], 'little'), len(group))
                 self.assertEqual(raw[4:4 + len(group)], group)
                 self.assertEqual(self.parse(signal, 'bd', chunk), raw)
+
+    def test_eac3_channel_extensions_are_rewritten_as_one_programme(self):
+        def frame(dependent=False, level=27, extra=None):
+            data = bytearray(eac3_header(stream_type=int(dependent)))
+            putbits(data, 45, 5, level)
+            if dependent:
+                putbits(data, 50, 1, 1)  # Final dependent, compr follows.
+                putbits(data, 59, 17, 0x10200)  # Custom channel map, rear pair.
+            else:
+                data[4] = 0x3f  # 48 kHz, six blocks, 5.1.
+            if extra is not None:
+                putbits(data, 78 if dependent else 53, 23, (1 << 22) | (1 << 16) | extra)
+            return seal_eac3(data)
+
+        group = frame() + frame(True)
+        neutral = frame(level=31) + frame(True, 31)
+        for chunk in (7, 64, 128, 512):
+            with self.subTest(chunk=chunk):
+                self.assertEqual(self.parse(group * 3, 'r', chunk), group * 3)
+                self.assertEqual(self.parse(group * 3, 'dr', chunk), neutral * 3)
+                self.assertEqual(self.parse(neutral, 'd', chunk), neutral)
+                self.assertEqual(self.parse(group, 'dp', chunk), group)
+                self.assertEqual(self.parse(frame(level=31) + frame(True), 'd', chunk), neutral)
+
+        # A protected rear pair must keep the original primary too, even
+        # when its dialnorm is already neutral. JOC persists across packets.
+        protected = frame() + frame(True, 31, extra=0x025a)
+        joc = frame() + frame(True, extra=0x0110)
+        damaged = group[:-1] + bytes([group[-1] ^ 1])
+        for packet in (protected, damaged):
+            self.assertEqual(self.parse(packet + group, 'd'), packet + neutral)
+        self.assertEqual(self.parse(joc + group, 'd'), joc + group)
+        self.assertEqual(self.parse(joc + group, 'l'), joc + group)
 
     def test_eac3_group_reports_actual_size_and_drains_final_dependent(self):
         independent = eac3_header()
