@@ -166,6 +166,7 @@ int main() {
         program=r'''
 #include <cassert>
 #include <array>
+#include <cerrno>
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -188,7 +189,7 @@ struct CDRMPropertyBlob {
  void Reset(){if(id)--alive;id=0;}
  bool IsValid()const{return id!=0;} unsigned Get()const{return id;}
 };
-struct Request {bool hdr10plusRequired{};CDRMPropertyBlob hdr10plusBlob;std::optional<bool> hdr10plus;
+struct Request {bool hdr10plusRequired{},sdrRestore{},allowNativeHDR10Fallback{};CDRMPropertyBlob hdr10plusBlob;std::optional<bool> hdr10plus;
  unsigned framebuffer=42,packetId{};Request* Get(){return this;}};
 unsigned calls{};bool rejectPacket=false,rejectAll=false;
 Request* tested{};
