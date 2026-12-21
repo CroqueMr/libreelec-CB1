@@ -9,6 +9,7 @@ import os
 from pathlib import Path, PurePosixPath
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tarfile
@@ -29,6 +30,11 @@ HOSTS = {"api.github.com", "raw.githubusercontent.com", "github.com",
 METADATA = ("policy.json", "policy.json.minisig", "catalogue.json", "catalogue.json.minisig")
 LIMIT = 1024 * 1024
 RESERVE = 256 * 1024**2
+DOCKER_DATA = Path("addon_data/service.system.docker/docker")
+
+
+class DockerProfileConflict(ValueError):
+    """Replacing userdata would detach Docker's live data root."""
 
 
 def require(condition, message):
@@ -367,11 +373,35 @@ class Manager:
                 raise
         return {"restarting": True}
 
+    def profile_entries(self):
+        """Use the same walk for preflight and backup, without entering Docker storage."""
+        require(self.userdata.is_dir(), "Kodi profile directory is missing")
+        docker = self.userdata/DOCKER_DATA
+        links = set()
+
+        def walk(path):
+            info = path.lstat()
+            directory = stat.S_ISDIR(info.st_mode)
+            if directory and path == docker:
+                return
+            require(directory or stat.S_ISREG(info.st_mode),
+                    f"Profile backup contains unsupported file type: {path.relative_to(self.userdata)}")
+            if not directory and info.st_nlink > 1:
+                # A second name for the same inode would become a tar hard link.
+                key = info.st_dev, info.st_ino
+                require(key not in links, "Profile backup contains a hard link")
+                links.add(key)
+            yield path, 0 if directory else info.st_size
+            if directory:
+                for child in sorted(path.iterdir()):
+                    if child.name != "Thumbnails":
+                        yield from walk(child)
+
+        yield from walk(self.userdata)
+
     def backup_size(self):
         # Account for the tar header and block padding for every profile entry.
-        return sum(1024 + (p.stat().st_size if p.is_file() else 0)
-                   for p in self.userdata.rglob("*")
-                   if not p.is_symlink() and "Thumbnails" not in p.parts) + 10240
+        return sum(1024 + size for _, size in self.profile_entries()) + 10240
 
     def require_space(self, size):
         require(shutil.disk_usage(self.base).free >= size + RESERVE,
@@ -411,6 +441,8 @@ class Manager:
                 assets = self.network.release(entry)
                 require(manifest["archive"]["asset_id"] in assets, "Published release is missing its authorized archive")
                 cached = None
+            if action == "rollback" and self.current()["data_epoch"] != manifest["data_epoch"]:
+                self.check_docker_restore()
             self.free_space(manifest)
             part = folder/"archive.tar.part"
             if cached is not None:
@@ -437,7 +469,6 @@ class Manager:
             return {"ready": selected, "action": action, "manifest": manifest}
 
     def backup(self, current):
-        require(self.userdata.is_dir(), "Kodi profile directory is missing")
         selected = verified_id(current["id"])
         folder = self.base/"backups"
         with tempfile.TemporaryDirectory(dir=folder) as temp:
@@ -445,13 +476,13 @@ class Manager:
             snapshot.mkdir()
             archive = snapshot/"userdata.tar"
             def profile_filter(member):
-                path = PurePosixPath(member.name)
-                if "Thumbnails" in path.parts:
-                    return None
+                # Recheck the archive type if a file changed since lstat.
                 require(member.isfile() or member.isdir(), "Profile backup contains unsupported file type")
                 return member
             with tarfile.open(archive, "w") as tar:
-                tar.add(self.userdata, arcname="userdata", filter=profile_filter)
+                for path, _ in self.profile_entries():
+                    name = Path("userdata")/path.relative_to(self.userdata)
+                    tar.add(path, arcname=str(name), recursive=False, filter=profile_filter)
             with archive.open("rb") as stream:
                 os.fsync(stream.fileno())
             receipt = {"id": selected, "data_epoch": current["data_epoch"], **describe(archive)}
@@ -543,6 +574,7 @@ class Manager:
                 staged = Path(temp)/"profile-restore"
                 staged.mkdir()
                 self.prepare_restore(current, staged/"restore-data")
+                self.check_docker_restore()
                 write_json(staged/"restore.json", {
                     "id": current["id"], "data_epoch": current["data_epoch"],
                     "previous": f"userdata-before-restore-{time.time_ns()}"})
@@ -563,13 +595,27 @@ class Manager:
         if not (pending/"backed-up.json").is_file():
             self.backup(current)
             write_json(pending/"backed-up.json", {"id": current["id"]})
-        self.restore(stored, pending/"restore-data")
+        try:
+            self.restore(stored, pending/"restore-data")
+        except DockerProfileConflict:
+            # Docker appeared after staging, before the first rename. Leave
+            # the running profile active and do not retry on every boot.
+            os.replace(pending, self.base/"failed"/str(time.time_ns()))
+            sync_dir(self.base)
+            raise
         publish_directory(pending, self.base/"last-profile-restore")
 
     def restore_archive(self, identity):
         return self.base/"backups"/verified_id(identity["id"])/"userdata.tar"
 
+    def check_docker_restore(self):
+        # Older target builds swap all of userdata at boot. An excluded data
+        # root would end up in the previous profile, invisible to dockerd.
+        if os.path.lexists(self.userdata/DOCKER_DATA):
+            raise DockerProfileConflict("Cannot replace Kodi settings while Docker data is stored in the profile")
+
     def restore_layout(self):
+        self.check_docker_restore()
         require(self.userdata.is_dir() and not self.userdata.is_symlink(),
                 "Rollback requires a normal local profile directory")
         require(self.userdata.stat().st_dev == self.userdata.parent.stat().st_dev == self.base.stat().st_dev,
@@ -641,6 +687,8 @@ class Manager:
                                                       "previous": f"userdata-before-restore-{time.time_ns()}"})
                 write_json(ready/"origin.json", {"id": verified_id(current["id"])})
                 self.verify("boot", ready)
+                if restore:
+                    self.check_docker_restore()
                 os.replace(ready, self.base/"pending")
                 sync_dir(self.base)
                 os.sync()
@@ -687,6 +735,7 @@ class Manager:
             require(not self.userdata.exists(), "Conflicting profile restore state")
         else:
             require(self.userdata.is_dir(), "Original userdata is missing; recovery required")
+            self.check_docker_restore()
             os.replace(self.userdata, previous)
             sync_dir(self.userdata.parent)
             sync_dir(self.base)
@@ -703,7 +752,10 @@ class Manager:
 
     def postboot(self):
         with self.locked(blocking=True):
-            self.finish_saved_profile()
+            try:
+                self.finish_saved_profile()
+            except DockerProfileConflict as error:
+                print(error, file=sys.stderr)
             pending = self.base/"pending"
             if not (pending/"installed.json").is_file():
                 # If installation completed without a durable success receipt,

@@ -225,6 +225,152 @@ class SecureUpdate(unittest.TestCase):
         self.assertTrue((manager.base/"backups"/"CB1-R1.4.0"/"userdata.tar").is_file())
         manager.verify("boot",manager.base/"pending")
 
+    def docker_volume(self, manager):
+        root = manager.userdata/"addon_data/service.system.docker/docker"
+        layer = root/"overlay2/layer/diff/etc"
+        layer.mkdir(parents=True)
+        (layer/"mtab").symlink_to("/proc/mounts")
+        os.mkfifo(layer/"pipe")
+        volume = root/"volumes/example/_data/record"
+        volume.parent.mkdir(parents=True)
+        volume.write_bytes(b"live data")
+        return volume
+
+    def test_signed_update_skips_docker_storage_but_keeps_settings(self):
+        manager, calls = self.manager()
+        addon = manager.userdata/"addon_data/service.system.docker"
+        (addon/"config").mkdir(parents=True)
+        (addon/"config/docker.conf").write_bytes(b"config")
+        other = manager.userdata/"addon_data/other/docker"
+        other.mkdir(parents=True)
+        (other/"settings.xml").write_bytes(b"other")
+        size = manager.backup_size()
+        volume = self.docker_volume(manager)
+        (manager.userdata/"Thumbnails").mkdir()
+        (manager.userdata/"Thumbnails/cache").symlink_to(volume)
+        self.assertEqual(manager.backup_size(), size)
+
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        manager.confirm(self.manifest["id"], "update")
+        manager.install()
+        self.assertEqual(calls[-1], ("--no-block", "reboot"))
+        manager.verify("boot", manager.base/"pending")
+        with tarfile.open(manager.restore_archive(manager.current())) as archive:
+            prefix = "userdata/addon_data/service.system.docker/"
+            self.assertEqual(archive.extractfile(prefix+"config/docker.conf").read(), b"config")
+            self.assertEqual(archive.extractfile("userdata/addon_data/other/docker/settings.xml").read(), b"other")
+            self.assertFalse(any(name.startswith(prefix+"docker") for name in archive.getnames()))
+            self.assertNotIn("userdata/Thumbnails", archive.getnames())
+        self.assertEqual(volume.read_bytes(), b"live data")
+
+    def test_compatible_rollback_keeps_docker_in_place(self):
+        self.manifest.update(id="CB1-R1.3.9", version="CB1-R1.3.9", sequence=9)
+        manager, calls = self.manager()
+        volume = self.docker_volume(manager)
+        inode = volume.stat().st_ino
+        manager.refresh()
+        manager.download(self.manifest["id"], "rollback")
+        manager.confirm(self.manifest["id"], "rollback")
+        manager.install()
+        pending = manager.base/"pending"
+        self.assertFalse((pending/"restore.json").exists())
+        self.assertEqual(calls[-1], ("--no-block", "reboot"))
+        (pending/"request.json").rename(pending/"installed.json")
+        self.build.write_text(json.dumps({**manager.current(), "id": self.manifest["id"], "sequence": 9}))
+        manager.postboot()
+        self.assertEqual(volume.stat().st_ino, inode)
+        self.assertEqual(volume.read_bytes(), b"live data")
+
+    def test_docker_blocks_profile_replacement_before_stopping_kodi(self):
+        self.manifest.update(id="CB1-R1.3.9", version="CB1-R1.3.9", sequence=9, data_epoch=2)
+        manager, calls = self.manager()
+        current = manager.current()
+        manager.backup({**current, "id": self.manifest["id"], "data_epoch": 2})
+        manager.backup(current)
+        fingerprint = manager.status()["saved_profile"]["sha256"]
+        manager.refresh()
+        manager.download(self.manifest["id"], "rollback")
+        volume = self.docker_volume(manager)
+        with self.assertRaisesRegex(ValueError, "Docker"):
+            manager.confirm(self.manifest["id"], "rollback")
+        with self.assertRaisesRegex(ValueError, "Docker"):
+            manager.recover_profile(fingerprint)
+        with self.assertRaisesRegex(ValueError, "Docker"):
+            manager.download(self.manifest["id"], "rollback")
+        self.assertEqual(calls, [])
+        self.assertIsNone(manager.status()["pending"])
+        self.assertEqual(volume.read_bytes(), b"live data")
+
+    def test_docker_created_during_restore_preparation_keeps_rollback_unarmed(self):
+        self.manifest.update(id="CB1-R1.3.9", version="CB1-R1.3.9", sequence=9, data_epoch=2)
+        manager, calls = self.manager()
+        manager.backup({**manager.current(), "id": self.manifest["id"], "data_epoch": 2})
+        manager.refresh()
+        manager.download(self.manifest["id"], "rollback")
+        manager.confirm(self.manifest["id"], "rollback")
+        prepare = manager.prepare_restore
+
+        def start_docker(identity, destination):
+            prepare(identity, destination)
+            self.docker_volume(manager)
+
+        with patch.object(manager, "prepare_restore", side_effect=start_docker):
+            with self.assertRaisesRegex(ValueError, "Docker"):
+                manager.install()
+        self.assertEqual(calls[-1], ("--no-block", "start", "kodi.service"))
+        self.assertNotIn(("--no-block", "reboot"), calls)
+        self.assertIsNone(manager.status()["pending"])
+        self.assertTrue((manager.base/"ready/request.json").is_file())
+        self.assertFalse((manager.base/"ready/restore-data").exists())
+        data = manager.userdata/"addon_data/service.system.docker/docker"
+        self.assertEqual((data/"volumes/example/_data/record").read_bytes(), b"live data")
+
+    def test_docker_appearing_during_saved_profile_restore_does_not_block_kodi(self):
+        manager, calls = self.manager()
+        manager.backup(manager.current())
+        manager.recover_profile(manager.status()["saved_profile"]["sha256"])
+        settings = manager.userdata/"guisettings.xml"
+        settings.write_text("active profile")
+        backup = manager.backup
+
+        def start_docker(current):
+            backup(current)
+            self.docker_volume(manager)
+
+        with patch.object(manager, "backup", side_effect=start_docker):
+            with self.assertRaisesRegex(ValueError, "Docker"):
+                manager.install()
+        self.assertEqual(calls[-1], ("--no-block", "start", "kodi.service"))
+        self.assertIsNone(manager.status()["pending"])
+        manager.postboot()
+        self.assertEqual(settings.read_text(), "active profile")
+        data = manager.userdata/"addon_data/service.system.docker/docker"
+        self.assertEqual((data/"volumes/example/_data/record").read_bytes(), b"live data")
+
+    def test_other_unsupported_entries_fail_preflight_and_backup(self):
+        manager, calls = self.manager()
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        addon = manager.userdata/"addon_data/service.system.docker"
+        addon.mkdir(parents=True)
+        for kind in ("symlink", "fifo", "hard link"):
+            with self.subTest(kind=kind):
+                entry = addon/("docker" if kind == "symlink" else "other")
+                if kind == "symlink":
+                    entry.symlink_to(self.folder)
+                elif kind == "fifo":
+                    os.mkfifo(entry)
+                else:
+                    os.link(manager.userdata/"guisettings.xml", entry)
+                with self.assertRaisesRegex(ValueError, "Profile backup"):
+                    manager.confirm(self.manifest["id"], "update")
+                with self.assertRaisesRegex(ValueError, "Profile backup"):
+                    manager.backup(manager.current())
+                entry.unlink()
+        self.assertEqual(calls, [])
+        self.assertFalse(manager.restore_archive(manager.current()).exists())
+
     def test_offline_verified_cache_remains_usable(self):
         manager,_=self.manager()
         manager.refresh();manager.download(self.manifest["id"],"update")

@@ -30,6 +30,20 @@ To switch builds manually, put a compatible LibreELEC update archive in `/storag
 - Updating to the same R2.1 build again keeps changes made in R2.0 by default. To recover the earlier R2.1 settings, stop playback and select **Restore saved settings** under **Settings → LibreELEC → Updates** or **System → Software updates** in Studio. Kodi saves the current settings before restoring the complete snapshot and restarting Kodi. Reconnect to Studio with the password stored in the restored settings.
 - Restoring replaces the active Kodi userdata as a unit. The updater retains both versions of the settings and earlier replaced snapshots under `/storage/.cb1-update/backups/`. For a manual switch using `/storage/.update`, back up userdata separately and restore the snapshot compatible with the target version before starting Kodi.
 
+### Docker and profile backups
+
+The Docker add-on stores containers, layers and volumes under
+`userdata/addon_data/service.system.docker/docker/`. The updater leaves that
+directory in place and backs up the add-on settings alongside the rest of the
+Kodi profile. Back up Docker volumes separately.
+
+Updates and rollbacks that keep the current profile work with Docker installed.
+A rollback across data epochs or **Restore saved settings** replaces the entire
+profile. The updater refuses that operation while the Docker data directory is
+present because the target build could leave it behind in the previous profile.
+Stopping Docker alone does not move its data. Do not delete the directory to
+get past this check.
+
 ## How Kodi verifies an update
 
 The updater reads the public GitHub release list and the signed catalogue. The catalogue authorizes which builds Kodi can offer. Kodi checks the selected build's signed manifest and archive before installation. Downloads and installations require confirmation.
