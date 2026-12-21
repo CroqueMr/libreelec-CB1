@@ -48,7 +48,7 @@ typedef struct {
     NvU32 apiHead;
     NVDpyId id;
     NVDispEvoRec *pDispEvo;
-    struct { struct { NvU32 bpc; } color; } currentAttributes;
+    struct { struct { NvU32 bpc, format, range; } color; } currentAttributes;
 } NVDpyEvoRec;
 typedef NVDpyEvoRec *NVDpyEvoPtr;
 struct NvKmsPerOpen {
@@ -66,6 +66,11 @@ enum {
     NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC,
 };
 enum { NV_KMS_DPY_ATTRIBUTE_DPMS_ON };
+enum { NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL, NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED };
+enum { NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB,
+       NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422,
+       NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444,
+       NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr420 };
 enum { NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_MAX = 12 };
 enum { NV_KMS_ATTRIBUTE_TYPE_INTEGER, NV_KMS_ATTRIBUTE_TYPE_INTBITS };
 struct NvKmsGetDpyAttributeParams {
@@ -133,6 +138,7 @@ static NvBool nvkms_ioctl_from_kapi(void *pKmsOpen, NvU32 cmdOpaque,
 if has_query:
     fixture += block(native, f'if (cmdOpaque == {query_name})')
 fixture += '\nreturn FALSE;\n}\n' + block(kapi, 'static NvU32 GetCurrentOutputBpc(')
+fixture += '\n' + block(kapi, 'static NvU32 GetCurrentOutputState(')
 fixture += r"""
 static unsigned checks, failures;
 static void check(const char *name, NvU32 actual, NvU32 expected) {
@@ -150,6 +156,19 @@ int main(void) {
     dpy.pDispEvo = &disp;
     disp.apiHeadState[0].activeDpys = dpy.id;
     dpy.currentAttributes.color.bpc = 10;
+    check("RGB full", GetCurrentOutputState(&device, 1, 0), 0x011020a1);
+    dpy.currentAttributes.color.range = 1;
+    dpy.currentAttributes.color.format = 1;
+    check("422 limited", GetCurrentOutputState(&device, 1, 0), 0x011010a3);
+    dpy.currentAttributes.color.format = 2;
+    check("444 limited", GetCurrentOutputState(&device, 1, 0), 0x011010a2);
+    dpy.currentAttributes.color.format = 3;
+    check("420 limited", GetCurrentOutputState(&device, 1, 0), 0x011010a4);
+    dpy.currentAttributes.color.format = 7;
+    check("unknown format", GetCurrentOutputState(&device, 1, 0), 0);
+    dpy.currentAttributes.color.format = 0;
+    check("wrong active head", GetCurrentOutputState(&device, 1, 1), 0);
+
     check("accepted 10 bpc", GetCurrentOutputBpc(&device, 1, 0), 10);
     printf("Diagnostic: DPMS GET requests = %u\n", dpms_reads);
     for (NvU32 i = 0; i < 6; ++i) {

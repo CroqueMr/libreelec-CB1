@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Kulrang shkalasi"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "So‘ralgan"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Haqiqiy"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Sozlangan"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Avto · 10 bit afzal"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asl"

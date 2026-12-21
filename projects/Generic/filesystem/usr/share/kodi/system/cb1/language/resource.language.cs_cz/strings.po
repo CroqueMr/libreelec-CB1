@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Stupně šedi"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Požadováno"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Skutečnost"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Nastaveno"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Auto · přednost 10 bitů"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativní"

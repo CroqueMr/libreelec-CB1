@@ -1,0 +1,188 @@
+From 5ce1479c6b3edf9d23025d3a65443b761d5f3bc9 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 21:49:16 +0100
+Subject: [PATCH] nvidia: report current per-head output format, depth and
+ range
+
+Sample NVKMS attributes under one display ownership check. Preserve
+the BPC property used for HDR admission. Inspired by the output
+format proposal by Snuffpig.
+
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-connector.c b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+index c652961..c9855de 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-connector.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-connector.c
+@@ -486,6 +486,7 @@ static int nv_drm_connector_atomic_set_property(
+         property == nv_dev->cb1_native_lldv_active_property ||
+         property == nv_dev->cb1_native_tmds_property ||
+         property == nv_dev->cb1_output_bpc_property ||
++        property == nv_dev->cb1_output_state_property ||
+         property == nv_dev->cb1_hdr10plus_status_property) {
+         return -EINVAL;
+     }
+@@ -638,6 +639,26 @@ static int nv_drm_connector_atomic_get_property(
+         return 0;
+     }
+ 
++    if (property == nv_dev->cb1_output_state_property) {
++        NvU32 sample = 0;
++        if (connector->status == connector_status_connected && state->crtc &&
++            state->best_encoder && state->crtc->state->active &&
++            (!state->commit || completion_done(&state->commit->hw_done))) {
++            sample = nvKms->getCurrentOutputState(nv_dev->pDevice,
++                to_nv_encoder(state->best_encoder)->hDisplay,
++                to_nv_crtc(state->crtc)->head);
++            if (sample && connector->connector_type == DRM_MODE_CONNECTOR_HDMIA) {
++                sample |= 1u << 17;
++                /* An active RGB888 byte carrier is only a container. */
++                if ((sample & 0x1ffu) == 0x81u && (nv_connector_state->lldv_format == 1 ||
++                    nv_connector_state->lldv_format == 2))
++                    sample = (1u << 24) | (1u << 20) | (3u << 16) |
++                             (1u << 12) | (3u << 9) | (12u << 4) | 3u;
++            }
++        }
++        *val = sample;
++        return 0;
++    }
+     if (property == nv_dev->cb1_output_bpc_property) {
+         *val = nv_drm_connector_current_output_bpc(connector, state);
+         return 0;
+@@ -1400,6 +1421,9 @@ nv_drm_connector_new(struct drm_device *dev,
+                                        nv_dev->cb1_native_tmds_property, 0);
+         drm_object_attach_property(&nv_connector->base.base,
+                                    nv_dev->cb1_output_bpc_property, 0);
++        if (nv_dev->cb1_output_state_property)
++            drm_object_attach_property(&nv_connector->base.base,
++                                       nv_dev->cb1_output_state_property, 0);
+         drm_object_attach_property(&nv_connector->base.base,
+                                    nv_dev->cb1_deep_color_property, 0);
+         if (nvKms->getHdr10PlusState(nv_dev->pDevice, 0, 0, NULL)) {
+@@ -1442,6 +1466,9 @@ nv_drm_connector_new(struct drm_device *dev,
+     } else if (nv_connector->type == NVKMS_CONNECTOR_TYPE_DP) {
+         drm_object_attach_property(&nv_connector->base.base,
+                                    nv_dev->cb1_output_bpc_property, 0);
++        if (nv_dev->cb1_output_state_property)
++            drm_object_attach_property(&nv_connector->base.base,
++                                       nv_dev->cb1_output_state_property, 0);
+         drm_object_attach_property(&nv_connector->base.base,
+                                    nv_dev->cb1_deep_color_property, 0);
+ #if defined(NV_DRM_MODE_CREATE_DP_COLORSPACE_PROPERTY_HAS_SUPPORTED_COLORSPACES_ARG)
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-drv.c b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+index 3f3f031..f3190fc 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
++++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
+@@ -810,6 +810,8 @@ static int nv_drm_create_properties(struct nv_drm_device *nv_dev)
+     if (!nv_dev->cb1_sdr_hdmi_format_property) return -ENOMEM;
+ 
+     /* Writes are refused by atomic_set_property; reads query current NVKMS. */
++    nv_dev->cb1_output_state_property = drm_property_create_range(nv_dev->dev,
++        0, "CB1_OUTPUT_STATE", 0, 0xffffffffu);
+     nv_dev->cb1_output_bpc_property = drm_property_create_range(nv_dev->dev,
+         0, "CB1_OUTPUT_BPC", 0, 16);
+     if (!nv_dev->cb1_output_bpc_property) {
+diff --git a/kernel-open/nvidia-drm/nvidia-drm-priv.h b/kernel-open/nvidia-drm/nvidia-drm-priv.h
+index 0c6956e..6f40eac 100644
+--- a/kernel-open/nvidia-drm/nvidia-drm-priv.h
++++ b/kernel-open/nvidia-drm/nvidia-drm-priv.h
+@@ -115,6 +115,7 @@ enum nv_drm_connector_output_bpc {
+ 
+ struct nv_drm_device {
+     struct drm_property *cb1_output_bpc_property;
++    struct drm_property *cb1_output_state_property;
+     struct drm_property *cb1_native_tmds_property;
+     struct drm_property *cb1_hdr10plus_status_property;
+     struct drm_property *cb1_deep_color_property;
+diff --git a/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h b/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
+index bac2bfc..6ca8437 100644
+--- a/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
++++ b/src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h
+@@ -21,6 +21,7 @@ struct NvKmsNativeLldvQueryParams {
+ struct NvKmsCb1OutputBpcQueryParams {
+     struct NvKmsCb1FaultParams display;
+     NvU32 bpc;
++    NvU32 format, range;
+ };
+ enum {NV_CB1_SET_MODE, NV_CB1_FLIP, NV_CB1_QUERY};
+ struct NvKmsCb1KapiParams {
+diff --git a/src/nvidia-modeset/kapi/interface/nvkms-kapi.h b/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
+index c10670a..0fe3da7 100644
+--- a/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
++++ b/src/nvidia-modeset/kapi/interface/nvkms-kapi.h
+@@ -1712,6 +1712,8 @@ struct NvKmsKapiFunctionsTable {
+                                  NvKmsKapiDisplay display, NvU32 head);
+     NvU32 (*getNativeLldvFormats)(struct NvKmsKapiDevice *device,
+                                  NvKmsKapiDisplay display);
++    NvU32 (*getCurrentOutputState)(struct NvKmsKapiDevice *device,
++                                  NvKmsKapiDisplay display, NvU32 head);
+ };
+ 
+ /** @} */
+diff --git a/src/nvidia-modeset/kapi/src/nvkms-kapi.c b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+index acb6ed1..3fd3a46 100644
+--- a/src/nvidia-modeset/kapi/src/nvkms-kapi.c
++++ b/src/nvidia-modeset/kapi/src/nvkms-kapi.c
+@@ -2574,6 +2574,43 @@ static NvU32 GetCurrentOutputBpc(struct NvKmsKapiDevice *device,
+     return 0;
+ }
+ 
++static NvU32 GetCurrentOutputState(struct NvKmsKapiDevice *device,
++                                 NvKmsKapiDisplay display, NvU32 head)
++{
++    struct NvKmsCb1OutputBpcQueryParams params = {0};
++    NvU32 format, range = 0;
++
++    if (!device) {
++        return 0;
++    }
++    params.display.device = device->hKmsDevice;
++    params.display.disp = device->hKmsDisp;
++    params.display.dpy = nvNvU32ToDpyId(display);
++    params.display.head = head;
++    if (!nvkms_ioctl_from_kapi(device->pKmsOpen,
++            NVKMS_IOCTL_KAPI_CB1_OUTPUT_BPC, &params, sizeof(params))) {
++        return 0;
++    }
++    if (params.bpc != 6 && params.bpc != 8 && params.bpc != 10 &&
++        !(params.bpc == 12 && NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_BPC_MAX >= 12)) {
++        return 0;
++    }
++    /* One active-head snapshot. NVKMS reports the programmed stream,
++     * not the contents of the HDMI encoder's packet registers. */
++    switch (params.format) {
++    case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_RGB:      format = 1; break;
++    case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr444: format = 2; break;
++    case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr422: format = 3; break;
++    case NV_KMS_DPY_ATTRIBUTE_CURRENT_COLOR_FORMAT_YCbCr420: format = 4; break;
++    default: return 0;
++    }
++    if (params.range == NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_FULL)
++        range = 2;
++    else if (params.range == NV_KMS_DPY_ATTRIBUTE_COLOR_RANGE_LIMITED)
++        range = 1;
++    return (1u << 24) | (1u << 20) | format | (params.bpc << 4) | (range << 12);
++}
++
+ static NvBool GetHdr10PlusState(struct NvKmsKapiDevice *device,
+                                 NvKmsKapiDisplay display, NvU32 head,
+                                 NvU32 *state)
+@@ -4434,6 +4471,7 @@ NvBool nvKmsKapiGetFunctionsTableInternal
+ 
+     funcsTable->getDisplayMode      = GetDisplayMode;
+     funcsTable->getCurrentOutputBpc = GetCurrentOutputBpc;
++    funcsTable->getCurrentOutputState = GetCurrentOutputState;
+     funcsTable->getNativeLldvActive = GetNativeLldvActive;
+     funcsTable->getNativeLldvFormats = GetNativeLldvFormats;
+     funcsTable->getHdr10PlusState = GetHdr10PlusState;
+diff --git a/src/nvidia-modeset/src/nvkms.c b/src/nvidia-modeset/src/nvkms.c
+index 49938df..2087d52 100644
+--- a/src/nvidia-modeset/src/nvkms.c
++++ b/src/nvidia-modeset/src/nvkms.c
+@@ -5065,6 +5065,8 @@ NvBool nvKmsIoctl(
+             nvDpyIdIsInDpyIdList(dpy->id,
+                 dpy->pDispEvo->apiHeadState[p->display.head].activeDpys)) {
+             p->bpc = dpy->currentAttributes.color.bpc;
++            p->format = dpy->currentAttributes.color.format;
++            p->range = dpy->currentAttributes.color.range;
+         }
+         return TRUE;
+     }

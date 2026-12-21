@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "የግራጫ ደረጃዎች"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "የተጠየቀ"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "ትክክለኛ"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "የተዋቀረ"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "ራስ ሰር · 10 ቢት ይመረጣል"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR በተፈጥሮው"

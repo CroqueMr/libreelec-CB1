@@ -1,0 +1,410 @@
+From 7b1fac553bc47b8ec901df6324895d5a92b05d6f Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 21:49:16 +0100
+Subject: [PATCH] drm: expose one read-only output sample for Intel and AMD
+
+Use post-modeset Intel readback and active DC encoder packets for
+AMD. Reject pending or inactive outputs. Keep HDR negotiation separate
+from diagnostics. The connector telemetry proposal by Snuffpig inspired
+this interface.
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+index eb1f346..f791d79 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+@@ -830,6 +830,7 @@ struct amdgpu_dm_connector {
+ 	struct drm_connector base;
+ 	struct drm_property *dv_standard_property;
+ 	struct drm_property *lldv_format_property;
++	struct drm_property *cb1_output_property;
+ 	struct drm_property *lldv_native_formats_property;
+ 	struct drm_property *hdr10_deep_color_property;
+ 	struct drm_property *sdr_bt2020_deep_color_property;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index fbb2c7c..015e041 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -58,6 +58,7 @@
+ #include "dm_helpers.h"
+ 
+ #include <drm/drm_atomic.h>
++#include <drm/drm_cb1_output.h>
+ #include <drm/drm_atomic_uapi.h>
+ #include <drm/drm_atomic_helper.h>
+ #include <drm/drm_edid.h>
+@@ -2182,6 +2183,99 @@ int amdgpu_dm_connector_atomic_set_property(struct drm_connector *connector,
+ }
+ EXPORT_IF_KUNIT(amdgpu_dm_connector_atomic_set_property);
+ 
++static u32 dm_pipe_output(const struct pipe_ctx *pipe)
++{
++	static const u8 pixels[] = {
++		[PIXEL_ENCODING_RGB] = CB1_RGB,
++		[PIXEL_ENCODING_YCBCR444] = CB1_444,
++		[PIXEL_ENCODING_YCBCR422] = CB1_422,
++		[PIXEL_ENCODING_YCBCR420] = CB1_420,
++	};
++	static const u8 depths[] = {
++		[COLOR_DEPTH_666] = 6, [COLOR_DEPTH_888] = 8,
++		[COLOR_DEPTH_101010] = 10, [COLOR_DEPTH_121212] = 12,
++		[COLOR_DEPTH_161616] = 16,
++	};
++	const struct dc_stream_state *stream = pipe->stream;
++	const struct encoder_info_frame *info = &pipe->stream_res.encoder_info_frame;
++	const struct dc_info_packet *avi = &info->avi;
++	u32 flags = CB1_PROGRAMMED, space = 0, range = 0, depth, pixel, c, ec, q;
++
++	if ((unsigned int)stream->timing.pixel_encoding >= ARRAY_SIZE(pixels) ||
++	    (unsigned int)stream->timing.display_color_depth >= ARRAY_SIZE(depths))
++		return 0;
++
++	pixel = pixels[stream->timing.pixel_encoding];
++	depth = depths[stream->timing.display_color_depth];
++	if (dc_is_dp_signal(stream->signal))
++		return cb1_output_state(pixel, depth, 0, 0, 0, flags);
++	if (!dc_is_hdmi_signal(stream->signal) || !avi->valid ||
++	    avi->hb0 != HDMI_INFOFRAME_TYPE_AVI || avi->hb2 < 5)
++		return 0;
++
++	/* Use the final encoder packets, including any Dolby AVI override. */
++	flags |= CB1_HDMI;
++	switch (avi->sb[1] >> 5) {
++	case 0: pixel = CB1_RGB; break;
++	case 1: pixel = CB1_422; break;
++	case 2: pixel = CB1_444; break;
++	case 3: pixel = CB1_420; break;
++	default: return 0;
++	}
++	if (pixel == CB1_422 && depth == 8 && stream->dv_low_latency &&
++	    !stream->dv_native_lldv && stream->timing.pixel_encoding == PIXEL_ENCODING_RGB) {
++		flags |= CB1_PACKED;
++		depth = 12;
++	}
++
++	c = avi->sb[2] >> 6;
++	ec = (avi->sb[3] >> 4) & 7;
++	if (c == 1 || c == 2)
++		space = c;
++	else if (c == 3 && (ec == 5 || ec == 6))
++		space = CB1_2020;
++
++	if (pixel == CB1_RGB) {
++		q = (avi->sb[3] >> 2) & 3;
++		if (q == 1 || q == 2)
++			range = q;
++	} else {
++		q = avi->sb[5] >> 6;
++		if (q <= 1)
++			range = q == 1 ? CB1_FULL : CB1_LIMITED;
++	}
++	return cb1_output_state(pixel, depth, space, range,
++				info->hdrsmd.valid ? info->hdrsmd.sb[1] : 0, flags);
++}
++
++static u32 dm_output_state(const struct drm_connector_state *state)
++{
++	struct amdgpu_display_manager *dm = &drm_to_adev(state->connector->dev)->dm;
++	const struct dc_stream_state *stream;
++	u32 sample = 0;
++	int i;
++
++	if (!cb1_output_active(state))
++		return 0;
++
++	/* Diagnostics must never wait for a DC commit or wake the display. */
++	stream = to_dm_crtc_state(state->crtc->state)->stream;
++	if (!stream || !mutex_trylock(&dm->dc_lock))
++		return 0;
++	if (dm->dc && dm->dc->current_state) {
++		for (i = 0; i < MAX_PIPES; ++i) {
++			const struct pipe_ctx *pipe = &dm->dc->current_state->res_ctx.pipe_ctx[i];
++
++			if (pipe->stream == stream && !pipe->top_pipe) {
++				sample = dm_pipe_output(pipe);
++				break;
++			}
++		}
++	}
++	mutex_unlock(&dm->dc_lock);
++	return sample;
++}
++
+ int amdgpu_dm_connector_atomic_get_property(struct drm_connector *connector,
+ 					    const struct drm_connector_state *state,
+ 					    struct drm_property *property,
+@@ -2210,6 +2304,11 @@ int amdgpu_dm_connector_atomic_get_property(struct drm_connector *connector,
+ 		return 0;
+ 	}
+ 
++	if (property == to_amdgpu_dm_connector(connector)->cb1_output_property) {
++		*val = dm_output_state(state);
++		return 0;
++	}
++
+ 	if (property == to_amdgpu_dm_connector(connector)->lldv_native_formats_property) {
+ 		*val = amdgpu_dm_lldv_native_formats(connector);
+ 		return 0;
+@@ -3752,6 +3851,9 @@ void amdgpu_dm_connector_init_helper(struct amdgpu_display_manager *dm,
+ 		drm_connector_attach_broadcast_rgb_property(&aconnector->base);
+ 	amdgpu_dm_sdr_bt2020_attach(aconnector);
+ 	amdgpu_dm_dv_attach(aconnector);
++	if (connector_type == DRM_MODE_CONNECTOR_HDMIA ||
++	    (connector_type == DRM_MODE_CONNECTOR_DisplayPort && !aconnector->mst_root))
++		aconnector->cb1_output_property = cb1_attach_output(&aconnector->base);
+ 
+ 	drm_object_attach_property(&aconnector->base.base,
+ 				adev->mode_info.underscan_property,
+diff --git a/drivers/gpu/drm/i915/display/intel_atomic.c b/drivers/gpu/drm/i915/display/intel_atomic.c
+index 746b100..619e138 100644
+--- a/drivers/gpu/drm/i915/display/intel_atomic.c
++++ b/drivers/gpu/drm/i915/display/intel_atomic.c
+@@ -35,6 +35,7 @@
+ #include <drm/drm_fourcc.h>
+ #include <drm/drm_print.h>
+ 
++#include <drm/drm_cb1_output.h>
+ #include "intel_atomic.h"
+ #include "intel_cdclk.h"
+ #include "intel_display_core.h"
+@@ -47,6 +48,89 @@
+ #include "intel_psr.h"
+ #include "skl_universal_plane.h"
+ 
++void intel_attach_output_state(struct intel_connector *connector)
++{
++	if (connector->base.connector_type == DRM_MODE_CONNECTOR_HDMIA ||
++	    connector->base.connector_type == DRM_MODE_CONNECTOR_DisplayPort)
++		connector->cb1_output_property = cb1_attach_output(&connector->base);
++}
++
++u32 intel_hdmi_output_state(const struct intel_crtc_state *pipe, bool readback)
++{
++	const struct hdmi_avi_infoframe *avi = &pipe->infoframes.avi.avi;
++	const struct hdmi_drm_infoframe *hdr = &pipe->infoframes.drm.drm;
++	u32 flags = CB1_HDMI | (readback ? CB1_READBACK : CB1_PROGRAMMED);
++	u32 depth = pipe->pipe_bpp / 3, pixel, space = 0, range = 0;
++
++	if (!pipe->hw.active || avi->type != HDMI_INFOFRAME_TYPE_AVI)
++		return 0;
++
++	switch (avi->colorspace) {
++	case HDMI_COLORSPACE_RGB:
++		pixel = CB1_RGB;
++		if (avi->quantization_range == HDMI_QUANTIZATION_RANGE_LIMITED)
++			range = CB1_LIMITED;
++		else if (avi->quantization_range == HDMI_QUANTIZATION_RANGE_FULL)
++			range = CB1_FULL;
++		break;
++	case HDMI_COLORSPACE_YUV444:
++		pixel = CB1_444;
++		break;
++	case HDMI_COLORSPACE_YUV422:
++		pixel = CB1_422;
++		/* The RGB888 carrier contains two packed 12-bit 4:2:2 words. */
++		if (depth == 8 && pipe->output_format == INTEL_OUTPUT_FORMAT_RGB) {
++			flags |= CB1_PACKED;
++			depth = 12;
++		}
++		break;
++	case HDMI_COLORSPACE_YUV420:
++		pixel = CB1_420;
++		break;
++	default:
++		return 0;
++	}
++	if (pixel != CB1_RGB)
++		range = avi->ycc_quantization_range == HDMI_YCC_QUANTIZATION_RANGE_FULL ?
++			CB1_FULL : CB1_LIMITED;
++
++	if (avi->colorimetry == HDMI_COLORIMETRY_ITU_601)
++		space = CB1_601;
++	else if (avi->colorimetry == HDMI_COLORIMETRY_ITU_709)
++		space = CB1_709;
++	else if (avi->colorimetry == HDMI_COLORIMETRY_EXTENDED &&
++		 (avi->extended_colorimetry == HDMI_EXTENDED_COLORIMETRY_BT2020 ||
++		  avi->extended_colorimetry == HDMI_EXTENDED_COLORIMETRY_BT2020_CONST_LUM))
++		space = CB1_2020;
++
++	return cb1_output_state(pixel, depth, space, range,
++				hdr->type == HDMI_INFOFRAME_TYPE_DRM ? hdr->eotf : 0, flags);
++}
++
++static u32 intel_connector_output_state(const struct drm_connector_state *state)
++{
++	const struct intel_crtc_state *pipe;
++	u32 sample, pixel;
++
++	if (!cb1_output_active(state))
++		return 0;
++
++	pipe = to_intel_crtc_state(state->crtc->state);
++	if (state->connector->connector_type == DRM_MODE_CONNECTOR_HDMIA) {
++		sample = READ_ONCE(to_intel_crtc(state->crtc)->cb1_output_readback);
++		return sample ?: intel_hdmi_output_state(pipe, false);
++	}
++
++	/* A DP converter may change the downstream HDMI signal. */
++	switch (pipe->output_format) {
++	case INTEL_OUTPUT_FORMAT_RGB: pixel = CB1_RGB; break;
++	case INTEL_OUTPUT_FORMAT_YCBCR444: pixel = CB1_444; break;
++	case INTEL_OUTPUT_FORMAT_YCBCR420: pixel = CB1_420; break;
++	default: return 0;
++	}
++	return cb1_output_state(pixel, pipe->pipe_bpp / 3, 0, 0, 0, CB1_PROGRAMMED);
++}
++
+ /**
+  * intel_digital_connector_atomic_get_property - hook for connector->atomic_get_property.
+  * @connector: Connector to get the property for.
+@@ -65,6 +149,11 @@ int intel_digital_connector_atomic_get_property(struct drm_connector *connector,
+ 	const struct intel_digital_connector_state *intel_conn_state =
+ 		to_intel_digital_connector_state(state);
+ 
++	if (property == to_intel_connector(connector)->cb1_output_property) {
++		*val = intel_connector_output_state(state);
++		return 0;
++	}
++
+ 	if (to_intel_connector(connector)->dv_lab_property &&
+ 	    property == to_intel_connector(connector)->dv_lab_property) {
+ 		*val = intel_conn_state->dv_lab_standard;
+diff --git a/drivers/gpu/drm/i915/display/intel_atomic.h b/drivers/gpu/drm/i915/display/intel_atomic.h
+index 4dc5205..3d819e6 100644
+--- a/drivers/gpu/drm/i915/display/intel_atomic.h
++++ b/drivers/gpu/drm/i915/display/intel_atomic.h
+@@ -20,6 +20,8 @@ struct intel_connector;
+ struct intel_crtc;
+ struct intel_crtc_state;
+ 
++void intel_attach_output_state(struct intel_connector *connector);
++u32 intel_hdmi_output_state(const struct intel_crtc_state *pipe, bool readback);
+ int intel_digital_connector_atomic_get_property(struct drm_connector *connector,
+ 						const struct drm_connector_state *state,
+ 						struct drm_property *property,
+diff --git a/drivers/gpu/drm/i915/display/intel_display_types.h b/drivers/gpu/drm/i915/display/intel_display_types.h
+index 9cb97fa..41fcbbc 100644
+--- a/drivers/gpu/drm/i915/display/intel_display_types.h
++++ b/drivers/gpu/drm/i915/display/intel_display_types.h
+@@ -543,6 +543,7 @@ enum intel_panel_replay_dsc_support {
+ struct intel_connector {
+ 	struct drm_connector base;
+ 	/* Private experimental property; gated by enable_dv_lab. */
++	struct drm_property *cb1_output_property;
+ 	struct drm_property *dv_lab_property;
+ 	struct drm_property *lldv_format_property;
+ 	struct drm_property *dv_hdr10_property;
+@@ -1569,6 +1570,7 @@ struct intel_crtc {
+ 	 * some outputs connected to this crtc.
+ 	 */
+ 	bool active;
++	u32 cb1_output_readback;
+ 	u8 plane_ids_mask;
+ 
+ 	/* I915_MODE_FLAG_* */
+diff --git a/drivers/gpu/drm/i915/display/intel_dp.c b/drivers/gpu/drm/i915/display/intel_dp.c
+index 5eb9cab..ccfd697 100644
+--- a/drivers/gpu/drm/i915/display/intel_dp.c
++++ b/drivers/gpu/drm/i915/display/intel_dp.c
+@@ -7343,6 +7343,7 @@ intel_dp_init_connector(struct intel_digital_port *dig_port,
+ 	intel_dp_mst_encoder_init(dig_port, connector->base.base.id);
+ 
+ 	intel_dp_add_properties(intel_dp, &connector->base);
++	intel_attach_output_state(connector);
+ 
+ 	if (is_hdcp_supported(display, port) && !intel_dp_is_edp(intel_dp)) {
+ 		int ret = intel_dp_hdcp_init(dig_port, connector);
+diff --git a/drivers/gpu/drm/i915/display/intel_hdmi.c b/drivers/gpu/drm/i915/display/intel_hdmi.c
+index 0a5fe25..b54445b 100644
+--- a/drivers/gpu/drm/i915/display/intel_hdmi.c
++++ b/drivers/gpu/drm/i915/display/intel_hdmi.c
+@@ -3743,6 +3743,7 @@ bool intel_hdmi_init_connector(struct intel_digital_port *dig_port,
+ 		intel_connector->get_hw_state = intel_connector_get_hw_state;
+ 
+ 	intel_hdmi_add_properties(intel_hdmi, connector);
++	intel_attach_output_state(to_intel_connector(connector));
+ 
+ 	intel_connector_attach_encoder(intel_connector, intel_encoder);
+ 	intel_hdmi->attached_connector = intel_connector;
+diff --git a/drivers/gpu/drm/i915/display/intel_modeset_verify.c b/drivers/gpu/drm/i915/display/intel_modeset_verify.c
+index f0761d8..8bc4199 100644
+--- a/drivers/gpu/drm/i915/display/intel_modeset_verify.c
++++ b/drivers/gpu/drm/i915/display/intel_modeset_verify.c
+@@ -171,6 +171,7 @@ verify_crtc_state(struct intel_atomic_state *state,
+ 	struct intel_crtc *primary_crtc;
+ 	struct intel_encoder *encoder;
+ 
++	WRITE_ONCE(crtc->cb1_output_readback, 0);
+ 	hw_crtc_state = intel_crtc_state_alloc(crtc);
+ 	if (!hw_crtc_state)
+ 		return;
+@@ -218,6 +219,11 @@ verify_crtc_state(struct intel_atomic_state *state,
+ 	if (!sw_crtc_state->hw.active)
+ 		goto destroy_state;
+ 
++	/* Reuse the normal post-modeset register and InfoFrame readback. */
++	if (hw_crtc_state->has_hdmi_sink)
++		WRITE_ONCE(crtc->cb1_output_readback,
++			   intel_hdmi_output_state(hw_crtc_state, true));
++
+ 	intel_pipe_config_sanity_check(hw_crtc_state);
+ 
+ 	if (!intel_pipe_config_compare(sw_crtc_state,
+diff --git a/include/drm/drm_cb1_output.h b/include/drm/drm_cb1_output.h
+new file mode 100644
+index 0000000..0164a57
+--- /dev/null
++++ b/include/drm/drm_cb1_output.h
+@@ -0,0 +1,53 @@
++/* SPDX-License-Identifier: MIT */
++#ifndef DRM_CB1_OUTPUT_H
++#define DRM_CB1_OUTPUT_H
++
++#include <drm/drm_atomic.h>
++#include <drm/drm_connector.h>
++#include <drm/drm_property.h>
++
++/*
++ * CB1_OUTPUT_STATE v1. One atomic property avoids mixed samples during a
++ * modeset. Zero means unavailable, including for optional colour fields.
++ * This is independent of every property used for admission or negotiation.
++ */
++enum cb1_pixel { CB1_RGB = 1, CB1_444, CB1_422, CB1_420 };
++enum cb1_space { CB1_601 = 1, CB1_709, CB1_2020 };
++enum cb1_range { CB1_LIMITED = 1, CB1_FULL };
++#define CB1_PACKED BIT(16)
++#define CB1_HDMI BIT(17)
++#define CB1_PROGRAMMED BIT(20)
++#define CB1_READBACK BIT(21)
++#define CB1_OUTPUT_V1 BIT(24)
++
++static inline u32 cb1_output_state(u32 pixel, u32 depth, u32 space,
++				   u32 range, u32 eotf, u32 flags)
++{
++	if (!pixel || !depth || depth > 16)
++		return 0;
++
++	return CB1_OUTPUT_V1 | flags | pixel | depth << 4 | space << 9 |
++		range << 12 | (eotf == 2 || eotf == 3 ? eotf << 14 : 0);
++}
++
++static inline struct drm_property *cb1_attach_output(struct drm_connector *connector)
++{
++	struct drm_property *prop;
++
++	prop = drm_property_create_range(connector->dev, DRM_MODE_PROP_ATOMIC,
++					 "CB1_OUTPUT_STATE", 0, U32_MAX);
++	if (prop)
++		drm_object_attach_property(&connector->base, prop, 0);
++	return prop;
++}
++
++static inline bool cb1_output_active(const struct drm_connector_state *state)
++{
++	/* A nonblocking swap publishes software state before programming. */
++	return state == state->connector->state &&
++		state->connector->status == connector_status_connected &&
++		state->crtc && state->crtc->state && state->crtc->state->active &&
++		(!state->commit || completion_done(&state->commit->hw_done));
++}
++
++#endif

@@ -24,7 +24,11 @@
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.AdmissionReason))">$INFO[Window(playerprocessinfo).Property(DV.RequestedPolicy)]$INFO[Window(playerprocessinfo).Property(DV.AdmissionReason), · ]</value>
     <value>$INFO[Window(playerprocessinfo).Property(DV.RequestedPolicy)]$INFO[Window(playerprocessinfo).Property(DV.OutputStage), · ]</value>
   </variable>
-  <variable name="DVPrecisionLabel"><value condition="String.StartsWith(Window(playerprocessinfo).Property(DV.SignalIntent),LLDV)">$LOCALIZE[41720]</value><value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.MinimumLinkBits))">$LOCALIZE[41641]</value><value>$LOCALIZE[41640]</value></variable>
+  <variable name="DVLinkRequest">
+    <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HdmiFormat))">$INFO[Window(playerprocessinfo).Property(DV.HdmiFormat)] · $INFO[Window(playerprocessinfo).Property(DV.Precision)]</value>
+    <value condition="String.IsEqual(Window(playerprocessinfo).Property(DV.LinkMinimum),true)">$LOCALIZE[40984] · ≥ $INFO[Window(playerprocessinfo).Property(DV.MinimumLinkBits)]</value>
+    <value>$INFO[Window(playerprocessinfo).Property(DV.LinkRequest)]</value>
+  </variable>
   <!-- Column headings: what the file carries, what CB1 does with it and what leaves the box. -->
   <variable name="DVInputAudio">
     <value condition="!Integer.IsGreater(VideoPlayer.AudioStreamCount,0)">$LOCALIZE[41690]</value>
@@ -361,12 +365,13 @@
     </definition></include>
   <!-- Output: what leaves the box. -->
   <include name="DVOutputFields"><definition>
-      <include content="DVSection"><param name="label" value="$LOCALIZE[41723]"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41723]$INFO[Window(playerprocessinfo).Property(DV.LinkType), · ]"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41631]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Display)]"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41708]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SignalDisplay)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.SignalIntent))"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41646]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.HdmiFormat)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.HdmiFormat))"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41705]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Transport)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="$VAR[DVPrecisionLabel]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Precision)]$INFO[Window(playerprocessinfo).Property(DV.MinimumLinkBits), / ]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Precision)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Precision),N/A)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41757]"/><param name="value" value="$VAR[DVLinkRequest]"/><param name="labelwidth" value="142"/><param name="valueleft" value="154"/></include>
+      <include content="DVInfoRow"><param name="label" value="$INFO[Window(playerprocessinfo).Property(DV.LinkLabel)]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LinkFormat)]"/><param name="labelwidth" value="174"/><param name="valueleft" value="186"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41617]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LinkColour)]"/><param name="labelwidth" value="190"/><param name="valueleft" value="202"/><param name="visible" value="!String.IsEqual(Window(playerprocessinfo).Property(DV.Tunnel),true)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41708]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SignalDisplay)]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.Tunnel),true)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41705]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LinkScanout)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkScanout))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41618]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.Committed)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Committed))"/></include>
       <include>DVModeChangeFields</include>
       <include content="DVSection"><param name="label" value="$LOCALIZE[41707]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
