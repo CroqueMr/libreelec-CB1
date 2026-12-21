@@ -825,6 +825,8 @@ int main(){
         selector = body((headers/'DVOutputSelection.h').read_text(), 'inline OutputSelection SelectOutput(')
         budget = 'struct HDR10AIBuffers '+body((headers/'HDR10AIBuffers.h').read_text(), 'struct HDR10AIBuffers')+';'
         decoder = (headers/'DVDVideoCodecFFmpeg.cpp').read_text()
+        can_decode = body(decoder, 'bool CanUseDecodedHDR(')
+        decoded = body(decoder, 'StreamHdrType DecodedHDR(')
         count = body(decoder, 'unsigned CDVDVideoCodecFFmpeg::GetHDR10AIBufferCount() const')
         reopen = body(decoder, 'void CDVDVideoCodecFFmpeg::PrepareHDR10AIReopen()')
         common = body(decoder, 'bool CDVDVideoCodecFFmpeg::GetPictureCommon(')
@@ -923,10 +925,19 @@ void Import(Window* window,const Picture& picture,bool publishImport){
  PUBLICATION
 }
 struct ICallbackHWAccel {virtual unsigned GetHDR10AIBufferCount()const=0;virtual void PrepareHDR10AIReopen()=0;};
+struct Hints{
+ StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;
+ struct{bool rpu_present_flag=false;unsigned dv_profile{};}dovi;
+ bool preferHybridHDR10Plus=false;AVCodecID codec=AV_CODEC_ID_HEVC;int fpsrate=24,fpsscale=1;
+ bool masteringMetadata=false;
+ AVColorTransferCharacteristic colorTransferCharacteristic=AVCOL_TRC_UNSPECIFIED;
+};
+bool CanUseDecodedHDR(const Hints& hints) CAN_DECODE
+StreamHdrType DecodedHDR(AVColorTransferCharacteristic transfer) DECODED
 struct Decoder:ICallbackHWAccel{
- struct Hints{StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;
-  struct{bool rpu_present_flag=false;unsigned dv_profile{};}dovi;
-  bool preferHybridHDR10Plus=false;AVCodecID codec=AV_CODEC_ID_HEVC;int fpsrate=24,fpsscale=1;}m_hints;
+ Hints m_hints;
+ AVCodecContext* m_pCodecContext=nullptr;
+ unsigned m_hdr10AIReopenBuffers=0;
  bool m_interlaced=false;enum{STATE_NONE,STATE_HW}m_decoderState=STATE_HW;
  unsigned GetHDR10AIBufferCount()const override COUNT
  void PrepareHDR10AIReopen()override REOPEN
@@ -972,6 +983,7 @@ int main(){
  window.m_dvImportGeometry.crop[0]=0;
  assert(select(current,caps).route==OutputRoute::Vanilla && LayerEligible(picture));
  Decoder decoder;AVCodecContext context{};context.opaque=&decoder;
+ decoder.m_pCodecContext=&context;
  decoder.Observe(picture,frame);
  assert(decoder.m_hints.hdrType==StreamHdrType::HDR_TYPE_HDR10PLUS);
  unsigned buffers=decoder.GetHDR10AIBufferCount();assert(buffers==HDR10AIBuffers::Native);
@@ -1013,11 +1025,43 @@ int main(){
  }
  picture.hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;picture.doviSourceInfo.profile=5;
  assert(!LayerEligible(picture) && !window.Caps(&picture).isHDR10);
+
+ Decoder hevc;
+ hevc.m_hints.hdrType=StreamHdrType::HDR_TYPE_NONE;
+ hevc.m_hints.fpsrate=25;
+ hevc.m_pCodecContext=&context;context.opaque=&hevc;
+ hlgPlaybackMode.store(HDR10SourceMode::ReferenceDV);
+ context.color_trc=AVCOL_TRC_BT2020_10;
+ assert(hevc.GetHDR10AIBufferCount()==HDR10AIBuffers::Native);
+ context.color_trc=AVCOL_TRC_ARIB_STD_B67;
+ assert(Check(&context,HDR10AIBuffers::Native)==CDVDVideoCodec::VC_REOPEN);
+ // Replaying the GOP reaches get_format before the alternative transfer SEI.
+ context.color_trc=AVCOL_TRC_BT2020_10;
+ buffers=hevc.GetHDR10AIBufferCount();assert(buffers==28);
+ context.color_trc=AVCOL_TRC_ARIB_STD_B67;
+ assert(Check(&context,buffers)==CDVDVideoCodec::VC_NONE);
+ assert(hevc.m_hints.hdrType==StreamHdrType::HDR_TYPE_NONE);
+
+ Decoder av1;
+ av1.m_hints.hdrType=StreamHdrType::HDR_TYPE_NONE;
+ av1.m_hints.codec=AV_CODEC_ID_AV1;
+ av1.m_hints.fpsrate=60;
+ av1.m_pCodecContext=&context;context.opaque=&av1;
+ hlgPlaybackMode.store(HDR10SourceMode::Native);
+ hdr10PlaybackMode.store(HDR10SourceMode::Native);
+ assert(av1.GetHDR10AIBufferCount()==63);
+ av1.m_hints.fpsrate=60000;av1.m_hints.fpsscale=1001;
+ assert(av1.GetHDR10AIBufferCount()==63);
+ context.color_trc=AVCOL_TRC_SMPTE2084;
+ assert(av1.GetHDR10AIBufferCount()==HDR10AIBuffers::Native);
+ hdr10PlaybackMode.store(HDR10SourceMode::ReferenceDV);
+ assert(av1.GetHDR10AIBufferCount()==63);
  av_frame_free(&frame);
 }
 '''
         for name, value in dict(ENUMS=enums,PREFERENCES=preferences,BUDGET=budget,SELECTOR=selector,PLAYER_LED_SELECTOR=player_led_selector(),EXPANSION=body((headers/'DVOutputSelection.h').read_text(),'inline OutputSelection SelectSDRExpansionOutput('),
-                COUNT=count,REOPEN=reopen,CHECK=check,PUBLICATION=publication,LAYER_GATE=layer_gate,
+                CAN_DECODE=can_decode,DECODED=decoded,COUNT=count,REOPEN=reopen,CHECK=check,
+                PUBLICATION=publication,LAYER_GATE=layer_gate,
                 CAPABILITY=capability,PROMOTION=promotion).items():
             program = re.sub(r'\b'+name+r'\b',lambda unused:value,program)
         self.compile_run(program, sources=self.snapshot_sources(), includes=(native/'xbmc',
