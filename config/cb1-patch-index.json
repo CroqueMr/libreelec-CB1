@@ -2791,5 +2791,43 @@
       "src/nvidia-modeset/src/nvkms-hdmi.c": "Require 36-bit EDID support and validate the final 4:4:4 12-bit HDMI encoding.",
       "src/nvidia-modeset/src/nvkms-modeset.c": "Select the pre-encoded YCbCr path only for the AB48 contract."
     }
+  },
+  "projects/Generic/patches/linux/7.4-rc4/0003-drm-cb1-output-state.patch": {
+    "owner": "Report the active display signal separately from Kodi output requests.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Store the output property on the correct connector.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Report the active DC stream and final encoder packets without waking the link.",
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Expose the active pipe or its verified HDMI readback.",
+      "drivers/gpu/drm/i915/display/intel_atomic.h": "Share HDMI sampling helpers with modeset verification.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Store the connector property and last verified CRTC sample.",
+      "drivers/gpu/drm/i915/display/intel_dp.c": "Report the DP link without claiming downstream conversion.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Register the HDMI output property.",
+      "drivers/gpu/drm/i915/display/intel_modeset_verify.c": "Reuse post-modeset InfoFrame and pipe checks on i915 and Xe.",
+      "include/drm/drm_cb1_output.h": "Define the versioned read-only output state and active commit guard."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": {
+    "owner": "Report the active display signal separately from Kodi output requests.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Query the active head and classify packed carriers.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register an optional output property outside the playback policy.",
+      "kernel-open/nvidia-drm/nvidia-drm-priv.h": "Store the property on the DRM device.",
+      "src/nvidia-modeset/kapi/include/nvkms-kapi-cb1.h": "Return the active format and range alongside depth.",
+      "src/nvidia-modeset/kapi/interface/nvkms-kapi.h": "Append the KAPI callback without reordering established callbacks.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Encode verified active display attributes as a programmed sample.",
+      "src/nvidia-modeset/src/nvkms.c": "Sample depth, colour format and range within the same active head query."
+    }
+  },
+  "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0002-cb1-output-state.patch": {
+    "owner": "Report the active display signal separately from Kodi output requests.",
+    "files": {
+      "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Query the active head and classify packed carriers.",
+      "kernel-open/nvidia-drm/nvidia-drm-drv.c": "Register an optional output property outside the playback policy.",
+      "kernel-open/nvidia-drm/nvidia-drm-priv.h": "Store the property on the DRM device.",
+      "src/nvidia-modeset/kapi/include/nvkms-kapi-vsif.h": "Return the active format and range alongside depth.",
+      "src/nvidia-modeset/kapi/interface/nvkms-kapi.h": "Append the KAPI callback without reordering established callbacks.",
+      "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Encode verified active display attributes as a programmed sample.",
+      "src/nvidia-modeset/src/nvkms.c": "Sample depth, colour format and range within the same active head query."
+    }
   }
 }

@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Niveaux de gris"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Demandé"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Réel"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Programmé"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Auto · priorité 10 bits"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natif"

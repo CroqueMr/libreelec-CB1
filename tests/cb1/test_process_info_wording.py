@@ -317,7 +317,13 @@ int main() {
         panel=english_panel(PANEL, TREE)
         rows=(panel.findall('.//include[@content="DVInfoRow"]')+
               panel.findall('.//include[@content="DVStackedRow"]'))
-        self.assertEqual(len(rows),77)
+        # Signal and colour occupy the same slot, depending on TV-led tunnelling.
+        self.assertEqual(len(rows),78)
+        output=panel.find('./include[@name="DVOutputFields"]')
+        visibility={r.find('./param[@name="visible"]').get('value') for r in output.findall(
+            './definition/include[@content="DVInfoRow"]') if r.find('./param[@name="visible"]') is not None}
+        tunnel='String.IsEqual(Window(playerprocessinfo).Property(DV.Tunnel),true)'
+        self.assertTrue({tunnel,'!'+tunnel} <= visibility)
         self.assertEqual(sum('Property(DV.DisplayBlack)' in r.find('./param[@name="value"]').get('value')
                              for r in rows), 1)
         self.assertIsNone(panel.find('./variable[@name="DVAudioOutput"]'))

@@ -40,7 +40,7 @@ class PascalConnector(unittest.TestCase):
 struct drm_property {int id;};
 struct drm_property_blob {struct {unsigned id;} base; unsigned length; int refs; NvU8 data[27];};
 struct nv_drm_device {struct drm_property *cb1_vsif_property,*cb1_bpc_property,*cb1_dither_property;
- struct drm_property *cb1_output_bpc_property,*cb1_hdr10plus_status_property,*cb1_deep_color_property,
+ struct drm_property *cb1_output_bpc_property,*cb1_output_state_property,*cb1_hdr10plus_status_property,*cb1_deep_color_property,
  *cb1_native_tmds_property,*cb1_lldv_format_property,*cb1_sdr_hdmi_format_property,
  *cb1_native_lldv_422_property,*cb1_native_lldv_active_property;void*pDevice;};
 struct drm_crtc {struct {int active;}*state;unsigned head;};
@@ -49,12 +49,16 @@ struct drm_encoder {unsigned hDisplay;int signal_format;};
 #define to_nv_crtc(x) (x)
 #define to_nv_encoder(x) (x)
 static unsigned query(void*d,unsigned display,unsigned head){(void)d;(void)display;(void)head;return 0;}
-static struct {unsigned(*getCurrentOutputBpc)(void*,unsigned,unsigned);
+typedef unsigned NvU32;
+struct commit {int hw_done;};
+static bool completion_done(int *p) {return *p;}
+static struct {unsigned(*getCurrentOutputState)(void*,unsigned,unsigned);
+ unsigned(*getCurrentOutputBpc)(void*,unsigned,unsigned);
  unsigned(*getHdr10plusStatus)(void*,unsigned,unsigned);
- NvBool(*getNativeLldv422)(void*,unsigned,unsigned,NvBool*);}api={query,query,NULL},*nvKms=&api;
+ NvBool(*getNativeLldv422)(void*,unsigned,unsigned,NvBool*);}api={query,query,query,NULL},*nvKms=&api;
 struct drm_connector;
 struct drm_connector_state {struct drm_connector *connector; unsigned max_requested_bpc,max_bpc;
- struct drm_crtc*crtc;struct drm_encoder*best_encoder;};
+ struct commit*commit;struct drm_crtc*crtc;struct drm_encoder*best_encoder;};
 struct drm_connector {struct drm_connector_state *state; struct nv_drm_device *dev;int status;
  int type,internal,connector_type;char dpAddress[8];struct drm_encoder*nv_detected_encoder;};
 #define nv_drm_connector drm_connector

@@ -583,7 +583,7 @@ struct CDRMPropertyBlob {
 struct Request {
  std::map<Object*,std::map<std::string,uint64_t>> values;
  std::optional<drmModeModeInfo> signalMode;std::optional<bool> hdr10plus;
- std::optional<uint64_t> requestedDV;bool hdr10plusRequired{},sdrRestore=false;
+ std::optional<uint64_t> requestedDV;bool hdr10plusRequired{},sdrRestore=false,allowNativeHDR10Fallback{};
  static inline bool rejectFramebuffer=false;
  Request* Get(){return this;}
  bool AddProperty(Object* object,const char* name,uint64_t value){
@@ -595,10 +595,18 @@ struct Request {
  void LogAtomicRequest(){} static void LogAtomicDiff(Request*,Request*){}
 };
 bool rejectTest=false,rejectCommit=false;unsigned realCommits=0;
+Object* legacyHDMI=nullptr;
+unsigned depthTests=0;
 int atomicErrno=EBUSY, signedTestError=0, signedCommitError=0;
 std::map<std::string,uint64_t> signal;
 int drmModeAtomicCommit(int,Request* request,int flags,void*){
  const bool test=flags&DRM_MODE_ATOMIC_TEST_ONLY;
+ if(legacyHDMI && test){
+  ++depthTests;
+  const auto& props=request->values.at(legacyHDMI);
+  assert(props.at("HDR_OUTPUT_METADATA")==99 && props.at("Colorspace")==9);
+  if(props.at("DVBRIDGE_HDR10_DEEP_COLOR"))return -EINVAL;
+ }
  if(test?rejectTest:rejectCommit){
   errno=atomicErrno;
   const int signedError=test?signedTestError:signedCommitError;
@@ -654,6 +662,32 @@ METHODS
 int main(int argc,char** argv){
  assert(argc==2);int scenario=std::stoi(argv[1]);
  CDRMAtomic drm;
+ if(scenario>=31){
+  // Replay the 4K23.976 native start and DV handoff on a depth-limited HDMI link.
+  const bool handoff=scenario!=31;
+  legacyHDMI=&drm.connector;
+  drm.m_committedMode.clock=drm.mode.clock=296703;
+  drm.m_colorRangeTransition=true;
+  drm.m_dvRestoring=handoff;
+  drm.AddProperty(legacyHDMI,"HDR_OUTPUT_METADATA",99);
+  drm.AddProperty(legacyHDMI,"Colorspace",9);
+  drm.AddProperty(legacyHDMI,"DVBRIDGE_HDR10_DEEP_COLOR",1);
+  drm.m_req->allowNativeHDR10Fallback=scenario!=33;
+  rejectCommit=scenario==34;
+  rejectTest=scenario==35;
+  atomicErrno=EINVAL;
+  signal["FB_ID"]=41;
+  const bool accepted=drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false,handoff);
+  assert(accepted==(scenario<=32));
+  assert(depthTests==(scenario==33?1:2));
+  assert(!drm.m_req->allowNativeHDR10Fallback);
+  assert(realCommits==(accepted?1:0) && signal["FB_ID"]==(accepted?42:41));
+  if(accepted){
+   assert(signal.at("HDR_OUTPUT_METADATA")==99 && signal.at("Colorspace")==9);
+   assert(signal.at("DVBRIDGE_HDR10_DEEP_COLOR")==0 && !drm.m_commitFellBack);
+  }
+  return 0;
+ }
  if(scenario>=24){
   drm.mode.clock=594000;
   const char* key="NV_HDMI_VSIF_METADATA";
@@ -840,7 +874,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(31):
+            for scenario in range(36):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

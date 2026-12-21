@@ -1799,6 +1799,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Szürkeárnyalatos"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Kért"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Tényleges"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Beállított"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Auto · előnyben a 10 bit"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natív"

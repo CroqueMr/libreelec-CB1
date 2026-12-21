@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Grizskalo"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Petita"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Efektiva"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Agordita"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Aŭtomata · prefere 10 bitoj"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Denaska"

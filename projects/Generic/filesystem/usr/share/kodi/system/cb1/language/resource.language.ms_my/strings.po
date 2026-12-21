@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Skala kelabu"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Diminta"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Sebenar"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Ditetapkan"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Auto · utamakan 10 bit"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asli"

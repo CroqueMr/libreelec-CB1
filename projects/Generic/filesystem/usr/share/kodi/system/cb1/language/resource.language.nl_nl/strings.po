@@ -1795,6 +1795,22 @@ msgctxt "#41756"
 msgid "Grayscale"
 msgstr "Grijswaarden"
 
+msgctxt "#41757"
+msgid "Requested"
+msgstr "Gevraagd"
+
+msgctxt "#41758"
+msgid "Actual"
+msgstr "Werkelijk"
+
+msgctxt "#41759"
+msgid "Programmed"
+msgstr "Ingesteld"
+
+msgctxt "#41760"
+msgid "Auto · 10-bit preferred"
+msgstr "Auto · voorkeur voor 10-bit"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"
