@@ -9,7 +9,7 @@ import os
 import subprocess
 import tempfile
 import unittest
-from test_native_video_source import TREE, body
+from test_native_video_source import TREE, body, build_geometry
 
 ROOT=Path(__file__).resolve().parents[2]
 class OutputSupersessionTests(unittest.TestCase):
@@ -44,6 +44,8 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <cerrno>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
 #include "utils/SDROutputGamut.h"
+#include "dvbridge_core.h"
+#include "cores/VideoSettings.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -136,15 +138,6 @@ bool dvbridge_hdr10_session_init(dvbridge_hdr10_session*,const void*,size_t){ret
 struct CModeChangeHold{enum class Kind{START,STOP};};
 struct CDVWindowRetirement {static void PollOnce(){}};
 
-struct dvbridge_geometry{int source_width=3840,source_height=2160,x=0,y=0,width=3840,height=2160,target_width=3840,target_height=2160;bool ignore_l5=false;int crop[4]{},placement[4]{};};
-bool dvbridge_geometry_source(dvbridge_geometry g,float crop[4]){
-  if(g.crop[2] && g.crop[3])
-    std::copy(std::begin(g.crop),std::end(g.crop),crop);
-  else {
-    crop[0]=crop[1]=0;crop[2]=g.source_width;crop[3]=g.source_height;
-  }
-  return true;
-}
 template<class...T>void dvbridge_renderer_set_l2_trims_disabled(T...){}
 template<class...T>void dvbridge_renderer_set_cmv40(T...){}
 template<class...T>bool dvbridge_render_dv_policy_update_overlay(T...){return true;}
@@ -241,7 +234,8 @@ struct CDVBridgeGLES {
   bool Close(){++closed;gl=false;return true;}
  };
  enum class FrameStatus {Ready,Pending,Busy,Failed,Reused,Unsupported};
- struct Layer {Binding binding;double pts=0;bool lease=true,sdrInput=false;int scalingMethod=0;struct {unsigned profile=8; uint64_t informationGeneration{}; }sourceInfo;
+ struct Layer {Binding binding;double pts=0;bool lease=true,sdrInput=false;
+ ESCALINGMETHOD scalingMethod=VS_SCALINGMETHOD_LINEAR;struct {unsigned profile=8; uint64_t informationGeneration{}; }sourceInfo;
  dvbridge_gl_layout layout=DVBRIDGE_P010;int originalELWidth=0,originalELHeight=0,chromaLocation=0;};
  bool m_submissionAsync=false,m_asyncEligible=false,m_hdr10plusSubmits=false;
  struct {bool asyncEligible=false;}m_submission;
@@ -251,7 +245,9 @@ struct CDVBridgeGLES {
  dvbridge_geometry m_sourceGeometry{};bool m_geometryKnown=false,m_hasCommitted=false,m_committedPacked=false;
  bool m_direct=false,m_dvPolicyActive=false,m_pendingOverlayVisible=false,m_overlayVisible=false,m_nativeOverlayEnabled=false,m_directUsable=false,m_fallback=false;
  bool m_committedOverlayRequiresFullRaster=false,m_pendingOverlayRequiresFullRaster=false,m_overlayRequiresFullRaster=false;
- bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}int m_spatialMethod=0,m_pendingHDR10Fallback=0,m_nativeOverlay=0;
+ bool Advanced(){return false;}void Reset(){m_pending=m_prepared=false;}
+ std::pair<ESCALINGMETHOD,ESCALINGMETHOD> m_spatialMethod{VS_SCALINGMETHOD_MAX,VS_SCALINGMETHOD_MAX};
+ int m_pendingHDR10Fallback=0,m_nativeOverlay=0;
  dvbridge_gamut m_sdrGamut{};
  uint64_t m_geometryRevision=0,m_committedRevision=0,m_nativeOverlayRevision=0,m_committedOverlayRevision=0,m_pendingOverlayRevision=0,m_overlayRefreshRevision=0;
  std::tuple<uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,dvbridge_mode,uint64_t,double> m_dynamicContext{};
@@ -267,8 +263,8 @@ struct CDVBridgeGLES {
  bool PollReady(){return true;}
 
  void BeginDiagnosticStream(unsigned){}bool Failure(const char*){return false;}
- static int OutputScalingMethod(const Layer& layer, const dvbridge_geometry&)
- { return layer.scalingMethod; }
+ static auto OutputScalingMethod(const Layer& layer, const dvbridge_geometry&)
+ { return std::pair{layer.scalingMethod,VS_SCALINGMETHOD_MAX}; }
  FrameStatus PrepareFrame(const Layer& base,const Layer* enhancement,const decltype(VideoPicture::doviMetadata)& metadata,
   dvbridge_geometry geometry,const DVBRIDGE::OutputPreferences& preferences,bool allowPacked,const dvbridge_policy* selected,bool allowAsync,
   const CB1::Processing::Config* curve=nullptr,std::string_view curveName={}) __ACTUAL_BODY_2_END__
@@ -791,7 +787,8 @@ int main(){
   with tempfile.TemporaryDirectory() as temporary:
    root=Path(temporary);code=root/'check.cpp';binary=root/'check'
    code.write_text(program,encoding='utf-8')
-   built=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(TREE/'xbmc'),'-I'+str(engine/'src'),str(code),'-o',str(binary)],capture_output=True,text=True)
+   built=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-I'+str(TREE/'xbmc'),'-I'+str(engine/'src'),str(code),
+                         build_geometry(root,engine/'src'),'-o',str(binary)],capture_output=True,text=True)
    self.assertEqual(built.returncode,0,built.stderr)
    ran=subprocess.run([str(binary)],capture_output=True,text=True)
    self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)

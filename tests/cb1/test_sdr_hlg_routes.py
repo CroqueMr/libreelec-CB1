@@ -45,7 +45,7 @@ struct Component {auto GetSettings(){return stored;}} component;
 struct CServiceBroker {static auto& GetDataCacheCore(){struct Cache{uint64_t GetVideoProcessingGeneration(){return 0;}};static Cache cache;return cache;}
 static auto GetSettingsComponent(){return &component;}};
 namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}
- bool HDR10PlusDVWholeSource(const float(&)[4],int width,int height){return width>0&&height>0;}
+ bool HDR10PlusDVWholeSource(const float(&)[4],int width,int height,bool){return width>0&&height>0;}
 }
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #include "utils/DVBridgeEdid.h"
@@ -140,7 +140,7 @@ int main(){
   struct Picture{Binding doviSourceBinding;long doviSourcePts=0;unsigned iFlags=0;std::string stereoMode;}sample;
   auto* picture=&sample;auto& caps=current;
   bool m_dvImportUsable=true;Binding m_dvImportBinding;unsigned m_dvImportGeneration=9;
-  struct{float crop[4]{};int source_width=3840,source_height=2160;}m_dvImportGeometry;
+  struct{float crop[4]{};int source_width=3840,source_height=2160;bool full_source_zoom=false;}m_dvImportGeometry;
   constexpr long AV_NOPTS_VALUE=-1;constexpr unsigned DVP_FLAG_INTERLACED=1;
   if(failure==0)m_dvImportUsable=false;
   if(failure==1)m_dvImportBinding.picture=2;

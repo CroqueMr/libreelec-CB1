@@ -56,7 +56,6 @@ dvbridge_dv_policy_status dvbridge_render_dv_reference_curve_reuse(dvbridge_rend
 void dvbridge_renderer_set_reference_el_source(dvbridge_renderer*,const cb1_master_el_source* el)
 {assert(el && !el->filter && !el->native_width && !el->native_height && !el->native_phase);}
 
-struct CRect {};
 struct CServiceBroker
 {
  struct DataCache { void SetVideoUpscaler(int, uint64_t) {} };
@@ -135,6 +134,10 @@ bool CDVBridgeGLES::Context::AsyncPreparation(uint64_t){return true;}
 void CDVBridgeGLES::Context::SetSpatialMethod(ESCALINGMETHOD,ESCALINGMETHOD,bool,uint64_t){}
 int CDVBridgeGLES::Context::Upscaler() const { return -1; }
 int KODI::VIDEO::UPSCALER::Get(int kodi) { return kodi; }
+bool KODI::VIDEO::UPSCALER::UseKodiZoom(float w,float h,float targetW,float targetH)
+{
+  return ZoomOnly(w,h,targetW,targetH,1.0f);
+}
 bool KODI::VIDEO::UPSCALER::ExternalSkipsMinorUpscaling(int) { return false; }
 std::optional<int> KODI::VIDEO::UPSCALER::RuleMethod(unsigned int,unsigned int) { return std::nullopt; }
 struct CDVBridgeGLES::PlayerLedCpu {

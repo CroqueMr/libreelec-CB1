@@ -41,7 +41,7 @@ namespace DVBRIDGE { uint64_t NextRevisionAfter(uint64_t value){return value+1;}
 struct Binding {uint64_t stream=1,picture=42,revision=7;bool operator==(const Binding&)const=default;};
 struct Layer {Binding binding;bool lease=true;int scalingMethod=0;};
 struct Geometry {int source_width=3840,source_height=2160,x=0,y=0,width=3840,height=2160;
- int target_width=3840,target_height=2160;float crop[4]{},placement[4]{};bool ignore_l5=false;};
+ int target_width=3840,target_height=2160;float crop[4]{},placement[4]{};bool ignore_l5=false,linear_zoom=false;};
 bool dvbridge_geometry_source(Geometry g,float crop[4]){
  if(g.crop[2] && g.crop[3])
   std::copy(std::begin(g.crop),std::end(g.crop),crop);
@@ -133,6 +133,8 @@ int main(){
  Admission target;target.geometry.target_width=1920;target.run();assert(!target.result);
  Admission crop;crop.geometry.crop[0]=1;crop.run();assert(!crop.result);
  Admission area;area.geometry.ignore_l5=true;area.run();assert(!area.result);
+ Admission zoom;zoom.geometry.linear_zoom=true;zoom.run();assert(!zoom.result);
+ Admission unzoom;unzoom.m_sourceGeometry.linear_zoom=true;unzoom.run();assert(!unzoom.result);
  Admission filter;filter.base.scalingMethod=1;filter.run();assert(!filter.result);
  Admission stream;stream.base.binding.stream=2;stream.run();assert(!stream.result);
  Admission lease;lease.base.lease=false;lease.run();assert(!lease.result);

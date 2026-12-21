@@ -111,6 +111,7 @@ int main(){
 #include <cassert>
 #include <cmath>
 struct CRect {float x1,y1,x2,y2;float Width()const{return x2-x1;}float Height()const{return y2-y1;}
+ bool operator==(const CRect&) const = default;
  void SetRect(float a,float b,float c,float d){x1=a;y1=b;x2=c;y2=d;}
  void Intersect(const CRect& r){x1=std::max(x1,r.x1);y1=std::max(y1,r.y1);x2=std::min(x2,r.x2);y2=std::min(y2,r.y2);} };
 struct Context {int GetWidth()const{return 1920;}int GetHeight()const{return 1080;}
@@ -122,16 +123,29 @@ struct CWinSystemGbmGLESContext { static bool ToneCurvePreviewActive(){return fa
 struct GUI {const GUI& GetWindowManager()const{return *this;}bool IsWindowActive(int)const{return false;}};
 struct CServiceBroker {static Window* GetWinSystem(){return &window;}
  static GUI* GetGUI(){assert(false);return nullptr;}};
-struct dvbridge_geometry{int source_width,source_height,x,y,width,height,target_width,target_height;float crop[4],placement[4];bool ignore_l5;};
+#include "dvbridge_core.h"
+struct CDisplaySettings {
+ static CDisplaySettings& GetInstance(){static CDisplaySettings display;return display;}
+ float zoom=1.35f;
+ float GetZoomAmount()const{return zoom;}
+};
 struct Test {int m_sourceWidth=1920,m_sourceHeight=800;struct {int m_Orientation=90;}m_videoSettings;
+ float left=0;
  CRect dest{-336,0,2256,1080};
- void GetVideoRect(CRect& s,CRect& d,CRect& v){s={0,0,float(m_sourceWidth),float(m_sourceHeight)};d=dest;v={0,0,1920,1080};}
+ void GetVideoRect(CRect& s,CRect& d,CRect& v){s={left,0,float(m_sourceWidth),float(m_sourceHeight)};d=dest;v={0,0,1920,1080};}
  dvbridge_geometry run() GEOMETRY
  bool rotation(unsigned int orientation)const GUARD
 };
 int main(){Test t;auto g=t.run();assert(g.x==0 && g.width==3840);
  assert(std::abs(g.crop[0]-248.88889f)<.001f && std::abs(g.crop[2]-1671.1111f)<.001f);
- t.dest={0,140,1920,940};window.w=2560;window.h=1440;g=t.run();
+ assert(g.full_source_zoom && !g.linear_zoom);
+ t.left=1;assert(!t.run().full_source_zoom);t.left=0;
+ // Reset can be requested while the previous picture is still being imported.
+ CDisplaySettings::GetInstance().zoom=1;assert(t.run().full_source_zoom);
+ t.dest={0,0,1920,1080};assert(!t.run().full_source_zoom);
+ t.dest={0,-15,1920,1065};assert(!t.run().full_source_zoom);
+ CDisplaySettings::GetInstance().zoom=1.35f;
+ t.dest={0,140,1920,940};window.w=2560;window.h=1440;g=t.run();assert(!g.full_source_zoom);
  assert(std::abs(g.placement[1]-186.66667f)<.001f && std::abs(g.placement[3]-1253.3333f)<.001f);
  assert(t.rotation(0));assert(!t.rotation(90) && !t.rotation(180) && !t.rotation(270));}
 '''.replace("GEOMETRY", geometry).replace("GUARD", guard))
