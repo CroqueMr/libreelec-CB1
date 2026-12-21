@@ -80,6 +80,9 @@ int main()
                 # dispatch must remain R1.3 native behavior while V2 profiles are bypassed.
                 self.assertIn("!m_dvRequested && KODI::VIDEO::UPSCALER::Enlarges(", filters)
                 self.assertIn("KODI::VIDEO::UPSCALER::Get(requested)", filters)
+                self.assertIn("!KODI::VIDEO::UPSCALER::UseKodiZoom(srcRect, dstRect)", filters)
+                self.assertIn("UseKodiZoom(m_sourceRect, m_destRect)", render)
+                self.assertIn("kodiZoom ? std::nullopt", render)
                 hook_start=render.index("const int preset =")
                 call_args = ", rejected" if backend == "GLES" else ""
                 hook_end=render.index(f"RenderShaderUpscaler({index}, method, rule{call_args})", hook_start)
@@ -91,6 +94,39 @@ int main()
                 filter_override=body(filters,filters[filter_start:filters.index("{",filter_start)])
                 self.assertNotIn("ProcessingTweaksActive()", filters[filter_start:filters.index("{",filter_start)] + filter_override)
                 self.assertIn("Supports(override)", filter_override)
+
+    def test_zoom_keeps_auto_shader_until_the_filter_changes(self):
+        for backend in ("GL", "GLES"):
+            with self.subTest(backend=backend):
+                renderer = (VIDEO_RENDERERS / f"LinuxRenderer{backend}.cpp").read_text()
+                filters = body(renderer, f"void CLinuxRenderer{backend}::UpdateVideoFilter()")
+                flag = "m_reloadShaders = true;"
+                selection = filters.index(flag, filters.index("m_scalingMethodGui == requested"))
+                resolved = filters.index(flag, filters.index("const ESCALINGMETHOD previousMethod"))
+                # Exercise the two renderer decisions without creating a graphics context.
+                def check(end):
+                    return filters[filters.rindex("if (", 0, end):end + len(flag)]
+                execute(r"""
+#include <cassert>
+enum Filter { Auto, Linear, Nearest };
+bool reload(Filter requested, Filter effective, bool cmsChanged=false, bool m_nonLinStretch=false) {
+  Filter m_scalingMethodGui=Auto, m_scalingMethod=Linear;
+  bool m_reloadShaders=false, nonLinStretchChanged=false;
+  SELECTION
+  const auto previousMethod=m_scalingMethod;
+  m_scalingMethod=effective;
+  RESOLVED
+  return m_reloadShaders;
+}
+int main() {
+  assert(!reload(Auto, Linear));
+  assert(reload(Linear, Linear));
+  assert(reload(Auto, Nearest));
+  CHECK_GL
+}
+""".replace("SELECTION", check(selection)).replace("RESOLVED", check(resolved))
+   .replace("CHECK_GL", "assert(reload(Auto, Linear, true)); assert(reload(Auto, Linear, false, true));"
+            if backend == "GL" else ""))
 
     def test_fsr1_is_opt_in_and_uses_kodi_multipass(self):
         self.assertIn("VS_SCALINGMETHOD_FSR1", self.option_filler())
@@ -214,6 +250,10 @@ int main() {
 
     def test_all_routes_keep_requested_shader_filter(self):
         renderer = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
+        for entry in ("PrepareFrame", "PrepareHDR10AIFrame", "PrepareCurveFrame"):
+            prepare = body(renderer, f"CDVBridgeGLES::FrameStatus CDVBridgeGLES::{entry}(")
+            self.assertIn("OutputScalingMethod(base, geometry)", prepare)
+            self.assertIn("m_context->SetSpatialMethod(", prepare)
         start = renderer.index("std::pair<ESCALINGMETHOD, ESCALINGMETHOD> OutputScalingMethod(")
         end = renderer.index("} // namespace", start)
         header = (VIDEO_RENDERERS / "UpscalerSettings.h").read_text()
@@ -235,6 +275,12 @@ namespace KODI::VIDEO::UPSCALER
 {
 int selected, selectedBelow=VS_SCALINGMETHOD_FSR1_RCAS, fallback=-1;
 bool byFolder=false;
+float zoom = 1.0f;
+bool manual = false;
+bool UseKodiZoom(float width, float height, float targetWidth, float targetHeight)
+{
+  return ZoomOnly(width, height, targetWidth, targetHeight, zoom) && !manual;
+}
 bool ExternalSkipsMinorUpscaling(int method) { return method == EXTERNAL_FIRST; }
 std::optional<int> folder;
 std::optional<int> RuleMethod(unsigned width, unsigned height)
@@ -278,6 +324,21 @@ int main()
     assert(OutputScalingMethod(layer, scaled).first == external);
     assert(OutputScalingMethod(layer, below).first == external);
     assert(OutputScalingMethod(layer, unscaled).first == VS_SCALINGMETHOD_LINEAR);
+  }
+  // Same cropped picture in native UHD and in a genuine 1080p to UHD upscale.
+  dvbridge_geometry crop{3840,2160,{498,280,3342,1880}, {0,0,3840,2160}};
+  dvbridge_geometry hdCrop{1920,1080,{249,140,1671,940}, {0,0,3840,2160}};
+  for (int automatic : {EXTERNAL_FIRST, EXTERNAL_LAST, int(VS_SCALINGMETHOD_FSRCNNX)})
+  {
+    selected = automatic;
+    zoom = 1.35f;
+    assert((OutputScalingMethod(layer, crop) == std::pair{VS_SCALINGMETHOD_LINEAR, VS_SCALINGMETHOD_MAX}));
+    assert(OutputScalingMethod(layer, hdCrop).first == automatic);
+    manual = true;
+    assert(OutputScalingMethod(layer, crop).first == automatic);
+    manual = false;
+    zoom = 1.0f;
+    assert(OutputScalingMethod(layer, crop).first == automatic);
   }
   auto minor = scaled;
   minor.placement[2] = 1924;

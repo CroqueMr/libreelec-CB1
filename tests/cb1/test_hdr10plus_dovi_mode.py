@@ -719,6 +719,11 @@ int main(){
  // Destination zoom is not an input: only source crop changes admission.
  crop[2]=3840;crop[3]=2160;assert(DVBRIDGE::HDR10PlusDVWholeSource(crop,3840,2160));
  crop[0]=1;assert(!DVBRIDGE::HDR10PlusDVWholeSource(crop,3840,2160));
+ float clipped[4]{498,280,3342,1880};
+ assert(!DVBRIDGE::HDR10PlusDVWholeSource(clipped,3840,2160));
+ assert(DVBRIDGE::HDR10PlusDVWholeSource(clipped,3840,2160,true));
+ clipped[2]=3841;assert(!DVBRIDGE::HDR10PlusDVWholeSource(clipped,3840,2160,true));
+ clipped[2]=498;assert(!DVBRIDGE::HDR10PlusDVWholeSource(clipped,3840,2160,true));
  for(int malformed=0;malformed<3;++malformed){
   *hdr=original;
   if(malformed==0)hdr->params[0].tone_mapping_flag=2;
@@ -980,6 +985,10 @@ int main(){
  ++window.m_dvImportBinding.picture;assert(!window.Caps(&picture).isHDR10Plus);
  window.m_dvImportBinding=picture.doviSourceBinding;
  window.m_dvImportGeometry.crop[0]=1;assert(!window.Caps(&picture).isHDR10Plus);
+ window.m_dvImportGeometry.crop[2]=15;window.m_dvImportGeometry.crop[3]=16;
+ window.m_dvImportGeometry.full_source_zoom=true;assert(window.Caps(&picture).isHDR10Plus);
+ window.m_dvImportGeometry.full_source_zoom=false;
+ window.m_dvImportGeometry.crop[2]=0;window.m_dvImportGeometry.crop[3]=0;
  window.m_dvImportGeometry.crop[0]=0;
  assert(select(current,caps).route==OutputRoute::Vanilla && LayerEligible(picture));
  Decoder decoder;AVCodecContext context{};context.opaque=&decoder;
