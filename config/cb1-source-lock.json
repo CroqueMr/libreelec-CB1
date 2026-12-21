@@ -743,7 +743,7 @@
     "tests/cb1/test_output_menu_recovery.py": "30e767bf60421583dfc62e1dd14caf4d5e7e2b6b9a3943e98e0c52a3e8ed0aec",
     "tests/cb1/test_output_supersession.py": "12d3364a43bbaef824a2b8647ccdcb3e026818f6f6d3bf706f2f63ebaa51c1a9",
     "tests/cb1/test_output_window_teardown.py": "9c2fdda1b29d61a114c9addeda331f53f87bd372001bea6fbf8af610e6a16660",
-    "tests/cb1/test_pascal_hdr10_scanout.py": "dab11676828f6f9c6f662f8328eab430df66f66ffb45830abd6d28ee511e0e61",
+    "tests/cb1/test_pascal_hdr10_scanout.py": "53050f833dfb9cb7219234422513ce7adee9bc16d9b6a283d9e90ab2c33b5774",
     "tests/cb1/test_pascal_native_hdr.py": "13b6fa77868d50567456ff682dec15b03899cfa610822e9bb562cc7a1eb0710d",
     "tests/cb1/test_pascal_packages.py": "efdfcc7b0060a4c1b7c097ba770dbcb7788dab38575fe327c100e40ba1d0bff9",
     "tests/cb1/test_paused_screensaver.py": "987890f7e214c42ce39783b43eadb4faf4cce3c1e6f50056addbb0bba985a1cc",
