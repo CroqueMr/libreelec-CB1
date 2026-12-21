@@ -54,6 +54,8 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <iostream>
 #include <mutex>
 #include "windowing/gbm/ModeChangeHold.h"
+#include "platform/posix/utils/FileHandle.h"
+#include "windowing/gbm/VideoFlipTiming.h"
 #include "windowing/gbm/TVLedEdidRecovery.h"
 #include <chrono>
 using KODI::WINDOWING::GBM::CTVLedEdidRecovery;
@@ -329,6 +331,8 @@ struct CPascalHDR10Scanout {
  }
 };
 struct CWinSystemGbmEGLContext:CWinSystemGbm {
+ KODI::WINDOWING::GBM::CVideoFlipTiming m_videoTiming;
+ KODI::UTILS::POSIX::CFileHandle m_videoTimingFence;
  enum class NativeLink @NATIVE_LINK@;
  NativeLink requested=NativeLink::Off,m_nativeLink=NativeLink::Off,m_priorNativeLink=NativeLink::Off;
  NativeLink NativeHDR10Link(const VideoPicture* picture)const{return picture?requested:NativeLink::Off;}
@@ -541,10 +545,16 @@ int main(){
   using Link=CWinSystemGbmEGLContext::NativeLink;
   pq.color_transfer=AVCOL_TRC_SMPTE2084;
   for(unsigned bits:{10u,12u,10u}){
+   constexpr uint64_t period=16666667;
+   native.m_videoTiming.Submitted(period,true,0,0,1,1);
+   native.m_videoTimingFence.attach(dup(STDERR_FILENO));
+   assert(native.m_videoTimingFence && native.m_videoTiming.EstimateMs(period,0)>0);
    native.requested=bits==10 ? Link::Packed422_10 : Link::Packed422;
    check(native.SetVideoOutput(&pq) && native.NativePacked422() &&
          native.m_packedHDR->bits==bits && native.m_nativeLinkPending,
          "the packed carrier follows every HDR10 precision change");
+   check(!native.m_videoTimingFence && native.m_videoTiming.EstimateMs(period,0)<0,
+         "a new output discards the preceding flip and latency history");
   }
   for(auto mode:{Link::Y444_12,Link::Packed422,Link::Y444_12}){
    native.requested=mode;

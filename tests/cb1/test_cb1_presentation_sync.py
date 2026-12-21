@@ -19,6 +19,7 @@ def shipped(relative):
 
 HARNESS = r'''
 #define HAVE_DVBRIDGE 1
+#include "windowing/gbm/VideoFlipTiming.h"
 #define CB1_HAS_HDR10_AI 1
 #include <cassert>
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
@@ -201,6 +202,54 @@ CHECK = r'''
 class CB1PresentationSyncTests(unittest.TestCase):
     def assertRuns(self, tests):
         result = run(CHECK + tests)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_native_24p60_with_one_and_two_refresh_render_costs(self):
+        # Feed back the selected PTS and the previous flip's completion. The
+        # next picture must be selected without knowing its completion time.
+        result = run(r"""
+ window.async=false;
+ window.gfx.refresh=60;
+ constexpr uint64_t period=16666667;
+ constexpr double frame=1e6/24;
+ for(int cost:{1,2}) {
+   CRenderManager r;
+   r.m_fps=24;
+   r.m_Queue[0].pts=-frame;
+   for(int i=1;i<8;i++)r.m_free.push_back(i);
+   KODI::WINDOWING::GBM::CVideoFlipTiming timing;
+   int next=0,pending=1,slot=0,previous=-1,last=-1,shortHold=0,longHold=0;
+   for(int i=0;i<240;++i){
+     while(!r.m_discard.empty()){r.m_free.push_back(r.m_discard.front());r.m_discard.pop_front();}
+     while(r.m_queued.size()<3){
+       int b=r.m_free.front();r.m_free.pop_front();
+       r.m_Queue[b].pts=next++*frame;r.m_queued.push_back(b);
+     }
+     g_nowNs=1000000000+slot*period+100000;
+     r.m_dvdClock.now=(slot-2)*double(period)/1000.+100.;
+     auto delay=timing.EstimateMs(period,g_nowNs);
+     window.gfx.latencyMs=delay<0?2*period/1e6:delay;
+     r.m_presentstep=PRESENT_READY;
+     r.PrepareNextRender();
+     const double pts=r.m_Queue[r.m_presentsource].pts;
+     bool fresh=r.m_presentstep==PRESENT_FLIP;
+     slot+=pending;
+     timing.Submitted(period,true,1000000000+slot*period,pts,1,1);
+     pending=fresh?cost:1;
+     if(!fresh)continue;
+     int target=slot+pending;
+     if(i>40) {
+       int hold=target-last;
+       if(hold==2)++shortHold;else if(hold==3)++longHold;else assert(false);
+       assert(std::abs(r.m_dvdClock.now+r.m_displayLatency-(target-2)*period/1000.)<200);
+     }
+     int index=std::lround(pts/frame);
+     assert(index==previous+1);
+     previous=index;last=target;
+   }
+   assert(shortHold>30 && std::abs(shortHold-longHold)<=1 && r.m_QueueSkip==0);
+ }
+""")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_matched_rate_shows_the_current_picture(self):
