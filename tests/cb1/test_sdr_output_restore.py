@@ -632,6 +632,7 @@ struct CDRMAtomic {
  void RecordGuiHDR(uint32_t blob,uint64_t){m_guiHDRBlob=blob;}
  bool m_sdrRestorePending=false,m_sdrRestoreFailed=false;
  bool m_commitFellBack=false,m_colorRangeTransition=false,m_lastPageBusy=false;
+ bool m_lastFlipNonBlocking=false;
  std::optional<uint64_t> m_sdrRestoreColorspace;
  int m_cb1TimingInput=-1;uint64_t m_cb1SubmittedNs=0;
  struct Failures {
@@ -649,7 +650,11 @@ struct CDRMAtomic {
  void ReportDVFailure(const char*,int){}void ReportDVCommit(const char*){}void ReportSignalState(){}
  bool inheritedHdr10Plus=false;
  unsigned initialVrrAttempts=0;
- bool PrepareHDR10Plus(int&,bool& bound){bound=inheritedHdr10Plus;return true;}
+ bool PrepareHDR10Plus(int& flags,bool& bound){
+  bound=inheritedHdr10Plus;
+  if(bound)flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
+  return true;
+ }
  bool TryCommitInitialVrr(int){++initialVrrAttempts;return false;}
  bool RemoveRejectedHDR10Plus(int&){return false;}
  void AcceptHDR10Plus(bool){assert(false);}
@@ -662,6 +667,23 @@ METHODS
 int main(int argc,char** argv){
  assert(argc==2);int scenario=std::stoi(argv[1]);
  CDRMAtomic drm;
+ if(scenario==36){
+  // The committed mode, not the initial request, determines queue depth.
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_NONBLOCK,true,false));
+  assert(drm.m_lastFlipNonBlocking);
+  rejectCommit=true;
+  assert(!drm.DrmAtomicCommit(42,0,true,false));
+  assert(drm.m_lastFlipNonBlocking);
+  rejectCommit=false;
+  assert(drm.DrmAtomicCommit(0,0,false,true));
+  assert(!drm.m_lastFlipNonBlocking);
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_NONBLOCK,true,false));
+  assert(drm.m_lastFlipNonBlocking);
+  drm.inheritedHdr10Plus=true;
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_NONBLOCK,true,false));
+  assert(!drm.m_lastFlipNonBlocking);
+  return 0;
+ }
  if(scenario>=31){
   // Replay the 4K23.976 native start and DV handoff on a depth-limited HDMI link.
   const bool handoff=scenario!=31;
@@ -874,7 +896,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(36):
+            for scenario in range(37):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
