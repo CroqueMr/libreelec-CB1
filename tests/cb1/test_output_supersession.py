@@ -448,6 +448,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  std::unique_ptr<int> m_reference444;
 
 
+ void TraceHDMI(bool){}
 bool StopDVBridgePlayback();bool HoldCB1Stop(){return false;}uint64_t m_masterFramePeriodNs=0,m_previousSourceStream=0;bool m_continuousFrameEligible=false;double m_previousSourcePts=0;
  bool SupportsDVOutputMode(){return modeOK;}
  struct LldvStatus{bool currentTiming;};

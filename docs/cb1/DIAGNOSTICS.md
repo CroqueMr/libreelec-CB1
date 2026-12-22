@@ -1,13 +1,50 @@
 # Playback diagnostics
 
 Set **CB1 log detail** under **Settings → System → Logging** at Standard level or
-higher. **Enhanced** is the default and keeps the existing CB1 diagnostics.
+higher. **Beta extensive** is the default. It includes **Enhanced** diagnostics
+and render queue details on buffer timeouts.
 **Normal** keeps warnings, errors, output selections, fallbacks and key playback
 events, while reducing renderer counters, periodic health reports and other
 diagnostic detail. The setting takes effect immediately and is independent of
 Kodi's debug and component logging settings.
 
 `DVBRIDGE_DIAGNOSTICS=0` disables the supplement for developer builds.
+
+## Black screen after stopping playback
+
+Use **Enhanced** or **Beta extensive**. Play the affected file once, stop it,
+then leave the menu idle for at least six seconds before collecting Kodi's log.
+Keep the TV on the same input. Include the menu output format, the refresh rate
+setting and whether the display still indicated Dolby Vision. Debug logging is
+optional.
+
+Group the `CB1 HDMI transition` records by `session`. The GBM renderer takes
+up to five snapshots per playback, outside the ordinary line budget.
+
+| Phase | Observation |
+| --- | --- |
+| `before` | First render tick on opening the file |
+| `video` | First accepted video presentation |
+| `stop` | First render-side observation of playback ending |
+| `menu-1s`, `menu-5s` | First ticks at least one and five seconds after output returns to the GUI |
+| `restore-timeout` | Restoration still pending after five seconds, if render ticks continue |
+
+A new file supersedes pending observations. A seek does not restart them.
+**Normal** retains the final summary and reports anomalies during recovery.
+
+Check the connector, EDID blob, link, CRTC, active mode and HDR/DV state
+together. An EDID blob ID can change when identical data is republished.
+`gui` is the effective GUI choice and `requested_gui` is the saved preference.
+An active DV signal is expected on a DV menu. The SDR menu checks flag
+residual DV or HDR state. On NVIDIA, `nv_vsif_kind` describes the exposed
+metadata blob. Native LLDV can use `active_lldv` without that blob.
+
+`max_bpc` is a ceiling. `source=readback` identifies driver readback and
+`source=programmed` identifies the programmed output. Missing properties stay
+explicit. These observations describe the host. A TV can still show a black
+screen even if all reported properties have returned to their menu values.
+
+## Playback stutter
 
 To investigate playback stutter when an overlay opens, select **Enhanced** and
 enable Kodi's **Enable debug logging** under **Settings → System → Logging**.

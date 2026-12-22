@@ -147,6 +147,7 @@ struct Window{
  bool EndDVBridge(){++restores;if(!restore)return false;m_dvState.Restored();return true;}
  void AnnounceCB1Mode(bool){}void CompleteCB1Mode(bool,bool){}
  void CompleteCB1ConnectorRestore(){}void PublishVideoSource(bool,const std::shared_ptr<int>&){}
+ struct { unsigned frames=0;void Presented(){++frames;} } m_hdmiTrace;
  void SetColorimetry(const Picture*p,bool=false){m_queuedColorspace=p?9:0;
   auto drm=std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);drm->AddProperty(drm.get(),"Colorspace",*m_queuedColorspace);}
  bool SetHDR(const Picture*p){m_queuedHdrMetadata=p?12:0;
@@ -386,6 +387,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  unsigned outputRefused=0;
  bool CompleteDVOutputSurface(bool){if(!surfaceOK)return false;surfacePending=false;return true;}
  void PublishVideoSource(bool,int){}
+ struct { unsigned frames=0;void Presented(){++frames;} } m_hdmiTrace;
  bool FlipDVBridgePage(CDVBridgeState&,bool,bool,bool,void*){return false;}
  void SetColorimetry(const VideoPicture* picture,bool=false){if(!picture)++colorClears;}
  bool SetHDR(const VideoPicture* picture){if(!picture){++hdrClears;
@@ -398,6 +400,7 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext{
  bool PrepareOrdinaryDVOutput(const VideoPicture* picture) STAGE
  bool HoldCB1Stop(){return false;}bool HasPendingDVOutputSurface(){return surfacePending;}
  bool SetVideoOutput(const VideoPicture*){if(outputRefused){--outputRefused;return false;}m_dvState.captured=false;return true;}
+ void TraceHDMI(bool){}
  bool StopDVBridgePlayback() @STOP_BODY@
  // GPU/EGL retirement does not itself perform the native SDR request.
  bool EndDVBridge(){if(!endOK)return false;m_dvState.Restored();return true;}
@@ -417,6 +420,7 @@ int main(){
  window.Present(true);
  assert(!window.m_dvOrdinaryFrame && !window.m_dvStopPending && !drm->pending && drm->commits==3);
  assert(window.m_dvState.stages==3);
+ assert(window.m_hdmiTrace.frames==0); // Restoring the GUI is not a video presentation.
  assert(DVBRIDGE::PlaybackNotification::accepted==1);
  // A temporary ordinary frame must restore normally without reporting a fallback
  // while the selected processing route is still being probed.
