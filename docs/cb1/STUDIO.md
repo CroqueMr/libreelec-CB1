@@ -1,6 +1,6 @@
 # CB1 Studio
 
-This guide follows the [R2.2.1 source integration](SOURCES.md).
+This guide follows the [R2.2.2 source integration](SOURCES.md).
 
 CB1 Studio is the browser interface for configuring picture processing in LibreELEC × CB1. Kodi owns playback, saved profiles and display output. The browser connects to the Kodi device on your network.
 
