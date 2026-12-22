@@ -587,7 +587,7 @@ struct CDRMPropertyBlob {
 struct Request {
  std::map<Object*,std::map<std::string,uint64_t>> values;
  std::optional<drmModeModeInfo> signalMode;std::optional<bool> hdr10plus;
- std::optional<uint64_t> requestedDV;bool hdr10plusRequired{},sdrRestore=false,allowNativeHDR10Fallback{};
+ std::optional<uint64_t> requestedDV;bool hdr10plusRequired{},sdrRestore=false,allowNativeHDR10Fallback{},nativeHDR10CTA{};
  static inline bool rejectFramebuffer=false;
  Request* Get(){return this;}
  bool AddProperty(Object* object,const char* name,uint64_t value){
@@ -628,6 +628,7 @@ struct CDRMAtomic {
  Object* m_connector=&connector;Object* m_crtc=&crtc;Object* m_old_crtc=nullptr;
  Object* m_gui_plane=&plane;Object* m_video_plane=nullptr;
  std::vector<std::unique_ptr<Object>> m_planes;
+ bool m_committedNativeHDR10CTA{};
  drmModeModeInfo mode{},m_committedMode{};drmModeModeInfo* m_mode=&mode;
  unsigned m_width=3840,m_height=2160;int m_fd=1,m_inFenceFd=-1,m_outFenceFd=-1;
  bool m_dvRestoring=false,m_dvActivating=false,m_active=true,m_propertyFailure=false;
