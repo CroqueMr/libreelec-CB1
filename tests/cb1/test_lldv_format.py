@@ -623,7 +623,7 @@ int main()
             subprocess.run([binary], check=True)
 
     def test_resolution_prefers_an_unrefused_exact_kodi_mode(self):
-        from test_native_video_source import body
+        from test_native_video_source import SELECTOR_PICTURE, body
         from test_process_info_metadata import run
 
         kodi = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
@@ -665,15 +665,7 @@ struct CDisplaySettings
 };
 enum class StreamHdrType {HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS,
                            HDR_TYPE_HLG, HDR_TYPE_DOLBYVISION};
-struct VideoPicture
-{
-  struct {unsigned profile{};bool p20Dolby=false;} doviSourceInfo;
-  struct Epoch {int id=1;bool Valid() const {return id>0;}
-                bool operator==(const Epoch&) const=default;} doviSourceBinding;
-  struct {Epoch Binding() const{return {};} const void* Data() const{return this;}} doviMetadata;
-  std::string stereoMode;
-  StreamHdrType hdrType{};
-};
+@PICTURE@
 namespace DVBRIDGE
 {
 enum class OutputMode {PlayerLed, Disabled};
@@ -790,7 +782,7 @@ int main()
   movie.stereoMode="left_right";
   assert(!window.Choose(film,true,&movie));
 }
-'''.replace('WANTS_BODY', wants).replace('CHOOSE_BODY', choose).replace('REASON_BODY', reason).replace('FALLBACK_BODY', fallback)
+'''.replace('@PICTURE@', SELECTOR_PICTURE).replace('WANTS_BODY', wants).replace('CHOOSE_BODY', choose).replace('REASON_BODY', reason).replace('FALLBACK_BODY', fallback)
         if 'sourceRateTooHigh' in fallback:
             program = program.replace(
                 '  assert(!window.PlayerLedStartupHDR10Resolution(4,0));',

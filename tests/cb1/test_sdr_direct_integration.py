@@ -47,7 +47,7 @@ class SDRDirectIntegration(unittest.TestCase):
         # The Generic fixture exercises CB1 source ownership without native RPU export.
         native_export = decoded.find('  pVideoPicture->doviRpu.reset();')
         if native_export != -1:
-            metadata_owner = decoded.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)\n  {', native_export)
+            metadata_owner = decoded.index('  if (p20 || pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)\n  {', native_export)
             decoded = decoded[:native_export] + decoded[metadata_owner:]
         start = producer.index('  layer.lease=buffer.doviSourcePicture;')
         layer_copy = '''

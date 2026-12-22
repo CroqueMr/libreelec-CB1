@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_native_video_source import TREE, body
+from test_native_video_source import SELECTOR_PICTURE, TREE, body
 
 
 class HDR10LinkDepthTests(unittest.TestCase):
@@ -80,7 +80,9 @@ int main(){
     def test_startup_rejects_depth_before_timing_and_audio_setup(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoPlayer.cpp').read_text()
         video = body(source, 'bool CVideoPlayer::OpenVideoStream(')
-        guard = body(video, 'if (window && (mode == DVBRIDGE_MODE_HDR10_BASIC')
+        guard = body(video, 'if (!p20 && window && (mode == DVBRIDGE_MODE_HDR10_BASIC')
+        self.assertIn('window->GetDVOutputCapabilities(nullptr, true).HDR10DepthLimited()', video)
+        self.assertIn('OutputReason::HDR10LinkDepthTooLow', guard)
         self.assertLess(video.index(guard), video.index('SetVideoResolution('))
         self.assertIn('m_errorDetail = CDVPlaybackInfo::ReasonLabel(reason);', guard)
         self.assertIn('m_bAbortRequest = true;', guard)
@@ -106,6 +108,7 @@ int main(){
 #include <string>
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
 #include "utils/SDROutputGamut.h"
 extern "C" {
 #include "dvbridge_policy.h"
@@ -132,10 +135,7 @@ namespace DVBRIDGE { uint64_t NextRevision() { return 1; } }
 @SETTINGS@
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,
                           HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
-struct VideoPicture {
-  struct {unsigned profile{};} doviSourceInfo;
-  StreamHdrType hdrType{};
-};
+@PICTURE@
 @SELECTION@
 int main()
 {
@@ -172,6 +172,7 @@ int main()
 '''
         program = program.replace('@INFO@', info).replace('@SETTINGS@', '\n'.join(
             line for line in settings.splitlines() if not line.startswith('#include')))
+        program = program.replace('@PICTURE@', SELECTOR_PICTURE)
         program = program.replace('@SELECTION@', '\n'.join(
             line for line in selection.splitlines() if not line.startswith('#include')))
         with tempfile.TemporaryDirectory() as directory:

@@ -227,6 +227,7 @@ bool dvbridge_fel_has_enhancement(Fel*) { return true; }
 bool dvbridge_fel_drain(Fel*,const char**) { return true; }
 bool dvbridge_fel_recovering(const Fel*) { return false; }
 struct VideoPicture {
+  struct {bool p20Invalid=false;} doviSourceInfo;
   StreamHdrType hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;
   int pts=0;
   struct Proof { bool HDR10PlusIsPrimary() const { return true; } };
@@ -322,6 +323,14 @@ int main() {
   assert(refused.Picture(&out)==VC_PICTURE && out.pts==1);
   assert(!refused.m_dvVideoWindow && !refused.m_dvLayerEpoch && !refused.m_dvNativeOutput);
   assert(!refused.m_rejectDVDevice && !refused.m_dvFel);
+  Manager invalid;
+  invalid.m_dvFel.reset();
+  invalid.required=false;
+  invalid.m_hints.preferHybridHDR10Plus=false;
+  invalid.sequence={{VC_PICTURE}};
+  VideoPicture ipt;
+  ipt.doviSourceInfo.p20Invalid=true;
+  assert(invalid.Picture(&ipt)==VC_ERROR);
   Manager blFails;
   blFails.sequence={{VC_FATAL}};
   assert(blFails.Picture(&out)==VC_FATAL && blFails.reads==1);
