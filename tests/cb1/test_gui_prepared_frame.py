@@ -25,7 +25,7 @@ struct CRenderSystemGLES {
   bool BeginRender() { ++guiPasses; return true; }
 };
 struct CWinSystemGbmGLESContext : CRenderSystemGLES {
-  struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+  struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativePairReady=true, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
   std::optional<int> m_nativeStudioPeak=1;
  bool m_cb1FramePending=true,m_dvFrame=true,kmsPending=true;
   bool m_guiCacheValid=true;
@@ -48,7 +48,7 @@ int main() {
   CWinSystemGbmGLESContext window;
   // The old KMS page still holds the queue; the next prepared picture owns its GUI.
   assert(!window.BeginRender());
-  assert(!window.m_nativeStudioPeak);
+  assert(!window.m_nativeStudioPeak && !window.m_nativePairReady);
   assert(window.guiPasses==0 && window.submitted==0 && window.ordinaryPasses==0);
   window.kmsPending=false;
   const bool draw=window.BeginRender();
@@ -63,7 +63,7 @@ int main() {
   // Ordinary rendering does not submit or wait for a CB1 frame.
   CWinSystemGbmGLESContext ordinary;
   ordinary.m_cb1FramePending=ordinary.m_dvFrame=false;
-  assert(ordinary.BeginRender() && ordinary.submitted==0);
+  assert(ordinary.BeginRender() && ordinary.submitted==0 && !ordinary.m_nativePairReady);
   // An unfinished GPU preparation may continue through the normal render pass.
   CWinSystemGbmGLESContext preparing;
   preparing.m_dvFrame=false;

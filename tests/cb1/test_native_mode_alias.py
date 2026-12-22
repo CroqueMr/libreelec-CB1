@@ -68,8 +68,8 @@ struct CDRMUtils {
  const drmModeModeInfo* GetDVTransportMode() const ALIAS
 };
 struct Atomic:CDRMUtils {
- struct Request{std::optional<uint64_t> requestedDV;}request;
- Request* m_req=&request;bool m_dvRestoring=false;drmModeModeInfo m_committedMode{};
+ struct Request{std::optional<uint64_t> requestedDV;bool nativeHDR10CTA{};}request;
+ Request* m_req=&request;bool m_dvRestoring=false,m_committedNativeHDR10CTA=false;drmModeModeInfo m_committedMode{};
  bool IsSelectedModeCommitted() const COMMITTED
  const drmModeModeInfo* Select(bool strict,int&flags){SELECTION return mode;}
  int Flags(bool m_need_modeset,bool m_dvActivating,bool restore,bool asynchronous){FLAGS return flags;}
@@ -131,6 +131,19 @@ int main(){
  a.m_committedMode=*a.m_mode;a.connector.dv=0;a.request.requestedDV.reset();
  a.m_dvRestoring=false;assert(a.IsSelectedModeCommitted());
  flags=0;assert(a.Select(false,flags)==a.m_mode && flags==0);
+ a.request.nativeHDR10CTA=true;
+ const auto* native=a.Select(false,flags);
+ assert(native==&a.connector.modes[1] && (flags & DRM_MODE_ATOMIC_ALLOW_MODESET));
+ assert(a.m_mode==&a.connector.modes[0] && a.request.nativeHDR10CTA);
+ a.m_committedMode=*native;
+ assert(!a.IsSelectedModeCommitted());
+ a.m_committedNativeHDR10CTA=true;
+ assert(a.IsSelectedModeCommitted());
+ a.request.nativeHDR10CTA=false;flags=0;
+ assert(a.Select(false,flags)==a.m_mode && flags==0);
+ a.connector.modes[1].clock=148352;
+ a.request.nativeHDR10CTA=true;
+ assert(a.Select(false,flags)==a.m_mode && !a.request.nativeHDR10CTA && flags==0);
 }
 '''.replace('HELPERS',helpers).replace('METHOD',method).replace('ALIAS',alias).replace('COMMITTED',committed).replace('SELECTION',selection).replace('FLAGS',flags)
         with tempfile.TemporaryDirectory() as directory:
