@@ -186,7 +186,7 @@ struct VideoPicture{
  std::shared_ptr<SourceSideData> sourceSideData;
 int64_t doviSourcePts=1,doviPairPts=AV_NOPTS_VALUE;Metadata doviMetadata;unsigned iFlags=0;
  int doviSourceBinding=1;
- struct {bool frameRpu=false;} doviSourceInfo;
+ struct {bool frameRpu=false,p20Invalid=false;} doviSourceInfo;
  std::shared_ptr<AVFrame>doviEnhancement;int doviEnhancementBinding=0;
  void Reset(){}void CopyRef(const VideoPicture&v){*this=v;}};
 struct Context{Buffer* hw_frames_ctx=nullptr;};
@@ -340,6 +340,11 @@ int main(){
  assert(wait.GetPicture(&out)==CDVDVideoCodec::VC_BUFFER);
  CDVDVideoCodecFFmpeg vanilla;vanilla.m_dvFel.reset();vanilla.baseResult=CDVDVideoCodec::VC_ERROR;
  assert(vanilla.GetPicture(&out)==CDVDVideoCodec::VC_ERROR);
+ vanilla.baseResult=CDVDVideoCodec::VC_PICTURE;
+ out.doviSourceInfo.p20Invalid=true;
+ assert(vanilla.GetPicture(&out)==CDVDVideoCodec::VC_ERROR);
+ out.doviSourceInfo.p20Invalid=false;
+ assert(vanilla.GetPicture(&out)==CDVDVideoCodec::VC_PICTURE);
 }
 '''.replace('@@NATIVE@@',native).replace('@@CONTROL@@',control)
         self.compile_run(program)

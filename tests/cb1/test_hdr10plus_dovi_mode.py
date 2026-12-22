@@ -886,7 +886,11 @@ PLAYER_LED_SELECTOR
 OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,const OutputCapabilities& caps) EXPANSION
 OutputSelection select(const OutputPreferences& preferences,const OutputCapabilities& caps) SELECTOR
 }
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
+enum class RenderStereoMode {OFF, MONO, SPLIT_VERTICAL};
 struct Picture {
+ struct {DVBRIDGE::SourceBinding Binding()const{return {5,6,7};}
+         const char* Data() const {return "dv";}} doviMetadata;
  bool hdr10AIMemoryLimited=false;
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  StreamHdrType hdrTypeAlt=StreamHdrType::HDR_TYPE_NONE;
@@ -901,6 +905,9 @@ struct Picture {
 };
 namespace DVBRIDGE { bool IsSDRExpansionSource(const Picture&){return false;} }
 struct Window {
+ RenderStereoMode stereo=RenderStereoMode::OFF;
+ Window& GetGfxContext(){return *this;}
+ RenderStereoMode GetStereoMode() const{return stereo;}
  bool m_dvImportUsable=false;DVBRIDGE::SourceBinding m_dvImportBinding{};
  uint64_t m_dvImportGeneration=0;
  dvbridge_geometry m_dvImportGeometry{};
@@ -973,6 +980,18 @@ int main(){
  Window window;window.base.generation=17;
  window.base.sourceKnown=window.base.processingKnown=window.base.nativeDV=window.base.hdr10=true;
  for(auto& mode:window.base.hdr10Processing)mode={true,OutputReason::None};
+ {
+  Picture mv;mv.hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;
+  mv.doviSourceInfo.profile=20;mv.doviSourceInfo.p20Dolby=true;
+  window.stereo=RenderStereoMode::SPLIT_VERTICAL;
+  auto stereo=window.Caps(&mv);
+  assert(stereo.stereoSource && !stereo.nativeDV && !stereo.playerLed);
+  window.stereo=RenderStereoMode::MONO;
+  mv.doviSourceInfo.frameRate=48;
+  auto mono=window.Caps(&mv);
+  assert(!mono.stereoSource && !mono.playerLed && mono.lldvUnavailableLabel==41212);
+  window.stereo=RenderStereoMode::OFF;
+ }
  // Native presentation publishes identity/geometry before any AI mode is selected.
  assert(current.hdr10Source==HDR10SourceMode::Native);
  assert(!window.Caps(&picture).isHDR10Plus);

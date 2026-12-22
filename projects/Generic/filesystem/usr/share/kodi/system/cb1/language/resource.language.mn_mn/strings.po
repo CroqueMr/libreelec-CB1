@@ -1589,7 +1589,7 @@ msgstr "Ханалтын зураглал"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Дэлгэцэд дамжуулах контейнер"
+msgstr "GPU буферийн формат"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Автомат · 10 битийг илүүд үзнэ"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Үр ашигтай бит"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Зүүн нүд"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Баруун нүд"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Холболт"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Нарийвчлал"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Дэмждэггүй формат"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -10,6 +10,7 @@
 LibreELEC × CB1 is a Linux x86 build that brings high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
 
 - **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
+- **[Dolby Vision Profile 20 in 2D](docs/cb1/3D.md#dolby-vision-profile-20).** Play a single view through TV-led Dolby Vision or LLDV with compatible source metadata and an eligible display.
 - **Dolby Vision Master Reference.** TV-led playback with full FEL reconstruction on compatible displays. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
 - **Dolby Vision rendering for HDR10 displays.** Full FEL reconstruction and HDR10 calibrated to your display’s peak brightness, black level and gamut.
 - **HDR10+ dynamic metadata.** Native HDR10+, Dolby Vision to HDR10+ conversion, and HDR10+ scene data for Dolby Vision output.

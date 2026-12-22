@@ -1589,7 +1589,7 @@ msgstr "饱和度映射"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "扫描输出容器"
+msgstr "GPU 缓冲区格式"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "自动 · 优先 10 位"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "有效位数"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "左眼"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "右眼"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "连接"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · 精度"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · 不支持此格式"
 
 msgctxt "#42656"
 msgid "SDR Native"

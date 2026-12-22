@@ -1589,7 +1589,7 @@ msgstr "Відображення насиченості"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Контейнер розгортки"
+msgstr "Формат буфера GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Авто · пріоритет 10 біт"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Корисні біти"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Ліве око"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Праве око"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "З’єднання"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Точність"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Непідтримуваний формат"
 
 msgctxt "#42656"
 msgid "SDR Native"

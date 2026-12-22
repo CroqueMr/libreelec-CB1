@@ -42,7 +42,13 @@ struct GUI {Windows windows;Windows& GetWindowManager(){return windows;}};
 struct Settings {int GetSettings(){return 0;}};
 struct Resources {int GetLocalizeStrings(){return 0;}};
 struct SourceFrame {StreamHdrType primary; StreamHdrType PrimaryType(StreamHdrType) const{return primary;}};
-struct SourceCache {std::shared_ptr<SourceFrame> frame; auto GetVideoSourceSideDataSnapshot(){return frame;}};
+struct SourceCache {
+ std::shared_ptr<SourceFrame> frame;
+ struct {unsigned profile{};bool multiview{},packedViews{},outputType{};uint64_t informationGeneration{};} info;
+ auto GetVideoSourceSideDataSnapshot(){return frame;}
+ auto GetVideoProcessingInfo(){return info;}
+ uint64_t GetVideoProcessingGeneration(){return 9;}
+};
 struct CServiceBroker {
  static SourceCache& GetDataCacheCore(){static SourceCache value;return value;}
  static Components& GetAppComponents(){static Components value;return value;}
@@ -96,6 +102,17 @@ int main(){
  player->info={false,H::HDR_TYPE_NONE,""};assert(!CDVPlaybackModes::ShowMenu());
  player->info={true,H::HDR_TYPE_NONE,"left_right"};assert(!CDVPlaybackModes::ShowMenu());
  player->info={true,H::HDR_TYPE_DOLBYVISION,"left_right"};assert(!CDVPlaybackModes::ShowMenu());
+ // Kodi may still describe a stereo source after accepting a single P20 view.
+ auto& info=CServiceBroker::GetDataCacheCore().info;
+ info={20,true,false,true,9};
+ assert(CDVPlaybackModes::SourceType()==H::HDR_TYPE_DOLBYVISION);
+ assert(CDVPlaybackModes::ShowMenu());
+ info.packedViews=true;assert(!CDVPlaybackModes::ShowMenu());
+ info={20,true,false,true,8};assert(!CDVPlaybackModes::ShowMenu());
+ info={20,true,false,false,9};assert(!CDVPlaybackModes::ShowMenu());
+ info={20,false,false,true,9};assert(!CDVPlaybackModes::ShowMenu());
+ info={7,true,false,true,9};assert(!CDVPlaybackModes::ShowMenu());
+ info={};
  player->info={false,H::HDR_TYPE_DOLBYVISION,""};assert(!CDVPlaybackModes::ShowMenu());
  player->info.valid=true;player->active=false;assert(!CDVPlaybackModes::ShowMenu());
  player->active=true;CDVPlaybackModes::enabled=false;assert(!CDVPlaybackModes::ShowMenu());

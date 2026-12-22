@@ -1589,7 +1589,7 @@ msgstr "Ánh xạ độ bão hòa"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Khung chứa quét xuất"
+msgstr "Định dạng bộ đệm GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Tự động · ưu tiên 10 bit"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Bit hữu hiệu"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Mắt trái"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Mắt phải"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Kết nối"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Độ chính xác"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Định dạng không được hỗ trợ"
 
 msgctxt "#42656"
 msgid "SDR Native"

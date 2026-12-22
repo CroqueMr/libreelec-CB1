@@ -13,7 +13,9 @@ class OrdinaryHDRHandoff(unittest.TestCase):
         self.assertIn("m_dvOrdinaryHDR = SetHDR(picture);", prepared)
         self.assertIn("SetGuiCompositing(m_dvOrdinaryHDR && picture", prepared)
         state = body(header, "std::optional<bool> PreparedOrdinaryHDR()")
-        start = renderer.index("if (!window || !window->PrepareRendererFrame(picture, m_dvRequested))")
+        start = renderer.index("else if (!window->PrepareRendererFrame(picture, m_dvRequested))")
+        self.assertIn("if (!window)\n      return false;", renderer[:start])
+        self.assertIn("!window->PrepareRendererFrame(signal, m_dvRequested) || m_dvRequested", renderer[:start])
         start = renderer.index("return false;", start) + len("return false;")
         end = renderer.index("if (m_dvRequested && window->IsHdrComposite()", start)
         handoff = renderer[start:end]

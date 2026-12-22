@@ -1589,7 +1589,7 @@ msgstr "Mapeo de saturación"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Contenedor de scanout"
+msgstr "Formato del búfer de la GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Auto · preferir 10 bits"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Bits útiles"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Ojo izquierdo"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Ojo derecho"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Conexión"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Precisión"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Formato no compatible"
 
 msgctxt "#42656"
 msgid "SDR Native"

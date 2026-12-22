@@ -230,13 +230,15 @@ int main(){using D=HDR10AISource::Decision;std::vector<CDVBridgeGLES::Layer> que
         execute(r'''
 #include <cassert>
 #include <mutex>
+#include <string>
 #define CB1_HAS_HDR10_AI
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
 constexpr int DVBRIDGE_MODE_MASTER_REFERENCE=5,DVBRIDGE_MODE_STANDARD=1,DVBRIDGE_MODE_SDR=7,DVBRIDGE_MODE_PLAYER_LED=8,DVBRIDGE_MODE_HDR10_EXPERT=3;
 namespace DVBRIDGE {
 enum class OutputRoute{Vanilla,NativeDV,HDR10};enum class OutputReason{None,ActivationFailed,ProcessingPending};
 enum class HDR10SourceMode{ReferenceDV,HDR10PlusDV};
 struct Binding{int stream=1,revision=2;bool Valid()const{return true;}bool operator==(const Binding&)const=default;};
-struct OutputCapabilities{bool nativeDV=true,hdr10=true,isHDR10=false,isHLG=false,isDV=true,hdr10PlusSource=false;
+struct OutputCapabilities{bool stereoSource=false,nativeDV=true,hdr10=true,isHDR10=false,isHLG=false,isDV=true,hdr10PlusSource=false;
  struct{bool usable=true;OutputReason reason{};}processing[9];};
 struct OutputPreferences{int revision=3;bool allowMasterFallback=true,hdr10Reference42212=false,hdr10Reference44412=false;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
 struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};unsigned hdr10Reference42212{};bool hdr10Reference44412{};};
@@ -246,8 +248,9 @@ using SourceBinding=Binding;
 enum class StreamHdrType { HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS, HDR_TYPE_DOLBYVISION };
 struct VideoPicture {
  DVBRIDGE::Binding doviSourceBinding;
- struct{DVBRIDGE::Binding Binding()const{return {};}}doviMetadata;
- struct{unsigned profile=7;}doviSourceInfo;
+ struct{DVBRIDGE::Binding Binding()const{return {};}const void* Data()const{return this;}}doviMetadata;
+ struct{unsigned profile=7;bool p20Dolby=false;}doviSourceInfo;
+ std::string stereoMode;
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;
 };
 CURVE_ADMISSION
@@ -266,6 +269,14 @@ int main(){Window w;VideoPicture picture;DVBRIDGE::OutputPreferences preferences
  auto selected=w.Select(&picture,preferences,caps);assert(selected.policy.mode==DVBRIDGE_MODE_MASTER_REFERENCE);
  picture.doviSourceInfo.profile=20;
  selected=w.Select(&picture,preferences,caps);assert(selected.route==DVBRIDGE::OutputRoute::Vanilla);
+ picture.doviSourceInfo.p20Dolby=true;
+ assert(w.Select(&picture,preferences,caps).route==DVBRIDGE::OutputRoute::NativeDV);
+ caps.stereoSource=true;
+ assert(w.Select(&picture,preferences,caps).route==DVBRIDGE::OutputRoute::Vanilla);
+ caps.stereoSource=false;
+ ++picture.doviSourceBinding.revision;
+ assert(w.Select(&picture,preferences,caps).route==DVBRIDGE::OutputRoute::Vanilla);
+ --picture.doviSourceBinding.revision;
  caps.isHDR10=caps.hdr10PlusSource=true;caps.isDV=false;
  picture.doviSourceInfo.profile=0;picture.hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  selected=w.Select(&picture,preferences,caps);

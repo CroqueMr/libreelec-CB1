@@ -58,7 +58,8 @@ assert.equal(playbackRoute('SDR','SDR'),'SDR → SDR');
 assert.equal(playbackRoute('Dolby Vision','Unavailable'),'');
 const js=fs.readFileSync(file,'utf8');
 assert.match(js,/group.key==='output-formats'/);
-assert.match(js,/signal\.committedGamut/);
+assert.match(js,/signal\.linkGamut/);
+assert.match(js,/field\('Scanout container',signal\.scanout\)/);
 assert.match(js,/EDID chromaticity/);
 assert.match(js,/Curve adjustments/);
 assert.match(html,/Adjustments only/);
@@ -81,6 +82,47 @@ assert.match(js,/class="frame-peak-tag"/);
 assert.doesNotMatch(html,/frame-peak-readout|legend-base/);
 assert.match(js,/\['dolby','defaults','outputs'\]\.includes\(key\)/);
 
+// Compatibility frames have no editable receipt. The signal follows the
+// presented eye across seeks and is cleared on a stop or title change.
+{
+  const elements=new Map(), state={player:{playing:true,serial:4}};
+  const $=key=>{
+    assert.ok(html.includes('id="'+key+'"'),key);
+    if(!elements.has(key))elements.set(key,{dataset:{}});
+    return elements.get(key);
+  };
+  const labels=js.slice(js.indexOf('function playbackRoute('),js.indexOf('const esc=v=>'));
+  const panel=js.slice(js.indexOf('  function presentedSignal('),js.indexOf('  async function refreshCircuits('));
+  const draw=new Function('state','$',labels+
+    "let onscreenSignal=null,presentedPlayback=null;"+
+    "const t=x=>x==='Left eye'?'Œil gauche':x,nativeText=(id,x)=>x,languageTag='fr-FR';"+
+    "const equalId=(a,b)=>a===b,controlBusy=()=>false,playbackOpen=()=>false;"+
+    "const live=null,circuitChoices=null,circuit=()=>null,presentedChoice=()=>null;"+
+    "const circuitFeedback='',page='profiles',playbackSection='',setPlaybackOptions=()=>{};"+
+    panel+'return renderCircuits;')(state,$);
+  state.videoInfo={input:{format:'Dolby Vision',profile:20,profileDetail:'20.0',readOnly:true,
+    multiview:true,eye:'L',transfer:'IPT-PQc2'},output:{format:'HDR10',fallbackLabel:40846}};
+  draw();
+  assert.equal($('playback-view-value').textContent,'P20.0 · 3D → 2D · Œil gauche');
+  assert.equal($('playback-active').textContent,'IPT-PQc2 → HDR10');
+  assert.equal($('playback-circuit').disabled,true);
+  assert.equal($('playback-profile').hidden,true);
+  assert.equal($('playback-live').hidden,true);
+  state.videoInfo=null;draw();
+  assert.equal($('playback-view').hidden,false);
+  state.player.serial++;draw();
+  assert.equal($('playback-view').hidden,true);
+  assert.equal($('playback-trigger').hidden,true);
+  state.videoInfo={input:{format:'Dolby Vision',profile:20,profileDetail:'20.4',readOnly:true,
+    multiview:true,packedViews:true,transfer:'HLG'},output:{format:'HLG'}};
+  draw();
+  assert.equal($('playback-view-value').textContent,'P20.4 · 3D');
+  assert.equal($('playback-active').textContent,'HLG');
+  assert.equal($('circuit-status').hidden,true);
+  state.player.playing=false;draw();
+  assert.equal($('playback-view-value').textContent,'');
+  assert.equal($('onscreen-info').dataset.presented,'false');
+}
 const {studioOutputSummary}=require(file);
 const current={
   player:{playing:true},

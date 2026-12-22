@@ -6,7 +6,8 @@ extern "C" {
 #include "dvbridge_metadata_bounds.h"
 #include "task3_fixture.h"
 }
-constexpr int LOGWARNING=2,DVP_FLAG_DROPPED=1;
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
+constexpr int LOGWARNING=2,LOGERROR=3,DVP_FLAG_DROPPED=1,DVP_FLAG_INTERLACED=2;
 constexpr unsigned CODEC_BLURAY_NAVIGATION=0x04;
 struct CLog {template<class...T>static void Log(T...){}};
 enum class StreamHdrType {HDR_TYPE_DOLBYVISION,HDR_TYPE_HDR10,HDR_TYPE_HLG,HDR_TYPE_HDR10PLUS};
@@ -16,7 +17,7 @@ struct Picture {
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION,hdrTypeAlt=StreamHdrType::HDR_TYPE_HDR10;
  int colorBits=10;bool hasLightMetadata=false,hasDisplayMetadata=false;
  AVContentLightMetadata lightMetadata{};AVMasteringDisplayMetadata displayMetadata{};
- int64_t doviSourcePts{},doviPairPts=AV_NOPTS_VALUE;std::string strDVELType;unsigned iFlags{};
+ int64_t doviSourcePts{},doviPairPts=AV_NOPTS_VALUE;std::string strDVELType, stereoMode;unsigned iFlags{};
  std::shared_ptr<const VideoSourceSideData>sourceSideData;
 };
 static void admitted(AVStream *bl,AVStream *el,bool transport){
@@ -36,8 +37,17 @@ static AVDOVIDecoderConfigurationRecord copied(AVStream*pStream){
  @HINTS_COPY@
  return hints.dovi;
 }
-static void decoded(Picture*pVideoPicture,AVFrame*m_pFrame,AVDOVIDecoderConfigurationRecord decodedConfig,unsigned generation,bool joined=true){
- struct {AVDOVIDecoderConfigurationRecord dovi;StreamHdrType hdrType;bool preferHybridHDR10Plus{};unsigned codecOptions{};}m_hints{decodedConfig,pVideoPicture->hdrType};
+static bool decoded(Picture*pVideoPicture,AVFrame*m_pFrame,AVDOVIDecoderConfigurationRecord decodedConfig,unsigned generation,bool joined=true){
+ struct {AVDOVIDecoderConfigurationRecord dovi;StreamHdrType hdrType;bool preferHybridHDR10Plus{};unsigned codecOptions{};
+  unsigned fpsrate=24,fpsscale=1;bool multiview{};std::optional<bool> mvHevcBaseRight{};
+ }m_hints{decodedConfig,pVideoPicture->hdrType};
+ const bool p20 = decodedConfig.dv_profile == 20;
+ auto PacksMVHEVC=[] {return false;};
+ struct CMVHEVCFramePacker {
+  bool Mono() const {return true;}
+  bool RightEye() const {return false;}
+  static bool BaseOnRight(const AVFrame*,bool right){return right;}
+ } m_mvHevcPacker;
  const bool m_dvFel = decodedConfig.dv_profile == 7 && decodedConfig.el_present_flag;
  DVBRIDGE::SourceOwner m_dvSourceOwner;m_dvSourceOwner.BeginStream();
  unsigned m_videoProcessingGeneration=generation;bool m_dvLayerEpoch=joined,m_dvVideoWindow=true;
@@ -45,6 +55,7 @@ static void decoded(Picture*pVideoPicture,AVFrame*m_pFrame,AVDOVIDecoderConfigur
  if(!m_pFrame->opaque)m_pFrame->opaque=&presentableDVPacket;
  AVFrameSideData*sd=nullptr;
  @DECODED@
+ return true;
 }
 static CDVBridgeGLES::Layer copied_layer(std::shared_ptr<Picture>picture){
  struct {std::shared_ptr<Picture>doviSourcePicture;CDVMetadataBuffer doviMetadata;}buffer{picture,picture->doviMetadata};
@@ -55,6 +66,23 @@ static CDVBridgeGLES::Layer copied_layer(std::shared_ptr<Picture>picture){
  layer.pts=1;return layer;
 }
 static void provenance(){
+ // The HLG base remains usable without metadata. An IPT base cannot be presented directly.
+ {
+  AVDOVIDecoderConfigurationRecord config{};
+  config.dv_profile=20;
+  config.bl_present_flag=config.rpu_present_flag=1;
+  AVFrame* frame=av_frame_alloc();
+  Picture ipt;
+  assert(!decoded(&ipt,frame,config,21,false) && ipt.doviSourceInfo.p20Invalid);
+  config.dv_bl_signal_compatibility_id=4;
+  Picture hlg;
+  hlg.hdrType=StreamHdrType::HDR_TYPE_HLG;
+  frame->color_trc=AVCOL_TRC_ARIB_STD_B67;
+  assert(decoded(&hlg,frame,config,22,false));
+  assert(!hlg.doviSourceInfo.p20Invalid && !hlg.doviSourceInfo.p20Dolby &&
+         hlg.hdrType==StreamHdrType::HDR_TYPE_HLG);
+  av_frame_free(&frame);
+ }
  size_t bytes;auto*m=task3_fixture(&bytes);unsigned positive=0,negative=0;
  for(bool supplied:{false,true}){
   AVStream bl{},el{};bl.codecpar=avcodec_parameters_alloc();el.codecpar=avcodec_parameters_alloc();
@@ -69,7 +97,7 @@ static void provenance(){
    if(bad==5)frame->decode_error_flags=1;
    if(bad==6)frame->opaque=reinterpret_cast<void*>(1);
    if(bad==7)reinterpret_cast<AVDOVIMetadata*>(sd->data)->header_offset=bytes+1;
-   decoded(picture.get(),frame,config,19);auto layer=copied_layer(picture);
+   assert(decoded(picture.get(),frame,config,19));auto layer=copied_layer(picture);
    CDVBridgeGLES r;setup(r);DVBRIDGE::OutputPreferences prefs;prefs.output=DVBRIDGE::OutputMode::SDR;prefs.revision=23;auto policy=prefs.Policy();
    auto before=directCalls;dvbridge_geometry g{8,8,0,0,8,8,8,8};
    auto result=r.PrepareFrame(layer,nullptr,picture->doviMetadata,g,prefs,true,&policy,false);
@@ -81,7 +109,7 @@ static void provenance(){
  }
  for(auto type:{StreamHdrType::HDR_TYPE_HDR10,StreamHdrType::HDR_TYPE_HLG}){
   auto picture=std::make_shared<Picture>();picture->hdrType=type;AVFrame*f=av_frame_alloc();f->pts=1;
-  decoded(picture.get(),f,{},20,false);auto layer=copied_layer(picture);layer.hlg=type==StreamHdrType::HDR_TYPE_HLG;
+  assert(decoded(picture.get(),f,{},20,false));auto layer=copied_layer(picture);layer.hlg=type==StreamHdrType::HDR_TYPE_HLG;
   // Generated RPU work retains the original decoder's profile0 facts.
   layer.binding={99,1,1};CDVMetadataBuffer generated;assert(generated.Assign(reinterpret_cast<const uint8_t*>(m),bytes,layer.binding));
   CDVBridgeGLES r;setup(r);DVBRIDGE::OutputPreferences prefs;prefs.output=DVBRIDGE::OutputMode::SDR;prefs.revision=23;auto p=prefs.Policy();

@@ -34,7 +34,8 @@ struct Cache {
 struct CServiceBroker {static Cache& GetDataCacheCore(){return cache;}};
 namespace DVBRIDGE {
 struct StreamTelemetry {static int Read(){return 0;}};
-VideoProcessingInfo NativeProcessingInfo(int){VideoProcessingInfo info;return info;}
+unsigned profile{};
+VideoProcessingInfo NativeProcessingInfo(int){VideoProcessingInfo info;info.profile=profile;return info;}
 }
 struct Drm {bool plus=false;bool HDR10PlusActive(){return plus;}};
 int nativeHDR10PlusFallback{};
@@ -54,6 +55,14 @@ int main(){
  assert(cache.info.nativeHDR10PlusFallbackLabel==41337);
  drm.plus=true;accepted(&drm);assert(cache.info.nativeHDR10PlusFallbackLabel==0);
  assert(!cache.info.output.flags);
+ DVBRIDGE::profile=20;eotf=Eotf::HLG;drm.plus=false;
+ m_dvSelection={DVBRIDGE::OutputRoute::Vanilla,41337};
+ ++cache.generation;accepted(&drm);
+ assert(cache.info.p20FallbackLabel==41337 && cache.info.outputType==VideoOutputType::HLG);
+ m_dvSelection.route=DVBRIDGE::OutputRoute::NativeDV;
+ ++cache.generation;accepted(&drm);assert(!cache.info.p20FallbackLabel);
+ DVBRIDGE::profile=8;m_dvSelection.route=DVBRIDGE::OutputRoute::Vanilla;
+ ++cache.generation;accepted(&drm);assert(!cache.info.p20FallbackLabel);
 }
 '''.replace('NATIVE_TELEMETRY', native_telemetry_declarations()).replace('BODY', code)
         with tempfile.TemporaryDirectory() as temporary:

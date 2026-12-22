@@ -81,7 +81,7 @@ int main(){
 #include <cassert>
 #include <string>
 enum class VideoOutputType {HDR10Plus,HDR10,HLG,SDR};
-struct Info {struct {unsigned flags{}, renderingCircuit{};} output;VideoOutputType outputType;};
+struct Info {struct {unsigned flags{}, renderingCircuit{};} output;VideoOutputType outputType;unsigned profile{},compatibility{};};
 struct Strings {const Strings& GetLocalizeStrings()const{return *this;}std::string Get(int i)const{return std::to_string(i);}};
 struct CServiceBroker{static const Strings& GetResourcesComponent(){static Strings s;return s;}};
 std::string Mode(const Info& info,bool hdr10PlusSource) ORDINARY
@@ -91,5 +91,8 @@ int main(){
  i.output.renderingCircuit=40866;i.outputType=VideoOutputType::HDR10;assert(Mode(i,true)=="40866");
  i.output.renderingCircuit=0;assert(Mode(i,false)=="41310");
  i.outputType=VideoOutputType::HDR10Plus;assert(Mode(i,true)=="41014");
+ i.profile=20;i.outputType=VideoOutputType::HDR10;assert(Mode(i,false)=="IPT-PQc2 → HDR10");
+ i.outputType=VideoOutputType::SDR;assert(Mode(i,false)=="IPT-PQc2 → SDR");
+ i.compatibility=4;i.outputType=VideoOutputType::HLG;assert(Mode(i,false)=="41311");
 }
 '''.replace(' ORDINARY',' '+ordinary))

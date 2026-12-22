@@ -1589,7 +1589,7 @@ msgstr "Mahere kukū tae"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Ipu tuku mata"
+msgstr "Hōputu pūreirei GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Aunoa · 10 moka te manako"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Moka whaihua"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Karu mauī"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Karu matau"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Hononga"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Tōtika"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Kāore tēnei hōputu e tautokona"
 
 msgctxt "#42656"
 msgid "SDR Native"

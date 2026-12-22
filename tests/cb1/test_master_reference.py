@@ -192,6 +192,7 @@ int main(){
             self.assertEqual(ran.returncode,0,ran.stderr)
 
     def test_real_selection_and_saved_values(self):
+        from test_native_video_source import SELECTOR_PICTURE
         tree=Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         headers=tree/'xbmc/cores/VideoPlayer/DVDCodecs/Video'
         settings=(headers/'DVOutputSettings.h').read_text()
@@ -233,10 +234,7 @@ namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t id=1;return ++id;}}
 @@SETTINGS@@
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,
                           HDR_TYPE_HLG,HDR_TYPE_DOLBYVISION};
-struct VideoPicture {
-  struct {unsigned profile{};} doviSourceInfo;
-  StreamHdrType hdrType{};
-};
+@PICTURE@
 @@SELECTION@@
 int main(){
  using namespace DVBRIDGE;
@@ -318,7 +316,7 @@ int main(){
  caps.isHDR10=false;caps.stereoSource=true;
  assert(SelectOutput(p,caps).route==OutputRoute::Vanilla);
 }
-'''.replace('@@SETTINGS@@',settings).replace('@@SELECTION@@',selection)
+'''.replace('@@SETTINGS@@',settings).replace('@@SELECTION@@',selection).replace('@PICTURE@', SELECTOR_PICTURE)
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)

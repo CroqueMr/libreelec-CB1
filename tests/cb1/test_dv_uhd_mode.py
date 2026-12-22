@@ -88,6 +88,7 @@ int main() {
 #include <mutex>
 #include <string>
 #include <utility>
+#include <tuple>
 #include <vector>
 #include <xf86drmMode.h>
 constexpr uint32_t D3DPRESENTFLAG_INTERLACED=1, D3DPRESENTFLAG_MODE3DSBS=2,
@@ -189,7 +190,9 @@ struct CServiceBroker {
 constexpr int CODEC_FORCE_SOFTWARE=1;
 class CDVDStreamInfo {
 public:
- struct {int dv_profile=0;} dovi;
+ struct {int dv_profile=0,dv_bl_signal_compatibility_id=0,dv_md_compression=0;
+         bool bl_present_flag=true,el_present_flag=false,rpu_present_flag=true;} dovi;
+ bool multiview=false;
  int codecOptions=0;bool interlaced=false;std::string stereo_mode;
 };
 namespace DVBRIDGE {
@@ -214,10 +217,10 @@ struct VideoPicture {
  struct {int profile=0;} doviSourceInfo;
 };
 struct CRenderManager {
- std::mutex m_statelock;int m_renderState=1;bool m_nativeDVRate=false;float m_fps=24000.f/1001;
+ std::mutex m_statelock;int m_renderState=1;bool m_nativeDVRate=false,m_p20MonoRate=false;float m_fps=24000.f/1001;
  VideoPicture m_picture;
  static RESOLUTION ChoosePlaybackResolution(double fps,int width,int height,bool stereo,bool nativeDV,
-                                            bool atStartup=false, const VideoPicture* picture=nullptr) CHOICE_CODE
+                                            bool atStartup=false, const VideoPicture* picture=nullptr,bool p20Mono=false) CHOICE_CODE
  RESOLUTION GetResolution() MANAGER_CODE
 };
 int main() {
@@ -238,7 +241,7 @@ int main() {
  add(3840,2160,24);
  const auto uhd25=add(3840,2160,25);
  const auto uhd30=add(3840,2160,30);
- add(3840,2160,60000.f/1001);const auto uhd60=add(3840,2160,60);
+ const auto uhd5994=add(3840,2160,60000.f/1001);const auto uhd60=add(3840,2160,60);
  auto& component=*CServiceBroker::GetSettingsComponent();
  CRenderManager manager;
  CDVDStreamInfo stream;
@@ -448,6 +451,57 @@ int main() {
  drm.connector.modes.back().clock=237600;
  publish();
  assert(manager.GetResolution()==dci && "24.000 Hz cannot substitute for 23.976 Hz");
+
+ // Keep 5:4 available to P20 TV-led and HDR10, including the LLDV rate fallback.
+ const auto uhd120=add(3840,2160,120),uhd119=add(3840,2160,120000.f/1001);
+ drm.connector.modes.clear();
+ advertise(uhd60,594000);
+ advertise(uhd5994,593407);
+ publish();
+ for (const auto& [fps,high,usable] : {std::tuple{48.f,uhd120,uhd60},
+                                      std::tuple{48000.f/1001,uhd119,uhd5994}}) {
+  modes[RES_DESKTOP]=modes[high];
+  manager.m_fps=fps;
+  manager.m_picture.doviSourceInfo.profile=20;
+  manager.m_p20MonoRate=true;
+  const auto ordinary=choose(3840,2160,fps);
+  assert(!window->SupportsDVOutputTiming(modes[ordinary]));
+  assert(CRenderManager::ChoosePlaybackResolution(fps,3840,2160,false,true,false,nullptr,true)==usable);
+  assert(manager.GetResolution()==usable);
+  manager.m_p20MonoRate=false;assert(manager.GetResolution()==ordinary);
+  manager.m_p20MonoRate=true;
+  list({high});assert(manager.GetResolution()==choose(3840,2160,fps));
+  component.settings.whitelist.clear();
+  window->caps.nativeDV=false;assert(manager.GetResolution()==ordinary);
+  DVBRIDGE::preferences.output=DVBRIDGE::OutputMode::PlayerLed;
+  assert(CRenderManager::ChoosePlaybackResolution(fps,3840,2160,false,true,true,nullptr,true)==usable);
+  assert(CRenderManager::ChoosePlaybackResolution(fps,3840,2160,false,true,true,nullptr,false)==ordinary);
+  DVBRIDGE::preferences.hdr10TransportFallback=true;
+  assert(manager.GetResolution()==usable);
+  window->caps.depthLimited=true;assert(manager.GetResolution()==ordinary);
+  window->caps.depthLimited=false;
+  window->caps.hdr10=false;assert(manager.GetResolution()==ordinary);
+  window->caps.hdr10=true;
+  DVBRIDGE::preferences.hdr10TransportFallback=false;
+  DVBRIDGE::preferences.output=DVBRIDGE::OutputMode::HDR10;
+  assert(manager.GetResolution()==usable);
+  list({high});assert(manager.GetResolution()==choose(3840,2160,fps));
+  component.settings.whitelist.clear();
+  manager.m_picture.stereoMode="left_right";
+  assert(manager.GetResolution()==choose(3840,2160,fps,true));
+  manager.m_picture.stereoMode.clear();
+  for(auto output : {DVBRIDGE::OutputMode::Disabled,DVBRIDGE::OutputMode::SDR}) {
+   DVBRIDGE::preferences.output=output;
+   assert(manager.GetResolution()==ordinary);
+  }
+  window->caps.nativeDV=true;
+  DVBRIDGE::preferences.output=DVBRIDGE::OutputMode::MasterReference;
+  manager.m_picture.stereoMode="left_right";
+  assert(manager.GetResolution()==choose(3840,2160,fps,true));
+  manager.m_picture.stereoMode.clear();
+ }
+ drm.connector.modes.pop_back();publish();
+ assert(manager.GetResolution()==choose(3840,2160,manager.m_fps));
 }
 '''.replace('RESOLUTION_CODE', resolution).replace('CHOICE_CODE',choice).replace('MANAGER_CODE', manager).replace(
             'TIMING_CODE', timing).replace('SNAPSHOT_CODE', snapshot).replace('SUPPORT_CODE', support).replace('SELECT_FALLBACK_CODE', select_fallback).replace('FALLBACK_CODE', fallback).replace(

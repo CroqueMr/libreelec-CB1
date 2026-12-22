@@ -14,7 +14,12 @@ def native_telemetry_declarations():
             "; inline constexpr bool IsKodiDefaultPQ(CurveCircuit circuit) " +
             body(choices, 'bool IsKodiDefaultPQ(') + " }\nstruct NativeCurveFrame " +
             body(header, 'struct NativeCurveFrame') + ";\nstd::optional<NativeCurveFrame> m_nativeCurveAccepted;\n"
-            "bool lab=false; bool HDR10PlusCurveLab(){return lab;}")
+            "bool lab=false; bool HDR10PlusCurveLab(){return lab;}"
+            """
+namespace DVBRIDGE { enum class OutputRoute {Vanilla, NativeDV}; }
+struct { DVBRIDGE::OutputRoute route{}; int reason{}; } m_dvSelection;
+struct CDVPlaybackInfo { static int ReasonLabel(int reason){return reason;} };
+""")
 
 
 class NativeToneCurveReceipt(unittest.TestCase):

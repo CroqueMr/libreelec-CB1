@@ -1589,7 +1589,7 @@ msgstr "Pemetaan saturasi"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Kontainer pemindaian keluar"
+msgstr "Format buffer GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Otomatis · utamakan 10 bit"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Bit efektif"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Mata kiri"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Mata kanan"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Koneksi"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Presisi"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Format tidak didukung"
 
 msgctxt "#42656"
 msgid "SDR Native"

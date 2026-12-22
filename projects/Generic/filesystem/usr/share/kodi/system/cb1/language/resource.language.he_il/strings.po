@@ -1589,7 +1589,7 @@ msgstr "מיפוי רוויה"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "מעטפת סריקה לתצוגה"
+msgstr "פורמט מאגר GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "אוטומטי · עדיפות ל־10 ביט"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "סיביות יעילות"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "עין שמאל"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "עין ימין"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "חיבור"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · דיוק"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · פורמט לא נתמך"
 
 msgctxt "#42656"
 msgid "SDR Native"

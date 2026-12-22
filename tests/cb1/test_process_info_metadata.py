@@ -139,8 +139,9 @@ int main() {
  data.output.effective=1;data.output.hdr10PlusDV=true;data.output.guidedSourceFields=2;
  refresh();assert(!used["DV.UsedHDRStatic"]&&used["DV.UsedHDR10PlusMax"]&&!used["DV.UsedHDR10PlusAvg"]);
  data.output.flags=0;refresh();assert(!used["DV.UsedHDRStatic"]&&!used["DV.UsedHDR10PlusMax"]);
- for(unsigned profile:{5u,7u,8u,10u}){data.profile=profile;data.compatibility=4;refresh();
-  assert(text["DV.ProfileDetail"]==(profile==8?"8.4":profile==10?"10.4":std::to_string(profile)));}
+ for(unsigned profile:{5u,7u,8u,10u,20u}){data.profile=profile;data.compatibility=4;refresh();
+  assert(text["DV.ProfileDetail"]==(profile==8?"8.4":profile==10?"10.4":profile==20?"20.4":std::to_string(profile)));}
+ data.profile=20;data.compatibility=0;refresh();assert(text["DV.ProfileDetail"]=="20.0");
  data.profile=10;data.compatibility=1;refresh();assert(text["DV.ProfileDetail"]=="10.1");
 }
 '''.replace('NITS', nits).replace('RAW_LUMINANCE',statement('DV.L1PQ') + statement('DV.L1Nits')).replace('SDR_BLOCK', sdr).replace('L3_BLOCK',statement('DV.UsedL3')).replace('GUIDANCE_BLOCK', guidance).replace(

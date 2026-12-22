@@ -1589,7 +1589,7 @@ msgstr "To‘yinganlikni xaritalash"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Ekran chiqishi konteyneri"
+msgstr "GPU bufer formati"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Avto · 10 bit afzal"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Foydali bitlar"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Chap ko‘z"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "O‘ng ko‘z"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Ulanish"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Aniqlik"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Format qo‘llab-quvvatlanmaydi"
 
 msgctxt "#42656"
 msgid "SDR Native"

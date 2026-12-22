@@ -1589,7 +1589,7 @@ msgstr "Küllastuse vastendus"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Kuva väljundkonteiner"
+msgstr "GPU puhvri vorming"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Auto · eelistatud 10 bitti"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Kasulikud bitid"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Vasak silm"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Parem silm"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Ühendus"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Täpsus"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Vormingut ei toetata"
 
 msgctxt "#42656"
 msgid "SDR Native"

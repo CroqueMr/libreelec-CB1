@@ -1593,7 +1593,7 @@ msgstr "Telítettség-leképezés"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Kimeneti konténer"
+msgstr "GPU-pufferformátum"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1814,6 +1814,26 @@ msgstr "Auto · előnyben a 10 bit"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "Hasznos bitek"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Bal szem"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Jobb szem"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Kapcsolat"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Pontosság"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Nem támogatott formátum"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -37,6 +37,18 @@ def fixed_tone_peak(settings):
     return 'struct FixedTonePeak ' + body(settings, 'struct FixedTonePeak') + ';'
 
 
+# Fields read by DVProfile20.h and the native output policy in selector probes.
+SELECTOR_PICTURE = r'''struct VideoPicture
+{
+  struct {unsigned profile{};bool p20Dolby=false;} doviSourceInfo;
+  struct Epoch {int id=1;bool Valid() const {return id>0;}
+                bool operator==(const Epoch&) const=default;} doviSourceBinding;
+  struct {Epoch Binding() const{return {};} const void* Data() const{return this;}} doviMetadata;
+  std::string stereoMode;
+  StreamHdrType hdrType{};
+};'''
+
+
 def player_led_selector():
     """Extract the shared selector alongside the smaller route probes."""
     source = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text()

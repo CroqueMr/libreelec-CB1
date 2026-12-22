@@ -74,7 +74,7 @@ struct VideoPicture{
  int64_t doviSourcePts=AV_NOPTS_VALUE,doviPairPts=AV_NOPTS_VALUE;int pixels=123;
  std::shared_ptr<AVFrame> doviEnhancement;int doviEnhancementBinding{};
  int doviSourceBinding=17;
- struct {bool frameRpu=false;} doviSourceInfo;
+ struct {bool frameRpu=false,p20Invalid=false;} doviSourceInfo;
  struct Metadata{bool valid=true;int Binding()const{return 17;}const void* Data()const{return valid?this:nullptr;}size_t Size()const{return 16;}}doviMetadata;
  void Reset(){*this={};}void CopyRef(const VideoPicture& p){*this=p;}
 };

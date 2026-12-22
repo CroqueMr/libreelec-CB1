@@ -89,11 +89,15 @@ int main()
   auto* decoded = av_frame_alloc();
   auto* output = av_frame_alloc();
   assert(decoded && output);
+  assert(CMVHEVCFramePacker::BaseOnRight(decoded, true));
+  assert(!CMVHEVCFramePacker::BaseOnRight(decoded, false));
 
   // The decoder's base is the right eye even when the container says left.
   Fill(decoded, 7, 100, 0x11, AV_STEREO3D_VIEW_LEFT);
+  assert(!CMVHEVCFramePacker::BaseOnRight(decoded, true));
   assert(packer.Push(decoded, output, 9, false) == 0); // seek starts with orphaned other view
   Fill(decoded, 9, 100, 0x22, AV_STEREO3D_VIEW_RIGHT);
+  assert(CMVHEVCFramePacker::BaseOnRight(decoded, false));
   auto* rpu = av_frame_new_side_data(decoded, AV_FRAME_DATA_DOVI_RPU_BUFFER, 1);
   assert(rpu);
   rpu->data[0] = 0x42;
@@ -138,6 +142,61 @@ int main()
   assert(packer.Drain(output, false) == 0); // seek discards the previous epoch
   Check(held, 102, 0x77, 0x77);
   av_frame_free(&held);
+
+  // The stereo menu changes at run time, after decoder open. Select the full
+  // eye before packing and borrow only metadata from this access unit.
+  for (int i = 0; i < 20; ++i)
+  {
+    const bool mono = i % 2 == 0;
+    const bool right = i % 4 < 2;
+    packer.SelectView(mono, right);
+    const int64_t pts = 200 + i;
+    Fill(decoded, 9, pts, 0x22, AV_STEREO3D_VIEW_RIGHT);
+    auto* raw = av_frame_new_side_data(decoded, AV_FRAME_DATA_DOVI_RPU_BUFFER, 1);
+    assert(raw); raw->data[0] = i;
+    assert(packer.Push(decoded, output, 9, false) == 0);
+    Fill(decoded, 7, pts, 0x11, AV_STEREO3D_VIEW_LEFT);
+    decoded->best_effort_timestamp = pts + 1;
+    assert(packer.Push(decoded, output, 9, false) == 1);
+    assert(output->best_effort_timestamp == pts);
+    if (!mono)
+      Check(output, pts, 0x11, 0x22);
+    else
+    {
+      assert(output->pts == pts && output->width == 4 && output->height == 4);
+      assert(packer.RightEye() == right && output->data[0][0] == (right ? 0x22 : 0x11));
+      assert(!av_frame_get_side_data(output, AV_FRAME_DATA_VIEW_ID));
+      assert(!av_frame_get_side_data(output, AV_FRAME_DATA_STEREO3D));
+      assert(std::strcmp(av_dict_get(output->metadata,"stereo_mode",nullptr,0)->value,"mono")==0);
+    }
+    assert(av_frame_get_side_data(output, AV_FRAME_DATA_DOVI_RPU_BUFFER)->data[0] == i);
+  }
+  packer.SelectView(true, true);
+  for (const auto type : {AV_FRAME_DATA_DOVI_RPU_BUFFER, AV_FRAME_DATA_DOVI_METADATA})
+  {
+    Fill(decoded, 9, 300, 0x11, AV_STEREO3D_VIEW_LEFT);
+    av_frame_new_side_data(decoded, type, 1)->data[0] = 1;
+    assert(packer.Push(decoded, output, 9, false) == 0);
+    Fill(decoded, 7, 300, 0x22, AV_STEREO3D_VIEW_RIGHT);
+    av_frame_new_side_data(decoded, type, 1)->data[0] = 2;
+    assert(packer.Push(decoded, output, 9, false) == 1);
+    assert(!packer.RightEye() && output->data[0][0] == 0x11);
+    assert(av_frame_get_side_data(output, type)->data[0] == 1);
+  }
+  packer.Reset();
+  assert(!packer.Mono() && !packer.RightEye() && packer.BaseFallbacks() == 0);
+  for (const bool ipt : {false, true})
+  {
+    packer.SelectView(false, false, ipt);
+    Fill(decoded, 9, 500, 0x11, AV_STEREO3D_VIEW_LEFT);
+    av_frame_new_side_data(decoded, AV_FRAME_DATA_DOVI_METADATA, 1)->data[0] = 1;
+    assert(packer.Push(decoded, output, 9, false) == 0);
+    Fill(decoded, 7, 500, 0x22, AV_STEREO3D_VIEW_RIGHT);
+    av_frame_new_side_data(decoded, AV_FRAME_DATA_DOVI_METADATA, 1)->data[0] = 2;
+    assert(packer.Push(decoded, output, 9, false) == 1);
+    Check(output, 500, 0x11, ipt ? 0x11 : 0x22);
+  }
+  assert(packer.BaseFallbacks() == 1);
   av_frame_free(&output);
   av_frame_free(&decoded);
 }

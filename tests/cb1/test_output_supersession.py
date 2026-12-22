@@ -43,6 +43,7 @@ class OutputSupersessionTests(unittest.TestCase):
 #include <tuple>
 #include <cerrno>
 #include "cores/VideoPlayer/CB1LegacyCircuits.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
 #include "utils/SDROutputGamut.h"
 #include "dvbridge_core.h"
 #include "cores/VideoSettings.h"
@@ -82,8 +83,8 @@ constexpr unsigned DVP_FLAG_INTERLACED=1;
 struct VideoPicture {
  unsigned iFlags{};
  Binding doviSourceBinding; struct {::Binding value;::Binding Binding() const {return value;} const void* Data()const{return this;} size_t Size()const{return 1;}} doviMetadata;
- struct {int profile=0,compatibility=0;bool el=false;unsigned informationGeneration=0;} doviSourceInfo;
- StreamHdrType hdrType=StreamHdrType::HDR_TYPE_NONE; std::string strDVELType;
+ struct {int profile=0,compatibility=0;bool el=false;unsigned informationGeneration=0;bool p20Dolby=false;} doviSourceInfo;
+ StreamHdrType hdrType=StreamHdrType::HDR_TYPE_NONE; std::string strDVELType, stereoMode;
  bool doviEnhancement=false; int color_transfer=0,color_primaries=0,color_space=0,colorBits=10;double pts=0;
  bool hasDisplayMetadata=false,hasLightMetadata=false;
  struct {bool has_luminance=false;std::pair<int,int> max_luminance{},min_luminance{};}displayMetadata;

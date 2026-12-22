@@ -1589,7 +1589,7 @@ msgstr "채도 매핑"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "스캔아웃 컨테이너"
+msgstr "GPU 버퍼 형식"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "자동 · 10비트 우선"
 msgctxt "#41761"
 msgid "Useful bits"
 msgstr "유효 비트"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "왼쪽 눈"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "오른쪽 눈"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "연결"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · 정밀도"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · 지원하지 않는 형식"
 
 msgctxt "#42656"
 msgid "SDR Native"

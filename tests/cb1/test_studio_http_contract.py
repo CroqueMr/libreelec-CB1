@@ -3,6 +3,15 @@ import unittest
 from test_native_video_source import TREE, body
 
 class StudioHTTP(unittest.TestCase):
+    def test_p20_hlg_receipt_does_not_make_compatibility_editable(self):
+        src = (TREE / "xbmc/network/httprequesthandler/HTTPStudioHandler.cpp").read_text()
+        video = body(src, "Json StudioVideoInfo(")
+        self.assertIn("withoutReceipt = info.profile == 20 && !output.flags && !output.stream", video)
+        self.assertIn("if (!withoutReceipt &&", video)
+        self.assertIn('input["readOnly"] = !output.flags || info.packedViews;', video)
+        self.assertIn("latest.output.flags != output.flags", video)
+        self.assertIn("latest.output.stream != output.stream", video)
+
     def test_dedicated_handler_and_auth(self):
         p=TREE/'xbmc/network/httprequesthandler/HTTPStudioHandler.cpp'
         src=p.read_text()
