@@ -56,6 +56,7 @@ struct drm_connector_list_iter{struct drm_device*dev;};
 struct drm_modeset_acquire_ctx{};
 struct intel_atomic_state;
 enum hpd_pin{HPD_A=1,HPD_B=2};enum pipe{PIPE_A=0,PIPE_B=1,PIPE_C=2};constexpr int I915_MAX_PIPES=4,HPD_NUM_PINS=3,HPD_ENABLED=0,HPD_DISABLED=1,HPD_MARK_DISABLED=2;
+enum intel_scdc_link{INTEL_SCDC_INACTIVE,INTEL_SCDC_DEFERRED,INTEL_SCDC_ACTIVE};
 enum intel_scdc_state{INTEL_SCDC_IDLE,INTEL_SCDC_WAIT,INTEL_SCDC_CONFIRM,INTEL_SCDC_RECOVERED};
 enum intel_hotplug_state{INTEL_HOTPLUG_UNCHANGED,INTEL_HOTPLUG_CHANGED,INTEL_HOTPLUG_RETRY};
 struct i2c_adapter{u8 config=3,status=1;int config_error=0,status_error=0;std::vector<int>reads;};
@@ -81,7 +82,8 @@ struct intel_dp{bool is_mst=false;intel_connector*attached_connector;};
 struct intel_digital_port{intel_dp dp;bool tc=false,tc_reset=false,phy_test=false;};
 struct intel_encoder{intel_display*display;intel_hdmi*hdmi;intel_digital_port*port;struct{drm_device*dev;unsigned index=0;}base;enum hpd_pin hpd_pin=HPD_A;
  intel_hotplug_state(*hotplug)(intel_encoder*,intel_connector*);
- struct{intel_scdc_state state=INTEL_SCDC_IDLE;int port_clock=0;enum pipe pipe=PIPE_A;u64 epoch=0;unsigned long due=0;}scdc;};
+ struct{intel_scdc_state state=INTEL_SCDC_IDLE;int port_clock=0;enum pipe pipe=PIPE_A;u64 epoch=0;unsigned long due=0;
+  intel_scdc_link link=INTEL_SCDC_INACTIVE;bool edid_pending=false;unsigned long edid_due=0,edid_last=0;}scdc;};
 intel_display*to_intel_display(intel_encoder*e){return e->display;}
 intel_hdmi*enc_to_intel_hdmi(intel_encoder*e){return e->hdmi;}
 intel_crtc*to_intel_crtc(drm_crtc*c){return reinterpret_cast<intel_crtc*>(c);}
@@ -272,6 +274,95 @@ int main(){int failures=0,checks=0;auto check=[&](bool good,const char*text){++c
   check(queued&&due_ms==0&&g.ready(),"ordinary retry cannot postpone an already-ready HDMI check");
   f.advance_to(0);
   check(g.configs()==1&&f.configs()==0,"ready sibling checks without reading pending sink");
+ }
+ // A receiver may change EDID in place, then lose SCDC after the notification.
+ for(int loss=0;loss<5;++loss){
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();
+  check(notifications==1&&f.configs()==1&&!f.display.resets,"in-place EDID change is reported immediately");
+  f.advance_to(850);
+  if(loss==1)f.bus.config=0;
+  if(loss==2||loss==3)f.bus.status=0;
+  if(loss==4)f.bus.config_error=-EIO;
+  check(!f.advance_to(999)&&f.configs()==1,"wait the full settle interval");
+  check(f.advance_to(1000)==1&&f.configs()==2,"an EDID change alone owns one delayed SCDC check");
+  check(f.display.resets==(loss==1),"only a TMDS_CONFIG mismatch permits immediate repair");
+  if(loss==3)f.bus.status=1;
+  check(!f.advance_to(1199),"no early STATUS confirmation");
+  f.advance_to(1200);
+  check(f.display.resets==(loss==1||loss==2)&&notifications==1&&!queued,
+        "only persistent loss recovers, without another HPD or polling");
+ }
+ for(bool early:{false,true}){
+  Fixture f;f.connector.base.status=1;f.pending();probe_epoch=true;f.irq();
+  check(!queued&&f.waiting(),"changed EDID waits for hw_done without polling");
+  f.advance_to(early?730:1700);f.publish();f.advance_to(now_ms);
+  check(f.configs()==1,"completion immediately checks the active link");
+  if(early){f.advance_to(850);f.bus.config=0;f.advance_to(1000);}
+  check(f.display.resets==early&&!queued,"early completion preserves the deadline, late completion satisfies it");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();f.advance_to(6005);
+  probe_epoch=true;f.irq();f.advance_to(6855);f.bus.config=0;f.advance_to(7005);
+  check(f.display.resets==1&&notifications==2&&!queued,"each real EDID edge gets its own check after AVR wake");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();
+  f.advance_to(730);probe_epoch=true;f.irq();f.advance_to(850);f.bus.config=0;
+  check(f.advance_to(1000)==1&&f.display.resets==1&&!queued,"a second EDID edge cannot postpone a pending check");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();probe_epoch=true;
+  f.advance_to(1000);
+  check(f.configs()==2&&notifications==2&&!queued,"a synthetic EDID change cannot rearm itself");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;intel_connector dp=f.connector;
+  dp.base.connector_type=10;f.device.connectors.push_back(&dp);f.irq();f.advance_to(1000);
+  check(f.configs()==2&&dp_checks==1&&!queued,"a same-pin DP sibling receives only the physical HPD");
+ }
+ for(int cancel=0;cancel<6;++cancel){
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();f.bus.config=0;
+  switch(cancel){
+   case 0:intel_hpd_block(&f.encoder);intel_hpd_clear_and_unblock(&f.encoder);break;
+   case 1:intel_hpd_cancel_work(&f.display);break;
+   case 2:f.state.hw.active=false;break;
+   case 3:probe_connected=false;break;
+   case 4:f.state.hdmi_scrambling=false;f.state.hdmi_high_tmds_clock_ratio=false;break;
+   case 5:f.conn.crtc=nullptr;break;
+  }
+  f.advance_to(1000);f.drain();
+  check(f.configs()==1&&!f.display.resets&&!queued,"cancelled or ineligible post-EDID check does not read the sink");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();intel_hpd_block(&f.encoder);
+  f.advance_to(1100);check(f.configs()==1&&!queued,"blocked pin sleeps through its EDID deadline");
+  intel_hpd_unblock(&f.encoder);f.drain();
+  check(f.configs()==2&&!queued,"unblock delivers exactly one overdue EDID check");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();
+  f.advance_to(730);f.irq();f.advance_to(850);f.bus.config=0;
+  check(f.advance_to(1000)==1&&f.display.resets==1,"an unchanged HPD cannot postpone the EDID deadline");
+  f.bus.config=3;f.advance_to(1730);
+  check(f.configs()==4&&!queued,"a later ordinary pin retry remains independent");
+ }
+ for(bool config:{false,true}){
+  Fixture f;f.connector.base.status=1;probe_epoch=true;
+  if(config)f.bus.config=0;else f.bus.status=0;
+  f.irq();f.advance_to(200);f.advance_to(1000);
+  check(f.display.resets==1&&f.configs()==(config?1:2)&&!queued,"a repair consumes the EDID check budget");
+ }
+ {
+  Fixture f;f.connector.base.status=1;probe_epoch=true;f.bus.status=0;f.irq();
+  f.bus.status=1;f.advance_to(200);f.advance_to(850);f.bus.config=0;f.advance_to(1000);
+  check(f.display.resets==1&&f.configs()==3&&!queued,"transient initial unlock preserves the later CONFIG check");
+ }
+ for(bool first_changed:{false,true}){
+  Fixture f;f.connector.base.status=1;probe_epoch=first_changed;f.irq();
+  f.advance_to(730);probe_epoch=true;f.irq();
+  check(f.advance_to(1000)==1&&f.configs()==3&&!f.display.resets,"keep the first deadline across a burst");
+  f.advance_to(1580);f.bus.config=0;
+  check(f.advance_to(1730)==1&&f.display.resets==1&&!queued,"cover late loss relative to the final physical EDID change");
  }
  for(bool edge:{false,true}){
   Fixture f;f.connector.base.status=1;

@@ -58,10 +58,12 @@ struct drm_connector_state{drm_crtc*crtc;::commit*commit;};
 struct drm_connector{int status=connector_status_connected;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;unsigned long long epoch_counter=0;};
 struct intel_connector{drm_connector base;};
 struct intel_hdmi{intel_connector*attached_connector;};
+constexpr int INTEL_SCDC_INACTIVE=0;
 enum intel_scdc_state{INTEL_SCDC_IDLE,INTEL_SCDC_WAIT,INTEL_SCDC_CONFIRM,INTEL_SCDC_RECOVERED};
 struct intel_encoder{
  intel_display*display;intel_hdmi*hdmi;unsigned base=0;int hpd_pin=1;
- struct{intel_scdc_state state=INTEL_SCDC_IDLE;int pipe=0,port_clock=0;unsigned long long epoch=0;unsigned long due=0;}scdc{};
+ struct{intel_scdc_state state=INTEL_SCDC_IDLE;int pipe=0,port_clock=0;unsigned long long epoch=0;unsigned long due=0;
+  int link=0;bool edid_pending=false;}scdc{};
 };
 intel_display*to_intel_display(intel_encoder*e){return e->display;}
 intel_hdmi*enc_to_intel_hdmi(intel_encoder*e){return e->hdmi;}
