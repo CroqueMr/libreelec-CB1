@@ -114,7 +114,7 @@ class LocalizationTests(unittest.TestCase):
 for(const locale of studioLocales){
   if(locale.startsWith('en_'))continue;
   for(const key of ['Active signal','Resolution','Refresh rate','No video playing',
-                    'Live Edit unavailable','Output pending'])
+                    'Live Edit unavailable','Output pending','Actual','Programmed'])
     if(!studioTranslations[locale]?.[key]?.trim())throw Error(locale+' '+key);
 }
 process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
