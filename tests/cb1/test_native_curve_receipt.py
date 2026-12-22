@@ -145,7 +145,7 @@ struct W {
  std::optional<int> m_nativeStudioPeak=1;
  std::shared_ptr<Source> m_videoSourceSideData=std::make_shared<Source>();
  bool m_studioCapturePending{}, m_studioCaptureAccepted{};
- bool m_videoFrameRendered{}, m_nativeSourceStaged{}, m_dvStopPending{}, m_nativeCurveFrameAbandoned{}; Eotf signal=Eotf::PQ; Eotf GetEotf()const{return signal;}
+ bool m_videoFrameRendered{}, m_nativePairReady{}, m_nativeSourceStaged{}, m_dvStopPending{}, m_nativeCurveFrameAbandoned{}; Eotf signal=Eotf::PQ; Eotf GetEotf()const{return signal;}
  void StageNativeToneCurve(uint64_t generation,uint64_t serial,uint64_t selectionRevision,
                            uint64_t curveId,uint64_t profileRevision,const std::string& name,
                            Circuit circuit,bool pixelsChanged,bool curveAvailable,
@@ -185,7 +185,8 @@ int main(){
  assert(receipts==1 && success && w.m_nativeCurveAccepted->curveId==42);assert(!w.m_nativeCurveDraw && !w.CompleteNativeCurveFrame(true));
  // Handoff returns before player information is published. Only the physical receipt counts.
  int flips=0;
- w.m_nativeStudioPeak=2;w.BeginFrame();w.Present(flips);assert(flips==1 && !w.m_nativeStudioPeak);
+ w.m_nativeStudioPeak=2;w.m_nativePairReady=true;w.BeginFrame();
+ assert(!w.m_nativePairReady);w.Present(flips);assert(flips==1 && !w.m_nativeStudioPeak);
  DVBRIDGE::curveSwitchReceipt=91;
  assert(!w.RejectNativeToneCurve(4,91));w.Present(flips);assert(flips==2);
  assert(w.RejectNativeToneCurve(5,91));w.m_nativeSourceStaged=true; // renderer reported no video

@@ -241,7 +241,7 @@ struct CServiceBroker{static auto*GetGUI(){return &services;}static auto*GetWinS
  static auto&GetAppComponents(){return services;}};
 struct CRenderSystemGLES{unsigned passes=0;bool BeginRender(){++passes;return true;}};
 struct CWinSystemGbmGLESContext:CRenderSystemGLES{
- struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
+ struct { void reset(){} } m_nativeCurveDraw;bool m_videoFrameRendered{}, m_nativePairReady=true, m_nativeSourceStaged{},m_nativeCurveFrameAbandoned{};
  std::optional<int> m_nativeStudioPeak=1;
  bool m_cb1FramePending=true,m_dvFrame=true,held=true;bool&m_guiCacheValid=cache;unsigned commits=0;
  void PresentFrame(bool,bool){if(!held){++commits;m_cb1FramePending=m_dvFrame=false;}}
@@ -275,7 +275,7 @@ int main(){for(bool videoLayer:{false,true})for(bool reusable:{false,true})for(b
  // A one-shot dirty change must survive a held prepared film and the next clean Process.
  layer=false;cache=true;dirty=true;animated=false;
  CWinSystemGbmGLESContext held;assert(!held.BeginRender()&&!cache&&held.passes==0&&held.commits==0);
- assert(!held.m_nativeStudioPeak);
+ assert(!held.m_nativeStudioPeak && !held.m_nativePairReady);
  dirty=false;int regions=0;CGUIWindowFullScreen fullscreen;fullscreen.Process(2,regions);
  assert(dirty&&!skip()); // Invalid cache recreates full damage after tracker cleared the original event.
  held.held=false;assert(!held.BeginRender()&&held.commits==1&&held.passes==0);
