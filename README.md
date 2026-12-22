@@ -25,6 +25,8 @@ Enjoy your movies with great picture quality right out of the box. For those who
 
 ### For home cinema enthusiasts
 
+LibreELEC × CB1 comes with a **built-in video processor**. Use **[CB1 Studio](#cb1-studio)** in your browser to fine-tune the picture for your TV or projector.
+
 - **Dolby Vision playback.** Choose Master Reference for TV-led playback or LLDV for player-led output on compatible displays. CB1 supports CMv4.0 metadata and full enhancement layer (FEL) reconstruction on UHD Blu-ray remuxes. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
 - **Dolby Vision on HDR10 displays.** Retain full FEL reconstruction and tailor HDR10 output to your display’s peak brightness, black level and colour gamut.
 - **HDR10+ dynamic metadata.** Play HDR10+ natively, convert Dolby Vision to HDR10+ or use HDR10+ scene data for Dolby Vision output.
