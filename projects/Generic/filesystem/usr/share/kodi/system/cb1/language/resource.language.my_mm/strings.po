@@ -1810,20 +1810,16 @@ msgid "Requested"
 msgstr "တောင်းထားသော"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "အမှန်တကယ်"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "သတ်မှတ်ထားသော"
+msgid "Active"
+msgstr "အသုံးပြုနေ"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "အလိုအလျောက် · 10 ဘစ် ဦးစားပေး"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · မပံ့ပိုးသော ဖော်မတ်"
+msgid "Useful bits"
+msgstr "အသုံးဝင်သော ဘစ်များ"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1840,6 +1836,10 @@ msgstr "ချိတ်ဆက်မှု"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · တိကျမှု"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · မပံ့ပိုးသော ဖော်မတ်"
 
 msgctxt "#42656"
 msgid "SDR Native"

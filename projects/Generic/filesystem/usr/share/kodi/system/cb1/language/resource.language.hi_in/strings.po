@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "अनुरोधित"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "वास्तविक"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "सेट किया गया"
+msgid "Active"
+msgstr "सक्रिय"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ऑटो · 10 बिट को प्राथमिकता"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · प्रारूप समर्थित नहीं है"
+msgid "Useful bits"
+msgstr "प्रभावी बिट"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "कनेक्शन"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · सटीकता"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · प्रारूप समर्थित नहीं है"
 
 msgctxt "#42656"
 msgid "SDR Native"

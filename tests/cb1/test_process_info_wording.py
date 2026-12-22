@@ -379,8 +379,11 @@ int main() {
             self.assertIn('Property(DV.'+name+')',text,name)
         for name in ('L2Targets','L3','L4','L8Targets','L9','L10','L11','L254','L255',
                      'HDR10PlusTarget','HDR10PlusMaxSCL','HDR10PlusAverage','HDR10PlusCurve',
-                     'SourceColour','ProfileDetail','Layers','HDR10TargetOrigin','Precision','Committed'):
+                     'SourceColour','ProfileDetail','Layers','HDR10TargetOrigin','Precision','UsefulBits'):
             self.assertIn(name,names)
+        self.assertNotIn('Committed', names)
+        self.assertNotIn('Property(DV.Committed)', text)
+        self.assertNotIn('Property(DV.LinkLabel)', text)
 
     def test_memory_meter_reads_the_refreshed_property(self):
         # System.Memory parses /proc/meminfo on every evaluation; the dialog samples it at 2 Hz.

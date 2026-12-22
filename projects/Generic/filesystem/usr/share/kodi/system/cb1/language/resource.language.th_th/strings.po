@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "ที่ขอ"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "สัญญาณจริง"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "ที่ตั้งไว้"
+msgid "Active"
+msgstr "ทำงาน"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "อัตโนมัติ · เลือก 10 บิตก่อน"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · ไม่รองรับรูปแบบนี้"
+msgid "Useful bits"
+msgstr "บิตใช้งานจริง"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "การเชื่อมต่อ"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · ความแม่นยำ"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · ไม่รองรับรูปแบบนี้"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "ඉල්ලූ"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "සැබෑ"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "සකසා ඇති"
+msgid "Active"
+msgstr "සක්‍රියයි"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ස්වයං · බිට් 10ට ප්‍රමුඛතාව"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · සහාය නොදක්වන ආකෘතියකි"
+msgid "Useful bits"
+msgstr "සඵල බිටු"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "සම්බන්ධතාව"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · නිරවද්‍යතාව"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · සහාය නොදක්වන ආකෘතියකි"
 
 msgctxt "#42656"
 msgid "SDR Native"

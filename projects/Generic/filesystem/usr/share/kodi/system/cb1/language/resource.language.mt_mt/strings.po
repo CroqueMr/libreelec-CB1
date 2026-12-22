@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "Mitlub"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Attwali"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Issettjat"
+msgid "Active"
+msgstr "Attiv"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Awto · preferenza għal 10 bits"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Format mhux appoġġjat"
+msgid "Useful bits"
+msgstr "Bits utli"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "Konnessjoni"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Preċiżjoni"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Format mhux appoġġjat"
 
 msgctxt "#42656"
 msgid "SDR Native"

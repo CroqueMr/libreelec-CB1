@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "Požadované"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Skutočné"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Nastavené"
+msgid "Active"
+msgstr "Aktívne"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · prednosť má 10 bitov"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Nepodporovaný formát"
+msgid "Useful bits"
+msgstr "Užitočné bity"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "Pripojenie"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Presnosť"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Nepodporovaný formát"
 
 msgctxt "#42656"
 msgid "SDR Native"

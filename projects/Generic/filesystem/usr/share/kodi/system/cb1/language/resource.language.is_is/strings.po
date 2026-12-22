@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "Óskað"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Raunverulegt"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Stillt"
+msgid "Active"
+msgstr "Virkt"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Sjálfvirkt · helst 10 bitar"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Snið ekki stutt"
+msgid "Useful bits"
+msgstr "Nýtanlegir bitar"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "Tenging"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Nákvæmni"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Snið ekki stutt"
 
 msgctxt "#42656"
 msgid "SDR Native"

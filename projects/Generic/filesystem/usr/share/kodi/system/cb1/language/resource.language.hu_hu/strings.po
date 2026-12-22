@@ -1804,20 +1804,16 @@ msgid "Requested"
 msgstr "Kért"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tényleges"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Beállított"
+msgid "Active"
+msgstr "Aktív"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · előnyben a 10 bit"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Nem támogatott formátum"
+msgid "Useful bits"
+msgstr "Hasznos bitek"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1834,6 +1830,10 @@ msgstr "Kapcsolat"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Pontosság"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Nem támogatott formátum"
 
 msgctxt "#42656"
 msgid "SDR Native"

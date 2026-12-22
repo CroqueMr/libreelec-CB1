@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "Eskatutakoa"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Benetakoa"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Ezarritakoa"
+msgid "Active"
+msgstr "Aktibo"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · 10 bit lehenetsi"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Onartu gabeko formatua"
+msgid "Useful bits"
+msgstr "Bit erabilgarriak"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "Konexioa"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Zehaztasuna"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Onartu gabeko formatua"
 
 msgctxt "#42656"
 msgid "SDR Native"

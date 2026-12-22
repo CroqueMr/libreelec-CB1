@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "I tonoa"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tūturu"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Kua tautuhia"
+msgid "Active"
+msgstr "Hohe"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Aunoa · 10 moka te manako"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · Kāore tēnei hōputu e tautokona"
+msgid "Useful bits"
+msgstr "Moka whaihua"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "Hononga"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · Tōtika"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Kāore tēnei hōputu e tautokona"
 
 msgctxt "#42656"
 msgid "SDR Native"

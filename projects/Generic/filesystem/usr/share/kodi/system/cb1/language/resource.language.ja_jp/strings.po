@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "要求値"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "実際の出力"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "設定値"
+msgid "Active"
+msgstr "使用中"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "自動 · 10ビット優先"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · 非対応の形式です"
+msgid "Useful bits"
+msgstr "有効ビット数"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "接続"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · 精度"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · 非対応の形式です"
 
 msgctxt "#42656"
 msgid "SDR Native"

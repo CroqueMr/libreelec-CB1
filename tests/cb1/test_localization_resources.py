@@ -28,6 +28,8 @@ def placeholders(text):
 class LocalizationTests(unittest.TestCase):
     def test_fragment_integrity(self):
         source = catalog(TREE)
+        self.assertEqual(source[41761], "Useful bits")
+        self.assertEqual(source[41766], "Dolby Vision P20 · Unsupported format")
         model_names = {41370}  # ArtCNN C4F16 has the same spelling in every locale.
         self.assertEqual(source[41370], "ArtCNN C4F16")
         fragments = sorted((ROOT / 'language').glob('resource.language.*/strings.po'))
@@ -93,9 +95,9 @@ class LocalizationTests(unittest.TestCase):
                             self.assertIn(term, translated, (i, term))
                 strings = {i: value for i, _, value in rows}
                 self.assertNotEqual(strings[41762], strings[41763])
-                for label in (41705, *range(41757, 41766)):
+                for label in (41705, 41757, 41758, *range(41760, 41767)):
                     self.assertIn(label, strings)
-                self.assertIn("20", strings[41761])
+                self.assertIn("20", strings[41766])
                 self.assertIn('IPT', strings[40917])
                 self.assertIn('5', strings[40917])
                 self.assertIn('Dolby Vision Master Reference', strings[43857])

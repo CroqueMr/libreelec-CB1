@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "కోరినది"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "వాస్తవం"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "అమర్చినది"
+msgid "Active"
+msgstr "సక్రియం"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ఆటో · 10 బిట్‌లకు ప్రాధాన్యం"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · మద్దతు లేని ఫార్మాట్"
+msgid "Useful bits"
+msgstr "ప్రభావవంతమైన బిట్‌లు"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "కనెక్షన్"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · ఖచ్చితత్వం"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · మద్దతు లేని ఫార్మాట్"
 
 msgctxt "#42656"
 msgid "SDR Native"

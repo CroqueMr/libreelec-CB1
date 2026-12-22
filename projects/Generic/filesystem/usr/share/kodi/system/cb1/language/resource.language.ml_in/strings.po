@@ -1800,20 +1800,16 @@ msgid "Requested"
 msgstr "ആവശ്യപ്പെട്ടത്"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "യഥാർഥം"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "സജ്ജമാക്കിയത്"
+msgid "Active"
+msgstr "സജീവം"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ഓട്ടോ · 10 ബിറ്റിന് മുൻഗണന"
 
 msgctxt "#41761"
-msgid "Dolby Vision P20 · Unsupported format"
-msgstr "Dolby Vision P20 · പിന്തുണയില്ലാത്ത ഫോർമാറ്റ്"
+msgid "Useful bits"
+msgstr "ഫലപ്രദമായ ബിറ്റുകൾ"
 
 msgctxt "#41762"
 msgid "Left eye"
@@ -1830,6 +1826,10 @@ msgstr "കണക്ഷൻ"
 msgctxt "#41765"
 msgid "Dolby Vision precision"
 msgstr "Dolby Vision · കൃത്യത"
+
+msgctxt "#41766"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · പിന്തുണയില്ലാത്ത ഫോർമാറ്റ്"
 
 msgctxt "#42656"
 msgid "SDR Native"
