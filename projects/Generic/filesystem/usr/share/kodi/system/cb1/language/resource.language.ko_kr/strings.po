@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "요청값"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "실제 출력"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "설정값"
+msgid "Active"
+msgstr "사용 중"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "자동 · 10비트 우선"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "유효 비트"
 
 msgctxt "#42656"
 msgid "SDR Native"

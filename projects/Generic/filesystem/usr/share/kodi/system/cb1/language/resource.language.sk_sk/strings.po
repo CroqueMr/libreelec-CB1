@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Požadované"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Skutočné"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Nastavené"
+msgid "Active"
+msgstr "Aktívne"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · prednosť má 10 bitov"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Užitočné bity"
 
 msgctxt "#42656"
 msgid "SDR Native"

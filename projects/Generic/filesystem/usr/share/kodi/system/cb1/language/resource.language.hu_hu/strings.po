@@ -1804,16 +1804,16 @@ msgid "Requested"
 msgstr "Kért"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tényleges"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Beállított"
+msgid "Active"
+msgstr "Aktív"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · előnyben a 10 bit"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Hasznos bitek"
 
 msgctxt "#42656"
 msgid "SDR Native"

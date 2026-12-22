@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Запрошено"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Фактически"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Задано"
+msgid "Active"
+msgstr "Активно"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Авто · приоритет 10 бит"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Полезные биты"
 
 msgctxt "#42656"
 msgid "SDR Native"

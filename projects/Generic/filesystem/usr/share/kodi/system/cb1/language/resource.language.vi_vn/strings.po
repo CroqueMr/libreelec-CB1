@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Yêu cầu"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Thực tế"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Đã đặt"
+msgid "Active"
+msgstr "Hoạt động"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Tự động · ưu tiên 10 bit"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Bit hữu hiệu"
 
 msgctxt "#42656"
 msgid "SDR Native"

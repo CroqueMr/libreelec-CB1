@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "ที่ขอ"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "สัญญาณจริง"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "ที่ตั้งไว้"
+msgid "Active"
+msgstr "ทำงาน"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "อัตโนมัติ · เลือก 10 บิตก่อน"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "บิตใช้งานจริง"
 
 msgctxt "#42656"
 msgid "SDR Native"

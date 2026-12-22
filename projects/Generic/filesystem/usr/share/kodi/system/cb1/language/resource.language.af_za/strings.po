@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Gevra"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Werklik"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Geprogrammeer"
+msgid "Active"
+msgstr "Aktief"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Outo · verkies 10-bis"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Nuttige bisse"
 
 msgctxt "#42656"
 msgid "SDR Native"

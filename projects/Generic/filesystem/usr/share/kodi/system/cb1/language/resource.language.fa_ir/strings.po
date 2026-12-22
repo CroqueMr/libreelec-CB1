@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "درخواستی"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "واقعی"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "تنظیم‌شده"
+msgid "Active"
+msgstr "فعال"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "خودکار · اولویت ۱۰ بیت"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "بیت‌های مؤثر"
 
 msgctxt "#42656"
 msgid "SDR Native"
