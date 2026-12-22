@@ -2806,6 +2806,14 @@
       "include/drm/drm_cb1_output.h": "Define the versioned read-only output state and active commit guard."
     }
   },
+  "projects/Generic/patches/linux/7.4-rc4/0004-drm-i915-recheck-connected-hdmi.patch": {
+    "owner": "Check active HDMI links after in-place EDID changes on Intel.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_ddi.c": "Retire deferred checks when link recovery has run.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Track the first and last deadlines on the affected encoder.",
+      "drivers/gpu/drm/i915/display/intel_hotplug.c": "Coalesce EDID events and defer SCDC checks until hardware completion."
+    }
+  },
   "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": {
     "owner": "Report the active display signal separately from Kodi output requests.",
     "files": {
