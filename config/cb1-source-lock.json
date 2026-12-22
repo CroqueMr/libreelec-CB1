@@ -761,7 +761,7 @@
     "tests/cb1/test_process_info_skin_recovery.py": "7ad254e227abb2cc26a5afafeedafeb5151585cc0592ae040bf1d8954439e4dd",
     "tests/cb1/test_process_info_wording.py": "7e6038b50a88bfdc97be843e2444140e87a307a41f6230e7d2f1b35860a47eff",
     "tests/cb1/test_processing_owner_receipt.py": "3732eb38db8318265f50a6e3226447f0733abf4b42c766ece7c794c9298467e8",
-    "tests/cb1/test_quickswitch_paused_source.py": "ffad15c9db4d56c41794697698f11b74a38c5f0f3a2d13dccd5b17fbd3755db3",
+    "tests/cb1/test_quickswitch_paused_source.py": "d24f29e1b4705e6d979c2cb75887b5caacb97e823e6a0038cbd452f78671ecdf",
     "tests/cb1/test_quickswitch_skin_resources.py": "e30464e662b367fd3b1d9c6181f251480f7f3025fcfcdf3ff6adbff35e32bf78",
     "tests/cb1/test_quickswitch_upscalers.py": "aa26014394862a005b129dc2384daf5621a2027854be4f19e270b657e436b46e",
     "tests/cb1/test_release.py": "bb04fa0c07d19f5cd00d13313ec37a25f58762fdfe7503fb0582d1fcdf8db3e9",
