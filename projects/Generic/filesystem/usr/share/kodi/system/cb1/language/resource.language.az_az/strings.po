@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format dəstəklənmir"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Video təhlili"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "İcmal"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histoqram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Parlaqlıq"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Dalğa forması"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Pleyer məlumatı"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Rənglilik"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Zirvə"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Orta"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kadr zirvəsi"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Yalnız giriş"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Ölçmələr gözlənilir"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "İşıqlı sahə itkisi"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Kölgə itkisi"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Canlı"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Dondur"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB üst-üstə"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB sırası"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "İndi"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Təhlil əlçatan deyil"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Uyğun ölçmə yoxdur"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Yerli"

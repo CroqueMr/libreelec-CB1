@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Onartu gabeko formatua"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Bideo-analisia"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Laburpena"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histograma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminantzia"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Uhin-forma"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Erreproduzitzailearen infoa"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Kromatizitatea"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Gailurra"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Batezbestekoa"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Fotogramaren gailurra"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Sarrera soilik"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Neurketen zain"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Argi moztuak"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Itzal moztuak"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Zuzenean"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Izoztu"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB gainjarria"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB desfilea"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Orain"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analisia ezin da egin"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Ez dago bat datorren neurketarik"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Jatorrizkoa"

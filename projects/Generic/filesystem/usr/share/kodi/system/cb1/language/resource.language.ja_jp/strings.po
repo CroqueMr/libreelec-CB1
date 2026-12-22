@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · 非対応の形式です"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "映像解析"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "概要"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "ヒストグラム"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "輝度"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "波形"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "再生情報"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "色度"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "ピーク"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "平均"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "フレームピーク"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "ルマ"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "入力のみ"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "測定待ち"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "白飛び"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "黒つぶれ"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "ライブ"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "静止"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB 重ね表示"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB パレード"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "現在"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "解析できません"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "一致する測定値がありません"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR ネイティブ"

@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Fformat heb ei gefnogi"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Dadansoddi fideo"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Trosolwg"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Goleuder"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Tonffurf"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Manylion chwaraewr"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Cromatigrwydd"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Brig"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Cyfartaledd"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Brig y ffrâm"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Lwma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Mewnbwn yn unig"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Yn aros am fesuriadau"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Clipio golau"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Clipio cysgodion"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Byw"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Rhewi"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Troshaen RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Gorymdaith RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Nawr"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Dim dadansoddiad ar gael"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Dim mesuriad cyfatebol"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Brodorol"

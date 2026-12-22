@@ -56,6 +56,19 @@ class AudioLabelsTests(unittest.TestCase):
                          self.panel.findall('.//include[@content="DVInfoRow"]/param[@name="value"]')])
         self.assertIn('$INFO[Player.Process(audiobedobjectslabel)]', labels)
 
+    def test_analyzer_is_a_view_of_player_info(self):
+        controls = self.panel.find('./include[@name="DVProcessPanel"]')
+        hint = self.panel.find('./include[@name="DVAnalyzerHint"]')
+        self.assertIn('Video Analyzer', [node.text for node in hint.iter('label')])
+        self.assertIn('OK', [node.text for node in hint.iter('label')])
+        self.assertIn('DV.Analyzer', controls.find('./control[@type="image"]/visible').text)
+        for group in ('9500', '9501'):
+            condition = controls.find(f'./control[@id="{group}"]/visible').text
+            self.assertIn('!String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true)', condition)
+        seek = ET.parse(TREE/'addons/skin.estuary/xml/DialogSeekBar.xml')
+        self.assertTrue(any('Window.IsVisible(playerprocessinfo)' in visible.text and
+                            'DV.Enhanced' in visible.text for visible in seek.findall('./visible')))
+
     def test_every_audio_label_is_registered_and_rows_are_static(self):
         manager = (TREE/'xbmc/GUIInfoManager.cpp').read_text()
         ids = (TREE/'xbmc/guilib/guiinfo/GUIInfoLabels.h').read_text()
@@ -69,7 +82,10 @@ class AudioLabelsTests(unittest.TestCase):
             self.assertEqual(label.findtext('scroll'), 'true')
         # The overlay retains the old O handler and adds no focus, paging or popup action.
         source=(TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
-        for action in ('ACTION_PAGE_DOWN','ACTION_MOVE_DOWN','ACTION_SELECT_ITEM','SetScrollOffset'):
+        # OK toggles the analyzer. The information rows still cannot scroll.
+        self.assertIn('id == ACTION_SELECT_ITEM && GetProperty("DV.Enhanced").asBoolean()', source)
+        self.assertIn('m_analyzer && (id == ACTION_MOVE_LEFT || id == ACTION_MOVE_RIGHT)', source)
+        for action in ('ACTION_PAGE_DOWN','ACTION_MOVE_DOWN','SetScrollOffset'):
             self.assertNotIn(action,source)
         for value in row.findall('./definition/control[@type="label"]'):
             self.assertEqual(value.findtext('scroll'),'false')

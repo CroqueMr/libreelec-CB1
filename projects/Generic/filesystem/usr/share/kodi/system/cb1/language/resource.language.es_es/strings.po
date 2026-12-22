@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Formato no compatible"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analizador de vídeo"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Resumen"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histograma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminancia"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Forma de onda"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Info del reproductor"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Cromaticidad"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Pico"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Media"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Pico del fotograma"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Solo entrada"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Esperando mediciones"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Luces recortadas"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Sombras recortadas"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "En vivo"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Congelar"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB superpuesto"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Desfile RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Ahora"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Análisis no disponible"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Sin medición coincidente"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativo"

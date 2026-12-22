@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Չաջակցվող ձևաչափ"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Տեսանյութի վերլուծիչ"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Ամփոփում"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Հիստոգրամ"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Պայծառություն"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Ալիքի ձև"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Նվագարկչի տվյալներ"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Գունայնություն"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Գագաթ"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Միջին"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Կադրի գագաթ"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Լումա"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Միայն մուտք"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Սպասում է չափումներին"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Լույսի կորուստ"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Ստվերի կորուստ"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Ուղիղ"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Սառեցնել"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB վերադրում"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB շարք"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Հիմա"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Վերլուծությունն անհասանելի է"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Համապատասխան չափում չկա"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Բնիկ"

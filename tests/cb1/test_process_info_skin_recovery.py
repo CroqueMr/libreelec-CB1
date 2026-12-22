@@ -45,10 +45,14 @@ namespace XFILE {struct CFile {static bool estuary;static bool Exists(const std:
  bool CFile::estuary=true;}
 struct LangInfo {struct Locale {std::string GetLanguageCode() const {return "en";}}; Locale GetLocale() const {return {};}} g_langInfo;
 struct FontManager {
- int loads=0;std::string face;
- void LoadTTF(const char*, const std::string& file, unsigned, unsigned, int, int,
+ int loads=0,analyzerTitles=0;std::string face;
+ void LoadTTF(const char* name, const std::string& file, unsigned, unsigned, int size, int style,
               bool, float, float, const RESOLUTION_INFO*) {
-  assert(file==face); ++loads;
+  assert(file==face);
+  if(std::string(name)=="CB1.AnalyzerTitle"){
+    assert(size==24 && style==FONT_STYLE_BOLD);
+    ++analyzerTitles;
+  } else ++loads;
  }
 } g_fontManager;
 struct Value {std::string value;std::string asString() const {return value;}};
@@ -72,11 +76,11 @@ int main() {
  g_fontManager.face="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";
  dialog.OnMessage(open);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
- assert(g_fontManager.loads==8);
+ assert(g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
  // Without Estuary's Noto Sans the panel keeps Kodi's bundled DejaVu Sans.
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
- assert(g_fontManager.loads==16);
+ assert(g_fontManager.loads==16 && g_fontManager.analyzerTitles==2);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);
  assert(dialog.loaded=="DialogPlayerProcessInfo.xml");

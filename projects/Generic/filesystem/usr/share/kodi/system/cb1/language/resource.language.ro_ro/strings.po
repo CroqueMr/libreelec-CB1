@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format neacceptat"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analiză video"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Rezumat"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogramă"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminanță"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Formă de undă"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Info redare"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Cromaticitate"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Vârf"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Medie"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Vârful cadrului"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Doar intrare"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Se așteaptă măsurători"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Lumini tăiate"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Umbre tăiate"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "În direct"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Îngheață"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Suprapunere RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Paradă RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Acum"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analiză indisponibilă"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Nicio măsurătoare potrivită"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativ"

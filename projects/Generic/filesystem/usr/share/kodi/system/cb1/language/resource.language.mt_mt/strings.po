@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format mhux appoġġjat"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analiżi tal-vidjo"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Ħarsa ġenerali"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Istogramma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminanza"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Forma tal-mewġa"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Tagħrif tal-plejer"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Kromatiċità"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Quċċata"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Medja"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Quċċata tal-qafas"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Dħul biss"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Stennija għall-kejl"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Qtugħ tad-dawl"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Qtugħ tad-dell"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Dirett"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Iffriża"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB sovrappost"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Parata RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Issa"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analiżi mhux disponibbli"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Ebda kejl li jaqbel"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nattiv"

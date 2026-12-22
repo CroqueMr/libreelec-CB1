@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · प्रारूप समर्थित नहीं है"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "वीडियो विश्लेषण"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "सारांश"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "हिस्टोग्राम"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "दीप्ति"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "तरंगरूप"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "प्लेयर जानकारी"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "वर्णता"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "शिखर"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "औसत"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "फ़्रेम शिखर"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "लूमा"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "केवल इनपुट"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "माप की प्रतीक्षा है"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "उजाले का कटाव"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "छाया का कटाव"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "लाइव"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "स्थिर करें"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ओवरले"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB परेड"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "अभी"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "विश्लेषण उपलब्ध नहीं"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "कोई मेल खाता माप नहीं"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR मूल"

@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · פורמט לא נתמך"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "מנתח וידאו"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "סקירה"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "היסטוגרמה"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "בהירות"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "צורת גל"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "מידע הנגן"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "צבעוניות"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "שיא"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "ממוצע"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "שיא התמונה"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "לומה"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "קלט בלבד"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "ממתין למדידות"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "קיטום אור"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "קיטום צללים"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "חי"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "הקפאה"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "חפיפת RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "ערוצי RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "עכשיו"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "הניתוח אינו זמין"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "אין מדידה מתאימה"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR מקורי"

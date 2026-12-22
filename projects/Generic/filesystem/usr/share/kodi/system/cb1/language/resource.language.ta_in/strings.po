@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · ஆதரிக்கப்படாத வடிவம்"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "காணொளி ஆய்வு"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "கண்ணோட்டம்"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "அலைவெண் வரைபடம்"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "ஒளிர்வு"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "அலைவடிவம்"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "இயக்கி தகவல்"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "நிறத்தன்மை"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "உச்சம்"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "சராசரி"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "சட்ட உச்சம்"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "லூமா"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "உள்ளீடு மட்டும்"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "அளவீடுகளுக்காகக் காத்திருக்கிறது"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "ஒளி இழப்பு"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "நிழல் இழப்பு"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "நேரலை"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "உறைய வை"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB மேலடுக்கு"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB வரிசை"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "இப்போது"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "ஆய்வு கிடைக்கவில்லை"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "பொருந்தும் அளவீடு இல்லை"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR அசல்"

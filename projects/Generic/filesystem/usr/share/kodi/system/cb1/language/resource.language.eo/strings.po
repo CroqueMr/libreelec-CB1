@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Nesubtenata formato"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Videoanalizo"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Superrigardo"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogramo"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Lumeco"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Ondformo"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Ludilaj informoj"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Koloreco"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Pinto"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Mezumo"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kadra pinto"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Lumo"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Nur enigo"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Atendante mezurojn"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Tonditaj lumoj"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Tonditaj ombroj"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Vive"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Frostigi"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB-supermeto"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB-parado"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Nun"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analizo ne disponeblas"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Neniu kongrua mezuro"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Denaska"

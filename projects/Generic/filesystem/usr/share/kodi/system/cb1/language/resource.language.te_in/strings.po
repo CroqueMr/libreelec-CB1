@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · మద్దతు లేని ఫార్మాట్"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "వీడియో విశ్లేషణ"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "అవలోకనం"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "హిస్టోగ్రామ్"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "ప్రకాశం"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "తరంగరూపం"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "ప్లేయర్ సమాచారం"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "వర్ణత్వం"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "గరిష్ఠం"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "సగటు"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "ఫ్రేమ్ గరిష్ఠం"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "లూమా"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "ఇన్‌పుట్ మాత్రమే"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "కొలతల కోసం వేచి ఉంది"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "వెలుతురు నష్టం"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "నీడల నష్టం"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "ప్రత్యక్షం"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "నిలుపు"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ఓవర్‌లే"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB వరుస"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "ఇప్పుడు"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "విశ్లేషణ అందుబాటులో లేదు"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "సరిపోలే కొలత లేదు"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR మూల రూపం"

@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · പിന്തുണയില്ലാത്ത ഫോർമാറ്റ്"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "വീഡിയോ വിശകലനം"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "അവലോകനം"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "ഹിസ്റ്റോഗ്രാം"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "പ്രകാശതീവ്രത"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "തരംഗരൂപം"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "പ്ലെയർ വിവരം"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "വർണത"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "പരമാവധി"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "ശരാശരി"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "ഫ്രെയിം പരമാവധി"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "ലൂമ"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "ഇൻപുട്ട് മാത്രം"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "അളവുകൾക്കായി കാത്തിരിക്കുന്നു"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "വെളിച്ചം നഷ്ടം"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "നിഴൽ നഷ്ടം"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "തത്സമയം"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "നിശ്ചലമാക്കുക"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ഓവർലേ"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB പരേഡ്"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "ഇപ്പോൾ"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "വിശകലനം ലഭ്യമല്ല"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "പൊരുത്തമുള്ള അളവില്ല"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR തനത്"

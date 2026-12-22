@@ -1841,6 +1841,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · မပံ့ပိုးသော ဖော်မတ်"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "ဗီဒီယို ခွဲခြမ်းမှု"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "ခြုံငုံကြည့်"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "ဟစ်စတိုဂရမ်"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "တောက်ပမှု"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "လှိုင်းပုံ"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "ဖွင့်စက် အချက်အလက်"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "အရောင်အဆင်း"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "အမြင့်ဆုံး"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "ပျမ်းမျှ"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "ဖရိမ်အမြင့်ဆုံး"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "လူမာ"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "အဝင်သာ"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "တိုင်းတာချက် စောင့်နေသည်"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "အလင်း ဖြတ်ခြင်း"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "အရိပ် ဖြတ်ခြင်း"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "တိုက်ရိုက်"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "ရပ်ထား"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ထပ်ပြ"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB ယှဉ်ပြ"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "ယခု"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "ခွဲခြမ်းမှု မရနိုင်ပါ"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "ကိုက်ညီသော တိုင်းတာချက် မရှိပါ"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR မူရင်း"

@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format qo‘llab-quvvatlanmaydi"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Video tahlili"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Umumiy"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Gistogramma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Yorqinlik"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Toʻlqin shakli"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Pleyer haqida"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Rangdorlik"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Choʻqqi"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Oʻrtacha"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kadr choʻqqisi"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Faqat kirish"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Oʻlchovlar kutilmoqda"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Yorugʻlik yoʻqotilishi"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Soya yoʻqotilishi"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Jonli"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Muzlatish"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB qoplamasi"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB qatori"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Hozir"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Tahlil mavjud emas"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Mos oʻlchov yoʻq"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asl"

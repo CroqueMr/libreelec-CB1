@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · قالب پشتیبانی نمی‌شود"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "تحلیل ویدیو"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "نمای کلی"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "هیستوگرام"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "درخشندگی"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "شکل موج"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "اطلاعات پخش"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "رنگینگی"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "اوج"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "میانگین"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "اوج فریم"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "لوما"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "فقط ورودی"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "در انتظار اندازه‌گیری"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "برش روشنایی"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "برش سایه‌ها"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "زنده"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "ثابت"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "هم‌پوشانی RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "ردیف RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "اکنون"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "تحلیل در دسترس نیست"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "اندازه‌گیری منطبق نیست"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR بومی"

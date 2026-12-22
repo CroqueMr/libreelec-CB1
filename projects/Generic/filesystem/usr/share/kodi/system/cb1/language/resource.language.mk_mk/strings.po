@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Неподдржан формат"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Видео анализа"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Преглед"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Хистограм"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Осветленост"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Бранова форма"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Инфо за плеер"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Обоеност"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Врв"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Просек"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Врв на кадар"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Лума"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Само влез"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Се чекаат мерења"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Отсечени светли тонови"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Отсечени сенки"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Во живо"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Замрзни"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB преклоп"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB парада"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Сега"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Анализата не е достапна"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Нема соодветно мерење"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Изворно"

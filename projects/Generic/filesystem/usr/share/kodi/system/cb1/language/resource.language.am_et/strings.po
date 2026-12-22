@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · ያልተደገፈ ቅርጸት"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "የቪዲዮ ትንተና"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "አጠቃላይ"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "ሂስቶግራም"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "ብርሃን"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "ሞገድ"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "የማጫወቻ መረጃ"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "የቀለም ይዘት"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "ከፍተኛ"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "አማካይ"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "የፍሬም ከፍተኛ"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "ሉማ"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "ግቤት ብቻ"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "ልኬቶችን በመጠበቅ ላይ"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "የደማቅ ክፍል መቆረጥ"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "የጥላ መቆረጥ"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "ቀጥታ"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "አቁም"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ተደራቢ"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB ትይዩ"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "አሁን"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "ትንተና አይገኝም"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "ተዛማጅ ልኬት የለም"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR በተፈጥሮው"

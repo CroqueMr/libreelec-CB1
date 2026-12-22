@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Nepodporovaný formát"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analýza videa"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Prehľad"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Jas"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Priebeh"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Info o prehrávaní"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Chromatickosť"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Maximum"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Priemer"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Maximum snímky"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Iba vstup"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Čaká sa na merania"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Prepaly"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Zliate tiene"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Naživo"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Zmraziť"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Prekrytie RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Prehliadka RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Teraz"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analýza nie je dostupná"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Chýba zodpovedajúce meranie"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natívne"

@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Μη υποστηριζόμενη μορφή"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Ανάλυση βίντεο"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Σύνοψη"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Ιστόγραμμα"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Φωτεινότητα"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Κυματομορφή"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Στοιχεία αναπαραγωγής"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Χρωματικότητα"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Κορυφή"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Μέσος όρος"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Κορυφή καρέ"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Μόνο είσοδος"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Αναμονή μετρήσεων"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Καμένα φωτεινά"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Χαμένες σκιές"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Ζωντανά"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Πάγωμα"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Επικάλυψη RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Παράθεση RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Τώρα"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Ανάλυση μη διαθέσιμη"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Δεν βρέθηκε αντίστοιχη μέτρηση"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Εγγενές"
