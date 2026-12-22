@@ -20,33 +20,6 @@ The analyzer compares source and processed video where both are available. With 
 
 *Studio example with the Cinema SDR profile. The simulated peak changes from 108.34 to 44.86 nits.*
 
-<details>
-<summary>See all five Video Analyzer views on 1917</summary>
-
-**Overview**
-
-![Overview showing the histogram, five-second luminance history, waveform and chromaticity](images/r2.3.0/overview.jpg)
-
-**Histogram**
-
-![Histogram comparing input and output peaks and the three luminance ranges](images/r2.3.0/histogram.jpg)
-
-**Luminance**
-
-![Five seconds of changing input and output brightness](images/r2.3.0/luminance.jpg)
-
-**Waveform**
-
-![Luma waveform across the active picture](images/r2.3.0/waveform.jpg)
-
-**Colour**
-
-![CIE chromaticity diagram and separate red, green and blue waveforms](images/r2.3.0/colour.jpg)
-
-*Captured in Kodi on a Ryzen 5 7430U during SDR Conversion. The five-second history in Overview and Luminance uses a simulated scene change to illustrate both curves.*
-
-</details>
-
 ### Watch Dolby Vision Profile 20 films in 2D or 3D
 
 - **2D** — Choose **Monoscopic / 2D** to play one view in **Dolby Vision TV-Led** or **LLDV** on compatible displays. LLDV supports up to **30 fps**.
@@ -75,16 +48,9 @@ Press **O** during playback and look under **Output**. **Active** shows the form
 
 If the picture goes black or the display loses the signal, Kodi logs now record HDMI mode changes and the driver’s response. [#655](https://github.com/CroqueMr/libreelec-CB1/pull/655)
 
-![Player Info during 1917 with Master Reference, full FEL and Dolby Vision TV-Led](images/r2.3.0/player-info.png)
-
-*On this 1917 remux, L5 reports the left, right, top and bottom offsets. The OK shortcut opens the analyzer.*
-
-![Example of a 10-bit preference and an active 8-bit HDR10 fallback in Player Info](images/r2.3.0/player-info-fallback.jpg)
-
-*Simulated HDMI fallback in Player Info. Here Auto preferred 10-bit output and the driver reported 8-bit RGB.*
-
 ### Playback and audio fixes
 
+- **CB1 NScale and NScale Fast** now use the same colours as Kodi on SD videos without a colour matrix tag. Switching from Lanczos no longer shifts the colours. [#663](https://github.com/CroqueMr/libreelec-CB1/issues/663)
 - Improved frame timing for **24 fps films at 60 Hz**, including NScale and NScale Fast. Zooming a 4K film on a 4K display no longer triggers automatic upscaling.
 - Fixed black or frozen pictures on some **HEVC and AV1 HDR streams**. On Intel N100, use native HLG if 4K60 conversion to Dolby Vision fails.
 - Improved HDMI recovery after standby, reduced HDR10 startup delays and corrected audio sync after display mode changes.
@@ -96,7 +62,7 @@ If the picture goes black or the display loses the signal, Kodi logs now record 
 
 Special thanks to [DMDreview](https://www.youtube.com/@dmdreview) for measuring how closely CB1’s video output matches the reference signal and for the practical advice that helped improve output accuracy.
 
-Thanks to [CorentinB](https://github.com/CroqueMr/xbmc/pull/172) for identifying the Intel HDMI timing issue, and to [Snuffpig](https://github.com/CroqueMr/libreelec-CB1/pull/340) for the [Player Info proposal](https://github.com/CroqueMr/xbmc/pull/117), the frame timing traces and the fixes for [HDR10 startup](https://github.com/CroqueMr/xbmc/pull/196) and [audio sync](https://github.com/CroqueMr/xbmc/pull/199).
+Thanks to [CorentinB](https://github.com/CroqueMr/xbmc/pull/172) for identifying the Intel HDMI timing issue, and to [Snuffpig](https://github.com/CroqueMr/libreelec-CB1/pull/340) for the [Player Info proposal](https://github.com/CroqueMr/xbmc/pull/117), the frame timing traces and the fixes for [HDR10 startup](https://github.com/CroqueMr/xbmc/pull/196), [audio sync](https://github.com/CroqueMr/xbmc/pull/199) and [SD colour matching in NScale](https://github.com/CroqueMr/xbmc/pull/232).
 
 Thanks to [DaMacFunkin](https://github.com/CroqueMr/libreelec-CB1/issues/399), [okvcos](https://github.com/CroqueMr/libreelec-CB1/issues/452), [pinyuszka](https://github.com/CroqueMr/libreelec-CB1/issues/339), [sat4all1-dev](https://github.com/CroqueMr/libreelec-CB1/issues/325), [rohit-purandare](https://github.com/CroqueMr/libreelec-CB1/issues/579), [TheGed](https://github.com/CroqueMr/libreelec-CB1/issues/588), [bokkoman](https://github.com/CroqueMr/libreelec-CB1/issues/630), [rkosov](https://github.com/CroqueMr/libreelec-CB1/issues/621), [qw1188](https://github.com/CroqueMr/libreelec-CB1/issues/619), [MrPhenix007](https://github.com/CroqueMr/libreelec-CB1/issues/624) and [TimeZone2359H](https://github.com/CroqueMr/libreelec-CB1/issues/641) for the reports and test cases.
 
@@ -124,3 +90,23 @@ af-ZA, am-ET, ar-SA, ast-ES, az-AZ, be-BY, bg-BG, bs-BA, ca-ES, cs-CZ, cy-GB, da
 **Docker users** — Updates keep Docker data in place. Back up your volumes separately. Kodi blocks a rollback or restore if it would replace the entire profile while Docker data is present. If an older build stops at the backup step, use the manual `.tar` method above. [#645](https://github.com/CroqueMr/libreelec-CB1/pull/645)
 
 [Full changelog](https://github.com/CroqueMr/libreelec-CB1/compare/R2.2.1...R2.3.0)
+
+### Video Analyzer in Kodi
+
+*1917* on a Ryzen 5 7430U in SDR Conversion. Select any view to open it at full size.
+
+<p align="center">
+  <a href="images/r2.3.0/overview.jpg"><img src="images/r2.3.0/overview.jpg" width="48%" alt="Overview showing the histogram, five-second luminance history, waveform and chromaticity" title="Overview"></a>
+</p>
+
+<p align="center">
+  <a href="images/r2.3.0/histogram.jpg"><img src="images/r2.3.0/histogram.jpg" width="48%" alt="Histogram comparing input and output peaks and the three luminance ranges" title="Histogram"></a>
+  <a href="images/r2.3.0/luminance.jpg"><img src="images/r2.3.0/luminance.jpg" width="48%" alt="Five seconds of changing input and output brightness" title="Luminance"></a>
+</p>
+
+<p align="center">
+  <a href="images/r2.3.0/waveform.jpg"><img src="images/r2.3.0/waveform.jpg" width="48%" alt="Luma waveform across the active picture" title="Waveform"></a>
+  <a href="images/r2.3.0/colour.jpg"><img src="images/r2.3.0/colour.jpg" width="48%" alt="CIE chromaticity diagram and separate red, green and blue waveforms" title="Colour"></a>
+</p>
+
+*The five-second history in Overview and Luminance uses a simulated scene change to illustrate both curves.*

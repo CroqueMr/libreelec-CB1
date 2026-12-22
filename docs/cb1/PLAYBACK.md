@@ -137,15 +137,16 @@ enabled. Disable **Enhanced Player information** to use Kodi's original panel
 without removing the quick selector.
 
 Quick Switch uses Kodi controls in a compact bottom-right panel. Press
-**Left** to choose an upscaler and **Right** to choose a rendering circuit.
+**Left** or **Right** to switch between circuits, profiles and upscalers.
+The Profiles tab appears when processing profiles are enabled.
 A live upscaler choice applies to the current video only; it does not change
 the saved defaults. Unavailable choices show their reason. The panel height
 follows the available options; longer lists use native scrolling. Other
 selectors keep the active skin's layout.
 
-![R1.3.0 Quick Switch with Dolby Vision Master Reference selected](images/quick-switch-r130-1917.png)
+![Quick Switch with Dolby Vision Master Reference selected](images/r2.3.0/quick-switch.jpg)
 
-*Interface montage: the R1.3.0 tab chrome and circuit labels are shown without the availability indicators or information footer.*
+*1917 on the Ryzen 5 7430U.*
 
 **Enhanced Player information** and **Show playback mode at start** are at Advanced
 level. The startup notification is off by default and does not repeat on manual
