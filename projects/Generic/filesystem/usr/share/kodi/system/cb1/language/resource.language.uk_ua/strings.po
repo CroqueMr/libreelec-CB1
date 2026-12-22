@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Непідтримуваний формат"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Аналіз відео"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Огляд"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Гістограма"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Яскравість"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Осцилограма"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Дані плеєра"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Колірність"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Пік"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Середнє"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Пік кадру"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Лума"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Лише вхід"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Очікування вимірів"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Пересвіти"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Втрата тіней"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Наживо"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Зафіксувати"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Накладання RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Парад RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Зараз"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Аналіз недоступний"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Немає відповідного виміру"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Нативний"

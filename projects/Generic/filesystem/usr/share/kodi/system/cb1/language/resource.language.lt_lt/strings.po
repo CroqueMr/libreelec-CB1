@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Nepalaikomas formatas"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Vaizdo analizė"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Apžvalga"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histograma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Skaistis"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Bangos forma"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Grotuvo informacija"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Spalvingumas"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Pikas"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Vidurkis"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kadro pikas"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Tik įvestis"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Laukiama matavimų"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Šviesių tonų praradimas"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Šešėlių praradimas"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Tiesiogiai"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Užfiksuoti"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB perdanga"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB išklotinė"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Dabar"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analizė negalima"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Tinkamo matavimo nėra"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Savasis"

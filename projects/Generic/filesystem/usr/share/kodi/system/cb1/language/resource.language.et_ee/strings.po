@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Vormingut ei toetata"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Videoanalüüs"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Ülevaade"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogramm"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Heledus"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Lainekuju"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Pleieri teave"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Värvsus"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Tipp"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Keskmine"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kaadri tipp"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luuma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Ainult sisend"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Ootan mõõtmisi"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Heledate alade kadu"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Varjude kadu"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Otse"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Külmuta"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ülekate"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB kõrvuti"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Nüüd"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analüüs pole saadaval"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Sobivat mõõtmist pole"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Algne"

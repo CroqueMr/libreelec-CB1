@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · 지원하지 않는 형식"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "영상 분석기"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "개요"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "히스토그램"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "휘도"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "파형"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "재생 정보"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "색도"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "최대"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "평균"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "프레임 최대값"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "루마"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "입력만"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "측정 대기 중"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "하이라이트 손실"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "암부 손실"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "실시간"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "정지"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB 겹치기"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB 퍼레이드"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "현재"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "분석 불가"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "일치하는 측정값 없음"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR 네이티브"

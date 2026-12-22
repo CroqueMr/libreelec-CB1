@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Nepodržan format"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analiza videa"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Pregled"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminancija"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Valni oblik"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Podaci o playeru"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Kromatičnost"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Vrh"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Prosjek"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Vrh kadra"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Samo ulaz"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Čekanje mjerenja"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Gubitak svjetla"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Gubitak sjena"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Uživo"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Zamrzni"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB preklop"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB parada"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Sada"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analiza nije dostupna"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Nema odgovarajućeg mjerenja"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Izvorno"

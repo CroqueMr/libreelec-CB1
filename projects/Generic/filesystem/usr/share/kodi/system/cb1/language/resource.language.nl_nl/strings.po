@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Niet-ondersteund formaat"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Videoanalyse"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Overzicht"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminantie"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Golfvorm"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Spelerinfo"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Chromaticiteit"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Piek"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Gemiddeld"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Beeldpiek"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Alleen invoer"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Wachten op metingen"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Afgekapt wit"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Afgekapt zwart"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Live"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Bevriezen"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB-overlay"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB-parade"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Nu"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analyse niet beschikbaar"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Geen passende meting"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"

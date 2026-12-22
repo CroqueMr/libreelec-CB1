@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Дэмждэггүй формат"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Видео шинжилгээ"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Тойм"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Гистограмм"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Гэрэлтэлт"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Долгион"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Тоглуулагчийн мэдээлэл"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Өнгөний чанар"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Оргил"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Дундаж"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Кадрын оргил"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Лума"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Зөвхөн оролт"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Хэмжилт хүлээж байна"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Гэрлийн алдагдал"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Сүүдрийн алдагдал"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Шууд"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Царцаах"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB давхарга"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB дараалал"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Одоо"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Шинжилгээ боломжгүй"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Тохирох хэмжилт алга"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Эх формат"

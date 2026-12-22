@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Snið ekki stutt"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Myndgreining"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Yfirlit"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Súlurit"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Ljósmi"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Bylgjuform"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Spilaraupplýsingar"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Litgildi"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Hámark"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Meðaltal"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Hámark ramma"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Lúma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Aðeins inntak"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Bíð eftir mælingum"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Skert hátónasvið"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Skertir skuggar"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Beint"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Frysta"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB yfirlag"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB hlið við hlið"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Núna"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Greining ekki tiltæk"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Engin samsvarandi mæling"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Upprunalegt"

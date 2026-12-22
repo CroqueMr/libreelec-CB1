@@ -169,6 +169,10 @@ int main(){
  stored->ints["dvbridge.tvgamut"]=2;
  stored->ints["dvbridge.expertgamut"]=2;
  assert(ResolveFixedTonePeak(1000,4000).nits==4000);
+ assert(ResolveFixedTonePeak(1000,4000).AnalyzerReference(false)==4000);
+ assert(ResolveFixedTonePeak(1000,4000).AnalyzerReference(true)==100);
+ assert(ResolveFixedTonePeak(1600,0).AnalyzerReference(false)==0);
+ assert(ResolveFixedTonePeak(0,0).AnalyzerReference(false)==0);
  assert(ResolveFixedTonePeak(1000,4000).source==FixedTonePeak::Source::Mastering);
  assert(ResolveFixedTonePeak(1600,0).nits==1600);
  assert(ResolveFixedTonePeak(0,0).nits==10000);

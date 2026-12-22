@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Фармат не падтрымліваецца"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Аналіз відэа"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Агляд"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Гістаграма"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Яркасць"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Асцылаграма"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Звесткі пра плэер"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Колернасць"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Пік"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Сярэдняе"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Пік кадра"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Лума"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Толькі ўваход"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Чаканне вымярэнняў"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Перасветы"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Страта ценяў"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Ужывую"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Замацаваць"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Накладанне RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Парад RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Цяпер"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Аналіз недаступны"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Няма адпаведнага замеру"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Натыўны"

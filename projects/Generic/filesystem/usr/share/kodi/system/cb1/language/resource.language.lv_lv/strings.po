@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Neatbalstīts formāts"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Video analīze"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Pārskats"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogramma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Spilgtums"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Viļņa forma"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Atskaņotāja dati"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Krāsainība"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Pīķis"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Vidējais"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Kadra maksimums"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Tikai ievade"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Gaida mērījumus"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Zudums gaismās"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Zudums ēnās"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Tiešraide"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Fiksēt"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB pārklājums"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB izvērsums"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Tagad"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analīze nav pieejama"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Nav atbilstoša mērījuma"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Sākotnējais"

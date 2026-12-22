@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · සහාය නොදක්වන ආකෘතියකි"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "වීඩියෝ විශ්ලේෂණය"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "සාරාංශය"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "හිස්ටෝග්‍රෑමය"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "දීප්තිය"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "තරංග ආකාරය"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "ධාවක තොරතුරු"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "වර්ණතාව"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "උපරිම"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "සාමාන්‍යය"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "රාමු උපරිමය"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "ලූමා"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "ආදානය පමණි"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "මිනුම් බලා සිටී"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "ආලෝක අහිමිවීම"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "සෙවනැලි අහිමිවීම"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "සජීවී"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "නවතන්න"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB අතිච්ඡාදනය"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB පෙළ"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "දැන්"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "විශ්ලේෂණය නොමැත"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "ගැළපෙන මිනුමක් නොමැත"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR මුල්"

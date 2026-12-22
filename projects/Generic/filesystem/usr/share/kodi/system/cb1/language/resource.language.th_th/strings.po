@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · ไม่รองรับรูปแบบนี้"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "วิเคราะห์วิดีโอ"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "ภาพรวม"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "ฮิสโตแกรม"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "ความสว่าง"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "รูปคลื่น"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "ข้อมูลเครื่องเล่น"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "พิกัดสี"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "ค่าสูงสุด"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "ค่าเฉลี่ย"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "ค่าสูงสุดของเฟรม"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "ลูมา"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "ขาเข้าเท่านั้น"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "รอผลการวัด"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "ส่วนสว่างขาดรายละเอียด"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "เงาขาดรายละเอียด"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "สด"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "ตรึง"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB ซ้อนกัน"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB แยกช่อง"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "ตอนนี้"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "ไม่สามารถวิเคราะห์ได้"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "ไม่พบผลการวัดที่ตรงกัน"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR ดั้งเดิม"

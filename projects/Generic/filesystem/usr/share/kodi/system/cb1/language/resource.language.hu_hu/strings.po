@@ -1835,6 +1835,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Nem támogatott formátum"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Videoelemző"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Áttekintés"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Hisztogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Fénysűrűség"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Hullámforma"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Lejátszási adatok"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Színesség"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Csúcs"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Átlag"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Képkocka csúcsa"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Csak bemenet"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Várakozás a mérésekre"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Kiégett fények"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Bebukott árnyékok"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Élő"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Kimerevítés"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB átfedés"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB-parádé"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Most"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Az elemzés nem elérhető"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Nincs egyező mérés"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natív"

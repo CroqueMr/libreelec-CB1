@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Định dạng không được hỗ trợ"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Phân tích video"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Tổng quan"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Biểu đồ"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Độ chói"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Dạng sóng"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Thông tin phát"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Sắc độ"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Đỉnh"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Trung bình"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Đỉnh khung hình"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Chỉ đầu vào"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Đang chờ số đo"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Mất vùng sáng"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Mất vùng tối"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Trực tiếp"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Đóng băng"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB chồng lớp"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "RGB tách kênh"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Hiện tại"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Không thể phân tích"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Không có số đo phù hợp"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nguyên bản"

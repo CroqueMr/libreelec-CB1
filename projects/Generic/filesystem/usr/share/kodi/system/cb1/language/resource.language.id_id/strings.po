@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format tidak didukung"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analisis video"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Ringkasan"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histogram"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminans"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Bentuk gelombang"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Info pemutar"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Kromatisitas"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Puncak"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Rerata"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Puncak bingkai"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Hanya masukan"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Menunggu pengukuran"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Sorotan terpotong"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Bayangan terpotong"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Langsung"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Bekukan"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Hamparan RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Parade RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Kini"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Analisis tidak tersedia"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Tidak ada pengukuran yang cocok"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asli"

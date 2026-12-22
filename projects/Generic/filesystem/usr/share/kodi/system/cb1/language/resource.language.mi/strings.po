@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Kāore tēnei hōputu e tautokona"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Tātari ataata"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Tirohanga"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Tūtohi auau"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Tīahoaho"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Puka ngaru"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Mōhiohio whakatangi"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Tae"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Tihi"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Toharite"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Tihi tāpare"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Tīaho"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Tāuru anake"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "E tatari ana ki ngā inenga"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Motunga mārama"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Motunga ātārangi"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "Ora"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Whakatio"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "Paparanga RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Rārangi RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Ināianei"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Kāore he tātaritanga"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Kāore he inenga ōrite"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Taketake"

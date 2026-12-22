@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · Format no compatible"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "Analitzador de vídeo"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "Resum"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "Histograma"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "Luminància"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "Forma d’ona"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "Info del reproductor"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "Cromaticitat"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "Pic"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "Mitjana"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "Pic del fotograma"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "Luma"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "Només entrada"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "Esperant mesures"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "Llums retallades"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "Ombres retallades"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "En directe"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "Congela"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "RGB superposat"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "Desfilada RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "Ara"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "Anàlisi no disponible"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "Cap mesura coincident"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natiu"

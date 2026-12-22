@@ -1831,6 +1831,94 @@ msgctxt "#41766"
 msgid "Dolby Vision P20 · Unsupported format"
 msgstr "Dolby Vision P20 · تنسيق غير مدعوم"
 
+msgctxt "#41770"
+msgid "Video Analyzer"
+msgstr "محلل الفيديو"
+
+msgctxt "#41771"
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgctxt "#41772"
+msgid "Histogram"
+msgstr "المدرج التكراري"
+
+msgctxt "#41773"
+msgid "Luminance"
+msgstr "السطوع"
+
+msgctxt "#41774"
+msgid "Waveform"
+msgstr "شكل الموجة"
+
+msgctxt "#41775"
+msgid "Player Info"
+msgstr "معلومات المشغل"
+
+msgctxt "#41776"
+msgid "Chromaticity"
+msgstr "اللونية"
+
+msgctxt "#41777"
+msgid "Peak"
+msgstr "الذروة"
+
+msgctxt "#41778"
+msgid "Mean"
+msgstr "المتوسط"
+
+msgctxt "#41779"
+msgid "Frame peak"
+msgstr "ذروة الإطار"
+
+msgctxt "#41780"
+msgid "Luma"
+msgstr "لوما"
+
+msgctxt "#41781"
+msgid "Input only"
+msgstr "الإدخال فقط"
+
+msgctxt "#41782"
+msgid "Waiting for signal measurements"
+msgstr "بانتظار القياسات"
+
+msgctxt "#41783"
+msgid "Highlight clipping"
+msgstr "قص الإضاءات"
+
+msgctxt "#41784"
+msgid "Shadow clipping"
+msgstr "قص الظلال"
+
+msgctxt "#41785"
+msgid "Live"
+msgstr "مباشر"
+
+msgctxt "#41786"
+msgid "Freeze"
+msgstr "تجميد"
+
+msgctxt "#41787"
+msgid "RGB Overlay"
+msgstr "تراكب RGB"
+
+msgctxt "#41788"
+msgid "RGB Parade"
+msgstr "قنوات RGB"
+
+msgctxt "#41789"
+msgid "Now"
+msgstr "الآن"
+
+msgctxt "#41790"
+msgid "Analysis unavailable"
+msgstr "التحليل غير متاح"
+
+msgctxt "#41791"
+msgid "No matching measurement"
+msgstr "لا يوجد قياس مطابق"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR أصلي"
