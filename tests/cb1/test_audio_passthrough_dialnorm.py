@@ -9,6 +9,10 @@ import unittest
 
 DRIVER = r"""
 #include "AEStreamInfo.h"
+extern "C"
+{
+#include <libavutil/cpu.h>
+}
 #include <algorithm>
 #include <cassert>
 #include <fstream>
@@ -26,8 +30,10 @@ int main(int argc, char** argv)
   const auto original = data;
   const size_t chunk = std::stoul(argv[3]);
   assert(chunk > 0);
-  CAEStreamParser parser;
   const auto enabled = [&](char c) { return options.find(c) != std::string::npos; };
+  if (enabled('f'))
+    av_force_cpu_flags(0);
+  CAEStreamParser parser;
   parser.SetDialnorm(enabled('d'), enabled('p'), enabled('t'), enabled('s'));
   parser.SetCoreOnly(enabled('c'));
   uint8_t* packet = nullptr;
@@ -207,6 +213,8 @@ class PassthroughDialnorm(unittest.TestCase):
                     original = self.encode(codec, rate, layout, -27)
                     disabled = self.parse(original)
                     actual = self.parse(original, 'd')
+                    if codec == 'eac3':
+                        self.assertEqual(self.parse(original, 'df'), actual)
                     position = field if codec == 'ac3' else 45
                     self.assertTrue(disabled and len(disabled) == len(actual))
                     self.assertEqual(disabled, original[:len(disabled)])
@@ -287,6 +295,7 @@ class PassthroughDialnorm(unittest.TestCase):
             with self.subTest(chunk=chunk):
                 self.assertEqual(self.parse(group * 3, 'r', chunk), group * 3)
                 self.assertEqual(self.parse(group * 3, 'dr', chunk), neutral * 3)
+                self.assertEqual(self.parse(group * 3, 'drf', chunk), neutral * 3)
                 self.assertEqual(self.parse(neutral, 'd', chunk), neutral)
                 self.assertEqual(self.parse(group, 'dp', chunk), group)
                 self.assertEqual(self.parse(frame(level=31) + frame(True), 'd', chunk), neutral)
