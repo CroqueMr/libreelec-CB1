@@ -7,20 +7,29 @@
   <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.2.1 · CB1 2.3" width="100%">
 </picture>
 
-LibreELEC × CB1 is a Linux x86 build that brings high-precision Dolby Vision and full FEL reconstruction to Kodi on supported hardware. Enjoy high-quality playback out of the box in the familiar Kodi interface, or fine-tune the picture in CB1 Studio with tools such as dynamic tone mapping.
+## Exceptional picture quality, made simple.
 
-- **Full Dolby Vision playback, including FEL, LLDV, CMv4.0** From streaming encodes to UHD Blu-ray remuxes.
+LibreELEC × CB1 is a dedicated Linux-based operating system for x86-64 PCs that turns your hardware into a powerful home cinema player, bringing Dolby Vision, HDR10+, full Blu-ray menus and advanced video processing to the familiar Kodi experience.
+
+Enjoy your movies with great picture quality right out of the box. For those who want to go further, CB1 Studio gives you fine control over tone mapping, colour, upscaling and much more.
+
+### What you get out of the box
+
+- **Movies in HDR and SDR.** Play Dolby Vision, HDR10+, HDR10, HLG and SDR on compatible TVs and projectors. CB1 can convert between formats to suit your display.
+- **Full Blu-ray menus.** Browse chapters, extras, audio tracks and subtitles using the original HDMV and BD-J menus on Blu-ray and UHD Blu-ray ISOs.
+- **Blu-ray 3D over HDMI.** Watch 3D movies with MVC frame packing on compatible systems, or use side-by-side and top-and-bottom formats.
+- **[CB1 NScale](#cb1-nscale).** Upscale lower-resolution videos with a neural network that preserves film grain and fine detail. Choose NScale Fast for lower-power GPUs.
+- **[Quick Switch and Player Information](#player-information-and-quick-switch).** Switch playback modes and upscalers during a movie and check the HDMI signal. You can also set upscaling rules by resolution, frame rate or folder.
+
+### For home cinema enthusiasts
+
+- **Dolby Vision playback.** Choose Master Reference for TV-led playback or LLDV for player-led output on compatible displays. CB1 supports CMv4.0 metadata and full enhancement layer (FEL) reconstruction on UHD Blu-ray remuxes. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
+- **Dolby Vision on HDR10 displays.** Retain full FEL reconstruction and tailor HDR10 output to your display’s peak brightness, black level and colour gamut.
+- **HDR10+ dynamic metadata.** Play HDR10+ natively, convert Dolby Vision to HDR10+ or use HDR10+ scene data for Dolby Vision output.
+- **Optional SDR expansion.** Keep native SDR by default, or use the GPU to expand it to 1,000-nit HDR10 or 600-nit TV-led Dolby Vision.
 - **[Dolby Vision Profile 20 in 2D](docs/cb1/3D.md#dolby-vision-profile-20).** Play a single view through TV-led Dolby Vision or LLDV with compatible source metadata and an eligible display.
-- **Dolby Vision Master Reference.** TV-led playback with full FEL reconstruction on compatible displays. [See DMDreview’s grayscale comparison](#dolby-vision-output-accuracy)
-- **Dolby Vision rendering for HDR10 displays.** Full FEL reconstruction and HDR10 calibrated to your display’s peak brightness, black level and gamut.
-- **HDR10+ dynamic metadata.** Native HDR10+, Dolby Vision to HDR10+ conversion, and HDR10+ scene data for Dolby Vision output.
-- **Native playback and conversions.** Dolby Vision, HDR10, HDR10+, HLG and SDR for TVs and projectors.
-- **SDR to HDR10 and Dolby Vision.** GPU-based SDR expansion to 1,000-nit HDR10 or 600-nit TV-led Dolby Vision, with native SDR unchanged by default.
-- **Full Blu-ray menus.** HDMV and BD-J on Blu-ray and UHD ISOs, with chapters, extras, audio and subtitles.
-- **Blu-ray 3D over HDMI.** MVC frame packing on compatible systems, plus side-by-side and top-and-bottom.
-- **On-the-fly picture controls.** Switch circuits and upscalers during playback, inspect HDMI output and choose an upscaler by resolution, source frame rate or folder.
 - **Dynamic tone mapping.** Libplacebo Compression and CB1 Compression adjust highlights as scene brightness changes on compatible playback profiles. [Tune the curve in CB1 Studio](#cb1-studio)
-- **CB1 NScale.** Neural video upscaling, with a Fast option for lower-power GPUs.
+- **Picture profiles and calibration.** Create and compare profiles, adjust colour and set reference white and black levels in CB1 Studio. Use Live Edit to see changes as you watch.
 
 <p align="center">
   <a href="https://github.com/CroqueMr/libreelec-CB1/releases">Downloads and release notes</a> ·
