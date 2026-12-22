@@ -1589,7 +1589,7 @@ msgstr "Mapování sytosti"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Výstupní kontejner"
+msgstr "Formát bufferu GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Nastaveno"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · přednost 10 bitů"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Nepodporovaný formát"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Levé oko"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Pravé oko"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Připojení"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Přesnost"
 
 msgctxt "#42656"
 msgid "SDR Native"

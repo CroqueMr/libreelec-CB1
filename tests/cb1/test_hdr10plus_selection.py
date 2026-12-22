@@ -49,6 +49,7 @@ int main(){
 #define HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
 #include "dvbridge_policy.h"
 #include "cb1_cmv40.h"
 #include <atomic>
@@ -78,15 +79,15 @@ OutputSelection SelectSDRExpansionOutput(const OutputPreferences& preferences,co
 OutputSelection select(const OutputPreferences& preferences,const Caps& caps) BODY
 OutputSelection SelectOutput(const OutputPreferences& p,const Caps& c){return select(p,c);}
 OutputPreferences preferences;Caps capabilities;
-struct Binding {bool Valid()const{return true;}};
+struct Binding {bool Valid()const{return true;}bool operator==(const Binding&)const=default;};
 }
 constexpr int AVCOL_TRC_SMPTE2084=16;
 enum class StreamHdrType {HDR_TYPE_HDR10PLUS,HDR_TYPE_HDR10};
 struct VideoPicture {
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;
  DVBRIDGE::Binding doviSourceBinding;
- struct {DVBRIDGE::Binding Binding()const{return {};}} doviMetadata;
- struct {unsigned profile=0;} doviSourceInfo;
+ struct {DVBRIDGE::Binding Binding()const{return {};}const void* Data()const{return this;}} doviMetadata;
+ struct {unsigned profile=0;bool p20Dolby=false;} doviSourceInfo;
  unsigned iFlags=0;std::string stereoMode;int color_transfer=16;
 };
 namespace DVBRIDGE {bool WantsNativeOutput(const ::VideoPicture*);}

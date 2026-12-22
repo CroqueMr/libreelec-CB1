@@ -1589,7 +1589,7 @@ msgstr "Sodrumo atvaizdavimas"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Vaizdo išvesties konteineris"
+msgstr "GPU buferio formatas"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Nustatyta"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · pirmenybė 10 bitų"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Nepalaikomas formatas"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Kairė akis"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Dešinė akis"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Jungtis"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Tikslumas"
 
 msgctxt "#42656"
 msgid "SDR Native"

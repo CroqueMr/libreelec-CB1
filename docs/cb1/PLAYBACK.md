@@ -235,6 +235,17 @@ JAR pair matching native libbluray 1.5.0; no separate Java add-on is required.
 Disc-specific Java applications and repeated-disc memory behaviour are not
 universally qualified. Menu compatibility depends on the disc application.
 
+## Profile 20 in 2D
+
+Before opening an MV-HEVC film, select **Monoscopic / 2D** under **Settings >
+Player > Videos > Playback mode of stereoscopic 3D videos**. With **Ask me**,
+choose 2D when prompted. Pick a Dolby Vision output in the usual circuit selector.
+
+In Player Info, **Input** identifies the source profile and the eye in use.
+**Output** confirms the signal. LLDV over HDR10 appears as HDR10. A 20.4 file
+playing the HLG base alone uses HLG processing. Native LLDV requires a
+source at or below 30 fps. See [Profile 20 playback](3D.md#dolby-vision-profile-20).
+
 ## AMD HDMI 3D
 
 MVC Blu-ray ISO, side-by-side and top-and-bottom use native Kodi stereo controls,

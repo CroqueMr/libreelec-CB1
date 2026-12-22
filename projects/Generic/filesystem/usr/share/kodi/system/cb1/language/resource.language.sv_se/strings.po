@@ -1589,7 +1589,7 @@ msgstr "Mättnadsmappning"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Scanout-behållare"
+msgstr "GPU-buffertformat"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Inställt"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · föredra 10 bitar"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Formatet stöds inte"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Vänster öga"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Höger öga"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Anslutning"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Precision"
 
 msgctxt "#42656"
 msgid "SDR Native"

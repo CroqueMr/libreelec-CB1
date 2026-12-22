@@ -1589,7 +1589,7 @@ msgstr "Kortlegging av litmettun"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Scanout-ílæt"
+msgstr "GPU-buffarasnið"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Ásett"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Sjálvvirkið · helst 10 bit"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Sniðið er ikki stuðlað"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Vinstra eyga"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Høgra eyga"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Samband"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Neyvleiki"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -318,7 +318,11 @@ int main() {
         rows=(panel.findall('.//include[@content="DVInfoRow"]')+
               panel.findall('.//include[@content="DVStackedRow"]'))
         # Signal and colour occupy the same slot, depending on TV-led tunnelling.
-        self.assertEqual(len(rows),78)
+        self.assertEqual(len(rows),79)
+        view = [r for r in rows if 'Property(DV.View)' in r.find('./param[@name="value"]').get('value')]
+        self.assertEqual(len(view), 1)
+        self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.View))',
+                      view[0].find('./param[@name="visible"]').get('value'))
         output=panel.find('./include[@name="DVOutputFields"]')
         visibility={r.find('./param[@name="visible"]').get('value') for r in output.findall(
             './definition/include[@content="DVInfoRow"]') if r.find('./param[@name="visible"]') is not None}

@@ -63,6 +63,21 @@ with the exact CPU/GPU, display, connection chain, build version and `kodi.log`.
 without the playback GUI. The report includes source profiles, output
 formats, CPU/GPU load, presentation cadence, headroom and missed frames.
 
+## Profile 20 single-view playback
+
+| Source | Tested on Ryzen 5 7430U and LG G5 |
+| --- | --- |
+| 20.0 MV-HEVC, 2160p24 | TV-led Reference and Master Reference, LLDV over Dolby Vision and HDR10 |
+| 20.0 MV-HEVC, 2160p48 and 47.952 | TV-led and HDR10 fallback at 60 and 59.94 Hz with repeated frames |
+| 20.4 generated samples | HLG base playback and Dolby Vision with compatible per-picture metadata |
+
+A single-view 24 fps run completed ten minutes without reported drops or
+skips. Some 48 fps starts showed skips. Sustained playback at 48 fps
+reached the test temperature limit. On the R2.2.0 AMD host the G5 also
+reported 8-bit RGB at 2160p60 for the HLG fallback. The same 1080p60
+pictures without a Dolby Vision configuration or metadata produced the
+same result. Physical HDMI 3D requires a different display. See [Profile 20 playback](3D.md#dolby-vision-profile-20).
+
 ## AMD HDMI 3D
 
 MVC Blu-ray ISO, HDMI frame packing, side-by-side and top-and-bottom use a

@@ -641,6 +641,7 @@ int main()
 #include <mutex>
 #include <optional>
 #include <string>
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
 using RESOLUTION = int;
 constexpr RESOLUTION RES_INVALID=-1, RES_DESKTOP=0;
 constexpr unsigned D3DPRESENTFLAG_MODEMASK=1;
@@ -666,7 +667,11 @@ enum class StreamHdrType {HDR_TYPE_NONE, HDR_TYPE_HDR10, HDR_TYPE_HDR10PLUS,
                            HDR_TYPE_HLG, HDR_TYPE_DOLBYVISION};
 struct VideoPicture
 {
-  struct {unsigned profile{};} doviSourceInfo;
+  struct {unsigned profile{};bool p20Dolby=false;} doviSourceInfo;
+  struct Epoch {int id=1;bool Valid() const {return id>0;}
+                bool operator==(const Epoch&) const=default;} doviSourceBinding;
+  struct {Epoch Binding() const{return {};} const void* Data() const{return this;}} doviMetadata;
+  std::string stereoMode;
   StreamHdrType hdrType{};
 };
 namespace DVBRIDGE
@@ -775,6 +780,15 @@ int main()
   assert(!window.Choose(film,true,&sdr));
   preferences.sdrSource=SDRSourceMode::PlayerLed;
   assert(window.Choose(film,true,&sdr)==3);
+  preferences.output=OutputMode::PlayerLed;
+  preferences.hdr10TransportFallback=false;
+  VideoPicture movie;
+  movie.doviSourceInfo.profile=20;
+  assert(!window.Choose(film,true,&movie));
+  movie.doviSourceInfo.p20Dolby=true;
+  assert(window.Choose(film,true,&movie)==3);
+  movie.stereoMode="left_right";
+  assert(!window.Choose(film,true,&movie));
 }
 '''.replace('WANTS_BODY', wants).replace('CHOOSE_BODY', choose).replace('REASON_BODY', reason).replace('FALLBACK_BODY', fallback)
         if 'sourceRateTooHigh' in fallback:

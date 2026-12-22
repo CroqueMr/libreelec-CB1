@@ -92,6 +92,10 @@ class LocalizationTests(unittest.TestCase):
                         if term in original:
                             self.assertIn(term, translated, (i, term))
                 strings = {i: value for i, _, value in rows}
+                self.assertNotEqual(strings[41762], strings[41763])
+                for label in (41705, *range(41757, 41766)):
+                    self.assertIn(label, strings)
+                self.assertIn("20", strings[41761])
                 self.assertIn('IPT', strings[40917])
                 self.assertIn('5', strings[40917])
                 self.assertIn('Dolby Vision Master Reference', strings[43857])
@@ -105,6 +109,12 @@ class LocalizationTests(unittest.TestCase):
         studio = TREE / 'system/cb1-studio/studio-language.js'
         # Evaluate the final table, including overrides from later Kodi overlays.
         program = studio.read_text(encoding='utf8') + '''
+for(const locale of studioLocales){
+  if(locale.startsWith('en_'))continue;
+  for(const key of ['Active signal','Resolution','Refresh rate','No video playing',
+                    'Live Edit unavailable','Output pending'])
+    if(!studioTranslations[locale]?.[key]?.trim())throw Error(locale+' '+key);
+}
 process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
 '''
         labels, locales = json.loads(subprocess.check_output(

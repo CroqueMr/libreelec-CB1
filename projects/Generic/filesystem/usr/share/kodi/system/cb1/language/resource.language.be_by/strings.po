@@ -1589,7 +1589,7 @@ msgstr "Пераўтварэнне насычанасці"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Кантэйнер разгорткі"
+msgstr "Фармат буфера GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Зададзена"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Аўта · перавага 10 біт"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Фармат не падтрымліваецца"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Левае вока"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Правае вока"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Злучэнне"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Дакладнасць"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -83,6 +83,7 @@ int main()
   EGLSurface surface = eglCreatePbufferSurface(display, config, dimensions);
   EGLContext context = eglCreateContext(display, config, EGL_NO_CONTEXT, version);
   assert(eglMakeCurrent(display, surface, surface, context));
+  printf("P20 GLES renderer: %s\n", glGetString(GL_RENDERER));
   {
     glViewport(0, 0, 48, 24);
     GLuint sdrFramebuffer, sdrTexture;

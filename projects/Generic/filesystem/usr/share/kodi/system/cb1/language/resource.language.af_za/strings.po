@@ -1589,7 +1589,7 @@ msgstr "Versadigingskartering"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Skermuitvoerhouer"
+msgstr "GPU-bufferformaat"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Geprogrammeer"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Outo · verkies 10-bis"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Formaat nie ondersteun nie"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Linkeroog"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Regteroog"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Verbinding"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Presisie"
 
 msgctxt "#42656"
 msgid "SDR Native"

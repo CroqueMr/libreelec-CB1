@@ -1599,7 +1599,7 @@ msgstr "အရောင်ပြည့်ဝမှု မြေပုံချ�
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "စကင်အောက် ကွန်တိန်နာ"
+msgstr "GPU ကြားခံဖော်မတ်"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1820,6 +1820,26 @@ msgstr "သတ်မှတ်ထားသော"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "အလိုအလျောက် · 10 ဘစ် ဦးစားပေး"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · မပံ့ပိုးသော ဖော်မတ်"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "ဘယ်မျက်လုံး"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "ညာမျက်လုံး"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "ချိတ်ဆက်မှု"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · တိကျမှု"
 
 msgctxt "#42656"
 msgid "SDR Native"

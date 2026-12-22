@@ -1589,7 +1589,7 @@ msgstr "Mapio dirlawnder"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Cynhwysydd allbwn sgrin"
+msgstr "Fformat byffer y GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Gosodwyd"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Awto · ffafrio 10 did"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Fformat heb ei gefnogi"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Llygad chwith"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Llygad dde"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Cysylltiad"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Manylder"
 
 msgctxt "#42656"
 msgid "SDR Native"

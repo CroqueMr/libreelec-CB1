@@ -1589,7 +1589,7 @@ msgstr "彩度マッピング"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "スキャンアウト形式"
+msgstr "GPU バッファー形式"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "設定値"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "自動 · 10ビット優先"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · 非対応の形式です"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "左目"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "右目"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "接続"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · 精度"
 
 msgctxt "#42656"
 msgid "SDR Native"

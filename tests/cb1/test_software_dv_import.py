@@ -119,12 +119,13 @@ std::optional<SDRColor> ResolveSDRSourceColor(int,int,int,bool) { assert(false);
 }
 SOURCE_TYPE
 double av_q2d(double value){return value;}
-struct SourceInfo{int profile=8;};
+#include "cores/VideoPlayer/DVDCodecs/Video/DVProfile20.h"
+struct SourceInfo{int profile=8;bool p20Dolby=false;};
 struct Side{unsigned Serial()const{return 1;}};
 struct HDR{double max_luma{},min_luma{},max_cll{},max_fall{};};
-struct Binding{int picture=0;bool Valid()const{return picture>0;}};
+struct Binding{int picture=0;bool Valid()const{return picture>0;}bool operator==(const Binding&)const=default;};
 struct Metadata{const char* Data()const{return "dv";}::Binding Binding()const{return {1};}};
-struct Picture{SourceInfo doviSourceInfo;std::shared_ptr<Side> sourceSideData;int chroma_position{};::Binding doviSourceBinding{1};
+struct Picture{Metadata doviMetadata;std::string_view stereoMode;SourceInfo doviSourceInfo;std::shared_ptr<Side> sourceSideData;int chroma_position{};::Binding doviSourceBinding{1};
  StreamHdrType hdrType=StreamHdrType::HDR_TYPE_DOLBYVISION;double pts=1000000,doviSourcePts=1000000;
  int color_range{},color_space{},color_primaries{},color_transfer{};bool hasDisplayMetadata{},hasLightMetadata{};
  struct{bool has_luminance{};double max_luminance{},min_luminance{};}displayMetadata;
@@ -171,6 +172,11 @@ int main(){CLinuxRendererGLES r;
  assert(layer.planes[0].texture==11 && layer.planes[1].texture==12 && layer.planes[2].texture==13);
  assert(layer.planes[1].width==1920 && layer.planes[1].height==960);
  assert(layer.lease && layer.binding.Valid() && layer.pts==100 && !layer.hdr10PlusSource);
+ auto& view=*r.m_buffers[0].doviSourcePicture;
+ view.doviSourceInfo={20,false};assert(!r.BuildDVBridgeLayer(0,layer));
+ view.doviSourceInfo.p20Dolby=true;assert(r.BuildDVBridgeLayer(0,layer));
+ view.stereoMode="left_right";assert(!r.BuildDVBridgeLayer(0,layer));
+ view.stereoMode={};view.doviSourceInfo={8,false};
  assert(r.UploadTexture(0) && r.uploads==1 && window.observed==2);
  r.m_format=AV_PIX_FMT_YUV444P10LE;
  r.m_buffers[0].fields[0][1]={12,3840,1920};r.m_buffers[0].fields[0][2]={13,3840,1920};
@@ -207,7 +213,7 @@ int main(){CLinuxRendererGLES r;
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'check.cpp').write_text(program)
             compiled=subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',
-                '-Wno-unused-parameter',str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
+                '-Wno-unused-parameter','-I'+str(TREE/'xbmc'),str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
             self.assertEqual(compiled.returncode,0,compiled.stderr)
             run=subprocess.run([str(root/'check')],capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stderr)

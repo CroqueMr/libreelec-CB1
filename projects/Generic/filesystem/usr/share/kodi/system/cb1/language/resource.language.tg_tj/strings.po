@@ -1589,7 +1589,7 @@ msgstr "Харитасозии серрангӣ"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Контейнери барориши экран"
+msgstr "Формати буфери GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Танзимшуда"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Худкор · афзалияти 10 бит"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Формат дастгирӣ намешавад"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Чашми чап"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Чашми рост"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Пайвастшавӣ"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Дақиқӣ"
 
 msgctxt "#42656"
 msgid "SDR Native"

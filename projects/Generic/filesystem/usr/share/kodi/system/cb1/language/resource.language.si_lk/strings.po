@@ -1589,7 +1589,7 @@ msgstr "සංතෘප්ති සිතියම්කරණය"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "තිරයට යැවීමේ බහාලුම"
+msgstr "GPU බෆර ආකෘතිය"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "සකසා ඇති"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ස්වයං · බිට් 10ට ප්‍රමුඛතාව"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · සහාය නොදක්වන ආකෘතියකි"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "වම් ඇස"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "දකුණු ඇස"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "සම්බන්ධතාව"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · නිරවද්‍යතාව"
 
 msgctxt "#42656"
 msgid "SDR Native"

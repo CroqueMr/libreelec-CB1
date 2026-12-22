@@ -361,12 +361,12 @@ struct Port {int changes=0;void VideoParamsChange(){++changes;}};
 struct Manager {
  enum class ResolutionUpdate { IDLE, REQUESTED, RUNNING, DEFERRED };
  std::atomic<ResolutionUpdate> m_resolutionUpdate{ResolutionUpdate::REQUESTED};
- bool m_nativeDVRate=true;float m_fps=24;Picture m_picture;
+ bool m_nativeDVRate=true,m_p20MonoRate=false;float m_fps=24;Picture m_picture;
  bool pending() const {return m_resolutionUpdate!=ResolutionUpdate::IDLE;}
  void RequestResolutionUpdate() REQUEST_BODY
  std::optional<XbmcThreads::EndTime<>> m_dvModeSwitchDeadline;
  Renderer renderer,*m_pRenderer=&renderer;Port port,*m_playerPort=&port;
- int ChoosePlaybackResolution(double fps,int width,int height,bool stereo,bool,bool,const Picture*)const{return CResolutionUtils::ChooseBestResolution(fps,width,height,stereo);}
+ int ChoosePlaybackResolution(double fps,int width,int height,bool stereo,bool,bool,const Picture*,bool)const{return CResolutionUtils::ChooseBestResolution(fps,width,height,stereo);}
  void UpdateLatencyTweak(){}
  void update() METHOD
 };

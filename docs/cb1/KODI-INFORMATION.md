@@ -38,6 +38,22 @@ Stereoscopic layout and 3D-output selection remain Kodi-owned. They are not
 reported as a CB1 conversion or Dolby Vision output.
 [Player controls](PLAYBACK.md) · [AMD HDMI 3D](3D.md).
 
+## Profile 20 in Player Info and Studio
+
+**Input** keeps the original Dolby Vision profile and shows 20.0 or 20.4.
+For MV-HEVC, the view label distinguishes stereo from a single eye, and the
+dimensions describe one view. Single-view HEVC is labelled 2D. Kodi keeps
+the numeric profile for consumers that expect it.
+
+**Processing** identifies the active circuit. In compatibility playback,
+20.4 can show *HLG BL* without active Dolby processing. Studio can report
+that signal in read-only mode. Start Live Edit only on an editable circuit.
+
+**Output** distinguishes the GPU scanout container from the HDMI signal.
+An RGB 8-bit TV-led tunnel does not describe the precision of the payload.
+A programmed format is labelled separately. If link information is missing,
+Studio reports it as unavailable instead of deriving it from the request.
+
 ## Information labels
 
 Labels are registered in Kodi's existing `Player.Process(...)` provider.

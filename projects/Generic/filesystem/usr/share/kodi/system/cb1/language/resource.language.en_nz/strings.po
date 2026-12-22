@@ -1811,6 +1811,26 @@ msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · 10-bit preferred"
 
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Unsupported format"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Left eye"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Right eye"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Connection"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision precision"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"

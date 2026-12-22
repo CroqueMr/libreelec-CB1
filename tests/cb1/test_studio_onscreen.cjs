@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-only
 const assert=require('node:assert/strict');
-const {letterboxCrop,stableLetterbox}=require(process.argv[2]||'../../system/cb1-studio/studio.js');
+const {letterboxCrop,stableLetterbox,studioSignalOnly}=require(process.argv[2]||'../../system/cb1-studio/studio.js');
+const shown={state:'presented'};
+assert.equal(studioSignalOnly(null,null),false);
+assert.equal(studioSignalOnly({profile:20,readOnly:true},{state:'pending'}),true);
+assert.equal(studioSignalOnly({profile:20,readOnly:true},shown),false);
+assert.equal(studioSignalOnly({profile:20,packedViews:true},shown),true);
+assert.equal(studioSignalOnly({profile:20,readOnly:false},null),false);
+assert.equal(studioSignalOnly({profile:8},shown),false);
 const w=64,h=36;
 function frame(top=0,bottom=top,value=95){
  const a=new Uint8ClampedArray(w*h*4);

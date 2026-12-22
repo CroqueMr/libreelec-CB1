@@ -1589,7 +1589,7 @@ msgstr "Värikylläisyyden kartoitus"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Scanout-säiliö"
+msgstr "GPU-puskurin muoto"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Asetettu"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · ensisijainen 10 bittiä"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Muotoa ei tueta"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Vasen silmä"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Oikea silmä"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Yhteys"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Tarkkuus"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -1589,7 +1589,7 @@ msgstr "Doyma xəritələməsi"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Ekrana çıxış konteyneri"
+msgstr "GPU bufer formatı"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Qurulmuş"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Avto · 10 bit üstün tutulur"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Format dəstəklənmir"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Sol göz"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Sağ göz"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Bağlantı"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Dəqiqlik"
 
 msgctxt "#42656"
 msgid "SDR Native"

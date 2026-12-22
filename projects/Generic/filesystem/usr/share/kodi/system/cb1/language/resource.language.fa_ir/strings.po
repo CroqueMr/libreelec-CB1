@@ -1589,7 +1589,7 @@ msgstr "نگاشت اشباع"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "ظرف ارسال تصویر"
+msgstr "قالب بافر GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "تنظیم‌شده"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "خودکار · اولویت ۱۰ بیت"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · قالب پشتیبانی نمی‌شود"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "چشم چپ"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "چشم راست"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "اتصال"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · دقت"
 
 msgctxt "#42656"
 msgid "SDR Native"

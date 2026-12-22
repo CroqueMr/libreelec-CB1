@@ -1589,7 +1589,7 @@ msgstr "Pemetaan ketepuan"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Bekas imbas keluar"
+msgstr "Format penimbal GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Ditetapkan"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · utamakan 10 bit"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Format tidak disokong"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Mata kiri"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Mata kanan"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Sambungan"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Ketepatan"
 
 msgctxt "#42656"
 msgid "SDR Native"

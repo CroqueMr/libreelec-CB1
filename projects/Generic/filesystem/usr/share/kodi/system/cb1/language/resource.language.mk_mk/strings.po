@@ -1589,7 +1589,7 @@ msgstr "Мапирање на заситеноста"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "Контејнер за видеоизлез"
+msgstr "Формат на GPU-баферот"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "Поставено"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Авто · предност за 10 бита"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · Неподдржан формат"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "Лево око"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "Десно око"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "Врска"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · Прецизност"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -1589,7 +1589,7 @@ msgstr "การแมปความอิ่มสี"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "คอนเทนเนอร์สแกนออก"
+msgstr "รูปแบบบัฟเฟอร์ GPU"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "ที่ตั้งไว้"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "อัตโนมัติ · เลือก 10 บิตก่อน"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · ไม่รองรับรูปแบบนี้"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "ตาซ้าย"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "ตาขวา"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "การเชื่อมต่อ"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · ความแม่นยำ"
 
 msgctxt "#42656"
 msgid "SDR Native"

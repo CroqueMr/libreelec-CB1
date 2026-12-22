@@ -1589,7 +1589,7 @@ msgstr "సంతృప్తత మ్యాపింగ్"
 
 msgctxt "#41705"
 msgid "Scanout container"
-msgstr "స్కానౌట్ కంటైనర్"
+msgstr "GPU బఫర్ ఫార్మాట్"
 
 msgctxt "#41706"
 msgid "Sent codec"
@@ -1810,6 +1810,26 @@ msgstr "అమర్చినది"
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ఆటో · 10 బిట్‌లకు ప్రాధాన్యం"
+
+msgctxt "#41761"
+msgid "Dolby Vision P20 · Unsupported format"
+msgstr "Dolby Vision P20 · మద్దతు లేని ఫార్మాట్"
+
+msgctxt "#41762"
+msgid "Left eye"
+msgstr "ఎడమ కన్ను"
+
+msgctxt "#41763"
+msgid "Right eye"
+msgstr "కుడి కన్ను"
+
+msgctxt "#41764"
+msgid "Connection"
+msgstr "కనెక్షన్"
+
+msgctxt "#41765"
+msgid "Dolby Vision precision"
+msgstr "Dolby Vision · ఖచ్చితత్వం"
 
 msgctxt "#42656"
 msgid "SDR Native"
