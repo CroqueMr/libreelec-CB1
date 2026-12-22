@@ -1,5 +1,13 @@
 # Interface screenshots
 
+## R2.3.0
+
+[Player Info and Video Analyzer](../RELEASE-R2.3.0.md) use the new Kodi and
+Studio layouts. The Studio profile, the example HDMI fallback and the
+changing luminance history are illustrations. Player Info with Master
+Reference and the other scopes use playback captures from the 7430U.
+The presentation data is confined to the documentation.
+
 ## Player Information and Quick Switch
 
 Player Information was captured on the AMD Ryzen 5 7430U with 4K Dolby Vision

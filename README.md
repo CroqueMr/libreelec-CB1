@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.2.2 · CB1 2.4" width="100%">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.3.0 · CB1 2.4" width="100%">
 </picture>
 
 ## Exceptional picture quality, made simple.
@@ -62,7 +62,9 @@ DMDreview tested Dolby Vision Master Reference on LibreELEC R1.0.0 Beta5 against
 
 ### Player Information
 
-[![Player Information showing Dolby Vision Master Reference, full FEL and TV-led output on the Ryzen 5 7430U](docs/cb1/images/player-information-amd-1917-bright.png)](docs/cb1/images/player-information-amd-1917-bright.png)
+[![Player Information showing Dolby Vision Master Reference, full FEL and TV-led output on the Ryzen 5 7430U](docs/cb1/images/r2.3.0/player-info.png)](docs/cb1/images/r2.3.0/player-info.png)
+
+Press **O** during playback, then **OK** for Video Analyzer. Switch views with **Left** and **Right**. [All five views and CB1 Studio](docs/cb1/RELEASE-R2.3.0.md#video-analyzer-in-kodi-and-cb1-studio)
 
 ### Quick Switch
 

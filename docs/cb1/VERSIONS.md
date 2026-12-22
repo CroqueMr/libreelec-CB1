@@ -1,10 +1,10 @@
 # Versions and source repositories
 
-This table follows the R2.2.2 integration. The native LibreELEC package recipes pin the build sources, including the source used for CB1 engine 2.4.
+This table follows the R2.3.0 integration. The native LibreELEC package recipes pin the build sources, including the source used for CB1 engine 2.4.
 
 | Component | Version / source |
 | --- | --- |
-| R2.2.2 build | CB1-R2.2.2 |
+| R2.3.0 build | CB1-R2.3.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/daabe8ec2c6bfd19264e1ebb2b7a95e65b6aa9cf) |
 | CB1 engine | 2.4 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/dc71e8cae7022b54854bcf7d91059bcd83532b70) |
@@ -27,6 +27,6 @@ CB1 circuit versions are defined in the pinned engine and shown in Player Inform
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.2.2.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.2.2.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.3.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.3.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).
