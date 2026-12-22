@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Φόρτος GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Μορφές εξόδου βίντεο"
+msgid "HDMI formats by circuit"
+msgstr "Μορφές HDMI ανά κύκλωμα"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

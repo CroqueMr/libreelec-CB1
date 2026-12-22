@@ -1,6 +1,6 @@
 # CB1 Studio
 
-This guide follows the [R2.2.2 source integration](SOURCES.md).
+This guide follows the [R2.3.0 source integration](SOURCES.md).
 
 CB1 Studio is the browser interface for configuring picture processing in LibreELEC × CB1. Kodi owns playback, saved profiles and display output. The browser connects to the Kodi device on your network.
 
@@ -35,7 +35,7 @@ Select **Source to display** to see the mapping together with the adjustments. *
 
 Use **Speed** to tune how quickly compression follows a change in brightness. **Simulate peak** lets you explore the curve without changing the playing title. The CB1 Adaptative HDR preset is distinct from selecting a legacy circuit.
 
-Expand **Video Analyzer** to inspect the histogram, luminance history, waveform and chromaticity for the current selection. The analyzer can show the sampled picture peak while the graph shows the peak used for mapping. See the [measurement definitions](STUDIO-API.md).
+Expand **Video Analyzer** to inspect the histogram, luminance history, waveform and chromaticity for the current selection. Use **Freeze** to hold a sample for inspection, then **Live** to resume. The analyzer can show the sampled picture peak while the graph shows the peak used for mapping. See the [measurement definitions](STUDIO-API.md).
 
 ## Assign profiles
 

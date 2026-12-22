@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Obremenitev GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Oblike videoizhoda"
+msgid "HDMI formats by circuit"
+msgstr "Formati HDMI glede na način obdelave"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

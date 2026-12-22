@@ -175,7 +175,7 @@ const dvbridge_hdr10_policy_output*CDVBridgeGLES::HDR10Output()const{return &pen
 extern "C" {
 void cb1_hdr10plus_analysis_commit_scene(cb1_hdr10plus_analysis*){assert(false);}
 bool dvbridge_renderer_begin_studio_analyzer(dvbridge_renderer*,const dvbridge_identity*){assert(false);return false;}
-bool dvbridge_render_hdr10_policy_pack422(dvbridge_renderer*,pl_tex){assert(false);return false;}
+bool dvbridge_render_hdr10_policy_pack422_depth(dvbridge_renderer*,pl_tex,unsigned){assert(false);return false;}
 void dvbridge_renderer_set_l2_trims_disabled(dvbridge_renderer*,bool){}
 void dvbridge_renderer_set_cmv40(dvbridge_renderer*,const cb1_cmv40_options*){}
 void dvbridge_renderer_set_optimized_dv(dvbridge_renderer*,bool){}

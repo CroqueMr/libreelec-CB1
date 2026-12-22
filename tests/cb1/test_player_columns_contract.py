@@ -210,6 +210,16 @@ int main(){
    self.assertFalse(include.findall('.//animation'))
   self.assertEqual(hint,['6','6'])
   self.assertEqual(sorted(seen),sorted(rounded))
+ def test_all_data_rows_use_the_same_caption_and_value_colours(self):
+  panel=ET.parse(PANEL)
+  template=panel.find('./include[@name="DVInfoRow"]')
+  controls={c.findtext('label'):c.findtext('textcolor') for c in template.iter('control') if c.get('type')=='label'}
+  self.assertEqual(controls,{'$PARAM[label]':'FF77848A','$PARAM[value]':'FFEEF2F3'})
+  for row in panel.findall('.//include[@content="DVInfoRow"]'):
+   label=row.find('./param[@name="label"]').get('value')
+   with self.subTest(label=label):
+    self.assertIsNone(row.find('./param[@name="labelcolor"]'))
+    self.assertNotIn('[COLOR',label)
  def test_source_metadata_details_remain_applied_and_neutral(self):
   panel=english_panel(PANEL, TREE)
   layout=panel.find('./include[@name="DVProcessLayout"]')
@@ -226,13 +236,6 @@ int main(){
   for expression in ('DVHasAppliedSourceMetadata','DVHasStaticSourceMetadata'):
    self.assertIn(f'$EXP[{expression}]',visible)
    self.assertIsNotNone(panel.find(f'./expression[@name="{expression}"]'))
-  for name in ('DVSourceMetadataFields','DVUsedHDRFields','DVUsedHDR10PlusFields'):
-   for row in panel.findall('./include[@name="'+name+'"]/definition/include[@content="DVInfoRow"]'):
-    colour=row.find('./param[@name="labelcolor"]')
-    if 'Property(DV.L5)' in row.find('./param[@name="value"]').get('value'):
-     self.assertIsNone(colour)
-    else:
-     self.assertEqual(colour.get('value'),'FFEEF2F3')
   usage=panel.find('./include[@name="DVUsageChips"]')
   for p in usage.findall('.//param[@name="color"]'):self.assertEqual(p.get('value'),'FFE6ECEE')
   for p in usage.findall('.//param[@name="fill"]'):self.assertEqual(p.get('value'),'FF2E3539')

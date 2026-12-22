@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Utanga GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Ngā hōputu putanga ataata"
+msgid "HDMI formats by circuit"
+msgstr "Ngā hōputu HDMI mō ia ara tukatuka"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "GPU apkrova"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Vaizdo išvesties formatai"
+msgid "HDMI formats by circuit"
+msgstr "HDMI formatai pagal apdorojimo būdą"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

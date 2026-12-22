@@ -273,11 +273,11 @@ int main(){
  // Packed and non-packed HDR10 reserve different carrier depths.
  exact.m_sdrConversion=false;
  exact.m_hdrConversion=true;
- for (unsigned carrier : {8,16}) {
+ for (unsigned carrier : {8,10,16}) {
   exact.m_dvSelection.hdr10Reference42212=carrier;
   assert(exact.StageCB1ConnectorPreferences(false) && exact.TransportLimitedColor()==false);
   assert(exactDrm->pending.at("color format")==uint64_t(carrier==8 ? 1 : 3));
-  assert(exactDrm->pending.at("max bpc")==uint64_t(carrier==8 ? 8 : 12));
+  assert(exactDrm->pending.at("max bpc")==uint64_t(carrier==8 ? 8 : carrier==10 ? 10 : 12));
   exactDrm->Commit(false);
  }
  // A DV circuit must own its transport even if an earlier converted frame was staged.

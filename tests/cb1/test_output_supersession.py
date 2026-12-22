@@ -57,6 +57,8 @@ class OutputSupersessionTests(unittest.TestCase):
 #include "windowing/gbm/ModeChangeHold.h"
 #include "platform/posix/utils/FileHandle.h"
 #include "windowing/gbm/VideoFlipTiming.h"
+#include "windowing/gbm/OutputSignal.h"
+using KODI::WINDOWING::GBM::HdrReferenceGuard;
 #include "windowing/gbm/TVLedEdidRecovery.h"
 #include <chrono>
 using KODI::WINDOWING::GBM::CTVLedEdidRecovery;
@@ -273,7 +275,7 @@ struct CDVBridgeGLES {
   const CB1::Processing::Config* curve=nullptr,std::string_view curveName={}) __ACTUAL_BODY_2_END__
  bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context,bool sdr,unsigned framebuffer=0,bool packed422=false) __ACTUAL_BODY_18_END__
  void SetHDR10PlusVersion(int){}
- bool sessionOK=true;bool SetHDR10Session(const dvbridge_hdr10_session&,unsigned,bool){return sessionOK;}
+ bool sessionOK=true;bool SetHDR10Session(const dvbridge_hdr10_session&,unsigned,bool,bool){return sessionOK;}
  bool rebindHDR=false,rebindSDR=false;
  void Cancel(){} bool RebindOutputSurface(bool hdr10,bool sdr=false,unsigned framebuffer=0,bool packed422=false) __ACTUAL_BODY_19_END__
  void ApplyOverlayVisibility(dvbridge_mode){}
@@ -354,6 +356,7 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
  bool RejectSDRHDMIFormat(unsigned format){assert(format==0);return false;}
  unsigned HDR10Reference42212Depth()const{return 0;}
+ unsigned HDR10Reference42210Depth()const{return 0;}
  bool PrepareReference444(){assert(false);return false;}
  bool RejectHDR10Reference42212(bool requested,bool xv36){assert(!requested && !xv36);return false;}
  std::optional<std::pair<uint64_t,std::string>> m_hdr10Reference42212Rejected;

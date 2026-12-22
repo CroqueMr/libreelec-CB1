@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Tải GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Định dạng đầu ra video"
+msgid "HDMI formats by circuit"
+msgstr "Định dạng HDMI theo luồng xử lý"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

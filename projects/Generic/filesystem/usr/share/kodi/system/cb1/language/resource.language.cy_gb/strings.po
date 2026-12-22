@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Llwyth y GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Fformatau allbwn fideo"
+msgid "HDMI formats by circuit"
+msgstr "Fformatau HDMI fesul cylched"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

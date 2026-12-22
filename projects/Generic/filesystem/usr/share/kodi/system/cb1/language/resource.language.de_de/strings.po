@@ -2012,8 +2012,8 @@ msgid "GPU load"
 msgstr "GPU-Auslastung"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Videoausgabeformate"
+msgid "HDMI formats by circuit"
+msgstr "HDMI-Formate je Signalweg"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

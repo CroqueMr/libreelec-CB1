@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Сарбории GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Форматҳои баромади видео"
+msgid "HDMI formats by circuit"
+msgstr "Форматҳои HDMI аз рӯйи реҷаи коркард"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"
