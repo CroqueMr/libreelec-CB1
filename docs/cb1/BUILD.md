@@ -1,6 +1,6 @@
 # CB1 builds
 
-## CB1-R2.2.1 x86-64 image
+## CB1-R2.2.2 x86-64 image
 
 Use the source revision corresponding to the build on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 engine, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
@@ -9,17 +9,17 @@ python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R2.2.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.2.1.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R2.2.1` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R2.2.2.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.2.2.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R2.2.2` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
 ## Public secure-update inputs
 
-To enable the secure updater for the R2.2.1 candidate,
-copy the two public inputs into a clean R2.2.1 release checkout before building:
+To enable the secure updater for the R2.2.2 candidate,
+copy the two public inputs into a clean R2.2.2 release checkout before building:
 
-    cp config/cb1-release/R2.2.1/cb1-update-root.pub config/
-    cp config/cb1-release/R2.2.1/cb1-update-build.json config/
+    cp config/cb1-release/R2.2.2/cb1-update-root.pub config/
+    cp config/cb1-release/R2.2.2/cb1-update-build.json config/
     python3 packages/sysutils/cb1-secure-update/source/validate_build.py \
-      config/cb1-update-root.pub config/cb1-update-build.json CB1-R2.2.1
+      config/cb1-update-root.pub config/cb1-update-build.json CB1-R2.2.2
 
 Ordinary development checkouts omit this preparation. [Software update](SOFTWARE-UPDATE.md).
 
@@ -97,7 +97,7 @@ movies, extracted frames and private oracle fixtures are not release inputs.
 
 For regression checks, use the matched-source preparation in
 `.github/scripts/prepare-test-sources.sh` or set the dependency/source paths consumed
-by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/BUILD.md).
+by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/dc71e8cae7022b54854bcf7d91059bcd83532b70/docs/BUILD.md).
 Hardware-dependent checks require the corresponding GPU and display route.
 The CI preparation exports the matching Kodi archive as `KODI_UPSTREAM_ARCHIVE`;
 native display tests also require the host libdrm development headers.
