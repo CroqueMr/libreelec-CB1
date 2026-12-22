@@ -485,6 +485,7 @@ struct Window {
  bool m_dvStopPending=false, m_dvOrdinaryFrame=false;
  struct {bool Captured() const {return false;}} m_dvState;
  bool CheckStoppedTVLedLink(){return false;}
+ void TraceHDMI(bool){}
  int lost=0;Timer m_dispResetTimer,m_lldvEdidRefresh;
  struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::NativeDV;} m_dvSelection;
  std::mutex m_resourceSection;
