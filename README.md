@@ -148,11 +148,13 @@ Dedicated community builds, separate from the main x86-64 image:
 
 - **Raspberry Pi 5** — TV-led Dolby Vision with output matching CB1 Master Reference at the same settings. [dangerouslaser's dedicated build](https://github.com/dangerouslaser/libreelec-rpi-dv)
 - **Intel NUC 11 (CM11EBV58W)** — Parade PS185 DP-to-HDMI PCON, with TV-led Dolby Vision, HDR10 and HBR audio via [Snuffpig's dedicated fork](https://github.com/Snuffpig/libreelec-CB1-intel-pcon).
+- **macOS on Apple silicon** — [Suisui by Jinbei Studio](https://github.com/JinbeiStudio/jinbeistudio-suisui#install) brings CB1 Master Reference to mpv for TV-led Dolby Vision over HDMI, including Profile 7 FEL.
 
 ## Recommended hardware
 
 - **Recommended minimum for native playback up to 4K60 and conversions below 30 fps** — AMD Ryzen 5 **3500U**, Intel **N100**, or better. Includes full FEL in TV-led Dolby Vision Master Reference
 - **More headroom for LLDV Reference (up to 30 fps) and demanding high-frame-rate conversions** — AMD Ryzen 3 **7330U**, Intel Core **i3-1315U**, or faster graphics.
+- **Not currently recommended** — [Intel Tiger Lake integrated graphics](https://github.com/CroqueMr/libreelec-CB1/issues/641) and [NVIDIA GeForce RTX 40 series GPUs](https://github.com/CroqueMr/libreelec-CB1/issues/461) due to unresolved playback compatibility issues on some systems.
   
 Native playback and converted playback have different GPU costs. 4K60 SDR conversion may exceed the N100’s headroom, particularly with the playback controls open. Native LLDV is limited to source rates up to 30 fps.
 
