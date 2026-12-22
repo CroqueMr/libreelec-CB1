@@ -108,11 +108,16 @@ meson install -C "$test_root/placebo-build"
 (
   cd "$test_root/ffmpeg"
   ./configure --prefix="$test_root/prefix" --disable-everything --disable-programs \
-    --disable-doc --disable-network --disable-autodetect --disable-x86asm \
+    --disable-doc --disable-network --disable-autodetect --enable-x86asm \
     --enable-gpl --enable-version3 --enable-shared --disable-static \
     --enable-filter=buffer,buffersink,hstack,settb --enable-decoder=hevc,pgssub,vp9 \
     --enable-demuxer=mov,mpegts,matroska --enable-parser=hevc,ac3,vp9 --enable-protocol=file \
     --enable-bsf=hevc_mp4toannexb,dovi_split,extract_extradata
+  # DD+ passthrough must exercise the same accelerated CRC path as the image.
+  if ! grep -qx '#define HAVE_CLMUL_EXTERNAL 1' config.h || ! grep -qw pclmulqdq /proc/cpuinfo; then
+    echo "FFmpeg and the CI runner must support CLMUL for the DD+ regression" >&2
+    exit 1
+  fi
   make -j2
   make install
 )
