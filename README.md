@@ -15,7 +15,9 @@ Enjoy your movies with great picture quality right out of the box. For those who
 
 ### What you get out of the box
 
-- **Movies in HDR and SDR.** Play Dolby Vision, HDR10+, HDR10, HLG and SDR on compatible TVs and projectors. CB1 can convert between formats to suit your display.
+- **Full Dolby Vision support.** On compatible hardware, CB1 reconstructs the Full Enhancement Layer (FEL) on UHD Blu-ray titles that include it.
+- **Native HDR10+ playback.** CB1 sends the movie’s original dynamic metadata to compatible TVs and projectors so they can adjust brightness scene by scene.
+- **HDR10, HLG and SDR.** Play these formats natively or use CB1’s conversion options to suit your display.
 - **Full Blu-ray menus.** Browse chapters, extras, audio tracks and subtitles using the original HDMV and BD-J menus on Blu-ray and UHD Blu-ray ISOs.
 - **Blu-ray 3D over HDMI.** Watch 3D movies with MVC frame packing on compatible systems, or use side-by-side and top-and-bottom formats.
 - **[CB1 NScale](#cb1-nscale).** Upscale lower-resolution videos with a neural network that preserves film grain and fine detail. Choose NScale Fast for lower-power GPUs.
