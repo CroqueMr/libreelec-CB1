@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "עומס המעבד הגרפי"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "תבניות פלט וידאו"
+msgid "HDMI formats by circuit"
+msgstr "תבניות HDMI לפי מסלול עיבוד"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

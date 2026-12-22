@@ -1956,8 +1956,8 @@ msgid "GPU load"
 msgstr "GPU 負載"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "視訊輸出格式"
+msgid "HDMI formats by circuit"
+msgstr "各處理路徑的 HDMI 格式"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

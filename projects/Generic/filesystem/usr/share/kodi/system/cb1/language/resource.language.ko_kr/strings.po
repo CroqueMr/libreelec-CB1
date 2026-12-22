@@ -1956,8 +1956,8 @@ msgid "GPU load"
 msgstr "GPU 부하"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "비디오 출력 형식"
+msgid "HDMI formats by circuit"
+msgstr "처리 경로별 HDMI 형식"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

@@ -60,7 +60,8 @@ The analyzer compares source and processed video where both are available. With 
 
 *The improvements to LLDV accuracy increase GPU load. Further performance work is planned.*
 
-- **HDR10 Native and HDR10 LLDV Reference** now offer experimental **12-bit YCbCr 4:4:4**. Stop playback to select it in **Video output formats**. Your GPU, display and any receiver in between must support it at the selected resolution and refresh rate. [GPU compatibility](https://github.com/CroqueMr/libreelec-CB1/pull/637)
+- **HDR10 LLDV Reference** adds **10-bit YCbCr 4:2:2**, alongside the existing 12-bit option. Kodi and CB1 Studio show the formats available for your HDMI connection.
+- **HDR10 Native and HDR10 LLDV Reference** now offer experimental **12-bit YCbCr 4:4:4**. Stop playback to select it in **HDMI formats by circuit**. Your GPU, display and any receiver in between must support it at the selected resolution and refresh rate. [GPU compatibility](https://github.com/CroqueMr/libreelec-CB1/pull/637)
 - **SDR and HDR10** have cleaner greys in YCbCr and corrected black and white levels in Limited RGB, especially on NVIDIA.
 - **HDR10 Native → Auto** requests at least 10 bits over HDMI on Intel, AMD and NVIDIA. If the driver rejects that request, Kodi tries again with a lower minimum. Player Info shows **8-bit Fallback** only when the driver confirms 8-bit output. Manually selected 10-bit and 12-bit modes remain strict. [#648](https://github.com/CroqueMr/libreelec-CB1/pull/648) [#658](https://github.com/CroqueMr/libreelec-CB1/pull/658)
 - **HDR10 Native in YCbCr 4:2:2** now prefers the matching TV timing advertised by the display. This helps keep 4:2:2 available at 4K 59.94 and 60 Hz. On supported GPUs, unscaled progressive video needs one fewer rendering pass at the same output precision. [#658](https://github.com/CroqueMr/libreelec-CB1/pull/658)

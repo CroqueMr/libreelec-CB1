@@ -240,8 +240,8 @@ enum class HDR10SourceMode{ReferenceDV,HDR10PlusDV};
 struct Binding{int stream=1,revision=2;bool Valid()const{return true;}bool operator==(const Binding&)const=default;};
 struct OutputCapabilities{bool stereoSource=false,nativeDV=true,hdr10=true,isHDR10=false,isHLG=false,isDV=true,hdr10PlusSource=false;
  struct{bool usable=true;OutputReason reason{};}processing[9];};
-struct OutputPreferences{int revision=3;bool allowMasterFallback=true,hdr10Reference42212=false,hdr10Reference44412=false;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
-struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};unsigned hdr10Reference42212{};bool hdr10Reference44412{};};
+struct OutputPreferences{int revision=3;bool allowMasterFallback=true,hdr10Reference42212=false,hdr10Reference44412=false,hdr10Reference42210=false;auto HDR10Mode(bool)const{return HDR10SourceMode::ReferenceDV;}};
+struct OutputSelection{OutputRoute route=OutputRoute::Vanilla;struct{int mode=0;bool master_ipt=false;}policy;OutputReason reason{};unsigned hdr10Reference42212{};bool hdr10Reference44412{},hdr10Reference42210{};};
 OutputSelection SelectOutput(const OutputPreferences&,const OutputCapabilities&){return {OutputRoute::NativeDV,{DVBRIDGE_MODE_MASTER_REFERENCE,true}};}
 using SourceBinding=Binding;
 }
@@ -262,6 +262,7 @@ struct Window{
  DVBRIDGE::OutputReason m_dvActivationReason=DVBRIDGE::OutputReason::None;
  struct{bool Active(int,int,int)const{return true;}}m_masterSafety;
  bool m_aiReady=false,m_aiFallback=false;DVBRIDGE::Binding m_aiActivation;int m_aiPolicy=3;
+ unsigned HDR10Reference42210Depth()const{assert(false && "Master Reference cannot request HDR10 output depth");return 0;}
  unsigned HDR10Reference42212Depth()const{assert(false && "Master Reference cannot request HDR10 output depth");return 0;}
  DVBRIDGE::OutputSelection Select(const VideoPicture* picture,const DVBRIDGE::OutputPreferences& preferences,DVBRIDGE::OutputCapabilities& caps) METHOD
 };

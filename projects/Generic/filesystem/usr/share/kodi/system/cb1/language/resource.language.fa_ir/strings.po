@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "بار پردازندهٔ گرافیکی"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "قالب‌های خروجی ویدیو"
+msgid "HDMI formats by circuit"
+msgstr "قالب‌های HDMI برای هر مسیر پردازش"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

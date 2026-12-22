@@ -2052,8 +2052,8 @@ msgid "Stop playback before editing the display target."
 msgstr "Arrêtez la lecture pour modifier la cible écran."
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Formats de sortie vidéo"
+msgid "HDMI formats by circuit"
+msgstr "Formats HDMI par circuit"
 
 msgctxt "#43853"
 msgid "Choose HDMI output preferences and review the current display signal."

@@ -2056,8 +2056,8 @@ msgid "GPU load"
 msgstr "GPU-terhelés"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Videokimeneti formátumok"
+msgid "HDMI formats by circuit"
+msgstr "HDMI-formátumok feldolgozási módonként"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

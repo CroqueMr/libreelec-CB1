@@ -33,6 +33,8 @@ class NvidiaBufferRestore(unittest.TestCase):
 #include <queue>
 #include "cores/VideoPlayer/CB1ToneCurveRoute.h"
 #include "windowing/gbm/SDROutputGamut.h"
+#include "windowing/gbm/OutputSignal.h"
+using KODI::WINDOWING::GBM::HdrReferenceGuard;
 using KODI::WINDOWING::GBM::SDRHDMIAMDGuard;
 using KODI::WINDOWING::GBM::SDRHDMIExactDepth;
 using KODI::WINDOWING::GBM::SDRHDMIYcbcr;
@@ -58,6 +60,7 @@ struct CResolutionUtils {static bool IsCB1RefreshRate(double){return true;}};
 struct DRM {virtual ~DRM()=default;};
 inline constexpr int QUIRK_AMD_HDR10_HDMI_AUTO_FORMAT = 4;
 struct CDRMAtomic:DRM {
+ void RequireNativeHDR10CTAMode(){assert(false);}
  bool StableDPHDR10Rejected() const { return false; }
  bool HasQuirk(int)const{return false;}
  struct Connector {std::string_view GetType()const{return "HDMI-A";}
@@ -118,6 +121,7 @@ bool BetaExtensiveDiagnosticsEnabled(){return false;}
 template<class... T>bool DiagnosticLog(T...){return false;}
 struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
 struct Window {
+ bool m_packedHDR10TenBit=false;
  bool m_dvActivating=false;
  std::shared_ptr<const VideoPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
@@ -128,7 +132,7 @@ struct Window {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<Surface> m_GBM=std::make_shared<Surface>();
  CDVBridgeState m_dvState;bool m_dvStopPending=false,m_sdrConversion=false;
- struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};bool hdr10Reference44412{};}m_dvSelection;
+ struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};bool hdr10Reference44412{},hdr10Reference42210{};}m_dvSelection;
  unsigned SDRHDMIOutputFormat(bool)const{return 0;}
  uint64_t NativeSDRHDMIFormatGuard(unsigned format)const{assert(!format);return 0;}
  bool SDRBT2020DeepColorSupported()const{return false;}

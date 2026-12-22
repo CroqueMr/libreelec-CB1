@@ -1946,8 +1946,8 @@ msgid "GPU load"
 msgstr "GPU ဝန်အား"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "ဗီဒီယို အထွက်ဖော်မတ်များ"
+msgid "HDMI formats by circuit"
+msgstr "လုပ်ဆောင်မှုလမ်းကြောင်းအလိုက် HDMI ဖော်မတ်များ"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Sarcină GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Formate de ieșire video"
+msgid "HDMI formats by circuit"
+msgstr "Formate HDMI pe circuit"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

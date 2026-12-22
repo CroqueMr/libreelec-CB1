@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "የጂፒዩ ጭነት"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "የቪዲዮ ውጤት ቅርጸቶች"
+msgid "HDMI formats by circuit"
+msgstr "የHDMI ቅርጸቶች በሂደት መንገድ"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"

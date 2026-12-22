@@ -144,6 +144,7 @@ struct Renderer {
  enum class FrameStatus {Ready,Failed};
  struct Context {bool fenceOK=true;unsigned fences=0;bool FenceLastUse(){++fences;return fenceOK;}}context,*m_context=&context;
  int token=1,*m_renderer=&token,m_scanout=1;unsigned m_outputBits=8;
+ unsigned m_hdr10PackedBits=12;
  bool m_hdr10Limited=false,m_hdr10Packed=false,m_directUsable=true,m_asyncEligible=true,m_direct=false,m_prepared=false,m_pending=false;
  Identity m_pendingIdentity;
  int m_auditPreparedSerial=0,m_auditSerial=0;

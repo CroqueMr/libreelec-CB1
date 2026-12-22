@@ -1936,8 +1936,8 @@ msgid "GPU load"
 msgstr "Ôbciōnżynie GPU"
 
 msgctxt "#43852"
-msgid "Video output formats"
-msgstr "Formaty wyjścio wideo"
+msgid "HDMI formats by circuit"
+msgstr "Formaty HDMI podle trybu ôbrōbki"
 
 msgctxt "#43857"
 msgid "Dolby Vision Master Reference format"
