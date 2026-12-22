@@ -20,7 +20,9 @@ class NativeSpatialSignal(unittest.TestCase):
         for name in ("LinuxRendererGL.cpp", "LinuxRendererGLES.cpp"):
             renderer = body((TREE / "xbmc/cores/VideoPlayer/VideoRenderers" / name).read_text(),
                             "::RenderShaderUpscaler(")
-            self.assertIn("GetNativeSpatialSource(", renderer)
+            call = renderer.split("GetNativeSpatialSource(", 1)[1].split(");", 1)[0]
+            self.assertEqual([arg.strip() for arg in call.split(",")][-2:],
+                             ["m_sourceWidth", "m_sourceHeight"])
             self.assertIn("NativeSpatialTarget8(", renderer)
             self.assertIn("NativeSpatialOutput(", renderer)
         code = r"""
@@ -35,8 +37,23 @@ extern "C" {
 using namespace KODI::VIDEO::UPSCALER;
 HELPER
 int main() {
- for (int bits : {8, 10})
+ for (int bits : {8, 10}) {
+  const auto sdr = [bits](unsigned width, unsigned height, AVColorSpace matrix = AVCOL_SPC_UNSPECIFIED) {
+   return GetNativeSpatialSource(false, bits, matrix, AVCOL_PRI_UNSPECIFIED,
+                                 AVCOL_TRC_UNSPECIFIED, width, height).value().system;
+  };
+  assert(sdr(768, 576) == PL_COLOR_SYSTEM_BT_601);
+  assert(sdr(1024, 599) == PL_COLOR_SYSTEM_BT_601);
+  assert(sdr(1025, 576) == PL_COLOR_SYSTEM_BT_709);
+  assert(sdr(720, 600) == PL_COLOR_SYSTEM_BT_709);
+  assert(sdr(1280, 720) == PL_COLOR_SYSTEM_BT_709);
+  assert(sdr(768, 576, AVCOL_SPC_BT709) == PL_COLOR_SYSTEM_BT_709);
+  assert(sdr(1920, 1080, AVCOL_SPC_BT470BG) == PL_COLOR_SYSTEM_BT_601);
+  assert(sdr(1920, 1080, AVCOL_SPC_SMPTE170M) == PL_COLOR_SYSTEM_BT_601);
   assert(GetNativeSpatialSource(false,bits,AVCOL_SPC_BT709,AVCOL_PRI_BT709,AVCOL_TRC_BT709));
+ }
+ for (auto trc : {AVCOL_TRC_SMPTE2084, AVCOL_TRC_ARIB_STD_B67})
+  assert(!GetNativeSpatialSource(true,10,AVCOL_SPC_UNSPECIFIED,AVCOL_PRI_BT2020,trc,768,576));
  assert(!GetNativeSpatialSource(false,12,AVCOL_SPC_BT709,AVCOL_PRI_BT709,AVCOL_TRC_BT709));
  assert(GetNativeSpatialSource(true,10,AVCOL_SPC_BT2020_NCL,AVCOL_PRI_BT2020,AVCOL_TRC_SMPTE2084));
  assert(!GetNativeSpatialSource(false,10,AVCOL_SPC_BT2020_NCL,AVCOL_PRI_BT2020,AVCOL_TRC_SMPTE2084));

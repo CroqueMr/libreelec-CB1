@@ -64,13 +64,21 @@ DMDreview tested Dolby Vision Master Reference on LibreELEC R1.0.0 Beta5 against
 
 [![Player Information showing Dolby Vision Master Reference, full FEL and TV-led output on the Ryzen 5 7430U](docs/cb1/images/r2.3.0/player-info.png)](docs/cb1/images/r2.3.0/player-info.png)
 
-Press **O** during playback, then **OK** for Video Analyzer. Switch views with **Left** and **Right**. [All five views and CB1 Studio](docs/cb1/RELEASE-R2.3.0.md#video-analyzer-in-kodi-and-cb1-studio)
+Press **O** during playback to check the source, processing and HDMI output.
 
 ### Quick Switch
 
-[![Quick Switch with the Circuits tab open and Dolby Vision Master Reference selected](docs/cb1/images/quick-switch-r130-1917.png)](docs/cb1/images/quick-switch-r130-1917.png)
+[![Quick Switch with the Circuits tab open and Dolby Vision Master Reference selected](docs/cb1/images/r2.3.0/quick-switch.jpg)](docs/cb1/images/r2.3.0/quick-switch.jpg)
 
-*Press **Left** for upscalers or **Right** for rendering circuits. [Playback controls](docs/cb1/PLAYBACK.md#playback-panels).*
+*Use **Left** and **Right** to switch between circuits, profiles and upscalers. The Profiles tab appears when processing profiles are enabled. [Playback controls](docs/cb1/PLAYBACK.md#playback-panels).*
+
+### Video Analyzer
+
+[![Video Analyzer overview during 1917 with histogram, luminance, waveform and chromaticity](docs/cb1/images/r2.3.0/overview.jpg)](docs/cb1/images/r2.3.0/overview.jpg)
+
+Press **OK** in Player Information to open Video Analyzer. Switch views with **Left** and **Right**. [See all five views](docs/cb1/RELEASE-R2.3.0.md#video-analyzer-in-kodi).
+
+*The luminance history illustrates a simulated scene change.*
 
 ## Dolby Vision
 
@@ -183,9 +191,9 @@ Start from a preset or create your own profile. When you choose a dynamic base c
 
 Use **Live Edit** to compare the original and adjusted picture during compatible playback. Save a profile and assign it to a circuit in Studio or Kodi. Choose **None** to use the circuit's built-in processing. [Get started with CB1 Studio](docs/cb1/STUDIO.md)
 
-[![CB1 Studio Live Edit, with the tone mapping curve on the left and the Onscreen view on the right](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)](docs/cb1/images/cb1-studio-tone-mapping-onscreen.png)
+[![CB1 Studio Live Edit, with the tone mapping curve on the left and the Onscreen view on the right](docs/cb1/images/r2.3.0/studio.png)](docs/cb1/images/r2.3.0/studio.png)
 
-*CB1 Studio during Dolby Vision → SDR playback.*
+*CB1 Studio with Video Analyzer during Dolby Vision → SDR playback. The profile and luminance history are illustrative.*
 
 ## Add-ons
 
