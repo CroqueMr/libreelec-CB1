@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "ആവശ്യപ്പെട്ടത്"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "യഥാർഥം"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "സജ്ജമാക്കിയത്"
+msgid "Active"
+msgstr "സജീവം"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "ഓട്ടോ · 10 ബിറ്റിന് മുൻഗണന"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "ഫലപ്രദമായ ബിറ്റുകൾ"
 
 msgctxt "#42656"
 msgid "SDR Native"

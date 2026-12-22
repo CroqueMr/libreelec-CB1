@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Petita"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Efektiva"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Agordita"
+msgid "Active"
+msgstr "Aktiva"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Aŭtomata · prefere 10 bitoj"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Utilaj bitoj"
 
 msgctxt "#42656"
 msgid "SDR Native"

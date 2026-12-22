@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Kërkuar"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Reale"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Caktuar"
+msgid "Active"
+msgstr "Aktive"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · preferohen 10 bit"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Bitët e dobishëm"
 
 msgctxt "#42656"
 msgid "SDR Native"

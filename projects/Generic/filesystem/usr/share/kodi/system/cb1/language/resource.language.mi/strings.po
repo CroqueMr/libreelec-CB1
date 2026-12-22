@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "I tonoa"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tūturu"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Kua tautuhia"
+msgid "Active"
+msgstr "Hohe"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Aunoa · 10 moka te manako"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Moka whaihua"
 
 msgctxt "#42656"
 msgid "SDR Native"

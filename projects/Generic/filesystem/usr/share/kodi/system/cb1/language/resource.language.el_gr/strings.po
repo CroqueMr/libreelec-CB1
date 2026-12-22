@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Αίτημα"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Πραγματικό"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Ρύθμιση οδηγού"
+msgid "Active"
+msgstr "Ενεργό"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Αυτόματο · προτίμηση 10 bit"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Ωφέλιμα bit"
 
 msgctxt "#42656"
 msgid "SDR Native"

@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Angefordert"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tatsächlich"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Programmiert"
+msgid "Active"
+msgstr "Aktiv"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · bevorzugt 10 Bit"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Nutzbits"
 
 msgctxt "#42656"
 msgid "SDR Native"

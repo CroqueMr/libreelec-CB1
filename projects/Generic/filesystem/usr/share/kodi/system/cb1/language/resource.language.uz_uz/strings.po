@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "So‘ralgan"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Haqiqiy"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Sozlangan"
+msgid "Active"
+msgstr "Faol"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Avto · 10 bit afzal"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Foydali bitlar"
 
 msgctxt "#42656"
 msgid "SDR Native"

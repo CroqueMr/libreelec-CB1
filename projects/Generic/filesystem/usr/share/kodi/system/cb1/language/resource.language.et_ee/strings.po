@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Soovitud"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Tegelik"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Seadistatud"
+msgid "Active"
+msgstr "Aktiivne"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · eelistatud 10 bitti"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Kasulikud bitid"
 
 msgctxt "#42656"
 msgid "SDR Native"

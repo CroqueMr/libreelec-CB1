@@ -1810,16 +1810,16 @@ msgid "Requested"
 msgstr "တောင်းထားသော"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "အမှန်တကယ်"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "သတ်မှတ်ထားသော"
+msgid "Active"
+msgstr "အသုံးပြုနေ"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "အလိုအလျောက် · 10 ဘစ် ဦးစားပေး"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "အသုံးဝင်သော ဘစ်များ"
 
 msgctxt "#42656"
 msgid "SDR Native"

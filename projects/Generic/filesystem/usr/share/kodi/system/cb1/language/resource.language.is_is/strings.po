@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Óskað"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Raunverulegt"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Stillt"
+msgid "Active"
+msgstr "Virkt"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Sjálfvirkt · helst 10 bitar"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Nýtanlegir bitar"
 
 msgctxt "#42656"
 msgid "SDR Native"

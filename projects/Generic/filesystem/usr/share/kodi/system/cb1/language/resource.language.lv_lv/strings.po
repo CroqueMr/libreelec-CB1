@@ -1800,16 +1800,16 @@ msgid "Requested"
 msgstr "Pieprasīts"
 
 msgctxt "#41758"
-msgid "Actual"
-msgstr "Faktiski"
-
-msgctxt "#41759"
-msgid "Programmed"
-msgstr "Iestatīts"
+msgid "Active"
+msgstr "Aktīvs"
 
 msgctxt "#41760"
 msgid "Auto · 10-bit preferred"
 msgstr "Auto · priekšroka 10 bitiem"
+
+msgctxt "#41761"
+msgid "Useful bits"
+msgstr "Lietderīgie biti"
 
 msgctxt "#42656"
 msgid "SDR Native"
