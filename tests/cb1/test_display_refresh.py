@@ -39,8 +39,8 @@ static uint32_t blob_length=2;static bool null_data;
 static uint8_t old_data[]={1,2},new_data[]={3,4};
 static drmModeConnector live;
 constexpr int DRM_MODE_OBJECT_CONNECTOR=1;
-struct drmModeObjectProperties {uint32_t count_props=3;
- uint32_t props[3]={19,42,12};uint64_t prop_values[3]={2,22,123};} values;
+struct drmModeObjectProperties {uint32_t count_props=4;
+ uint32_t props[4]={19,42,12,17};uint64_t prop_values[4]={2,22,123,4};} values;
 static auto* drmModeObjectGetProperties(int,int,int){return &values;}
 struct DrmModeObjectPropertiesDeleter {void operator()(drmModeObjectProperties*)const{}};
 static Blob blob;
@@ -62,9 +62,10 @@ struct CDRMConnector {
  std::optional<uint64_t> ReadPropertyValue(const char*) const{return observed;}
  uint32_t GetId() const{return 7;}
  uint32_t GetPropertyId(std::string_view key) const {
-  return key=="EDID"?42:key=="CRTC_ID"?19:key=="CB1_OUTPUT_STATE"?12:0;
+  return key=="EDID"?42:key=="CRTC_ID"?19:key=="CB1_OUTPUT_STATE"?12:key=="CB1_HDR10_422"?17:0;
  }
  std::optional<uint64_t> GetPropertyEnumValue(const char*,const char*) const{return {};}
+ const char* HDR10Property(uint64_t guard=0) const GUARD_NAME
  uint64_t EdidBlob() const {return observed;}
  struct OutputProperties{uint64_t signal{},hdr{},sdr{},wideSDR{};unsigned requestedColour{};};
  std::optional<OutputProperties> ReadOutputProperties(uint32_t crtcId) const READBACK
@@ -79,6 +80,7 @@ int main(){
  c.observed=22;
  assert((c.GetEDID(&version,&clock)==std::vector<uint8_t>{3,4}));
  assert(version==22 && clock==594000);
+ assert(c.ReadOutputProperties(2)->hdr==4);
  assert(c.ReadOutputProperties(2)->signal==123 && !c.ReadOutputProperties(3));
  values.prop_values[1]=24;
  assert(!c.ReadOutputProperties(2));
@@ -110,7 +112,8 @@ int main(){
  assert((c.GetEDID()==std::vector<uint8_t>{3,4}));
  assert(c.m_connector->connector_id==7); // Native connector/mode ownership is untouched.
 }
-'''.replace('METHOD',method).replace('READBACK',readback)
+'''.replace('METHOD',method).replace('READBACK',readback).replace(
+            'GUARD_NAME',body(source,'const char* CDRMConnector::HDR10Property('))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             build=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined','-no-pie',

@@ -189,6 +189,17 @@ int main() {
  assert(disabled(4) && disabled(5) && !disabled());
  window.available.hdr10MaxBpc=10;
  assert(!disabled(4) && !disabled(5));
+ // A 422-only connector admits Reference without admitting ordinary HDR10,
+ // even while another circuit is selected.
+ window.available.hdr10Manual422=true;
+ for(bool active : {false,true}){
+  window.available.hdr10=active;
+  assert(disabled(4) && !disabled(5) && disabled(6));
+  window.available.hdr10MaxBpc=8;
+  assert(disabled(4) && disabled(5));
+  window.available.hdr10MaxBpc=10;
+ }
+ window.available.hdr10Manual422=false;
  // A prior failed atomic commit does not remove physically available transports.
  frame.capabilities.nativeDV=false;frame.capabilities.hdr10=false;
  assert(!disabled());

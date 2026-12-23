@@ -64,6 +64,8 @@ struct CDRMAtomic:DRM {
  bool StableDPHDR10Rejected() const { return false; }
  bool HasQuirk(int)const{return false;}
  struct Connector {std::string_view GetType()const{return "HDMI-A";}
+  const char* HDR10Property(uint64_t)const{return "DVBRIDGE_HDR10_DEEP_COLOR";}
+  unsigned GetPropertyId(std::string_view)const{return 0;}
   bool strict=false;bool SupportsProperty(const char* name){return strict && std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR";}
   std::optional<int> GetPropertyEnumValue(const char*,const char*)const{return {};}
   unsigned GetId()const{return 0;}
@@ -76,6 +78,7 @@ struct CDRMAtomic:DRM {
  std::vector<int> attemptedHDR,attemptedGuard;
  gbm_bo* acceptedBuffer=nullptr;
  auto* GetConnector(){return &connector;} auto* GetSelectedMode(){return &mode;}
+ bool RestoreHDR10Guard(uint64_t value){return AddProperty(GetConnector(),"DVBRIDGE_HDR10_DEEP_COLOR",value);}
  bool AddProperty(Connector*,const char* name,int value){if(std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR")stagedGuard=value;return true;}
  bool IsActive(){return active;} bool IsSelectedModeCommitted(){return true;}
  void SetActive(bool value){active=value;}

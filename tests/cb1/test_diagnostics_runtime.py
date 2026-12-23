@@ -792,6 +792,8 @@ struct CWinSystemGbmGLESContext:CWinSystemGbm,CRenderSystemGLES {
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;
   bool m_dvAvailableNativeDV=false,m_dvAvailableHDR10=false;
+  int m_manualHDR10Formats{};
+  int ReadManualHDR10Formats() const { return 0; }
   uint64_t m_dvStartupEdidUntil{};
   uint32_t m_lastMasterConnector{42};
   bool PendingDVStartupEdid() const {return m_dvStartupEdidUntil != 0;}

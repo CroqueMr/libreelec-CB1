@@ -62,6 +62,7 @@ struct CDRMAtomic:DRM{
  std::map<std::string,uint64_t> request;
  std::vector<std::map<std::string,uint64_t>> attempts;
  CDRMAtomic* GetConnector(){return this;}bool SupportsProperty(const char*){return true;}
+ bool RestoreHDR10Guard(uint64_t value){return AddProperty(GetConnector(),"DVBRIDGE_HDR10_DEEP_COLOR",value);}
  bool AddProperty(void*,const char* name,uint64_t value){request[name]=value;return true;}
  void AllowModeset(){}
  unsigned DVActivationFailures(){return failures;}int DVActivationError(){return EINVAL;}
@@ -325,6 +326,7 @@ struct CDRMAtomic:DRM{
  bool IsSDRRestorePending(){return pending;}
  void SetCB1TimingPeriod(uint64_t){}
  void* GetConnector(){return this;}
+ bool RestoreHDR10Guard(uint64_t value){return AddProperty(GetConnector(),"DVBRIDGE_HDR10_DEEP_COLOR",value);}
  bool AddProperty(void*,const char*,uint64_t){return true;}
  bool FlipPageTransactional(void*,bool){++commits;if(reject){--reject;return false;}pending=false;return true;}
 };
@@ -569,6 +571,9 @@ struct Object {
  std::string type="HDMI-A";
  const std::string& GetType() const{return type;}
  int GetId()const{return id;} int GetCrtcId()const{return id;}
+ const char* HDR10Property() const {
+  return cache.count("CB1_HDR10_422") ? "CB1_HDR10_422" : "DVBRIDGE_HDR10_DEEP_COLOR";
+ }
  bool SupportsProperty(const char* name)const{return std::string(name)!="HDR_OUTPUT_METADATA" || metadata;}
  std::optional<uint64_t> GetPropertyValue(const char* name)const{
   auto it=cache.find(name);return it==cache.end()?std::optional<uint64_t>{}:it->second;
@@ -687,6 +692,20 @@ int main(int argc,char** argv){
   drm.inheritedHdr10Plus=true;
   assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_NONBLOCK,true,false));
   assert(!drm.m_lastFlipNonBlocking);
+  return 0;
+ }
+ if(scenario==37 || scenario==38){
+  drm.mode.clock=297000;
+  const auto code=scenario==37 ? 4u : 2u;
+  drm.connector.cache["CB1_HDR10_422"]=signal["CB1_HDR10_422"]=code;
+  signal["HDR_OUTPUT_METADATA"]=17;
+  rejectTest=true;
+  assert(!drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(realCommits==0 && signal["CB1_HDR10_422"]==code);
+  rejectTest=false;
+  assert(drm.DrmAtomicCommit(42,DRM_MODE_ATOMIC_ALLOW_MODESET,true,false));
+  assert(realCommits==1 && signal.at("CB1_HDR10_422")==0 && !drm.m_sdrRestorePending);
+  assert(!signal.count("DVBRIDGE_HDR10_DEEP_COLOR") && signal["HDR_OUTPUT_METADATA"]==0);
   return 0;
  }
  if(scenario>=31){
@@ -901,7 +920,7 @@ int main(int argc,char** argv){
                                     '-fsanitize=address,undefined', str(code), '-o', str(binary)],
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
-            for scenario in range(37):
+            for scenario in range(39):
                 with self.subTest(scenario=scenario):
                     run = subprocess.run([str(binary), str(scenario)], capture_output=True, text=True)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

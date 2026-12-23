@@ -38,6 +38,9 @@ struct Fixture {
   bool IsConnected()const {return plugged;}
   std::string_view GetType()const {return "HDMI-A";}
   int GetEffectiveMaxBpc(int)const {return maxBpc;}
+  unsigned GetPropertyId(const char*)const {return 0;}
+  bool HasLldvRgb10Scanout()const {return false;}
+  const char* HDR10Property(unsigned)const {return "DVBRIDGE_HDR10_DEEP_COLOR";}
   unsigned HDR10Y422ScanoutDepth()const {return 0;}
   std::optional<bool> IsPropertyImmutable(const char*)const {return false;}
   std::optional<std::pair<unsigned,unsigned>> GetRangePropertyLimits(const char*)const
