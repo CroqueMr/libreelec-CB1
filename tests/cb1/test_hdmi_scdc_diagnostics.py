@@ -55,9 +55,10 @@ struct drm_crtc{int mutex=2;drm_crtc_state*state;};
 struct intel_crtc{drm_crtc base;int pipe=0;};
 struct commit{bool hw_done=true;};
 struct drm_connector_state{drm_crtc*crtc;::commit*commit;};
-struct drm_connector{int status=connector_status_connected;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;unsigned long long epoch_counter=0;};
+struct drm_display_info{struct{struct{struct{bool supported=true;}scrambling;}scdc;}hdmi;};
+struct drm_connector{int status=connector_status_connected;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;unsigned long long epoch_counter=0;drm_display_info display_info{};};
 struct intel_connector{drm_connector base;};
-struct intel_hdmi{intel_connector*attached_connector;};
+struct intel_hdmi{intel_connector*attached_connector;bool can_restore=false;};
 constexpr int INTEL_SCDC_INACTIVE=0;
 enum intel_scdc_state{INTEL_SCDC_IDLE,INTEL_SCDC_WAIT,INTEL_SCDC_CONFIRM,INTEL_SCDC_RECOVERED};
 struct intel_encoder{
@@ -77,6 +78,7 @@ int intel_modeset_commit_pipes(intel_display*d,unsigned,drm_modeset_acquire_ctx*
 // HPD lifecycle/registration is exercised with its real owners by the separate
 // native completion fixture; this test isolates diagnostic return/I2C behavior.
 int admissions=0;
+bool intel_hdmi_can_restore_scrambling(intel_encoder*e,const intel_crtc_state*,const drm_connector_state*){return e->hdmi->can_restore;}
 void intel_hpd_hdmi_cancel(intel_encoder*){}
 bool intel_hpd_hdmi_wait_for_commit(intel_encoder*,int,commit*c){++admissions;return c&&!try_wait_for_completion(&c->hw_done);}
 static bool intel_hdmi_confirm_unlock(intel_encoder*encoder,int pipe,int port_clock,unsigned long long epoch,int status) CONFIRM_BODY
@@ -89,7 +91,7 @@ struct Fixture{
 };
 int main(){int failures=0,cases=0;auto check=[&](bool good,const std::string&name){++cases;failures+=!good;if(!good)std::cout<<"FAIL "<<name<<'\n';};
  auto has=[](const char*text){for(const auto&m:messages)if(m.find(text)!=std::string::npos)return true;return false;};
- for(bool debug:{false,true})for(int scenario=0;scenario<17;++scenario){
+ for(bool debug:{false,true})for(int scenario=0;scenario<19;++scenario){
   Fixture f;messages.clear();lock_error=0;kms=debug;admissions=0;
   int expected_return=0,expected_resets=0,expected_config_reads=1;const char*reason=nullptr;
   switch(scenario){
@@ -110,12 +112,16 @@ int main(){int failures=0,cases=0;auto check=[&](bool good,const std::string&nam
    case 14:f.state.hdmi_high_tmds_clock_ratio=false;f.bus.config=1;reason="config-match";break;
    case 15:f.bus.config=0xa3;f.bus.status=0x43;reason="config-match";break;
    case 16:f.bus.config=0;f.bus.status_error=-EREMOTEIO;expected_resets=1;reason="config-mismatch";break;
+   case 17:f.connector.base.display_info.hdmi.scdc.scrambling.supported=false;
+    expected_config_reads=0;reason="sink-not-ready";break;
+   case 18:f.state.hdmi_scrambling=f.state.hdmi_high_tmds_clock_ratio=false;f.hdmi.can_restore=true;
+    f.display.result=expected_return=-EDEADLK;expected_resets=1;expected_config_reads=0;reason="source-unscrambled";break;
   }
   drm_modeset_acquire_ctx ctx;const auto result=intel_hdmi_reset_link(&f.encoder,&ctx);
   int config_reads=0,status_reads=0;for(int offset:f.bus.reads){config_reads+=offset==0x20;status_reads+=offset==0x21;}
   const std::string label="debug="+std::to_string(debug)+" case="+std::to_string(scenario);
   check(result==expected_return&&f.display.resets==expected_resets,label+" unchanged return/reset");
-  check(admissions==int(scenario<6||scenario==10||scenario>12),label+" admission follows current-state guards");
+  check(admissions==int(expected_config_reads||scenario==10||scenario==17||scenario==18),label+" admission follows current-state guards");
   check(config_reads==expected_config_reads,label+" unchanged CONFIG I/O");
   const bool verify=scenario==0||scenario==1||scenario==2||scenario==13||scenario==15;
   check(status_reads==((debug||verify)&&expected_config_reads&&!f.bus.config_error?1:0),label+" guarded STATUS read, shared with diagnostics");

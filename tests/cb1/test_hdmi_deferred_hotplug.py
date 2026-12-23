@@ -12,9 +12,10 @@ from test_native_video_source import body
 
 def run_owner_proof(kernel):
  display=Path(kernel)/'drivers/gpu/drm/i915/display'
- source={name:(display/name).read_text(encoding='utf-8') for name in ['intel_ddi.c','intel_hotplug.c','intel_modeset_lock.c','intel_modeset_lock.h','intel_display.c','intel_display_core.h']}
+ source={name:(display/name).read_text(encoding='utf-8') for name in ['intel_ddi.c','intel_hdmi.c','intel_hotplug.c','intel_modeset_lock.c','intel_modeset_lock.h','intel_display.c','intel_display_core.h']}
  atomic=(Path(kernel)/'drivers/gpu/drm/drm_atomic_helper.c').read_text(encoding='utf-8')
  prefix=r'''
+#include <algorithm>
 #include <cassert>
 #include <cerrno>
 #include <cstdarg>
@@ -68,22 +69,31 @@ struct intel_hotplug{u32 event_bits=0,retry_bits=0;bool ignore_long_hpd=false;de
  struct{int blocked_count=0,state=HPD_ENABLED;unsigned long retry_at=0;}stats[HPD_NUM_PINS];u32 long_hpd_pin_mask=0,short_hpd_pin_mask=0;
  bool detection_work_enabled=true;u32 hdmi_wait_encoders[I915_MAX_PIPES]{};u32 hdmi_ready_encoders=0,hdmi_running_encoders=0,hdmi_cancelled_encoders=0;};
 struct intel_display{drm_device*drm;int resets=0,result=0;struct{int lock=4;}irq;intel_hotplug hotplug;struct{int unordered=0;}wq;bool present=true;};
-struct drm_crtc_commit;struct drm_crtc_state{drm_crtc_commit*commit=nullptr;void*event=nullptr;virtual ~drm_crtc_state()=default;};
+struct drm_crtc_commit;struct drm_crtc_state{drm_crtc_commit*commit=nullptr;void*event=nullptr;unsigned encoder_mask=1;virtual ~drm_crtc_state()=default;};
 struct intel_crtc_state:drm_crtc_state{int port_clock=594000;struct{bool active=true;}hw;bool hdmi_high_tmds_clock_ratio=true,hdmi_scrambling=true;drm_crtc_state&uapi=*this;};
 struct drm_crtc{int mutex=2;drm_crtc_state*state;};
 struct intel_crtc{drm_crtc base;enum pipe pipe=PIPE_A;};
 struct drm_crtc_commit{std::atomic<bool>hw_done{true},flip_done{true};int refs=1;};using commit=drm_crtc_commit;
-struct drm_connector_state{drm_crtc*crtc;::commit*commit;};
-struct drm_connector{int status=connector_status_connected;u64 epoch_counter=0;bool force=false;int connector_type=DRM_MODE_CONNECTOR_HDMIA;drm_device*dev;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;};
+struct drm_connector_state{drm_crtc*crtc;::commit*commit;int force_audio=0;};
+struct drm_display_info{bool is_hdmi=true;int max_tmds_clock=600000;struct{struct{struct{bool supported=true;}scrambling;}scdc;}hdmi;};
+struct drm_connector{drm_display_info display_info;int status=connector_status_connected;u64 epoch_counter=0;bool force=false;int connector_type=DRM_MODE_CONNECTOR_HDMIA;drm_device*dev;struct{unsigned id=391;}base;const char*name="HDMI-A-1";drm_connector_state*state;i2c_adapter*ddc;};
 struct intel_connector{drm_connector base;int hotplug_retries=0;intel_encoder*encoder;hpd_pin pin=HPD_A;};
-struct intel_hdmi{intel_connector*attached_connector;};
+struct intel_hdmi{intel_connector*attached_connector;struct{int max_tmds_clock=0;}dp_dual_mode;};
 
 struct intel_dp{bool is_mst=false;intel_connector*attached_connector;};
-struct intel_digital_port{intel_dp dp;bool tc=false,tc_reset=false,phy_test=false;};
+struct intel_digital_port{intel_encoder&base;intel_dp dp;bool tc=false,tc_reset=false,phy_test=false;};
 struct intel_encoder{intel_display*display;intel_hdmi*hdmi;intel_digital_port*port;struct{drm_device*dev;unsigned index=0;}base;enum hpd_pin hpd_pin=HPD_A;
  intel_hotplug_state(*hotplug)(intel_encoder*,intel_connector*);
  struct{intel_scdc_state state=INTEL_SCDC_IDLE;int port_clock=0;enum pipe pipe=PIPE_A;u64 epoch=0;unsigned long due=0;
-  intel_scdc_link link=INTEL_SCDC_INACTIVE;bool edid_pending=false;unsigned long edid_due=0,edid_last=0;}scdc;};
+  intel_scdc_link link=INTEL_SCDC_INACTIVE;bool edid_pending=false;unsigned long edid_due=0,edid_last=0;}scdc;
+ int max_tmds_clock=600000;};
+using std::min;
+#define READ_ONCE(v) (v)
+constexpr int HDMI_AUDIO_OFF_DVI=-2;
+const drm_connector_state*to_intel_digital_connector_state(const drm_connector_state*s){return s;}
+bool is_power_of_2(unsigned v){return v&&!(v&(v-1));}
+intel_digital_port*hdmi_to_dig_port(intel_hdmi*h){return h->attached_connector->encoder->port;}
+int intel_hdmi_source_max_tmds_clock(intel_encoder*e){return e->max_tmds_clock;}
 intel_display*to_intel_display(intel_encoder*e){return e->display;}
 intel_hdmi*enc_to_intel_hdmi(intel_encoder*e){return e->hdmi;}
 intel_crtc*to_intel_crtc(drm_crtc*c){return reinterpret_cast<intel_crtc*>(c);}
@@ -188,6 +198,12 @@ void complete_all(std::atomic<bool>*done){done->store(true);if(published){auto h
   ('intel_hpd_hdmi_wait_for_commit','bool intel_hpd_hdmi_wait_for_commit(intel_encoder*encoder,enum pipe pipe,drm_crtc_commit*commit)'),
   ('schedule_hotplug_retry','void schedule_hotplug_retry(intel_display*display)'),
   ('intel_hpd_hdmi_commit_done','void intel_hpd_hdmi_commit_done(intel_display*display,u8 pipe_mask)')]:code+=add('intel_hotplug.c',name+'(',proto)
+ hdmi=source['intel_hdmi.c']
+ for signature in ['static bool intel_has_hdmi_sink(', 'static int hdmi_port_clock_limit(',
+                   'static bool intel_hdmi_is_cloned(', 'bool intel_hdmi_compute_has_hdmi_sink(',
+                   'bool intel_hdmi_can_restore_scrambling(']:
+  start=hdmi.index(signature)
+  code+=add('intel_hdmi.c',signature,hdmi[start:hdmi.index('{',start)])
  code+=add('intel_ddi.c','static bool intel_hdmi_confirm_unlock(','bool intel_hdmi_confirm_unlock(intel_encoder*encoder,enum pipe pipe,int port_clock,u64 epoch,int status)')
  code+=add('intel_ddi.c','static int intel_hdmi_reset_link(','int intel_hdmi_reset_link(intel_encoder*encoder,drm_modeset_acquire_ctx*ctx)')
  code+=add('intel_hotplug.c','intel_hotplug_detect_connector(','intel_hotplug_state intel_hotplug_detect_connector(intel_connector*connector)')
@@ -215,7 +231,7 @@ void complete_all(std::atomic<bool>*done){done->store(true);if(published){auto h
  main=r'''struct Fixture{
  drm_device device;intel_display display{&device};i2c_adapter bus;intel_crtc_state state;
  intel_crtc crtc{{2,&state}};::commit commit;drm_connector_state conn{&crtc.base,&commit};
- intel_connector connector;intel_hdmi hdmi{&connector};intel_digital_port port;
+ intel_connector connector;intel_hdmi hdmi{&connector};intel_digital_port port{encoder};
  intel_encoder encoder{&display,&hdmi,&port,{&device},HPD_A,intel_ddi_hotplug};
  Fixture(){state.commit=&commit;connector.base.dev=&device;connector.base.state=&conn;connector.base.ddc=&bus;
  connector.base.status=2;connector.encoder=&encoder;port.dp.attached_connector=&connector;
@@ -275,6 +291,81 @@ int main(){int failures=0,checks=0;auto check=[&](bool good,const char*text){++c
   f.advance_to(0);
   check(g.configs()==1&&f.configs()==0,"ready sibling checks without reading pending sink");
  }
+ // A waking AVR can reconnect twice, first with a reduced EDID.
+ for(bool stale:{false,true})for(bool pending:{false,true}){
+  Fixture f;
+  auto&info=f.connector.base.display_info;
+  info.max_tmds_clock=225000;
+  info.hdmi.scdc.scrambling.supported=false;
+  f.bus.config=0;
+  f.irq();
+  check(!f.configs()&&!f.display.resets&&!queued,
+        "do not reset a high-rate link against the temporary EDID");
+  probe_connected=false;f.irq();
+  if(stale){
+   // A concurrent modeset can clear both flags even if the sink is configured.
+   f.state.hdmi_scrambling=f.state.hdmi_high_tmds_clock_ratio=false;
+   f.bus.config=3;
+  }
+  info.max_tmds_clock=600000;
+  info.hdmi.scdc.scrambling.supported=true;
+  if(pending)f.pending();
+  probe_connected=true;f.irq();
+  if(pending){
+   check(f.waiting()&&!f.display.resets,"defer recovery until the active commit completes");
+   f.publish();
+  }
+  f.drain();
+  check(f.display.resets==1&&f.configs()==int(!stale)&&!queued&&!f.waiting()&&!f.ready(),
+        "recover once after reconnect, reading SCDC only for an already scrambled source");
+ }
+ for(int change=0;change<10;++change){
+  Fixture f;auto&info=f.connector.base.display_info;
+  f.state.hdmi_scrambling=f.state.hdmi_high_tmds_clock_ratio=false;
+  f.pending();f.irq();
+  check(f.waiting(),"a high-rate source with both flags off waits for hw_done");
+  switch(change){
+   case 0:f.state.port_clock=340000;break;
+   case 1:info.hdmi.scdc.scrambling.supported=false;break;
+   case 2:info.max_tmds_clock=0;break;
+   case 3:info.max_tmds_clock=300000;break;
+   case 4:f.encoder.max_tmds_clock=300000;break;
+   case 5:f.hdmi.dp_dual_mode.max_tmds_clock=300000;break;
+   case 6:f.conn.force_audio=HDMI_AUDIO_OFF_DVI;break;
+   case 7:f.state.uapi.encoder_mask=3;break;
+   case 8:probe_connected=false;f.irq();break;
+   case 9:info.is_hdmi=false;break;
+  }
+  f.publish();f.drain();
+  check(!f.configs()&&!f.display.resets&&!queued&&!f.waiting()&&!f.ready(),
+        "recheck the current mode, HDMI path and sink before restoring scrambling");
+ }
+ // The receiver can restore its full EDID without another interrupt.
+ for(bool pending:{false,true})for(int outcome=0;outcome<5;++outcome){
+  Fixture f;f.connector.base.status=1;probe_epoch=true;
+  auto&info=f.connector.base.display_info;
+  info.max_tmds_clock=225000;info.hdmi.scdc.scrambling.supported=false;
+  if(pending)f.pending();
+  f.irq();
+  check(!f.configs()&&!f.display.resets&&f.encoder.scdc.edid_pending,
+        "an in-place downgrade keeps the settle check without touching SCDC");
+  if(pending){f.advance_to(200);f.publish();f.advance_to(200);}
+  f.advance_to(850);
+  if(outcome!=0){
+   info.max_tmds_clock=600000;info.hdmi.scdc.scrambling.supported=true;probe_epoch=true;
+  }
+  if(outcome==2)f.bus.config=0;
+  if(outcome==3)f.bus.status=0;
+  if(outcome==4)f.state.hdmi_scrambling=f.state.hdmi_high_tmds_clock_ratio=false;
+  f.advance_to(999);
+  check(!f.configs()&&!f.display.resets,"an unready sink cannot cause an early reset");
+  f.advance_to(1000);
+  check(f.configs()==int(outcome!=0&&outcome!=4)&&f.display.resets==int(outcome==2||outcome==4),
+        "recheck restored capabilities at the original deadline, even without another HPD");
+  f.advance_to(1200);
+  check(f.display.resets==int(outcome>=2)&&!queued&&!f.waiting()&&!f.ready()&&hpd_events==1,
+        "confirm persistent lock loss once and never poll an unchanged fallback EDID");
+ }
  // A receiver may change EDID in place, then lose SCDC after the notification.
  for(int loss=0;loss<5;++loss){
   Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();
@@ -327,7 +418,7 @@ int main(){int failures=0,checks=0;auto check=[&](bool good,const char*text){++c
    case 1:intel_hpd_cancel_work(&f.display);break;
    case 2:f.state.hw.active=false;break;
    case 3:probe_connected=false;break;
-   case 4:f.state.hdmi_scrambling=false;f.state.hdmi_high_tmds_clock_ratio=false;break;
+   case 4:f.state.port_clock=297000;f.state.hdmi_scrambling=false;f.state.hdmi_high_tmds_clock_ratio=false;break;
    case 5:f.conn.crtc=nullptr;break;
   }
   f.advance_to(1000);f.drain();
@@ -539,7 +630,7 @@ int main(){int failures=0,checks=0;auto check=[&](bool good,const char*text){++c
   check(!queued&&!f.waiting()&&!f.ready(),"cancel clears callback rearm after synchronization, not before it");
  }
  for(bool replace:{false,true}){
-  Fixture f;f.pending();f.irq();intel_crtc_state next_state;next_state.hdmi_scrambling=next_state.hdmi_high_tmds_clock_ratio=false;
+  Fixture f;f.pending();f.irq();intel_crtc_state next_state;next_state.port_clock=297000;next_state.hdmi_scrambling=next_state.hdmi_high_tmds_clock_ratio=false;
   intel_crtc next_crtc{{2,&next_state}};::commit next_commit;drm_connector_state next_conn{&next_crtc.base,&next_commit};
   if(replace)f.connector.base.state=&next_conn;else f.state.hw.active=false;
   f.publish();f.drain();check(!f.configs()&&!f.waiting()&&!queued,"STOP or replacement current-state guard cancels old obligation");
