@@ -340,6 +340,32 @@ int main(){int failures=0,checks=0;auto check=[&](bool good,const char*text){++c
   check(!f.configs()&&!f.display.resets&&!queued&&!f.waiting()&&!f.ready(),
         "recheck the current mode, HDMI path and sink before restoring scrambling");
  }
+ // The receiver can restore its full EDID without another interrupt.
+ for(bool pending:{false,true})for(int outcome=0;outcome<5;++outcome){
+  Fixture f;f.connector.base.status=1;probe_epoch=true;
+  auto&info=f.connector.base.display_info;
+  info.max_tmds_clock=225000;info.hdmi.scdc.scrambling.supported=false;
+  if(pending)f.pending();
+  f.irq();
+  check(!f.configs()&&!f.display.resets&&f.encoder.scdc.edid_pending,
+        "an in-place downgrade keeps the settle check without touching SCDC");
+  if(pending){f.advance_to(200);f.publish();f.advance_to(200);}
+  f.advance_to(850);
+  if(outcome!=0){
+   info.max_tmds_clock=600000;info.hdmi.scdc.scrambling.supported=true;probe_epoch=true;
+  }
+  if(outcome==2)f.bus.config=0;
+  if(outcome==3)f.bus.status=0;
+  if(outcome==4)f.state.hdmi_scrambling=f.state.hdmi_high_tmds_clock_ratio=false;
+  f.advance_to(999);
+  check(!f.configs()&&!f.display.resets,"an unready sink cannot cause an early reset");
+  f.advance_to(1000);
+  check(f.configs()==int(outcome!=0&&outcome!=4)&&f.display.resets==int(outcome==2||outcome==4),
+        "recheck restored capabilities at the original deadline, even without another HPD");
+  f.advance_to(1200);
+  check(f.display.resets==int(outcome>=2)&&!queued&&!f.waiting()&&!f.ready()&&hpd_events==1,
+        "confirm persistent lock loss once and never poll an unchanged fallback EDID");
+ }
  // A receiver may change EDID in place, then lose SCDC after the notification.
  for(int loss=0;loss<5;++loss){
   Fixture f;f.connector.base.status=1;probe_epoch=true;f.irq();

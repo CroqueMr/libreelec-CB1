@@ -1,4 +1,4 @@
-From 3c6e47af95c19b419d7e2e64cd44eed25fed3657 Mon Sep 17 00:00:00 2001
+From f38264b431a90b50cc8237552a4e62bfd3248146 Mon Sep 17 00:00:00 2001
 From: Corentin Barreau <5089772+CorentinB@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 15:31:20 +0100
 Subject: [PATCH] drm/i915: Restore HDMI scrambling after a transient EDID
@@ -12,14 +12,17 @@ the normal SCDC check sees both flags clear and skips the link.
 Leave a high-rate link alone while the sink lacks scrambling support.
 If another modeset already cleared both flags, recompute the mode after
 hw_done once the current HDMI path advertises sufficient bandwidth.
+
+Retain the existing post-EDID check when the receiver stays connected.
+A temporary low-rate EDID may be the only hotplug notification.
 ---
- drivers/gpu/drm/i915/display/intel_ddi.c  | 28 ++++++++++++++++++++---
- drivers/gpu/drm/i915/display/intel_hdmi.c | 14 ++++++++++++
+ drivers/gpu/drm/i915/display/intel_ddi.c  | 30 ++++++++++++++++++++---
+ drivers/gpu/drm/i915/display/intel_hdmi.c | 14 +++++++++++
  drivers/gpu/drm/i915/display/intel_hdmi.h |  3 +++
- 3 files changed, 42 insertions(+), 3 deletions(-)
+ 3 files changed, 44 insertions(+), 3 deletions(-)
 
 diff --git a/drivers/gpu/drm/i915/display/intel_ddi.c b/drivers/gpu/drm/i915/display/intel_ddi.c
-index fa15089..40345de 100644
+index fa15089..484d7e1 100644
 --- a/drivers/gpu/drm/i915/display/intel_ddi.c
 +++ b/drivers/gpu/drm/i915/display/intel_ddi.c
 @@ -4858,7 +4858,7 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
@@ -31,23 +34,12 @@ index fa15089..40345de 100644
  	u8 config, status;
  	int ret, status_ret = -ENODATA;
  
-@@ -4911,8 +4911,21 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+@@ -4911,8 +4911,10 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
  		return 0;
  	}
  
 -	if (!crtc_state->hdmi_high_tmds_clock_ratio &&
 -	    !crtc_state->hdmi_scrambling) {
-+	/* A modeset against a waking AVR's fallback EDID would clear both flags. */
-+	if (crtc_state->hdmi_high_tmds_clock_ratio &&
-+	    crtc_state->port_clock > 340000 &&
-+	    !connector->base.display_info.hdmi.scdc.scrambling.supported) {
-+		intel_hpd_hdmi_cancel(encoder);
-+		drm_dbg_kms(display->drm,
-+			    "HDMI SCDC reset-link: reason=sink-not-ready connector=%u\n",
-+			    connector->base.base.id);
-+		return 0;
-+	}
-+
 +	restore = !crtc_state->hdmi_high_tmds_clock_ratio &&
 +		!crtc_state->hdmi_scrambling;
 +	if (restore &&
@@ -55,10 +47,23 @@ index fa15089..40345de 100644
  		intel_hpd_hdmi_cancel(encoder);
  		drm_dbg_kms(display->drm,
  			    "HDMI SCDC reset-link: reason=not-scrambled connector=%u expected_scrambling=0 expected_ratio40=0\n",
-@@ -4929,6 +4942,15 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
+@@ -4929,6 +4931,28 @@ static int intel_hdmi_reset_link(struct intel_encoder *encoder,
  		return 0;
  	}
  
++	/* A modeset against a waking AVR's fallback EDID would clear both flags. */
++	if (crtc_state->hdmi_high_tmds_clock_ratio &&
++	    crtc_state->port_clock > 340000 &&
++	    !connector->base.display_info.hdmi.scdc.scrambling.supported) {
++		/* Keep the EDID recheck, but discard any earlier loss of lock. */
++		intel_hdmi_confirm_unlock(encoder, crtc->pipe, crtc_state->port_clock,
++					  connector->base.epoch_counter, -ENODATA);
++		drm_dbg_kms(display->drm,
++			    "HDMI SCDC reset-link: reason=sink-not-ready connector=%u\n",
++			    connector->base.base.id);
++		return 0;
++	}
++
 +	/* Even a matching sink configuration cannot fix an unscrambled source. */
 +	if (restore) {
 +		intel_hpd_hdmi_cancel(encoder);
