@@ -34,7 +34,7 @@ struct Connector {
  std::optional<uint64_t> ReadPropertyValue(std::string_view name)const {
   return name=="CB1_OUTPUT_BPC"?depth:status;
  }
- std::optional<uint64_t> GetPropertyValue(const char*)const {return 73;}
+ uint64_t VideoEpoch()const {return 73;}
 };
 struct CDRMAtomic {
  Connector con,*m_connector=&con;
