@@ -35,11 +35,17 @@ struct hdmi_avi_infoframe {
     int type, colorspace, colorimetry, extended_colorimetry, quantization_range, ycc_quantization_range;
 };
 struct hdmi_drm_infoframe { int type, eotf; };
+struct drm_crtc_state { bool active, modeset; };
+static bool drm_atomic_crtc_needs_modeset(const struct drm_crtc_state *state) { return state->modeset; }
 struct intel_crtc_state {
+    struct drm_crtc_state uapi;
     struct { bool active; } hw;
     struct { struct {struct hdmi_avi_infoframe avi;} avi; struct {struct hdmi_drm_infoframe drm;} drm; } infoframes;
     int pipe_bpp, output_format;
+    bool update_pipe;
 };
+#define to_intel_crtc_state(state) ((struct intel_crtc_state *)(state))
+static bool intel_crtc_needs_fastset(const struct intel_crtc_state *state) { return state->update_pipe; }
 enum { PIXEL_ENCODING_RGB, PIXEL_ENCODING_YCBCR444, PIXEL_ENCODING_YCBCR422, PIXEL_ENCODING_YCBCR420 };
 enum { COLOR_DEPTH_666, COLOR_DEPTH_888, COLOR_DEPTH_101010, COLOR_DEPTH_121212, COLOR_DEPTH_161616 };
 struct dc_info_packet { bool valid; int hb0, hb2; u8 sb[32]; };
@@ -53,8 +59,13 @@ struct pipe_ctx { struct dc_stream_state *stream; struct {struct encoder_info_fr
 static bool dc_is_hdmi_signal(int signal) { return signal == 1; }
 static bool dc_is_dp_signal(int signal) { return signal == 2; }
 struct drm_connector_state;
-struct drm_connector { struct drm_connector_state *state; int status; };
-struct drm_crtc {struct {bool active;} *state;};
+struct drm_connector { struct drm_connector_state *state; int status, connector_type; };
+struct drm_crtc { struct drm_crtc_state *state; };
+struct intel_crtc { struct drm_crtc base; u32 cb1_output_readback; };
+#define to_intel_crtc(crtc) ((struct intel_crtc *)(crtc))
+#define READ_ONCE(x) (x)
+enum { DRM_MODE_CONNECTOR_DisplayPort = 10, DRM_MODE_CONNECTOR_HDMIA, INTEL_OUTPUT_FORMAT_YCBCR420 = 1,
+       INTEL_OUTPUT_FORMAT_YCBCR444 };
 struct drm_connector_state {
    struct drm_connector *connector; struct drm_crtc *crtc; struct {bool hw_done;} *commit;
 };
@@ -62,8 +73,10 @@ enum {connector_status_connected = 1};
 static bool completion_done(bool *done) { return *done; }
 '''
         source += abi[abi.index("enum cb1_pixel"):abi.index("static inline struct drm_property")]
+        source += function(abi, "cb1_output_pending") + '\n'
         source += function(abi, "cb1_output_active") + '\n'
         source += function(intel, "intel_hdmi_output_state") + '\n'
+        source += function(intel, "intel_connector_output_state") + '\n'
         source += function(amd, "dm_pipe_output") + '\n'
         source += r'''
 u32 intel_sample(int bpc, int format, bool readback)
@@ -99,7 +112,7 @@ int active_steps(void)
     struct drm_connector connector = {.status=1};
     struct drm_crtc crtc = {0};
     struct drm_connector_state state = {.connector=&connector,.crtc=&crtc};
-    typeof(*crtc.state) live = {true};
+    struct drm_crtc_state live = {true, true};
     typeof(*state.commit) commit = {false};
     state.commit = &commit;
     crtc.state = &live;
@@ -114,7 +127,48 @@ int active_steps(void)
     if (cb1_output_active(&state)) return 4;
     connector.status = 1;
     live.active = false;
-    return cb1_output_active(&state) ? 5 : 0;
+    if (cb1_output_active(&state)) return 5;
+    /* A Dolby Vision frame carries the connector but leaves the signal alone. */
+    live = (struct drm_crtc_state){true, false};
+    commit.hw_done = false;
+    return cb1_output_active(&state) ? 0 : 6;
+}
+/* Play Dolby Vision, then change the signal. Never show the old one meanwhile. */
+int intel_steps(int type)
+{
+    const bool hdmi = type == DRM_MODE_CONNECTOR_HDMIA;
+    const u32 dolby = 0x1222081, hdr = 0x1229681;
+    struct drm_connector connector = {.status = 1, .connector_type = type};
+    struct intel_crtc crtc = {.cb1_output_readback = dolby};
+    struct drm_connector_state state = {.connector = &connector, .crtc = &crtc.base};
+    struct intel_crtc_state pipe = {.uapi.active = true, .hw.active = true, .pipe_bpp = 24};
+    typeof(*state.commit) commit = {true};
+    u32 steady;
+
+    state.commit = &commit;
+    crtc.base.state = &pipe.uapi;
+    connector.state = &state;
+    steady = intel_connector_output_state(&state);
+    if (hdmi ? steady != dolby : !steady) return 1;
+    for (int frame = 0; frame < 3; ++frame) {
+        commit.hw_done = false;
+        if (intel_connector_output_state(&state) != steady) return 2;
+        commit.hw_done = true;
+        if (intel_connector_output_state(&state) != steady) return 3;
+    }
+    for (int fast = 0; fast < 2; ++fast) {
+        commit.hw_done = false;
+        pipe.uapi.modeset = !fast;
+        pipe.update_pipe = fast;
+        if (intel_connector_output_state(&state)) return 4 + fast;
+        crtc.cb1_output_readback = hdr;
+        commit.hw_done = true;
+        steady = intel_connector_output_state(&state);
+        if (hdmi ? steady != hdr : !steady) return 6;
+        pipe.uapi.modeset = pipe.update_pipe = false;
+    }
+    connector.status = 0;
+    return intel_connector_output_state(&state) ? 7 : 0;
 }
 '''
         check = r'''
@@ -124,9 +178,11 @@ using namespace KODI::WINDOWING::GBM;
 extern "C" uint32_t intel_sample(int, int, bool);
 extern "C" uint32_t amd_sample(int, int);
 extern "C" int active_steps();
+extern "C" int intel_steps(int);
 int main()
 {
   assert(active_steps() == 0);
+  assert(intel_steps(10) == 0 && intel_steps(11) == 0);
   OutputSample out;
   out.request = HdrRequest(0, false);
   for (int pass = 0; pass < 100; ++pass)
