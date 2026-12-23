@@ -12,6 +12,8 @@ CB1 Studio is the browser interface for configuring picture processing in LibreE
 
 Studio starts disabled. **Change password** in the same Kodi settings group lets you reset access if you forget the password. It uses Kodi's authenticated web server. A changed server password also affects other clients using those credentials. Use **Sign out** to end a browser session or turn off **Activate CB1 Studio** in Kodi to disable Studio access. Existing saved profiles remain usable from Kodi.
 
+If Kodi shows **Web server unavailable** on R2.3.0, switch **Activate CB1 Studio** off and back on, confirm the prompt and set a password if asked. Open **Connection URL** again. Under **Settings → Services → Control**, both **Allow remote control via HTTP** and **Require authentication** must be on.
+
 ## Profiles and Live Edit
 
 1. Open **Profiles → New profile** and choose one of four routes from source to output (SDR → SDR, SDR → HDR, HDR → SDR or HDR → HDR). On compatible circuits, HDR includes HDR10, HDR10+, HLG and Dolby Vision.
