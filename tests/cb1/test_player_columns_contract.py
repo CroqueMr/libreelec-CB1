@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 import subprocess
 import tempfile
-from test_native_video_source import TREE
+from test_native_video_source import TREE, body as function_body
 from localization_helpers import english_panel
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
@@ -22,6 +22,14 @@ class PlayerColumns(unittest.TestCase):
   patch=PATCH.read_text(encoding='utf-8')
   for unwanted in ('ACTION_SELECT_ITEM','ACTION_MOVE_UP','ACTION_PAGE_DOWN','SetScrollOffset','GUIDialogTextViewer','FitPanel'):
    self.assertNotIn(unwanted,patch)
+ def test_analyzer_text_uses_the_panel_clip_and_restores_it(self):
+  source=(TREE/'xbmc/dialogs/VideoAnalyzerPanel.cpp').read_text()
+  render=function_body(source,'void CVideoAnalyzerPanel::Render()')
+  self.assertRegex(render,r'if \(!gfx\.SetClipRegion\(left, top, width, height\)\)\s+return;')
+  labels=render[render.index('gfx.SetClipRegion('):render.index('gfx.RestoreClipRegion();')]
+  self.assertIn('v.panel.heading.Render(',labels)
+  self.assertIn('CGUITextLayout::DrawText(',labels)
+  self.assertEqual(labels.count('return;'),1)
  def test_native_o_handler_keeps_the_old_behavior(self):
   source=(TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
   start=source.index('bool CGUIDialogPlayerProcessInfo::OnAction(')
