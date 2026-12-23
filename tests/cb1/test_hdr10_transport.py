@@ -898,12 +898,19 @@ int main(void)
         root = Path(os.environ['CB1_KERNEL_SOURCE'])/'drivers/gpu/drm/i915/display'
         source = (root/'intel_hdmi.c').read_text()
         policy = (root/'intel_dvbridge_hdr_policy.h').read_text()
-        names = ('intel_hdmi_has_gmp_hdr', 'intel_hdmi_tmds_clock', 'intel_hdmi_source_bpc_possible',
+        names = ('intel_hdmi_has_gmp_hdr', 'intel_hdmi_has_hdr_metadata',
+                 'intel_hdmi_tmds_clock', 'intel_hdmi_source_bpc_possible',
                  'intel_hdmi_sink_bpc_possible', 'intel_hdmi_sink_format_valid',
                  'intel_hdmi_compute_bpc', 'intel_hdmi_compute_clock',
                  'intel_hdmi_output_format', 'intel_hdmi_compute_output_format',
                  'intel_dvbridge_hdr_deep_requested', 'intel_hdmi_compute_hdr10_444',
+                 'intel_hdr10_packed_metadata', 'intel_hdmi_compute_packed_hdr10',
                  'intel_hdmi_compute_formats')
+        properties = function(source, 'intel_hdmi_add_properties')
+        hdr = properties.index('static const struct drm_prop_enum_list hdr10[]')
+        start = properties.rindex('\n\tif (', 0, hdr)
+        end = properties.rindex('\n\tif (', hdr, properties.index('sdr_hdmi_format_property'))
+        hdr_properties = properties[start:end]
         config = function(source, 'intel_hdmi_compute_config')
         transport = next(line for line in config.splitlines() if 'lldv =' in line)
         admission = config.split('/* This opt-in', 1)[1].split('pipe_config->has_audio', 1)[0]
@@ -928,33 +935,45 @@ typedef unsigned char u8;
 #define __ratelimit(p) ((void)(p),false)
 enum intel_output_format { INTEL_OUTPUT_FORMAT_RGB, INTEL_OUTPUT_FORMAT_YCBCR420, INTEL_OUTPUT_FORMAT_YCBCR444 };
 enum drm_mode_status { MODE_OK, MODE_NO_420, MODE_BAD };
-enum { DRM_OUTPUT_COLOR_FORMAT_YCBCR444=1, DRM_MODE_FLAG_DBLCLK=1, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC=2,
+enum { DRM_OUTPUT_COLOR_FORMAT_YCBCR422=0, DRM_OUTPUT_COLOR_FORMAT_YCBCR444=1, DRM_MODE_FLAG_DBLCLK=1, DRM_MODE_COLORIMETRY_BT2020_RGB=1, DRM_MODE_COLORIMETRY_BT2020_YCC=2,
  HDMI_EOTF_SMPTE_ST2084=2, DRM_EDID_YCBCR420_DC_30=1, DRM_EDID_YCBCR420_DC_36=2,
- DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2 };
+ DRM_MODE_FLAG_INTERLACE=2, DRM_MODE_FLAG_3D_MASK=4, DRM_EDID_HDMI_DC_30=1, DRM_EDID_HDMI_DC_36=2 };
 struct hdr_output_metadata { int metadata_type; struct {int metadata_type,eotf;} hdmi_metadata_type1; };
 struct drm_property_blob { size_t length; void *data; };
 struct drm_hdmi_info {unsigned y420_dc_modes;};
 struct drm_display_info {struct drm_hdmi_info hdmi;unsigned edid_hdmi_rgb444_dc_modes,edid_hdmi_ycbcr444_dc_modes,color_formats;
  int max_tmds_clock;bool also420,only420,has_hdmi_infoframe;};
 struct drm_connector {struct drm_display_info display_info;bool ycbcr_420_allowed;};
-struct intel_connector {struct drm_connector base;int dv_log_limit;};
+struct intel_connector {struct drm_connector base;int dv_log_limit,dv_hdr10_property;};
 struct drm_connector_state {struct drm_connector *connector;unsigned max_requested_bpc;int colorspace;
  struct drm_property_blob *hdr_output_metadata;void *hdr10plus_metadata;};
 struct intel_digital_connector_state {struct drm_connector_state base;unsigned dv_hdr10_deep_color;bool dv_lab_standard;unsigned lldv_format;};
-struct drm_display_mode {int crtc_clock,flags,crtc_hblank_start,crtc_hblank_end;};
+struct drm_display_mode {int crtc_clock,flags,crtc_hblank_start,crtc_hblank_end,hdisplay;};
 #define drm_err(...) ((void)0)
 struct intel_display {int version;void *drm;struct{bool skylake,kabylake;}platform;};
 struct intel_encoder {int limit;struct intel_connector *connector;};
 struct intel_crtc_state {struct {struct drm_display_mode adjusted_mode;} hw;
- int pipe_bpp,port_clock;enum intel_output_format sink_format,output_format;bool has_hdmi_sink,native_hdmi_ycc,hdmi_xv36;
+ int pipe_bpp,port_clock;enum intel_output_format sink_format,output_format;bool has_hdmi_sink,native_hdmi_ycc,hdmi_xv36,dither_force_disable,cloned;
  struct intel_connector *connector;};
 static struct intel_display display_state={.version=12};
 #define to_intel_display(p) ((void)(p),&display_state)
 #define to_intel_connector(p) ((struct intel_connector *)(p))
 #define to_intel_digital_connector_state(p) ((struct intel_digital_connector_state *)(p))
 #define enc_to_intel_hdmi(p) (p)
-#define intel_dv_lab_native_hdmi(...) true
-#define intel_hdmi_is_cloned(p) false
+static bool native_port=true;
+#define intel_dv_lab_native_hdmi(...) native_port
+#define intel_hdmi_is_cloned(p) ((p)->cloned)
+#define drm_match_cea_mode(m) ((m)->crtc_clock==297000 || (m)->crtc_clock==296703)
+struct drm_prop_enum_list {int value;const char *name;};
+#define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
+#define drm_property_create_enum(d,flags,key,values,n) check_formats(values,n)
+#define drm_object_attach_property(obj,prop,initial) assert((prop) && !(initial))
+static int check_formats(const struct drm_prop_enum_list *formats, int count) {
+ const int values[]={0,1,2,3,5};
+ assert(count<=5);
+ for(int i=0;i<count;++i) assert(formats[i].value==values[i]);
+ return count;
+}
 #define min_t(t,a,b) min(a,b)
 static bool drm_mode_is_420_also(const struct drm_display_info *i,const struct drm_display_mode *m)
 {(void)m;return i->also420;}
@@ -970,6 +989,11 @@ static bool intel_hdmi_bpc_possible(const struct intel_crtc_state *s,int bpc,boo
 {return intel_hdmi_sink_bpc_possible(&s->connector->base,bpc,hdmi,s->sink_format);}
 #define intel_hdmi_is_ycbcr420(s) ((s)->output_format==INTEL_OUTPUT_FORMAT_YCBCR420)
 @@BPC@@
+static int hdr10_formats(struct intel_display *display, struct intel_connector *connector) {
+ connector->dv_hdr10_property=0;
+ @@HDR_PROPERTIES@@
+ return connector->dv_hdr10_property;
+}
 static int native_config(struct intel_encoder *encoder,struct intel_crtc_state *pipe_config,
  const struct drm_connector_state *conn_state) {
  struct intel_display *display=&display_state;
@@ -988,6 +1012,43 @@ int main(void) {
  struct intel_digital_connector_state state={.base={&connector.base,10,DRM_MODE_COLORIMETRY_BT2020_RGB,&blob},
    .dv_hdr10_deep_color=true};
  struct intel_encoder encoder={600000,&connector};
+ // Legacy HDMI has a 300 MHz TMDS budget. Keep Auto but only add packed 422.
+ const struct {int version;bool skl,kbl;int count;} platforms[]={
+   {8,false,false,0},{9,false,false,0},{9,true,false,3},{9,false,true,3},
+   {10,false,false,3},{11,false,false,4},{12,false,false,4},{13,false,false,5}};
+ for(size_t i=0;i<ARRAY_SIZE(platforms);++i) {
+  display_state.version=platforms[i].version;
+  display_state.platform.skylake=platforms[i].skl;
+  display_state.platform.kabylake=platforms[i].kbl;
+  assert(hdr10_formats(&display_state,&connector)==platforms[i].count);
+  for(int scenario=0;scenario<9;++scenario) {
+   struct intel_connector saved=connector;
+   struct intel_digital_connector_state want=state;
+   struct intel_crtc_state pipe={.hw={.adjusted_mode={.crtc_clock=297000,.hdisplay=3840}},
+      .pipe_bpp=24,.has_hdmi_sink=true,.connector=&connector};
+   struct drm_display_info *sink=&connector.base.display_info;
+   sink->has_hdmi_infoframe=true;
+   sink->color_formats=BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR422);
+   sink->max_tmds_clock=300000;
+   want.dv_hdr10_deep_color=2;
+   want.base.max_requested_bpc=8;
+   want.base.colorspace=DRM_MODE_COLORIMETRY_BT2020_YCC;
+   if(scenario==1)pipe.hw.adjusted_mode.crtc_clock=296703;
+   if(scenario==2)sink->max_tmds_clock=270000;
+   if(scenario==3)sink->color_formats=0;
+   if(scenario==4)pipe.cloned=true;
+   if(scenario==5)pipe.hw.adjusted_mode.crtc_clock=297100;
+   if(scenario==6)pipe.hw.adjusted_mode.flags=DRM_MODE_FLAG_INTERLACE;
+   if(scenario==7)want.base.hdr10plus_metadata=&blob;
+   native_port=scenario!=8;
+   int ret=intel_hdmi_compute_packed_hdr10(&encoder,&pipe,&want.base);
+   assert((ret==0)==(platforms[i].count>=3 && scenario<2));
+   if(!ret)assert(pipe.pipe_bpp==24 && pipe.dither_force_disable);
+   connector=saved;
+  }
+ }
+ native_port=true;
+ display_state.version=12;
  for(int scenario=0;scenario<9;++scenario) {
   struct intel_connector saved=connector;
   struct intel_digital_connector_state want=state;
@@ -1120,6 +1181,7 @@ int main(void) {
                                'struct intel_encoder *intel_hdmi =') for f in functions]
         code=code.replace('@@BPC@@',function(source,'hdmi_bpc_possible'))
         self.compile_run(code.replace('@@FUNCTIONS@@', '\n'.join(functions))
+                         .replace('@@HDR_PROPERTIES@@', hdr_properties)
                          .replace('@@TRANSPORT@@', transport)
                          .replace('@@ADMISSION@@', admission)
                          .replace('@@FINAL_GUARD@@', final_guard))
