@@ -2814,6 +2814,14 @@
       "drivers/gpu/drm/i915/display/intel_hotplug.c": "Coalesce EDID events and defer SCDC checks until hardware completion."
     }
   },
+  "projects/Generic/patches/linux/7.4-rc4/0005-drm-i915-restore-hdmi-scrambling.patch": {
+    "owner": "Restore high-rate Intel HDMI after a receiver briefly reports reduced capabilities.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_ddi.c": "Skip premature resets and recover an unscrambled source after hardware completion.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Check the current HDMI path and TMDS limits before restoring scrambling.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.h": "Expose the HDMI capability check to the hotplug handler."
+    }
+  },
   "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": {
     "owner": "Report the active display signal separately from Kodi output requests.",
     "files": {
