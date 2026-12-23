@@ -11,6 +11,7 @@ class LiveModeAdmission(unittest.TestCase):
     def test_live_connector_and_exact_timing(self):
         source = (TREE / 'xbmc/windowing/gbm/drm/DRMConnector.cpp').read_text()
         method = body(source, 'bool CDRMConnector::CheckConnector(')
+        match = body(source, 'bool CDRMConnector::HasMode(')
         code = r'''
 #include <algorithm>
 #include <cassert>
@@ -58,6 +59,7 @@ struct CDRMConnector {
   int m_fd = 5;
   std::unique_ptr<drmModeConnector, DrmModeConnectorDeleter> m_connector{snapshot(true)};
   bool IsConnected() { return m_connector->connection == DRM_MODE_CONNECTED; }
+  static bool HasMode(const drmModeConnector* connector,const drmModeModeInfo& mode) MATCH
   bool CheckConnector(const drmModeModeInfo& mode) METHOD
 };
 static void reset(unsigned publication, unsigned physical, unsigned null = 100000) {
@@ -103,7 +105,7 @@ int main() {
   assert(!connector.CheckConnector(*selected) && probes == 1 && !now);
   assert(catalogue->modes[0].clock == 594000);
 }
-'''.replace('METHOD', method)
+'''.replace('METHOD', method).replace('MATCH', match)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             src = root / 'test.cpp'

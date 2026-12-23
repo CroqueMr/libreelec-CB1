@@ -78,6 +78,8 @@ int main(){
 enum { LOGWARNING };
 struct CLog { template<class... T> static void Log(T...) {} };
 struct Connector {
+ uint64_t epoch=3;
+ uint64_t VideoEpoch() const {return epoch;}
   bool supported{true};
   std::optional<uint64_t> liveBlob{0}, cachedBlob{0};
   std::optional<uint64_t> status{0};
@@ -174,6 +176,8 @@ int main() {
 constexpr int DRM_MODE_ATOMIC_ALLOW_MODESET=4,DRM_MODE_ATOMIC_TEST_ONLY=8,DRM_MODE_ATOMIC_NONBLOCK=16,LOGWARNING=1;
 struct CLog {template<class... A>static void Log(A...) {}};
 struct Connector {
+ uint64_t epoch=3;
+ uint64_t VideoEpoch() const {return epoch;}
  bool supported=true,receipts=false;uint64_t packet{};
  bool SupportsProperty(std::string_view name)const{return name=="CB1_HDR10PLUS_STATUS"?receipts:supported;}
  std::optional<uint64_t> GetPropertyValue(std::string_view name)const{return name=="EDID"?3:packet;}
@@ -221,6 +225,7 @@ int main(){
  assert(d.queued==0 && d.request.hdr10plus==false && CDRMPropertyBlob::alive==0);
  d.StageHDR10Plus(p,9);flags=0;bound=true;assert(d.PrepareHDR10Plus(flags,bound));
  assert(!bound && !d.m_hdr10plusPacket);
+ ++d.connector.epoch;d.StageHDR10Plus(p,9);assert(d.m_hdr10plusPacket);
  d.StageHDR10Plus(p,10);assert(d.PrepareHDR10Plus(flags,bound));assert(bound && d.queued==8);
  rejectPacket=false;assert(d.TestAtomicFrame(flags,bound)==0 && calls==3);
  rejectAll=true;assert(d.TestAtomicFrame(flags,bound)<0 && calls==5);rejectAll=false;

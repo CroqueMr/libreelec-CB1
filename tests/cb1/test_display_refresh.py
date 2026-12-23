@@ -18,8 +18,10 @@ class DisplayRefreshTests(unittest.TestCase):
     def test_live_edid_lookup_does_not_force_another_hardware_probe(self):
         source=(TREE/'xbmc/windowing/gbm/drm/DRMConnector.cpp').read_text()
         method=body(source,'std::vector<uint8_t> CDRMConnector::GetEDID(')
+        readback=body(source,'std::optional<CDRMConnector::OutputProperties> CDRMConnector::ReadOutputProperties(')
         program=r'''
 #include <cassert>
+#include <string_view>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -27,7 +29,8 @@ class DisplayRefreshTests(unittest.TestCase):
 constexpr int LOGDEBUG=0, DRM_MODE_CONNECTED=1, DRM_MODE_DISCONNECTED=2;
 struct CLog {template<class... T> static void LogF(T&&...) {}};
 struct drmModeConnector {uint32_t connector_id=7;int count_props=2;
- int connection=DRM_MODE_CONNECTED;
+ struct Mode {uint32_t clock;} available[2]={{148500},{594000}},*modes=available;
+ int count_modes=2,connection=DRM_MODE_CONNECTED;
  uint32_t props[2]={19,42};uint64_t prop_values[2]={0,22};};
 struct Blob {uint32_t length;void* data;};using drmModePropertyBlobPtr=Blob*;
 static unsigned probes,queries,freed_connectors,freed_blobs;
@@ -35,6 +38,11 @@ static bool kernel_dv=true,query_fails,blob_fails;
 static uint32_t blob_length=2;static bool null_data;
 static uint8_t old_data[]={1,2},new_data[]={3,4};
 static drmModeConnector live;
+constexpr int DRM_MODE_OBJECT_CONNECTOR=1;
+struct drmModeObjectProperties {uint32_t count_props=3;
+ uint32_t props[3]={19,42,12};uint64_t prop_values[3]={2,22,123};} values;
+static auto* drmModeObjectGetProperties(int,int,int){return &values;}
+struct DrmModeObjectPropertiesDeleter {void operator()(drmModeObjectProperties*)const{}};
 static Blob blob;
 static drmModeConnector* drmModeGetConnector(int,uint32_t){
  ++probes;kernel_dv=false;live.prop_values[1]=0;return &live;
@@ -50,39 +58,59 @@ static Blob* drmModeGetPropertyBlob(int,uint64_t id){
 static void drmModeFreePropertyBlob(Blob*){++freed_blobs;}
 struct CDRMConnector {
  int m_fd=5;std::unique_ptr<drmModeConnector> m_connector=std::make_unique<drmModeConnector>();
- std::optional<uint64_t> GetPropertyValue(const char*) const{return 11;}
- uint32_t GetPropertyId(const char*) const{return 42;}
- std::vector<uint8_t> GetEDID(bool refresh=false,uint64_t* publishedBlob=nullptr)const METHOD
+ uint64_t observed=22;
+ std::optional<uint64_t> ReadPropertyValue(const char*) const{return observed;}
+ uint32_t GetId() const{return 7;}
+ uint32_t GetPropertyId(std::string_view key) const {
+  return key=="EDID"?42:key=="CRTC_ID"?19:key=="CB1_OUTPUT_STATE"?12:0;
+ }
+ std::optional<uint64_t> GetPropertyEnumValue(const char*,const char*) const{return {};}
+ uint64_t EdidBlob() const {return observed;}
+ struct OutputProperties{uint64_t signal{},hdr{},sdr{},wideSDR{};unsigned requestedColour{};};
+ std::optional<OutputProperties> ReadOutputProperties(uint32_t crtcId) const READBACK
+ std::vector<uint8_t> GetEDID(uint64_t* publishedBlob=nullptr,uint32_t* maxClock=nullptr)const METHOD
 };
 int main(){
  CDRMConnector c;
- assert((c.GetEDID()==std::vector<uint8_t>{1,2}));
- assert(!probes && !queries && freed_blobs==1);
- assert((c.GetEDID(true)==std::vector<uint8_t>{3,4}));
- assert(!probes && queries==1 && kernel_dv);
- assert(freed_connectors==1 && freed_blobs==2);
+ uint32_t clock=0;
+ uint64_t version=0;
+ c.observed=11;
+ assert(c.GetEDID(&version).empty() && version==UINT64_MAX && !probes);
+ c.observed=22;
+ assert((c.GetEDID(&version,&clock)==std::vector<uint8_t>{3,4}));
+ assert(version==22 && clock==594000);
+ assert(c.ReadOutputProperties(2)->signal==123 && !c.ReadOutputProperties(3));
+ values.prop_values[1]=24;
+ assert(!c.ReadOutputProperties(2));
+ c.observed=24;
+ assert(c.ReadOutputProperties(2)->signal==123);
+ c.observed=values.prop_values[1]=0;
+ assert(!c.ReadOutputProperties(2));
+ c.observed=values.prop_values[1]=22;
+ assert(!probes && queries==2 && kernel_dv);
+ assert(freed_connectors==2 && freed_blobs==2);
  uint64_t published=~0ull;
- live.prop_values[1]=0;assert(c.GetEDID(true,&published).empty() && !published);
- assert(!probes && freed_connectors==2 && freed_blobs==2);
+ live.prop_values[1]=0;assert(c.GetEDID(&published).empty() && !published);
+ assert(!probes && freed_connectors==3 && freed_blobs==2);
  live.count_props=0;live.prop_values[1]=22;
- assert(c.GetEDID(true,&published).empty() && published==UINT64_MAX);
- assert(freed_connectors==3 && freed_blobs==2);
- query_fails=true;assert(c.GetEDID(true,&published).empty() && published==UINT64_MAX);
- assert(freed_connectors==3 && freed_blobs==2);
- query_fails=false;live.count_props=2;blob_fails=true;assert(c.GetEDID(true).empty());
- assert(freed_connectors==4 && freed_blobs==2 && !probes && kernel_dv);
- blob_fails=false;null_data=true;assert(c.GetEDID(true).empty());
- null_data=false;blob_length=0;assert(c.GetEDID(true).empty());
- blob_length=32769;assert(c.GetEDID(true).empty());
- assert(freed_connectors==7 && freed_blobs==5 && !probes && kernel_dv);
+ assert(c.GetEDID(&published).empty() && published==UINT64_MAX);
+ assert(freed_connectors==4 && freed_blobs==2);
+ query_fails=true;assert(c.GetEDID(&published).empty() && published==UINT64_MAX);
+ assert(freed_connectors==4 && freed_blobs==2);
+ query_fails=false;live.count_props=2;blob_fails=true;assert(c.GetEDID(&published).empty() && published==UINT64_MAX);
+ assert(freed_connectors==5 && freed_blobs==2 && !probes && kernel_dv);
+ blob_fails=false;null_data=true;assert(c.GetEDID().empty());
+ null_data=false;blob_length=0;assert(c.GetEDID().empty());
+ blob_length=32769;assert(c.GetEDID().empty());
+ assert(freed_connectors==8 && freed_blobs==5 && !probes && kernel_dv);
  live.connection=DRM_MODE_DISCONNECTED;
- blob_length=2;assert(c.GetEDID(true).empty());
- assert(freed_connectors==8 && freed_blobs==5 && !probes);
+ blob_length=2;assert(c.GetEDID().empty());
+ assert(freed_connectors==9 && freed_blobs==5 && !probes);
  live.connection=DRM_MODE_CONNECTED;
- assert((c.GetEDID(true)==std::vector<uint8_t>{3,4}));
+ assert((c.GetEDID()==std::vector<uint8_t>{3,4}));
  assert(c.m_connector->connector_id==7); // Native connector/mode ownership is untouched.
 }
-'''.replace('METHOD',method)
+'''.replace('METHOD',method).replace('READBACK',readback)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'test.cpp').write_text(program)
             build=subprocess.run(['c++','-std=c++20','-fsanitize=address,undefined','-no-pie',
@@ -119,9 +147,15 @@ namespace UTILS {struct CDisplayInfo {
   return bytes.empty() || bytes[0]==255 ? nullptr : std::make_unique<CDisplayInfo>(bytes[0]);
  }
 };}
+#include "windowing/gbm/TVLedEdidRecovery.h"
+using KODI::WINDOWING::GBM::SameVideoSink;
 struct Connector {
- std::vector<uint8_t> next; int reads{};
- std::vector<uint8_t> GetEDID(bool refresh,uint64_t* blob) {assert(refresh); ++reads; *blob=next.empty()?0:22; return next;}
+ std::vector<uint8_t> next; int reads{},errors{}; uint64_t publication=22;
+ uint64_t actual{},epoch{};
+ uint32_t clock=148500;
+ void PublishEdid(uint64_t blob,uint64_t generation){actual=blob;epoch=generation;}
+ std::vector<uint8_t> GetEDID(uint64_t* blob,uint32_t* maxClock) {*maxClock=clock; ++reads; if(errors){--errors; *blob=UINT64_MAX;return {};}
+ *blob=next.empty()?0:publication; return next;}
  unsigned GetId() const {return 7;}
  unsigned id=7;
  unsigned* GetConnectorId() {return &id;}
@@ -133,7 +167,7 @@ struct CWinSystemGbm {
  std::unique_ptr<UTILS::CDisplayInfo> m_info=std::make_unique<UTILS::CDisplayInfo>(1);
  std::vector<uint8_t> m_displayEdid{1};
  mutable std::mutex m_lldvEdidMutex;
- std::vector<uint8_t> m_lldvEdid;
+ uint32_t m_maxModeClock{};
  std::string m_lldvModel;
  DVBRIDGE::LldvDisplay m_lldvDisplay;
  uint32_t m_lldvEdidConnector{};
@@ -159,26 +193,43 @@ int main() {
  assert(window.GetStudioDisplayModel(7,old)=="1");
  assert(window.GetStudioDisplayModel(8,old).empty());
  window.m_lldvRejectedTimings[1]=1;
+ auto& port=window.m_DRM->connector;
+ port.errors=1;
+ port.publication=24;
+ const auto before=port.reads;
+ assert(!window.RefreshDisplayInfoForVideo());
+ assert(port.reads==before+2 && window.m_publishedEdidBlob==24);
+ assert(port.actual==24 && port.epoch==old);
+ assert(window.m_lldvEdidGeneration==old && window.GetStudioDisplayModel(7,old)=="1");
  assert(!window.RefreshDisplayInfoForVideo() && window.m_lldvRejectedTimings[1]==1);
  window.m_DRM->connector.next={255};
- assert(window.RefreshDisplayInfoForVideo() && !window.m_info && window.m_displayEdid.empty());
+ assert(window.RefreshDisplayInfoForVideo() && !window.m_info && !port.actual && !port.epoch);
  assert(window.m_lldvRejectedTimings[1]==0);
  window.m_DRM->connector.next={2};
  assert(window.RefreshDisplayInfoForVideo() && window.m_info->value==2);
  assert(window.GetStudioDisplayModel(7,old).empty());
  assert(window.GetStudioDisplayModel(7,window.m_lldvEdidGeneration)=="2");
  assert(window.m_displayEdid==std::vector<uint8_t>{2});
+ const auto current=port.epoch;
+ port.clock=594000;
+ assert(window.RefreshDisplayInfoForVideo() && port.epoch==current+1);
+ port.id=8;
+ assert(window.RefreshDisplayInfoForVideo() && port.epoch==current+2);
+ port.errors=2;
+ assert(window.RefreshDisplayInfoForVideo() && !window.m_info && !port.actual);
+ assert(window.m_publishedEdidBlob==UINT64_MAX);
+ assert(window.RefreshDisplayInfoForVideo() && port.epoch==current+4);
  window.m_lldvRejectedTimings[0]=1;
  window.m_DRM.reset();
  assert(window.RefreshDisplayInfoForVideo() && !window.m_info && window.m_displayEdid.empty());
- assert(window.m_lldvEdid.empty() && window.m_lldvEdidGeneration==6);
+ assert(window.m_lldvEdidGeneration==current+5);
  assert(window.m_lldvRejectedTimings[0]==0);
 }
 '''.replace('METHOD', method).replace('MODEL', model)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
             (root/'test.cpp').write_text(program)
-            build=subprocess.run(['c++','-std=c++20',str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
+            build=subprocess.run(['c++','-std=c++20','-I',str(TREE/'xbmc'),str(root/'test.cpp'),'-o',str(root/'test')],capture_output=True,text=True)
             self.assertEqual(build.returncode,0,build.stderr)
             result=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
