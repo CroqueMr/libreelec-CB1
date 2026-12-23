@@ -121,7 +121,7 @@ int main(){int failures=0,cases=0;auto check=[&](bool good,const std::string&nam
   int config_reads=0,status_reads=0;for(int offset:f.bus.reads){config_reads+=offset==0x20;status_reads+=offset==0x21;}
   const std::string label="debug="+std::to_string(debug)+" case="+std::to_string(scenario);
   check(result==expected_return&&f.display.resets==expected_resets,label+" unchanged return/reset");
-  check(admissions==int(expected_config_reads||scenario==10||scenario==18),label+" admission follows current-state guards");
+  check(admissions==int(expected_config_reads||scenario==10||scenario==17||scenario==18),label+" admission follows current-state guards");
   check(config_reads==expected_config_reads,label+" unchanged CONFIG I/O");
   const bool verify=scenario==0||scenario==1||scenario==2||scenario==13||scenario==15;
   check(status_reads==((debug||verify)&&expected_config_reads&&!f.bus.config_error?1:0),label+" guarded STATUS read, shared with diagnostics");
