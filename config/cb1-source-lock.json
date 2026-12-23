@@ -896,14 +896,14 @@
     "tests/cb1/test_nvidia_framebuffer.py": "a5dd29c0a76fcbecbbc2dcbffdc807f43db0a66298c0d5a564ac105097a7dce5",
     "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0002-drm-nvidia-hdr10-ab48.patch": "e93ea60cb2342e4932806f93779d48a0df6bc6e64149fd3af50625ca4676cf21",
     "projects/Generic/patches/linux/7.4-rc4/0002-drm-amd-hdr10-ab48.patch": "f5967d685f5d5d2831085bd3328b4647c34c122ad9df52b8438044f88289662b",
-    "projects/Generic/patches/linux/7.4-rc4/0003-drm-cb1-output-state.patch": "5400d187a6a26abaca64fc60f55ccf5bbcf74242fc8e2d9c0b63a66fe6d9c4c9",
+    "projects/Generic/patches/linux/7.4-rc4/0003-drm-cb1-output-state.patch": "e230c847a44454c4e1d4be0e65a48dfc5bab069393313e81d8b3da43e1100d7e",
     "projects/Generic/patches/linux/7.4-rc4/0004-drm-i915-recheck-connected-hdmi.patch": "6c1de574b4661c1928f875cafaa894574ea5efa2bfb0ce1fda8e92b418853377",
     "projects/Generic/patches/linux/7.4-rc4/0005-drm-i915-restore-hdmi-scrambling.patch": "f775f95835c6b8c1a791b4a70209129d19d3f4477bc9366e5b090a897e146db9",
     "projects/Generic/patches/linux/7.4-rc4/0006-drm-i915-hdr10-422-legacy.patch": "840aed5c9a50702b1d01c2c3aa96c1f084326f6d9e25bfe6f22411beca0de168",
     "projects/Generic/patches/linux/7.4-rc4/0007-drm-amd-hdr10-422-manual.patch": "94065b4654172086f38c2c0c058eaaf4ebcf2aab4e3a6c7407e2ffe1f653acfd",
     "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": "fae64cfde7bfa0c63ecf6bbd052d8329448cbed8be5754ac4e93a5146aaed340",
     "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0002-cb1-output-state.patch": "0e77b2f58cb603116d60d9db19abf4994c68f62127989dcb714000a742c04646",
-    "tests/cb1/test_output_state.py": "ab86aae1c9e9bfcf4b263c67ed681569291f69723e60266fe6d8fdf1cfea04a5"
+    "tests/cb1/test_output_state.py": "8c8e04a73eac7c5463a90e404972bc8d3c38949b64ddbdec61a4b7d9014c2bf1"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

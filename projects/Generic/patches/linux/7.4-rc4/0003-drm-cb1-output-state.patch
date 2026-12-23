@@ -4,9 +4,9 @@ Date: Mon, 21 Dec 2026 21:49:16 +0100
 Subject: [PATCH] drm: expose one read-only output sample for Intel and AMD
 
 Use post-modeset Intel readback and active DC encoder packets for
-AMD. Reject pending or inactive outputs. Keep HDR negotiation separate
-from diagnostics. The connector telemetry proposal by Snuffpig inspired
-this interface.
+AMD. Reject inactive outputs and pending signal changes. Keep HDR
+negotiation separate from diagnostics. The connector telemetry proposal
+by Snuffpig inspired this interface.
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
 index eb1f346..f791d79 100644
@@ -166,7 +166,7 @@ index 746b100..619e138 100644
  #include "intel_atomic.h"
  #include "intel_cdclk.h"
  #include "intel_display_core.h"
-@@ -47,6 +48,89 @@
+@@ -47,6 +48,93 @@
  #include "intel_psr.h"
  #include "skl_universal_plane.h"
  
@@ -238,6 +238,10 @@ index 746b100..619e138 100644
 +		return 0;
 +
 +	pipe = to_intel_crtc_state(state->crtc->state);
++	/* A fastset can change the HDR InfoFrame without a modeset. */
++	if (intel_crtc_needs_fastset(pipe) && cb1_output_pending(state))
++		return 0;
++
 +	if (state->connector->connector_type == DRM_MODE_CONNECTOR_HDMIA) {
 +		sample = READ_ONCE(to_intel_crtc(state->crtc)->cb1_output_readback);
 +		return sample ?: intel_hdmi_output_state(pipe, false);
@@ -256,7 +260,7 @@ index 746b100..619e138 100644
  /**
   * intel_digital_connector_atomic_get_property - hook for connector->atomic_get_property.
   * @connector: Connector to get the property for.
-@@ -65,6 +149,11 @@ int intel_digital_connector_atomic_get_property(struct drm_connector *connector,
+@@ -65,6 +153,11 @@ int intel_digital_connector_atomic_get_property(struct drm_connector *connector,
  	const struct intel_digital_connector_state *intel_conn_state =
  		to_intel_digital_connector_state(state);
  
@@ -354,7 +358,7 @@ new file mode 100644
 index 0000000..0164a57
 --- /dev/null
 +++ b/include/drm/drm_cb1_output.h
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,63 @@
 +/* SPDX-License-Identifier: MIT */
 +#ifndef DRM_CB1_OUTPUT_H
 +#define DRM_CB1_OUTPUT_H
@@ -398,13 +402,23 @@ index 0000000..0164a57
 +	return prop;
 +}
 +
++/* A nonblocking swap publishes software state before programming. */
++static inline bool cb1_output_pending(const struct drm_connector_state *state)
++{
++	return state->commit && !completion_done(&state->commit->hw_done);
++}
++
 +static inline bool cb1_output_active(const struct drm_connector_state *state)
 +{
-+	/* A nonblocking swap publishes software state before programming. */
++	/*
++	 * Hide the signal only while a commit that can change it is pending.
++	 * Dolby Vision commits the connector with every frame.
++	 */
 +	return state == state->connector->state &&
 +		state->connector->status == connector_status_connected &&
 +		state->crtc && state->crtc->state && state->crtc->state->active &&
-+		(!state->commit || completion_done(&state->commit->hw_done));
++		!(cb1_output_pending(state) &&
++		  drm_atomic_crtc_needs_modeset(state->crtc->state));
 +}
 +
 +#endif
