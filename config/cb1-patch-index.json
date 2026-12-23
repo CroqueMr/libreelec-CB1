@@ -2822,6 +2822,12 @@
       "drivers/gpu/drm/i915/display/intel_hdmi.h": "Expose the HDMI capability check to the hotplug handler."
     }
   },
+  "projects/Generic/patches/linux/7.4-rc4/0006-drm-i915-hdr10-422-legacy.patch": {
+    "owner": "Allow manual packed HDR10 on native Intel HDMI with static HDR metadata.",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Use the HDR metadata gate for packed 4:2:2 and keep the 4:4:4 generation limits."
+    }
+  },
   "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": {
     "owner": "Report the active display signal separately from Kodi output requests.",
     "files": {

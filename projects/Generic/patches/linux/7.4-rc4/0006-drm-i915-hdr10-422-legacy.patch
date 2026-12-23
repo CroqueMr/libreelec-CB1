@@ -1,0 +1,75 @@
+From b83b8f370dda4f16848934135737840f488f4071 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:02:57 +0100
+Subject: [PATCH] drm/i915/hdmi: allow packed HDR10 on native HDR-capable HDMI
+ ports
+
+The RGB888 carrier does not require the native 4:4:4 path. Use the same
+HDR metadata gate for the connector and atomic validation, including
+Skylake and Kaby Lake with GMP. Keep Auto at value 1, reserve 4:4:4 for
+display 11+ and retain the XV36 threshold.
+---
+ drivers/gpu/drm/i915/display/intel_hdmi.c | 19 ++++++++++++-------
+ 1 file changed, 12 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/gpu/drm/i915/display/intel_hdmi.c b/drivers/gpu/drm/i915/display/intel_hdmi.c
+index fb65f7c..11539f3 100644
+--- a/drivers/gpu/drm/i915/display/intel_hdmi.c
++++ b/drivers/gpu/drm/i915/display/intel_hdmi.c
+@@ -155,6 +155,11 @@ static bool intel_hdmi_has_gmp_hdr(struct intel_display *display)
+ 		(display->platform.skylake || display->platform.kabylake);
+ }
+ 
++static bool intel_hdmi_has_hdr_metadata(struct intel_display *display)
++{
++	return DISPLAY_VER(display) >= 10 || intel_hdmi_has_gmp_hdr(display);
++}
++
+ bool intel_hdmi_uses_gmp_hdr(const struct intel_crtc_state *crtc_state)
+ {
+ 	return intel_hdmi_has_gmp_hdr(to_intel_display(crtc_state)) &&
+@@ -2667,7 +2672,7 @@ static int intel_hdmi_compute_packed_hdr10(struct intel_encoder *encoder,
+ 	const struct drm_display_mode *mode = &pipe_config->hw.adjusted_mode;
+ 	int ret;
+ 
+-	if (DISPLAY_VER(to_intel_display(encoder)) < 11 ||
++	if (!intel_hdmi_has_hdr_metadata(to_intel_display(encoder)) ||
+ 	    !pipe_config->has_hdmi_sink || !connector->base.display_info.has_hdmi_infoframe ||
+ 	    !(connector->base.display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR422)) ||
+ 	    !intel_dv_lab_native_hdmi(enc_to_dig_port(encoder)->lspcon.active,
+@@ -3279,21 +3284,21 @@ intel_hdmi_add_properties(struct intel_hdmi *intel_hdmi, struct drm_connector *_
+ 			drm_object_attach_property(&_connector->base, connector->lldv_format_property, 0);
+ 	}
+ 
+-	if (DISPLAY_VER(display) >= 11) {
++	if (intel_hdmi_has_hdr_metadata(display)) {
+ 		static const struct drm_prop_enum_list hdr10[] = {
+ 			{ 0, "Off" }, { 1, "Auto deep color" },
+ 			{ 2, "YCbCr 4:2:2 12 bits packed" },
+ 			{ 3, "YCbCr 4:4:4 10 bits" },
+ 			{ 5, "YCbCr 4:4:4 12 bits XV36" },
+ 		};
++		/* Packed 4:2:2 uses RGB888. Only the 4:4:4 modes need newer hardware. */
++		const int count = ARRAY_SIZE(hdr10) - (DISPLAY_VER(display) < 13) -
++			(DISPLAY_VER(display) < 11);
+ 
+ 		connector->dv_hdr10_property = drm_property_create_enum(display->drm,
+-			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10,
+-			ARRAY_SIZE(hdr10) - (DISPLAY_VER(display) < 13));
++			DRM_MODE_PROP_ATOMIC, "DVBRIDGE_HDR10_DEEP_COLOR", hdr10, count);
+ 		if (connector->dv_hdr10_property)
+ 			drm_object_attach_property(&_connector->base, connector->dv_hdr10_property, 0);
+-	} else if (DISPLAY_VER(display) >= 10 || intel_hdmi_has_gmp_hdr(display)) {
+-		intel_attach_hdr10_deep_color_property(_connector);
+ 	}
+ 
+ 	if (DISPLAY_VER(display) >= 11) {
+@@ -3311,7 +3316,7 @@ intel_hdmi_add_properties(struct intel_hdmi *intel_hdmi, struct drm_connector *_
+ 	intel_attach_hdmi_colorspace_property(&connector->base);
+ 	drm_connector_attach_content_type_property(&connector->base);
+ 
+-	if (DISPLAY_VER(display) >= 10 || intel_hdmi_has_gmp_hdr(display))
++	if (intel_hdmi_has_hdr_metadata(display))
+ 		drm_connector_attach_hdr_output_metadata_property(&connector->base);
+ 	if (DISPLAY_VER(display) >= 10)
+ 		drm_connector_attach_hdr10plus_metadata_property(&connector->base);
