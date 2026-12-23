@@ -25,16 +25,18 @@ class SeekVideoGeneration(unittest.TestCase):
 #include <cstdint>
 #include <memory>
 #define HAVE_DVBRIDGE
+struct Graphics {
+  bool fullscreen = true;
+  Graphics& GetGfxContext() { return *this; }
+  bool IsFullScreenVideo() const { return fullscreen; }
+};
 struct CServiceBroker {
+  static Graphics* GetWinSystem() { static Graphics graphics; return &graphics; }
   static CServiceBroker GetDataCacheCore() { return {}; }
   uint64_t GetVideoProcessingGeneration() const { return 8; }
 };
 struct Picture {
   struct { uint64_t informationGeneration; } doviSourceInfo;
-};
-struct Renderer {
-  struct { std::shared_ptr<Picture> doviSourcePicture; } m_buffers[1];
-  bool Render(int index) RENDER
 };
 struct Window {
  bool m_nativeCurveFrameAbandoned{};
@@ -52,16 +54,37 @@ struct Window {
   void Commit() { if (m_dvFrame) ++submitted; }
   void Present() PRESENT
 };
+struct Renderer {
+  Window& window;
+  void AbandonNativeCurveFrame() { window.m_nativeCurveFrameAbandoned = true; }
+  struct { std::shared_ptr<Picture> doviSourcePicture; } m_buffers[1];
+  bool Render(int index) RENDER
+};
 int main() {
-  Renderer renderer;
+  Window window;
+  window.m_dvBridge->generation = 8;
+  Renderer renderer{window};
   assert(renderer.Render(0));
   auto picture = std::make_shared<Picture>(Picture{{7}});
   renderer.m_buffers[0].doviSourcePicture = picture;
   assert(!renderer.Render(0));
+  window.Present();
+  assert(window.m_nativeCurveFrameAbandoned && !window.submitted);
+
+  // The next render pass clears the abandoned-frame flag.
+  window.m_nativeCurveFrameAbandoned = false;
+  CServiceBroker::GetWinSystem()->fullscreen = false;
+  assert(!renderer.Render(0));
+  assert(!window.m_nativeCurveFrameAbandoned);
+  CServiceBroker::GetWinSystem()->fullscreen = true;
   for (auto generation : {0, 8}) {
     picture->doviSourceInfo.informationGeneration = generation;
     assert(renderer.Render(0));
+    assert(!window.m_nativeCurveFrameAbandoned);
   }
+
+  window.Present();
+  assert(window.submitted == 1);
 
   Window old;
   old.Present();
