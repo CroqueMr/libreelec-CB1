@@ -116,6 +116,19 @@ int main(){
     s.server=true;s.running=true;s.auth=false;s.password="existing";dialogs(true);
     assert(n.ActivateStudio()&&s.studio&&s.auth&&s.password=="existing");
   }
+  for (bool saved : {false, true}) {
+    CNetworkServices n;auto& s=*n.m_settings;
+    s.server=s.running=s.studio=true;
+    s.auth=false;
+    if (saved) s.password="existing";
+    dialogs(false);
+    assert(!n.ActivateStudio() && !s.writes);
+    assert(s.SetBool("dvbridge.studio", false));
+    assert(!n.ActivateStudio() && !s.auth && !s.studio && s.running);
+    dialogs(true,{{true,"new"},{true,"new"}});
+    assert(n.ActivateStudio() && s.studio && s.auth && n.m_webserver.HasAuthenticatedListener());
+    assert(s.password==(saved ? "existing" : "new"));
+  }
   for(int mode=0;mode<3;++mode){
     CNetworkServices n;auto& s=*n.m_settings;
     if(mode==0)dialogs(false);
