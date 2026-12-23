@@ -43,7 +43,7 @@ struct drm_prop_enum_list { unsigned value; const char *name; };
 #define BIT(n) (1U<<(n))
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
 static bool dv_standard=true;static int properties;
-static bool hdr10_exact;
+static bool hdr10_exact, manual422;
 static char message[1024];
 static struct amdgpu_device* drm_to_adev(void* ignored){(void)ignored;return &device;}
 static void* drm_property_create_bool(void* dev,int flags,const char* name){
@@ -54,7 +54,15 @@ static void* drm_property_create_range(void* dev,int flags,const char* name,unsi
 }
 static void* drm_property_create_enum(void* dev,int flags,const char* name,
  const struct drm_prop_enum_list *formats,size_t count){
- assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
+ assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0);
+ if (!strcmp(name,"CB1_HDR10_422")) {
+  assert(count==3 && !strcmp(formats[0].name,"Off"));
+  assert(formats[1].value==2 && !strcmp(formats[1].name,"YCbCr 4:2:2 12 bits"));
+  assert(formats[2].value==4 && !strcmp(formats[2].name,"YCbCr 4:2:2 10 bits"));
+  manual422=true;
+  return drm_property_create_bool(dev,flags,name);
+ }
+ assert(formats[1].value==1);
  if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
   const enum dce_version family=device.dm.dc->ctx->dce_version;
   const bool ab48=family!=DCE_VERSION_11_22 && family!=DCE_VERSION_11_2;
@@ -90,7 +98,7 @@ int main(){
   amdgpu_dm_dv_attach(&c);assert(properties==4 && strstr(message,"family_supported=1"));
  }
  {
-  ctx.dce_version=DCN_VERSION_6_0;properties=0;message[0]=0;
+  ctx.dce_version=DCE_VERSION_11_0;properties=0;message[0]=0;
   amdgpu_dm_dv_attach(&c);assert(properties==0 && strstr(message,"family_supported=0"));
  }
  properties=0;ctx.dce_version=DCN_VERSION_3_2;link.connector_signal=99;message[0]=0;
@@ -124,8 +132,24 @@ int main(){
  c.lldv_format_property=NULL;hdr10_exact=false;
  amdgpu_dm_dv_attach(&c);
  assert(properties==5 && c.lldv_format_property && hdr10_exact && strstr(message,"family_supported=1"));
- ctx.asic_id.chip_id=0x67df;properties=0;
- amdgpu_dm_dv_attach(&c);assert(properties==0 && strstr(message,"family_supported=0"));
+ assert(!manual422);
+ const enum dce_version manual[]={DCE_VERSION_11_2,DCE_VERSION_12_0,DCE_VERSION_12_1,DCN_VERSION_6_0};
+ ctx.asic_id.chip_id=0x67df;
+ for(unsigned i=0;i<ARRAY_SIZE(manual);++i){
+  ctx.dce_version=manual[i];properties=0;manual422=false;
+  c.dv_standard_property=c.lldv_format_property=c.lldv_native_formats_property=NULL;
+  c.hdr10_deep_color_property=NULL;
+  amdgpu_dm_dv_attach(&c);
+  assert(properties==1 && manual422 && c.hdr10_deep_color_property);
+  assert(!c.dv_standard_property && !c.lldv_format_property && !c.lldv_native_formats_property);
+  assert(strstr(message,"family_supported=0"));
+  properties=0;c.base.connector_type=DRM_MODE_CONNECTOR_DisplayPort;
+  link.connector_signal=SIGNAL_TYPE_DISPLAY_PORT;
+  amdgpu_dm_dv_attach(&c);assert(!properties);
+  c.base.connector_type=DRM_MODE_CONNECTOR_HDMIA;
+  amdgpu_dm_dv_attach(&c);assert(!properties);
+  link.connector_signal=SIGNAL_TYPE_HDMI_TYPE_A;
+ }
  device.dm.dc=NULL;properties=0;message[0]=0;
  amdgpu_dm_dv_attach(&c);assert(!properties && strstr(message,"family_supported=0"));
 }

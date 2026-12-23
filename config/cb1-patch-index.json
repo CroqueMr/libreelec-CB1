@@ -2828,6 +2828,12 @@
       "drivers/gpu/drm/i915/display/intel_hdmi.c": "Use the HDR metadata gate for packed 4:2:2 and keep the 4:4:4 generation limits."
     }
   },
+  "projects/Generic/patches/linux/7.4-rc4/0007-drm-amd-hdr10-422-manual.patch": {
+    "owner": "Expose explicit HDR10 4:2:2 on native AMD HDMI independently of DV.",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Attach only the exact 10-bit and 12-bit modes and Off, without changing Auto."
+    }
+  },
   "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": {
     "owner": "Report the active display signal separately from Kodi output requests.",
     "files": {
