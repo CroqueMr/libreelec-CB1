@@ -35,9 +35,10 @@ struct Source {
   static bool Compatible(const Conf& config) CLASSIFY
 };
 struct Connector {
-  uint32_t id=1;uint64_t edid=17;std::string type="HDMI-A";bool connected=true;
+  uint32_t id=1;uint64_t edid=17,epoch=9;std::string type="HDMI-A";bool connected=true;
   std::map<std::string,uint64_t> live{{"DVBRIDGE_HDR10_DEEP_COLOR",1},{"CB1_LLDV_FORMAT",0}};
   const uint32_t* GetConnectorId()const{return &id;}
+  uint64_t VideoEpoch()const{return epoch;}
   auto GetPropertyValue(std::string_view)const{return std::optional<uint64_t>{edid};}
   bool SupportsProperty(const char* s)const{return live.contains(s);}
   std::optional<uint64_t> ReadPropertyValue(const char* s)const{
@@ -90,7 +91,8 @@ int main(){
    draw(58,90);assert(!w.NativeCurveSignalMatches()); // seek replaced source epoch
    auto &a=draw(58,0);w.RecordNativeKodiPQ(a);assert(w.NativeKodiPQReady(58,c));
    ++w.d->connector.id;draw(58,90);assert(!w.NativeCurveSignalMatches());--w.d->connector.id;
-   ++w.d->connector.edid;assert(!w.NativeCurveSignalMatches());--w.d->connector.edid;
+   ++w.d->connector.edid;assert(w.NativeCurveSignalMatches()); // Same video, new DRM blob.
+   ++w.d->connector.epoch;assert(!w.NativeCurveSignalMatches());--w.d->connector.epoch;
    for(auto e:{Eotf::HLG,Eotf::TRADITIONAL_SDR}){
      w.signal=e;draw(58,90);assert(!w.NativeCurveSignalMatches());
      auto& plain=draw(58,0);assert(w.NativeCurveSignalMatches());w.RecordNativeKodiPQ(plain);

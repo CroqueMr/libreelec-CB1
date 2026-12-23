@@ -67,6 +67,7 @@ struct CDRMAtomic:DRM {
   bool strict=false;bool SupportsProperty(const char* name){return strict && std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR";}
   std::optional<int> GetPropertyEnumValue(const char*,const char*)const{return {};}
   unsigned GetId()const{return 0;}
+  uint64_t VideoEpoch()const{return 0;}
   std::optional<uint64_t> GetPropertyValue(const char*)const{return {};}}connector;
  struct Mode {unsigned hdisplay=3840,vdisplay=2160,flags=0,htotal=4400,vtotal=2250,clock=594000;}mode;
  bool stageOK=true,commitOK=true,active=false;unsigned accepted=0,missing=0;
