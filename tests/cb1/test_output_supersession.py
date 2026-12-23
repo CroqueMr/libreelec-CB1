@@ -284,7 +284,8 @@ struct CDVBridgeGLES {
 struct State {bool CapturePlayerLed(...){captured=true;return true;}bool Capture(...){captured=true;return true;}const char* CaptureFailure(){return "none";}void Restored(){captured=false;}bool captured=false; bool Captured()const{return captured;}
  template<class T> bool Stage(T&,bool){return true;}};
 struct Mode {int hdisplay=3840,vdisplay=2160;unsigned clock=296703,htotal=4400,vtotal=2250;};
-struct Connector {unsigned guard=0;bool SupportsProperty(const char*){return true;}std::optional<unsigned>GetPropertyValue(const char*){return guard;}std::optional<unsigned>GetPropertyEnumValue(const char*,const char*){return guard;}};
+struct Connector {const char* HDR10Property(unsigned)const{return "DVBRIDGE_HDR10_DEEP_COLOR";}
+ unsigned guard=0;bool SupportsProperty(const char*){return true;}std::optional<unsigned>GetPropertyValue(const char*){return guard;}std::optional<unsigned>GetPropertyEnumValue(const char*,const char*){return guard;}};
 struct DRM {virtual ~DRM()=default;Mode mode;const Mode*GetSelectedMode(){return &mode;}};
 struct gbm_bo;
 struct CDRMAtomic : DRM {
@@ -302,6 +303,7 @@ struct CDRMAtomic : DRM {
   if(rejectNext){rejectNext=false;guard=metadata=-1;return false;}
   if(guard>=0)connector.guard=guard;
   guard=metadata=-1;return true;}
+ bool RestoreHDR10Guard(uint64_t value){return AddProperty(GetConnector(),"DVBRIDGE_HDR10_DEEP_COLOR",value);}
  bool AddProperty(void*,const char*name,unsigned value){
   if(std::string_view(name)=="DVBRIDGE_HDR10_DEEP_COLOR")guard=value;
   if(std::string_view(name)=="HDR_OUTPUT_METADATA")metadata=value;

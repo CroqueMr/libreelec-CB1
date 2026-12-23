@@ -35,6 +35,7 @@ class GbmColourTransition(unittest.TestCase):
             program = program.replace(signature, 'virtual ' + signature)
         program = program.replace('int color_transfer=1;', 'int color_transfer=16;')
         program = program.replace(' bool rangeTransition=false;', r'''
+ bool RestoreHDR10Guard(uint64_t value){return AddProperty(GetConnector(),"DVBRIDGE_HDR10_DEEP_COLOR",value);}
  bool HasQuirk(int)const{return false;}
  std::vector<std::map<std::string,uint64_t>> attempts;bool accept=false;
  bool HasPendingCB1Page()const{return false;}

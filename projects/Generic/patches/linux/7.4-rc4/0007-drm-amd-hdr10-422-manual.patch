@@ -1,0 +1,55 @@
+From 064822f537e62ceabf5cfe5930f58ee890a6004f Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 19:16:00 +0100
+Subject: [PATCH] drm/amd/display: decouple exact HDR10 4:2:2 from Dolby Vision
+ families
+
+Native HDMI on the remaining Polaris and Vega devices and DCN 6 can
+use the existing atomic 4:2:2 checks. Expose only explicit values and
+Off under a separate property. The ordinary deep-color property opts
+Kodi into a different Auto path and must stay absent here.
+
+Keep the validated families and DisplayPort handling unchanged.
+---
+ .../drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c  | 27 ++++++++++++++++++-
+ 1 file changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+index 093c69f..276cb95 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c
+@@ -121,8 +121,33 @@ void amdgpu_dm_dv_attach(struct amdgpu_dm_connector *connector)
+ 		 connector->base.base.id,
+ 		 adev->dm.dc ? adev->dm.dc->ctx->dce_version : 0,
+ 		 family, hdmi, dv_standard);
+-	if (!family)
++	if (!family) {
++		static const struct drm_prop_enum_list manual[] = {
++			{ 0, "Off" },
++			{ AMDGPU_HDR10_422_12, "YCbCr 4:2:2 12 bits" },
++			{ AMDGPU_HDR10_422_10, "YCbCr 4:2:2 10 bits" },
++		};
++
++		if (!hdmi || !ctx)
++			return;
++		switch (ctx->dce_version) {
++		case DCE_VERSION_11_2:
++		case DCE_VERSION_12_0:
++		case DCE_VERSION_12_1:
++		case DCN_VERSION_6_0:
++			break;
++		default:
++			return;
++		}
++
++		/* The normal deep-color property also opts userspace into Auto. */
++		connector->hdr10_deep_color_property = drm_property_create_enum(connector->base.dev,
++			DRM_MODE_PROP_ATOMIC, "CB1_HDR10_422", manual, ARRAY_SIZE(manual));
++		if (connector->hdr10_deep_color_property)
++			drm_object_attach_property(&connector->base.base,
++					connector->hdr10_deep_color_property, 0);
+ 		return;
++	}
+ 	if (!hdmi) {
+ 		if (amdgpu_dm_hdr10_external_dp(&connector->base))
+ 			amdgpu_dm_hdr10_attach_auto(connector);

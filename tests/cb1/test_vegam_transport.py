@@ -192,7 +192,13 @@ static void *drm_property_create_enum(void *dev,int flags,const char *name,
  const struct drm_prop_enum_list *formats,size_t count)
 {
  (void)dev;
- assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0 && formats[1].value==1);
+ assert(flags==DRM_MODE_PROP_ATOMIC && formats[0].value==0);
+ if (!strcmp(name,"CB1_HDR10_422")) {
+  assert(count==3 && formats[1].value==2 && formats[2].value==4);
+  ++hdr_properties;
+  return &hdr_properties;
+ }
+ assert(formats[1].value==1);
  if (!strcmp(name,"DVBRIDGE_HDR10_DEEP_COLOR")) {
   const enum dce_version family=((struct amdgpu_device *)dev)->dm.dc->ctx->dce_version;
   const bool ab48=family!=DCE_VERSION_11_22 && family!=DCE_VERSION_11_2;
@@ -244,8 +250,8 @@ int main(void) {
  assert(dv_properties==0 && hdr_properties==0 && lldv_properties==0 && sdr_properties==0);
  ctx.dce_version=DCE_VERSION_11_2; /* Not a DV-capable family without RX550. */
  link.connector_signal=SIGNAL_TYPE_HDMI_TYPE_A; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
- assert(dv_properties==0 && hdr_properties==0 && lldv_properties==0 && sdr_properties==1);
- sdr_properties=0;
+ assert(dv_properties==0 && hdr_properties==1 && lldv_properties==0 && sdr_properties==1);
+ hdr_properties=sdr_properties=0;
  link.connector_signal=SIGNAL_TYPE_HDMI_FRL; amdgpu_dm_dv_attach(&con); amdgpu_dm_sdr_bt2020_attach(&con);
  assert(dv_properties==0 && hdr_properties==0 && lldv_properties==0 && sdr_properties==1);
  sdr_properties=0;

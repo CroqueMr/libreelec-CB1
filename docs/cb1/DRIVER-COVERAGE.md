@@ -25,6 +25,25 @@ Unlisted hardware or routes are not implicitly admitted.
 The private strict-depth flag is a CB1 PQ-conversion contract, not a new HLG
 conversion mode. Ordinary HLG uses native driver admission without this flag.
 
+## Manual HDR10 over native HDMI
+
+HDR10 Native and HDR10 LLDV Reference share the HDMI format selector in
+Kodi and Studio. Auto keeps the existing driver policy. Manual 4:2:2
+requires a PQ display, BT.2020 YCbCr, 4:2:2 support and an accepted timing.
+
+- Intel Display10 and Skylake/Kaby Lake with GMP can use the packed
+  12-bit HDMI carrier. The 10-bit choice has 10 significant bits in
+  that carrier. The 4:4:4 options keep their existing hardware limits.
+- Additional Polaris DCE 11.2, Vega DCE 12.0/12.1 and DCN 6.0 HDMI ports
+  expose a separate manual property. The 10-bit path requires an RGB10
+  buffer and 12-bit requires RGB16. Kodi checks both independently.
+  These ports gain no automatic deep-color or Dolby Vision capability.
+  If the driver rejects the exact request, a manual-only port cannot
+  retry a guarded Auto conversion.
+
+These extensions apply to direct HDMI. DP adapters, LSPCON and FRL retain
+their existing paths. New device families still need receiver testing.
+
 ## CB1 HDR10 over external DisplayPort
 
 The HDR10 Auto path supports external DisplayPort single-stream links, including
