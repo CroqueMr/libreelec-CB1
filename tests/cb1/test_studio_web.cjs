@@ -189,7 +189,8 @@ assert.equal(retainPausedFrameMetrics(newPicture,pausedFrame,savedPausedReceipt)
     const js=fs.readFileSync(process.argv[2],'utf8');
     assert.doesNotMatch(html,/id="edit-circuit"/);
     assert.doesNotMatch(js,/['"]edit-circuit['"]/);
-    assert.match(html,/<h2>Onscreen<\/h2><div class="onscreen-status"><span id="frame-badge"/);
+    assert.match(html,/<h2 class="section-heading"><svg aria-hidden="true"[^>]*>.*?<\/svg>Tone curve<\/h2>/);
+    assert.match(html,/<h2 class="section-heading"><svg aria-hidden="true"[^>]*>.*?<\/svg>Onscreen<\/h2><div class="onscreen-status"><span id="frame-badge"/);
     assert.doesNotMatch(html,/<div class="picture"[^\n]*id="frame-badge"/);
     for(const id of ['compare-ref-1','compare-ref-2','compare-view-editable','compare-view-1','compare-view-2'])
       assert(html.includes('id="'+id+'"'));

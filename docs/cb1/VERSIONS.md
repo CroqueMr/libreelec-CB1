@@ -6,8 +6,8 @@ This table follows the R2.3.1 integration. The native LibreELEC package recipes 
 | --- | --- |
 | R2.3.1 build | CB1-R2.3.1 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/a814c5a1d8d478b60f270231c793ea7d485d0693) |
-| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/2ba9c405b277bb7a030192b8cbcd211c7354157b) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/511c9a2d091e0e0940377a189045829614d8ba2f) |
+| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/3767ed44a3d330e6fdafdf7370ae186d1f2372a8) |
 | Linux | 7.4-rc4 with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/26763411b04649d11df0f6c3f05d8c3b8546f05f) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/189ee04ca4af58b4dce084dc3828d119aedc862d) |
@@ -21,7 +21,7 @@ This table follows the R2.3.1 integration. The native LibreELEC package recipes 
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/2ba9c405b277bb7a030192b8cbcd211c7354157b/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/3767ed44a3d330e6fdafdf7370ae186d1f2372a8/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 

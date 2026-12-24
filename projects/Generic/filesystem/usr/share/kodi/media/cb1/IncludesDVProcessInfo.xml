@@ -486,8 +486,8 @@
   <include name="DVProcessPanel">
     <control type="image">
       <visible>String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true)</visible>
-      <left>12</left><top>760</top><width>1896</width><height>316</height>
-      <texture border="60">special://xbmc/media/cb1-glass.png</texture>
+      <left>32</left><top>780</top><width>1856</width><height>276</height>
+      <texture border="30">special://xbmc/media/cb1-switch-panel.png</texture>
     </control>
     <control type="group" id="9500"><visible>!String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true) + String.IsEqual(Window(playerprocessinfo).Property(DV.Enhanced),true) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
       <include content="DVProcessLayout"><param name="height" value="860"/><param name="background" value="900"/><param name="panel" value="9600"/><param name="surface" value="9610"/><param name="col1" value="9620"/><param name="col2" value="9621"/><param name="col3" value="9622"/><param name="dv" value="true"/><param name="gauge" value="9400"/><param name="memory" value="9402"/></include>
