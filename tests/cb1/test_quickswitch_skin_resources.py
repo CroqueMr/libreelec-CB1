@@ -27,6 +27,15 @@ class QuickSwitchResources(unittest.TestCase):
                              f"Missing Quick Switch label #{label[1]}")
         self.assertEqual(label[1], title[1])
 
+    def test_analyzer_reuses_quick_switch_background(self):
+        layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
+        analyzer = layout.find("./include[@name='DVProcessPanel']/control[@type='image']")
+        switch = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']/control[@id='9101']/texture")
+        texture = analyzer.find('texture')
+        self.assertEqual((texture.text, texture.attrib), (switch.text, switch.attrib))
+        self.assertEqual(tuple(int(analyzer.findtext(key)) for key in ('left', 'top', 'width', 'height')),
+                         (32, 780, 1856, 276))
+
     def test_underline_tabs_share_the_full_width_below_input_and_output(self):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
