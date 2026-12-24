@@ -756,7 +756,7 @@
     "tests/cb1/test_playback_defaults.py": "3e73d00345d53d3016ee1879873a6fb138dd95de1a18d95b5740172b97c6bcce",
     "tests/cb1/test_playback_layout_ownership.py": "078cb77908404cf02cbac3111c0d3ecdc73e53ac2af4b13e14a50a491c795cae",
     "tests/cb1/test_playback_stall_diagnostics.py": "76012dc32ef1492668700b12d002a7adb4ea5e7259677be09e3ca419fabcf52f",
-    "tests/cb1/test_player_columns_contract.py": "2dd1d27a324a62b76c0a07140b815003a208c54bbc38b1809277d1d62c7d9c06",
+    "tests/cb1/test_player_columns_contract.py": "ceeca86a3d1d5583fa46c04ff25da175de1e2097cab84901d399f86797673e89",
     "tests/cb1/test_presented_capture_owner.py": "f555e41a707094122f7a3ae5922ff3d4a509a1dd54e9b6817872faa41361090d",
     "tests/cb1/test_print_screen_sdr.py": "cfe0e9662de4ad16d2a1890d0ac4308f76c4dc08658ceb61591c205a9f71c81d",
     "tests/cb1/test_private_generated_admission.py": "cb0f58e9968c502f2758a86b6f4885b002ee239739e019a986a318e2cadbc18c",

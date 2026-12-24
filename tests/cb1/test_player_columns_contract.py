@@ -195,7 +195,7 @@ int main(){
            ('DVBlockChip','texture'):('cb1-chip.png','6'),
            ('DVMeterBar','texturebg'):('cb1-bar.png','2,0,2,0'),
            ('DVMeterBar','midtexture'):('cb1-bar.png','2,0,2,0')}
-  rounded['DVProcessPanel','texture']=('cb1-glass.png','60')
+  rounded['DVProcessPanel','texture']=('cb1-switch-panel.png','30')
   seen=[]
   hint=[]
   # The playback-mode chooser is a separate dialog, outside the information panel.
