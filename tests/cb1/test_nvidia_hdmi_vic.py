@@ -31,8 +31,9 @@ class NvidiaHdmiVic(unittest.TestCase):
                     'UpdateInfoFrameFlipStatePre', 'UpdateInfoFrameFlipStatePost'))
             if display_arg:
                 helpers += '\n'+'\n'.join(function(source,name) for name in (
-                    'IsHdmi3DVendorSpecificInfoFrameEnabled','UpdateVendorSpecificInfoFrame',
-                    'SendUserDefinedVSIF'))
+                    'IsHdmi3DVendorSpecificInfoFrameEnabled','UpdateVendorSpecificInfoFrame'))
+            if 'SendUserDefinedVSIF(' in source:
+                helpers += '\n'+function(source, 'SendUserDefinedVSIF')
             sdk = '\n'.join(line for line in private.splitlines()
                             if line.startswith(('#define nvt_nvu8_set_bits', '#define nvt_get_bits')))
             sdk += '\n'+re.search(r'static const NVT_VIDEO_INFOFRAME DEFAULT_VIDEO_INFOFRAME[^;]+;', timing)[0]
@@ -85,7 +86,7 @@ typedef struct {struct {
  struct {NvBool supportsGenericSharedInfoFrames;}caps;} NVDevEvoRec;
 struct NVDispEvoRec {NVDevEvoRec*pDevEvo; NVDispHeadStateEvoRec headState[1];};
 typedef struct {struct {NvBool valid;NVT_EDID_INFO info;}parsedEdid;
- const NVDispEvoRec*pDispEvo;NvU32 apiHead;NvBool hdmi;} NVDpyEvoRec;
+ const NVDispEvoRec*pDispEvo;NvU32 apiHead;NvBool hdmi,cb1ModernDolbyVsif;} NVDpyEvoRec;
 static NvU8 avi[32],hdr[32],vendor[32];static unsigned hdr_count,vendor_count,disabled;
 static int hdr_frequency;
 static void send(const NVDispEvoRec*d,NvU32 head,@@CTRLTYPE@@ control,
@@ -108,8 +109,9 @@ static NvBool nvDpyIsHDRCapable(const NVDpyEvoRec*d){
  return d->parsedEdid.valid && h->static_metadata_type==1 &&
      (h->supported_eotf.smpte_st_2084_eotf || h->supported_eotf.@@HLG_CAP@@);
 }
+static NvBool allm;
 static NvBool GetAllmActive(const NVDispEvoRec*d,const NVDpyEvoRec*o,NvU32 h){
- (void)d;(void)o;(void)h;return NV_FALSE;
+ (void)d;(void)o;(void)h;return allm;
 }
 static NvBool nvCb1VsifValid(const struct NvKmsCb1Vsif*v){return v->payloadSize<=27;}
 static void CalculateVideoInfoFrameColorFormat(const NVDpyAttributeColor*c,NvU32 h,
@@ -213,6 +215,64 @@ int main(void){
  assert(((avi[5]>>4)&7)==6 && ((avi[5]>>2)&3)==0 && ((avi[7]>>6)&3)==0);
  assert(vendor_count==1 && vendor[0]==NVT_INFOFRAME_TYPE_VENDOR_SPECIFIC && vendor[1]==1 && vendor[2]==27);
  assert(!memcmp(vendor+3,nvDoviLowLatencyPayload,sizeof(nvDoviLowLatencyPayload)));
+
+ /* A neutral Dolby VSIF explicitly retires CB1 modern DV on the same display. */
+ info.vendorSpecificCtrl.Enable=0;
+ info.ctrl.video_format_id=97;
+ disp.headState[0].hdrInfoFrame.state=NVKMS_HDR_INFOFRAME_STATE_DISABLED;
+ vsif->payloadSize=0;
+ run(&disp,&display,&info);
+ assert(vendor_count==1 && disabled==0 && hdr_count==0);
+ assert(vendor[0]==NVT_INFOFRAME_TYPE_VENDOR_SPECIFIC && vendor[1]==1 && vendor[2]==27);
+ const NvU8 exitPayload[27]={0x46,0xd0,0,0};
+ assert(!memcmp(vendor+3,exitPayload,sizeof(exitPayload)));
+ NvU8 sdrAvi[sizeof(avi)];memcpy(sdrAvi,avi,sizeof(avi));
+ /* A subsequent notification or head restart does not lose the SDR signal. */
+ run(&disp,&display,&info);
+ assert(vendor_count==1 && !memcmp(vendor+3,exitPayload,sizeof(exitPayload)));
+ assert(!memcmp(sdrAvi,avi,sizeof(avi)) && vsif->payloadSize==0);
+ /* A different display has no Dolby state. */
+ NVDpyEvoRec other={.pDispEvo=&disp,.hdmi=NV_TRUE,.parsedEdid=display.parsedEdid};
+ edid->hdr_static_metadata_info.supported_eotf.smpte_st_2084_eotf=1;
+ other.parsedEdid.info=*edid;
+ run(&disp,&other,&info);
+ assert(hdr_count==1 && vendor_count==0 && disabled==1);
+ assert(!memcmp(sdrAvi,avi,sizeof(avi)));
+ /* HDR10, including after a neutral SDR transition, owns its ordinary packet. */
+ disp.headState[0].hdrInfoFrame.state=NVKMS_HDR_INFOFRAME_STATE_ENABLED;
+ run(&disp,&display,&info);
+ assert(hdr_count==1 && hdr[3]==2 && !vendor_count && disabled==1);
+ disp.headState[0].hdrInfoFrame.state=NVKMS_HDR_INFOFRAME_STATE_DISABLED;
+ run(&disp,&display,&info);assert(!vendor_count && disabled==1);
+ /* TV-led exit is independent of LLDV and preserves native SDR AVI. */
+ memcpy(vsif->payload,tvLed,sizeof(tvLed));vsif->payloadSize=sizeof(tvLed);
+ run(&disp,&display,&info);assert(vendor_count==1 && !memcmp(vendor+3,tvLed,sizeof(tvLed)));
+ vsif->payloadSize=0;
+ run(&disp,&display,&info);assert(vendor_count==1 && !memcmp(vendor+3,exitPayload,sizeof(exitPayload)));
+ assert(!memcmp(sdrAvi,avi,sizeof(avi)));
+ /* A real 3D or HDMI-VIC owner must not be overwritten. */
+ info.vendorSpecificCtrl.Enable=1;
+ info.vendorSpecificCtrl.HDMIFormat=NVT_HDMI_VS_BYTE4_HDMI_VID_FMT_3D;
+ info.vendorSpecificCtrl.VSIFVersion=NVT_VSIF_VERSION_H14B_VSIF;
+ edid->HDMI3DSupported=1;
+ run(&disp,&display,&info);assert(vendor_count==1 && memcmp(vendor+3,exitPayload,sizeof(exitPayload)));
+ info.vendorSpecificCtrl.Enable=0;
+ run(&disp,&display,&info);assert(!vendor_count && disabled==1);
+ /* Legacy Dolby has its original HDMI-OUI exit and ordinary SDR has no Dolby packet. */
+ memset(vsif->payload,0,sizeof(vsif->payload));vsif->payload[0]=3;vsif->payload[1]=12;vsif->payloadSize=24;
+ run(&disp,&display,&info);assert(vendor_count==1);
+ vsif->payloadSize=0;run(&disp,&display,&info);assert(!vendor_count && disabled==1);
+ /* An unrelated vendor packet, even with Dolby's OUI, is not owned by CB1. */
+ memcpy(vsif->payload,tvLed,sizeof(tvLed));vsif->payload[26]=1;vsif->payloadSize=sizeof(tvLed);
+ run(&disp,&display,&info);assert(vendor_count==1);
+ vsif->payloadSize=0;run(&disp,&display,&info);assert(!vendor_count && disabled==1);
+ /* A direct HDR10 handoff replaces the modern Dolby owner without a neutral VSIF. */
+ memcpy(vsif->payload,tvLed,sizeof(tvLed));vsif->payloadSize=sizeof(tvLed);
+ run(&disp,&display,&info);
+ vsif->payloadSize=0;disp.headState[0].hdrInfoFrame.state=NVKMS_HDR_INFOFRAME_STATE_ENABLED;
+ run(&disp,&display,&info);assert(hdr_count==1 && !vendor_count && disabled==1);
+ disp.headState[0].hdrInfoFrame.state=NVKMS_HDR_INFOFRAME_STATE_DISABLED;
+ @@EXTRA_MODERN@@
  display.parsedEdid.valid=0;run(&disp,&display,&info);assert(!hdr_count && !vendor_count && !disabled);
 }
 '''
@@ -226,6 +286,20 @@ int main(void){
                 '@@FREQ@@': ('control->frequency' if modern else 'control'),
                 '@@UPDATEARGS@@': ('&fs,&ctrl,' if modern else ''),
                 '@@HLG_CAP@@': ('hybrid_log_gamma_eotf' if display_arg else 'future_eotf'),
+                '@@EXTRA_MODERN@@': r'''
+ /* R620 with independent generic slots can also clear static HDR while
+  * retaining the neutral Dolby VSIF, and ALLM retains its priority. */
+ dev.caps.supportsGenericSharedInfoFrames=1;
+ memcpy(vsif->payload,tvLed,sizeof(tvLed));vsif->payloadSize=sizeof(tvLed);
+ run(&disp,&display,&info);
+ vsif->payloadSize=0;run(&disp,&display,&info);
+ assert(vendor_count==1 && hdr_count==1 && hdr[3]==0);
+ allm=1;run(&disp,&display,&info);
+ assert(vendor_count==1 && memcmp(vendor+3,exitPayload,sizeof(exitPayload)));
+ allm=0;run(&disp,&display,&info);
+ assert(!vendor_count && disabled==1);
+''' if modern else '',
+
             }
             for marker, value in replacements.items():
                 program = program.replace(marker, value)

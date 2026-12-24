@@ -2715,6 +2715,15 @@
       "src/nvidia-modeset/src/nvkms-evo3.c": "Keep chroma row sums zero on programmable OCSC1 engines."
     }
   },
+  "packages/graphics/nvidia-pascal-modeset/patches/nvidia-pascal-modeset-9020-dolby-sdr-exit.patch": {
+    "owner": "Explicitly retire modern Dolby HDMI signaling on return to SDR.",
+    "files": {
+      "src/common/inc/nvkms-dv-vsif.h": "Recognize CB1 Dolby ownership and specify the neutral SDR VSIF.",
+      "src/nvidia-modeset/include/nvkms-types.h": "Keep the previous Dolby packet owner on the display across head restarts.",
+      "src/nvidia-modeset/src/nvkms-dpy.c": "Retire the display state on disconnect.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Send the SDR VSIF through native packet transport without displacing other formats."
+    }
+  },
   "projects/Generic/patches/linux/linux-9998-hdr-auto-ycbcr.patch": {
     "owner": "preserve BT.2020 codes when deep HDMI Auto negotiates YCbCr.",
     "files": {
@@ -2730,6 +2739,15 @@
       "kernel-open/nvidia-drm/nvidia-drm-connector.c": "Re-evaluate Auto CSC on transfer changes, including metadata-only flips.",
       "src/nvidia-modeset/include/nvkms-modeset-types.h": "Keep Auto PQ eligibility in the proposed head state.",
       "src/nvidia-modeset/src/nvkms-modeset.c": "Select native CSC for validated HDMI YCbCr signals only."
+    }
+  },
+  "packages/graphics/nvidia-open-kernel-modules/patches/nvidia-open-kernel-modules-9026-dolby-sdr-exit.patch": {
+    "owner": "Explicitly retire modern Dolby HDMI signaling on return to SDR.",
+    "files": {
+      "src/common/inc/nvkms-dv-vsif.h": "Recognize CB1 Dolby ownership and specify the neutral SDR VSIF.",
+      "src/nvidia-modeset/include/nvkms-types.h": "Keep the previous Dolby packet owner on the display across head restarts.",
+      "src/nvidia-modeset/src/nvkms-dpy.c": "Retire the display state on disconnect.",
+      "src/nvidia-modeset/src/nvkms-hdmi.c": "Send the SDR VSIF through native packet transport without displacing other formats."
     }
   },
   "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0001-preencoded-limited-rgb.patch": {

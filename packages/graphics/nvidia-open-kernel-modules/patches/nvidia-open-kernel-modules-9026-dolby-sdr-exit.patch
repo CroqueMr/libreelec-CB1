@@ -1,0 +1,159 @@
+From dbf40dbae6e87ddaae9e25d5f043702b996c159a Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:16:28 +0100
+Subject: [PATCH] nvkms: explicitly signal SDR when the modern Dolby owner
+ exits
+
+---
+ src/common/inc/nvkms-dv-vsif.h           | 30 ++++++++++++++++
+ src/nvidia-modeset/include/nvkms-types.h |  1 +
+ src/nvidia-modeset/src/nvkms-dpy.c       |  2 ++
+ src/nvidia-modeset/src/nvkms-hdmi.c      | 45 +++++++++++++++++-------
+ 4 files changed, 66 insertions(+), 12 deletions(-)
+
+diff --git a/src/common/inc/nvkms-dv-vsif.h b/src/common/inc/nvkms-dv-vsif.h
+index c12e415..4f8ef69 100644
+--- a/src/common/inc/nvkms-dv-vsif.h
++++ b/src/common/inc/nvkms-dv-vsif.h
+@@ -17,6 +17,36 @@ static inline NvBool nvDoviLowLatency(const NvU8 *p, NvU32 size)
+     return NV_TRUE;
+ }
+ 
++/* A Dolby-OUI VSIF with its Dolby Vision signal bit clear explicitly
++ * announces the end of modern Dolby Vision, including low latency. */
++static const NvU8 nvDoviSdrExitPayload[27] = {0x46, 0xd0, 0, 0};
++
++static inline NvBool nvDoviModernActive(const NvU8 *p, NvU32 size)
++{
++    NvU32 i;
++    if (!p || size != sizeof(nvDoviSdrExitPayload) ||
++        p[0] != 0x46 || p[1] != 0xd0 || p[2] ||
++        (p[3] != 2 && p[3] != 3))
++        return NV_FALSE;
++    for (i = 4; i < size; i++)
++        if (p[i])
++            return NV_FALSE;
++    return NV_TRUE;
++}
++
++/* Remember the last CB1 modern Dolby owner on this display, across a
++ * head restart. Keep its explicit SDR signal while the slot is otherwise
++ * unused, and give any succeeding format its normal packet ownership. */
++static inline NvBool nvDoviSdrExit(NvBool *modernDolby, const NvU8 *p,
++                                  NvU32 size, NvBool otherOwner)
++{
++    if (size)
++        *modernDolby = nvDoviModernActive(p, size);
++    else if (otherOwner)
++        *modernDolby = NV_FALSE;
++    return !size && *modernDolby;
++}
++
+ /* Legacy DV reserves a 24-byte HDMI-OUI payload. Ordinary HDMI/3D and
+  * modern Dolby packets must never enter this timing rewrite. */
+ static inline NvBool nvDoviLegacy(const NvU8 *p, NvU32 size)
+diff --git a/src/nvidia-modeset/include/nvkms-types.h b/src/nvidia-modeset/include/nvkms-types.h
+index d1e495c..9afed95 100644
+--- a/src/nvidia-modeset/include/nvkms-types.h
++++ b/src/nvidia-modeset/include/nvkms-types.h
+@@ -2379,6 +2379,7 @@ typedef struct _NVDpyEvoRec {
+     NVAttributesSetEvoRec currentAttributes;
+ 
+     nvkms_timer_handle_t *hdrToSdrTransitionTimer;
++    NvBool cb1ModernDolbyVsif;
+ 
+     struct {
+         char *addressString;
+diff --git a/src/nvidia-modeset/src/nvkms-dpy.c b/src/nvidia-modeset/src/nvkms-dpy.c
+index 4f2c33c..33c6b52 100644
+--- a/src/nvidia-modeset/src/nvkms-dpy.c
++++ b/src/nvidia-modeset/src/nvkms-dpy.c
+@@ -116,6 +116,8 @@ static void DpyDisconnectEvo(NVDpyEvoPtr pDpyEvo, const NvBool bSendHdmiCapsToRm
+ {
+     NVDispEvoPtr pDispEvo = pDpyEvo->pDispEvo;
+ 
++    pDpyEvo->cb1ModernDolbyVsif = NV_FALSE;
++
+     pDispEvo->connectedDisplays =
+         nvDpyIdListMinusDpyId(pDispEvo->connectedDisplays, pDpyEvo->id);
+ 
+diff --git a/src/nvidia-modeset/src/nvkms-hdmi.c b/src/nvidia-modeset/src/nvkms-hdmi.c
+index b964029..c25c822 100644
+--- a/src/nvidia-modeset/src/nvkms-hdmi.c
++++ b/src/nvidia-modeset/src/nvkms-hdmi.c
+@@ -924,24 +924,20 @@ SendUserDefinedVSIF(const NVDispEvoRec *pDispEvo,
+                     const NvU32 head,
+                     const NVDispHeadInfoFrameStateEvoRec *pInfoFrameState,
+                     NvEvoInfoFrameTransmitControl *currentTransmitCtrl,
+-                    NvEvoInfoFrameTransmitControl *newTransmitCtrl)
++                    NvEvoInfoFrameTransmitControl *newTransmitCtrl,
++                    const NvU8 *payload, NvU32 payloadSize)
+ {
+-    const NVDispHeadStateEvoRec *pHeadState = &pDispEvo->headState[head];
+-    NVT_VENDOR_SPECIFIC_INFOFRAME vendorInfoFrame;
++    NVT_VENDOR_SPECIFIC_INFOFRAME vendorInfoFrame = {0};
+ 
+     vendorInfoFrame.Header.type = NVT_INFOFRAME_TYPE_VENDOR_SPECIFIC;
+     vendorInfoFrame.Header.version = NVT_VIDEO_INFOFRAME_VERSION_1;
+-    vendorInfoFrame.Header.length = pHeadState->hdmiVsifMetadata.payloadSize;
++    vendorInfoFrame.Header.length = payloadSize;
+ 
+-    ct_assert(sizeof(vendorInfoFrame.Data) >=
+-              sizeof(pHeadState->hdmiVsifMetadata.payload));
++    ct_assert(sizeof(vendorInfoFrame.Data) >= sizeof(nvDoviSdrExitPayload));
+ 
+-    nvkms_memcpy(&vendorInfoFrame.Data,
+-                 pHeadState->hdmiVsifMetadata.payload,
+-                 pHeadState->hdmiVsifMetadata.payloadSize);
++    nvkms_memcpy(&vendorInfoFrame.Data, payload, payloadSize);
+ 
+-    nvDoviTiming((NvU8 *)&vendorInfoFrame.Data,
+-                 pHeadState->hdmiVsifMetadata.payloadSize,
++    nvDoviTiming((NvU8 *)&vendorInfoFrame.Data, payloadSize,
+                  pInfoFrameState->ctrl.video_format_id,
+                  pInfoFrameState->vendorSpecificCtrl.HDMI_VIC);
+ 
+@@ -980,7 +976,9 @@ SendVendorSpecificInfoFrame(const NVDispEvoRec *pDispEvo,
+                             head,
+                             pInfoFrameState,
+                             currentTransmitCtrl,
+-                            newTransmitCtrl);
++                            newTransmitCtrl,
++                            pHeadState->hdmiVsifMetadata.payload,
++                            pHeadState->hdmiVsifMetadata.payloadSize);
+         return;
+     }
+ 
+@@ -1194,6 +1192,29 @@ void nvUpdateHdmiInfoFrames(const NVDispEvoRec *pDispEvo,
+ 
+     allmActive = GetAllmActive(pDispEvo, pDpyEvo, pDpyEvo->apiHead);
+ 
++    const NVDispHeadStateEvoRec *pHeadState = &pDispEvo->headState[head];
++    const NVT_VENDOR_SPECIFIC_INFOFRAME_CTRL *vendor = &pInfoFrameState->vendorSpecificCtrl;
++    const NvBool otherOwner = allmActive ||
++        pHeadState->hdrInfoFrame.state == NVKMS_HDR_INFOFRAME_STATE_ENABLED ||
++        (vendor->Enable &&
++         (vendor->HDMIFormat != NVT_HDMI_VS_BYTE4_HDMI_VID_FMT_3D ||
++          pDpyEvo->parsedEdid.info.HDMI3DSupported));
++    if (nvDoviSdrExit(&pDpyEvo->cb1ModernDolbyVsif,
++                      pHeadState->hdmiVsifMetadata.payload,
++                      pHeadState->hdmiVsifMetadata.payloadSize, otherOwner)) {
++        SendUserDefinedVSIF(pDispEvo, head, pInfoFrameState,
++                            &flipState->vendorSpecificInfoframeTransmitCtrl,
++                            newTransmitCtrl, nvDoviSdrExitPayload,
++                            sizeof(nvDoviSdrExitPayload));
++        /* The neutral Dolby packet owns the single generic slot on older
++         * hardware. A separate HDR slot can still transmit its SDR clear. */
++        if (pDispEvo->pDevEvo->caps.supportsGenericSharedInfoFrames)
++            SendHDRInfoFrame(pDpyEvo, head, pInfoFrameState,
++                             &flipState->hdrStaticMetadataTransmitCtrl,
++                             newTransmitCtrl);
++        return;
++    }
++
+     SendVendorSpecificInfoFrame(pDispEvo,
+                                 head,
+                                 pInfoFrameState,
+-- 
+2.43.0
+
