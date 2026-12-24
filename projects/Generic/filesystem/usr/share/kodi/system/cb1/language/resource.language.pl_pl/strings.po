@@ -803,6 +803,14 @@ msgctxt "#41267"
 msgid "Neutralize dialogue normalization in supported DTS and DTS-HD passthrough streams."
 msgstr "Neutralizuje normalizację dialogów w obsługiwanych strumieniach DTS i DTS-HD przesyłanych bezpośrednio."
 
+msgctxt "#41268"
+msgid "Disable dialogue normalization for Dolby Digital Plus Atmos (experimental)"
+msgstr "Wyłącz normalizację dialogów dla Dolby Digital Plus Atmos (eksperymentalny)"
+
+msgctxt "#41269"
+msgid "Neutralize dialogue normalization for the Atmos presentation in supported Dolby Digital Plus passthrough streams."
+msgstr "Neutralizuje normalizację dialogów prezentacji Atmos w obsługiwanych strumieniach Dolby Digital Plus przesyłanych bezpośrednio."
+
 msgctxt "#41270"
 msgid "SDR output gamut"
 msgstr "Gamut wyjściowy SDR"
