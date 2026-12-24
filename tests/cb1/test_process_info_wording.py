@@ -231,6 +231,8 @@ int main() {
  output.effective=CDVPlaybackInfo::PlayerLedMode;output.lldv.emplace();output.lldv->edidVersion=2;output.gamut=2;
  output.target=800;output.displayBlack=0.002;refresh();
  assert(properties["DV.TVProfile"]=="EDID v2 / 800 nits");
+ output.lldv->manualTarget=true;refresh();
+ assert(properties["DV.TVProfile"]=="TV profile / 800 nits");
  assert(properties["DV.DisplayBlack"]=="0.002 nits" && properties["DV.HDR10Target"].empty());
  output.lldv.reset();
  output.flags=CDVPlaybackInfo::SDR;output.effective=8;output.target=100;output.sdrGamma=2.4;

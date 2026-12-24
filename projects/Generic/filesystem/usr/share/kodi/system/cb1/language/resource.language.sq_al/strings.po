@@ -1958,3 +1958,31 @@ msgstr "Dalja e menysë Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bit (eksperimentale)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Profili i TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Luminanca kulmore (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Niveli i së zezës (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gama e ngjyrave të TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "E pacaktuar"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Konfiguro profilin e TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

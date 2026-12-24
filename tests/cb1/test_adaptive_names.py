@@ -296,6 +296,7 @@ struct CSettingsBase {inline static std::map<std::string,std::string> loaded;
 };
 struct CSettings:CSettingsBase {
  static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
+ static void MigrateTVProfile(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*){return true;}
  bool Load(const TiXmlElement* root,bool& updated) @@LOAD@@
 };

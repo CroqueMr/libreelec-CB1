@@ -1958,3 +1958,31 @@ msgstr "Виведення меню Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 біт (експериментально)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Профіль ТБ"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Пікова яскравість (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Рівень чорного (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Колірне охоплення ТБ"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Не задано"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Налаштувати профіль ТБ"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

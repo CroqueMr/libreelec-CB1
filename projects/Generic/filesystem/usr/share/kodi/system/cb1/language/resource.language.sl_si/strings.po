@@ -1958,3 +1958,31 @@ msgstr "Izhod menija Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bitov (poskusno)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Profil TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Največja svetilnost (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Raven črne (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Barvni obseg TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Ni nastavljeno"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Nastavi profil TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

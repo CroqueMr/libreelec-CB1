@@ -15,6 +15,7 @@ TV_PROFILE = {
     'dvbridge.expertgamut', 'dvbridge.expertblack', 'dvbridge.expertblackcustom',
     'dvbridge.expertblackcustomset', 'dvbridge.displaytargetpeak',
     'dvbridge.displaytargetblack', 'dvbridge.displaytargetgamut',
+    'dvbridge.displaytargetlldv', 'dvbridge.tvprofilemigrated',
 }
 # Remote access is an independent user opt-in, not a playback tuning.
 PRESERVED_ACCESS = {'dvbridge.studio'}

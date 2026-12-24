@@ -1958,3 +1958,31 @@ msgstr "Allbwn dewislen Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 did (arbrofol)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Proffil TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Goleuder brig (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Lefel du (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gamut lliw TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Heb ei osod"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Ffurfweddu proffil TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

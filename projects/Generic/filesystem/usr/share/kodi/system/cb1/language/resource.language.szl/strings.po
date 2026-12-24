@@ -1958,3 +1958,31 @@ msgstr "Wyjście myni Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bitōw (eksperymyntalne)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Profil TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Maksymalno luminancyjo (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Poziōm czerni (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gama farb TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Niynasztalowane"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Nasztaluj profil TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

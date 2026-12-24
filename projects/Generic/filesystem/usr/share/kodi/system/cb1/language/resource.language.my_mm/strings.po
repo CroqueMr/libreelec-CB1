@@ -1968,3 +1968,31 @@ msgstr "Kodi မီနူး အထွက်"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 ဘစ် (စမ်းသပ်ဆဲ)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "TV ပရိုဖိုင်"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "အမြင့်ဆုံးတောက်ပမှု (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "အနက်ရောင်အဆင့် (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "TV အရောင်လွှမ်းခြုံမှု"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "မသတ်မှတ်ရသေး"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "TV ပရိုဖိုင် သတ်မှတ်ရန်"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

@@ -1958,3 +1958,31 @@ msgstr "Έξοδος μενού Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bit (πειραματικό)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Προφίλ TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Μέγιστη φωτεινότητα (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Στάθμη μαύρου (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Χρωματική γκάμα TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Δεν έχει οριστεί"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Ρύθμιση προφίλ TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

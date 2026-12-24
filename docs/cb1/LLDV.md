@@ -2,9 +2,9 @@
 
 ## Native low-latency Dolby Vision
 
-**Purpose.** Render Dolby Vision on the PC for the exact target advertised in the display’s Dolby Vision EDID. Send the result as native low-latency Dolby Vision.
+**Purpose.** Render Dolby Vision on the PC for the target advertised in the display’s Dolby Vision EDID by default. Send the result as native low-latency Dolby Vision.
 
-CB1 reconstructs the source from its base layer and RPU, including a matched enhancement layer for FEL. The player maps the reconstructed image to the target from the active display’s Dolby Vision EDID. That target supplies peak luminance, black floor and color primaries. The result is packed into a driver-admitted low-latency HDMI format with Dolby Vision signaling.
+CB1 reconstructs the source from its base layer and RPU, including a matched enhancement layer for FEL. The player maps the reconstructed image to the target from the active display’s Dolby Vision EDID. That target supplies peak luminance, black floor and color primaries. The result is packed into a driver-admitted low-latency HDMI format with Dolby Vision signaling. An explicitly selected manual TV profile can replace the rendering target without bypassing the EDID and driver transport requirements.
 
 The circuit requires valid target data and a compatible output. RPU reconstruction and available creative controls are resolved before mapping and packing. Incomplete or invalid EDID data, incompatible targets and driver or timing limitations can make it unavailable. Player Information shows the target used for active playback. [Circuit version](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/docs/CIRCUITS.md) · [Rendering and metadata](PROCESSING.md) · [Rendering implementation](https://github.com/CroqueMr/CB1/blob/10b8a83944be871e8973dbcaf7f8b93a69e3d4bb/src/dvbridge_render.c)
 

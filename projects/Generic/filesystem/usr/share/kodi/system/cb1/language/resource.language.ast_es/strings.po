@@ -1958,3 +1958,31 @@ msgstr "Salida del menú de Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bits (esperimental)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Perfil de TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Lluminancia máxima (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Nivel de negru (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gama de colores de TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Ensin configurar"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Configurar perfil de TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

@@ -1978,3 +1978,31 @@ msgstr "Kodi 菜单输出"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 位（实验性）"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "电视配置文件"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "峰值亮度 (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "黑位 (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "电视色域"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "未设置"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "配置电视参数"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

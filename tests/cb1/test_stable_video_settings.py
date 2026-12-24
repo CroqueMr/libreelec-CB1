@@ -45,14 +45,16 @@ class StableVideoSettings(unittest.TestCase):
         self.assertIn('next.masterIPT = settings->GetInt("dvbridge.masteroutput")==1;', policy)
         self.assertIn("result.mode = DVBRIDGE_MODE_MASTER_REFERENCE; result.master_ipt = masterIPT;", policy)
 
-    def test_tv_peak_visibility_excludes_cm4_auto2(self):
-        visible = self.playback.find(".//setting[@id='dvbridge.tvpeak']/dependencies/dependency[@type='visible']")
-        self.assertEqual([condition.text for condition in visible.findall(".//condition[@setting='dvbridge.cmv40']")],
-                         ["3"])
-        self.assertEqual(visible.findtext(".//condition[@setting='dvbridge.cmv40trigger']"), "0")
-        self.assertEqual({(c.get("on"), c.get("name"), c.get("setting")) for c in visible.findall("or/condition")},
-                         {("property", "cb1usesadaptiveprofile", "dvbridge.outputmode"),
-                          ("property", "cb1usesadaptiveprofile", "dvbridge.hdr10source")})
+    def test_tv_profile_is_shared_instead_of_showing_individual_hdr_controls(self):
+        profile = self.playback.find(".//setting[@id='dvbridge.configureprofile']")
+        self.assertEqual(profile.findtext("level"), "0")
+        self.assertEqual(profile.get("label"), "43877")
+        self.assertIsNone(profile.find("dependencies"))
+        for key in ("tvpeak", "tvgamut", "expertpeak", "expertblack", "expertblackcustom",
+                    "expertgamut", "curvehdrpeak"):
+            node = self.playback.find(f".//setting[@id='dvbridge.{key}']")
+            self.assertEqual(node.findtext("visible"), "false")
+        self.assertIsNotNone(self.playback.find(".//setting[@id='dvbridge.sdrpreset']"))
 
     def test_upscalers_have_their_own_native_group(self):
         group = self.video.find("group[@id='40']")

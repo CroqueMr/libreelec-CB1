@@ -1958,3 +1958,31 @@ msgstr "פלט תפריטי Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 סיביות (ניסיוני)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "פרופיל טלוויזיה"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "בהירות שיא (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "רמת שחור (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "מכלול צבעי הטלוויזיה"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "לא מוגדר"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "הגדרת פרופיל טלוויזיה"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "EDID של Dolby Vision"

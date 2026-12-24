@@ -75,13 +75,14 @@ class LocalizationTests(unittest.TestCase):
                     'resource.language.es_mx', 'resource.language.hu_hu', 'resource.language.it_it',
                     'resource.language.pt_br', 'resource.language.pt_pt',
                 }
-                display_target = (set(range(43877, 43886)) | set(range(43901, 43921))
+                display_target = (set(range(43877, 43886)) | set(range(43901, 43921)) | set(range(43922, 43926))
                                   if localized_outputs else set())
                 french_help = {43849, 43853, 43855, 43856} if french_outputs else set()
+                shared_profile = {43877, 43880, 43881, 43882, 43883, 43884, 43923}
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | dolby_transport | player_info | output_labels |
-                                 display_target | french_help)
+                                 display_target | french_help | shared_profile)
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
@@ -127,7 +128,7 @@ process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
         source = catalog(TREE)
         for key, label in labels.items():
             self.assertEqual(label, source[int(key)], key)
-        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921)):
+        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921), *range(43922, 43926)):
             self.assertIn(str(key), labels)
 
     def test_hungarian_playback_terms_in_kodi_and_studio(self):

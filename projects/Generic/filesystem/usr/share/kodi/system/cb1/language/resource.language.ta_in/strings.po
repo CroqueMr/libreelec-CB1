@@ -1958,3 +1958,31 @@ msgstr "Kodi பட்டி வெளியீடு"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 பிட் (சோதனை)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "தொலைக்காட்சி சுயவிவரம்"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "உச்ச ஒளிர்வு (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "கருப்பு நிலை (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "தொலைக்காட்சி நிறப் பரப்பு"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "அமைக்கப்படவில்லை"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "தொலைக்காட்சி சுயவிவரத்தை அமை"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

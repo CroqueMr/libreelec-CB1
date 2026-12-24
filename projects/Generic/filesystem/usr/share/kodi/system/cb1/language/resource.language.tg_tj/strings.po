@@ -1958,3 +1958,31 @@ msgstr "Баромади менюи Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 бит (озмоишӣ)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Профили TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Равшании қуллавӣ (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Сатҳи сиёҳ (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Гаммаи рангҳои TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Танзим нашудааст"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Танзими профили TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

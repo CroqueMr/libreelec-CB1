@@ -1958,3 +1958,31 @@ msgstr "Output menu Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bit (percubaan)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Profil TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Luminans puncak (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Aras hitam (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Gamut warna TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Belum ditetapkan"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Konfigurasi profil TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "EDID Dolby Vision"

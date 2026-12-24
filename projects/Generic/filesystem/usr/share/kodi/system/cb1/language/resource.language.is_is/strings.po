@@ -1958,3 +1958,31 @@ msgstr "Úttak Kodi-valmynda"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bita (tilraunaútgáfa)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Sjónvarpsprófíll"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Hámarksljómi (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Svartgildi (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Litróf sjónvarps"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Óstillt"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Stilla sjónvarpsprófíl"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

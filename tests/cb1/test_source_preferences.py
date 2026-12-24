@@ -66,7 +66,7 @@ class SourcePreferencesTests(unittest.TestCase):
 struct Settings {
  std::map<std::string,int> ints;
  int GetInt(const char* id){return ints[id];}
- double GetNumber(const char*){return 2000;}
+ double GetNumber(const char* id){return std::string_view(id)=="dvbridge.displaytargetblack"?0:2000;}
  bool GetBool(const char* id){return ints[id];}
  bool SetInt(const char* id,int value){ints[id]=value;return true;}
 };
@@ -167,7 +167,7 @@ int main(){
  stored->ints["dvbridge.outputmode"]=1;
  stored->ints["dvbridge.hdr10method"]=1;
  stored->ints["dvbridge.tvgamut"]=2;
- stored->ints["dvbridge.expertgamut"]=2;
+ stored->ints["dvbridge.displaytargetgamut"]=2;
  assert(ResolveFixedTonePeak(1000,4000).nits==4000);
  assert(ResolveFixedTonePeak(1000,4000).AnalyzerReference(false)==4000);
  assert(ResolveFixedTonePeak(1000,4000).AnalyzerReference(true)==100);
@@ -419,6 +419,7 @@ struct CSettingsBase {
 };
 struct CSettings:CSettingsBase {
  static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
+ static void MigrateTVProfile(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*) {return true;}
  bool Load(const TiXmlElement* root,bool& updated) IMPLEMENTATION
 };

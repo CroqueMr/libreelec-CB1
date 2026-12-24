@@ -2028,16 +2028,16 @@ msgid "Dolby Vision Master Reference format"
 msgstr "Dolby Vision Master Reference-Format"
 
 msgctxt "#43877"
-msgid "Display target"
-msgstr "Display-Zielwerte"
+msgid "TV profile"
+msgstr "TV-Profil"
 
 msgctxt "#43878"
-msgid "Enter a peak from 50 to 10,000 nits and a black level from 0 to 0.5 nits."
-msgstr "Gib eine Spitzenhelligkeit von 50 bis 10.000 Nits und einen Schwarzwert von 0 bis 0,5 Nits ein."
+msgid "Enter a peak from 1 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "Geben Sie eine Spitzenhelligkeit von 1 bis 10.000 Nits und einen Schwarzwert von 0 bis 0,5 Nits ein."
 
 msgctxt "#43879"
-msgid "Used for Dolby Vision LLDV and HDR10 LLDV Reference."
-msgstr "Wird für Dolby Vision LLDV und HDR10 LLDV Reference verwendet."
+msgid "Shared by HDR10 LLDV Reference, Adaptive and CM4. LLDV uses the display EDID by default."
+msgstr "Gemeinsames Profil für HDR10 LLDV Reference, Adaptive und CM4. LLDV verwendet standardmäßig die EDID des Displays."
 
 msgctxt "#43880"
 msgid "Peak luminance (nits)"
@@ -2056,12 +2056,12 @@ msgid "Not configured"
 msgstr "Nicht konfiguriert"
 
 msgctxt "#43884"
-msgid "Edit display target"
-msgstr "Display-Zielwerte bearbeiten"
+msgid "Edit TV profile"
+msgstr "TV-Profil bearbeiten"
 
 msgctxt "#43885"
-msgid "Stop playback before editing the display target."
-msgstr "Beende die Wiedergabe, bevor du die Display-Zielwerte bearbeitest."
+msgid "Stop playback before editing the TV profile."
+msgstr "Beenden Sie die Wiedergabe, bevor Sie das TV-Profil bearbeiten."
 
 msgctxt "#43900"
 msgid "Kodi menu output"
@@ -2150,3 +2150,19 @@ msgstr "Für dieses Display und diese Ausgabe ist kein natives Dolby Vision LLDV
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 Bit (experimentell)"
+
+msgctxt "#43922"
+msgid "LLDV target"
+msgstr "LLDV-Ziel"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Display-EDID"
+
+msgctxt "#43924"
+msgid "Manual LLDV target requires at least 50 nits."
+msgstr "Ein manuelles LLDV-Ziel erfordert mindestens 50 Nits."
+
+msgctxt "#43925"
+msgid "Remove the saved TV profile?"
+msgstr "Gespeichertes TV-Profil entfernen?"

@@ -1958,3 +1958,31 @@ msgstr "Kodi menüü väljund"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12-bitine (katseline)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Teleri profiil"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Tippheledus (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Mustatase (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Teleri värviulatus"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Määramata"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Seadista teleri profiil"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"
