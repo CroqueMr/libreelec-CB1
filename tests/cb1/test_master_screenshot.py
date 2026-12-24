@@ -175,6 +175,11 @@ int main(){
  assert(bridge.ReadScreenshot(out,false,640,360,&deferred) && previewCalls==2);
  assert(deferred.pending && !out.studioSrgb && !out.colorEncodingVerified && out.format==AV_PIX_FMT_RGBA);
  assert(std::memcmp(out.pixels.get(),carrierPixels,8)==0);
+ deferred={};
+ assert(bridge.ReadScreenshot(out,false,0,0,&deferred) && previewCalls==2);
+ assert(deferred.pending && !out.colorEncodingVerified && out.format==AV_PIX_FMT_RGBA);
+ assert(std::memcmp(out.pixels.get(),carrierPixels,8)==0);
+
  assert(bridge.ReadScreenshot(out, false, 640, 360));
  assert(bridge.ReadScreenshot(out));assert(bound==99 && depth==8 && flip);
  assert(out.format==AV_PIX_FMT_RGBA64LE && out.stride==-16 && bridge.pqCalls==0);

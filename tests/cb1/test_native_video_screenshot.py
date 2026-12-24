@@ -41,7 +41,8 @@ extern "C" {
 #include <vector>
 using namespace KODI::RENDERING::CAPTURE;
 struct CRect { float x1,y1,x2,y2; float Width() const{return x2-x1;} float Height() const{return y2-y1;} };
-struct CGraphicContext { int GetWidth() const{return 5;} int GetHeight() const{return 4;} };
+static int outputWidth=5;
+struct CGraphicContext { int GetWidth() const{return outputWidth;} int GetHeight() const{return 4;} };
 namespace KODI::UTILS { enum class Colorimetry { BT709, BT2020_RGB, BT2020_YCC, BT2020_CYCC }; enum class Eotf { SDR, PQ, HLG }; }
 struct ImageColorMetadata { AVColorPrimaries primaries{}; AVColorTransferCharacteristic transfer{}; AVColorRange range{}; };
 struct Window { CGraphicContext gfx;
@@ -54,11 +55,13 @@ struct CServiceBroker { static Window* GetWinSystem(){static Window w; return &w
 namespace MathUtils { int round_int(float v){return std::lround(v);} }
 enum class CaptureCadence { ONESHOT, CONTINUOUS };
 enum class CaptureFormat { NATIVE, BGRA8 }; enum class CaptureContent { VIDEO, COMPOSITE, BOTH };
-struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; bool studio=false; };
+struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; bool studio=false; bool deferReferenceCarrier=false; };
+struct StudioReferenceCarrier {bool pending=false; unsigned cropX{},cropY{},cropWidth{},cropHeight{};};
 struct CaptureResult {
   std::shared_ptr<ICapturePixels> pixels; unsigned width=0,height=0; int stride=0;
   AVPixelFormat format=AV_PIX_FMT_NONE; ImageColorMetadata color; int displayMetadata=0, lightMetadata=0;
   bool hasDisplayMetadata=false, hasLightMetadata=false; CaptureContent content=CaptureContent::VIDEO;
+  bool colorEncodingVerified=true; StudioReferenceCarrier referenceCarrier;
 };
 
 constexpr auto HDR10=DVBRIDGE_MODE_HDR10_BASIC, SDR=DVBRIDGE_MODE_SDR,
@@ -70,7 +73,8 @@ struct CDVBridgeGLES {
   unsigned invalidations=0;
   void InvalidateScreenshot() { ++invalidations; }
   bool UsesMasterSourceCarrier() const {return UsesMasterSourceCarrier(mode,masterIPT,metadata);}
-  bool ReadScreenshot(ReadbackBuffer& b, bool videoOnly);
+  float ScreenshotPeakNits() const { return 1000; }
+  bool ReadScreenshot(ReadbackBuffer& b, bool videoOnly,unsigned,unsigned,StudioReferenceCarrier* deferred);
   static bool UsesMasterSourceCarrier(dvbridge_mode mode,bool masterIPT,const CDVMetadataBuffer& metadata) CARRIER
 };
 static unsigned bufferWidth=5; static int pitch=48;
@@ -78,16 +82,21 @@ static unsigned decodeReads=0, ordinaryReads=0;
 namespace KODI::WINDOWING::GBM {
 bool HasDVBridgeScreenshot(Window&){return logical;}
 bool IsDVBridgeScreenshotSDR(Window&){return mode==SDR;}
-bool ReadDVBridgeScreenshot(Window&, ReadbackBuffer& out, bool videoOnly=false){
+bool ReadDVBridgeScreenshot(Window&, ReadbackBuffer& out, bool videoOnly=false, StudioReferenceCarrier* deferred=nullptr){
   CDVBridgeGLES bridge;auto* m_dvBridge=&bridge;
   bool m_hdrConversion=mode==HDR10 || mode==SDR;
   DISPATCH
 }
 }
-bool CDVBridgeGLES::ReadScreenshot(ReadbackBuffer& b, bool videoOnly){
+bool CDVBridgeGLES::ReadScreenshot(ReadbackBuffer& b, bool videoOnly,unsigned,unsigned,StudioReferenceCarrier* deferred){
   assert(videoOnly);
   ++decodeReads;
   if(!valid)return false;
+  if(deferred){
+    deferred->pending=true;b.width=bufferWidth;b.height=4;b.stride=-int(bufferWidth*4);
+    b.format=AV_PIX_FMT_RGBA;b.colorEncodingVerified=false;
+    b.pixels=std::make_unique<uint8_t[]>(bufferWidth*4*4);return true;
+  }
   b.width=bufferWidth; b.height=4; b.stride=bottom?-pitch:pitch; b.format=AV_PIX_FMT_RGBA64LE;
   b.pixels=std::make_unique<uint8_t[]>(192);
   for(int y=0;y<4;++y) for(int x=0;x<5;++x) b.pixels[(bottom?3-y:y)*48+x*8]=10*y+x;
@@ -153,6 +162,15 @@ int main() {
     assert(row[0]==11 && row[8]==12 && row[r.last.stride]==21 && row[r.last.stride+8]==22);
   }
   auto full=run({},{-2,-2,7,7}); assert(full.success && full.last.width==5 && full.last.height==4);
+  CaptureSpec deferred;deferred.deferReferenceCarrier=true;
+  bufferWidth=outputWidth=6;
+  auto owned=run(deferred,crop);
+  assert(owned.success && owned.last.referenceCarrier.pending && !owned.last.colorEncodingVerified);
+  assert(owned.last.width==6 && owned.last.height==4 && owned.last.stride==-24);
+  assert(owned.last.referenceCarrier.cropX==1 && owned.last.referenceCarrier.cropY==1 &&
+         owned.last.referenceCarrier.cropWidth==2 && owned.last.referenceCarrier.cropHeight==2);
+  bufferWidth=outputWidth=5;
+
   assert(!run({},{2,1,2,3}).success && !ordinaryReads);
   valid=false; assert(run({},crop).failed && !ordinaryReads);
   CaptureSpec both; both.content=CaptureContent::BOTH;
@@ -218,5 +236,72 @@ int main() {
             subprocess.run(['c++', '-std=c++20', '-DHAVE_DVBRIDGE', '-I'+str(xbmc),
                             '-I'+str(prefix/'include'), '-I'+str(engine/'src'), str(program), '-L'+str(prefix/'lib'),
                             '-lavutil', '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True,
+                           env=dict(os.environ, LD_LIBRARY_PATH=str(prefix/'lib')))
+
+    def test_composite_peak_comes_from_the_captured_circuit(self):
+        xbmc = TREE / 'xbmc'
+        bridge = (xbmc / 'cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
+        peak = body(bridge, 'float CDVBridgeGLES::ScreenshotPeakNits() const')
+        source = r'''
+#include <cassert>
+extern "C" {
+#include <libavutil/dovi_meta.h>
+#include <libavutil/mem.h>
+}
+constexpr int DVBRIDGE_MODE_SDR=7,PL_HDR_PQ=1,PL_HDR_NITS=2;
+float pl_hdr_rescale(int from,int to,float pq) {
+  assert(from==PL_HDR_PQ && to==PL_HDR_NITS && pq>0 && pq<=1);
+  return 4000; // verify the source mastering PQ is passed to the existing converter
+}
+struct CDVBridgeGLES {
+  int m_effectiveMode=0;
+  bool m_playerLed=false, m_hdr10=false, m_pendingExpansion=false;
+  unsigned m_pendingCurveRevision=0;
+  float m_pendingCurveTarget=0;
+  struct { struct { float peak_nits=600; } tv; } m_playerLedPolicy;
+  struct Output { struct { struct { float max_luma=800; } hdr; } nominal_target; } output;
+  const Output* mapped=nullptr;
+  const Output* HDR10Output() const { return mapped; }
+  struct Session { struct { struct { float max_luma=1600; } hdr; } target; } session;
+  const Session* m_hdr10Session=nullptr;
+  struct SourceInfo { unsigned maxCLL=0; double maxLuma=0; } m_pendingSourceInfo;
+  struct { const AVDOVIMetadata* data=nullptr; const void* Data() const { return data; } } m_pendingMetadata;
+  float ScreenshotPeakNits() const PEAK
+};
+int main(){
+  CDVBridgeGLES bridge;
+  assert(bridge.ScreenshotPeakNits()==1000);
+  bridge.m_pendingSourceInfo={2000,4000};assert(bridge.ScreenshotPeakNits()==2000);
+  bridge.m_pendingSourceInfo={0,4000};assert(bridge.ScreenshotPeakNits()==4000);
+  size_t size=0;auto* rpu=av_dovi_metadata_alloc(&size);assert(rpu);
+  rpu->num_ext_blocks=1;
+  auto* l6=av_dovi_get_ext(rpu,0);
+  l6->level=6;l6->l6.max_cll=1000;l6->l6.max_luminance=4000;
+  bridge.m_pendingMetadata.data=rpu;
+  assert(bridge.ScreenshotPeakNits()==1000);
+  l6->l6.max_cll=0;
+  assert(bridge.ScreenshotPeakNits()==4000);
+  bridge.mapped=&bridge.output;assert(bridge.ScreenshotPeakNits()==800);
+  bridge.mapped=nullptr;bridge.m_hdr10=true;bridge.m_hdr10Session=&bridge.session;
+  assert(bridge.ScreenshotPeakNits()==1600);
+  bridge.m_pendingCurveRevision=1;bridge.m_pendingCurveTarget=1200;
+  assert(bridge.ScreenshotPeakNits()==1200);
+  bridge.m_playerLed=true;assert(bridge.ScreenshotPeakNits()==600);
+  bridge.m_effectiveMode=DVBRIDGE_MODE_SDR;assert(bridge.ScreenshotPeakNits()==0);
+  bridge.m_effectiveMode=0;bridge.m_playerLed=false;bridge.m_pendingCurveRevision=0;
+  bridge.m_hdr10=false;bridge.m_pendingSourceInfo={0,0};l6->l6.max_luminance=0;
+  av_dovi_get_color(rpu)->source_max_pq=3696;
+  assert(bridge.ScreenshotPeakNits()==4000);
+  av_free(rpu);
+}
+'''.replace('PEAK', peak)
+        prefix = Path(os.environ['FFMPEG_TEST_PREFIX'])
+        with tempfile.TemporaryDirectory() as tmp:
+            program = Path(tmp) / 'peak.cpp'
+            program.write_text(source)
+            binary = Path(tmp) / 'peak'
+            subprocess.run(['c++', '-std=c++20', '-I'+str(prefix/'include'), str(program),
+                            '-L'+str(prefix/'lib'), '-lavutil', '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True,
                            env=dict(os.environ, LD_LIBRARY_PATH=str(prefix/'lib')))
