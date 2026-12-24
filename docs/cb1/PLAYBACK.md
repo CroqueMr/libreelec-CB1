@@ -54,27 +54,28 @@ Other circuit defaults and assignments are unchanged.
 
 ## TV profile
 
-Configure the display characteristics for **Adaptive HDR Mapping**, including
-the display peak in nits and the supported gamut. These
-settings are hidden when the selected mode does not use them. The peak also
-appears when a selected CM4 Auto rule needs it; that does not enable
-Adaptive processing in Reference or Master.
+Use **TV profile** in CB1 playback settings or Video output formats in Kodi, or
+the matching button in CB1 Studio's Display page. All three entry points edit
+one saved HDR display profile: peak luminance, black level and gamut.
+Changes are available when playback is stopped.
 
-P3-D65 is the default gamut. Keep it unless the display profile calls for another
-gamut. The configured peak is a processing reference, not a measurement made by
-the player.
+**HDR10 LLDV Reference**, **Adaptive HDR Mapping** (legacy), and the CM4 rules
+that require a display peak use this shared profile. The peak and black floor
+are user-entered display characteristics; they are not measured by the player.
+For HDR10 LLDV Reference, disable dynamic mapping on the display when comparing
+the player-led result.
 
-**HDR10 LLDV Reference** uses separate display calibration settings:
-manual peak brightness (50–10000 nits), OLED/LCD/projector black-level presets or
-a custom black level, and target gamut. Zero peak means not configured.
-The black presets are estimates, not measurements of the display.
-Disable the TV's dynamic tone mapping for this HDR10 output to avoid a second
-dynamic mapping stage.
+**Dolby Vision LLDV Reference** reads the target from the active display's
+Dolby Vision EDID by default. Choose **TV profile** as the LLDV target to use
+the manual calibration instead. Manual LLDV and HDR10 LLDV Reference require a
+peak of at least 50 nits. HDMI eligibility still requires valid Dolby Vision
+EDID data and a compatible driver format for native LLDV.
 
-**Dolby Vision LLDV Reference** reads the peak, black level and primaries from the
-active display's Dolby Vision EDID and sends a low-latency Dolby Vision signal.
-The LLDV format selector shows the available HDMI transport and explains any
-display or driver limitation.
+On upgrade, an existing manual display target is retained first, with its LLDV
+override preserved. Otherwise the existing HDR10 rendering calibration, or
+the legacy TV peak and gamut, becomes the shared profile. The older settings
+remain hidden for migration. HDR-to-SDR conversion targets stay independent,
+and existing SDR-to-HDR conversion curve targets are retained.
 
 [Compare FEL upscalers: VAAPI, Bilinear, Master and former Nearest neighbour](FEL-UPSCALING.md).
 

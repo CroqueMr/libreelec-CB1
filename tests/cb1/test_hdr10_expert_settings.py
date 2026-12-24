@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Execute the actual Expert snapshot/callback code with isolated native settings."""
+"""Exercise the shared TV profile migration and rendering policies."""
 import os
 from pathlib import Path
 import subprocess
@@ -13,11 +13,15 @@ REPO=Path(__file__).resolve().parents[2]
 
 @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'),'Set matched Kodi source tree')
 class ExpertSettings(unittest.TestCase):
-    def test_legacy_calibration_copies_once_without_overwriting_explicit_values(self):
-        code=body((TREE/'xbmc/settings/Settings.cpp').read_text(),
-                  'bool CSettings::Load(const TiXmlElement* root, bool& updated)')
+    def test_legacy_calibration_migrates_once_to_shared_profile(self):
+        owner=(TREE/'xbmc/settings/Settings.cpp').read_text()
+        code=body(owner,'bool CSettings::Load(const TiXmlElement* root, bool& updated)')
+        migrate=body(owner,'void MigrateTVProfile(')
         program=r'''
 #include <tinyxml.h>
+#include <charconv>
+#include <cmath>
+#include <limits>
 #include <cassert>
 #include <map>
 #include <memory>
@@ -34,32 +38,62 @@ struct CSettingsBase {
  }
 };
 struct Settings:CSettingsBase {
+ static void MigrateTVProfile(const TiXmlElement& root,std::unique_ptr<TiXmlElement>& migrated) MIGRATE
  static void MigrateUpscaling(const TiXmlElement&,std::unique_ptr<TiXmlElement>&){}
  bool Load(const TiXmlNode*){return true;}
  bool Load(const TiXmlElement* root,bool& updated) BODY
 };
 int main(){
- for(bool explicitPeak:{false,true})for(bool explicitGamut:{false,true})for(bool defaults:{false,true})
- for(bool explicitProcessing:{false,true}){
-  std::string xml="<settings><setting id='dvbridge.tvpeak' default='"+std::string(defaults?"true":"false")+
-   "'>1234.5</setting><setting id='dvbridge.tvgamut'>3</setting>";
-  if(explicitPeak)xml+="<setting id='dvbridge.expertpeak'>900.1</setting>";
-  if(explicitGamut)xml+="<setting id='dvbridge.expertgamut'>1</setting>";
-  if(explicitProcessing)xml+="<setting id='dvbridge.processingtweaks'>false</setting>";
-  xml+="</settings>";TiXmlDocument doc;doc.Parse(xml.c_str());assert(!doc.Error());
+ const auto load=[](std::string xml){
+  xml="<settings><setting id='dvbridge.processingtweaks'>false</setting>"+xml+"</settings>";
+  TiXmlDocument doc;doc.Parse(xml.c_str());assert(!doc.Error());
   TiXmlPrinter before;doc.Accept(&before);
   Settings settings;bool updated=false;assert(settings.Load(doc.RootElement(),updated));
-  assert(settings.values["dvbridge.tvpeak"]=="1234.5" && settings.values["dvbridge.tvgamut"]=="3");
-  assert(updated==((!explicitPeak && !defaults) || !explicitProcessing));
-  assert(settings.values["dvbridge.processingtweaks"]==(explicitProcessing?"false":"true"));
-  if(explicitPeak)assert(settings.values["dvbridge.expertpeak"]=="900.1");
-  else if(!defaults)assert(settings.values["dvbridge.expertpeak"]=="1234.5");
-  else assert(!settings.values.contains("dvbridge.expertpeak"));
-  if(explicitGamut)assert(settings.values["dvbridge.expertgamut"]=="1");
   TiXmlPrinter after;doc.Accept(&after);assert(std::string(before.CStr())==after.CStr());
- }
+  assert(settings.values["dvbridge.processingtweaks"]=="false");
+  return settings.values;
+ };
+ const std::string oldTv="<setting id='dvbridge.tvpeak'>1234.5</setting>"
+    "<setting id='dvbridge.tvgamut'>3</setting><setting id='dvbridge.tvpanel'>2</setting>";
+ const std::string oldExpert="<setting id='dvbridge.expertpeak'>900.1</setting>"
+    "<setting id='dvbridge.expertgamut'>1</setting><setting id='dvbridge.expertblack'>3</setting>"
+    "<setting id='dvbridge.expertblackcustom'>0.0042</setting>";
+ auto stored=load(oldTv);
+ assert(stored["dvbridge.displaytargetpeak"]=="1234.5");
+ assert(stored["dvbridge.displaytargetblack"]=="0.005");
+ assert(stored["dvbridge.displaytargetgamut"]=="3");
+ assert(stored["dvbridge.displaytargetlldv"]=="false");
+ stored=load(oldTv+oldExpert);
+ assert(stored["dvbridge.displaytargetpeak"]=="900.1");
+ assert(stored["dvbridge.displaytargetblack"]=="0.0042");
+ assert(stored["dvbridge.displaytargetgamut"]=="1");
+ assert(stored["dvbridge.displaytargetlldv"]=="false");
+ stored=load(oldTv+"<setting id='dvbridge.expertpeak'>broken</setting>");
+ assert(stored["dvbridge.displaytargetpeak"]=="1234.5");
+ assert(stored["dvbridge.displaytargetlldv"]=="false");
+ stored=load(oldTv+oldExpert+
+   "<setting id='dvbridge.displaytargetpeak'>325.125</setting>"
+   "<setting id='dvbridge.displaytargetblack'>0.015</setting>"
+   "<setting id='dvbridge.displaytargetgamut'>2</setting>");
+ assert(stored["dvbridge.displaytargetpeak"]=="325.125");
+ assert(stored["dvbridge.displaytargetblack"]=="0.015");
+ assert(stored["dvbridge.displaytargetgamut"]=="2");
+ assert(stored["dvbridge.displaytargetlldv"]=="true");
+ assert(stored["dvbridge.tvprofilemigrated"]=="true");
+ // Keep the user's cleared or edited profile on subsequent starts.
+ stored=load(oldTv+oldExpert+
+   "<setting id='dvbridge.tvprofilemigrated'>true</setting>"
+   "<setting id='dvbridge.displaytargetpeak'>0</setting>"
+   "<setting id='dvbridge.displaytargetlldv'>false</setting>");
+ assert(stored["dvbridge.displaytargetpeak"]=="0");
+ assert(stored["dvbridge.displaytargetlldv"]=="false");
+ stored=load("<setting id='dvbridge.tvpeak'>25</setting>");
+ assert(stored["dvbridge.displaytargetpeak"]=="25");
+ assert(stored["dvbridge.displaytargetlldv"]=="false");
+ stored=load("<setting id='dvbridge.tvpeak' default='true'>1000</setting>");
+ assert(!stored.contains("dvbridge.displaytargetpeak"));
 }
-'''.replace('BODY',code)
+'''.replace('BODY',code).replace('MIGRATE',migrate)
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'test.cpp').write_text(program)
             result=subprocess.run(['c++','-std=c++20',str(root/'test.cpp'),'-ltinyxml',
@@ -68,13 +102,9 @@ int main(){
             result=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
 
-    def test_snapshot_admission_and_custom_memory(self):
+    def test_snapshot_admission_and_shared_profile(self):
         header=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         header='\n'.join(v for v in header.splitlines() if not v.startswith('#include'))
-        source=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        loaded=body(source,'void CDVPlaybackModes::OnSettingsLoaded()')
-        changed=body(source,'void CDVPlaybackModes::OnSettingChanged(')
-        reset=body(source,'void ResetLegacyDefaults(')
         program=r'''
 #include <array>
 #include <atomic>
@@ -111,67 +141,43 @@ namespace DVBRIDGE {uint64_t NextRevision(){static uint64_t n=1;return ++n;}}
 #include "utils/DVBridgeLldv.h"
 #include "cores/VideoPlayer/CB1StudioLiveEdit.h"
 HEADER
-void ResetLegacyDefaults(Settings& settings) RESET_LEGACY
-struct CSetting {std::string id;std::string GetId()const{return id;}};
-struct Callback {
- int m_expertBlackPreset{};
- void OnSettingsLoaded() LOADED
- void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) CHANGED
-};
 int main(){
  using namespace DVBRIDGE;
  stored->ints["dvbridge.legacycircuits"]=1;
  stored->ints["dvbridge.outputmode"]=1;stored->ints["dvbridge.hdr10method"]=1;
- stored->ints["dvbridge.expertgamut"]=2;stored->numbers["dvbridge.expertpeak"]=1234.5;
- stored->ints["dvbridge.expertblack"]=3;stored->numbers["dvbridge.expertblackcustom"]=.0042;
+ stored->ints["dvbridge.displaytargetgamut"]=2;stored->numbers["dvbridge.displaytargetpeak"]=1234.5;
+ stored->numbers["dvbridge.displaytargetblack"]=.0042;
+ stored->numbers["dvbridge.curvehdrpeak"]=700;
+ stored->numbers["dvbridge.tvpeak"]=500;stored->numbers["dvbridge.expertpeak"]=800;
  auto p=FrameOutputSettings();
- assert(p.ExpertProfileValid() && !p.ProfileValid());
+ assert(p.ExpertProfileValid() && p.ProfileValid());
  assert(p.ProfileValid(DVBRIDGE_MODE_HDR10_EXPERT));
+ assert(p.peak==1234.5 && p.expertPeak==1234.5 && p.gamut==p.expertGamut);
+ assert(!p.ManualLldvTarget().Valid());
+ assert(p.CMv40Options(DVBRIDGE_MODE_HDR10_EXPERT).tv_peak==1234.5);
  auto policy=p.Policy();assert(policy.tv.peak_nits==1234.5 && policy.tv.gamut==DVBRIDGE_GAMUT_P3_D65);
  assert(policy.expert_black_nits==.0042 && policy.mode==DVBRIDGE_MODE_HDR10_EXPERT);
- for(int mode=0;mode<4;mode++){
-  stored->ints["dvbridge.expertblack"]=mode;
-  const double expected[]={0,.005,.05,.0042};
-  assert(FrameOutputSettings().Policy().expert_black_nits==expected[mode]);
- }
- stored->numbers["dvbridge.displaytargetpeak"]=325;
- stored->numbers["dvbridge.displaytargetblack"]=.015;
- stored->ints["dvbridge.displaytargetgamut"]=1;
- const auto manual=FrameOutputSettings();
- assert(manual.displayTarget.Valid() && manual.expertPeak==325 && manual.expertBlack==.015);
- assert(manual.expertGamut==1 && manual.Policy().tv.peak_nits==325);
+ assert(p.curveHdrPeak==700);
+ stored->ints["dvbridge.displaytargetlldv"]=1;
+ auto manual=FrameOutputSettings();
+ assert(manual.ManualLldvTarget().Valid() && manual.ManualLldvTarget().peak==1234.5);
  stored->ints["dvbridge.hdr10method"]=0;
  assert(FrameOutputSettings().Policy().tv.peak_nits==0);
  stored->ints["dvbridge.outputmode"]=0;
  assert(FrameOutputSettings().Policy().tv.peak_nits==0);
- stored->ints["dvbridge.outputmode"]=1;stored->ints["dvbridge.hdr10method"]=1;
- stored->numbers["dvbridge.displaytargetpeak"]=0;
- assert(!FrameOutputSettings().displayTarget.Valid() && FrameOutputSettings().expertPeak==1234.5);
- stored->numbers["dvbridge.expertpeak"]=0;stored->numbers["dvbridge.tvpeak"]=2000;
- stored->ints["dvbridge.tvgamut"]=2;
- p=FrameOutputSettings();assert(!p.ExpertProfileValid() && p.ProfileValid());
- stored->ints["dvbridge.outputmode"]=0;p=FrameOutputSettings();
- stored->numbers["dvbridge.expertpeak"]=1500.1;
- stored->numbers["dvbridge.expertblackcustom"]=.0001;
- assert(FrameOutputSettings().revision==p.revision);
+ stored->numbers["dvbridge.displaytargetpeak"]=25;
+ p=FrameOutputSettings();
+ assert(p.ProfileValid() && !p.ExpertProfileValid() && !p.ManualLldvTarget().Valid());
+ stored->numbers["dvbridge.displaytargetpeak"]=2000;
  stored->ints["dvbridge.hdr10source"]=2;
  auto ai=FrameOutputSettings().HDR10Policy();
- assert(ai.mode==DVBRIDGE_MODE_ENHANCED_DV && ai.tv.peak_nits==2000 && ai.expert_black_nits==0);
- Callback callback;
- auto preset=std::make_shared<CSetting>(CSetting{"dvbridge.expertblack"});
- auto custom=std::make_shared<CSetting>(CSetting{"dvbridge.expertblackcustom"});
- for(int initial=0;initial<3;initial++){
-  stored->ints["dvbridge.expertblack"]=initial;stored->ints["dvbridge.expertblackcustomset"]=0;
-  callback.OnSettingsLoaded();stored->ints["dvbridge.expertblack"]=3;callback.OnSettingChanged(preset);
-  const double expected[]={0,.005,.05};
-  assert(stored->numbers["dvbridge.expertblackcustom"]==expected[initial]);
-  stored->numbers["dvbridge.expertblackcustom"]=.1234;callback.OnSettingChanged(custom);
-  stored->ints["dvbridge.expertblack"]=0;callback.OnSettingChanged(preset);
-  callback.OnSettingsLoaded();stored->ints["dvbridge.expertblack"]=3;callback.OnSettingChanged(preset);
-  assert(stored->numbers["dvbridge.expertblackcustom"]==.1234);
- }
+ assert(ai.mode==DVBRIDGE_MODE_ENHANCED_DV && ai.tv.peak_nits==2000);
+ stored->numbers["dvbridge.displaytargetpeak"]=0;
+ p=FrameOutputSettings();
+ assert(!p.ProfileValid() && !p.ExpertProfileValid() && !p.ManualLldvTarget().Valid());
+ assert(p.peak==0 && p.expertPeak==0);
 }
-'''.replace('HEADER',header).replace('LOADED',loaded).replace('CHANGED',changed).replace('RESET_LEGACY',reset)
+'''.replace('HEADER',header)
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'test.cpp').write_text(program)
             result=subprocess.run(['c++','-std=c++20','-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(REPO/'CB1')))/'src'),'-I'+str(TREE/'xbmc'),str(root/'test.cpp'),
@@ -180,17 +186,15 @@ int main(){
             result=subprocess.run([str(root/'test')],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
 
-    def test_decimal_controls_use_native_text_validation_and_are_expert_only(self):
+    def test_decimal_controls_are_only_in_the_shared_dialog(self):
         settings=ET.parse(TREE/'system/settings/settings.xml')
-        for key,step in [('dvbridge.expertpeak','0.1'),('dvbridge.expertblackcustom','0.0001')]:
+        for key in ('dvbridge.expertpeak','dvbridge.expertblackcustom','dvbridge.displaytargetpeak',
+                    'dvbridge.displaytargetblack'):
             node=settings.find(f".//setting[@id='{key}']")
-            self.assertEqual(node.find('control').get('format'),'string')
-            self.assertEqual(node.findtext('constraints/step'),step)
-            text=ET.tostring(node,encoding='unicode')
-            self.assertIn('dvbridge.hdr10method',text)
+            self.assertEqual(node.findtext('visible'),'false')
         source=(TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text()
-        self.assertIn('expert ? !CGUIKeyboardFactory::ShowAndGetInput',source)
-        conditions=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
-        self.assertIn('dvbridge_tv_profile{preferences.expertPeak',conditions)
+        self.assertIn('edit(peak, 43880, 1, 10000)',source)
+        self.assertIn('edit(black, 43881, 0, .5)',source)
+        self.assertIn('ShowDisplayTarget(*dialog, snapshot);',source)
 
 if __name__=='__main__':unittest.main()

@@ -1958,3 +1958,31 @@ msgstr "خروجی منوی Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 ۱۲ بیت (آزمایشی)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "نمایهٔ تلویزیون"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "بیشینهٔ روشنایی (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "سطح سیاهی (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "گسترهٔ رنگ تلویزیون"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "تنظیم نشده"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "تنظیم نمایهٔ تلویزیون"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "EDID مربوط به Dolby Vision"

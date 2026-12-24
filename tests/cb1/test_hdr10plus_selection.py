@@ -61,6 +61,7 @@ enum class OutputRoute {Vanilla,NativeDV,HDR10,SDR, PlayerLed};
 struct OutputSelection {OutputRoute route{};dvbridge_policy policy{};OutputReason reason{};int lldvFormat{};uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8};bool curve=false;};
 struct OutputPreferences {
  DisplayTarget displayTarget{};
+ DisplayTarget ManualLldvTarget() const { return {}; }
  HLGSourceMode hlgSource=HLGSourceMode::Native;
  SDRSourceMode sdrSource=SDRSourceMode::Native;
  OutputMode output=OutputMode::HDR10;HDR10SourceMode hdr10Source=HDR10SourceMode::Native;

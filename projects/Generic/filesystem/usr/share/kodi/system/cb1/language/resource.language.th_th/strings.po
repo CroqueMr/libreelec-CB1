@@ -1958,3 +1958,31 @@ msgstr "เอาต์พุตเมนู Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 บิต (ทดลอง)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "โปรไฟล์ทีวี"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "ความสว่างสูงสุด (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "ระดับดำ (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "ขอบเขตสีของทีวี"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "ยังไม่ได้ตั้งค่า"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "กำหนดโปรไฟล์ทีวี"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "EDID ของ Dolby Vision"

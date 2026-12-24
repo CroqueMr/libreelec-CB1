@@ -277,7 +277,7 @@ bool choose(StreamHdrType type,int index,bool settings=false){CDVPlaybackModes::
 int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::string scenario=argv[1];
  stored->ints={{"dvbridge.legacycircuits",1},{"dvbridge.outputmode",1},{"dvbridge.hdr10method",1},{"dvbridge.hdr10source",1},
  {"dvbridge.hdr10plussource",3},{"dvbridge.hlgsource",1},{"dvbridge.tvgamut",2},{"dvbridge.expertgamut",2}};
- stored->numbers={{"dvbridge.tvpeak",1000},{"dvbridge.expertpeak",1000}};
+ stored->numbers={{"dvbridge.displaytargetpeak",1000}};stored->ints["dvbridge.displaytargetgamut"]=2;
  SelectOutputSettings();auto initial=FrameOutputSettings();auto saved=stored->ints;
  if(scenario=="default-edits"){
   stored->ints["dvbridge.outputmode"]=4;stored->ints["dvbridge.hdr10method"]=2;
@@ -287,7 +287,7 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   assert(offline.hdr10Source==HDR10SourceMode::EnhancedDV);
   button.label="";assert(actionValue("dvbridge.circuitprofiles").empty());
   auto current=FrameOutputSettings();assert(current.SameValues(initial)&&current.revision==initial.revision);
-  stored->numbers["dvbridge.tvpeak"]=2000;current=FrameOutputSettings();assert(current.peak==2000&&current.revision!=initial.revision);
+  stored->numbers["dvbridge.displaytargetpeak"]=2000;current=FrameOutputSettings();assert(current.peak==2000&&current.revision!=initial.revision);
   assert(current.output==initial.output&&current.method==initial.method&&current.hdr10Source==initial.hdr10Source);
   SelectOutputSettings();current=FrameOutputSettings();assert(current.output==OutputMode::MasterReference&&current.method==2);
   assert(current.hdr10Source==HDR10SourceMode::EnhancedDV&&current.hdr10PlusSource==HDR10SourceMode::Native&&current.hlgSource==HLGSourceMode::Native);
@@ -527,6 +527,8 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   lldv.expertPeak=800;
   assert(SelectOutput(lldv,caps).policy.tv.peak_nits==2484);
   lldv.displayTarget={325,.015,2};
+  assert(SelectOutput(lldv,caps).policy.tv.peak_nits==2484);
+  lldv.useTVProfileForLldv=true;
   const auto manual=SelectOutput(lldv,caps);
   assert(manual.policy.tv.peak_nits==325 && manual.policy.expert_black_nits==.015);
   assert(manual.policy.lldv_primaries[0]==.680 && manual.policy.lldv_primaries[2]==.265);

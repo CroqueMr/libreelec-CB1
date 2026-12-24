@@ -1958,3 +1958,31 @@ msgstr "Kodi цэсний гаралт"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 бит (туршилтын)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "ТВ-ийн профайл"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Дээд тодрол (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Хар түвшин (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "ТВ-ийн өнгөний хамрах хүрээ"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Тохируулаагүй"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "ТВ-ийн профайлыг тохируулах"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

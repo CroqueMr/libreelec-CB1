@@ -1958,3 +1958,31 @@ msgstr "Излаз Коди менија"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 бита (експериментално)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Профил ТВ-а"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Вршна луминанција (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Ниво црне (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Распон боја ТВ-а"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Није подешено"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Подеси профил ТВ-а"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

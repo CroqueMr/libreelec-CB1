@@ -1958,3 +1958,31 @@ msgstr "Kodi-kieslysuitvoer"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12-bis (eksperimenteel)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "TV-profiel"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Piekluminansie (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Swartvlak (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "TV-kleurspektrum"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Nie ingestel nie"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Stel TV-profiel op"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

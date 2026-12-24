@@ -21,7 +21,6 @@ assert.equal(assignedProfileLabel(catalogue,'dv-dv-master'),'Cinema');
 assert.equal(assignedProfileLabel(catalogue,'dv-lldv'),'None');
 assert.equal(assignedProfileLabel(catalogue,null),'Not supported');
 assert.equal(assignedProfileLabel(catalogue,'missing'),'Unavailable');
-assert.match(settingHelp({id:'dvbridge.curvehdrpeak'}),/nits/);
 assert.equal(settingHelp({id:'dvbridge.disablel2',help:'Disable source L2 trims.'}),'Disable source L2 trims.');
 assert.match(settingHelp({id:'unknown',scope:'next'}),/next playback/);
 assert.throws(()=>playbackSettingValue(choice,'2'));
@@ -139,3 +138,49 @@ assert.equal(outputSummary({...current,audioOutput:{mode:'PCM',channels:'5.1'}})
 assert.equal(outputSummary({...current,audioOutput:{mode:'Transcoded',codec:'Dolby Digital'}}).audio,
   'Dolby Digital \u00b7 Transcoded');
 assert.equal(outputSummary({...current,audioOutput:null}).audio,'');
+
+// Both editors use the native display-target transaction and its current value.
+// Simulate edits, a subsequent native change, and clearing the profile.
+(async()=>{
+  const section=js.slice(js.indexOf("  bind('display-target',()=>{"),js.indexOf('  const guiOutputErrors='));
+  const handlers=new Map(),elements=new Map(),writes=[];
+  let opened;
+  const snapshot={context:'profile/display',displayTarget:{id:'display-target',enabled:true,value:[1000,.005,2,false]}};
+  const factory=new Function('initial','handlers','elements','writes','setDialog',
+    "let playbackSettings=initial,settingsWriting=false;"+
+    "const bind=(id,fn)=>handlers.set(id,fn),$=id=>elements.get(id);"+
+    "const nativeText=(id,text)=>text,t=x=>x,esc=String,field=(label,id,markup)=>markup;"+
+    "const dialog=(heading,markup,button,save)=>setDialog({heading,markup,save});"+
+    "const playbackSettingsStatus=()=>{},renderOutputSettings=()=>{},playbackSettingsError=x=>x;"+
+    "const api=async(op,args)=>{writes.push({op,...args});return {...playbackSettings,displayTarget:{...playbackSettings.displayTarget,value:args.value}};};"+
+    section+"return {load(value){playbackSettings=value;}};"
+  )(snapshot,handlers,elements,writes,d=>{opened=d;});
+  const number=value=>({valueAsNumber:value,error:'',setCustomValidity(message){this.error=message;},reportValidity(){return !this.error;}});
+  elements.set('display-target-peak',number(1200));
+  elements.set('display-target-black',number(.004));
+  elements.set('display-target-gamut',{value:'2'});
+  elements.set('display-target-lldv',{value:'manual'});
+  handlers.get('display-target')();
+  assert.equal(opened.heading,'TV profile');
+  assert.match(opened.markup,/value="edid" selected/);
+  await opened.save();
+  assert.deepEqual(writes.at(-1),{op:'settingsApply',id:'display-target',value:[1200,.004,2,true],
+    expected:[1000,.005,2,false],context:'profile/display'});
+  factory.load({...snapshot,displayTarget:{...snapshot.displayTarget,value:[25,0,1,false]}});
+  handlers.get('display-target')();
+  assert.match(opened.markup,/value="25"/);
+  elements.get('display-target-peak').valueAsNumber=25;
+  const count=writes.length;
+  assert.equal(await opened.save(),true);
+  assert.equal(writes.length,count);
+  elements.get('display-target-lldv').value='edid';
+  await opened.save();
+  assert.deepEqual(writes.at(-1).value,[25,.004,2,false]);
+  handlers.get('display-target')();
+  handlers.get('clear-display-target')();
+  await opened.save();
+  assert.equal(writes.at(-1).value,null);
+  handlers.get('display-target')();
+  assert.match(opened.markup,/value="edid" selected/);
+  assert.doesNotMatch(opened.markup,/clear-display-target/);
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1958,3 +1958,31 @@ msgstr "Kodi മെനു ഔട്ട്പുട്ട്"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 ബിറ്റ് (പരീക്ഷണാത്മകം)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "TV പ്രൊഫൈൽ"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "പരമാവധി ദീപ്തി (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "കറുപ്പിന്റെ നില (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "TV വർണ വ്യാപ്തി"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "സജ്ജമാക്കിയിട്ടില്ല"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "TV പ്രൊഫൈൽ ക്രമീകരിക്കുക"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

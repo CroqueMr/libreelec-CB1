@@ -1958,3 +1958,31 @@ msgstr "Kodi izvēlnes izvade"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 biti (eksperimentāls)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "TV profils"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Maksimālais spožums (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Melnās krāsas līmenis (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "TV krāsu gamma"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Nav iestatīts"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Konfigurēt TV profilu"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

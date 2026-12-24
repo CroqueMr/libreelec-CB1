@@ -1958,3 +1958,31 @@ msgstr "Kodi මෙනු ප්‍රතිදානය"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 බිට් 12 (පර්යේෂණාත්මක)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "රූපවාහිනී පැතිකඩ"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "උපරිම දීප්තිය (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "කළු මට්ටම (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "රූපවාහිනී වර්ණ ආවරණ පරාසය"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "සකසා නැත"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "රූපවාහිනී පැතිකඩ වින්‍යාස කරන්න"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

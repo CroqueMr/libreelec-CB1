@@ -1978,3 +1978,31 @@ msgstr "Kodi 메뉴 출력"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12비트 (실험적)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "TV 프로필"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "최대 휘도 (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "검은색 레벨 (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "TV 색역"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "설정 안 함"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "TV 프로파일 설정"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

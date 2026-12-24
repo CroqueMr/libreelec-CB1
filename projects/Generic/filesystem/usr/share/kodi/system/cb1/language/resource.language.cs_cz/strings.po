@@ -1958,3 +1958,31 @@ msgstr "Výstup nabídky Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 bitů (experimentální)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Profil TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Špičkový jas (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Úroveň černé (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Barevný gamut TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Nenastaveno"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Nastavit profil TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

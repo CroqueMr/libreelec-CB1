@@ -1958,3 +1958,31 @@ msgstr "Putanga tahua Kodi"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 moka (whakamātautau)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Kōtaha TV"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Tīahoaho tihi (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Taumata pango (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Awhe tae TV"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Kāore i tautuhia"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Tautuhi kōtaha TV"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"

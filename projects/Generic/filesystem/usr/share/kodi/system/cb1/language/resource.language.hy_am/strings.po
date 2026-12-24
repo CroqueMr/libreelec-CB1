@@ -1958,3 +1958,31 @@ msgstr "Kodi-ի ընտրացանկի ելք"
 msgctxt "#43921"
 msgid "Dolby Vision LLDV 4:2:2 12-bit (Experimental)"
 msgstr "Dolby Vision LLDV 4:2:2 12 բիթ (փորձնական)"
+
+msgctxt "#43877"
+msgid "TV profile"
+msgstr "Հեռուստացույցի պրոֆիլ"
+
+msgctxt "#43880"
+msgid "Peak luminance (nits)"
+msgstr "Առավելագույն լուսատվություն (nits)"
+
+msgctxt "#43881"
+msgid "Black level (nits)"
+msgstr "Սևի մակարդակ (nits)"
+
+msgctxt "#43882"
+msgid "Target gamut"
+msgstr "Հեռուստացույցի գունային տիրույթ"
+
+msgctxt "#43883"
+msgid "Not configured"
+msgstr "Սահմանված չէ"
+
+msgctxt "#43884"
+msgid "Edit TV profile"
+msgstr "Կարգավորել հեռուստացույցի պրոֆիլը"
+
+msgctxt "#43923"
+msgid "Display EDID"
+msgstr "Dolby Vision EDID"
