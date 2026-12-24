@@ -35,6 +35,7 @@ int main(int argc, char** argv)
     av_force_cpu_flags(0);
   CAEStreamParser parser;
   parser.SetDialnorm(enabled('d'), enabled('p'), enabled('t'), enabled('s'));
+  parser.SetAtmosDialnorm(enabled('a'));
   parser.SetCoreOnly(enabled('c'));
   uint8_t* packet = nullptr;
   unsigned int packetSize = 0;
@@ -199,7 +200,7 @@ class PassthroughDialnorm(unittest.TestCase):
         return result.stdout
 
     def encode(self, codec, rate, layout, dialnorm=None):
-        command = ['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i',
+        command = ['ffmpeg', '-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
                    f'anullsrc=r={rate}:cl={layout}', '-t', '0.15', '-strict', '-2',
                    '-c:a', codec, '-b:a', '384k']
         if dialnorm is not None:
@@ -218,12 +219,14 @@ class PassthroughDialnorm(unittest.TestCase):
                     position = field if codec == 'ac3' else 45
                     self.assertTrue(disabled and len(disabled) == len(actual))
                     self.assertEqual(disabled, original[:len(disabled)])
+                    self.assertEqual(self.parse(original, 'a'), disabled)
+                    self.assertEqual(self.parse(original, 'da'), actual)
                     self.assertEqual(getbits(disabled, position, 5), 27)
                     self.assertEqual(getbits(actual, position, 5), 31)
                     self.assertEqual(self.parse(actual * 2, 'd')[:len(actual)], actual)
                     changed = self.root / 'changed.bin'
                     changed.write_bytes(actual)
-                    result = subprocess.run(['ffmpeg', '-v', 'error', '-xerror', '-err_detect',
+                    result = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-xerror', '-err_detect',
                                              'crccheck+explode', '-f', codec, '-i', changed,
                                              '-f', 'null', '-'], capture_output=True)
                     self.assertEqual(result.returncode, 0, result.stderr.decode())
@@ -249,6 +252,35 @@ class PassthroughDialnorm(unittest.TestCase):
         corrupt = bytearray(plain)
         corrupt[-1] ^= 1
         self.assertTrue(self.parse(bytes(corrupt) * 3, 'd').startswith(corrupt))
+
+    def test_atmos_opt_in_neutralizes_only_the_independent_substream(self):
+        primary = eac3_header(joc=True)
+        dependent = bytearray(eac3_header(stream_type=1))
+        putbits(dependent, 50, 1, 1)  # Final dependent substream.
+        dependent = seal_eac3(dependent)
+        neutral = bytearray(primary)
+        putbits(neutral, 45, 5, 31)
+        neutral = seal_eac3(neutral)
+        group = primary + dependent
+        expected = neutral + dependent
+        for chunk in (19, 67, 512):
+            with self.subTest(chunk=chunk):
+                self.assertEqual(self.parse(group * 3, 'r', chunk), group * 3)
+                self.assertEqual(self.parse(group * 3, 'dr', chunk), group * 3)
+                self.assertEqual(self.parse(group * 3, 'ar', chunk), expected * 3)
+                self.assertEqual(self.parse(group * 3, 'apr', chunk), expected * 3)
+                self.assertEqual(self.parse(expected * 3, 'ar', chunk), expected * 3)
+                damaged = group[:-1] + bytes([group[-1] ^ 1])
+                self.assertEqual(self.parse(damaged * 3, 'apr', chunk), damaged * 3)
+
+        plain = eac3_header()
+        self.assertEqual(self.parse(plain * 3, 'ar'), self.parse(plain * 3, 'r'))
+        neutral_plain = bytearray(plain)
+        putbits(neutral_plain, 45, 5, 31)
+        stream = primary + plain * 3
+        original = self.parse(stream, 'r')
+        self.assertEqual(self.parse(stream, 'ar'),
+                         (neutral + seal_eac3(neutral_plain) * 3)[:len(original)])
 
     def test_joc_detection_survives_setting_refreshes(self):
         plain = eac3_header()
@@ -376,6 +408,7 @@ class PassthroughDialnorm(unittest.TestCase):
                     original = self.parse(seal_eac3(frame) * 8)
                     self.assertTrue(original)
                     self.assertEqual(self.parse(seal_eac3(frame) * 8, 'd'), original)
+                    self.assertEqual(self.parse(seal_eac3(frame) * 8, 'da'), original)
 
     def test_truehd_atmos_only_with_repaired_major_crc(self):
         standard = truehd_major(False)
@@ -385,6 +418,8 @@ class PassthroughDialnorm(unittest.TestCase):
         self.assertEqual(self.parse(standard * 2, 't'), standard * 2)
         self.assertEqual(self.parse(atmos * 2), atmos * 2)
         self.assertEqual(self.parse(atmos * 2, 't'), seal_truehd(expected) * 2)
+        self.assertEqual(self.parse(atmos * 2, 'a'), atmos * 2)
+        self.assertEqual(self.parse(atmos * 2, 'ta'), seal_truehd(expected) * 2)
         self.assertEqual(self.parse(seal_truehd(expected) * 2, 't'), seal_truehd(expected) * 2)
 
     def test_truehd_preserves_evolution_and_retains_fragmented_sync(self):
@@ -433,6 +468,8 @@ class PassthroughDialnorm(unittest.TestCase):
                 original = self.parse(core * 4)
                 self.assertTrue(original)
                 self.assertEqual(self.parse(core * 4, 's'), expected * (len(original) // size))
+                self.assertEqual(self.parse(core * 4, 'a'), original)
+                self.assertEqual(self.parse(core * 4, 'sa'), self.parse(core * 4, 's'))
 
     def test_dts_core_and_exss_with_crc(self):
         data = self.encode('dca', 48000, 'stereo')
