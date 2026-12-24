@@ -758,7 +758,7 @@
     "tests/cb1/test_playback_stall_diagnostics.py": "76012dc32ef1492668700b12d002a7adb4ea5e7259677be09e3ca419fabcf52f",
     "tests/cb1/test_player_columns_contract.py": "2dd1d27a324a62b76c0a07140b815003a208c54bbc38b1809277d1d62c7d9c06",
     "tests/cb1/test_presented_capture_owner.py": "f555e41a707094122f7a3ae5922ff3d4a509a1dd54e9b6817872faa41361090d",
-    "tests/cb1/test_print_screen_sdr.py": "bc60a2f7b435972f8a4ebec3221951fef91ed43a5c2c4fd6f950c0788eb2bf35",
+    "tests/cb1/test_print_screen_sdr.py": "cfe0e9662de4ad16d2a1890d0ac4308f76c4dc08658ceb61591c205a9f71c81d",
     "tests/cb1/test_private_generated_admission.py": "cb0f58e9968c502f2758a86b6f4885b002ee239739e019a986a318e2cadbc18c",
     "tests/cb1/test_process_info_audio_labels.py": "f31cf9c407ddcc119cdd4ce6ec1c2c5c7510f0fe2d5852405251d9283ce84318",
     "tests/cb1/test_process_info_metadata.py": "2f26eaee5c75a3bba1732653176e25b8fa51f01ef7e9c4fed46d5540cd2c188e",

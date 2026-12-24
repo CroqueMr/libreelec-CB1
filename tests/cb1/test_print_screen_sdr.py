@@ -17,6 +17,7 @@ class PrintScreen(unittest.TestCase):
         program = r'''
 #include "rendering/capture/CaptureConvert.h"
 #include "rendering/capture/CaptureTypes.h"
+#include "rendering/capture/StudioReferenceCarrier.h"
 #include <cassert>
 #include <cmath>
 #include <cstring>
@@ -63,7 +64,7 @@ struct CPicture {
   }
 };
 unsigned int CaptureXbFormat(AVPixelFormat format) XFORMAT
-void WriteCapture(const CaptureResult& result, const std::string& filename, bool displaySDR) WRITER
+void WriteCapture(CaptureResult result, const std::string& filename, bool displaySDR) WRITER
 static double PQ(double nits) {
   const auto n=std::pow(nits/10000.0,2610.0/16384.0);
   return std::pow((3424.0/4096+(2413.0/128)*n)/(1+(2392.0/128)*n),2523.0/32);
@@ -118,7 +119,7 @@ int main() {
     WriteCapture(input,"print.png",true);
     assert(CPicture::transfer==AVCOL_TRC_IEC61966_2_1 &&
            CPicture::primaries==AVCOL_PRI_BT709 && CPicture::range==AVCOL_RANGE_JPEG);
-    assert(CPicture::format==(format==AV_PIX_FMT_RGBA ? XB_FMT_A8R8G8B8 : XB_FMT_RGBA16));
+    assert(CPicture::format==XB_FMT_RGBA16);
     assert(CPicture::top[0]<500 && CPicture::top[1]>CPicture::top[0]);
     assert(CPicture::bottom[3]<CPicture::top[3]); // signed, padded input stays upright
     assert(CPicture::top[2]>32000 && CPicture::top[3]>39000); // 50 and 100 nit patches
@@ -147,13 +148,28 @@ int main() {
   WriteCapture(native,"native-pair.png",false);
   assert(CPicture::transfer==AVCOL_TRC_SMPTE2084 && CPicture::top[3]==std::lround(PQ(100)*65535));
   native.colorEncodingVerified=false;
+  const int verifiedWrites=CPicture::calls;
   WriteCapture(native,"unverified.png",true);
-  assert(CPicture::transfer==AVCOL_TRC_SMPTE2084 && CPicture::top[3]==std::lround(PQ(100)*65535));
+  assert(CPicture::calls==verifiedWrites);
   native.colorEncodingVerified=true;
   native.content=CaptureContent::VIDEO;
   WriteCapture(native,"video.png",true);
   assert(CPicture::transfer==AVCOL_TRC_SMPTE2084 && CPicture::top[3]==std::lround(PQ(100)*65535));
   native.content=CaptureContent::COMPOSITE;
+  CaptureResult carrier;
+  carrier.width=16;carrier.height=8;carrier.stride=-64;carrier.format=AV_PIX_FMT_RGBA;
+  carrier.color={AVCOL_PRI_BT2020,AVCOL_TRC_SMPTE2084,AVCOL_RANGE_JPEG};
+  carrier.colorEncodingVerified=false;
+  carrier.referenceCarrier.pending=true;
+  carrier.referenceCarrier.decode={1,0,0,0,1,1,0,-.5f,1,0,1,-.5f};
+  carrier.referenceCarrier.linear={1,0,0,0,1,0,0,0,1};
+  auto bytes=std::make_unique<uint8_t[]>(16*8*4);
+  const uint8_t sample[]={128,32,0,255,128,192,0,255};
+  for(unsigned i=0;i<16*8*4;i+=8)std::memcpy(bytes.get()+i,sample,8);
+  carrier.pixels=std::make_shared<CHeapCapturePixels>(std::move(bytes));
+  WriteCapture(carrier,"deferred.png",true);
+  assert(CPicture::transfer==AVCOL_TRC_IEC61966_2_1 && CPicture::format==XB_FMT_RGBA16);
+  assert(CPicture::top[1]>CPicture::top[0] && carrier.referenceCarrier.pending);
   native.color={AVCOL_PRI_BT709,AVCOL_TRC_IEC61966_2_1,AVCOL_RANGE_JPEG};
   WriteCapture(native,"sdr.png",true);
   assert(CPicture::transfer==AVCOL_TRC_IEC61966_2_1 && CPicture::top[3]==std::lround(PQ(100)*65535));
@@ -173,7 +189,7 @@ int main() {
                 "c++", "-std=c++20", "-I" + str(root), "-I" + str(TREE / "xbmc"),
                 "-I" + prefix + "/include", str(root / "test.cpp"),
                 str(TREE / "xbmc/rendering/capture/CaptureConvert.cpp"), "-L" + prefix + "/lib",
-                "-lavutil", "-lswscale", "-o", str(binary),
+                "-lavutil", "-lswscale", "-pthread", "-o", str(binary),
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)
