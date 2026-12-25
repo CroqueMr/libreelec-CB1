@@ -42,17 +42,21 @@ struct intel_crtc_state {
     struct { bool active; } hw;
     struct { struct {struct hdmi_avi_infoframe avi;} avi; struct {struct hdmi_drm_infoframe drm;} drm; } infoframes;
     int pipe_bpp, output_format;
-    bool update_pipe;
+    bool update_pipe, limited_color_range;
 };
 #define to_intel_crtc_state(state) ((struct intel_crtc_state *)(state))
 static bool intel_crtc_needs_fastset(const struct intel_crtc_state *state) { return state->update_pipe; }
 enum { PIXEL_ENCODING_RGB, PIXEL_ENCODING_YCBCR444, PIXEL_ENCODING_YCBCR422, PIXEL_ENCODING_YCBCR420 };
+enum { COLOR_SPACE_UNKNOWN, COLOR_SPACE_SRGB, COLOR_SPACE_SRGB_LIMITED,
+       COLOR_SPACE_YCBCR601, COLOR_SPACE_YCBCR601_LIMITED, COLOR_SPACE_YCBCR709,
+       COLOR_SPACE_YCBCR709_LIMITED, COLOR_SPACE_2020_RGB_LIMITEDRANGE };
 enum { COLOR_DEPTH_666, COLOR_DEPTH_888, COLOR_DEPTH_101010, COLOR_DEPTH_121212, COLOR_DEPTH_161616 };
-struct dc_info_packet { bool valid; int hb0, hb2; u8 sb[32]; };
-struct encoder_info_frame { struct dc_info_packet avi, hdrsmd; };
+struct dc_info_packet { bool valid; int hb0, hb2; u8 sb[32]; int hb1, hb3; };
+struct encoder_info_frame { struct dc_info_packet avi, hdrsmd, vsc; };
 struct dc_stream_state {
     struct {int pixel_encoding, display_color_depth;} timing;
-    int signal;
+    int signal, output_color_space;
+    bool use_vsc_sdp_for_colorimetry;
     bool dv_low_latency, dv_native_lldv;
 };
 struct pipe_ctx { struct dc_stream_state *stream; struct {struct encoder_info_frame encoder_info_frame;} stream_res; };
@@ -91,7 +95,7 @@ u32 amd_sample(int mode, int format)
     struct dc_stream_state stream = {.timing = {PIXEL_ENCODING_RGB, COLOR_DEPTH_888}, .signal = 1};
     struct pipe_ctx pipe = {.stream = &stream};
     struct encoder_info_frame *frames = &pipe.stream_res.encoder_info_frame;
-    frames->avi = (struct dc_info_packet){true, 0x82, 13, {0, format << 5, 0xc0, 0x60, 16, 0}};
+    frames->avi = (struct dc_info_packet){.valid=true, .hb0=0x82, .hb2=13, .sb={0, format << 5, 0xc0, 0x60, 16, 0}};
     if (mode == 0) frames->avi.valid = false;
     if (mode == 1) stream.dv_low_latency = true;
     if (mode == 2) {
@@ -105,6 +109,39 @@ u32 amd_sample(int mode, int format)
         frames->hdrsmd.valid = true;
         frames->hdrsmd.sb[1] = 3;
     }
+    return dm_pipe_output(&pipe);
+}
+u32 intel_dp_sample(int format, bool limited)
+{
+    struct intel_crtc_state pipe = {.hw.active=true, .pipe_bpp=30,
+        .output_format=format, .limited_color_range=limited, .uapi.active=true};
+    struct drm_connector connector = {.status=connector_status_connected,
+        .connector_type=DRM_MODE_CONNECTOR_DisplayPort};
+    struct intel_crtc crtc = {.base.state=&pipe.uapi};
+    struct drm_connector_state state = {.connector=&connector,.crtc=&crtc.base};
+    connector.state = &state;
+    return intel_connector_output_state(&state);
+}
+u32 amd_dp_sample(int mode)
+{
+    struct dc_stream_state stream = {.timing={PIXEL_ENCODING_RGB,COLOR_DEPTH_101010},
+        .signal=2, .output_color_space=COLOR_SPACE_SRGB};
+    struct pipe_ctx pipe = {.stream=&stream};
+    struct dc_info_packet *vsc = &pipe.stream_res.encoder_info_frame.vsc;
+    if (mode == 1) stream.output_color_space=COLOR_SPACE_SRGB_LIMITED;
+    if (mode == 2) {
+        stream.timing.pixel_encoding=PIXEL_ENCODING_YCBCR444;
+        stream.output_color_space=COLOR_SPACE_YCBCR709;
+    }
+    if ((mode >= 3 && mode <= 6) || mode == 8) {
+        stream.use_vsc_sdp_for_colorimetry=true;
+        *vsc=(struct dc_info_packet){.valid=true,.hb1=7,.hb2=5,.hb3=0x13};
+        vsc->sb[17]=mode == 3 ? 0x82 : 2;
+        if (mode == 5) vsc->valid=false;
+        if (mode == 6) vsc->hb2=2;
+        if (mode == 8) vsc->hb2=7;
+    }
+    if (mode == 7) stream.output_color_space=COLOR_SPACE_2020_RGB_LIMITEDRANGE;
     return dm_pipe_output(&pipe);
 }
 int active_steps(void)
@@ -178,11 +215,25 @@ using namespace KODI::WINDOWING::GBM;
 extern "C" uint32_t intel_sample(int, int, bool);
 extern "C" uint32_t amd_sample(int, int);
 extern "C" int active_steps();
+extern "C" uint32_t intel_dp_sample(int, bool);
+extern "C" uint32_t amd_dp_sample(int);
 extern "C" int intel_steps(int);
 int main()
 {
   assert(active_steps() == 0);
   assert(intel_steps(10) == 0 && intel_steps(11) == 0);
+  const auto full = DecodeOutput(intel_dp_sample(0, false));
+  const auto limited = DecodeOutput(intel_dp_sample(0, true));
+  const auto ycbcr = DecodeOutput(intel_dp_sample(2, false));
+  assert(full.range == 2 && limited.range == 1 && ycbcr.range == 1);
+  assert(!full.hdmi && !full.readBack && !full.space && !full.eotf && full.bits == 10);
+  const unsigned expected[] = {2,1,1,1,2,0,0,0,2};
+  for (int i = 0; i < 9; ++i)
+  {
+    const auto sample = DecodeOutput(amd_dp_sample(i));
+    assert(sample.range == expected[i]);
+    assert(!sample.hdmi && !sample.readBack && !sample.space && !sample.eotf && sample.bits == 10);
+  }
   OutputSample out;
   out.request = HdrRequest(0, false);
   for (int pass = 0; pass < 100; ++pass)
