@@ -97,7 +97,7 @@ movies, extracted frames and private oracle fixtures are not release inputs.
 
 For regression checks, use the matched-source preparation in
 `.github/scripts/prepare-test-sources.sh` or set the dependency/source paths consumed
-by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/b6dc6f4a8afbe438d33af79cea9f1aeb5aa2f7f8/docs/BUILD.md).
+by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/77cd995260bd5b2c3317e33bc63f23699948ee51/docs/BUILD.md).
 Hardware-dependent checks require the corresponding GPU and display route.
 The CI preparation exports the matching Kodi archive as `KODI_UPSTREAM_ARCHIVE`;
 native display tests also require the host libdrm development headers.
