@@ -479,7 +479,7 @@
     "tests/cb1/dtm_abi_legacy.c": "d067c63de61049bdcc1aae5655c7d60018fa1cb4a0538c2326ce39d8edd251fc",
     "tests/cb1/dtm_dv_analysis_equivalence.c": "f5b8d161b702c42d858ed8d6ac38885513d31dc59c722419e94c4d246f3d0c40",
     "tests/cb1/dtm_dv_compact_quality.c": "569cfdc7dfe857a7f0fd35a482b0c4014edffb40763312082c2a3c4bece0881a",
-    "tests/cb1/dtm_dv_master_curve.c": "08300f17c2b575e00946d2be0c212bed75b8b33ee83094e3b3521e22c843d2ae",
+    "tests/cb1/dtm_dv_master_curve.c": "d2dcf2a37ce7ca55ee093aedad3d1fb50ee899fe970698a2fa6cad5c9780951c",
     "tests/cb1/dtm_dv_readback.h": "0bec6f6d83fe221215a1d78d38eec8d41818f89c08e66b342e62736686f21c37",
     "tests/cb1/dtm_dv_reference_el_oracle.c": "41d112fb37db2b1af789d709f9784772a7c03f62a90b9c807929932a52b6d150",
     "tests/cb1/dtm_dv_reference_engine.c": "aa0073c768bc46ac5117b421de64859c2e50ee1e71afcb8d34e2ad2b74de6bd8",
