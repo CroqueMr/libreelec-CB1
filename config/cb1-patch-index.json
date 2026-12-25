@@ -186,13 +186,6 @@
       "drivers/net/wireless/mediatek/mt76/mt792x.h": "Keep the active MT7925 association owner on the shared PHY."
     }
   },
-  "projects/Generic/patches/linux/0105-drm-i915-dip-write-header-last.patch": {
-    "summary": "Backport Linux 05a8c5ba73a4 to write Intel display packet headers last",
-    "component": "linux",
-    "files": {
-      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Program the complete DIP payload and ECC padding before the header on the shared i915 and Xe display path."
-    }
-  },
   "projects/Generic/patches/linux/linux-9900-00-drivers__gpu__drm__i915__display__intel_atomic.c.patch": {
     "summary": "Expose the validated Dolby Vision connector control",
     "component": "linux",
@@ -2775,7 +2768,7 @@
       "src/nvidia-modeset/src/nvkms-modeset.c": "Set and retire the pre-encoded RGB state at modeset."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0001-drm-i915-hdr10-xv36.patch": {
+  "projects/Generic/patches/linux/7.4/0001-drm-i915-hdr10-xv36.patch": {
     "owner": "admit direct 12-bit YCbCr 4:4:4 scanout for explicit HDR10 output on Intel HDMI.",
     "files": {
       "drivers/gpu/drm/i915/display/intel_atomic.c": "Accept the exact XV36 selector on HDMI only.",
@@ -2786,7 +2779,7 @@
       "drivers/gpu/drm/i915/display/skl_universal_plane.c": "Preserve the three original words on an unscaled XV36 plane."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0002-drm-amd-hdr10-ab48.patch": {
+  "projects/Generic/patches/linux/7.4/0002-drm-amd-hdr10-ab48.patch": {
     "owner": "guard pre-encoded 12-bit HDR10 4:4:4 on AMD DCN HDMI.",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c": "Treat the 12-bit YCbCr carrier as opaque on both modesets and flips.",
@@ -2810,7 +2803,7 @@
       "src/nvidia-modeset/src/nvkms-modeset.c": "Select the pre-encoded YCbCr path only for the AB48 contract."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0003-drm-cb1-output-state.patch": {
+  "projects/Generic/patches/linux/7.4/0003-drm-cb1-output-state.patch": {
     "owner": "Report the active display signal separately from Kodi output requests.",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Store the output property on the correct connector.",
@@ -2824,7 +2817,7 @@
       "include/drm/drm_cb1_output.h": "Define the versioned read-only output state and active commit guard."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0004-drm-i915-recheck-connected-hdmi.patch": {
+  "projects/Generic/patches/linux/7.4/0004-drm-i915-recheck-connected-hdmi.patch": {
     "owner": "Check active HDMI links after in-place EDID changes on Intel.",
     "files": {
       "drivers/gpu/drm/i915/display/intel_ddi.c": "Retire deferred checks when link recovery has run.",
@@ -2832,7 +2825,7 @@
       "drivers/gpu/drm/i915/display/intel_hotplug.c": "Coalesce EDID events and defer SCDC checks until hardware completion."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0005-drm-i915-restore-hdmi-scrambling.patch": {
+  "projects/Generic/patches/linux/7.4/0005-drm-i915-restore-hdmi-scrambling.patch": {
     "owner": "Restore high-rate Intel HDMI after a receiver briefly reports reduced capabilities.",
     "files": {
       "drivers/gpu/drm/i915/display/intel_ddi.c": "Skip premature resets and recover an unscrambled source after hardware completion.",
@@ -2840,13 +2833,13 @@
       "drivers/gpu/drm/i915/display/intel_hdmi.h": "Expose the HDMI capability check to the hotplug handler."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0006-drm-i915-hdr10-422-legacy.patch": {
+  "projects/Generic/patches/linux/7.4/0006-drm-i915-hdr10-422-legacy.patch": {
     "owner": "Allow manual packed HDR10 on native Intel HDMI with static HDR metadata.",
     "files": {
       "drivers/gpu/drm/i915/display/intel_hdmi.c": "Use the HDR metadata gate for packed 4:2:2 and keep the 4:4:4 generation limits."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0007-drm-amd-hdr10-422-manual.patch": {
+  "projects/Generic/patches/linux/7.4/0007-drm-amd-hdr10-422-manual.patch": {
     "owner": "Expose explicit HDR10 4:2:2 on native AMD HDMI independently of DV.",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Attach only the exact 10-bit and 12-bit modes and Off, without changing Auto."
@@ -2876,11 +2869,88 @@
       "src/nvidia-modeset/src/nvkms.c": "Sample depth, colour format and range within the same active head query."
     }
   },
-  "projects/Generic/patches/linux/7.4-rc4/0008-drm-cb1-displayport-range.patch": {
+  "projects/Generic/patches/linux/7.4/0008-drm-cb1-displayport-range.patch": {
     "owner": "Report programmed DisplayPort quantization range.",
     "files": {
       "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Read the selected VSC or explicit legacy MSA range.",
       "drivers/gpu/drm/i915/display/intel_atomic.c": "Report programmed RGB range and limited YCbCr for DP."
+    }
+  },
+  "packages/linux/patches/default/0062-imon-pad-ignore-diagonal.patch": {
+    "summary": "Ignore diagonal iMON pad reports.",
+    "component": "linux",
+    "files": {
+      "drivers/media/rc/imon.c": "Restrict the iMON directional input events."
+    }
+  },
+  "packages/linux/patches/default/9900-i915-10bit-hack.patch": {
+    "summary": "Retain 10-bit Intel HDMI output for high bitrate audio.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Keep the existing HDMI 10-bit selection workaround."
+    }
+  },
+  "packages/linux/patches/default/9901-pm-disable-async-suspend-resume-by-default.patch": {
+    "summary": "Disable asynchronous suspend/resume by default.",
+    "component": "linux",
+    "files": {
+      "kernel/power/main.c": "Retain the LibreELEC default for asynchronous power management."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9985-amd-current-stream-diagnostics.patch": {
+    "summary": "Expose the selected AMD CRTC stream format.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_debugfs.c": "Report the active stream encoding and depth in debugfs."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9987-lldv-packed-422-12.patch": {
+    "summary": "Offer guarded packed 12-bit LLDV on qualifying Intel and AMD HDMI links.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Validate the selected stream and packed carrier.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Admit the 12-bit packed mode.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.h": "Define the packed format selector.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Validate the Intel sink, clock and carrier.",
+      "include/drm/drm_dvbridge_edid.h": "Expose the Dolby EDID capability."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9989-amd-sdr-rgb-depth.patch": {
+    "summary": "Validate exact AMD SDR RGB link depths.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Track the selected SDR depth.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Check the requested and negotiated RGB stream.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Expose the explicit SDR RGB modes."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9991-intel-sdr-hdmi-format.patch": {
+    "summary": "Validate native Intel HDMI SDR encoding and depth.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_atomic.c": "Expose/validate the SDR format property.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Track the requested SDR format.",
+      "drivers/gpu/drm/i915/display/intel_hdmi.c": "Select the exact SDR link format."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9992-amd-sdr-ycbcr-formats.patch": {
+    "summary": "Validate explicit SDR HDMI encoding and depth on AMD.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h": "Declare the SDR formats.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c": "Apply and validate the selected SDR link format.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_dv.c": "Expose the modes and capability guards.",
+      "drivers/gpu/drm/amd/display/amdgpu_dm/tests/amdgpu_dm_connector_test.c": "Exercise the SDR format selection."
+    }
+  },
+  "projects/Generic/patches/linux/linux-9999-intel-hdmi-link-confirmation.patch": {
+    "summary": "Keep HPD retry deadlines and confirm Intel HDMI link state.",
+    "component": "linux",
+    "files": {
+      "drivers/gpu/drm/i915/display/intel_ddi.c": "Confirm the link and recover when necessary.",
+      "drivers/gpu/drm/i915/display/intel_display_core.h": "Track the recovery state.",
+      "drivers/gpu/drm/i915/display/intel_display_types.h": "Keep the output state needed for link confirmation.",
+      "drivers/gpu/drm/i915/display/intel_hotplug.c": "Preserve HPD retry scheduling."
     }
   }
 }
