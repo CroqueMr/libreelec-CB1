@@ -330,8 +330,11 @@ int main(){Test t;
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
         rebind = body(text, "bool CDVBridgeGLES::RebindOutputSurface(")
         prefix = rebind[1:rebind.index("  GLint draw,")]
+        reset = body(text, "void CDVBridgeGLES::ResetPlayerLedCpu()")
         self.run_program(r'''
+#include <algorithm>
 #include <cassert>
+#include <vector>
 inline void ClearInheritedGLErrors() {}
 using EGLint=int;
 constexpr int EGL_DRAW=1,EGL_WIDTH=2,EGL_HEIGHT=3,EGL_NO_DISPLAY=0,EGL_NO_SURFACE=0;
@@ -341,6 +344,9 @@ bool eglQuerySurface(int,int,int attr,int* out){*out=attr==EGL_WIDTH?w:h;return 
 struct pl_opengl_wrap_params{int width=0,height=0;};
 struct Test {bool m_gl=true,m_pending=false,m_prepared=false;
  struct {void reset(){}} m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu() RESET
  bool run(){ PREFIX
  return output.width==w && output.height==h;
  }};
@@ -348,7 +354,7 @@ int main(){Test t;assert(t.run());w=2560;h=1440;assert(t.run());w=3840;h=2160;as
  w=0;assert(!t.run());w=1921;assert(!t.run());w=1920;h=0;assert(!t.run());
  h=1080;valid=false;assert(!t.run());valid=true;surface=0;assert(!t.run());
  surface=1;display=0;assert(!t.run());}
-'''.replace("PREFIX", prefix))
+'''.replace("PREFIX", prefix).replace("RESET", reset))
 
     def test_native_carrier_pack_accepts_current_target_and_rejects_stale_target(self):
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()

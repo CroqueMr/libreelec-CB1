@@ -739,11 +739,11 @@ int main(void)
     test_src.color.hdr.max_luma=test_dst.color.hdr.max_luma=10000;
     struct pl_cb1_luminance_curve test_curve={.processing=&profile.processing};
     struct pl_render_params test_params=pl_render_default_params;test_params.peak_detect_params=NULL;test_params.dither_params=NULL;
-    float before[4],after[4];assert(render_video_retry(r,&test_src,&test_dst,&test_params,&test_curve));
+    float before[4],after[4];assert(render_video_retry(r,&test_src,&test_dst,&test_params,&test_curve,NULL));
     reference_read(gpu,test_out,0,0,1,1,before);
     dvbridge_renderer_begin_studio_peak(r,&id);assert(r->studio_peak);
     reject_studio_probe=true;
-    assert(render_video_retry(r,&test_src,&test_dst,&test_params,&test_curve));reference_read(gpu,test_out,0,0,1,1,after);
+    assert(render_video_retry(r,&test_src,&test_dst,&test_params,&test_curve,NULL));reference_read(gpu,test_out,0,0,1,1,after);
     assert(r->studio_peak_failed && !r->studio_peak);
     for(int c=0;c<4;c++)assert(fabsf(before[c]-after[c])<1e-6f);
     dvbridge_renderer_begin_studio_peak(r,&id);assert(!r->studio_peak);
@@ -768,7 +768,7 @@ int main(void)
         const bool limit=step==1 || step==2;
         expansion.hdr_mapping.dynamic.limit_highlights=limit;
         expansion.hdr_mapping.dynamic.strength=step==2 ? 0 : 1;
-        assert(render_video_retry(r,&test_src,&test_dst,&test_params,&expansion));
+        assert(render_video_retry(r,&test_src,&test_dst,&test_params,&expansion,NULL));
         float gray[4],red[4];
         reference_read(gpu,test_out,2,2,1,1,gray);
         reference_read(gpu,test_out,12,2,1,1,red);

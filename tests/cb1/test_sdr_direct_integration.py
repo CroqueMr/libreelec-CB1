@@ -31,6 +31,7 @@ class SDRDirectIntegration(unittest.TestCase):
             'void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)',
             'std::shared_ptr<KODI::RENDERING::CAPTURE::CaptureRequest> CDVBridgeGLES::StudioPeakAttempt() const',
             'bool CDVBridgeGLES::PlayerLedCpuPending() const',
+            'void CDVBridgeGLES::ResetPlayerLedCpu()',
             'bool CDVBridgeGLES::ResolveHDR10(bool limited, bool packed422)',
             'bool CDVBridgeGLES::Presented(bool success, const Submission& submission, bool pagePending)',
             'void CDVBridgeGLES::PreparedAudit(std::string_view sdr)')
