@@ -57,7 +57,7 @@ class VegaMTransport(unittest.TestCase):
 #include <string.h>
 @@ENUM@@
 enum { SURFACE_PIXEL_FORMAT_GRPH_RGB565, SURFACE_PIXEL_FORMAT_GRPH_ARGB8888,
- SURFACE_PIXEL_FORMAT_GRPH_ABGR8888, SURFACE_PIXEL_FORMAT_GRPH_ARGB2101010,
+ SURFACE_PIXEL_FORMAT_GRPH_ABGR8888, SURFACE_PIXEL_FORMAT_GRPH_RGBA8888, SURFACE_PIXEL_FORMAT_GRPH_ARGB2101010,
  SURFACE_PIXEL_FORMAT_GRPH_ABGR2101010, SURFACE_PIXEL_FORMAT_GRPH_ARGB16161616,
  SURFACE_PIXEL_FORMAT_GRPH_ABGR16161616, SURFACE_PIXEL_FORMAT_GRPH_ABGR16161616F };
 enum { TF_TYPE_PREDEFINED, TF_TYPE_BYPASS, TF_TYPE_DISTRIBUTED_POINTS };
@@ -114,6 +114,10 @@ int main(void) {
  struct set_input_transfer_func_params params={&ipp,&stream,&plane};
  assert(dce110_set_input_transfer_func(&params));
  assert(prescale_bypass==0 && lut_bypass==1 && lut_writes==0);
+ plane.format=SURFACE_PIXEL_FORMAT_GRPH_RGBA8888;
+ assert(dce110_set_input_transfer_func(&params));
+ assert(prescale_bypass==0 && prescale_scale==0x2020 && lut_bypass==1 && lut_writes==0);
+ plane.format=SURFACE_PIXEL_FORMAT_GRPH_ARGB8888;
  stream.dv_standard=true;
  lut_bypass=0; prescale_bypass=0;
  assert(dce110_set_input_transfer_func(&params));
