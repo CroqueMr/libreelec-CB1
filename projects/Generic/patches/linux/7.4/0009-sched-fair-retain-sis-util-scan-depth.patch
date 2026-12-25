@@ -1,0 +1,33 @@
+From 98a32cdd1368a70ca797d276c0f9d7792cd1f131 Mon Sep 17 00:00:00 2001
+From: CroqueMr <charlesdebou@gmail.com>
+Date: Fri, 25 Dec 2026 21:14:39 +0100
+Subject: [PATCH] sched/fair: retain previous SIS_UTIL scan depth on Generic
+
+Restore the previous idle CPU scan budget on the Generic x86 playback
+platform. Linux 7.4 expanded the budget for small LLC domains in
+c8d7d8951baa (sched/fair: Expand SIS_UTIL scan depth for small LLC
+system). The N100 playback regression is reproducible with SIS_UTIL
+disabled on RC4 and occurs under sustained FEL HDR10 processing.
+Keep the rest of the scheduler and driver fixes intact.
+---
+ kernel/sched/fair.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 96e6a3b..4c4f957 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -12937,9 +12937,8 @@ static void update_idle_cpu_scan(struct lb_env *env,
+ 	y = SCHED_CAPACITY_SCALE - tmp;
+ 
+ 	/* equation [2] */
+-	y *= max(llc_weight, 32);
++	y *= llc_weight;
+ 	do_div(y, SCHED_CAPACITY_SCALE);
+-	y = min_t(u64, y, llc_weight);
+ 	if ((int)y != sd_share->nr_idle_scan)
+ 		WRITE_ONCE(sd_share->nr_idle_scan, (int)y);
+ }
+-- 
+2.43.0
+

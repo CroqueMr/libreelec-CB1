@@ -19,7 +19,7 @@
     ".github/workflows/cb1-source-checks.yml": "115e3b2c8775a5056d617fd74d011c611bb94a72e23859e25e1b2ef66e1fce51",
     "CB1/tests/gui_coverage_alpha.cpp": "f0e2113976cffe282fec7ce527ae09c8c7f0a45ee8f5979978ba682f36f5470e",
     "CB1/tests/gui_final_hdr10.cpp": "1d7820275d5317a80cd778cc765c5dcc00212a115af00b644f786fff109c2b4e",
-    "config/cb1-patch-index.json": "0a212e869dec717cca36e46a96f69d3aebb6a6a5f17d893babbd08fc41189238",
+    "config/cb1-patch-index.json": "8a72f331ff2b79f454bb819df04026217ebb5c8191a2ac06b7bcab887e659294",
     "README.md": "a5623c7e4b1e5c247d1f6f4fafd8b48d3a3334aa81b65929ab98aa23904df3b1",
     "config/cb1-release/R1.4.0/cb1-update-build.json": "04beb0261d2374deadc0f98f03882bfea8b41dfc35836430c7b139c93daae264",
     "config/cb1-release/R1.4.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
@@ -909,6 +909,8 @@
     "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0002-cb1-output-state.patch": "0e77b2f58cb603116d60d9db19abf4994c68f62127989dcb714000a742c04646",
     "tests/cb1/test_output_state.py": "4b0ea0cc45640fcd1e309f0636e762fba6951dc44baeea3dcc2a898c131383e7",
     "projects/Generic/patches/linux/7.4/0008-drm-cb1-displayport-range.patch": "9e43c9c8e03f5624ca637796e588f309ac5699fc07dcc05231ce6ebd41294295",
+    "projects/Generic/patches/linux/7.4/0009-sched-fair-retain-sis-util-scan-depth.patch": "c7769e7426257c9d8bfb0b0f420408ffa6773af5e5f765ae8b70eb5389650ba4",
+    "tests/cb1/test_sched_sis_util.py": "bc0be6a7ce145a94bfe3fef1d632410a3023da96c96be8968de45ecb4a5526bf",
     "tests/cb1/test_player_led_analyzer_receipt.py": "ea31ec697d4b81ff8fb86dbf2bd6208deb4a0c19f4a4c62019c9a725180843e2"
   },
   "staging": {

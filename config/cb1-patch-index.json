@@ -2876,6 +2876,13 @@
       "drivers/gpu/drm/i915/display/intel_atomic.c": "Report programmed RGB range and limited YCbCr for DP."
     }
   },
+  "projects/Generic/patches/linux/7.4/0009-sched-fair-retain-sis-util-scan-depth.patch": {
+    "summary": "Retain the verified Generic scheduler idle CPU scan budget.",
+    "component": "linux",
+    "files": {
+      "kernel/sched/fair.c": "Scale SIS_UTIL scanning to the actual LLC domain size."
+    }
+  },
   "packages/linux/patches/default/0062-imon-pad-ignore-diagonal.patch": {
     "summary": "Ignore diagonal iMON pad reports.",
     "component": "linux",
