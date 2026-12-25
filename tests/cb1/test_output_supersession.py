@@ -224,6 +224,9 @@ struct CDVBridgeGLES {
   bool Backpressured() const {return false;}
  };
  std::unique_ptr<CpuQueue> m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu() CPU_CLEAR_METHOD
  void* m_playerLedCpuDevice{};
  bool m_studioGpuSample{};
  bool PlayerLedCpuPending() const {assert(false);return false;}
@@ -765,6 +768,7 @@ int main(){
   program=program.replace('@USES_PACKED@',body(header,'bool UsesPacked422() const'))
   program=program.replace('@HAS_PACKED@',body(header,'bool NativePacked422() const'))
   program=program.replace('ACTUAL_RETIREMENT_STATUS',status_enum)
+  program=program.replace('CPU_CLEAR_METHOD',body(render,'void CDVBridgeGLES::ResetPlayerLedCpu()'))
   program=program.replace('LAYOUT_ENUM',body((engine/'src/dvbridge_gl_frame.h').read_text(), 'enum dvbridge_gl_layout'))
   program=program.replace('EL_SOURCE',body((engine/'src/cb1_master_reference.h').read_text(), 'struct cb1_master_el_source'))
   program=program.replace('__ACTUAL_BODY_0_END__',settings)

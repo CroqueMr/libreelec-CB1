@@ -454,7 +454,9 @@ int main(){
         source=(TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         reset=body(source,'void CDVBridgeGLES::Reset()')
         cancel=body(source,'void CDVBridgeGLES::Cancel()')
+        clear=body(source,'void CDVBridgeGLES::ResetPlayerLedCpu()')
         execute(r'''
+#include <algorithm>
 #include <cassert>
 #include <cstdint>
 inline void ClearInheritedGLErrors() {}
@@ -472,6 +474,9 @@ namespace DVBRIDGE {struct StreamTelemetry{static void ClearOutput(){}};}
 struct Context{void ClearNextHDR10AI(){}};
 struct Renderer{
  struct {void reset(){}} m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu() CPU_CLEAR_METHOD
  Context context;Context*m_context=&context;
  int m_hdr10plusGradedAnalysis=0;std::optional<int> m_hdr10plusCurveSource;bool m_hdr10plusGraded{};
  int m_hdr10plusAnalysis=1,m_renderer=0,m_pendingInfo=1,m_pendingHDR10Fallback=1;
@@ -506,7 +511,7 @@ int main(){
   assert(!r.m_pendingCurveId && !r.m_pendingCurveRevision && !r.m_pendingCurveTarget);
  }
 }
-'''.replace('RESET',reset).replace('CANCEL',cancel))
+'''.replace('RESET',reset).replace('CANCEL',cancel).replace('CPU_CLEAR_METHOD',clear))
 
     def test_hdr10_analysis_uses_repaired_presentation_pts_not_duplicate_decode_pts(self):
         source=body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/HwDecRender/RendererVAAPIGLES.cpp').read_text(),
