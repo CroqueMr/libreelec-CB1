@@ -45,4 +45,29 @@ int main()
   assert(active.get()["reason"]=="studio-disabled");
   q.SetAccess(true);assert(submit()["reason"]=="owner-busy");
   release.set_value();owner.join();
+
+  // A Remote button pressed during a Studio poll must execute exactly once.
+  auto poll=std::async(std::launch::async,submit);
+  for(int i=0;!q.HasPending()&&i<100;++i)std::this_thread::sleep_for(1ms);
+  assert(q.HasPending());
+  auto stop=std::async(std::launch::async,submit);
+  assert(stop.wait_for(15ms)==std::future_status::timeout);
+  q.Process();
+  assert(poll.get()["ok"]==true);
+  for(int i=0;!q.HasPending()&&i<100;++i)std::this_thread::sleep_for(1ms);
+  assert(q.HasPending());
+  q.Process();
+  assert(stop.get()["ok"]==true&&calls==3);
+  q.Process();assert(calls==3);
+
+  // Turning Studio off also cancels a second client waiting for admission.
+  poll=std::async(std::launch::async,submit);
+  for(int i=0;!q.HasPending()&&i<100;++i)std::this_thread::sleep_for(1ms);
+  assert(q.HasPending());
+  stop=std::async(std::launch::async,submit);
+  assert(stop.wait_for(15ms)==std::future_status::timeout);
+  q.SetAccess(false);q.SetAccess(true);
+  assert(poll.get()["reason"]=="studio-disabled");
+  assert(stop.get()["reason"]=="studio-disabled");
+  q.Process();assert(calls==3);
 }
