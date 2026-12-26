@@ -252,6 +252,83 @@ class CB1PresentationSyncTests(unittest.TestCase):
 """)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_gui_redraw_does_not_queue_the_same_pending_dv_picture(self):
+        # Exercise the shipped guard for both APIs. A new picture may reuse
+        # a slot after a seek or a stream switch. Its PTS alone is not a key.
+        binding = shipped('xbmc/cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h')
+        src = 'struct SourceBinding ' + body(binding, 'struct SourceBinding') + ';'
+        guards = []
+        for api in ('GL', 'GLES'):
+            code = shipped(f'xbmc/windowing/gbm/WinSystemGbm{api}Context.cpp')
+            render = body(code, f'bool CWinSystemGbm{api}Context::RenderDVBridge(')
+            begin = render.index('if (m_cb1PageSource.Valid()')
+            guards.append(render[begin:render.index('return true;', begin) + len('return true;')])
+        self.assertEqual(*guards)
+        self.assertRuns(src + r"""
+ struct Player {
+   int speed = 1;
+   bool paused = false;
+   int GetPlaySpeed() const { return speed; }
+   bool IsPausedPlayback() const { return paused; }
+ } player;
+ auto* capturePlayer = &player;
+ struct State { bool dv = true; bool Captured() const { return dv; } } m_dvState;
+ struct Capture {
+   std::vector<int> requests;
+   const auto& TakeActive(int) const { return requests; }
+ } service;
+ auto* capture = &service;
+ std::vector<int> compositeRequests;
+ struct Layer { SourceBinding binding; } layer{{10, 394, 5}};
+ bool async = true;
+ auto CB1AsyncPlayback = [&]{ return async; };
+ auto defer = [&](SourceBinding m_cb1PageSource) {
+   GUARD
+   return false;
+ };
+ const auto page = layer.binding;
+ assert(defer(page));
+ for (auto next : {SourceBinding{10,395,5}, SourceBinding{11,394,5}, SourceBinding{10,394,6}})
+   assert(!defer(next));
+ player.paused=true; assert(!defer(page)); player.paused=false;
+ player.speed=2; assert(!defer(page)); player.speed=1;
+ m_dvState.dv=false; assert(!defer(page)); m_dvState.dv=true;
+ async=false; assert(!defer(page)); async=true;
+ compositeRequests.push_back(1); assert(!defer(page)); compositeRequests.clear();
+ service.requests.push_back(1); assert(!defer(page)); service.requests.clear();
+ capture=nullptr; assert(defer(page));
+ layer.binding={}; assert(!defer({}));
+""".replace('GUARD', guards[0].replace('KODI::RENDERING::CAPTURE::CaptureContent::VIDEO', '1')))
+
+    def test_24p_player_info_does_not_skip_then_repeat_within_one_scanout(self):
+        # 7430U, Linux 7.4. The first draw can wake the CPU late in the same
+        # refresh. The next frame is due at the next refresh, even in a 1 ms MKV.
+        self.assertRuns(r"""
+ constexpr double period=1e6*1001/24000;
+ for(double age : {0., 7000., 23938., 33468., 38800.}){
+   for(int late : {0, 1}){
+     window={};window.gfx.refresh=24000./1001;window.gfx.latencyMs=82.49;
+     window.age=age;
+     CRenderManager r;r.m_fps=24000.f/1001;r.m_clockSync.m_enabled=true;
+     r.m_Queue[0].pts=16390999;
+     r.m_Queue[1].pts=16433000;
+     r.m_Queue[2].pts=16475000;
+     r.m_Queue[3].pts=16517000;
+     r.m_queued={1,2,3};
+     r.m_dvdClock.now=r.m_Queue[1].pts-82490+age+late*period;
+     r.PrepareNextRender();
+     assert(r.m_presentstep==PRESENT_FLIP && r.m_presentsource==1+late);
+     if (!late){
+       window.age=500;
+       r.m_dvdClock.now+=period-age+500;
+       r.m_presentstep=PRESENT_READY;
+       r.PrepareNextRender();
+       assert(r.m_presentstep==PRESENT_FLIP && r.m_presentsource==2);
+     }
+   }
+ }
+""")
+
     def test_matched_rate_shows_the_current_picture(self):
         # 24p on 24 Hz and 60p on 60 Hz: the shown picture starts with its audio.
         self.assertRuns(r'''
