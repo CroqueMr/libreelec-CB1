@@ -58,12 +58,16 @@ class ProcessInfoWordingTests(unittest.TestCase):
         # The first localizer belongs inside the generation block.
         end=dialog.index('    const auto& localizer=',end+1)
         code=dialog[start:end]
+        pq=body(dialog,'double PQNits(')
+        blocks=dialog[dialog.index('    SetProperty("DV.TransmittedBlocks"'):dialog.index('    SetProperty("DV.UnappliedBlocks"')]
         program=r'''
 #include "cores/VideoProcessingInfo.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include <fmt/format.h>
 #include <cassert>
+#include <cmath>
 #include <map>
+double PQNits(unsigned pq) @PQ@
 struct StringUtils {template<class... A> static std::string Format(const char* s,A... a){return fmt::format(fmt::runtime(s),a...);}};
 struct Localizer {std::string Get(int id)const{return std::to_string(id);}};
 struct Resources {Localizer GetLocalizeStrings()const{return {};}};
@@ -82,7 +86,7 @@ int main(){
  std::string m_processingProfileName;
  auto SetProperty=[&](const char* key,const std::string& value){p[key]=value;};
  auto refresh=[&]{const auto active=output.flags;const bool hdr10=false,metadata=false;
- @MODE_PROPERTIES@ CODE };
+ @BLOCKS@ @MODE_PROPERTIES@ CODE };
  output.flags=1;output.hdr10AI=true;output.effective=1;
  output.toneCurve="Cinema";
  output.aiModel="CB1-L1L3 0.1";output.aiBaseline={12,3079,1000};
@@ -92,7 +96,22 @@ int main(){
  assert(p["DV.ToneCurve"]=="Cinema");
  assert(p["DV.AIModel"]=="CB1-L1L3 0.1" && p["DV.BeforeAI"]=="12 | 3079 | 1000");
  assert(p["DV.AIL1"]=="15 | 3100 | 1100" && p["DV.OutputL1"]=="15 | 3100 | 1100");
- output.aiModel.clear();output.hdr10PlusDV=true;output.guidedSourceFields=6;refresh();
+ // Legacy encoding also carries generated metadata. Never claim these levels came from the file.
+ output.authoredLegacy=true;
+ output.aiModel.clear();output.hdr10PlusDV=true;output.guidedSourceFields=6;
+ output.emittedL1={0,3079,0};refresh();
+ assert(p["DV.TransmittedBlocks"].empty());
+ assert(p["DV.OutputL1"]=="0 | 3079 | 0" && p["DV.OutputL1Nits"]=="0.0 | 1000.6 | 0.0");
+ data.transmittedBlocks.set(1).set(5);refresh();
+ assert(p["DV.TransmittedBlocks"]=="L1 L5");
+ output.emittedL1Known=false;refresh();
+ assert(p["DV.OutputL1"].empty() && p["DV.OutputL1Nits"].empty());
+ data.transmittedBlocks.reset();output.emittedL1Known=true;
+ output.lldv.emplace();refresh();
+ assert(p["DV.OutputL1"].empty() && p["DV.OutputL1Nits"].empty());
+ output.lldv.reset();output.flags=CDVPlaybackInfo::HDR10;refresh();
+ assert(p["DV.OutputL1"].empty() && p["DV.OutputL1Nits"].empty());
+ output.flags=CDVPlaybackInfo::HDMI;output.authoredLegacy=false;
  assert(p["DV.Mode"]=="40970" && p["DV.ActivePolicy"]=="40970");
  assert(p["DV.AIModel"].empty() && p["DV.BeforeAI"].empty());
  assert(p["DV.Reconstruction"]=="HDR10+ max/avg · min est.");
@@ -116,6 +135,7 @@ int main(){
  assert(p["DV.Mode"]=="41311" && p["DV.ActivePolicy"]==p["DV.Mode"]);
 }
 '''.replace('@MODE@',mode).replace('@MODE_PROPERTIES@',mode_properties).replace('CODE',code)
+        program=program.replace('@PQ@',pq).replace('@BLOCKS@',blocks)
         with tempfile.TemporaryDirectory(prefix='cb1-ai-info-') as temp:
             root=Path(temp);(root/'test.cpp').write_text(english_cpp_lookup(tree) + program if 'Text(' in program else program)
             build=subprocess.run(['c++','-std=c++20','-I'+str(tree/'xbmc'),str(root/'test.cpp'),
@@ -349,11 +369,13 @@ int main() {
         sections={s.find('./param[@name="label"]').get('value'):s.find('./param[@name="visible"]').get('value')
                   for s in panel.findall('.//include[@content="DVSection"]')
                   if s.find('./param[@name="visible"]') is not None}
-        used,sent=sections['Used by CB1'],sections['Sent to TV']
+        used,sent=sections['Used by CB1'],sections['Metadata']
         self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.ParsedBlocks))',sections['File metadata'])
         self.assertNotIn('DV.TransmittedBlocks',used)
         self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.AppliedBlocks))',used)
         self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks))',sent)
+        self.assertIn('Property(DV.OutputL1)',sent)
+        self.assertNotIn('authored',ET.tostring(panel.find('./include[@name="DVOutputFields"]'),encoding='unicode').lower())
         values={r.find('./param[@name="value"]').get('value') for r in rows}
         for prop in ('ParsedBlocks','AppliedBlocks','TransmittedBlocks','UnappliedBlocks','PartialBlocks'):
             self.assertNotIn('$INFO[Window(playerprocessinfo).Property(DV.'+prop+')]',values)
