@@ -142,7 +142,9 @@ class ProcessInfoReadability(unittest.TestCase):
         self.assertIn('AI model',labels)
         self.assertIn('DV L1 min/max/avg',labels)
         self.assertIn('DV L3 min/max/avg',labels)
-        self.assertIn('Out L1 min/max/avg',labels)
+        for prop,caption in [('DV.OutputL1','L1 PQ min/max/avg'),('DV.OutputL1Nits','L1 nits min/max/avg')]:
+            row=panel.find(f'.//include[@content="DVInfoRow"]/param[@value="$INFO[Window(playerprocessinfo).Property({prop})]"]/..')
+            self.assertEqual(row.find('./param[@name="label"]').get('value'),caption)
 
     def test_native_dimensions_are_plain_integers(self):
         text=(TREE/'xbmc/guilib/guiinfo/PlayerGUIInfo.cpp').read_text()
