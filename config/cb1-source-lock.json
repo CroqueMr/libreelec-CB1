@@ -907,10 +907,11 @@
     "projects/Generic/patches/linux/7.4/0007-drm-amd-hdr10-422-manual.patch": "94065b4654172086f38c2c0c058eaaf4ebcf2aab4e3a6c7407e2ffe1f653acfd",
     "packages/graphics/nvidia-open-kernel-modules/patches/620.73.04/0003-cb1-output-state.patch": "fae64cfde7bfa0c63ecf6bbd052d8329448cbed8be5754ac4e93a5146aaed340",
     "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0002-cb1-output-state.patch": "0e77b2f58cb603116d60d9db19abf4994c68f62127989dcb714000a742c04646",
-    "tests/cb1/test_output_state.py": "4b0ea0cc45640fcd1e309f0636e762fba6951dc44baeea3dcc2a898c131383e7",
+    "tests/cb1/test_output_state.py": "09f019e025503555b7911f950914f190274967b48d883aadff47b2f2c1d5b3e3",
     "projects/Generic/patches/linux/7.4/0008-drm-cb1-displayport-range.patch": "9e43c9c8e03f5624ca637796e588f309ac5699fc07dcc05231ce6ebd41294295",
     "tests/cb1/test_player_led_analyzer_receipt.py": "ea31ec697d4b81ff8fb86dbf2bd6208deb4a0c19f4a4c62019c9a725180843e2",
-    "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0003-LibreELEC-settings-distinguish-profile-backup-errors.patch": "79c4f61e2ca2b83a03150658f0be13444201ccadd664cbec9a3e3c88acf86cf6"
+    "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0003-LibreELEC-settings-distinguish-profile-backup-errors.patch": "79c4f61e2ca2b83a03150658f0be13444201ccadd664cbec9a3e3c88acf86cf6",
+    "projects/Generic/patches/linux/7.4/0009-drm-amd-publish-programmed-output.patch": "c8403a0df4c2d01e2b69c4aa206db5308b8084ba8bdc150abcba73de4371b900"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

@@ -1,0 +1,131 @@
+From e34ebccae459c6bc62c642589d0cc947550bfe51 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 11:10:17 +0100
+Subject: [PATCH] drm/amd/display: publish programmed output per live stream
+
+An ordinary flip holds dc_lock while the display stays active. Sample
+the encoder with the commit instead of reporting a disconnected link
+when the nonblocking property reader races the flip. Pair the result
+with its stream ID to reject stale data across modesets.
+---
+ .../gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c |  5 +++
+ .../gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h |  1 +
+ .../display/amdgpu_dm/amdgpu_dm_connector.c   | 36 ++++++++++++-------
+ .../display/amdgpu_dm/amdgpu_dm_connector.h   |  3 ++
+ 4 files changed, 33 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+index 18d96e0..ff6bfd3 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -4301,6 +4301,8 @@ static void amdgpu_dm_commit_planes(struct drm_atomic_commit *state,
+ 					 acrtc_state->stream,
+ 					 stream_update_needed ? &bundle->stream_update : NULL,
+ 					 bundle->surface_updates);
++		if (stream_update_needed)
++			amdgpu_dm_record_output(dm, acrtc_state->stream);
+ 		updated_planes_and_streams = true;
+ 
+ 		/**
+@@ -4892,6 +4894,8 @@ static void amdgpu_dm_commit_streams(struct drm_atomic_commit *state,
+ 	mutex_lock(&dm->dc_lock);
+ 	dc_exit_ips_for_hw_access(dm->dc);
+ 	WARN_ON(!dc_commit_streams(dm->dc, &params));
++	for (i = 0; i < params.stream_count; i++)
++		amdgpu_dm_record_output(dm, params.streams[i]);
+ 
+ 	/* Allow idle optimization when vblank count is 0 for display off */
+ 	if (dm->active_vblank_irq_count == 0 && amdgpu_dm_is_headless(dm->adev))
+@@ -5437,6 +5441,7 @@ static void amdgpu_dm_atomic_commit_tail(struct drm_atomic_commit *state)
+ 					    status->plane_count,
+ 					    dm_new_crtc_state->stream,
+ 					    &stream_update);
++		amdgpu_dm_record_output(dm, dm_new_crtc_state->stream);
+ 		mutex_unlock(&dm->dc_lock);
+ 		kfree(dummy_updates);
+ 
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+index f791d79..2a517b7 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.h
+@@ -831,6 +831,7 @@ struct amdgpu_dm_connector {
+ 	struct drm_property *dv_standard_property;
+ 	struct drm_property *lldv_format_property;
+ 	struct drm_property *cb1_output_property;
++	atomic64_t cb1_programmed_output;
+ 	struct drm_property *lldv_native_formats_property;
+ 	struct drm_property *hdr10_deep_color_property;
+ 	struct drm_property *sdr_bt2020_deep_color_property;
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+index 8a1e124..d949bbc 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
+@@ -2273,21 +2273,21 @@ static u32 dm_pipe_output(const struct pipe_ctx *pipe)
+ 				info->hdrsmd.valid ? info->hdrsmd.sb[1] : 0, flags);
+ }
+ 
+-static u32 dm_output_state(const struct drm_connector_state *state)
++/* Publish the encoder packets under the existing commit lock. A property
++ * read must neither wait for a flip nor mistake a busy DC for a lost link.
++ */
++void amdgpu_dm_record_output(struct amdgpu_display_manager *dm,
++			     const struct dc_stream_state *stream)
+ {
+-	struct amdgpu_display_manager *dm = &drm_to_adev(state->connector->dev)->dm;
+-	const struct dc_stream_state *stream;
++	struct amdgpu_dm_connector *aconnector = stream->dm_stream_context;
+ 	u32 sample = 0;
+ 	int i;
+ 
+-	if (!cb1_output_active(state))
+-		return 0;
++	lockdep_assert_held(&dm->dc_lock);
++	if (!aconnector || !aconnector->cb1_output_property)
++		return;
+ 
+-	/* Diagnostics must never wait for a DC commit or wake the display. */
+-	stream = to_dm_crtc_state(state->crtc->state)->stream;
+-	if (!stream || !mutex_trylock(&dm->dc_lock))
+-		return 0;
+-	if (dm->dc && dm->dc->current_state) {
++	if (dm->dc->current_state) {
+ 		for (i = 0; i < MAX_PIPES; ++i) {
+ 			const struct pipe_ctx *pipe = &dm->dc->current_state->res_ctx.pipe_ctx[i];
+ 
+@@ -2297,8 +2297,20 @@ static u32 dm_output_state(const struct drm_connector_state *state)
+ 			}
+ 		}
+ 	}
+-	mutex_unlock(&dm->dc_lock);
+-	return sample;
++	atomic64_set(&aconnector->cb1_programmed_output, (u64)stream->stream_id << 32 | sample);
++}
++
++static u32 dm_output_state(const struct drm_connector_state *state)
++{
++	const struct dc_stream_state *stream;
++	u64 output;
++
++	if (!cb1_output_active(state))
++		return 0;
++
++	stream = to_dm_crtc_state(state->crtc->state)->stream;
++	output = atomic64_read(&to_amdgpu_dm_connector(state->connector)->cb1_programmed_output);
++	return stream && upper_32_bits(output) == stream->stream_id ? lower_32_bits(output) : 0;
+ }
+ 
+ int amdgpu_dm_connector_atomic_get_property(struct drm_connector *connector,
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
+index f7cd885..5f2b7d1 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.h
+@@ -50,6 +50,9 @@ struct drm_display_mode;
+ struct drm_edid;
+ struct drm_property;
+ 
++void amdgpu_dm_record_output(struct amdgpu_display_manager *dm,
++			     const struct dc_stream_state *stream);
++
+ void amdgpu_dm_connector_funcs_reset(struct drm_connector *connector);
+ 
+ struct drm_connector_state *
