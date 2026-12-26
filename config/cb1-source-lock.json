@@ -918,7 +918,7 @@
     "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.remote/service.py": "b4dada103e6381eb5de7ab0fffde02eb508c5d25473d21ac21a0a9008c663f96",
     "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.remote/webos.py": "667ff410a7b737a7b9e94d040063ca2d6bfbd873ad2d105f021add04331a1cfc",
     "projects/Generic/filesystem/usr/share/kodi/system/keymaps/cb1-remote.xml": "249e6c4eb53905c8337f88c47b9582baa22c08ffc2ce97a33e4d46f1248e08a0",
-    "tests/cb1/test_studio_remote.py": "db0c73e9936e90f1cb7bf75efdb7d634c8afd3868a87dbac0c5fc995279ed405"
+    "tests/cb1/test_studio_remote.py": "39f4070dff2d1de771dc6fe6851b0e28cd80dcc63ab5e4822939de0c98c66f9d"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

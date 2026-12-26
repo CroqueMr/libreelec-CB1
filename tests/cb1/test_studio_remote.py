@@ -140,7 +140,8 @@ class Companion(unittest.TestCase):
                 remote.library({**dict(command='open', kind='movie', item=41, resume=True), **invalid})
         self.assertEqual(2, remote.xbmc.executeJSONRPC.call_count)
 
-    @unittest.skipUnless(hasattr(socket, 'SOCK_SEQPACKET'), 'Linux socket')
+    @unittest.skipUnless(hasattr(socket, 'AF_UNIX') and hasattr(socket, 'SOCK_SEQPACKET'),
+                         'Requires a Unix sequenced-packet socket')
     def test_poster_chunking(self):
         poster = 'x' * 930000
         server, client = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
