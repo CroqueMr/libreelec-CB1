@@ -190,8 +190,8 @@ int main(){
   panel=english_panel(PANEL, TREE)
   dialog=ET.parse(PANEL.with_name('DialogPlayerProcessInfo.xml'))
   self.assertFalse(dialog.findall('.//animation'))
-  rounded={('DVProcessLayout','texture'):('cb1-glass.png','60'),
-           ('DVMeters','texture'):('cb1-card.png','16'),
+  rounded={('DVProcessLayout','texture'):('cb1-glass.png','60,60,60,150'),
+           ('DVMeters','texture'):('cb1-white.png',None),
            ('DVBlockChip','texture'):('cb1-chip.png','6'),
            ('DVMeterBar','texturebg'):('cb1-bar.png','2,0,2,0'),
            ('DVMeterBar','midtexture'):('cb1-bar.png','2,0,2,0')}
@@ -222,7 +222,7 @@ int main(){
   panel=ET.parse(PANEL)
   template=panel.find('./include[@name="DVInfoRow"]')
   controls={c.findtext('label'):c.findtext('textcolor') for c in template.iter('control') if c.get('type')=='label'}
-  self.assertEqual(controls,{'$PARAM[label]':'FF77848A','$PARAM[value]':'FFEEF2F3'})
+  self.assertEqual(controls,{'$PARAM[label]':'FFAFC2BE','$PARAM[value]':'FFF3F8F6'})
   for row in panel.findall('.//include[@content="DVInfoRow"]'):
    label=row.find('./param[@name="label"]').get('value')
    with self.subTest(label=label):

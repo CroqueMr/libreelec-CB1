@@ -36,6 +36,20 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertEqual(tuple(int(analyzer.findtext(key)) for key in ('left', 'top', 'width', 'height')),
                          (32, 780, 1856, 276))
 
+    def test_header_reserves_space_for_the_title_and_native_cancel_button(self):
+        layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
+        panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
+        icon = panel.find("control[texture='special://xbmc/media/cb1-switch-icon.png']")
+        title = panel.find("control[@id='1']")
+        cancel = panel.find("control[@type='button'][@id='7']")
+        for first, second in ((icon, title), (title, cancel)):
+            self.assertLessEqual(int(first.findtext('left')) + int(first.findtext('width')),
+                                 int(second.findtext('left')))
+        self.assertLessEqual(int(cancel.findtext('left')) + int(cancel.findtext('width')),
+                             int(panel.findtext('width')))
+        self.assertIsNone(cancel.find('onclick'))
+        self.assertEqual(ET.parse(MEDIA / 'cb1/DialogPlaybackModes.xml').findtext('defaultcontrol'), '3')
+
     def test_underline_tabs_share_the_full_width_below_input_and_output(self):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
@@ -129,7 +143,7 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertEqual(background.findtext('width'), footer_group.findtext('width'))
         self.assertEqual(background.findtext('height'), footer_group.findtext('height'))
         self.assertEqual(background.findtext('texture'), 'special://xbmc/media/cb1-chip.png')
-        self.assertEqual(background.find('texture').get('colordiffuse'), 'FF2C3438')
+        self.assertEqual(background.find('texture').get('colordiffuse'), 'FF111B1C')
         footer = footer_group.find("control[@id='9102']")
         self.assertEqual(footer.get('type'), 'label')
         row = definitions.find("./include[@name='CB1PlaybackModeRowContents']")
