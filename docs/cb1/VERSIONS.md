@@ -6,11 +6,11 @@ This table follows the current main integration. The native LibreELEC package re
 | --- | --- |
 | R2.3.1 build | CB1-R2.3.1 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/fcd1e70d2d5ece540ec76fe78931998c5b408bbf) |
-| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/7817ecc8070d3027e066ccd9dac21045eada29da) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/24862e3f210c8b79bde1ed763bc8e56e93c16358) |
+| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/1477f65943efe7f604e0a23934834c7c18a66fb5) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
-| LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/26763411b04649d11df0f6c3f05d8c3b8546f05f) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
-| FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/189ee04ca4af58b4dce084dc3828d119aedc862d) |
+| LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
+| FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/b9a797fe67999d0151fe052e7188485feceb4467) |
 | libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/ef58dedc46e2e9bceb09afdd72fd75325d862249) |
 | libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
 | Mesa | 26.3.0 |
@@ -21,7 +21,7 @@ This table follows the current main integration. The native LibreELEC package re
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/7817ecc8070d3027e066ccd9dac21045eada29da/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/1477f65943efe7f604e0a23934834c7c18a66fb5/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 
