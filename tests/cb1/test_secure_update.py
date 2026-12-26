@@ -348,6 +348,59 @@ class SecureUpdate(unittest.TestCase):
         data = manager.userdata/"addon_data/service.system.docker/docker"
         self.assertEqual((data/"volumes/example/_data/record").read_bytes(), b"live data")
 
+    def test_flatpak_cursor_aliases_are_regular_files_in_saved_profile(self):
+        manager, _ = self.manager()
+        addon = manager.userdata/"addon_data/flatpak.someaddonimworkingon"
+        theme = addon/"cursors/hypr-default/cursors"
+        theme.mkdir(parents=True)
+        (addon/"settings.xml").write_text("unchanged")
+        cursor = theme/"left_ptr"
+        cursor.write_bytes(b"cursor data" * 1000)
+        size = manager.backup_size()
+        (theme/"default").symlink_to("left_ptr")
+        (theme/"arrow").symlink_to("./default")
+        self.assertEqual(manager.backup_size(), size + 2 * (1024 + cursor.stat().st_size))
+
+        manager.refresh()
+        manager.download(self.manifest["id"], "update")
+        manager.confirm(self.manifest["id"], "update")
+        manager.install()
+        manager.verify("boot", manager.base/"pending")
+        self.assertTrue((theme/"arrow").is_symlink())
+        restored = self.folder/"restored"
+        manager.prepare_restore(manager.current(), restored)
+        self.assertEqual((restored/addon.relative_to(manager.userdata)/"settings.xml").read_text(), "unchanged")
+        for name in ("default", "arrow", "left_ptr"):
+            item = restored/theme.relative_to(manager.userdata)/name
+            self.assertFalse(item.is_symlink())
+            self.assertEqual(item.read_bytes(), cursor.read_bytes())
+
+    def test_cursor_alias_exception_stays_inside_flatpak_theme(self):
+        manager, calls = self.manager()
+        theme = manager.userdata/"addon_data/flatpak.example/cursors/theme/cursors"
+        theme.mkdir(parents=True)
+        (theme/"pointer").write_bytes(b"cursor")
+        (theme/"dir").mkdir()
+        (theme.parent/"outside").write_bytes(b"outside")
+        for target in ("../outside", str(theme/"pointer"), "dir", "missing", "arrow", "..", "/"):
+            with self.subTest(target=target):
+                alias = theme/"arrow"
+                alias.symlink_to(target)
+                with self.assertRaisesRegex(ValueError, "Profile backup"):
+                    manager.backup_size()
+                with self.assertRaisesRegex(ValueError, "Profile backup"):
+                    manager.backup(manager.current())
+                alias.unlink()
+        for folder in (theme.parent, manager.userdata/"addon_data/other/cursors/theme/cursors"):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder/"left_ptr").write_bytes(b"data")
+            (folder/"arrow").symlink_to("left_ptr")
+            with self.assertRaisesRegex(ValueError, "Profile backup"):
+                manager.backup_size()
+            (folder/"arrow").unlink()
+        self.assertFalse(manager.restore_archive(manager.current()).exists())
+        self.assertEqual(calls, [])
+
     def test_other_unsupported_entries_fail_preflight_and_backup(self):
         manager, calls = self.manager()
         manager.refresh()

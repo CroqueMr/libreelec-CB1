@@ -67,7 +67,7 @@
     "docs/cb1/RELEASE-RC4-PREVIEW-UPDATE2.md": "d1b694586410aa5591eb1824db4853687b85bca963f0b9f896d218745130c8b4",
     "docs/cb1/RELEASE-RC4-PREVIEW-UPDATE3.md": "29c6368b9f8d424e3a56f0fddbfccc714b79762e1ba8a540d712e7f55781ebdb",
     "docs/cb1/RELEASE-RC4-PREVIEW.md": "cb4a86f57b21d6ba3f63c6f1acc30b6f862e90df237c8d386a50002064436a1b",
-    "docs/cb1/SOFTWARE-UPDATE.md": "f9ca56f5ae5a5cb1868ac4b66eec38debe73000b82a0c5c0308ce217e7bd7730",
+    "docs/cb1/SOFTWARE-UPDATE.md": "79116029f70fc5f83b2e656f032c5fd6630b861e63ab490c8ba146c120f25f59",
     "docs/cb1/STUDIO.md": "b0626625460c910e4e7c292f1cc52c6c052f98438ba340bae7d8eba5f6e8be27",
     "docs/cb1/UPSTREAM.md": "ae0c68dbc3c6bed278b11975b60383af4603968b1d166971c34c1c5bbb2f94d1",
     "docs/cb1/VERSIONS.md": "92756d1d43e62e4b25f5b98a81d83b07ec76e49a23e13b1390bb9309d8db6cb2",
@@ -185,7 +185,7 @@
     "packages/sysutils/cb1-secure-update/activation": "b402b78b91c25594832945dc8ae9ada3de122144a8814e93f5f6f22a1aeee770",
     "packages/sysutils/cb1-secure-update/package.mk": "bf7de247c8850eed4241083517d6d1860b46855a004dc3c7b12081a243cc345c",
     "packages/sysutils/cb1-secure-update/source/archive_contract.py": "f1678855ffcb143dda795a489d6f69d85c673323d6c428321680388e4d6ee6b4",
-    "packages/sysutils/cb1-secure-update/source/manager.py": "b617175e5f09a38cd1434a1934894872185ff64f52ed3f94ac75dcd14043f82e",
+    "packages/sysutils/cb1-secure-update/source/manager.py": "9fc1746ee8030a74e97f42ce0646e71b2742b548d702e6c29833ea6d2f548d7a",
     "packages/sysutils/cb1-secure-update/source/validate_build.py": "bc6d7e1e900b50c182a5bda795534a93ac4d2f16700f4220e5b14fe0203e16fb",
     "packages/sysutils/cb1-secure-update/source/verify.cpp": "704abe7af20a65536b1577061746729d6795b69ac796fc877cd188a2fda7d42b",
     "packages/sysutils/cb1-secure-update/system.d/cb1-update-health.service": "39cdc06ff05204e2cacf23b619a69f0fed927868df06724b7906c39f3b7c7d60",
@@ -795,7 +795,7 @@
     "tests/cb1/test_sdr_render.py": "6743c46e6c3bc73e3b345b856bec00f6ef5f1415bb05251276ccc68e320c5029",
     "tests/cb1/test_sdr_upconversion.py": "7780df2c836c404e722a22299da4e971dab976c68f3df1e9f9ad0184317d7cc5",
     "tests/cb1/test_sdr_ycbcr_transport.py": "d76c365e6ef218a409bf31ba3d498ed443dcb745bb2de85aabe06d73fca37d5f",
-    "tests/cb1/test_secure_update.py": "bcb32019bb43751e36d78116c2a20173204b5439d4c27fdfeb1ee14f8063cccb",
+    "tests/cb1/test_secure_update.py": "a492ca4f3f4f394c68c8619452b55a66be88e9d18ed320f9fb122a84a04b2e87",
     "tests/cb1/test_secure_update_archive.py": "d9320179868705341984cd2c961dfd0da11f972e941e6095bdc34270cc090464",
     "tests/cb1/test_secure_update_boot_contract.py": "14e2d3909a86c9fb8152437cfe4d43a64770f0eb6219878288cb0bab48752afe",
     "tests/cb1/test_secure_update_release.py": "8e625c9d26600fb2572f91cb8c69ad3d93a20c7b4e1e238ed19ca76695fc6020",
@@ -909,7 +909,8 @@
     "packages/graphics/nvidia-pascal-modeset/patches/580.196.07/0002-cb1-output-state.patch": "0e77b2f58cb603116d60d9db19abf4994c68f62127989dcb714000a742c04646",
     "tests/cb1/test_output_state.py": "4b0ea0cc45640fcd1e309f0636e762fba6951dc44baeea3dcc2a898c131383e7",
     "projects/Generic/patches/linux/7.4/0008-drm-cb1-displayport-range.patch": "9e43c9c8e03f5624ca637796e588f309ac5699fc07dcc05231ce6ebd41294295",
-    "tests/cb1/test_player_led_analyzer_receipt.py": "ea31ec697d4b81ff8fb86dbf2bd6208deb4a0c19f4a4c62019c9a725180843e2"
+    "tests/cb1/test_player_led_analyzer_receipt.py": "ea31ec697d4b81ff8fb86dbf2bd6208deb4a0c19f4a4c62019c9a725180843e2",
+    "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0003-LibreELEC-settings-distinguish-profile-backup-errors.patch": "79c4f61e2ca2b83a03150658f0be13444201ccadd664cbec9a3e3c88acf86cf6"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {

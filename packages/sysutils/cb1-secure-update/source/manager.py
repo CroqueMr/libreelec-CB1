@@ -379,10 +379,36 @@ class Manager:
         docker = self.userdata/DOCKER_DATA
         links = set()
 
+        def cursor_file(path):
+            # Xcursor aliases must stay in the same theme directory. Back up
+            # regular copies so older builds can restore the link-free tar.
+            relative = path.relative_to(self.userdata)
+            error = f"Profile backup contains unsupported file type: {relative}"
+            require(len(relative.parts) == 6 and
+                    relative.match("addon_data/flatpak.?*/cursors/*/cursors/*"), error)
+            seen = set()
+            while path not in seen:
+                seen.add(path)
+                target = Path(os.readlink(path))
+                require(len(target.parts) == 1 and target.name not in ("", ".."), error)
+                path = path.with_name(target.name)
+                try:
+                    info = path.lstat()
+                except FileNotFoundError as exc:
+                    raise ValueError(error) from exc
+                if not stat.S_ISLNK(info.st_mode):
+                    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, error)
+                    return path, info.st_size
+            raise ValueError(error)
+
         def walk(path):
             info = path.lstat()
             directory = stat.S_ISDIR(info.st_mode)
             if directory and path == docker:
+                return
+            if stat.S_ISLNK(info.st_mode):
+                source, size = cursor_file(path)
+                yield path, source, size
                 return
             require(directory or stat.S_ISREG(info.st_mode),
                     f"Profile backup contains unsupported file type: {path.relative_to(self.userdata)}")
@@ -391,7 +417,7 @@ class Manager:
                 key = info.st_dev, info.st_ino
                 require(key not in links, "Profile backup contains a hard link")
                 links.add(key)
-            yield path, 0 if directory else info.st_size
+            yield path, path, 0 if directory else info.st_size
             if directory:
                 for child in sorted(path.iterdir()):
                     if child.name != "Thumbnails":
@@ -401,7 +427,7 @@ class Manager:
 
     def backup_size(self):
         # Account for the tar header and block padding for every profile entry.
-        return sum(1024 + size for _, size in self.profile_entries()) + 10240
+        return sum(1024 + size for _, _, size in self.profile_entries()) + 10240
 
     def require_space(self, size):
         require(shutil.disk_usage(self.base).free >= size + RESERVE,
@@ -480,9 +506,9 @@ class Manager:
                 require(member.isfile() or member.isdir(), "Profile backup contains unsupported file type")
                 return member
             with tarfile.open(archive, "w") as tar:
-                for path, _ in self.profile_entries():
+                for path, source, _ in self.profile_entries():
                     name = Path("userdata")/path.relative_to(self.userdata)
-                    tar.add(path, arcname=str(name), recursive=False, filter=profile_filter)
+                    tar.add(source, arcname=str(name), recursive=False, filter=profile_filter)
             with archive.open("rb") as stream:
                 os.fsync(stream.fileno())
             receipt = {"id": selected, "data_epoch": current["data_epoch"], **describe(archive)}
