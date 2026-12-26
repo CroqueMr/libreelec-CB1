@@ -15,9 +15,12 @@ class IntelGmpHdr(unittest.TestCase):
         source=(kernel/'drivers/gpu/drm/i915/display/intel_hdmi.c').read_text()
         registers=(kernel/'drivers/gpu/drm/i915/display/intel_display_regs.h').read_text()
         packers=(kernel/'drivers/video/hdmi.c').read_text()
+        ddi=(kernel/'drivers/gpu/drm/i915/display/intel_ddi.c').read_text()
+        audio=re.search(r'encoder->audio_enable = (\w+);',ddi).group(1)
         names=('hdmi_infoframe_checksum','hdmi_infoframe_set_checksum',
                'hdmi_drm_infoframe_init','hdmi_drm_infoframe_check_only',
-               'hdmi_drm_infoframe_check','hdmi_drm_infoframe_pack_only')
+               'hdmi_drm_infoframe_check','hdmi_drm_infoframe_pack_only',
+               'hdmi_drm_infoframe_unpack_only','hdmi_drm_infoframe_unpack')
         functions='\n'.join(function(packers,n) for n in names)
         helpers='\n'.join(function(source,n) for n in (
             'intel_hdmi_has_gmp_hdr','intel_hdmi_uses_gmp_hdr','intel_hdmi_dip_type') if n+'(' in source)
@@ -26,7 +29,11 @@ class IntelGmpHdr(unittest.TestCase):
             'hsw_infoframe_enable','hsw_dip_data_reg','hsw_dip_data_size',
             'hsw_write_infoframe','hsw_read_infoframe','hsw_infoframes_enabled',
             'intel_hdmi_infoframe_enable','intel_hdmi_infoframes_enabled','intel_write_infoframe',
-            'intel_hdmi_compute_drm_infoframe','intel_hdmi_fastset_infoframes','hsw_set_infoframes'))
+            'intel_read_infoframe','intel_hdmi_compute_drm_infoframe',
+            'intel_hdmi_sync_hdr_infoframe','hsw_set_infoframes'))
+        owners+='\n'+function(ddi,'intel_ddi_update_pipe_hdmi')
+        if audio != 'intel_audio_codec_enable':
+            owners+='\n'+function(ddi,audio)
         code=r'''
 #include <assert.h>
 #include <stdbool.h>
@@ -58,10 +65,11 @@ static struct intel_display display_fixture={9,NULL,{false,true}};
 #define HAS_AS_SDP(d) ((d)->version>=13)
 #define HAS_DDI(d) ((void)(d),true)
 struct intel_encoder{struct{void*dev;}base;};
-struct drm_connector_state{void*hdr_output_metadata;};
-struct intel_crtc_state{enum transcoder cpu_transcoder;bool has_hdmi_sink,has_psr,has_panel_replay,has_infoframe;
+struct drm_connector_state{void*hdr_output_metadata,*hdr10plus_metadata;};
+struct intel_crtc_state{enum transcoder cpu_transcoder;bool has_audio,hdmi,has_hdmi_sink,has_psr,has_panel_replay,has_infoframe;
  struct{unsigned enable;union hdmi_infoframe drm,avi,spd,hdmi;}infoframes;};
 struct intel_digital_port{u32(*infoframes_enabled)(struct intel_encoder*,const struct intel_crtc_state*);
+ void(*read_infoframe)(struct intel_encoder*,const struct intel_crtc_state*,unsigned,void*,ssize_t);
  void(*write_infoframe)(struct intel_encoder*,const struct intel_crtc_state*,unsigned,const void*,ssize_t);};
 static struct intel_digital_port port_fixture;
 #define enc_to_dig_port(p) ((void)(p),&port_fixture)
@@ -93,14 +101,30 @@ ssize_t hdmi_infoframe_pack_only(const union hdmi_infoframe*f,void*b,size_t n)
 {assert(f->any.type==HDMI_INFOFRAME_TYPE_DRM);return hdmi_drm_infoframe_pack_only(&f->drm,b,n);}
 @@HELPERS@@
 @@ARRAY@@
+int hdmi_infoframe_unpack(union hdmi_infoframe *frame, const void *buf, size_t size)
+{
+ return hdmi_drm_infoframe_unpack(&frame->drm,buf,size);
+}
+enum { INTEL_OUTPUT_HDMI };
+static unsigned repairs;
+#define drm_warn_ratelimited(drm,...) ((void)(drm),repairs++)
+#define intel_crtc_has_type(state,type) ((state)->hdmi)
+static unsigned audio_enables, audio_ctl, drop_drm;
+static void intel_audio_codec_enable(struct intel_encoder *e,const struct intel_crtc_state *s,
+                                     const struct drm_connector_state *conn)
+{
+ audio_enables++;
+ if(drop_drm) registers[audio_ctl/4]&=~BIT(28);
+}
 @@OWNERS@@
 int main(void){
  struct intel_encoder e={0};struct intel_crtc_state s={.has_hdmi_sink=true,.has_infoframe=true};
  struct drm_connector_state conn={.hdr_output_metadata=&s};
+ port_fixture.read_infoframe=hsw_read_infoframe;
  port_fixture.write_infoframe=hsw_write_infoframe;port_fixture.infoframes_enabled=hsw_infoframes_enabled;
  union hdmi_infoframe f={0};assert(!hdmi_drm_infoframe_init(&f.drm));
  f.drm.eotf=HDMI_EOTF_SMPTE_ST2084;f.drm.max_fall=0x1234;f.drm.max_cll=0xabcd;
- const int generations[]={20,12,9};
+ const int generations[]={20,13,12,9};
  for(unsigned g=0;g<ARRAY_SIZE(generations);g++)for(int trans=0;trans<3;trans++){
   int gen=generations[g];
   display_fixture.version=gen;s.cpu_transcoder=trans;
@@ -124,19 +148,63 @@ int main(void){
   assert(intel_hdmi_infoframes_enabled(&e,&s)==s.infoframes.enable);
   if(gen==9){
    s.infoframes.drm=f;write_count=0;
-   intel_hdmi_fastset_infoframes(&e,&s,&conn);assert(!write_count);
+   intel_ddi_update_pipe_hdmi(&e,&s,&conn);assert(!write_count);
    registers[packet_base/4]=0x010a; // A foreign inherited GMP is not HDR10.
    assert(intel_hdmi_infoframes_enabled(&e,&s)==intel_hdmi_infoframe_enable(HDMI_PACKET_TYPE_GAMUT_METADATA));
+  }
+  if(gen==13 || gen==20){
+   /* #600: static PQ with audio already active, including an unchanged fastset.
+    * Faults are injected at the audio boundary, not inferred from a KMS blob. */
+   const u32 other=BIT(16)|BIT(12)|BIT(8)|BIT(0);
+   registers[ctl/4]|=other;
+   s.infoframes.drm=f;s.has_audio=true;s.hdmi=true;
+   audio_ctl=ctl;audio_enables=write_count=drop_drm=repairs=0;
+   @@AUDIO@@(&e,&s,&conn);
+   assert(audio_enables==1&&!write_count&&!repairs);
+   intel_ddi_update_pipe_hdmi(&e,&s,&conn);
+   assert(!write_count); /* No withdrawal of the live DRM packet. */
+
+   drop_drm=1;
+   @@AUDIO@@(&e,&s,&conn);
+   assert(audio_enables==2&&registers[ctl/4]==(other|want)&&repairs==1);
+   drop_drm=0;
+   /* Active slot with a broken checksum, then a different valid MaxCLL. */
+   registers[packet_base/4+1]^=1;
+   @@AUDIO@@(&e,&s,&conn);
+   assert(!memcmp(hardware,&registers[packet_base/4],sizeof(hardware)));
+   s.infoframes.drm.drm.max_cll=0;
+   @@AUDIO@@(&e,&s,&conn);
+   assert(!latched[27]&&!latched[28]&&registers[ctl/4]==(other|want));
+   write_count=0;
+   @@AUDIO@@(&e,&s,&conn);
+   assert(!write_count&&repairs==3);
+
+   /* No static PQ recovery on DP, DVI, audio-off, HDR10+, HLG, or SDR/DV. */
+   for(int skip=0;skip<6;skip++){
+    struct intel_crtc_state test=s;
+    struct drm_connector_state c=conn;
+    if(skip==0)test.hdmi=false;
+    if(skip==1)test.has_hdmi_sink=false;
+    if(skip==2)test.has_audio=false;
+    if(skip==3)c.hdr10plus_metadata=&test;
+    if(skip==4)test.infoframes.drm.drm.eotf=HDMI_EOTF_BT_2100_HLG;
+    if(skip==5)test.infoframes.enable=0;
+    registers[ctl/4]=other;read_count=write_count=audio_enables=0;
+    @@AUDIO@@(&e,&test,&c);
+    assert(audio_enables==1&&!read_count&&!write_count);
+   }
+   assert(repairs==3);
+   registers[ctl/4]=want;
   }
   if(gen==20){
    /* Same timing, new HDR metadata. The first header must latch the new MaxCLL. */
    s.infoframes.drm=f;
    s.infoframes.drm.drm.max_cll=1000;
-   intel_hdmi_fastset_infoframes(&e,&s,&conn);
+   intel_ddi_update_pipe_hdmi(&e,&s,&conn);
    assert(latched[27]==0xe8&&latched[28]==0x03);
    assert(!memcmp(latched,&registers[packet_base/4],packet_size));
    s.infoframes.enable=0;
-   intel_hdmi_fastset_infoframes(&e,&s,&conn);
+   intel_ddi_update_pipe_hdmi(&e,&s,&conn);
    assert(!(registers[ctl/4]&want));
   }
   hsw_set_infoframes(&e,false,&s,&conn);assert(!registers[ctl/4]);
@@ -170,6 +238,7 @@ int main(void){
  }
 }
 '''
+        code=code.replace('@@AUDIO@@',audio)
         code=code.replace('@@PACKERS@@',functions).replace('@@HELPERS@@',helpers)
         code=code.replace('@@ARRAY@@',array).replace('@@OWNERS@@',owners)
         with tempfile.TemporaryDirectory() as tmp:
