@@ -1,0 +1,237 @@
+From 123e2080664042d4e0da1c71130bf3f583c779db Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Sat, 26 Dec 2026 11:01:57 +0100
+Subject: [PATCH] LibreELEC-settings: distinguish profile backup errors from
+ verification
+
+---
+ resources/language/resource.language.de_de/strings.po | 4 ++++
+ resources/language/resource.language.en_gb/strings.po | 4 ++++
+ resources/language/resource.language.es_es/strings.po | 4 ++++
+ resources/language/resource.language.fr_fr/strings.po | 4 ++++
+ resources/language/resource.language.it_it/strings.po | 4 ++++
+ resources/language/resource.language.ja_jp/strings.po | 4 ++++
+ resources/language/resource.language.ko_kr/strings.po | 4 ++++
+ resources/language/resource.language.nl_nl/strings.po | 4 ++++
+ resources/language/resource.language.pl_pl/strings.po | 4 ++++
+ resources/language/resource.language.pt_br/strings.po | 4 ++++
+ resources/language/resource.language.pt_pt/strings.po | 4 ++++
+ resources/language/resource.language.ru_ru/strings.po | 4 ++++
+ resources/language/resource.language.tr_tr/strings.po | 4 ++++
+ resources/language/resource.language.zh_cn/strings.po | 4 ++++
+ resources/language/resource.language.zh_tw/strings.po | 4 ++++
+ resources/lib/cb1_update.py                           | 3 ++-
+ tests/test_cb1_update.py                              | 6 ++++++
+ 17 files changed, 68 insertions(+), 1 deletion(-)
+
+diff --git a/resources/language/resource.language.de_de/strings.po b/resources/language/resource.language.de_de/strings.po
+index f17d0a3..87c0813 100644
+--- a/resources/language/resource.language.de_de/strings.po
++++ b/resources/language/resource.language.de_de/strings.po
+@@ -1310,3 +1310,7 @@ msgstr "Gespeicherte Einstellungen wiederherstellen"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi startet neu. Deine aktuellen Einstellungen werden vorher gesichert."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Die Sicherung des Kodi-Profils ist wegen einer nicht unterstützten Datei fehlgeschlagen. Details stehen im Kodi-Protokoll."
+diff --git a/resources/language/resource.language.en_gb/strings.po b/resources/language/resource.language.en_gb/strings.po
+index 73632fb..21c05aa 100644
+--- a/resources/language/resource.language.en_gb/strings.po
++++ b/resources/language/resource.language.en_gb/strings.po
+@@ -1279,3 +1279,7 @@ msgstr ""
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr ""
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr ""
+diff --git a/resources/language/resource.language.es_es/strings.po b/resources/language/resource.language.es_es/strings.po
+index 919b8bb..525da26 100644
+--- a/resources/language/resource.language.es_es/strings.po
++++ b/resources/language/resource.language.es_es/strings.po
+@@ -1313,3 +1313,7 @@ msgstr "Restaurar ajustes guardados"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi se reiniciará. Antes se guardarán los ajustes actuales."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Un archivo no compatible impide guardar una copia del perfil de Kodi. Consulta el registro de Kodi para más detalles."
+diff --git a/resources/language/resource.language.fr_fr/strings.po b/resources/language/resource.language.fr_fr/strings.po
+index 9845065..be6f719 100644
+--- a/resources/language/resource.language.fr_fr/strings.po
++++ b/resources/language/resource.language.fr_fr/strings.po
+@@ -1315,3 +1315,7 @@ msgstr "Restaurer les réglages sauvegardés"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi va redémarrer. Vos réglages actuels seront d’abord sauvegardés."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Un fichier non pris en charge empêche la sauvegarde du profil Kodi. Consultez le journal de Kodi pour plus de détails."
+diff --git a/resources/language/resource.language.it_it/strings.po b/resources/language/resource.language.it_it/strings.po
+index 2a001d4..56d8195 100644
+--- a/resources/language/resource.language.it_it/strings.po
++++ b/resources/language/resource.language.it_it/strings.po
+@@ -1308,3 +1308,7 @@ msgstr "Ripristina impostazioni salvate"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi verrà riavviato. Prima verranno salvate le impostazioni attuali."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Un file non supportato impedisce il backup del profilo Kodi. Consulta il registro di Kodi per i dettagli."
+diff --git a/resources/language/resource.language.ja_jp/strings.po b/resources/language/resource.language.ja_jp/strings.po
+index d246f02..96f697e 100644
+--- a/resources/language/resource.language.ja_jp/strings.po
++++ b/resources/language/resource.language.ja_jp/strings.po
+@@ -1302,3 +1302,7 @@ msgstr "保存済みの設定を復元"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi が再起動します。現在の設定は先に保存されます。"
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "非対応のファイルがあるため、Kodi プロファイルをバックアップできません。詳細は Kodi のログを確認してください。"
+diff --git a/resources/language/resource.language.ko_kr/strings.po b/resources/language/resource.language.ko_kr/strings.po
+index 8abe6e6..16f9240 100644
+--- a/resources/language/resource.language.ko_kr/strings.po
++++ b/resources/language/resource.language.ko_kr/strings.po
+@@ -1309,3 +1309,7 @@ msgstr "저장된 설정 복원"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi가 다시 시작됩니다. 현재 설정은 먼저 저장됩니다."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "지원되지 않는 파일 때문에 Kodi 프로필을 백업할 수 없습니다. 자세한 내용은 Kodi 로그를 확인하세요."
+diff --git a/resources/language/resource.language.nl_nl/strings.po b/resources/language/resource.language.nl_nl/strings.po
+index 6036fed..b869a76 100644
+--- a/resources/language/resource.language.nl_nl/strings.po
++++ b/resources/language/resource.language.nl_nl/strings.po
+@@ -1306,3 +1306,7 @@ msgstr "Opgeslagen instellingen herstellen"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi wordt opnieuw gestart. Je huidige instellingen worden eerst opgeslagen."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Een niet-ondersteund bestand verhindert de back-up van het Kodi-profiel. Zie het Kodi-logboek voor meer informatie."
+diff --git a/resources/language/resource.language.pl_pl/strings.po b/resources/language/resource.language.pl_pl/strings.po
+index 6f64013..963ef23 100644
+--- a/resources/language/resource.language.pl_pl/strings.po
++++ b/resources/language/resource.language.pl_pl/strings.po
+@@ -1309,3 +1309,7 @@ msgstr "Przywróć zapisane ustawienia"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi uruchomi się ponownie. Bieżące ustawienia zostaną najpierw zapisane."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Nieobsługiwany plik uniemożliwia utworzenie kopii zapasowej profilu Kodi. Szczegóły znajdziesz w dzienniku Kodi."
+diff --git a/resources/language/resource.language.pt_br/strings.po b/resources/language/resource.language.pt_br/strings.po
+index f5c18b8..dd6c135 100644
+--- a/resources/language/resource.language.pt_br/strings.po
++++ b/resources/language/resource.language.pt_br/strings.po
+@@ -1308,3 +1308,7 @@ msgstr "Restaurar configurações salvas"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "O Kodi será reiniciado. As configurações atuais serão salvas primeiro."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Um arquivo não suportado impede o backup do perfil do Kodi. Consulte o registro do Kodi para ver os detalhes."
+diff --git a/resources/language/resource.language.pt_pt/strings.po b/resources/language/resource.language.pt_pt/strings.po
+index e03f2f0..b942960 100644
+--- a/resources/language/resource.language.pt_pt/strings.po
++++ b/resources/language/resource.language.pt_pt/strings.po
+@@ -1296,3 +1296,7 @@ msgstr "Restaurar definições guardadas"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "O Kodi será reiniciado. As definições atuais serão guardadas primeiro."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Um ficheiro não suportado impede a cópia de segurança do perfil do Kodi. Consulte o registo do Kodi para mais detalhes."
+diff --git a/resources/language/resource.language.ru_ru/strings.po b/resources/language/resource.language.ru_ru/strings.po
+index 1917abe..245b2d8 100644
+--- a/resources/language/resource.language.ru_ru/strings.po
++++ b/resources/language/resource.language.ru_ru/strings.po
+@@ -1310,3 +1310,7 @@ msgstr "Восстановить сохранённые настройки"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi перезапустится. Текущие настройки будут предварительно сохранены."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Не удалось сохранить резервную копию профиля Kodi из-за неподдерживаемого файла. Подробности в журнале Kodi."
+diff --git a/resources/language/resource.language.tr_tr/strings.po b/resources/language/resource.language.tr_tr/strings.po
+index 7daea04..3081d03 100644
+--- a/resources/language/resource.language.tr_tr/strings.po
++++ b/resources/language/resource.language.tr_tr/strings.po
+@@ -1306,3 +1306,7 @@ msgstr "Kaydedilen ayarları geri yükle"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi yeniden başlatılacak. Önce mevcut ayarlarınız kaydedilecek."
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "Desteklenmeyen bir dosya Kodi profilinin yedeklenmesini engelliyor. Ayrıntılar için Kodi günlüğüne bakın."
+diff --git a/resources/language/resource.language.zh_cn/strings.po b/resources/language/resource.language.zh_cn/strings.po
+index 4dea82e..e142bf2 100644
+--- a/resources/language/resource.language.zh_cn/strings.po
++++ b/resources/language/resource.language.zh_cn/strings.po
+@@ -1309,3 +1309,7 @@ msgstr "恢复已保存的设置"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi 将重新启动。当前设置会先保存。"
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "存在不支持的文件，无法备份 Kodi 配置。详情请查看 Kodi 日志。"
+diff --git a/resources/language/resource.language.zh_tw/strings.po b/resources/language/resource.language.zh_tw/strings.po
+index 784ff6f..6734b67 100644
+--- a/resources/language/resource.language.zh_tw/strings.po
++++ b/resources/language/resource.language.zh_tw/strings.po
+@@ -1290,3 +1290,7 @@ msgstr "還原已儲存的設定"
+ msgctxt "#32541"
+ msgid "Kodi will restart. Your current settings will be saved first."
+ msgstr "Kodi 將重新啟動。系統會先儲存目前的設定。"
++
++msgctxt "#32542"
++msgid "An unsupported file prevents Kodi from backing up your profile. See the Kodi log for details."
++msgstr "有不支援的檔案，無法備份 Kodi 設定檔。詳情請查看 Kodi 記錄。"
+diff --git a/resources/lib/cb1_update.py b/resources/lib/cb1_update.py
+index 9d88941..1ab71a5 100644
+--- a/resources/lib/cb1_update.py
++++ b/resources/lib/cb1_update.py
+@@ -115,7 +115,8 @@ class SoftwareUpdate:
+ 
+     def error(self, error):
+         log_detail(error)
+-        self.dialog.ok(self.heading, oe._(32516))
++        message = 32542 if str(error).startswith("Profile backup contains ") else 32516
++        self.dialog.ok(self.heading, oe._(message))
+ 
+     def menu(self):
+         state = {}
+diff --git a/tests/test_cb1_update.py b/tests/test_cb1_update.py
+index cdaecea..d770bf4 100644
+--- a/tests/test_cb1_update.py
++++ b/tests/test_cb1_update.py
+@@ -55,6 +55,12 @@ class SoftwareUpdateTests(unittest.TestCase):
+         finally:
+             player.isPlaying.side_effect = None
+ 
++    def test_profile_backup_error_is_distinct_from_verification_failure(self):
++        for reason in ("unsupported file type: addon_data/private", "a hard link"):
++            with self.subTest(reason=reason):
++                self.update.error(ValueError("Profile backup contains " + reason))
++                self.update.dialog.ok.assert_called_with("CB1 Software Update", "32542")
++
+     def test_manager_diagnostics_are_localized_in_the_ui(self):
+         entry = {"version": "CB1-R1.4.0", "preview": False, "action": "", "reason": "Already installed"}
+         self.assertEqual(label(entry), "CB1-R1.4.0 — Release · Installed")
