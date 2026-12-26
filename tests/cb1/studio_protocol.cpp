@@ -12,6 +12,13 @@ int main()
   assert(!OriginMatches("bad/host","http://bad/host"));
   assert(AllowedOperation("list") && AllowedOperation("liveRestore") && AllowedOperation("capture"));
   assert(!AllowedOperation("System.Exec") && !AllowedOperation("File.Open"));
+  assert(AllowedOperation("remoteState") && AllowedOperation("remoteAction") &&
+         AllowedOperation("remoteService") && !AllowedOperation("remoteExec"));
+  Json remote={{"version",1},{"op","remoteAction"},{"action","chapter"},
+               {"serial","9007199254740993"},{"value",3}};
+  assert(DecodeRequestIdentifiers(remote) && remote["serial"]==9007199254740993ULL);
+  remote["serial"]="1.5";
+  assert(!DecodeRequestIdentifiers(remote));
   for (const char* bank : {"input", "output", "both"})
   {
     Json scopes={{"version",1},{"op","videoAnalyzer"},{"seq","0"},{"rgb",bank}};

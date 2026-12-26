@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="fcd1e70d2d5ece540ec76fe78931998c5b408bbf"
-CB1_KODI_SOURCE_SHA256="483fec2e47921fdc9f645c19da91b328004bbcb76e6444e3eca7d86a396ef586"
+CB1_KODI_SOURCE_COMMIT="d91f5185f8e6d0699c3b7943b2ced960a0cdb5a9"
+CB1_KODI_SOURCE_SHA256="9ada46432894b8667655d5fb25c151c4c7c9b20ce77e193cb69d39063825c09f"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   # This fork already contains the package and Generic GBM patch series.
@@ -27,6 +27,7 @@ if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPL
   PKG_LICENSE="GPL-3.0-or-later"
   PKG_SKIP_PATCHES="yes"
   PKG_DEPENDS_UNPACK+=" cb1-engine"
+  PKG_DEPENDS_TARGET+=" websocket-client"
 fi
 
 if [ "${TARGET_ARCH}" = "arm" ]; then
@@ -498,6 +499,9 @@ post_makeinstall_target() {
 
   # update addon manifest
   ADDON_MANIFEST=${INSTALL}/usr/share/kodi/system/addon-manifest.xml
+  if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
+    xmlstarlet ed -L --subnode "/addons" -t elem -n "addon" -v "service.cb1.remote" "${ADDON_MANIFEST}"
+  fi
   xmlstarlet ed -L -d "/addons/addon[text()='service.xbmc.versioncheck']" ${ADDON_MANIFEST}
   xmlstarlet ed -L --subnode "/addons" -t elem -n "addon" -v "repository.libreelec.tv" ${ADDON_MANIFEST}
   if [ -n "${DISTRO_PKG_SETTINGS}" ]; then
