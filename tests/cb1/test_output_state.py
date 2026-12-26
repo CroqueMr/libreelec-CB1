@@ -58,8 +58,10 @@ struct dc_stream_state {
     int signal, output_color_space;
     bool use_vsc_sdp_for_colorimetry;
     bool dv_low_latency, dv_native_lldv;
+    void *dm_stream_context;
+    u32 stream_id;
 };
-struct pipe_ctx { struct dc_stream_state *stream; struct {struct encoder_info_frame encoder_info_frame;} stream_res; };
+struct pipe_ctx { struct dc_stream_state *stream; struct pipe_ctx *top_pipe; struct {struct encoder_info_frame encoder_info_frame;} stream_res; };
 static bool dc_is_hdmi_signal(int signal) { return signal == 1; }
 static bool dc_is_dp_signal(int signal) { return signal == 2; }
 struct drm_connector_state;
@@ -82,6 +84,24 @@ static bool completion_done(bool *done) { return *done; }
         source += function(intel, "intel_hdmi_output_state") + '\n'
         source += function(intel, "intel_connector_output_state") + '\n'
         source += function(amd, "dm_pipe_output") + '\n'
+        source += r'''
+typedef uint64_t u64;
+struct dm_crtc_state { struct drm_crtc_state base; struct dc_stream_state *stream; };
+struct amdgpu_dm_connector { struct drm_connector base; bool cb1_output_property; u64 cb1_programmed_output; };
+#define to_dm_crtc_state(x) ((struct dm_crtc_state *)(x))
+#define to_amdgpu_dm_connector(x) ((struct amdgpu_dm_connector *)(x))
+#define MAX_PIPES 2
+struct dc_state { struct { struct pipe_ctx pipe_ctx[MAX_PIPES]; } res_ctx; };
+struct dc { struct dc_state *current_state; };
+struct amdgpu_display_manager { struct dc *dc; };
+#define lockdep_assert_held(x) ((void)0)
+#define atomic64_set(p, v) (*(p) = (v))
+#define atomic64_read(p) (*(p))
+#define upper_32_bits(v) ((u32)((v) >> 32))
+#define lower_32_bits(v) ((u32)(v))
+'''
+        source += function(amd, "amdgpu_dm_record_output") + '\n'
+        source += function(amd, "dm_output_state") + '\n'
         source += r'''
 u32 intel_sample(int bpc, int format, bool readback)
 {
@@ -143,6 +163,49 @@ u32 amd_dp_sample(int mode)
     }
     if (mode == 7) stream.output_color_space=COLOR_SPACE_2020_RGB_LIMITEDRANGE;
     return dm_pipe_output(&pipe);
+}
+int amd_steps(void)
+{
+    struct amdgpu_dm_connector connector = {.base.status=1, .cb1_output_property=true};
+    struct dc_stream_state stream = {.timing={PIXEL_ENCODING_RGB,COLOR_DEPTH_121212},
+        .signal=1, .dm_stream_context=&connector, .stream_id=32};
+    struct dm_crtc_state live = {.base.active=true, .stream=&stream};
+    struct drm_crtc crtc = {&live.base};
+    struct drm_connector_state state = {.connector=&connector.base, .crtc=&crtc};
+    typeof(*state.commit) commit = {false};
+    struct dc_state pipes = {0};
+    struct dc dc = {&pipes};
+    struct amdgpu_display_manager dm = {&dc};
+    struct pipe_ctx *pipe = &pipes.res_ctx.pipe_ctx[1];
+    struct encoder_info_frame *frames = &pipe->stream_res.encoder_info_frame;
+    connector.base.state = &state;
+    state.commit = &commit;
+    pipe->stream = &stream;
+    pipes.res_ctx.pipe_ctx[0] = (struct pipe_ctx){.stream=&stream, .top_pipe=pipe};
+    frames->avi = (struct dc_info_packet){.valid=true, .hb0=0x82, .hb2=13, .sb={0,0,0,4}};
+    if (dm_output_state(&state)) return 1;
+    amdgpu_dm_record_output(&dm, &stream);
+    const u32 sdr = dm_pipe_output(pipe);
+    if (!sdr || dm_output_state(&state) != sdr) return 2;
+    /* During a flip the DC pipe can be under construction. */
+    frames->hdrsmd.valid = true;
+    frames->hdrsmd.sb[1] = 2;
+    if (dm_output_state(&state) != sdr) return 3;
+    amdgpu_dm_record_output(&dm, &stream);
+    if (dm_output_state(&state) != (sdr | (2u << 14))) return 4;
+    live.base.modeset = true;
+    if (dm_output_state(&state)) return 5;
+    commit.hw_done = true;
+    stream.stream_id++;
+    if (dm_output_state(&state)) return 6;
+    amdgpu_dm_record_output(&dm, &stream);
+    if (!dm_output_state(&state)) return 7;
+    connector.base.status = 0;
+    if (dm_output_state(&state)) return 8;
+    connector.base.status = 1;
+    pipe->stream = NULL;
+    amdgpu_dm_record_output(&dm, &stream);
+    return dm_output_state(&state) ? 9 : 0;
 }
 int active_steps(void)
 {
@@ -215,12 +278,14 @@ using namespace KODI::WINDOWING::GBM;
 extern "C" uint32_t intel_sample(int, int, bool);
 extern "C" uint32_t amd_sample(int, int);
 extern "C" int active_steps();
+extern "C" int amd_steps();
 extern "C" uint32_t intel_dp_sample(int, bool);
 extern "C" uint32_t amd_dp_sample(int);
 extern "C" int intel_steps(int);
 int main()
 {
   assert(active_steps() == 0);
+  assert(amd_steps() == 0);
   assert(intel_steps(10) == 0 && intel_steps(11) == 0);
   const auto full = DecodeOutput(intel_dp_sample(0, false));
   const auto limited = DecodeOutput(intel_dp_sample(0, true));
