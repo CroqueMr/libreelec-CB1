@@ -2012,8 +2012,32 @@ msgid "CB1 Playback"
 msgstr "Lecture CB1"
 
 msgctxt "#43801"
-msgid "CB1 Profiles & Studio"
-msgstr "Profils CB1 et Studio"
+msgid "CB1 Studio & Remote"
+msgstr "CB1 Studio & Remote"
+
+msgctxt "#42706"
+msgid "Activate CB1 Studio & Remote"
+msgstr "Activer CB1 Studio & Remote"
+
+msgctxt "#42707"
+msgid "Use the same password for both web interfaces. LG TV control is optional and can be set up in Remote."
+msgstr "Les deux interfaces utilisent le même mot de passe. Le contrôle d’une TV LG se configure dans Remote et reste facultatif."
+
+msgctxt "#42708"
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Choisissez un mot de passe pour CB1 Studio & Remote."
+
+msgctxt "#42714"
+msgid "Open this address in a browser and enter the shared password."
+msgstr "Ouvrez cette adresse dans un navigateur et saisissez le mot de passe commun."
+
+msgctxt "#42715"
+msgid "Change password"
+msgstr "Changer le mot de passe"
+
+msgctxt "#42716"
+msgid "CB1 Studio & Remote share the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote utilisent le mot de passe du serveur web de Kodi. Les autres clients devront peut-être se reconnecter. Continuer ?"
 
 msgctxt "#42729"
 msgid "Fixed"

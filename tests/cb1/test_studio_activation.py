@@ -194,17 +194,21 @@ int main(){
 #include <cstdint>
 #include <string>
 std::string FormatStudioURL(const std::string& address, uint16_t port4, bool tls4,
-                            uint16_t port6, bool tls6) BODY
+                            uint16_t port6, bool tls6, bool remote = false) BODY
 int main(){
   assert(FormatStudioURL("192.168.0.90",8080,false,8443,true)=="http://192.168.0.90:8080/cb1/");
   assert(FormatStudioURL("fd00::1",8080,false,8443,true)=="https://[fd00::1]:8443/cb1/");
+  assert(FormatStudioURL("192.168.0.90",8080,false,8443,true,true)=="http://192.168.0.90:8080/cb1/remote/");
+  assert(FormatStudioURL("fd00::1",8080,false,8443,true,true)=="https://[fd00::1]:8443/cb1/remote/");
+  assert(FormatStudioURL("fd00::1",8080,false,0,false,true).empty());
   assert(FormatStudioURL("10.0.0.1",443,true,0,false)=="https://10.0.0.1:443/cb1/");
   assert(FormatStudioURL("fd00::1",8080,false,0,false).empty());
   assert(FormatStudioURL("192.168.0.90",0,false,8443,true).empty());
   for(const char* address: {"","localhost","127.99.0.1","::1","::","0.0.0.0","224.0.0.1",
     "ff02::1","fe80::1%eth0","fe80::1","[fd00::1]","10.0.0.1:8080","fred:secret@10.0.0.1",
     "10.0.0.1/path","10.0.0.1\n","::ffff:192.168.0.90"})
-    assert(FormatStudioURL(address,8080,true,8443,true).empty());
+    for(bool remote : {false,true})
+      assert(FormatStudioURL(address,8080,true,8443,true,remote).empty());
   assert(FormatStudioURL(std::string("10.0.0.1\0evil",14),8080,true,8443,true).empty());
 }
 """.replace("BODY", implementation)

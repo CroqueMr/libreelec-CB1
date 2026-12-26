@@ -124,7 +124,7 @@ class StudioHTTP(unittest.TestCase):
         self.assertIn('42708',src)
         self.assertIn('42709',src)
         strings=(TREE/'addons/resource.language.en_gb/resources/strings.po').read_text()
-        self.assertIn('Set a password to connect to CB1 Studio.',strings)
+        self.assertIn('Set a password for CB1 Studio & Remote.',strings)
         xml=(TREE/'system/settings/settings.xml').read_text()
         self.assertIn('id="dvbridge.studio"',xml)
 
@@ -135,9 +135,12 @@ class StudioHTTP(unittest.TestCase):
         studio=xml.find(".//setting[@id='dvbridge.studio']")
         group=next(g for g in xml.findall('.//group') if studio in list(g))
         rows=list(group); pos=rows.index(studio)
-        self.assertEqual([r.get('id') for r in rows[pos:pos+3]],
-                         ['dvbridge.studio','dvbridge.studiourl','dvbridge.studiopassword'])
-        for row in rows[pos+1:pos+3]:
+        self.assertEqual(studio.get('type'), 'boolean')
+        self.assertEqual(studio.findtext('default'), 'false')
+        self.assertEqual([r.get('id') for r in rows[pos:]],
+                         ['dvbridge.studio','dvbridge.studiourl','dvbridge.remoteurl','dvbridge.studiopassword'])
+        self.assertEqual([r.get('label') for r in rows[pos:]], ['42706', '42713', '42751', '42715'])
+        for row in rows[pos+1:]:
             self.assertEqual(row.findtext('level'),'0')
             self.assertEqual(row.get('type'),'action')
             self.assertEqual(row.get('parent'),'dvbridge.studio')
@@ -157,7 +160,14 @@ class StudioHTTP(unittest.TestCase):
         controls=(TREE/'xbmc/settings/windows/GUIControlSettings.cpp').read_text()
         toggle=body(controls,'bool CGUIControlRadioButtonSetting::OnClick(')
         self.assertIn('ActivateStudio()',toggle)
-        self.assertIn('StudioConnectionLabel()',controls)
+        self.assertIn('StudioConnectionLabel(',controls)
+        action=body(src,'void CNetworkServices::OnSettingAction(')
+        for setting in ('dvbridge.studiourl', 'dvbridge.remoteurl'):
+            self.assertIn(setting, controls)
+            self.assertIn(setting, action)
+        self.assertIn('StudioConnectionLabel(',action)
+        self.assertNotIn('WEBSERVERUSERNAME',action)
+        self.assertNotIn('WEBSERVERPASSWORD',action)
         secrets=body(src,'void CNetworkServices::ChangeStudioPassword(')
         self.assertIn('ReadStudioPassword',secrets)
         self.assertIn('SETTING_SERVICES_WEBSERVERPASSWORD',secrets)

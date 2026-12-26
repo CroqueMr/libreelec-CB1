@@ -70,9 +70,21 @@ def poster():
     return {}
 
 
+def access_enabled(tv):
+    # The keyboard shortcut and power automation run outside the HTTP handler.
+    if xbmc.getCondVisibility('System.GetBool(dvbridge.studio)'):
+        return True
+    tv.switch_until = 0
+    if tv.ws or tv.pending:
+        tv.close()
+    return False
+
+
 def dispatch(tv, req):
     if not isinstance(req, dict) or req.get('op') != 'remoteService':
         raise ValueError('request')
+    if not access_enabled(tv):
+        raise Unavailable('remote-disabled')
     if req.get('command') in ('library', 'open'):
         return library(req)
     if req.get('command') == 'poster':
@@ -110,7 +122,7 @@ def run():
         server.listen(4)
         server.settimeout(.5)
         try:
-            if tv.config['enabled'] and tv.config.get('key') and tv.config['wake']:
+            if tv.config['enabled'] and tv.config.get('key') and tv.config['wake'] and access_enabled(tv):
                 try:
                     if tv.connected():
                         if tv.config['source']:
@@ -127,13 +139,14 @@ def run():
                         except OSError:
                             pass
             while not monitor.abortRequested():
-                if tv.pending and time.monotonic() > tv.pending[2]:
-                    tv.close()
-                if tv.switch_until:
-                    try:
-                        tv.tick()
-                    except Exception:
+                if (tv.ws or tv.pending or tv.switch_until) and access_enabled(tv):
+                    if tv.pending and time.monotonic() > tv.pending[2]:
                         tv.close()
+                    if tv.switch_until:
+                        try:
+                            tv.tick()
+                        except Exception:
+                            tv.close()
                 try:
                     conn, _ = server.accept()
                     with conn:
@@ -144,7 +157,7 @@ def run():
             path.unlink(missing_ok=True)
             try:
                 if (tv.config['enabled'] and tv.config.get('key') and tv.config['sleep']
-                        and tv.connected() and tv.snapshot()['input'] == tv.config['port']):
+                        and access_enabled(tv) and tv.connected() and tv.snapshot()['input'] == tv.config['port']):
                     tv.request('system/turnOff')
             except Exception:
                 pass

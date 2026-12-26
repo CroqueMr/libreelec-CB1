@@ -136,7 +136,7 @@ int main()
         player = settings.find("./section[@id='player']")
         strings = (TREE / 'addons/resource.language.en_gb/resources/strings.po').read_text()
         categories = (('cb1playback', '43800', 'CB1 Playback'),
-                      ('cb1profiles', '43801', 'CB1 Profiles & Studio'))
+                      ('cb1profiles', '43801', 'CB1 Studio & Remote'))
         for category, label, title in categories:
             with self.subTest(category=category):
                 self.assertIsNotNone(player.find(f"category[@id='{category}'][@label='{label}']"))
