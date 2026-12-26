@@ -12,8 +12,8 @@ PKG_DEPENDS_TARGET="toolchain Python3 connman dbussy"
 . "${ROOT}/packages/sysutils/cb1-secure-update/activation"
 PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/cb1-secure-update/activation"
 if [ "${CB1_SECURE_UPDATE}" = "yes" ]; then
-  PKG_VERSION="26763411b04649d11df0f6c3f05d8c3b8546f05f"
-  PKG_SHA256="09a140ffbf3b65a0483610f024a806f6208e6a0bae397770543b91aa03253ea9"
+  PKG_VERSION="043ef806b66d17ad67330d2cff5aae8a2e2cc854"
+  PKG_SHA256="6aa683a263742f47ee108f632a0fbcfa0bd2a870e519b04e4ea332a955db895f"
   PKG_URL="https://github.com/CroqueMr/service.libreelec.settings/archive/${PKG_VERSION}.tar.gz"
   PKG_DEPENDS_TARGET+=" cb1-secure-update"
 fi
