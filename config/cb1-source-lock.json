@@ -668,7 +668,7 @@
     "tests/cb1/test_intel_dp_hdr.py": "df9bfe4d79fadaf23329a139af3b01c34200dad0388c4e90d8251a4d725cd9dd",
     "tests/cb1/test_intel_dv_versions.py": "b1a78909f969d422589ddc2357f09ca78c55545b06af0f70b80b43ec73c1073e",
     "tests/cb1/test_intel_edid_owner.py": "bfe9150a1d8f6c648113d2b5223e74c9c607ffabb7531775078aade5f160a1f0",
-    "tests/cb1/test_intel_gmp_hdr.py": "94fdf2f4d6d3de801bd66dca15d6bc3bdc6633c5b8b6fdfe57e1760e12d813a5",
+    "tests/cb1/test_intel_gmp_hdr.py": "fa606726508ec34220fb258fa6468c072c7f23a19b234d30f878783d5c0e7f61",
     "tests/cb1/test_intel_gmp_modeset.py": "518807da8ca6d3fb81b662a0b74874e655b4f33e1d8497e4d2b2f6a202207791",
     "tests/cb1/test_intel_hdmi_pin_out.py": "1b540ed458e20d13a417632ee67109a55204d7286f63b1995a2208127b54427c",
     "tests/cb1/test_intel_hdr10plus_cta.py": "e5f462618337a19890c362d9e919a77b10086402ae01e89cc15e4d679fcbcb0f",
@@ -911,7 +911,8 @@
     "projects/Generic/patches/linux/7.4/0008-drm-cb1-displayport-range.patch": "9e43c9c8e03f5624ca637796e588f309ac5699fc07dcc05231ce6ebd41294295",
     "tests/cb1/test_player_led_analyzer_receipt.py": "ea31ec697d4b81ff8fb86dbf2bd6208deb4a0c19f4a4c62019c9a725180843e2",
     "packages/mediacenter/LibreELEC-settings/patches/26763411b04649d11df0f6c3f05d8c3b8546f05f/0003-LibreELEC-settings-distinguish-profile-backup-errors.patch": "79c4f61e2ca2b83a03150658f0be13444201ccadd664cbec9a3e3c88acf86cf6",
-    "projects/Generic/patches/linux/7.4/0009-drm-amd-publish-programmed-output.patch": "c8403a0df4c2d01e2b69c4aa206db5308b8084ba8bdc150abcba73de4371b900"
+    "projects/Generic/patches/linux/7.4/0009-drm-amd-publish-programmed-output.patch": "c8403a0df4c2d01e2b69c4aa206db5308b8084ba8bdc150abcba73de4371b900",
+    "projects/Generic/patches/linux/7.4/0010-drm-i915-preserve-hdmi-hdr-on-audio-enable.patch": "962af54857e752bdb9042d2e310d32bd5d0343adb3a1ef080ba44144338a2e88"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
