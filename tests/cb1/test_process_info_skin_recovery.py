@@ -11,11 +11,15 @@ class ProcessInfoSkinRecoveryTests(unittest.TestCase):
     def test_each_open_loads_the_selected_information_panel(self):
         tree = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         source = (tree / 'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
-        start = source.index('{', source.index('bool CGUIDialogPlayerProcessInfo::OnMessage('))
-        depth, end = 1, start + 1
-        while depth:
-            depth += (source[end] == '{') - (source[end] == '}')
-            end += 1
+
+        def body(signature):
+            start = source.index('{', source.index('CGUIDialogPlayerProcessInfo::' + signature))
+            depth, end = 1, start + 1
+            while depth:
+                depth += (source[end] == '{') - (source[end] == '}')
+                end += 1
+            return source[start:end]
+
         program = r'''
 #include <cassert>
 #include <chrono>
@@ -58,40 +62,67 @@ struct FontManager {
 struct Value {std::string value;std::string asString() const {return value;}};
 // Only resource I/O is replaced; the production message handler is executed below.
 struct CGUIDialog {
- Value xml{"DialogPlayerProcessInfo.xml"};std::string loaded;bool cached=false;
+ enum {KEEP_IN_MEMORY, LOAD_ON_GUI_INIT};
+ int m_loadType=KEEP_IN_MEMORY, parses=0, preloads=0;
+ bool m_active=false;
+ Value xml{"DialogPlayerProcessInfo.xml"};std::string loaded;bool m_windowLoaded=false;
  RESOLUTION_INFO resolution{1280,720};
  Value GetProperty(const char*) const {return xml;}
  void SetProperty(const char*,const std::string& file) {xml.value=file;}
- void FreeResources(bool) {cached=false;}
+ void FreeResources(bool) {m_windowLoaded=false;}
  void SetCoordsRes(RESOLUTION_INFO value) {resolution=value;}
+ void SetInitialVisibility() {assert(!m_active && m_windowLoaded);++preloads;}
+ virtual void AllocResources(bool forceLoad) {
+  if(forceLoad || !m_windowLoaded) {loaded=xml.value;m_windowLoaded=true;++parses;}
+ }
  bool OnMessage(CGUIMessage& message) {
-  if(message.type==GUI_MSG_WINDOW_INIT && !cached) {loaded=xml.value;cached=true;}
+  if(message.type==GUI_MSG_WINDOW_INIT) {m_active=true;AllocResources(false);m_active=false;}
   return true;
  }
 };
-struct CGUIDialogPlayerProcessInfo : CGUIDialog {bool OnMessage(CGUIMessage& message) BODY};
+struct CGUIDialogPlayerProcessInfo : CGUIDialog {
+ CGUIDialogPlayerProcessInfo() CONSTRUCTOR
+ void AllocResources(bool forceLoad) override ALLOC
+ bool OnMessage(CGUIMessage& message) BODY
+};
 int main() {
  CGUIDialogPlayerProcessInfo dialog;CGUIMessage open{GUI_MSG_WINDOW_INIT};
- dialog.loaded="foreign-skin-vanilla.xml";dialog.cached=true;
+ assert(dialog.m_loadType==CGUIDialog::LOAD_ON_GUI_INIT);
  g_fontManager.face="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";
- dialog.OnMessage(open);
- assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
+ dialog.AllocResources(false);
+ assert(dialog.preloads==1 && dialog.parses==1 && dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
  assert(g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
+ dialog.OnMessage(open);
+ assert(dialog.parses==1 && dialog.preloads==1);
+ assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
+ // Skin reload must discard the old layout and use the new font set.
+ dialog.FreeResources(true);
+ g_fontManager.loads=0;g_fontManager.analyzerTitles=0;
  // Without Estuary's Noto Sans the panel keeps Kodi's bundled DejaVu Sans.
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
- assert(g_fontManager.loads==16 && g_fontManager.analyzerTitles==2);
+ assert(dialog.parses==2 && g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);
  assert(dialog.loaded=="DialogPlayerProcessInfo.xml");
  assert(DVBRIDGE::overlayTrace.kind==DVBRIDGE::PLAYER_INFO_KODI);
- DVBRIDGE::enabled=true;dialog.OnMessage(open);
+ CGUIDialogPlayerProcessInfo vanilla;
+ assert(vanilla.m_loadType==CGUIDialog::KEEP_IN_MEMORY);
+ vanilla.OnMessage(open);
+ assert(vanilla.loaded=="DialogPlayerProcessInfo.xml");
+ DVBRIDGE::enabled=true;
+ dialog.loaded="foreign-skin-vanilla.xml";dialog.m_windowLoaded=true;
+ dialog.OnMessage(open);
+ assert(dialog.parses==4 && dialog.preloads==1);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
  assert(DVBRIDGE::overlayTrace.kind==DVBRIDGE::PLAYER_INFO_CB1);
  CGUIMessage other{42};dialog.OnMessage(other);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
 }
-'''.replace('BODY', source[start:end])
+'''
+        program = (program.replace('CONSTRUCTOR', body('CGUIDialogPlayerProcessInfo('))
+                   .replace('ALLOC', body('AllocResources('))
+                   .replace('BODY', body('OnMessage(')))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'test.cpp').write_text(program)
