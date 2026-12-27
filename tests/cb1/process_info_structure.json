@@ -167,11 +167,11 @@
     ],
     "coordinates": [
       {"tag": "left", "value": "72"},
-      {"tag": "top", "value": "942"},
+      {"tag": "top", "value": "950"},
       {"tag": "right", "value": "72"},
-      {"tag": "height", "value": "82"},
-      {"tag": "left", "value": "96"},
-      {"tag": "top", "value": "954"},
+      {"tag": "height", "value": "1"},
+      {"tag": "left", "value": "72"},
+      {"tag": "top", "value": "972"},
       {"tag": "right", "value": "72"},
       {"tag": "height", "value": "58"}
     ]
