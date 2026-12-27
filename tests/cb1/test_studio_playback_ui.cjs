@@ -35,9 +35,11 @@ assert.equal(playbackSettingValue({kind:'number',minimum:0,maximum:.5,step:.005}
 const html=fs.readFileSync(path.join(path.dirname(file),'index.html'),'utf8');
 assert.doesNotMatch(html,/Now playing|id="playing-route"/);
 assert.doesNotMatch(html,/id="settings-playing"/);
-assert.match(html,/data-page="playback-settings">Playback Settings<\/button>/);
-assert.match(html,/data-page="assignments">Circuit Profiles<\/button>/);
-assert.match(html,/data-page="display">Display &amp; output settings<\/button>/);
+const nav=html.match(/<nav aria-label="Studio">([\s\S]*?)<\/nav>/)[1]
+  .replace(/<svg aria-hidden="true" viewBox="0 0 24 24"><path d="[^"]+"\/><\/svg>/g,'');
+assert.match(nav,/data-page="playback-settings">Playback Settings<\/button>/);
+assert.match(nav,/data-page="assignments">Circuit Profiles<\/button>/);
+assert.match(nav,/data-page="display">Display &amp; output settings<\/button>/);
 assert.match(html,/id="output-settings"/);
 assert.match(html,/id="output-active-signal"/);
 assert.match(html,/id="display-data"/);
@@ -77,7 +79,9 @@ assert.match(onscreen,/id="capture-status"/);
 assert.doesNotMatch(js,/status\('capture-status','Live'/);
 assert.match(js,/\$\('capture-status'\)\.hidden=true;/);
 assert.match(js,/class="frame-peak-dot"/);
-assert.match(js,/class="frame-peak-tag"/);
+assert.match(html,/id="graph-peak-value"/);
+assert.match(js,/readout\.hidden=!framePoint/);
+assert.match(js,/readout\.textContent=t\('Peak'\)/);
 assert.doesNotMatch(html,/frame-peak-readout|legend-base/);
 assert.match(js,/\['dolby','defaults','outputs'\]\.includes\(key\)/);
 

@@ -62,7 +62,7 @@
       {"name": "DVSection", "params": {"label": "Audio", "visible": "Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"}},
       {"name": "DVInfoRow", "params": {"label": "Format", "value": "$VAR[DVAudioFormat]", "visible": "!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"}},
       {"name": "DVInfoRow", "params": {"label": "$INFO[Player.Process(audiobedobjectslabel)]", "value": "$INFO[Player.Process(audiobedobjects)]", "visible": "!String.IsEmpty(Player.Process(audiobedobjects))"}},
-      {"name": "DVInfoRow", "params": {"label": "Dialnorm", "value": "$INFO[Player.Process(audiodialnorm)]", "visible": "!String.IsEmpty(Player.Process(audiodialnorm))"}},
+      {"name": "DVInfoRow", "params": {"label": "Dialnorm", "value": "$INFO[Player.Process(audiodialnorminfo)]", "visible": "!String.IsEmpty(Player.Process(audiodialnorminfo))"}},
       {"name": "DVInfoRow", "params": {"label": "Bitrate", "value": "$INFO[Player.Process(audiosourcebitrate)]", "visible": "!String.IsEmpty(Player.Process(audiosourcebitrate))"}}
     ],
     "coordinates": [

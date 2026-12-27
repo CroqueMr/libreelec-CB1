@@ -45,6 +45,16 @@ int main(int argc, char** argv)
                                            &packet, &packetSize);
     if (packetSize)
     {
+      if (enabled('v'))
+      {
+        const auto& report = parser.GetStreamInfo().m_dialnorm;
+        using Field = AE::DialnormReport::Field;
+        const char* field = report.field == Field::DOLBY ? "dolby" :
+                            report.field == Field::DTS_CORE ? "core" :
+                            report.field == Field::DTS_HD ? "hd" : "none";
+        std::cout << field << ' ' << +report.level << ' ' << +report.second << ' '
+                  << report.applied << '\n';
+      }
       if (enabled('b'))
       {
         for (unsigned int shift = 0; shift < 32; shift += 8)
@@ -57,7 +67,8 @@ int main(int argc, char** argv)
           for (unsigned int shift = 0; shift < 32; shift += 8)
             std::cout.put(static_cast<char>(value >> shift));
       }
-      std::cout.write(reinterpret_cast<const char*>(packet), packetSize);
+      if (!enabled('v'))
+        std::cout.write(reinterpret_cast<const char*>(packet), packetSize);
     }
     assert(consumed || packetSize);
     pos += consumed;
@@ -452,6 +463,32 @@ class PassthroughDialnorm(unittest.TestCase):
                 output = self.parse(bytes(bad_sync) + ac3 + bytes(chunk * 32), chunk=chunk)
                 self.assertEqual(len(output), len(ac3))
                 self.assertEqual(output, ac3)
+
+    def test_reports_follow_rewrites_not_settings(self):
+        def reports(packet, options):
+            return set(self.parse(packet * 4, options + 'v').splitlines())
+
+        joc = eac3_header(joc=True)
+        self.assertEqual(reports(joc, 'dp'), {b'none 0 0 0'})
+        self.assertEqual(reports(joc, 'ap'), {b'dolby 27 0 1'})
+        self.assertEqual(reports(eac3_header(dual=True), 'd'), {b'dolby 27 24 1'})
+        neutral = bytearray(eac3_header())
+        putbits(neutral, 45, 5, 31)
+        self.assertEqual(reports(seal_eac3(neutral), 'd'), {b'dolby 31 0 0'})
+
+        major = bytearray(truehd_major(True))
+        minor = bytearray(32)
+        minor[1], minor[2], minor[4] = 16, 6, 0x80
+        self.assertEqual(reports(major + minor, 't'), {b'dolby 27 0 1'})
+        major[14] |= 0x10
+        self.assertEqual(reports(seal_truehd(major) + minor, 't'), {b'dolby 27 0 0'})
+
+        data = self.encode('dca', 48000, 'stereo')
+        core = bytearray(data[:getbits(data, 46, 14) + 1])
+        putbits(core, 89, 4, 6)
+        putbits(core, 100, 4, 5)
+        self.assertEqual(reports(core, 's'), {b'core 21 0 1'})
+        self.assertEqual(reports(core + dts_extension()[0], 's'), {b'hd 15 0 1'})
 
     def test_dts_core_uses_version_aware_dialnorm(self):
         data = self.encode('dca', 48000, 'stereo')

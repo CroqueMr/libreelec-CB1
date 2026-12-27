@@ -273,7 +273,7 @@
       <include content="DVSection"><param name="label" value="$LOCALIZE[41606]"/><param name="visible" value="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41639]"/><param name="value" value="$VAR[DVAudioFormat]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"/></include>
       <include content="DVInfoRow"><param name="label" value="$INFO[Player.Process(audiobedobjectslabel)]"/><param name="value" value="$INFO[Player.Process(audiobedobjects)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiobedobjects))"/></include>
-      <include content="DVInfoRow"><param name="label" value="Dialnorm"/><param name="value" value="$INFO[Player.Process(audiodialnorm)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiodialnorm))"/></include>
+      <include content="DVInfoRow"><param name="label" value="Dialnorm"/><param name="value" value="$INFO[Player.Process(audiodialnorminfo)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiodialnorminfo))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41611]"/><param name="value" value="$INFO[Player.Process(audiosourcebitrate)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcebitrate))"/></include>
     </definition></include>
   <include name="DVInputDolbyVisionFields"><definition>
