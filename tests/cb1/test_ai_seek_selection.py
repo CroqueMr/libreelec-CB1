@@ -21,16 +21,22 @@ constexpr double DVD_NOPTS_VALUE=-1e20;
 enum {PRESENT_IDLE,PRESENT_READY,PRESENT_FRAME,PRESENT_FLIP};
 struct Renderer {
  bool pending=true;
+ bool committed=true;
  bool HDR10AIQueueEligible(){return true;}
  bool HDR10AILookahead(){return true;}
  bool HDR10AIFramePending(){return pending;}
- bool HDR10AIFrameCommitted(){return true;}
+ bool HDR10AIFrameCommitted(){return committed;}
+};
+struct CServiceBroker {
+ float speed=1.0f;
+ static CServiceBroker& GetDataCacheCore(){static CServiceBroker cache;return cache;}
+ float GetSpeed(){return speed;}
 };
 struct Clock {bool IsPaused(){return true;}};
 struct CRenderManager {
  Renderer renderer; Renderer* m_pRenderer=&renderer; Clock m_dvdClock;
  bool m_aiQueuePreparationStale=false,m_aiQueueReady=true,m_aiGuiReady=false;
- bool m_showVideo=true,m_cb1PresentPending=false,m_aiStartupBuffered=false;
+ bool m_showVideo=true,m_cb1PresentPending=false,m_aiStartupBuffered=false,observedPause=false;
  double m_aiStartPts=DVD_NOPTS_VALUE;
  int m_presentstep=PRESENT_FRAME,m_presentsource=1;
  std::deque<int> m_queued{2,3},observed;
@@ -39,7 +45,7 @@ struct CRenderManager {
 };
 bool CRenderManager::PrepareHDR10AILookahead(std::unique_lock<CCriticalSection>& lock)
 SELECTION
- observed=queue; return true;
+ observed=queue; observedPause=paused; return true;
 }
 int main() {
  std::mutex mutex;std::unique_lock lock(mutex);CRenderManager manager;
@@ -51,6 +57,15 @@ int main() {
  manager.m_aiStartPts=1000;
  assert(manager.PrepareHDR10AILookahead(lock));
  assert((manager.observed==std::deque<int>{1,2,3}));
+ assert(manager.observedPause);
+ manager.renderer.committed=false;
+ assert(manager.PrepareHDR10AILookahead(lock) && !manager.observedPause);
+ assert((manager.observed==std::deque<int>{1,2,3}));
+ CServiceBroker::GetDataCacheCore().speed=0.0f;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ CServiceBroker::GetDataCacheCore().speed=1.0f;
+ manager.m_presentstep=PRESENT_FRAME;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
  manager.m_aiStartPts=DVD_NOPTS_VALUE;manager.m_queued.clear();
  assert(!manager.PrepareHDR10AILookahead(lock));
 }
