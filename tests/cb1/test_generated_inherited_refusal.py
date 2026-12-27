@@ -4,6 +4,62 @@ from test_native_video_source import TREE, body
 from test_ai_reentry import execute
 
 class GeneratedInheritedRefusal(unittest.TestCase):
+    def test_drained_segment_requires_a_fresh_presentation_for_the_same_profile(self):
+        header=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
+
+        def unit(signature):
+            start=header.index(signature)
+            return header[start:header.index('{',start)] + body(header,signature)
+
+        execute('''
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <mutex>
+#include <optional>
+using namespace std;
+struct OutputSelectors {
+ array<uint64_t,24> curveChoices{};
+ bool operator==(const OutputSelectors&) const = default;
+};
+''' + header[header.index('struct GeneratedCurveSelection'):header.index('struct DeferredGuidedCurve')] + '''
+struct Switch {
+ bool generatedProbation{};
+ uint64_t curveId{}, profileRevision{}, previousRevision{}, generation{};
+ OutputSelectors previous;
+};
+optional<Switch> pendingCurveSwitch;
+optional<OutputSelectors> activeOutputSelectors{in_place};
+enum class CurveRecipe { Unspecified, GeneratedReference };
+mutex& OutputSettingsMutex(){static mutex m;return m;}
+bool GeneratedSelectionCurrent(const GeneratedCurveSelection& f){return f.revision==10;}
+void BeginCurveSwitch(auto...){pendingCurveSwitch.emplace();}
+void ArmCurveSwitch(uint64_t){}
+void ReleaseCurveSwitch(){pendingCurveSwitch.reset();}
+''' + unit('inline bool GeneratedRestoreMatches(') + unit('inline void ArmGeneratedProbation(') +
+            unit('inline bool BeginGeneratedProbation(') + unit('inline GeneratedPageAction RecordGeneratedPage(') +
+            unit('inline GeneratedVerdict FinishGeneratedProbation(') + '''
+int main() {
+ for (size_t circuit : {17,19}) {
+  GeneratedCurveSelection frame{1,10,3,4,circuit,279,2};
+  OutputSelectors previous;
+  previous.curveChoices[circuit]=5;
+  generatedTrial=GeneratedCurveTrial{frame,previous,7,true,true,false};
+  assert(BeginGeneratedProbation(frame,false));
+  assert(!pendingCurveSwitch && generatedTrial->admitted);
+  assert(BeginGeneratedProbation(frame,true));
+  assert(!generatedTrial->admitted && !generatedTrial->presented);
+  assert(pendingCurveSwitch->generatedProbation && pendingCurveSwitch->previous==previous);
+  assert(generatedTrial->previousProfileRevision==7);
+  assert(FinishGeneratedProbation(frame,true)==GeneratedVerdict::Stale);
+  assert(RecordGeneratedPage(frame)==GeneratedPageAction::Provisional);
+  assert(BeginGeneratedProbation(frame,false));
+  assert(FinishGeneratedProbation(frame,true)==GeneratedVerdict::Admitted);
+  assert(!pendingCurveSwitch && generatedTrial->admitted);
+ }
+}
+''')
+
     def test_current_selector_and_revision_are_required(self):
         header=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSettings.h').read_text()
         mode='enum class HDR10SourceMode : int'

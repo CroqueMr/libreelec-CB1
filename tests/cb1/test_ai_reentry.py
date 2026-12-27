@@ -84,7 +84,7 @@ struct Renderer{bool retained=true;bool Flush(bool){return retained;}
  bool HDR10AIQueueEligible(){return true;}bool HDR10AILookahead(){return true;}
  bool HDR10AIFramePending(){return true;}bool HDR10AIFrameCommitted(){return false;}};
 struct Resource{void Flush(){}void Set(){}};
-struct CaptureCache { void ClearPresentedTestImage() {} };
+struct CaptureCache { void ClearPresentedTestImage() {} float GetSpeed(){return 1.0f;} };
 struct CServiceBroker { static CaptureCache& GetDataCacheCore(){static CaptureCache cache;return cache;} };
 struct Slot{struct Data{void reset(){}}sourceSideData;};
 struct CRenderManager{
@@ -96,7 +96,7 @@ struct CRenderManager{
  struct{unsigned resets=0;void SetVsyncAdjust(int v){assert(v==0);++resets;}
   bool IsPaused(){return true;}}m_dvdClock;
  unsigned m_aiQueueGeneration=9;
- bool m_aiEnd=false,m_aiQueueReady=true,m_aiFullscreenRequested=true,m_aiGuiReady=false,m_aiFullscreenWanted=false;
+ bool m_aiEnd=false,m_aiDraining=true,m_aiQueueReady=true,m_aiFullscreenRequested=true,m_aiGuiReady=false,m_aiFullscreenWanted=false;
  bool m_aiQueuePreparationStale=false,m_showVideo=false,m_aiStartupBuffered=false;
  double m_aiStartPts=40000000;
  Slot m_Queue[3];std::deque<int> m_queued,m_discard,m_free;
@@ -129,6 +129,7 @@ int main(){
  for(bool requested : {false,true}){
   CRenderManager dropped;dropped.renderer.retained=false;dropped.Flush(requested);
   assert(dropped.m_aiQueueGeneration==10 && dropped.m_aiStartPts==DVD_NOPTS_VALUE);
+  assert(!dropped.m_aiDraining);
   assert(!dropped.m_aiFullscreenRequested && !dropped.m_aiGuiReady);
   assert(dropped.m_presentstep==PRESENT_IDLE && dropped.m_presentsource==0);
   assert((dropped.m_free==std::deque<int>{1,2}));

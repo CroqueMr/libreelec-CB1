@@ -105,6 +105,7 @@ bool queueEligible(StreamHdrType type,unsigned profile){
 }
 struct Source {
  DVBRIDGE::OutputPreferences m_preferences;
+ bool m_ended=false;uint64_t m_lastSubmitted=0;
  DVBRIDGE::SourceBinding m_binding{},m_preparedBinding{};bool m_active=true,m_fallback=false;
  struct Result{cb1_ai_identity id;};std::optional<Result>m_prepared,m_committed;
  std::shared_ptr<int>m_preparedHDR10Plus,m_committedHDR10Plus;
