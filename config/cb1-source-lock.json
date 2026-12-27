@@ -150,7 +150,7 @@
     "packages/mediacenter/kodi/cb1/src/dvbridge_render.h": "c26b48281a291026c766e40aef651482dd18dcd6fd008b33bf85fe7c9e8e1c85",
     "packages/mediacenter/kodi/drm-handoff/kodi-run-external.service.d/10-drm-depth-handoff.conf": "a39445c8790181952209f7364824214b86eb5fc5f10b996d2184352b4c2142f1",
     "packages/mediacenter/kodi/drm-handoff/kodi.service.d/10-drm-depth-handoff.conf": "73009c53284f5f0cc37719b2aef0b0b8eb32bf08dfa0e1fbd2f68d6a0c2b5ae7",
-    "packages/mediacenter/kodi/package.mk": "0f6446fba8d274fefaa0cc0ee3da07e9b146c161a300ec35c228e2b1366123d0",
+    "packages/mediacenter/kodi/package.mk": "96f08d0b441b7be9ca364fb877f709b47677bd3e1ddf21f39f68715c21d8ca57",
     "packages/mediacenter/kodi/patches/9902-headers-only.patch": "01f9dbd516b5aaf59ee7420be913d0928a1eca436504da847d2f5bc4aba5848b",
     "packages/mediacenter/kodi/scripts/kodi-drm-handoff": "31fe3472a6b08a50746050b97506c182669ccb2ae1217724fd70391a3d769579",
     "packages/mediacenter/kodi/scripts/pastekodi": "fdc9724cf464f6fa0afea13f5c96388e5fb31f5282dfef9754dbb3315fa9e1e4",
