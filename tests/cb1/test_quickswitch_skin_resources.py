@@ -43,6 +43,7 @@ class QuickSwitchResources(unittest.TestCase):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
         icon = panel.find("control[texture='special://xbmc/media/cb1-switch-icon.png']")
+        self.assertEqual(icon.find('texture').get('colordiffuse'), 'FF72E79D')
         title = panel.find("control[@id='1']")
         cancel = panel.find("control[@type='button'][@id='7']")
         for first, second in ((icon, title), (title, cancel)):
@@ -52,6 +53,20 @@ class QuickSwitchResources(unittest.TestCase):
                              int(panel.findtext('width')))
         self.assertIsNone(cancel.find('onclick'))
         self.assertEqual(ET.parse(MEDIA / 'cb1/DialogPlaybackModes.xml').findtext('defaultcontrol'), '3')
+
+    def test_input_and_output_align_to_opposite_edges_of_the_tabs(self):
+        layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
+        panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
+        tabs = panel.find("control[@id='9110']")
+        source = next(c for c in panel if 'CB1.SwitchInput' in c.findtext('label', ''))
+        output = next(c for c in panel if 'CB1.SwitchOutput' in c.findtext('label', ''))
+        self.assertEqual(source.findtext('align', 'left'), 'left')
+        self.assertEqual(output.findtext('align'), 'right')
+        self.assertEqual(source.findtext('left'), tabs.findtext('left'))
+        self.assertEqual(int(output.findtext('left')) + int(output.findtext('width')),
+                         int(tabs.findtext('left')) + int(tabs.findtext('width')))
+        self.assertLess(int(source.findtext('left')) + int(source.findtext('width')),
+                        int(output.findtext('left')))
 
     def test_underline_tabs_share_the_full_width_below_input_and_output(self):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')

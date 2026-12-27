@@ -532,7 +532,7 @@
       </control>
       <control type="image">
         <left>24</left><top>21</top><width>28</width><height>28</height>
-        <texture colordiffuse="FF78EBAA">special://xbmc/media/cb1-switch-icon.png</texture>
+        <texture colordiffuse="FF72E79D">special://xbmc/media/cb1-switch-icon.png</texture>
       </control>
       <control type="label" id="1">
         <left>64</left><top>19</top><width>470</width><height>32</height>
@@ -556,7 +556,7 @@
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="label">
-        <left>224</left><top>61</top><width>360</width><height>26</height>
+        <left>224</left><top>61</top><width>360</width><height>26</height><align>right</align>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>FFB1C5C1</textcolor><aligny>center</aligny>
         <visible>!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
         <label>$LOCALIZE[40879]  [COLOR FFF5FBF8]$INFO[Window.Property(CB1.SwitchOutput)][/COLOR]</label>

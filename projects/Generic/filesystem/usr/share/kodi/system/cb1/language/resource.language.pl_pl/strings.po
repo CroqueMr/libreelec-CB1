@@ -1057,7 +1057,7 @@ msgstr "Barwy podstawowe EDID dostosowano do gamutu BT.2020."
 
 msgctxt "#41344"
 msgid "Dolby Vision Player-led"
-msgstr "Dolby Vision sterowany przez odtwarzacz"
+msgstr "Dolby Vision w odtwarzaczu"
 
 msgctxt "#41345"
 msgid "TV-led Dolby Vision: HDMI mode rejected (RGB 8-bit required)."
