@@ -43,6 +43,15 @@ returns from an external Wayland session. Existing installations of the previous
 CB1 add-on need not be removed or downgraded; the recovery is a no-op when the
 ceiling has already been restored.
 
+For HDR in external Wayland applications, `tools.externalhelper` must include
+a Vulkan-enabled wlroots. The add-on bundles its own compositor and library,
+so updating the OS alone leaves an older installed copy unchanged. Build the
+Generic ZIP with `PROJECT=Generic ARCH=x86_64 ./scripts/create_addon externalhelper`.
+GLES2 remains the default. To opt in on a compatible display, set
+`WLR_RENDERER=vulkan` in the labwc `environment` file and `<hdr>yes</hdr>` inside
+`<core>` in `rc.xml`. The launcher uses `/storage/.config/labwc` when present,
+otherwise the add-on's `labwc-config` directory.
+
 The R1.1.1 RC1 and R1.2.0 release assets are unchanged.
 
 ## Historical R1.0.0 Stable image
