@@ -129,7 +129,7 @@ int main(){
 
     def test_sdr_scanout_depth_is_independent_of_decode_precision(self):
         src = (TREE / "xbmc/windowing/gbm/WinSystemGbmEGLContext.cpp").read_text()
-        ordinary = body(src, "bool IsOrdinarySDR(")
+        scanout = body(src, "bool CWinSystemGbmEGLContext::UsesSDRScanout(")
         depth = body(src, "int CWinSystemGbmEGLContext::VideoOutputBitDepth(")
         code = r"""
 #include <cassert>
@@ -141,8 +141,8 @@ struct VideoPicture {
   int colorBits = 8;
   bool wide = false;
 };
-bool IsOrdinarySDR(const VideoPicture* picture) ORDINARY
 struct Output {
+  bool UsesSDRScanout(const VideoPicture* picture) const SCANOUT
   bool m_nativeSDRDeepSurfaceBlocked = false;
   bool deepColor = false, wideColor = false;
   bool WantsNativeSDRBT2020(const VideoPicture* picture) const { return picture->wide; }
@@ -170,7 +170,7 @@ int main(){
   assert(output.VideoOutputBitDepth(&picture) == 12);
   assert(output.VideoOutputBitDepth(nullptr) == 8);
 }
-""".replace("ORDINARY", ordinary).replace("DEPTH", depth)
+""".replace("SCANOUT", scanout).replace("DEPTH", depth)
         with tempfile.TemporaryDirectory() as root:
             exe = Path(root) / "sdr-depth"
             subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",

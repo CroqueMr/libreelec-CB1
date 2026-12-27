@@ -93,7 +93,6 @@ struct VideoPicture {
  struct {unsigned MaxCLL{},MaxFALL{};}lightMetadata;
  void SetParams(const VideoPicture& other){*this=other;}
 };
-bool IsOrdinarySDR(const VideoPicture* picture) @ORDINARY_SDR@
 __ACTUAL_BODY_0_END____ACTUAL_BODY_1_END__
 namespace DVBRIDGE {
  bool BetaExtensiveDiagnosticsEnabled(){return false;}
@@ -355,7 +354,8 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  CEGLContextUtils m_eglContext;
  bool m_dvOutputSurface=false,m_dvSurfacePending=false,m_floatOutputBlocked=false,m_priorOutputVideo=false;
  bool m_nativeSDRDeepSurfaceBlocked=false,strictNative=false;
- int SDRScanoutDepth(bool wide)const{return wide && strictNative ? 10 : 8;}
+ bool deepSDR=false;
+ int SDRScanoutDepth(bool wide)const{return deepSDR || (wide && strictNative) ? 10 : 8;}
  unsigned SDRHDMIOutputDepth()const{return 0;}
  unsigned SDRHDMIOutputFormat(bool = false)const{return 0;}
  std::optional<std::tuple<uint64_t,std::string,unsigned>> m_sdrHDMIRejected;
@@ -377,7 +377,16 @@ struct CWinSystemGbmEGLContext:CWinSystemGbm {
  void UseDVOutputSurfaceTransaction(bool enabled){m_dvOutputSurface=enabled;}
  bool FloatOutputUsable(){return false;}bool HasFloatOutput(){return false;}
  std::vector<uint64_t>OutputModifiers(unsigned){return {0};}
- bool ChooseEGLConfig(int,int depth){m_eglContext.m_eglConfig=depth>8?30:24;return true;}
+ bool haveEDID=true, pqSink=true, deepVisual=true;
+ virtual bool NativeVideoRoute()const{return true;}
+ const auto* GetDisplayInfo()const{return haveEDID ? this : nullptr;}
+ const auto& GetDisplayHDRCapabilities()const{return *this;}
+ bool SupportsHDR10()const{return pqSink;}
+ bool UsesSDRScanout(const VideoPicture* picture)const @SDR_SCANOUT@
+ bool ChooseEGLConfig(int,int depth){
+  if(depth>8 && !deepVisual)return false;
+  m_eglContext.m_eglConfig=depth>8?30:24;return true;
+ }
  bool LeaveGuiOutputForModeset(){return true;}
  bool GuiDolbyOwnsOutput()const{return false;}
  bool SetVideoOutputDepth(const VideoPicture*,std::optional<int> depth={});
@@ -451,6 +460,7 @@ struct CWinSystemGbmGLESContext : CWinSystemGbmEGLContext {
  CHeldModeAnnouncement m_modeAnnouncement;
  State m_dvState;
  Selection m_dvSelection;
+ bool NativeVideoRoute()const override{return m_dvSelection.route==DVBRIDGE::OutputRoute::Vanilla;}
  std::shared_ptr<CDVBridgeGLES::Context> m_dvContext;
  std::unique_ptr<CDVBridgeGLES> m_dvBridge;
  std::unique_ptr<int> m_reference444;
@@ -577,6 +587,50 @@ int main(){
   check(native.SetVideoOutput(nullptr) && !native.m_packedHDR && !native.m_nativeLinkPending &&
         native.m_DRM->rangeTransition && native.m_DRM->guard==0,
         "leaving packed HDR10 restores connector ownership");
+ }
+ {
+  CWinSystemGbmEGLContext native;
+  VideoPicture pq;
+  pq.hdrType=StreamHdrType::HDR_TYPE_HDR10;
+  pq.color_transfer=AVCOL_TRC_SMPTE2084;
+  pq.colorBits=10;
+  native.deepVisual=native.pqSink=false;
+  check(native.SetVideoOutput(&pq) && native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==8 &&
+        !native.m_nativeSDRDeepSurfaceBlocked && pq.colorBits==10,
+        "Main10 reaches first import on an SDR sink with only eight-bit EGL visuals");
+  pq.doviSourceInfo.profile=8;
+  check(!native.UsesSDRScanout(&pq),"a Dolby Vision base layer keeps its own output policy");
+  pq.doviSourceInfo.profile=0;
+  native.deepSDR=true;
+  check(native.SetVideoOutput(&pq) && native.m_nativeSDRDeepSurfaceBlocked &&
+        native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==8,
+        "an unavailable deep SDR surface uses the existing SDR retry");
+  native.haveEDID=false;
+  check(!native.SetVideoOutput(&pq),"missing EDID does not authorize an SDR downgrade");
+  native.haveEDID=native.pqSink=true;
+  check(!native.SetVideoOutput(&pq),"PQ output cannot silently fall back to eight bits");
+  native.deepVisual=true;
+  check(native.SetVideoOutput(&pq) && native.m_eglContext.GetConfigAttrib(EGL_RED_SIZE)==10,
+        "the same picture on a PQ sink requires the ten-bit surface");
+ }
+ {
+  CWinSystemGbmGLESContext w;
+  VideoPicture pq;
+  pq.doviSourceBinding={1,1,1};
+  pq.hdrType=StreamHdrType::HDR_TYPE_HDR10;
+  pq.color_transfer=AVCOL_TRC_SMPTE2084;
+  pq.colorBits=10;
+  w.deepVisual=w.pqSink=false;
+  w.capabilities.sourceKnown=w.capabilities.isHDR10=w.capabilities.processingKnown=true;
+  auto& sdr=w.capabilities.processing[DVBRIDGE_MODE_SDR];
+  sdr={false,DVBRIDGE::OutputReason::SourceIneligible};
+  DVBRIDGE::current.hdr10Source=DVBRIDGE::HDR10SourceMode::SDR;
+  check(w.SetVideoOutput(&pq) && w.m_dvSelection.route==Route::Vanilla && w.GetOutputBitDepth()==8,
+        "HDR10 to SDR can configure before the first usable texture");
+  sdr={true,DVBRIDGE::OutputReason::None};
+  check(w.PrepareDVOutputFrame(pq) && w.m_dvSelection.route==Route::SDR && w.GetOutputBitDepth()==8,
+        "the first imported HDR10 frame activates the requested SDR converter");
+  DVBRIDGE::current.hdr10Source=DVBRIDGE::HDR10SourceMode::Native;
  }
  {
   CWinSystemGbmEGLContext native;
@@ -796,7 +850,7 @@ int main(){
   program=program.replace('__ACTUAL_BODY_17_END__',body(window,'bool CWinSystemGbmGLESContext::StopDVBridgePlayback()'))
   program=program.replace('__ACTUAL_BODY_18_END__',body(render,'bool CDVBridgeGLES::Initialize('))
   program=program.replace('__ACTUAL_BODY_19_END__',body(render,'bool CDVBridgeGLES::RebindOutputSurface('))
-  program=program.replace('@ORDINARY_SDR@',body(egl,'bool IsOrdinarySDR('))
+  program=program.replace('@SDR_SCANOUT@',body(egl,'bool CWinSystemGbmEGLContext::UsesSDRScanout('))
   program=program.replace('@NATIVE_SDR_DEPTH@',body(egl,'int CWinSystemGbmEGLContext::VideoOutputBitDepth('))
   program=program.replace('__ACTUAL_BODY_20_END__',body(egl,'bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)'))
   program=program.replace('__GUI_DEPTH_BODY__',body(egl,'bool CWinSystemGbmEGLContext::SetVideoOutputDepth('))
