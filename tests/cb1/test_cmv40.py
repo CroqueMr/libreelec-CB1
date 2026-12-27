@@ -153,7 +153,7 @@ int main(){
 #include <cassert>
 struct CDVPlaybackInfo {enum {HDMI=1};};
 struct S {
- struct {unsigned flags=1;bool authoredLegacy=false,l2TrimsDisabled=false,cmv40Appended=false,lldv=false;} output;
+ struct {unsigned flags=1;bool authoredLegacy=false,l2TrimsDisabled=false,cmv40Appended=false,lldv=false,ignoreL5=false;} output;
  bool metadata=true;std::bitset<256> blocks;
  std::bitset<256> TransmittedBlocks()const BODY
 };
@@ -163,6 +163,11 @@ int main(){
  s.output.cmv40Appended=true;
  auto sent=s.TransmittedBlocks();assert(sent[1] && sent[2] && sent[3] && sent[9] && sent[11] && sent[254]);
  assert(!s.blocks[254]);
+ s.output.ignoreL5=true;
+ assert(!s.TransmittedBlocks()[5]); // no L5 invented for an untagged source
+ s.blocks[5]=true;
+ assert(s.TransmittedBlocks()[5]); // an existing block is sent with zero offsets
+ assert(s.TransmittedBlocks()[2] && s.TransmittedBlocks()[254]);
  s.output.l2TrimsDisabled=true;assert(!s.TransmittedBlocks()[2]);
  s.output.lldv=true;assert(s.TransmittedBlocks().none());
  s.output.lldv=false;

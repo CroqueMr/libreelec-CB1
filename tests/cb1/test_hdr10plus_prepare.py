@@ -243,9 +243,14 @@ struct Ext {int level{};struct {int min_pq{},avg_pq{},max_pq{1000};}l1;};
 const Ext* av_dovi_find_level(const AVDOVIMetadata*,int){static Ext e;return &e;}
 const Ext* av_dovi_get_ext(const AVDOVIMetadata*,int){static Ext e;return &e;}
 struct CDVMetadataBuffer {AVDOVIMetadata value;const void* Data()const{return &value;}size_t Size()const{return sizeof(value);}};
-struct dvbridge_geometry {int x{},y{},width=3840,height=2160,target_width=3840,target_height=2160;};
+struct dvbridge_geometry {int x{},y{},width=3840,height=2160,target_width=3840,target_height=2160;
+ bool ignore_l5{};unsigned picture_bars[4]{};};
 struct dvbridge_gl_frame {struct Frame {Frame* enhancement_layer{};}frame;};
 struct dvbridge_color {struct {bool nlq_active=true;}dovi;};
+bool dvbridge_profile_picture_area(int,dvbridge_gl_frame::Frame* bl,const void*,size_t,dvbridge_geometry* g){
+ assert(g->ignore_l5 && bl->enhancement_layer);
+ g->picture_bars[2]=64;return true;
+}
 struct GL {int gpu;};
 static int rawCalls,basicCalls,directCalls,standardCalls,masterCalls,compactCalls;
 static int masterStatus=CB1_MASTER_READY,iptCalls;
@@ -282,6 +287,7 @@ struct StreamTelemetry {template<class... A>static void Metadata(A...) {}};
 }
 struct CDVPlaybackInfo {enum {HDR10=1,HDMI=2,FEL=4,CM4=8};};
 struct CDVBridgeGLES {
+ dvbridge_geometry m_sourceGeometry{};
  bool m_hdr10plusGraded{}, m_hdr10plusCurveSource{};
  struct Layer {int layout{},width=32,height=32,chromaLocation=AVCHROMA_LOC_UNSPECIFIED;
  struct Plane {int width{},height{};unsigned texture{};} planes[3];
@@ -317,6 +323,12 @@ int main(){
   const auto directBefore=directCalls;
   assert(profiled.Prepare(bl,&el,metadata,{},true));
   assert(probeCalls==1 && rawCalls==rawBefore && basicCalls==basicBefore && directCalls==directBefore);
+  dvbridge_geometry disabled{};disabled.ignore_l5=true;
+  const int curve=1;
+  assert(profiled.Prepare(bl,&el,metadata,disabled,true,&curve));
+  assert(probeCalls==2 && profiled.m_sourceGeometry.ignore_l5 && profiled.m_sourceGeometry.picture_bars[2]==64);
+  assert(profiled.Prepare(bl,&el,metadata,{},true,&curve));
+  assert(probeCalls==3 && !profiled.m_sourceGeometry.ignore_l5 && !profiled.m_sourceGeometry.picture_bars[2]);
  }
  assert(r.Prepare(bl,nullptr,metadata,{},false));assert(basicCalls==1 && !rawCalls);
  assert(r.Prepare(bl,nullptr,metadata,{},true));assert(directCalls==1);

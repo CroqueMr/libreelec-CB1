@@ -2030,3 +2030,11 @@ msgstr "TV 프로파일 설정"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 메타데이터 비활성화"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "모든 재생 모드에서 Dolby Vision 활성 영상 영역의 오프셋을 0으로 설정합니다."

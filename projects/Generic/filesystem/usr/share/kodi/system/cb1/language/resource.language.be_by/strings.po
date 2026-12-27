@@ -1986,3 +1986,11 @@ msgstr "Наладзіць профіль ТБ"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Адключыць метаданыя L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Абнуляе водступы актыўнай вобласці выявы Dolby Vision ва ўсіх рэжымах."
