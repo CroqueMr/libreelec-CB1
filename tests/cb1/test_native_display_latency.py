@@ -12,6 +12,9 @@ class NativeDisplayLatencyTests(unittest.TestCase):
         source = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
         function = body(source, 'float CWinSystemGbmGLESContext::GetDisplayLatency()')
         clock = body(source, 'bool CWinSystemGbmGLESContext::GeneratedSegmentClock() const')
+        first = body(source, 'bool CWinSystemGbmGLESContext::GeneratedFirstDraw() const')
+        header = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.h').read_text()
+        queued = body(header, 'bool GeneratedPageQueued() const')
         program = r'''
 #include <algorithm>
 #include <cassert>
@@ -21,10 +24,13 @@ class NativeDisplayLatencyTests(unittest.TestCase):
 #include <optional>
 #define CB1_HAS_HDR10_AI
 namespace DVBRIDGE {
-bool GeneratedProbationAsync(int owner,bool){return owner==1;}
+struct Owner { int revision; uint64_t generation=8; bool operator==(const Owner&) const=default; };
+bool GeneratedProbationAsync(Owner owner,bool){return owner.revision==1;}
+bool AwaitingCurveSwitch(int revision){return revision==1;}
 }
 #include "dvbridge_policy.h"
-struct Cache {float fps=30;float GetVideoFps(){return fps;}};
+struct Cache {float fps=30;float GetVideoFps(){return fps;}
+ uint64_t GetVideoProcessingGeneration(){return 8;}};
 struct CServiceBroker {static Cache& GetDataCacheCore(){static Cache c;return c;}};
 struct DRM {struct Mode{float fRefreshRate=60;}mode;Mode GetCurrentMode(){return mode;}};
 struct Context {bool enabled=true;uint64_t stream=1;
@@ -41,12 +47,16 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext {
  DRM drm;DRM* m_DRM=&drm;
  std::shared_ptr<Bridge> m_dvBridge=std::make_shared<Bridge>();
  bool active=true,available=true,m_hdrConversion=false;
- bool m_generatedReprime=false,m_generatedPhysical=false,m_generatedQualified=false;
- std::optional<int> m_generatedOwner;
+ bool m_generatedPhysical=false,m_generatedQualified=false;
+ struct Page{DVBRIDGE::Owner selection;};
+ std::optional<Page> m_generatedPage;
+ std::optional<DVBRIDGE::Owner> m_generatedOwner;
  struct Selection {struct Policy{int mode=DVBRIDGE_MODE_STANDARD;}policy;}m_dvSelection;
  bool CB1AsyncPlayback(){return active;}
  bool CB1AsyncAvailable() const {return available;}
  bool GeneratedSegmentClock() const CLOCK
+ bool GeneratedFirstDraw() const FIRST
+ bool GeneratedPageQueued() const QUEUED
  float GetDisplayLatency() FUNCTION
 };
 int main(){
@@ -65,26 +75,41 @@ int main(){
    segment.m_dvBridge->advanced=true;
    segment.drm.mode.fRefreshRate=fps;
    const float normal=segment.GetDisplayLatency();
-   segment.m_generatedOwner=1;
+   assert(!segment.GeneratedFirstDraw());
+   segment.m_generatedOwner=DVBRIDGE::Owner{1,7};
+   assert(!segment.GeneratedFirstDraw());
+   segment.m_generatedOwner=DVBRIDGE::Owner{2};
+   assert(!segment.GeneratedFirstDraw());
+   segment.m_generatedOwner=DVBRIDGE::Owner{1};
+   assert(segment.GeneratedFirstDraw());
+   assert(segment.GetDisplayLatency()==normal); // before the first receipt
    segment.m_generatedPhysical=true;
-   assert(segment.GetDisplayLatency()==normal); // initial switch
-   segment.m_generatedReprime=true;
+   assert(!segment.GeneratedFirstDraw());
    assert(segment.GeneratedSegmentClock());
-   assert(std::abs(segment.GetDisplayLatency()-41.70833f)<0.01f);
+   const float single=async ? 41.70833f : 0;
+   assert(std::abs(segment.GetDisplayLatency()-single)<0.01f);
+   segment.m_generatedPage.emplace(DVBRIDGE::Owner{1});
+   assert(std::abs(segment.GetDisplayLatency()-2*single)<0.01f);
+   segment.m_generatedPage.emplace(DVBRIDGE::Owner{2});
+   assert(std::abs(segment.GetDisplayLatency()-single)<0.01f);
+   segment.m_generatedPage.reset();
    for(int scenario=0;scenario<6;++scenario){
      auto other=segment;
      if(scenario==0)other.m_generatedPhysical=false;
      if(scenario==1)other.m_generatedQualified=true;
      if(scenario==2)other.m_generatedOwner.reset();
-     if(scenario==3)other.m_generatedOwner=2; // stale
+     if(scenario==3)other.m_generatedOwner=DVBRIDGE::Owner{2}; // stale
      if(scenario==4)other.available=false;
-     if(scenario==5){other.m_generatedOwner=2;other.m_generatedQualified=true;}
+     if(scenario==5){other.m_generatedOwner=DVBRIDGE::Owner{2};other.m_generatedQualified=true;}
      assert(other.GeneratedSegmentClock()==(scenario==1));
-     assert(other.GetDisplayLatency()==normal);
+     if(scenario==1)assert(std::abs(other.GetDisplayLatency()-single)<0.01f);
+     else assert(other.GetDisplayLatency()==normal);
    }
    segment.drm.mode.fRefreshRate=60;
+   assert(!segment.GeneratedSegmentClock());
    const float unmatched=segment.GetDisplayLatency();
-   segment.m_generatedReprime=false;
+   segment.m_generatedPage.emplace(DVBRIDGE::Owner{1});
+   assert(!segment.GeneratedSegmentClock());
    assert(segment.GetDisplayLatency()==unmatched);
  }
  fps=30;
@@ -107,7 +132,7 @@ int main(){
    assert(other.GetDisplayLatency()==-1);
  }
 }
-'''.replace('FUNCTION', function).replace('CLOCK', clock)
+'''.replace('FUNCTION', function).replace('CLOCK', clock).replace('QUEUED', queued).replace('FIRST', first)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)

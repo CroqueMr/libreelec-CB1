@@ -4,7 +4,7 @@
 
 PKG_NAME="kodi"
 PKG_VERSION="22.0rc2-Piers"
-PKG_SHA256="e704ca70bcccd41baf409f6d54119add52a03f34e6eea3f11c6304f1553b4397"
+PKG_SHA256="f7d2287652b156c7e6dc76a37910a28f6af2bd27c547cb6bf7e361d62efa3c7e"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_SITE="http://www.kodi.tv"
 PKG_URL="https://github.com/xbmc/xbmc/archive/${PKG_VERSION}.tar.gz"
@@ -16,7 +16,7 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="17a23575a7758aa99fe805a105db021664534f0c"
+CB1_KODI_SOURCE_COMMIT="f2c2b2f23ccaa39775985dd98c3ca4ce12762e72"
 CB1_KODI_SOURCE_SHA256="36adc84fd3c75349892b36452ead7cc0982662c6bba3532d84c0027a7c67ae66"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
