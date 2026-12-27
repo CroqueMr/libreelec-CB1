@@ -218,6 +218,10 @@ int main(){
    self.assertFalse(include.findall('.//animation'))
   self.assertEqual(hint,['6','6'])
   self.assertEqual(sorted(seen),sorted(rounded))
+ def test_column_and_section_titles_are_white(self):
+  panel=ET.parse(PANEL)
+  for name in ('DVColumnHeading','DVSection'):
+   self.assertEqual(panel.findtext(f'./include[@name="{name}"]//control[@type="label"]/textcolor'),'FFFFFFFF')
  def test_all_data_rows_use_the_same_caption_and_value_colours(self):
   panel=ET.parse(PANEL)
   template=panel.find('./include[@name="DVInfoRow"]')

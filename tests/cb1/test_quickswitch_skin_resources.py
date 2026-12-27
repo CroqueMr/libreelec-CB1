@@ -30,7 +30,10 @@ class QuickSwitchResources(unittest.TestCase):
     def test_analyzer_reuses_quick_switch_background(self):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         analyzer = layout.find("./include[@name='DVProcessPanel']/control[@type='image']")
-        switch = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']/control[@id='9101']/texture")
+        background = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']/control[@id='9101']")
+        self.assertEqual(background.findtext('colordiffuse'), 'FFD8D8D8')
+        self.assertIsNone(analyzer.find('colordiffuse'))
+        switch = background.find('texture')
         texture = analyzer.find('texture')
         self.assertEqual((texture.text, texture.attrib), (switch.text, switch.attrib))
         self.assertEqual(tuple(int(analyzer.findtext(key)) for key in ('left', 'top', 'width', 'height')),
