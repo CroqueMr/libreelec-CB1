@@ -191,7 +191,12 @@ int main(){
   native=panel.find('./expression[@name="DVNativePanelMode"]').text
   self.assertEqual(native.split(' | '),[
    'String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[%s])'%label
-   for label in (42656,41310,41014,41311)])
+   for label in (42656,41310,41311)]+['$EXP[DVNativeHDR10Plus]'])
+  plus=panel.find('./expression[@name="DVNativeHDR10Plus"]').text
+  self.assertEqual(plus.split(' + '),[
+   'String.IsEqual(Player.Process(videooutputhdrtype),hdr10plus)',
+   'String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),false)',
+   '!String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[40866])'])
   condition=panel.find('./variable[@name="DVPanelMode"]/value').get('condition')
   self.assertIn('$EXP[DVNativePanelMode]',condition)
   for pending in ('OutputStage','Fallback'):

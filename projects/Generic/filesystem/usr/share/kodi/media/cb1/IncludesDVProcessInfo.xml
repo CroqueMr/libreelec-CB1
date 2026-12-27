@@ -35,7 +35,9 @@
     <value condition="!String.IsEmpty(Player.Process(audiosourcetitle))">$INFO[Player.Process(audiosourcetitle)]</value>
     <value>$LOCALIZE[41606]</value>
   </variable>
-  <expression name="DVNativePanelMode">String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[42656]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41310]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41014]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41311])</expression>
+  <!-- Kodi parses the + in a localized HDR10+ label as AND. Exclude processed output and Kodi Default. -->
+  <expression name="DVNativeHDR10Plus">String.IsEqual(Player.Process(videooutputhdrtype),hdr10plus) + String.IsEqual(Window(playerprocessinfo).Property(DV.ProcessingVisible),false) + !String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[40866])</expression>
+  <expression name="DVNativePanelMode">String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[42656]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41310]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41311]) | $EXP[DVNativeHDR10Plus]</expression>
   <variable name="DVPanelMode">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode)) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | [$EXP[DVNativePanelMode] + String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputStage)) + String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkFormat)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.LinkFormat),$LOCALIZE[40851])]]">[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]</value>
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">$INFO[Window(playerprocessinfo).Property(DV.Mode)]</value>

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+import xml.etree.ElementTree as ET
 from localization_helpers import catalog
 from test_native_video_source import TREE
 
@@ -26,6 +27,23 @@ def placeholders(text):
 
 
 class LocalizationTests(unittest.TestCase):
+    def test_player_info_condition_labels_are_safe_after_localization(self):
+        # Kodi expands $LOCALIZE before it tokenizes boolean expressions.
+        panel = ET.parse(PANEL)
+        conditions = [e.text for e in panel.iter('expression')]
+        conditions.extend(e.get('condition') for e in panel.findall('.//*[@condition]'))
+        conditions.extend(e.get('value', '') for e in panel.findall('.//param[@name="visible"]'))
+        ids = {int(i) for i in re.findall(r'\$LOCALIZE\[(\d+)\]', ' '.join(conditions))}
+        operators = re.compile(r'[+|!\[\]]')
+        source = catalog(TREE)
+        for i in ids:
+            self.assertNotRegex(source[i], operators, str(i))
+        for path in (ROOT / 'language').glob('resource.language.*/strings.po'):
+            with self.subTest(locale=path.parent.name):
+                for i, _, text in entries(path.read_text(encoding='utf8')):
+                    if i in ids:
+                        self.assertNotRegex(text, operators, str(i))
+
     def test_fragment_integrity(self):
         source = catalog(TREE)
         self.assertEqual(source[41761], "Useful bits")
