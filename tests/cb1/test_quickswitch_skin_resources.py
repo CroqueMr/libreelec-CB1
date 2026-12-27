@@ -31,11 +31,12 @@ class QuickSwitchResources(unittest.TestCase):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         analyzer = layout.find("./include[@name='DVProcessPanel']/control[@type='image']")
         background = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']/control[@id='9101']")
-        self.assertEqual(background.findtext('colordiffuse'), 'FFD8D8D8')
+        self.assertIsNone(background.find('colordiffuse'))
         self.assertIsNone(analyzer.find('colordiffuse'))
         switch = background.find('texture')
         texture = analyzer.find('texture')
         self.assertEqual((texture.text, texture.attrib), (switch.text, switch.attrib))
+        self.assertIsNone(texture.get('colordiffuse'))
         self.assertEqual(tuple(int(analyzer.findtext(key)) for key in ('left', 'top', 'width', 'height')),
                          (32, 780, 1856, 276))
 

@@ -137,7 +137,7 @@
       {"name": "DVInfoRow", "params": {"label": "Signal", "value": "$INFO[Window(playerprocessinfo).Property(DV.SignalDisplay)]", "visible": "String.IsEqual(Window(playerprocessinfo).Property(DV.Tunnel),true)"}},
       {"name": "DVInfoRow", "params": {"label": "Scanout container", "value": "$INFO[Window(playerprocessinfo).Property(DV.LinkScanout)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkScanout))"}},
       {"name": "DVModeChangeFields", "params": {}},
-      {"name": "DVSection", "params": {"label": "Metadata", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
+      {"name": "DVSection", "params": {"label": "Sent to TV", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
       {"name": "DVBlockChips", "params": {"list": "DV.TransmittedBlocks"}},
       {"name": "DVInfoRow", "params": {"label": "L1 PQ min/max/avg", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
       {"name": "DVInfoRow", "params": {"label": "L1 nits min/max/avg", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL1Nits)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1Nits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1Nits),N/A)"}},

@@ -35,8 +35,9 @@
     <value condition="!String.IsEmpty(Player.Process(audiosourcetitle))">$INFO[Player.Process(audiosourcetitle)]</value>
     <value>$LOCALIZE[41606]</value>
   </variable>
+  <expression name="DVNativePanelMode">String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[42656]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41310]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41014]) | String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[41311])</expression>
   <variable name="DVPanelMode">
-    <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]</value>
+    <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode)) + [!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) | [$EXP[DVNativePanelMode] + String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputStage)) + String.IsEmpty(Window(playerprocessinfo).Property(DV.Fallback)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkFormat)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.LinkFormat),$LOCALIZE[40851])]]">[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]</value>
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">$INFO[Window(playerprocessinfo).Property(DV.Mode)]</value>
     <value>$LOCALIZE[40866]</value>
   </variable>
@@ -132,9 +133,6 @@
           <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>$PARAM[secondaryColor]</textcolor><label>$PARAM[secondary]</label>
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
-        <control type="image"><top>111</top><height>1</height>
-          <texture colordiffuse="FF2A3939">special://xbmc/media/cb1-white.png</texture>
-        </control>
       </control>
     </definition>
   </include>
@@ -143,10 +141,10 @@
     <param name="label"/><param name="value"/><param name="visible" default="true"/>
     <definition>
       <control type="group"><width>296</width><height>58</height><visible>$PARAM[visible]</visible>
-        <control type="label"><width>268</width><height>20</height><aligny>center</aligny>
+        <control type="label"><left>14</left><width>268</width><align>center</align><height>20</height><aligny>center</aligny>
           <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFAEBFBD</textcolor><label>$PARAM[label]</label>
         </control>
-        <control type="label"><top>22</top><width>268</width><height>36</height><aligny>center</aligny>
+        <control type="label"><top>22</top><left>14</left><width>268</width><align>center</align><height>36</height><aligny>center</aligny>
           <font>CB1.InfoMetric</font><fitfont>CB1.InfoLead</fitfont><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
       </control>
@@ -156,13 +154,13 @@
     <param name="label"/><param name="value"/><param name="id" default=""/><param name="info" default=""/><param name="color" default="FFBECCC8"/><param name="visible" default="true"/>
     <definition>
       <control type="group"><width>296</width><height>58</height><visible>$PARAM[visible]</visible>
-        <control type="label"><width>268</width><height>20</height><aligny>center</aligny>
+        <control type="label"><left>14</left><width>268</width><align>center</align><height>20</height><aligny>center</aligny>
           <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFAEBFBD</textcolor><label>$PARAM[label]</label>
         </control>
-        <control type="label"><top>22</top><width>100</width><height>36</height><aligny>center</aligny>
+        <control type="label"><top>22</top><left>18</left><width>100</width><align>right</align><height>36</height><aligny>center</aligny>
           <font>CB1.InfoMetric</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
-        <control type="progress" id="$PARAM[id]"><left>104</left><top>38</top><width>156</width><height>4</height><info>$PARAM[info]</info>
+        <control type="progress" id="$PARAM[id]"><left>136</left><top>38</top><width>112</width><height>4</height><info>$PARAM[info]</info>
           <texturebg border="2,0,2,0" colordiffuse="FF303C3D">special://xbmc/media/cb1-bar.png</texturebg>
           <lefttexture/><midtexture border="2,0,2,0" colordiffuse="$PARAM[color]">special://xbmc/media/cb1-bar.png</midtexture><righttexture/><overlaytexture/>
         </control>
@@ -175,7 +173,7 @@
       <control type="image"><left>72</left><top>950</top><right>72</right><height>1</height>
         <texture colordiffuse="FF2A3939">special://xbmc/media/cb1-white.png</texture>
       </control>
-      <control type="grouplist"><left>72</left><top>972</top><right>72</right><height>58</height><orientation>horizontal</orientation><itemgap>0</itemgap>
+      <control type="grouplist"><left>72</left><top>972</top><right>72</right><height>58</height><orientation>horizontal</orientation><align>center</align><itemgap>0</itemgap>
         <include content="DVMeterBar"><param name="label" value="$LOCALIZE[43876]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.GPURender)]"/><param name="id" value="$PARAM[gauge]"/><param name="color" value="$VAR[DVRenderMeterColor]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
         <include content="DVMeterText"><param name="label" value="$LOCALIZE[43876]"/><param name="value" value="$LOCALIZE[10005]"/><param name="visible" value="!String.IsEqual(Window(playerprocessinfo).Property(DV.GPUAvailable),true)"/></include>
         <include content="DVMeterBar"><param name="label" value="CPU"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.CPU)]"/><param name="info" value="System.CPUUsage"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.CPU)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.CPU),N/A)"/></include>
@@ -375,7 +373,7 @@
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41708]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.SignalDisplay)]"/><param name="visible" value="String.IsEqual(Window(playerprocessinfo).Property(DV.Tunnel),true)"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41705]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.LinkScanout)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkScanout))"/></include>
       <include>DVModeChangeFields</include>
-      <include content="DVSection"><param name="label" value="$LOCALIZE[41681]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
+      <include content="DVSection"><param name="label" value="$LOCALIZE[41707]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
       <include content="DVBlockChips"><param name="list" value="DV.TransmittedBlocks"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41657]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41659]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL1Nits)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1Nits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1Nits),N/A)"/></include>
@@ -393,14 +391,18 @@
        end spacer the meter strip, so the measured column height covers the whole panel. The
        dialog sizes them (FitPanel), cutting the rows above the strip if the screen runs out. -->
   <include name="DVColumnSpacer"><definition>
-      <control type="group"><height>32</height></control>
+      <control type="group"><height>56</height>
+        <control type="image"><left>222</left><top>48</top><width>104</width><height>1</height>
+          <texture colordiffuse="FF69817E">special://xbmc/media/cb1-white.png</texture>
+        </control>
+      </control>
     </definition></include>
   <include name="DVColumnEnd"><definition>
       <control type="group"><height>130</height></control>
     </definition></include>
   <include name="DVAnalyzerHint">
     <control type="group">
-      <left>1464</left><top>28</top><width>352</width><height>44</height>
+      <left>1460</left><top>28</top><width>356</width><height>44</height>
       <control type="grouplist">
         <width>292</width><height>44</height><orientation>horizontal</orientation><align>right</align><itemgap>12</itemgap>
         <control type="group"><width>36</width><height>44</height>
@@ -428,16 +430,12 @@
         </control>
       </control>
       <control type="image">
-        <left>304</left><top>6</top><width>48</width><height>32</height>
-        <texture border="6" colordiffuse="FF71827E">special://xbmc/media/cb1-chip.png</texture>
-      </control>
-      <control type="image">
-        <left>305</left><top>7</top><width>46</width><height>30</height>
-        <texture border="6" colordiffuse="FF101919">special://xbmc/media/cb1-chip.png</texture>
+        <left>304</left><top>6</top><width>52</width><height>32</height>
+        <texture border="16" colordiffuse="FF183C30">special://xbmc/media/cb1-card.png</texture>
       </control>
       <control type="label">
-        <left>304</left><width>48</width><height>44</height><align>center</align><aligny>center</aligny>
-        <font>CB1.InfoLeadCompact</font><textcolor>FFF2F5F6</textcolor><label>OK</label>
+        <left>304</left><width>52</width><height>44</height><align>center</align><aligny>center</aligny>
+        <font>CB1.InfoLeadCompact</font><textcolor>FFABF3C1</textcolor><label>[B]OK[/B]</label>
       </control>
     </control>
   </include>
@@ -527,7 +525,6 @@
       <right>42</right><bottom>66</bottom><width>608</width><height>510</height>
       <control type="image" id="9101">
         <width>608</width><height>510</height>
-        <colordiffuse>FFD8D8D8</colordiffuse>
         <texture border="30">special://xbmc/media/cb1-switch-panel.png</texture>
       </control>
       <control type="image">

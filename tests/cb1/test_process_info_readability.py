@@ -65,7 +65,19 @@ class ProcessInfoReadability(unittest.TestCase):
         width = 1920 - int(strip.findtext('left')) - int(strip.findtext('right'))
         for kind in ('DVMeterText', 'DVMeterBar'):
             cell = layout.find(f'./include[@name="{kind}"]/definition/control')
-            self.assertEqual(int(cell.findtext('width')) * 6, width)
+            cell_width = int(cell.findtext('width'))
+            self.assertEqual(cell_width * 6, width)
+            caption, value = cell.findall('control[@type="label"]')
+            for label in (caption, value) if kind == 'DVMeterText' else (caption,):
+                self.assertEqual(label.findtext('align'), 'center')
+                self.assertEqual(2 * int(label.findtext('left')) + int(label.findtext('width')), cell_width)
+            if kind == 'DVMeterBar':
+                bar = cell.find('control[@type="progress"]')
+                self.assertEqual(value.findtext('align'), 'right')
+                value_end = int(value.findtext('left')) + int(value.findtext('width'))
+                self.assertGreaterEqual(int(bar.findtext('left')) - value_end, 16)
+                self.assertLessEqual(int(bar.findtext('left')) + int(bar.findtext('width')), cell_width - 40)
+        self.assertEqual(strip.findtext('align'), 'center')
 
     def test_native_topbar_is_hidden_only_while_process_info_is_visible(self):
         name='addons/skin.estuary/xml/Custom_1109_TopBarOverlay.xml'
