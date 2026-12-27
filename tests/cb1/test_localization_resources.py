@@ -59,7 +59,8 @@ class LocalizationTests(unittest.TestCase):
                 hungarian_v2 = {42815, 42819, 42868, 42880, 42914, 42926} if (
                     path.parent.name == "resource.language.hu_hu"
                 ) else set()
-                playback_sections = {42729, 42730, 42734, 43800, 43801} if path.parent.name in languages | {
+                playback_sections = {42706, 42707, 42708, 42714, 42715, 42716, 42729, 42730, 42734,
+                                     43800, 43801} if path.parent.name in languages | {
                     'resource.language.ja_jp', 'resource.language.ko_kr',
                     'resource.language.nl_nl', 'resource.language.ru_ru',
                     'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',
@@ -99,6 +100,10 @@ class LocalizationTests(unittest.TestCase):
                 for label in (41705, 41757, 41758, *range(41760, 41767)):
                     self.assertIn(label, strings)
                 self.assertIn("20", strings[41766])
+                if playback_sections:
+                    self.assertEqual(strings[43801], 'CB1 Studio & Remote')
+                    self.assertIn(strings[43801], strings[42706])
+                    self.assertIn('LG', strings[42707])
                 self.assertIn('IPT', strings[40917])
                 self.assertIn('5', strings[40917])
                 self.assertIn('Dolby Vision Master Reference', strings[43857])

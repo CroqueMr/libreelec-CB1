@@ -4,9 +4,9 @@ This table follows the current main integration. The native LibreELEC package re
 
 | Component | Version / source |
 | --- | --- |
-| R2.3.1 build | CB1-R2.3.1 |
+| R2.5.0 build | CB1-R2.5.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/24862e3f210c8b79bde1ed763bc8e56e93c16358) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/a41d5d0837b7a8d0295730a8332099b2bb7d381c) |
 | CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/18b8f9467a00c7d95a48dce9609898adf1a2de83) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
@@ -27,6 +27,6 @@ CB1 circuit versions are defined in the pinned engine and shown in Player Inform
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.3.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.3.1.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.5.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.5.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).
