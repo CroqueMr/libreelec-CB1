@@ -112,7 +112,7 @@
     <definition>
       <control type="group"><left>$PARAM[left]</left><top>28</top><width>548</width><height>112</height>
         <control type="label"><height>44</height><aligny>center</aligny>
-          <font>CB1.InfoHero</font><textcolor>FFF2F5F6</textcolor><label>$PARAM[title]</label>
+          <font>CB1.InfoHero</font><textcolor>FFFFFFFF</textcolor><label>$PARAM[title]</label>
         </control>
         <control type="label"><top>46</top><width>166</width><height>30</height>
           <visible>$PARAM[showCaptions]</visible>
@@ -204,7 +204,7 @@
     <definition>
       <control type="group"><height>50</height><visible>$PARAM[visible]</visible>
         <control type="label"><top>20</top><height>24</height><aligny>center</aligny>
-          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFC5D6D1</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFFFFFFF</textcolor><label>$PARAM[label]</label>
         </control>
       </control>
     </definition>
@@ -527,6 +527,7 @@
       <right>42</right><bottom>66</bottom><width>608</width><height>510</height>
       <control type="image" id="9101">
         <width>608</width><height>510</height>
+        <colordiffuse>FFD8D8D8</colordiffuse>
         <texture border="30">special://xbmc/media/cb1-switch-panel.png</texture>
       </control>
       <control type="image">
