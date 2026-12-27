@@ -7,11 +7,11 @@ This table follows the current main integration. The native LibreELEC package re
 | R2.5.0 build | CB1-R2.5.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/82bec14b28c3acb7e25a0b5ce33200d4b225e826) |
-| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/1f11c5a8b58f0ff887a030bd5629e408ab03e431) |
+| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/3572b53970e46b3584c0ed4d9ed583884b4d32f7) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/b9a797fe67999d0151fe052e7188485feceb4467) |
-| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/54f8772952ffb79a91f76e9050b70363f9ee5d11) |
+| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/9d9a666e575176d03e3df62571f3b37b933f9e99) |
 | libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
@@ -21,7 +21,7 @@ This table follows the current main integration. The native LibreELEC package re
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/1f11c5a8b58f0ff887a030bd5629e408ab03e431/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/3572b53970e46b3584c0ed4d9ed583884b4d32f7/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 
