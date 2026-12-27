@@ -38,6 +38,7 @@ void ArmCurveSwitch(uint64_t){}
 void ReleaseCurveSwitch(){pendingCurveSwitch.reset();}
 ''' + unit('inline bool GeneratedRestoreMatches(') + unit('inline void ArmGeneratedProbation(') +
             unit('inline bool BeginGeneratedProbation(') + unit('inline GeneratedPageAction RecordGeneratedPage(') +
+            unit('inline bool GeneratedProbationAsync(') +
             unit('inline GeneratedVerdict FinishGeneratedProbation(') + '''
 int main() {
  for (size_t circuit : {17,19}) {
@@ -52,10 +53,18 @@ int main() {
   assert(pendingCurveSwitch->generatedProbation && pendingCurveSwitch->previous==previous);
   assert(generatedTrial->previousProfileRevision==7);
   assert(FinishGeneratedProbation(frame,true)==GeneratedVerdict::Stale);
+  assert(!GeneratedProbationAsync(frame) && !GeneratedProbationAsync(frame,true));
   assert(RecordGeneratedPage(frame)==GeneratedPageAction::Provisional);
+  assert(GeneratedProbationAsync(frame) && !GeneratedProbationAsync(frame,true));
   assert(BeginGeneratedProbation(frame,false));
   assert(FinishGeneratedProbation(frame,true)==GeneratedVerdict::Admitted);
   assert(!pendingCurveSwitch && generatedTrial->admitted);
+  assert(!GeneratedProbationAsync(frame) && GeneratedProbationAsync(frame,true));
+  auto stale=frame;
+  ++stale.profileRevision;
+  assert(!GeneratedProbationAsync(stale,true));
+  generatedTrial->restoring=true;
+  assert(!GeneratedProbationAsync(frame,true));
  }
 }
 ''')
