@@ -235,7 +235,7 @@ int main(){
       self.assertTrue(color.startswith('FF'),(include.get('name'),color))
     if node.tag in ('texture','texturebg','midtexture') and node.text:
      key=(include.get('name'),node.tag)
-     if key==('DVAnalyzerHint','texture') and node.text.endswith('/cb1-chip.png'):
+     if key==('DVAnalyzerHint','texture') and node.text.endswith('/cb1-card.png'):
       hint.append(node.get('border'))
      elif key in rounded:
       asset,border=rounded[key]
@@ -244,7 +244,7 @@ int main(){
       seen.append(key)
      else:self.assertEqual(node.text,'special://xbmc/media/cb1-white.png')
    self.assertFalse(include.findall('.//animation'))
-  self.assertEqual(hint,['6','6'])
+  self.assertEqual(hint,['16'])
   self.assertEqual(sorted(seen),sorted(rounded))
  def test_column_and_section_titles_are_white(self):
   panel=ET.parse(PANEL)

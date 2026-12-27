@@ -60,7 +60,13 @@ class AudioLabelsTests(unittest.TestCase):
         controls = self.panel.find('./include[@name="DVProcessPanel"]')
         hint = self.panel.find('./include[@name="DVAnalyzerHint"]')
         self.assertIn('Video Analyzer', [node.text for node in hint.iter('label')])
-        self.assertIn('OK', [node.text for node in hint.iter('label')])
+        key = hint.find('./control/control[@type="image"]')
+        caption = hint.find('./control/control[@type="label"]')
+        self.assertEqual(caption.findtext('label'), '[B]OK[/B]')
+        for field in ('left', 'width'):
+            self.assertEqual(key.findtext(field), caption.findtext(field))
+        self.assertEqual(2 * int(key.findtext('top')) + int(key.findtext('height')),
+                         int(caption.findtext('height')))
         self.assertIn('DV.Analyzer', controls.find('./control[@type="image"]/visible').text)
         for group in ('9500', '9501'):
             condition = controls.find(f'./control[@id="{group}"]/visible').text
