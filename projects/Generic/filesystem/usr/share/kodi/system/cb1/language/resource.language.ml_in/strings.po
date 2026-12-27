@@ -1986,3 +1986,11 @@ msgstr "TV പ്രൊഫൈൽ ക്രമീകരിക്കുക"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 മെറ്റാഡാറ്റ ഓഫ് ചെയ്യുക"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "എല്ലാ മോഡുകളിലും Dolby Vision സജീവ ചിത്രഭാഗത്തിന്റെ അരികുകളിലെ വിടവ് പൂജ്യമാക്കുന്നു."

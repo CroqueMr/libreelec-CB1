@@ -1986,3 +1986,11 @@ msgstr "Konfigūruoti TV profilį"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Išjungti L5 metaduomenis"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Visais režimais nustato nulinius aktyvios „Dolby Vision“ vaizdo srities poslinkius."

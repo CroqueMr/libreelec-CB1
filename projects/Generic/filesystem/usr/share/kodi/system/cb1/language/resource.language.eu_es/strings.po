@@ -1986,3 +1986,11 @@ msgstr "Konfiguratu TBren profila"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Desgaitu L5 metadatuak"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Dolby Vision irudiaren eremu aktiboaren marjinak zeroan jartzen ditu modu guztietan."

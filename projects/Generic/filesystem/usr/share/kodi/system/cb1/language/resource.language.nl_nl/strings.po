@@ -2030,3 +2030,11 @@ msgstr "Tv-profiel instellen"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision-EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5-metadata uitschakelen"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Stelt de marges van het actieve Dolby Vision-beeldgebied in alle afspeelmodi in op nul."

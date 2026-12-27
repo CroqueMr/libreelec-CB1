@@ -1986,3 +1986,11 @@ msgstr "தொலைக்காட்சி சுயவிவரத்தை �
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 மெட்டாடேட்டாவை முடக்கு"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "எல்லா முறைகளிலும் Dolby Vision செயல்படும் படப் பகுதியின் ஓர இடைவெளிகளைப் பூஜ்ஜியமாக அமைக்கும்."

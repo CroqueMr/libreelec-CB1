@@ -1986,3 +1986,11 @@ msgstr "ТВ-ийн профайлыг тохируулах"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 мета өгөгдлийг идэвхгүй болгох"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Бүх горимд Dolby Vision зургийн идэвхтэй хэсгийн захын зайг тэглэнэ."

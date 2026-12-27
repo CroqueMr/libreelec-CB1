@@ -1986,3 +1986,11 @@ msgstr "Танзими профили TV"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Ғайрифаъол кардани метамаълумоти L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Фосилаи канорҳои қисми фаъоли тасвири Dolby Vision-ро дар ҳамаи реҷаҳо ба сифр баробар мекунад."

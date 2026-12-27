@@ -1986,3 +1986,11 @@ msgstr "Կարգավորել հեռուստացույցի պրոֆիլը"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Անջատել L5 մետատվյալները"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Բոլոր ռեժիմներում զրոյացնում է Dolby Vision պատկերի ակտիվ տիրույթի եզրերի շեղումները։"

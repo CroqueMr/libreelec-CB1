@@ -432,7 +432,7 @@ int main(){
   assert(frame.find(key)!=std::string::npos);
  const auto& settings=CLog::lines[1];
  assert(settings.find("requested=7 effective=2")!=std::string::npos);
- for(auto key:{"tv_peak=1500","tv_panel=2","tv_gamut=3","tv_profile_valid=true","method=1","encoded_active_area=false"})
+ for(auto key:{"tv_peak=1500","tv_panel=2","tv_gamut=3","tv_profile_valid=true","method=1","l5_disabled=false"})
   assert(settings.find(key)!=std::string::npos);
  enhancement=nullptr;
  FIRST
