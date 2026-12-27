@@ -210,10 +210,10 @@ class PassthroughDialnorm(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
         return result.stdout
 
-    def encode(self, codec, rate, layout, dialnorm=None):
+    def encode(self, codec, rate, layout, dialnorm=None, bitrate='384k'):
         command = ['ffmpeg', '-nostdin', '-v', 'error', '-f', 'lavfi', '-i',
                    f'anullsrc=r={rate}:cl={layout}', '-t', '0.15', '-strict', '-2',
-                   '-c:a', codec, '-b:a', '384k']
+                   '-c:a', codec, '-b:a', bitrate]
         if dialnorm is not None:
             command += ['-dialnorm', str(dialnorm)]
         return subprocess.check_output(command + ['-f', 'dts' if codec == 'dca' else codec, '-'])
@@ -352,6 +352,44 @@ class PassthroughDialnorm(unittest.TestCase):
             self.assertEqual(self.parse(packet + group, 'd'), packet + neutral)
         self.assertEqual(self.parse(joc + group, 'd'), joc + group)
         self.assertEqual(self.parse(joc + group, 'l'), joc + group)
+
+    def test_bluray_ddplus_ac3_core_and_surround_extension(self):
+        def core(level):
+            return self.encode('ac3', 48000, '5.1', -level, '640k')[:2560]
+
+        def surround(level, extra=None):
+            frame = bytearray(1024)
+            frame[:6] = bytes.fromhex('0b7741ff3c80')  # 256 kb/s, 48 kHz, six blocks.
+            putbits(frame, 45, 5, level)
+            putbits(frame, 50, 1, 1)  # Final dependent, compr follows.
+            putbits(frame, 59, 17, 0x11a00)  # Ls, Rs, Lb, Rb.
+            if extra is not None:
+                putbits(frame, 78, 23, (1 << 22) | (1 << 16) | extra)
+            return seal_eac3(frame)
+
+        primary = core(27)
+        neutral = core(31) + surround(31)
+        group = primary + surround(27)
+        for chunk in (7, 2560, 3584, 8192):
+            with self.subTest(chunk=chunk):
+                self.assertEqual(self.parse(group * 3, 'r', chunk), group * 3)
+                self.assertEqual(self.parse(group * 3, 'dr', chunk), neutral * 3)
+                self.assertEqual(self.parse(group, 'dar', chunk), neutral)
+                self.assertEqual(self.parse(group, 'ar', chunk), group)
+                self.assertEqual(self.parse(neutral, 'dr', chunk), neutral)
+
+        self.assertEqual(self.parse(group, 'dv'), b'dolby 27 0 1\n')
+        mixed = neutral[:2560] + surround(27)
+        self.assertEqual(self.parse(mixed, 'd'), neutral)
+        self.assertEqual(self.parse(mixed, 'dv'), b'dolby 31 0 0\n')
+        damaged = group[:-1] + bytes([group[-1] ^ 1])
+        protected = primary + surround(31, extra=0x025a)
+        for packet in (damaged, protected):
+            self.assertEqual(self.parse(packet + group, 'd'), packet + neutral)
+            self.assertEqual(self.parse(packet, 'dv'), b'dolby 27 0 0\n')
+        joc = primary + surround(27, extra=0x0110)
+        self.assertEqual(self.parse(joc + group, 'da'), joc + group)
+        self.assertEqual(self.parse(group, 'dpa'), group)
 
     def test_eac3_group_reports_actual_size_and_drains_final_dependent(self):
         independent = eac3_header()
