@@ -10,6 +10,7 @@ PKG_SITE="https://github.com/sailfishos/plymouth-lite"
 PKG_URL="https://github.com/sailfishos/plymouth-lite/archive/${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_INIT="toolchain gcc:init libpng"
 PKG_LONGDESC="Boot splash screen based on Fedora's Plymouth code"
+PKG_NEED_UNPACK="${PROJECT_DIR}/${PROJECT}/splash"
 
 pre_configure_init() {
   # plymouth-lite dont support to build in subdirs
