@@ -285,7 +285,8 @@ static void check_curve_geometry(void)
     g=uhd;g.placement[0]=.25f;g.placement[2]=3840;g.placement[3]=2160;
     assert(!dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_MASTER_REFERENCE,g));
     g=uhd;g.ignore_l5=true;
-    assert(!dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_MASTER_REFERENCE,g));
+    assert(dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_MASTER_REFERENCE,g));
+    assert(dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_REFERENCE_COMPACT,g));
     g=uhd;g.source_width=1920;g.source_height=1080;
     assert(!dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_MASTER_REFERENCE,g));
     assert(!dvbridge_reference_curve_geometry_supported(DVBRIDGE_MODE_STANDARD,g));
@@ -371,18 +372,35 @@ int main(void)
     AVDOVIDmData *area=av_dovi_get_ext(m,1);
     for(int master=0;master<2;master++){
         policy.mode=master?DVBRIDGE_MODE_MASTER_REFERENCE:DVBRIDGE_MODE_REFERENCE_COMPACT;
-        for(unsigned frame=0;frame<2;frame++){
-            const unsigned left=frame?7:4,right=frame?11:6,top=frame?5:0,bottom=frame?9:0;
-            *area=(AVDOVIDmData){.level=5,.l5={.left_offset=left,.right_offset=right,
-                .top_offset=top,.bottom_offset=bottom}};
+        for(unsigned frame=0;frame<3;frame++){
+            // The final picture keeps the previous L5, but its detected bars differ.
+            struct dvbridge_geometry picture=geom;
+            picture.ignore_l5=frame==2;
+            if(picture.ignore_l5){
+                picture.picture_bars[2]=6;
+                picture.picture_bars[3]=8;
+            }else{
+                *area=(AVDOVIDmData){.level=5,.l5={.left_offset=frame?7:4,.right_offset=frame?11:6,
+                    .top_offset=frame?5:0,.bottom_offset=frame?9:0}};
+            }
+            const unsigned left=picture.ignore_l5?0:area->l5.left_offset;
+            const unsigned right=picture.ignore_l5?0:area->l5.right_offset;
+            const unsigned top=picture.ignore_l5?6:area->l5.top_offset;
+            const unsigned bottom=picture.ignore_l5?8:area->l5.bottom_offset;
             pl_tex_clear(gpu,tracked_backing,(float[]){.75f,.5f,.25f,.5f});
             backing_clears=processing_preparations=0;
             ++id.picture;
-            assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&curve)
+            assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,picture,&curve)
                 ==DVBRIDGE_DV_PENDING);
             assert(ready(r)==DVBRIDGE_DV_READY);
             const struct dvbridge_dv_policy_output *rendered=dvbridge_render_dv_policy_output(r);
             assert(rendered);
+            if(picture.ignore_l5){
+                const unsigned l5_at=5+71+5+6;
+                const uint32_t *packet=dvbridge_packets(rendered->candidate,&packet_count);
+                assert(packet_count && packet[l5_at+4]==5 && packet[l5_at+3]==8);
+                for(unsigned i=0;i<8;i++)assert(packet[l5_at+5+i]==0);
+            }
             if(frame)assert(rendered->intermediate==tracked_backing);
             tracked_backing=rendered->intermediate;
             assert(master?tracked_backing->params.format->type==PL_FMT_FLOAT:compact_reference_format(tracked_backing->params.format));
@@ -392,6 +410,7 @@ int main(void)
             uint64_t hash=UINT64_C(14695981039346656037);
             for(unsigned y=0;y<2160;y++){
                 reference_read(gpu,tracked_backing,0,y,3840,1,row);
+                if(picture.ignore_l5 && y==top)assert(row[0]>0);
                 for(unsigned x=0;x<3840;x++){
                     const float *pixel=row+4*x;
                     if(x<left || x>=3840-right || y<top || y>=2160-bottom)

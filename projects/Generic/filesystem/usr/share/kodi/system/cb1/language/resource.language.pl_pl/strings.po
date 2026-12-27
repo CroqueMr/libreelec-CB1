@@ -2062,3 +2062,11 @@ msgstr "Skonfiguruj profil TV"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "EDID Dolby Vision"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Wyłącz metadane L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Zeruje marginesy aktywnego obszaru obrazu Dolby Vision we wszystkich trybach odtwarzania."

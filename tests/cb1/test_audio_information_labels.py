@@ -17,7 +17,8 @@ class AudioInformationLabels(unittest.TestCase):
         branch = text[start:text.index('    case PLAYER_PROCESS_AUDIODECODER:', start)]
         names = ['AUDIOSOURCETITLE','AUDIOSOURCEFORMAT','AUDIOSOURCECHANNELS','AUDIOBEDOBJECTSLABEL',
                  'AUDIOBEDOBJECTS','AUDIOPRESENTATION','AUDIODIALNORM','AUDIOSOURCELANGUAGE',
-                 'AUDIOSOURCEBITRATE','AUDIOOUTPUTTRANSPORT','AUDIOOUTPUTCODEC','AUDIOOUTPUTDATA','AUDIOOUTPUTCHANNELS']
+                 'AUDIOSOURCEBITRATE','AUDIOOUTPUTTRANSPORT','AUDIOOUTPUTCODEC','AUDIOOUTPUTDATA','AUDIOOUTPUTCHANNELS',
+                 'AUDIODIALNORMINFO']
         ids = '\n'.join('constexpr int PLAYER_PROCESS_'+name+'='+str(n)+';' for n,name in enumerate(names))
         util = (TREE/'xbmc/cores/AudioEngine/Utils/AEUtil.cpp').read_text()
         code = r'''
@@ -47,7 +48,12 @@ struct App {bool hasAudio=true,playing=true;bool HasAudio()const{return hasAudio
  void GetAudioStreamInfo(int index,AudioStreamInfo& info){assert(index==CURRENT_STREAM);info=selected;}};
 struct Engine {AE::SinkInfo current;bool GetCurrentSinkInfo(AE::SinkInfo& value){value=current;return current.mode!=AE::SinkMode::Unknown && current.format.m_dataFormat!=AE_FMT_INVALID;}} engine;
 struct Cache{AE::AudioSourceInfo source;int bitrate=0;auto GetAudioSourceInfo(){return source;}int GetAudioLiveBitRate(){return bitrate;}}cache;
-struct CServiceBroker{static Engine* GetActiveAE(){return &engine;}static Cache& GetDataCacheCore(){return cache;}};
+struct Resources {
+ Resources& GetLocalizeStrings(){return *this;}
+ std::string Get(int id){assert(id==41741);return "Not applied";}
+};
+struct CServiceBroker{static Resources GetResourcesComponent(){return {};}
+ static Engine* GetActiveAE(){return &engine;}static Cache& GetDataCacheCore(){return cache;}};
 struct Info {int id;int GetInfo()const{return id;}};
 struct Provider{std::shared_ptr<App> m_appPlayer=std::make_shared<App>();
  bool get(Info info,std::string& value){switch(info.GetInfo()){BRANCH default:return false;}return false;}
@@ -62,7 +68,19 @@ int main(){
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCECHANNELS)=="7.1");
  assert(p.label(PLAYER_PROCESS_AUDIOBEDOBJECTS)=="6 / 11");
  assert(p.label(PLAYER_PROCESS_AUDIOPRESENTATION)=="16 elements");
+ constexpr int dial=PLAYER_PROCESS_AUDIODIALNORMINFO;
+ using Field=AE::DialnormReport::Field;
+ assert(p.label(dial)=="-27 LKFS");
+ s.passthroughDialnorm={Field::DOLBY,27,0,true};
  assert(p.label(PLAYER_PROCESS_AUDIODIALNORM)=="-27 LKFS");
+ assert(p.label(dial)=="-27 → [COLOR FF65E18D]-31 LKFS[/COLOR]");
+ s.passthroughDialnorm.second=24;
+ assert(p.label(dial)=="-27 / -24 → [COLOR FF65E18D]-31 LKFS[/COLOR]");
+ s.passthroughDialnorm={Field::DOLBY,27,0,false};
+ assert(p.label(dial)=="-27 LKFS · Not applied");
+ s.passthroughDialnorm={Field::DOLBY,31,0,false};
+ assert(p.label(dial)=="-31 LKFS");
+ s.passthroughDialnorm={};
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCELANGUAGE)=="English");
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCEBITRATE)=="4.2 Mb/s");
  engine.current.mode=AE::SinkMode::Passthrough;engine.current.format.m_sampleRate=192000;
@@ -89,11 +107,16 @@ int main(){
  engine.current.mode=AE::SinkMode::Unknown;assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT).empty());
  s.objects=-1;s.bedChannels=-1;s.presentation=-1;s.dialnorm.reset();
  assert(p.label(PLAYER_PROCESS_AUDIOBEDOBJECTS).empty() && p.label(PLAYER_PROCESS_AUDIODIALNORM).empty());
+ assert(p.label(dial).empty());
+ s.passthroughDialnorm={Field::DTS_CORE,21,0,true};
+ assert(p.label(dial)=="Core -21 → [COLOR FF65E18D]0 dB[/COLOR]");
+ s.passthroughDialnorm={Field::DTS_HD,15,0,true};
+ assert(p.label(dial)=="HD -15 → [COLOR FF65E18D]0 dB[/COLOR]");
  cache.source.uniqueId=7;selected.bitrate=800000;
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCEBITRATE)=="800 Kb/s (stream)");
  selected.flags=FLAG_COMMENT;assert(p.label(PLAYER_PROCESS_AUDIOSOURCELANGUAGE)=="English (commentary)");
  p.m_appPlayer->hasAudio=false;
- for(int id=0;id<13;++id)assert(p.label(id).empty());
+ for(int id=0;id<14;++id)assert(p.label(id).empty());
 }
 '''.replace('IDS',ids).replace('BRANCH',branch).replace('BITS',body(util,'unsigned int CAEUtil::DataFormatToBits(')).replace('USED',body(util,'unsigned int CAEUtil::DataFormatToUsedBits(')).replace('@@LAYOUT@@',body(util,'uint64_t CAEUtil::GetAVChannelLayout('))
         prefix=Path(os.environ.get('FFMPEG_AUDIO_TEST_PREFIX',os.environ['FFMPEG_TEST_PREFIX']))

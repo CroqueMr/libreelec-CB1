@@ -1986,3 +1986,11 @@ msgstr "TV profilini sozlash"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 metamaʼlumotlarini oʻchirish"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Barcha rejimlarda Dolby Vision faol tasvir maydoni chetlaridagi oraliqlarni nolga sozlaydi."

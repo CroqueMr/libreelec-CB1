@@ -1,17 +1,17 @@
 # Versions and source repositories
 
-This table follows the current main integration. The native LibreELEC package recipes pin the build sources, including the source used for CB1 engine 2.5.
+This table lists the R2.3.2 sources. The native LibreELEC package recipes pin the build sources, including the source used for CB1 engine 2.6.
 
 | Component | Version / source |
 | --- | --- |
-| R2.3.1 build | CB1-R2.3.1 |
+| R2.3.2 build | CB1-R2.3.2 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/24862e3f210c8b79bde1ed763bc8e56e93c16358) |
-| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/badba7bb39aaecaab2c0a2ce39a8f6d86a68bee3) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/c7b9c26245be8c3158fe8678088199d8628fb744) |
+| CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/a7b1a9668c524f39e9c38db981571a5190ff0bfa) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/b9a797fe67999d0151fe052e7188485feceb4467) |
-| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/ef58dedc46e2e9bceb09afdd72fd75325d862249) |
+| libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/3310de0e026868917b5e49c1655d12d474046971) |
 | libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
@@ -21,12 +21,12 @@ This table follows the current main integration. The native LibreELEC package re
 | NVIDIA EGL-GBM | 1.1.4 (library ABI 1.1.3) |
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/badba7bb39aaecaab2c0a2ce39a8f6d86a68bee3/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.3.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.3.1.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R2.3.2.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.3.2.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).

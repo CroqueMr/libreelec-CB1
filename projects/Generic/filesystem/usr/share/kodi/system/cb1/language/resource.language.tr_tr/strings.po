@@ -2006,3 +2006,11 @@ msgstr "TV profilini yapılandır"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID'si"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 meta verilerini devre dışı bırak"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Tüm oynatma modlarında Dolby Vision etkin görüntü alanının kenar boşluklarını sıfırlar."

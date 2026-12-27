@@ -1986,3 +1986,11 @@ msgstr "TV ప్రొఫైల్‌ను కాన్ఫిగర్ చే�
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 మెటాడేటాను ఆఫ్ చేయండి"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "అన్ని మోడ్‌లలో Dolby Vision సక్రియ చిత్ర ప్రాంతం అంచుల ఆఫ్‌సెట్‌లను సున్నాకి సెట్ చేస్తుంది."

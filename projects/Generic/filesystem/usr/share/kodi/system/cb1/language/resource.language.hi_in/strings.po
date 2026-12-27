@@ -1986,3 +1986,11 @@ msgstr "TV प्रोफ़ाइल कॉन्फ़िगर करें"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 मेटाडेटा बंद करें"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "सभी मोड में Dolby Vision के सक्रिय चित्र क्षेत्र के ऑफ़सेट शून्य पर सेट करता है।"

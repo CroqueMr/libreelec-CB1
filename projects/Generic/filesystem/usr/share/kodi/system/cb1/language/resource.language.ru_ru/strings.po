@@ -1741,7 +1741,7 @@ msgstr "Исходные метаданные"
 
 msgctxt "#41741"
 msgid "Not applied"
-msgstr "Не применены"
+msgstr "Без изменений"
 
 msgctxt "#41742"
 msgid "Forwarded to TV"
@@ -2006,3 +2006,11 @@ msgstr "Настроить профиль ТВ"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "EDID Dolby Vision"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Отключить метаданные L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Обнуляет отступы активной области изображения Dolby Vision во всех режимах воспроизведения."

@@ -2210,3 +2210,11 @@ msgstr "A kézi LLDV-cél legalább 50 nitet igényel."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Törlöd a mentett TV-profilt?"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 metaadatok kikapcsolása"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Minden lejátszási módban nullára állítja a Dolby Vision aktív képterületének margóit."

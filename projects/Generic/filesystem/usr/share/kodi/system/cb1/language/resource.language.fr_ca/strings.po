@@ -1741,7 +1741,7 @@ msgstr "Métadonnées d’origine"
 
 msgctxt "#41741"
 msgid "Not applied"
-msgstr "Non appliqué"
+msgstr "Sans correction"
 
 msgctxt "#41742"
 msgid "Forwarded to TV"
@@ -2182,3 +2182,11 @@ msgstr "La cible LLDV manuelle nécessite au moins 50 nits."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Supprimer le profil TV enregistré ?"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Désactiver les métadonnées L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Met à zéro les marges de la zone active Dolby Vision sur tous les circuits."

@@ -198,6 +198,14 @@ int main(){using namespace DVBRIDGE;
  stored->ints["dvbridge.disablel2"]=0;
  auto restored=FrameOutputSettings();
  assert(!restored.disableL2Trims && restored.revision!=stripped.revision);
+ assert(!restored.disableL5);
+ stored->ints["dvbridge.disablel5"]=1;
+ auto noArea=FrameOutputSettings();
+ assert(noArea.disableL5 && !noArea.disableL2Trims && noArea.revision!=restored.revision);
+ assert(FrameOutputSettings().revision==noArea.revision);
+ stored->ints["dvbridge.disablel5"]=0;
+ auto authored=FrameOutputSettings();
+ assert(!authored.disableL5 && authored.SameValues(restored) && authored.revision!=noArea.revision);
 }
 """.replace('@HEADER@',header)
         engine=Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))

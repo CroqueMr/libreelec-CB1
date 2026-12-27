@@ -49,6 +49,8 @@ FLASH_FREE_MIN="5"
 LIVE="no"
 
 BREAK_TRIPPED="no"
+SPLASH_DRAWN=no
+KEEP_SPLASH=yes
 
 # Get a serial number if present (eg. RPi) otherwise use MAC address from eth0
 MACHINE_UID="$(awk '/^Serial/{s='0000000' $3; print substr(s, length(s) - 7)}' /proc/cpuinfo)"
@@ -69,6 +71,7 @@ debug_msg() {
 }
 
 debug_shell() {
+  KEEP_SPLASH=no
   echo "### Starting debugging shell for boot step: $BOOT_STEP... type  exit  to quit ###"
 
   showcursor
@@ -359,7 +362,9 @@ load_splash() {
       fi
 
       if [ -n "$SPLASHIMAGE" ] && [ -f "$SPLASHIMAGE" ]; then
-        ply-image $SPLASHIMAGE > /dev/null 2>&1
+        if ply-image "${SPLASHIMAGE}" > /dev/null 2>&1; then
+          SPLASH_DRAWN=yes
+        fi
       fi
 
       debug_msg "Framebuffer vertical res: $vres"
@@ -1064,8 +1069,12 @@ for arg in $(cat /proc/cmdline); do
     installer)
       SYSLINUX_DEFAULT="installer"
       ;;
+    debug|systemd.debug_shell*|systemd.debug-shell*)
+      KEEP_SPLASH=no
+      ;;
     debugging)
       DEBUG=yes
+      KEEP_SPLASH=no
       ;;
     progress)
       PROGRESS=yes
@@ -1191,6 +1200,10 @@ fi
 
 # switch to new sysroot and start real init
 [ ! -e /sysroot/run/nvidia-boot-diagnostics ] || INIT_ARGS="$INIT_ARGS --show-status=yes"
+# Only hand off a successfully drawn splash on a normal boot.
+if [ "${SPLASH_DRAWN}" = "yes" -a "${KEEP_SPLASH}" = "yes" -a -z "${INIT_ARGS}" ]; then
+  echo 1 > /sysroot/run/libreelec-splash
+fi
 exec /usr/bin/busybox switch_root /sysroot /usr/lib/systemd/systemd $INIT_ARGS
 
 error "switch_root" "Error in initramfs. Could not switch to new root"

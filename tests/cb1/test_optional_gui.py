@@ -57,10 +57,15 @@ int main(){
         self.assertNotIn('encodedActiveArea',source)
         self.assertNotIn('GetBool("dvbridge.optimizedgui")',source)
         self.assertNotIn('GetBool("dvbridge.encodedactivearea")',source)
-        native=(TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
-        self.assertIn('importGeometry.ignore_l5=false;',native)
-        self.assertIn('geometry.ignore_l5=false;',native)
-        # C geometry retains its field/ABI; authored margins are not overwritten.
-        self.assertNotIn('preferences.encodedActiveArea',native)
+        option=settings.find(".//setting[@id='dvbridge.disablel5']")
+        self.assertEqual(option.findtext("default"), "false")
+        self.assertIsNone(option.find("dependencies"))
+        self.assertIn('{"dolby","dvbridge.disablel5","live"}',
+                      (TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text())
+        for api in ('GL','GLES'):
+            native=(TREE/f'xbmc/windowing/gbm/WinSystemGbm{api}Context.cpp').read_text()
+            self.assertIn('importGeometry.ignore_l5 = preferences.disableL5;',native)
+            self.assertIn('geometry.ignore_l5 = preferences.disableL5;',native)
+            self.assertNotIn('preferences.encodedActiveArea',native)
 
 if __name__=='__main__':unittest.main()

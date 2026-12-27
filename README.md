@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.3.1 · CB1 2.5" width="100%">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R2.3.2 · CB1 2.6" width="100%">
 </picture>
 
 ## Exceptional picture quality, made simple.

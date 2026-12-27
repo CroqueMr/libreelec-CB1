@@ -26,7 +26,7 @@ class AudioLabelsTests(unittest.TestCase):
             self.assertIn('$INFO[Player.Process('+name+')]', audio_format)
             self.assertIn('!String.IsEmpty(Player.Process('+name+'))', format_row)
         for name in ('audiobedobjects',
-                     'audiodialnorm',
+                     'audiodialnorminfo',
                      'audiosourcebitrate', 'audiooutputtransport', 'audiooutputdata',
                      'audiooutputchannels', 'audiooutputcodec'):
             value = '$INFO[Player.Process('+name+')]'

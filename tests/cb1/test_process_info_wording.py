@@ -20,7 +20,7 @@ RC2_FIELDS=[f'Property(DV.{name})' for name in (
     'ReferenceWarning RequestedPolicy SignalIntent SourceBits SourceLight SourceMastering '
     'SourcePixelFormat TVProfile TransmittedBlocks Transport Version').split()]+[
     f'Player.Process({name})' for name in (
-    'audiobedobjects audiobedobjectslabel audiodecoder audiodialnorm audiooutputchannels '
+    'audiobedobjects audiobedobjectslabel audiodecoder audiodialnorminfo audiooutputchannels '
     'audiooutputcodec audiooutputdata audiooutputtransport audioqueuedatalevel '
     'audioqueuelevel audiosourcebitrate audiosourcechannels audiosourceformat '
     'audiosourcetitle videodar videodecoder videofps videoheight videolivebitrate '

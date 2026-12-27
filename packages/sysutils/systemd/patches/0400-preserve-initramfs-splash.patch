@@ -1,0 +1,111 @@
+From dfa1e9995d2b16fa4d9744128fc64b2278006e61 Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:14:18 +0100
+Subject: [PATCH] core: keep the initramfs splash on the first console reset
+
+Consume the one-shot handoff only during initial PID 1 console setup.
+Keep all terminal settings, including cursor positioning, but skip the
+final erase on a virtual console when booting the default target.
+---
+ src/basic/terminal-util.c | 31 ++++++++++++++++++-------------
+ src/basic/terminal-util.h |  2 +-
+ src/core/main.c           |  4 +++-
+ 3 files changed, 22 insertions(+), 15 deletions(-)
+
+diff --git a/src/basic/terminal-util.c b/src/basic/terminal-util.c
+index 5623458..d20a0f9 100644
+--- a/src/basic/terminal-util.c
++++ b/src/basic/terminal-util.c
+@@ -970,7 +970,7 @@ finish:
+         return r;
+ }
+ 
+-int terminal_reset_ansi_seq(int fd) {
++static int terminal_reset_ansi_seq_full(int fd, bool preserve) {
+         _cleanup_(nonblock_resetp) int nonblock_reset = -EBADF;
+         int r;
+ 
+@@ -985,22 +985,27 @@ int terminal_reset_ansi_seq(int fd) {
+         if (r > 0)
+                 nonblock_reset = fd;
+ 
+-        r = loop_write_full(fd,
+-                            "\033[!p"              /* soft terminal reset */
+-                            ANSI_OSC "104" ANSI_ST /* reset color palette via OSC 104 */
+-                            ANSI_NORMAL            /* reset colors */
+-                            "\033[?7h"             /* enable line-wrapping */
+-                            "\033[1G"              /* place cursor at beginning of current line */
+-                            "\033[0J",             /* erase till end of screen */
+-                            SIZE_MAX,
+-                            CONSOLE_ANSI_SEQUENCE_TIMEOUT_USEC);
++        const char *seq =
++                "\033[!p"              /* soft terminal reset */
++                ANSI_OSC "104" ANSI_ST /* reset color palette via OSC 104 */
++                ANSI_NORMAL            /* reset colors */
++                "\033[?7h"             /* enable line-wrapping */
++                "\033[1G";             /* place cursor at beginning of current line */
++        if (!preserve)
++                seq = strjoina(seq, "\033[0J"); /* erase till end of screen */
++
++        r = loop_write_full(fd, seq, SIZE_MAX, CONSOLE_ANSI_SEQUENCE_TIMEOUT_USEC);
+         if (r < 0)
+                 log_debug_errno(r, "Failed to reset terminal through ANSI sequences: %m");
+ 
+         return r;
+ }
+ 
+-void reset_dev_console_fd(int fd, bool switch_to_text) {
++int terminal_reset_ansi_seq(int fd) {
++        return terminal_reset_ansi_seq_full(fd, /* preserve= */ false);
++}
++
++void reset_dev_console_fd(int fd, bool switch_to_text, bool preserve) {
+         int r;
+ 
+         assert(fd >= 0);
+@@ -1024,7 +1029,7 @@ void reset_dev_console_fd(int fd, bool switch_to_text) {
+         } else
+                 (void) terminal_fix_size(fd, fd);
+ 
+-        r = terminal_reset_ansi_seq(fd);
++        r = terminal_reset_ansi_seq_full(fd, preserve);
+         if (r < 0)
+                 log_warning_errno(r, "Failed to reset /dev/console using ANSI sequences, ignoring: %m");
+ }
+@@ -1062,7 +1067,7 @@ int make_console_stdio(bool switch_to_text) {
+                         return log_error_errno(r, "Failed to make /dev/null stdin/stdout/stderr: %m");
+ 
+         } else {
+-                reset_dev_console_fd(fd, switch_to_text);
++                reset_dev_console_fd(fd, switch_to_text, /* preserve= */ false);
+ 
+                 r = rearrange_stdio(fd, fd, fd); /* This invalidates 'fd' both on success and on failure. */
+                 if (r < 0)
+diff --git a/src/basic/terminal-util.h b/src/basic/terminal-util.h
+index 92612bf..44eeee7 100644
+--- a/src/basic/terminal-util.h
++++ b/src/basic/terminal-util.h
+@@ -110,7 +110,7 @@ bool tty_is_vc_resolve(const char *tty);
+ bool tty_is_console(const char *tty) _pure_;
+ int vtnr_from_tty(const char *tty);
+ 
+-void reset_dev_console_fd(int fd, bool switch_to_text);
++void reset_dev_console_fd(int fd, bool switch_to_text, bool preserve);
+ int lock_dev_console(void);
+ int make_console_stdio(bool switch_to_text);
+ 
+diff --git a/src/core/main.c b/src/core/main.c
+index 7887e0f..b92a08b 100644
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -275,7 +275,9 @@ static int console_setup(void) {
+                 return log_error_errno(tty_fd, "Failed to open %s: %m", "/dev/console");
+ 
+         /* We don't want to force text mode. Plymouth may be showing pictures already from initrd. */
+-        reset_dev_console_fd(tty_fd, /* switch_to_text= */ false);
++        bool preserve = unlink("/run/libreelec-splash") == 0 &&
++                        !arg_default_unit && tty_is_vc_resolve("/dev/console");
++        reset_dev_console_fd(tty_fd, /* switch_to_text= */ false, preserve);
+ 
+         save_console_winsize_in_environment(tty_fd);
+ 

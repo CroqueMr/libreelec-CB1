@@ -38,7 +38,10 @@ struct Resolution {
  float fPixelRatio=1;struct{int left=0,top=0,right=3840,bottom=2160;}Overscan;
 } resolution;
 using RESOLUTION_INFO=Resolution;
+#define HAVE_DVBRIDGE 1
 struct Settings {
+ bool disableL5=false;
+ bool GetBool(const std::string& id)const{assert(id=="dvbridge.disablel5");return disableL5;}
  static constexpr int SETTING_VIDEOPLAYER_STRETCH43=0,SETTING_VIDEOPLAYER_ERRORINASPECT=1;
  int GetInt(int)const{return 0;}
 };
@@ -116,6 +119,11 @@ int main(){
  const CRect frame(0,0,3840,2160);
  // Project Hail Mary 1.43 IMAX: 2.39 scenes are windowboxed inside the IMAX width.
  const Metadata scope=l5(376,376,433,433),imax=l5(376,376,0,0),none(0);
+ r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
+ auto* settings=CServiceBroker::GetSettingsComponent()->GetSettings();
+ settings->disableL5=true;
+ r.Render(&scope);expect(r,frame,frame);
+ settings->disableL5=false;
  r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
  // A picture that already fits its area keeps the whole uncropped frame.
  r.Render(&imax);expect(r,frame,frame);

@@ -133,7 +133,8 @@ int main() {
  assert(!compatibility.output.fallback && compatibility.output.reason==DVBRIDGE::OutputReason::None);
  // LLDV binds its source values and signal precision to the accepted picture.
  size_t bytes=0;AVDOVIMetadata* rpu=av_dovi_metadata_alloc(&bytes);assert(rpu);
- rpu->num_ext_blocks=1;
+ rpu->num_ext_blocks=2;
+ auto* area=av_dovi_get_ext(rpu,1);area->level=5;area->l5={2,4,6,8};
  auto* level=av_dovi_get_ext(rpu,0);level->level=1;level->l1={0,3000,1000};
  output={};output.flags=CDVPlaybackInfo::HDMI;output.effective=CDVPlaybackInfo::PlayerLedMode;
  output.stream=3;output.picture=20;output.revision=5;
@@ -146,16 +147,20 @@ int main() {
  auto accepted=cache.GetVideoProcessingInfo();
  assert(accepted.output.lldv && accepted.output.bits==10 && accepted.output.minimumLinkBits==12);
  assert(accepted.pq[1]==3000 && accepted.TransmittedBlocks().none());
+ assert(accepted.area[0]==2 && accepted.AppliedBlocks()[5]);
  assert(!failedCommit({lldv,current}));
  assert(cache.GetVideoProcessingInfo().output.lldv && cache.GetVideoProcessingInfo().output.bits==10);
- ++output.picture;output.bits=12;level->l1.max_pq=3100;
+ ++output.picture;output.bits=12;output.ignoreL5=true;level->l1.max_pq=3100;
  DVBRIDGE::StreamTelemetry::NativePresented(dv,metadata,output);
  assert(DVBRIDGE::StreamTelemetry::Read().output.picture==lldv.picture);
+ assert(!DVBRIDGE::StreamTelemetry::Read().output.ignoreL5);
  assert(metadata.Assign(reinterpret_cast<const uint8_t*>(rpu),bytes,{output.stream,output.picture,output.revision}));
  DVBRIDGE::StreamTelemetry::NativePresented(dv,metadata,output);
  DVBRIDGE::StreamTelemetry::PublishNativeInfo(current);
  accepted=cache.GetVideoProcessingInfo();
  assert(accepted.output.lldv && accepted.output.bits==12 && accepted.pq[1]==3100);
+ assert(accepted.output.ignoreL5 && accepted.blocks[5] && !accepted.AppliedBlocks()[5]);
+ assert((accepted.area==std::array<unsigned,4>{}));
  av_free(rpu);metadata.Reset();
  // Accepted SDR import facts survive a rejected newer frame, but never a source epoch reset.
  output={};output.flags=CDVPlaybackInfo::SDR;output.effective=8;

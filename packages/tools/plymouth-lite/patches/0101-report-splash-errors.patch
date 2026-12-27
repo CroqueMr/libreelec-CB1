@@ -1,0 +1,34 @@
+From 57378c157e7ced0a4da09b6fbcc94e4e2c023c39 Mon Sep 17 00:00:00 2001
+From: CroqueMr <CroqueMr@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:17:04 +0100
+Subject: [PATCH] ply-image: report decode and framebuffer failures without
+ errno
+
+libpng can reject an image without setting errno. Do not signal a
+successful framebuffer handoff to init in that case.
+---
+ ply-image.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ply-image.c b/ply-image.c
+index db86ee9..581a95a 100644
+--- a/ply-image.c
++++ b/ply-image.c
+@@ -422,7 +422,7 @@ main (int    argc,
+ 
+   if (!ply_image_load (image))
+     {
+-      exit_code = errno;
++      exit_code = errno ? errno : EXIT_FAILURE;
+       perror ("could not load image");
+       return exit_code;
+     }
+@@ -433,7 +433,7 @@ main (int    argc,
+ 
+   if (!ply_frame_buffer_open (buffer))
+     {
+-      exit_code = errno;
++      exit_code = errno ? errno : EXIT_FAILURE;
+       perror ("could not open framebuffer");
+       return exit_code;
+     }
