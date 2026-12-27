@@ -8,9 +8,9 @@ CB1 Studio is the browser interface for configuring picture processing in LibreE
 
 1. In Kodi, open **Settings → Player → CB1 Studio & Remote** and turn on **Activate CB1 Studio & Remote**. Both interfaces are off by default.
 2. Follow the prompts to set a password if needed. Kodi shows two addresses under the switch. **CB1 Studio** opens the editor at `/cb1/`. **CB1 Remote** opens the remote control at `/cb1/remote/`.
-3. On the same network, open the address you want and enter the shared password. Use the menu at the top to switch between the two pages in the same browser.
+3. Open Remote directly on a trusted local network. Anyone on that network can use the remote controls, including LG TV controls if enabled. Studio asks for the password when you open the editor. Use the menu at the top to switch between the two pages in the same browser.
 
-**Change password** updates the Kodi web server password for both pages and other clients that use it. **Sign out** ends the shared browser session. Turning off the switch disables both pages and LG automation, including the keyboard shortcut. It keeps saved profiles and TV pairing details.
+**Change password** updates the Kodi web server password for Studio and other clients that use it. **Sign out** ends the Studio session. Turning off the switch disables both pages and LG automation, including the keyboard shortcut. It keeps saved profiles and TV pairing details.
 
 If Kodi shows **Web server unavailable**, check **Settings → Services → Control**. Both **Allow remote control via HTTP** and **Require authentication** must be on. Check the addresses again after changing the port or network.
 
