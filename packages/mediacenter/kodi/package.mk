@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="a41d5d0837b7a8d0295730a8332099b2bb7d381c"
-CB1_KODI_SOURCE_SHA256="14bf53427219c89255b951d4a7117f5ea64ecf40b2ae65479099450ebfc8a1a0"
+CB1_KODI_SOURCE_COMMIT="b4a0bb552684e40bf5e5844aa1eb3731ef64620c"
+CB1_KODI_SOURCE_SHA256="62a92a0d3cb80f7b11af2b694f1367cfa3ecb393f262545785e88523a07ec9bd"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   # This fork already contains the package and Generic GBM patch series.

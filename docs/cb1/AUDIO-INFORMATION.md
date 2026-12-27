@@ -7,7 +7,7 @@ passthrough, volume, timing, or device selection.
 | --- | --- |
 | Codec, immersive profile, channels, rate, precision | Selected demux stream, then verified source headers/profile |
 | Bed / objects, presentation | Declared TrueHD Atmos or E-AC-3 OAMD program structure |
-| Dialnorm | Validated source header, in LKFS; not applied gain |
+| Dialnorm | Source value and any confirmed passthrough rewrite, in LKFS for Dolby or dB for DTS |
 | Bitrate | Accepted source-packet measurement; announced rate marked `(stream)` |
 | Transport, PCM format, output channels | One locked snapshot of AudioEngine's actual sink |
 | Sent codec | Shown for transcode or a transmitted core differing from the source |
@@ -17,6 +17,15 @@ Passthrough and transcoded data show `RAW`, never IEC carrier channels or rate a
 source audio. Source Atmos can remain visible when Kodi decodes it to stereo PCM;
 that does not mean Atmos reaches the speakers. Objects describe the program, not
 active speakers or a measured renderer. DTS:X does not imply a guessed height layout.
+
+The Input column uses one Dialnorm row. An arrow such as `-27 → -31 LKFS`
+indicates a rewritten header in a packet accepted by AudioEngine. The number
+describes metadata. Receiver gain and speaker volume are outside this display.
+An already neutral Dolby track shows `-31 LKFS` alone. A protected programme
+or a rolled-back rewrite with a known non-neutral value shows **Not applied**.
+DD+ Atmos uses its own opt-in and reports the independent substream. For DTS,
+`Core` and `HD` identify which attenuation field the parser could inspect.
+The source-only label `Player.Process(audiodialnorm)` remains available.
 
 The observer reads at most the first 512 accepted packets, capped at 64 KiB each,
 and resets at stream changes. It validates lengths and header/frame CRCs before

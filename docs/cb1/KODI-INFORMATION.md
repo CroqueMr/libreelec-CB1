@@ -84,8 +84,9 @@ labels do not automatically add new elements to third-party skins.
 ## Audio information
 
 The audio heading combines the source codec and validated immersive profile.
-Source precision, channels, bed/objects, presentation and dialnorm are independent
-of the actual PCM, passthrough/RAW or transcoded output. Missing fields are hidden.
+Source precision, channels, bed/objects and presentation are independent
+of the actual PCM, passthrough/RAW or transcoded output. The Dialnorm row
+also shows confirmed passthrough changes. Missing fields are hidden.
 Packet observation is read-only; it does not change gain, audio timing or devices.
 [Fields, parsing limits and provenance](AUDIO-INFORMATION.md).
 

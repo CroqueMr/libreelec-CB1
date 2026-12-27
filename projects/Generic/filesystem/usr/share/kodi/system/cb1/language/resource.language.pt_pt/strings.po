@@ -1741,7 +1741,7 @@ msgstr "Metadados originais"
 
 msgctxt "#41741"
 msgid "Not applied"
-msgstr "Não aplicados"
+msgstr "Sem alteração"
 
 msgctxt "#41742"
 msgid "Forwarded to TV"
