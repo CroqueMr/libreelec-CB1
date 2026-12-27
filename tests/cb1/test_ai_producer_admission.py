@@ -102,6 +102,7 @@ struct Renderer{
 struct CRenderManager{
  Renderer renderer;Renderer*m_pRenderer=&renderer;CCriticalSection m_presentlock;
  bool m_showVideo=false,m_aiFullscreenRequested=true,m_aiGuiReady=false,m_aiFullscreenWanted=true;
+ bool m_aiSwitchPriming=false,m_aiSwitchPreparing=false;
  bool m_aiStartupBuffered=false,m_aiQueuePreparationStale=false,m_aiQueueReady=false,m_aiGUIOwnsRenderer=false,m_aiEnd=false;
  bool m_aiDraining=false;
  uint64_t m_aiQueueGeneration=1;int m_presentstep=PRESENT_READY;std::deque<int>m_queued{0,1};
