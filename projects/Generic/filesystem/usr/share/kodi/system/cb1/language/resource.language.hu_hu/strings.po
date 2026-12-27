@@ -2044,24 +2044,24 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "CB1 Studio & Remote bekapcsolása"
 
 msgctxt "#42707"
-msgid "Use the same password for both web interfaces. LG TV control is optional and can be set up in Remote."
-msgstr "A két webes felülethez ugyanaz a jelszó tartozik. Az LG tévé vezérlése igény szerint a Remote felületén állítható be."
+msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
+msgstr "A Studio jelszót kér. A helyi hálózaton bárki használhatja a Remote-ot jelszó nélkül, és az LG tévét is vezérelheti, ha ez engedélyezve van."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio & Remote."
-msgstr "Adjon meg egy jelszót a CB1 Studio & Remote használatához."
+msgid "Set a password for CB1 Studio."
+msgstr "Állítson be jelszót a CB1 Studio számára."
 
 msgctxt "#42714"
-msgid "Open this address in a browser and enter the shared password."
-msgstr "Nyissa meg ezt a címet egy böngészőben, és adja meg a közös jelszót."
+msgid "Open this address in a browser on the local network."
+msgstr "Nyissa meg ezt a címet egy böngészőben a helyi hálózaton."
 
 msgctxt "#42715"
 msgid "Change password"
 msgstr "Jelszó módosítása"
 
 msgctxt "#42716"
-msgid "CB1 Studio & Remote share the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "A CB1 Studio & Remote a Kodi webszerverének jelszavát használja. Előfordulhat, hogy más klienseken újra be kell jelentkezni. Folytatja?"
+msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "A CB1 Studio a Kodi webszerverének jelszavát használja. Más klienseknek esetleg újra be kell jelentkezniük. Folytatja?"
 
 msgctxt "#42729"
 msgid "Fixed"

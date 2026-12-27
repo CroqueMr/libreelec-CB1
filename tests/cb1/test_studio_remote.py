@@ -195,10 +195,13 @@ class Companion(unittest.TestCase):
                 self.assertEqual(poster, json.loads(reading.result())['poster'])
 
     @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'), 'Requires Kodi source')
-    def test_remote_is_authenticated_and_capture_free(self):
+    def test_remote_is_local_scoped_and_capture_free(self):
         kodi = Path(os.environ['KODI_NATIVE_SOURCE_TREE'])
         root = kodi / 'xbmc/network/httprequesthandler'
         handler = (root / 'HTTPStudioHandler.cpp').read_text(encoding='utf-8')
+        self.assertIn('path == REMOTE_API && !LocalRemotePeer(request)', handler)
+        self.assertIn('if (!CB1::Studio::RemoteOperation(op))', handler)
+        self.assertIn('path == "/cb1/api" && !request.webserver->HasStudioSession(request)', handler)
         self.assertIn('op.starts_with("remote") && !m_request.webserver->HasStudioSession(m_request)', handler)
         self.assertIn('return CB1::Studio::RemoteService(request);', handler)
         native = (root / 'CB1StudioRemote.cpp').read_text(encoding='utf-8')
@@ -207,6 +210,9 @@ class Companion(unittest.TestCase):
         ui = kodi / 'system/cb1-studio'
         self.assertNotIn('studio.js', (ui / 'remote.html').read_text(encoding='utf-8'))
         js = (ui / 'remote.js').read_text(encoding='utf-8')
+        self.assertIn("fetch('/cb1/remote/api'", js)
+        self.assertIn("credentials:'omit'", js)
+        self.assertNotIn('password', (ui / 'remote.html').read_text(encoding='utf-8'))
         for call in ("'capture'", "'videoAnalyzer'", "'previewQuick'", 'jsonrpc'):
             self.assertNotIn(call, js)
         self.assertIn('document.hidden', js)
