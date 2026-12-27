@@ -151,6 +151,7 @@ struct Window {
 struct Manager {
  Window renderer;Window* m_pRenderer=&renderer;std::mutex m_presentlock;
  bool m_aiFullscreenRequested=true,m_aiFullscreenWanted=true,m_aiGuiReady=false;
+ bool m_aiSwitchPreparing=false;
  enum class ResolutionUpdate { IDLE, REQUESTED };
  ResolutionUpdate m_resolutionUpdate=ResolutionUpdate::IDLE;
  bool m_aiQueueReady=true;
@@ -202,6 +203,8 @@ void handoff(Manager&manager,int requestedSpeed=1000){
  assert(parent.m_clock.speed==0 && parent.video.speed==0);
  manager.FrameMove();worker.TryStartHDR10AI();
  assert(manager.PrepareHDR10AIStartup(true));
+ manager.m_aiSwitchPreparing=true;assert(!manager.PrepareHDR10AIStartup(true));
+ manager.m_aiSwitchPreparing=false;assert(manager.PrepareHDR10AIStartup(true));
  assert(worker.m_syncState==IDVDStreamPlayer::SYNC_WAITSYNC && worker.m_messageParent.starts==1);
  parent.Started(worker.m_messageParent.message);parent.m_CurrentVideo.packets=1;
  parent.Resync();

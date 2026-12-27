@@ -92,6 +92,7 @@ struct CRenderManager {
  struct Picture {double pts=0,duration=0;int presentmethod=0,presentfield=0;} m_Queue[8];
  std::deque<int> m_queued,m_discard,m_free;
  bool m_aiQueueReady=true,m_showVideo=true,m_aiFullscreenRequested=false,m_aiGuiReady=true;
+ bool m_aiSwitchPriming=false;
  bool m_cb1PresentPending=false;
  double m_aiStartPts=DVD_NOPTS_VALUE,m_displayLatency=0,m_presentpts=0,m_latencyTweak=0;
  float m_fps=24;
@@ -491,6 +492,47 @@ class CB1PresentationSyncTests(unittest.TestCase):
  assert(r.m_presentsource==2);
 """)
 
+    def test_resume_distinguishes_a_held_pts_from_a_late_first_pair(self):
+        self.assertRuns(r"""
+ using Event=CB1::GeneratedDVCadence::Event;
+ constexpr uint64_t T=41709000,b=19072315817609ULL;
+ for(double wait : {41986.,16073.,22.}){
+   CB1::GeneratedDVCadence cad;
+   cad.Begin(b-2*T,T);cad.Pause(b-2*T);cad.Resume(b-T);
+   const auto deadline=cad.deadline;
+   assert(cad.Observe(90,93,3,{b-T,b-T+2,b-T+1,b},b)==Event::Pending);
+   for(int control=1;control<=5;control++){
+     auto c=cad;
+     if(control==1)c.resumed=0;
+     if(control==2)c.pairs=1;
+     g_nowNs=b+11000000;
+     c.Schedule(3685497,3754000,control==5?0:wait,control==3,control==4?b-1:b);
+     g_nowNs=b+3*T;
+     c.Schedule(3754000,3754000,0,false,0);
+     assert(!c.TakeRelease(3754000));
+     assert(c.Observe(91,94,3,{b,b+58971000,b+45762000,b+2*T},g_nowNs)==Event::Refuse);
+   }
+   g_nowNs=b+11000000;
+   cad.Schedule(3685497,3754000,wait,false,b);
+   const uint64_t due=b+(wait>T/1000.?2:1)*T;
+   g_nowNs=due-1;
+   assert(cad.Schedule(3754000,3754000,-1,false,0));
+   g_nowNs=due+4000000;
+   assert(!cad.Schedule(3754000,3754000,-1,false,0));
+   const auto release=cad.TakeRelease(3754000);
+   assert(release==due && !cad.TakeRelease(3754000));
+   auto late=cad;
+   assert(late.Observe(91,94,3,{b,due+T-1,due+1,due+T},due+T,false,release)==Event::Refuse);
+   assert(cad.Observe(91,94,3,{b,due+17262000,due+4053000,due+T},due+T,false,release)==Event::Pending);
+   assert(!cad.pairs && cad.deadline==deadline);
+   for(unsigned i=0;i<24;i++){
+     const auto prev=due+(i+1)*T;
+     assert(cad.Observe(92+i,95+i,3,{prev,prev+2,prev+1,prev+T},prev+T)==
+            (i==23?Event::Admit:Event::Pending));
+   }
+ }
+""")
+
     def test_quick_switch_draws_the_probed_head_before_catching_up(self):
         self.assertRuns(r"""
  for(bool first : {true,false}){
@@ -507,6 +549,29 @@ class CB1PresentationSyncTests(unittest.TestCase):
    r.m_dvdClock.now=2610731;
    r.PrepareNextRender();
    assert(r.m_presentsource==(first ? 1 : 3));
+ }
+""")
+
+    def test_switch_does_not_count_an_empty_async_slot_as_latency(self):
+        self.assertRuns(r"""
+ for(bool hot : {true,false}){
+   window={};window.segment=true;window.gfx.refresh=24000./1001;
+   window.async=false;window.gfx.latencyMs=0;
+   window.m_generatedOwner=true;window.m_generatedPhysical=true;
+   CRenderManager r;r.m_fps=24000.f/1001;r.m_clockSync.m_enabled=true;
+   r.m_aiSwitchPriming=hot;
+   r.m_Queue[0].pts=2628000;r.m_Queue[1].pts=2669000;
+   r.m_Queue[2].pts=2711000;r.m_Queue[3].pts=2753000;
+   r.m_queued={1,2,3};
+   r.m_dvdClock.now=2590000;
+   r.PrepareNextRender();
+   assert(r.m_presentsource==0 && r.m_aiSwitchPriming==hot);
+   r.m_dvdClock.now=2622110;
+   r.PrepareNextRender();
+   assert(r.m_presentsource==0 && r.m_aiSwitchPriming==hot);
+   r.m_dvdClock.now+=41708;
+   r.PrepareNextRender();
+   assert(r.m_presentsource==1 && !r.m_aiSwitchPriming);
  }
 """)
 

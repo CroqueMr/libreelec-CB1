@@ -7,6 +7,70 @@ from test_native_video_source import TREE, body
 
 
 class HDR10DVHandoffTests(unittest.TestCase):
+    def test_committed_output_follows_the_incoming_hdr10_selector(self):
+        for backend in ("GL", "GLES"):
+            with self.subTest(backend=backend):
+                name = f"WinSystemGbm{backend}Context"
+                source = (TREE / "xbmc/windowing/gbm" / (name + ".cpp")).read_text()
+                retain = body(source, f"bool C{name}::RetainHDR10DVOutput(")
+                execute(r'''
+#include <cassert>
+#include <string>
+enum class StreamHdrType {HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
+struct VideoPicture {
+ StreamHdrType hdrType;
+ struct {int profile=0;} doviSourceInfo;
+ std::string stereoMode;
+ struct {bool Valid()const{return true;}} doviSourceBinding;
+};
+namespace DVBRIDGE {
+enum class OutputRoute {NativeDV,Vanilla};
+enum class HDR10SourceMode {Native,ReferenceDV,EnhancedDV,HDR10PlusDV};
+struct Settings {HDR10SourceMode hdr10Source;};
+Settings plain{HDR10SourceMode::Native},guided{HDR10SourceMode::HDR10PlusDV};
+Settings FrameOutputSettings(bool plus=false){return plus?guided:plain;}
+}
+using Mode=DVBRIDGE::HDR10SourceMode;
+struct Context {
+ Mode active=Mode::HDR10PlusDV;
+ bool current=true;
+ Context& HDR10AI(){return *this;}
+ bool Current(int,DVBRIDGE::Settings s){return current && s.hdr10Source==active;}
+ int resets=0;
+ void Reset(){++resets;}
+};
+struct Window {
+ Context ctx;
+ Context *m_dvContext=&ctx,*m_dvBridge=&ctx;
+ int m_aiActivation=1;
+ struct {bool Captured(){return true;}} m_dvState;
+ struct {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::NativeDV;} m_dvSelection;
+ bool m_dvStopPending=false,m_dvEndPending=false,m_dvActivating=false,m_dvRecoveryPending=false;
+ bool m_dvOrdinaryFrame=false,m_cb1FramePending=false,m_cb1SourcePreparing=false;
+ bool m_dvFrame=true,m_dvNativeGui=false,committed=true;
+ bool HasPendingDVOutputSurface(){return false;}
+ bool HDR10AIFrameCommitted(){return committed;}
+ bool Retain(const VideoPicture& picture) RETAIN
+};
+int main(){
+ Window w;
+ VideoPicture plus{StreamHdrType::HDR_TYPE_HDR10PLUS},plain{StreamHdrType::HDR_TYPE_HDR10};
+ assert(w.Retain(plus) && w.ctx.resets==1 && !w.m_dvFrame);
+ w.m_dvStopPending=true;assert(!w.Retain(plus));w.m_dvStopPending=false;
+ w.committed=false;assert(!w.Retain(plus));w.committed=true;
+ w.ctx.current=false;assert(!w.Retain(plus));w.ctx.current=true;
+ assert(!w.Retain(plain) && !w.Retain({StreamHdrType::HDR_TYPE_HLG}));
+ plus.doviSourceInfo.profile=7;assert(!w.Retain(plus));plus.doviSourceInfo.profile=0;
+ DVBRIDGE::guided.hdr10Source=Mode::Native;
+ assert(!w.Retain(plus) && w.ctx.resets==1);
+ for(auto mode:{Mode::ReferenceDV,Mode::EnhancedDV}){
+   w.ctx.active=DVBRIDGE::plain.hdr10Source=mode;
+   assert(w.Retain(plain) && !w.Retain(plus));
+ }
+ assert(w.ctx.resets==3);
+}
+'''.replace("RETAIN", retain))
+
     def test_slow_configure_uses_the_published_render_state(self):
         source = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp").read_text()
         configure = body(source, "bool CRenderManager::Configure(const VideoPicture&")
