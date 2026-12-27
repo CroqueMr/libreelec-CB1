@@ -235,6 +235,7 @@ bool dvbridge_gl_frame_import(dvbridge_gl_frame*out,pl_gpu,dvbridge_gl_layout,in
   out->frame.planes[p].component_mapping[0]=p;if(p)out->frame.planes[p].component_mapping[1]=2;
  }return importOK;
 }
+bool dvbridge_profile_picture_area(dvbridge_renderer*,const pl_frame*,const void*,size_t,dvbridge_geometry*){assert(false);return false;}
 bool dvbridge_frame_area(unsigned margins[4],const void*,size_t,dvbridge_geometry){margins[0]=margins[1]=0;margins[2]=margins[3]=42;return true;}
 void dvbridge_gl_frame_set_chroma(dvbridge_gl_frame*,pl_chroma_location){}
 pl_chroma_location dvbridge_map_chroma(AVChromaLocation){return PL_CHROMA_LEFT;}

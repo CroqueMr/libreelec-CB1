@@ -1986,3 +1986,11 @@ msgstr "Cấu hình hồ sơ TV"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "EDID Dolby Vision"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Tắt siêu dữ liệu L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Đặt độ lệch vùng ảnh hoạt động của Dolby Vision về 0 trong mọi chế độ."

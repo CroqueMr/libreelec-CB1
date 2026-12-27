@@ -2030,3 +2030,11 @@ msgstr "設定電視設定檔"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "停用 L5 中繼資料"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "在所有播放模式下將 Dolby Vision 有效畫面區域的偏移量設為零。"

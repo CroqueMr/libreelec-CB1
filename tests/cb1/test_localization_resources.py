@@ -101,7 +101,7 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | dolby_transport | player_info | output_labels |
-                                 display_target | french_help | shared_profile)
+                                 display_target | french_help | shared_profile | {43926, 43927})
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
@@ -151,7 +151,7 @@ process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
         source = catalog(TREE)
         for key, label in labels.items():
             self.assertEqual(label, source[int(key)], key)
-        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921), *range(43922, 43926)):
+        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921), *range(43922, 43928)):
             self.assertIn(str(key), labels)
 
     def test_hungarian_playback_terms_in_kodi_and_studio(self):

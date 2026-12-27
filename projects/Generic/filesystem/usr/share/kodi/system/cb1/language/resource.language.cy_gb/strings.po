@@ -1986,3 +1986,11 @@ msgstr "Ffurfweddu proffil TV"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Analluogi metadata L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Gosod ymylon ardal weithredol y llun Dolby Vision i sero ym mhob modd."

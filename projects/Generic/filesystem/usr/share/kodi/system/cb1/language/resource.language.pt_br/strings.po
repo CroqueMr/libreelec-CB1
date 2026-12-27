@@ -2190,3 +2190,11 @@ msgstr "O destino LLDV manual requer pelo menos 50 nits."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Remover o perfil da TV salvo?"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Desativar metadados L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Zera as margens da área ativa do Dolby Vision em todos os modos de reprodução."

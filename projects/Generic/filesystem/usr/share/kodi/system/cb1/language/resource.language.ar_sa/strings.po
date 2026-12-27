@@ -1986,3 +1986,11 @@ msgstr "ضبط ملف تعريف التلفزيون"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "بيانات EDID لـ Dolby Vision"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "تعطيل بيانات L5 الوصفية"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "يضبط إزاحات منطقة الصورة النشطة في Dolby Vision على صفر في جميع أوضاع المعالجة."

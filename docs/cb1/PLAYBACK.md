@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/ddc36c1bc06e668dfa3b1878093300a4079aab5e/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/63c0667e5b022a3daf2d29a2219543eeb4a039f0/docs/CM4-APPEND.md).
 
 ## Playback panels
 
@@ -203,9 +203,12 @@ sharpening pass after EASU. [Image quality and performance](PERFORMANCE-GUIDE.md
 Reconstruction and processing precede final spatial scaling and tunnel packing.
 FEL upscaling is a separate enhancement-layer operation.
 
-Dolby Vision processing respects authored L5 active-area margins, including when an
-old configuration saved the former encoded-frame override. Kodi zoom and placement
-still apply; no automatic aspect-ratio correction is inferred.
+Dolby Vision uses the file's L5 active area by default, including after an upgrade.
+**Disable L5 metadata** is an expert setting shared with Studio playback settings.
+Turn it on for incorrect borders. All circuits ignore the authored offsets, and
+any L5 sent to a Dolby Vision display carries zeros. Kodi zoom and placement
+still apply. Profiles use the decoded picture to protect encoded black bars,
+and Video Analyzer excludes detected bars from both input and output measurements.
 
 **Normal** fits the picture using Kodi's normal aspect-ratio rules.
 **Original size** keeps source-sized placement within the selected HDMI mode;

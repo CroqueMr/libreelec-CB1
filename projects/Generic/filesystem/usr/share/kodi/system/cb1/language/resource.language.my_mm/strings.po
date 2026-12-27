@@ -1996,3 +1996,11 @@ msgstr "TV ပရိုဖိုင် သတ်မှတ်ရန်"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 မက်တာဒေတာကို ပိတ်ရန်"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "မုဒ်အားလုံးတွင် Dolby Vision ရုပ်ပုံ၏ အသုံးပြုနေသော ဧရိယာဘေးအနားအကွာအဝေးကို သုညသို့ သတ်မှတ်ပါသည်။"

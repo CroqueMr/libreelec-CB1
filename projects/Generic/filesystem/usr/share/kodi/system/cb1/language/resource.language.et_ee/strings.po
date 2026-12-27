@@ -1986,3 +1986,11 @@ msgstr "Seadista teleri profiil"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Keela L5 metaandmed"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Nullib Dolby Visioni aktiivse pildiala nihked kõigis režiimides."
