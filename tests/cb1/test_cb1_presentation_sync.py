@@ -21,6 +21,7 @@ HARNESS = r'''
 #define HAVE_DVBRIDGE 1
 #include "windowing/gbm/VideoFlipTiming.h"
 #define CB1_HAS_HDR10_AI 1
+#define HAS_GLES 1
 #include <cassert>
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputTransport.h"
 #define CWinSystemGbmDVContext CWinSystemGbmGLESContext  // Kodi's GL/GLES context alias
@@ -61,6 +62,8 @@ namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:Window {
  std::optional<double> age;std::optional<std::pair<double,uint64_t>> presented;
  bool async=true,adaptive=false;
+ bool segment=false;
+ bool GeneratedSegmentClock(){return segment;}
  bool CB1AsyncPlayback(){return async;}
  bool CB1AdaptiveScanout(){return adaptive;}
  std::optional<double> CB1PresentationAge(){return age;}
@@ -69,7 +72,7 @@ struct CWinSystemGbmGLESContext:Window {
 }
 inline KODI::WINDOWING::GBM::CWinSystemGbmGLESContext window;
 struct CServiceBroker {static Window* GetWinSystem(){return &window;}};
-struct Renderer {bool HDR10AILookahead(){return false;} bool VideoBypassesFramebuffer(){return false;}};
+struct Renderer {bool HDR10AILookahead(){return window.segment;} bool VideoBypassesFramebuffer(){return false;}};
 struct Port {void UpdateRenderBuffers(size_t,size_t,size_t){} void UpdateVideoRender(bool){}};
 struct Event {void notifyAll(){}};
 struct CRenderManager {
@@ -327,6 +330,34 @@ class CB1PresentationSyncTests(unittest.TestCase):
      }
    }
  }
+""")
+
+    def test_generated_segment_keeps_kms_phase_across_recalibration(self):
+        # 7430U: a 10–11 ms wakeup after KMS must not turn a 41.7 ms
+        # scanout into a 31 ms lead when the eighth measurement arrives.
+        self.assertRuns(r"""
+ constexpr double period=1e6*1001/24000;
+ auto pts=[&](int i){return 1e6+1000*std::round(i*period/1000);};
+ window={};window.segment=true;window.gfx.refresh=24000./1001;
+ window.gfx.latencyMs=period/1000;
+ CRenderManager r;r.m_fps=24000.f/1001;r.m_clockSync.m_enabled=true;
+ for(int i=0;i<64;i++){
+   uint64_t start=1000000000ULL+std::llround(i*period*1000);
+   window.presented=std::make_pair(pts(i),start);
+   r.m_presentsource=0;r.m_presentsourcePast=-1;
+   for(int j=0;j<=3;j++)r.m_Queue[j].pts=pts(i+j);
+   r.m_queued={1,2,3};
+   for(double age : {10494., 22200., 34000.}){
+     window.age=age;g_nowNs=start+uint64_t(age*1000);
+     r.m_dvdClock.now=1e6+i*period-19500+age;
+     r.m_presentstep=PRESENT_READY;
+     r.PrepareNextRender();
+     assert(r.m_presentsource==1 && r.m_QueueSkip==0);
+     assert((r.m_presentstep==PRESENT_FLIP)==(age==10494.));
+   }
+   assert(std::abs(r.m_displayLatency-period)<1);
+ }
+ assert(r.m_clockSync.m_cb1Latency.EstimateUs());
 """)
 
     def test_matched_rate_shows_the_current_picture(self):

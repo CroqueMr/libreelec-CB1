@@ -180,7 +180,8 @@ struct Window{
  int m_aiPolicy=4,m_aiSelectionPolicy=4,m_dvImportGeometry=0;struct{int policy=1;}m_dvSelection;
  std::optional<DVBRIDGE::GeneratedCurveSelection> m_generatedOwner;
  bool m_generatedPage=false;
- bool m_generatedPhysical=false,m_generatedQualified=false;uint64_t m_generatedModel{},m_generatedEnd{};
+ bool m_generatedPhysical=false,m_generatedQualified=false,m_generatedReprime=false;
+ uint64_t m_generatedModel{},m_generatedEnd{};
  struct{void Begin(uint64_t,uint64_t){assert(false);}}m_generatedCadence;
  uint64_t GeneratedNow(){assert(false);return 0;}
  bool FinishGeneratedCadence(bool,const char*){assert(false);return false;}
