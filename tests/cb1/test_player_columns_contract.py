@@ -99,6 +99,20 @@ int main(){
   self.assertIn('surface->SetHeight(height + 40.0f);',source)
   self.assertIn('0, 20, FONT_STYLE_NORMAL',source)
   self.assertNotIn('list->SetHeight',source)
+ def test_each_column_reserves_the_centered_divider_above_its_details(self):
+  panel=ET.parse(PANEL)
+  spacer=panel.find('./include[@name="DVColumnSpacer"]/definition/control')
+  line=spacer.find('control[@type="image"]')
+  self.assertEqual((line.findtext('width'),line.findtext('height')),('104','1'))
+  self.assertEqual(line.find('texture').get('colordiffuse'),'FF69817E')
+  self.assertEqual(spacer.findtext('height'),'56')
+  self.assertIsNone(panel.find('./include[@name="DVColumnHeading"]//control[@type="image"]'))
+  columns=panel.findall('./include[@name="DVProcessLayout"]/definition/control/control[@type="grouplist"]')
+  self.assertEqual(len(columns),3)
+  for column in columns:
+   self.assertEqual(column.findtext('include'),'DVColumnSpacer')
+   self.assertEqual(2*int(line.findtext('left'))+int(line.findtext('width')),int(column.findtext('width')))
+   self.assertEqual(int(column.findtext('top'))+int(line.findtext('top')),156)
  def test_processing_contains_only_applied_levels_in_numeric_order(self):
   panel=english_panel(PANEL, TREE)
   row=panel.find('./include[@name="DVUsageChips"]')
@@ -172,7 +186,20 @@ int main(){
   for label in ('Also carried','Presentation','Language','Subtitles'):
    self.assertNotIn(label,labels)
   self.assertIsNone(panel.find('./variable[@name="DVSubtitleLanguage"]'))
- def test_active_green_requires_accepted_cb1_output(self):
+ def test_native_circuit_colour_requires_a_confirmed_link(self):
+  panel=ET.parse(PANEL)
+  native=panel.find('./expression[@name="DVNativePanelMode"]').text
+  self.assertEqual(native.split(' | '),[
+   'String.IsEqual(Window(playerprocessinfo).Property(DV.Mode),$LOCALIZE[%s])'%label
+   for label in (42656,41310,41014,41311)])
+  condition=panel.find('./variable[@name="DVPanelMode"]/value').get('condition')
+  self.assertIn('$EXP[DVNativePanelMode]',condition)
+  for pending in ('OutputStage','Fallback'):
+   self.assertIn('String.IsEmpty(Window(playerprocessinfo).Property(DV.%s))'%pending,condition)
+  self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkFormat))',condition)
+  self.assertIn('!String.IsEqual(Window(playerprocessinfo).Property(DV.LinkFormat),$LOCALIZE[40851])',condition)
+  self.assertNotIn('DVNativePanelMode',panel.find('./variable[@name="DVRenderMeterColor"]/value').get('condition'))
+ def test_active_green_retains_the_accepted_cb1_output_path(self):
   panel=english_panel(PANEL, TREE)
   for name in ('DVPanelMode','DVRenderMeterColor'):
    values=panel.find('./variable[@name="'+name+'"]').findall('value')
@@ -183,6 +210,7 @@ int main(){
    for inactive in values[1:]:
     self.assertNotIn('65E18D',inactive.text)
   mode=panel.find('./variable[@name="DVPanelMode"]').findall('value')
+  self.assertEqual(mode[0].text,'[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]')
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',mode[1].get('condition',''))
   self.assertEqual(mode[1].text,'$INFO[Window(playerprocessinfo).Property(DV.Mode)]')
   self.assertEqual(mode[-1].text,'Kodi Default')

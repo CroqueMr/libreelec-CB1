@@ -369,7 +369,7 @@ int main() {
         sections={s.find('./param[@name="label"]').get('value'):s.find('./param[@name="visible"]').get('value')
                   for s in panel.findall('.//include[@content="DVSection"]')
                   if s.find('./param[@name="visible"]') is not None}
-        used,sent=sections['Used by CB1'],sections['Metadata']
+        used,sent=sections['Used by CB1'],sections['Sent to TV']
         self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.ParsedBlocks))',sections['File metadata'])
         self.assertNotIn('DV.TransmittedBlocks',used)
         self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.AppliedBlocks))',used)
