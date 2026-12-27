@@ -92,6 +92,8 @@ struct CRenderManager{
  Resource m_overlays,m_debugRenderer,m_flushEvent;
  struct{unsigned resets=0;void Reset(){++resets;}}m_upscalerCadence;
  struct{bool m_cb1Phase=true;double offset=12;unsigned resets=0;
+  struct{bool stale=true;void Reset(){stale=false;}}m_cb1Latency;
+  bool m_cb1LatencyActive=true;
   void Reset(){m_cb1Phase=false;offset=0;++resets;}}m_clockSync;
  struct{unsigned resets=0;void SetVsyncAdjust(int v){assert(v==0);++resets;}
   bool IsPaused(){return true;}}m_dvdClock;
@@ -113,6 +115,13 @@ struct CRenderManager{
 };
 int main(){
  CRenderManager retained;retained.Flush(true);
+ CRenderManager paused;paused.m_clockSync.m_cb1Phase=false;
+ paused.ResetHDR10AIQueue();
+ assert(!paused.m_clockSync.m_cb1Latency.stale && !paused.m_clockSync.m_cb1LatencyActive);
+ assert(!paused.m_dvdClock.resets);
+ CRenderManager other;other.m_clockSync.m_cb1Phase=false;other.m_aiStartPts=DVD_NOPTS_VALUE;
+ other.ResetHDR10AIQueue();
+ assert(other.m_clockSync.m_cb1Latency.stale && other.m_clockSync.m_cb1LatencyActive);
  assert(retained.m_aiQueueGeneration==9 && retained.m_aiStartPts==40000000);
  assert(retained.m_aiFullscreenRequested && !retained.m_aiGuiReady);
  assert(retained.m_discMenuBufferInvalidated);

@@ -383,6 +383,33 @@ int main(){
  assert(FrameOutputSettings().fixedTonePeak.nits==10000);
  CaptureFixedTonePeak(nextToken,0,2000);
  assert(FrameOutputSettings().fixedTonePeak.nits==2000);
+
+ // Resolving the first picture's peak is part of opening the file.
+ stored->ints["dvbridge.hdr10source"]=1;
+ stored->ints["dvbridge.hdr10plussource"]=3;
+ for(size_t circuit:{17,19}){
+  CurveChoices choices{};
+  choices[circuit]=279;
+  for(int change=0;change<=4;++change){
+   SelectOutputSettings(true,true,choices);
+   const auto before=FrameOutputSettings().revision;
+   const auto source=fixedTonePeakToken.load();
+   auto frame=GeneratedCurveSelection{1,before,7,9,circuit,279,3};
+   if(change==1)++hdr10Reselection;
+   if(change==2)activeOutputSelectors->curveChoices[circuit]=280;
+   if(change==3)assert(RecordGeneratedPage(frame)==GeneratedPageAction::Observed);
+   if(change==4)assert(BeginGeneratedProbation(frame,false));
+   CaptureFixedTonePeak(source,1200,0);
+   const auto cll=FrameOutputSettings();
+   assert(cll.revision!=before && cll.fixedTonePeak.nits==1200);
+   CaptureFixedTonePeak(source,0,4000);
+   const auto master=FrameOutputSettings();
+   assert(master.revision!=cll.revision && master.fixedTonePeak.nits==4000);
+   frame.revision=master.revision;
+   frame.profile=master.curveChoices[circuit];
+   assert(BeginGeneratedProbation(frame,false)==(change==0));
+  }
+ }
 }
 '''.replace('HEADER', header).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR', selector).replace('CHOICES', choices).replace('SOURCE_FOR',definitions).replace('LIVE_CHOICE_FUNCTIONS',shared).replace('SELECTION',selection).replace('WRITES', writes).replace('SDR_MENU', body((TREE/'xbmc/settings/SettingConditions.cpp').read_text(), 'if (sdrSource)\n    {'))
         root_repo = Path(__file__).resolve().parents[2]
