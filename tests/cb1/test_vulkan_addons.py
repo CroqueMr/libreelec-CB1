@@ -10,12 +10,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def profile(force_off=False, drivers=""):
+def profile(force_off=False, drivers="", addon_build=False):
     script = r'''
 set -e
 ROOT=$PWD
 PROJECT=Generic TARGET_ARCH=x86_64 ARCH=x86_64 DEVICE=Generic
-NOONEXIT=yes USE_REUSABLE=no MTADDONBUILD=no TARGET_FEATURES=sse
+NOONEXIT=yes USE_REUSABLE=no MTADDONBUILD="$3" TARGET_FEATURES=sse
 CB1_HDR10_AI=yes KODI_BLURAY_SUPPORT=yes
 . config/functions
 . projects/Generic/devices/OpenGLES/options
@@ -34,6 +34,12 @@ emit() { printf '%s\t%s\n' "$1" "$2"; }
 
 emit provider "$VULKAN"
 emit video "$OPENGL_SUPPORT $OPENGLES_SUPPORT $DISPLAYSERVER $VAAPI_SUPPORT $GALLIUM_DRIVERS"
+(
+  . packages/wayland/lib/wlroots/package.mk
+  configure_package
+  emit wlroots_options "$PKG_MESON_OPTS_TARGET"
+  emit wlroots_deps "$PKG_DEPENDS_TARGET"
+)
 (
   . packages/graphics/mesa/package.mk
   emit mesa_options "$PKG_MESON_OPTS_TARGET"
@@ -62,13 +68,24 @@ for package in nvidia nvidia-pascal; do (
   emit ffmpeg_deps "$PKG_DEPENDS_TARGET"
 )
 '''
-    result = subprocess.run(["bash", "-c", script, "profile", "off" if force_off else "default", drivers],
+    result = subprocess.run(["bash", "-c", script, "profile", "off" if force_off else "default",
+                             drivers, "yes" if addon_build else "no"],
                             cwd=ROOT, check=True, capture_output=True, text=True)
     return {key: value.split() for key, value in (line.split("\t", 1)
             for line in result.stdout.splitlines())}
 
 
 class VulkanAddonsTests(unittest.TestCase):
+    def test_externalhelper_keeps_gles2_and_adds_vulkan_only_when_enabled(self):
+        before, after = profile(force_off=True, addon_build=True), profile(addon_build=True)
+        self.assertIn("-Drenderers=gles2", before["wlroots_options"])
+        self.assertEqual(after["wlroots_options"], [
+            "-Drenderers=gles2,vulkan" if option == "-Drenderers=gles2" else option
+            for option in before["wlroots_options"]])
+        self.assertIn("mesa", before["wlroots_deps"])
+        self.assertEqual(set(after["wlroots_deps"]) - set(before["wlroots_deps"]),
+                         {"vulkan-loader", "glslang:host"})
+
     def test_mesa_stamp_tracks_effective_vulkan_drivers(self):
         disabled = profile(force_off=True)["mesa_stamp"]
         enabled = profile()["mesa_stamp"]
