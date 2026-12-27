@@ -244,6 +244,12 @@ int main(int argc, char** argv)
     assert(observer.Get().profile == AV_PROFILE_EAC3_DDP_ATMOS);
     assert(observer.Get().presentation == 16 && observer.Get().bedChannels == 6);
     assert(observer.Get().objects == 10 && observer.Get().dialnorm == -27);
+    const DialnormReport rewrite{DialnormReport::Field::DOLBY, 27, 0, true};
+    assert(observer.UpdateDialnorm(rewrite));
+    assert(!observer.UpdateDialnorm(rewrite));
+    assert(Dialnorm(observer.Get()) == "-27 LKFS");
+    observer.Reset(observer.Get());
+    assert(!observer.Get().passthroughDialnorm.applied);
     observer.Reset(Seed(AV_CODEC_ID_EAC3)); observer.Observe(EAC3Atmos(true));
     assert(observer.Get().profile == AV_PROFILE_UNKNOWN && observer.Get().objects == -1);
     assert(observer.Get().dialnorm == -27);

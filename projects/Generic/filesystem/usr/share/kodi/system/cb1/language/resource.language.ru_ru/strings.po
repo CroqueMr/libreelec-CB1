@@ -1741,7 +1741,7 @@ msgstr "Исходные метаданные"
 
 msgctxt "#41741"
 msgid "Not applied"
-msgstr "Не применены"
+msgstr "Без изменений"
 
 msgctxt "#41742"
 msgid "Forwarded to TV"

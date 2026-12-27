@@ -1741,7 +1741,7 @@ msgstr "Métadonnées d’origine"
 
 msgctxt "#41741"
 msgid "Not applied"
-msgstr "Non appliqué"
+msgstr "Sans correction"
 
 msgctxt "#41742"
 msgid "Forwarded to TV"
