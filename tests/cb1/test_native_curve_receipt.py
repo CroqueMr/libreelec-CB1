@@ -298,7 +298,7 @@ int main(){
    .replace(' ABANDON',' '+body(header,'void AbandonNativeToneCurveFrame('))
    .replace(' REJECT',' '+body(source,'bool CWinSystemGbmGLESContext::RejectNativeToneCurve('))
    .replace(' BEGIN',body(source,'bool CWinSystemGbmGLESContext::BeginRender(')[1:].split('#ifdef CB1_HAS_HDR10_AI')[0])
-   .replace(' PRESENT',body(source,'void CWinSystemGbmGLESContext::PresentFrame(')[1:].split('// Keep the last scanout')[0].replace('#ifdef HAVE_DVBRIDGE',''))
+   .replace(' PRESENT',body(source,'void CWinSystemGbmGLESContext::PresentFrame(').split('// A refused render')[1].split('\n', 1)[1].split('#endif')[0])
    .replace(' CAN',' '+body(source,'bool CWinSystemGbmGLESContext::CanPresentNativeCurve('))
    .replace(' SIGNAL',' '+body(source,'bool CWinSystemGbmGLESContext::NativeCurveSignalMatches('))
    .replace(' COMPLETE',' '+body(source,'bool CWinSystemGbmGLESContext::CompleteNativeCurveFrame(')))

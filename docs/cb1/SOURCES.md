@@ -5,7 +5,7 @@ Use [component versions](VERSIONS.md) to reproduce a Generic x86-64 build. Each 
 | Component | Source and reviews | What to change there |
 | --- | --- | --- |
 | CB1 2.6 | [R2.3.2](https://github.com/CroqueMr/CB1/tree/fdfb9ae16bb0532a56e4d6e13a061c35504f0268) · [115](https://github.com/CroqueMr/CB1/pull/115) · [116](https://github.com/CroqueMr/CB1/pull/116) · [117](https://github.com/CroqueMr/CB1/pull/117) · [118](https://github.com/CroqueMr/CB1/pull/118) · [119](https://github.com/CroqueMr/CB1/pull/119) | FEL reconstruction, colour, trim selection, tone curve execution and the rendering contract |
-| Kodi | [R2.3.2](https://github.com/CroqueMr/xbmc/tree/b294812776e12b77b2053276658bc9838fc18d34) · [186](https://github.com/CroqueMr/xbmc/pull/186) | Playback, output switching, profile selection, look-ahead, CB1 Studio and its HTTP handlers |
+| Kodi | [R2.3.2](https://github.com/CroqueMr/xbmc/tree/6f5ff5db7816da38b2228484cdf1c938a1c70796) · [186](https://github.com/CroqueMr/xbmc/pull/186) | Playback, output switching, profile selection, look-ahead, CB1 Studio and its HTTP handlers |
 | libplacebo | [main](https://github.com/CroqueMr/libplacebo/tree/main) · [21](https://github.com/CroqueMr/libplacebo/pull/21) · [22](https://github.com/CroqueMr/libplacebo/pull/22) · [23](https://github.com/CroqueMr/libplacebo/pull/23) | GPU processing, tone curves and Video Analyzer sampling |
 | FFmpeg | [main](https://github.com/CroqueMr/FFmpeg/tree/main) · [22](https://github.com/CroqueMr/FFmpeg/pull/22) | Decoding, packet metadata and MV-HEVC |
 | libbluray | [main](https://github.com/CroqueMr/libbluray-cb1/tree/main) · [28](https://github.com/CroqueMr/libbluray-cb1/pull/28) | Blu-ray disc and menu handling |
