@@ -91,7 +91,7 @@ using CCriticalSection=std::mutex;
 struct Renderer{bool retained=true;bool Flush(bool){return retained;}
  bool layer=false;bool VideoRenderLayerPending()const{return layer;}
  bool HDR10AIQueueEligible(){return true;}bool HDR10AILookahead(){return true;}
- bool HDR10AIFramePending(){return true;}bool HDR10AIFrameCommitted(){return false;}};
+ bool pending=true;bool HDR10AIFramePending(){return pending;}bool HDR10AIFrameCommitted(){return false;}};
 struct Resource{void Flush(){}void Set(){}};
 struct CaptureCache { void ClearPresentedTestImage() {} float GetSpeed(){return 1.0f;} };
 struct CServiceBroker { static CaptureCache& GetDataCacheCore(){static CaptureCache cache;return cache;} };
@@ -131,6 +131,12 @@ struct CRenderManager{
  IDLECHECK}
 };
 int main(){
+ // No successor or pending renderer work can keep this selected head alive.
+ CRenderManager last;
+ last.renderer.pending=last.m_cb1PresentPending=last.m_cb1OutputPending=false;
+ last.Tick();assert(last.m_presentstep==PRESENT_FRAME);
+ last.m_aiGuiReady=true;
+ last.Tick();assert(last.m_presentstep==PRESENT_IDLE);
  // Seek after selection, before Render. Configure blocks the next decoded head.
  for(bool submitted : {false,true}){
   CRenderManager seek;
@@ -830,6 +836,7 @@ int main(){
     def test_native_to_ai_resets_only_first_presentation_readiness(self):
         source=body((TREE/'xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp').read_text(),
                     'bool CRenderManager::ExecuteHDR10AIQueuePreparation(')
+        head=source[source.index('    const bool switchHead ='):source.index('    // The first preparation can')]
         at=source.index('    // After rejection, fresh pending analysis')
         selection=source[at:source.index('\n  }\n  else',at)]
         first=body((TREE/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text(),
@@ -871,10 +878,14 @@ bool Window::GeneratedFirstDraw() const FIRST
 struct Manager {
  bool m_aiQueuePreparationStale=false,m_aiGuiReady=true,m_aiQueueReady=true;
  bool m_showVideo=true,m_forceNext=false,m_aiFullscreenWanted=true,m_aiSwitchPriming=false;
+ bool m_cb1PresentPending=false;
  Step m_presentstep=PRESENT_READY;
  double m_aiStartPts=1;
  int m_lateframes=4;
- void Publish(bool lookahead,bool next,bool ready,bool paused=false){struct {bool lookahead,ready;} outcome{next,ready};
+ void Publish(bool lookahead,bool next,bool ready,bool paused=false,int head=1){
+ struct {bool lookahead,ready;} outcome{next,ready};
+ const std::deque<int> queue{head};
+ HEAD
  SELECTION }
  bool m_aiDraining=false;
  int m_presentsource=0;
@@ -922,13 +933,21 @@ int main(){
  assert(selected.m_aiGuiReady);
  Manager pending;pending.m_presentstep=PRESENT_FRAME;pending.Publish(true,true,false);
  assert(pending.m_aiGuiReady);
+ for(Step step : {PRESENT_FLIP,PRESENT_FRAME}){
+  Manager retry;retry.m_presentstep=step;retry.Publish(true,true,false,false,0);
+  assert(retry.m_aiSwitchPriming && !retry.m_aiGuiReady && retry.m_aiStartPts==DVD_NOPTS_VALUE);
+  assert(retry.m_presentstep==step && retry.m_presentsource==0);
+  Manager submitted;submitted.m_presentstep=step;submitted.m_cb1PresentPending=true;
+  submitted.Publish(true,true,false,false,0);
+  assert(submitted.m_aiGuiReady && !submitted.m_aiSwitchPriming);
+ }
  Manager cancelled;cancelled.Publish(true,false,true);assert(cancelled.m_aiGuiReady);
  window.m_generatedPhysical=true;
  Manager committed;committed.Publish(true,true,true);assert(committed.m_aiGuiReady);
  window.m_generatedPhysical=false;owner.generation++;
  Manager stale;stale.Publish(true,true,false);assert(stale.m_aiGuiReady);
 }
-'''.replace('SELECTION',selection).replace('FIRST',first).replace('RELEASE',release))
+'''.replace('SELECTION',selection).replace('FIRST',first).replace('RELEASE',release).replace('HEAD',head))
 
     def test_demux_eof_keeps_a_buffered_profile_switch_on_the_playback_clock(self):
         manager=(TREE/'xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp').read_text()
@@ -1039,13 +1058,15 @@ enum Step {PRESENT_IDLE,PRESENT_READY,PRESENT_FRAME,PRESENT_FLIP};
 struct Renderer {bool active=true;bool HDR10AILookahead(){return active;}};
 struct Manager {
  Renderer renderer;Renderer* m_pRenderer=&renderer;
- bool m_aiQueueReady=true;double m_aiStartPts=DVD_NOPTS_VALUE;
+ bool m_aiQueueReady=true,m_aiSwitchPriming=false;double m_aiStartPts=DVD_NOPTS_VALUE;
  Step m_presentstep=PRESENT_FRAME;
  bool Publish(){double startPts=6000000; SELECTION
 };
 int main(){
  Manager startup;assert(startup.Publish());assert(startup.m_aiStartPts==6000000);
  assert(startup.m_presentstep==PRESENT_READY);
+ Manager switchHead;switchHead.m_aiSwitchPriming=true;assert(switchHead.Publish());
+ assert(switchHead.m_aiStartPts==6000000 && switchHead.m_presentstep==PRESENT_FRAME);
  Manager pending;pending.m_aiQueueReady=false;assert(!pending.Publish());
  assert(pending.m_aiStartPts==DVD_NOPTS_VALUE && pending.m_presentstep==PRESENT_FRAME);
  Manager ordinary;ordinary.renderer.active=false;assert(ordinary.Publish());
