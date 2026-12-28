@@ -189,6 +189,7 @@ struct CServiceBroker {
 struct Timer {void Set(std::chrono::milliseconds){}};
 struct State {bool captured=false;bool Captured(){return captured;}};
 struct Window {
+ struct { unsigned polls{}; void Poll() { ++polls; } } m_managedStudio;
  bool m_nativeCurveFrameAbandoned{};
  CModeChangeHold m_modeHold;CHeldModeAnnouncement m_modeAnnouncement;
  std::shared_ptr<CDRMAtomic> m_DRM=std::make_shared<CDRMAtomic>();
@@ -232,6 +233,7 @@ void first_output(bool converted) {
  now=4000;w.tick();assert(w.pastGate==2);
  assert(w.m_modeAnnouncement.Before(false));w.receipt(false,false);
  now=5000;w.tick();assert(w.pastGate==3);
+ assert(w.m_managedStudio.polls == 3);
  assert(w.m_modeAnnouncement.Before(false));w.receipt(true,false);
  w.m_dvState.captured=false;w.m_hdrConversion=false;w.m_DRM->committed=true;
  assert(w.m_modeHold.Holding()==CModeChangeHold::Kind::NONE);

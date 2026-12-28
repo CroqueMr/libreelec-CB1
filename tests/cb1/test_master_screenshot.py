@@ -67,21 +67,21 @@ bool dvbridge_resolve_player_led_rgb10(int,const dvbridge_policy* policy,pl_tex 
 }
 void pl_opengl_unwrap(int,pl_tex,void*,void*,GLuint* fbo){*fbo=78;}
 namespace KODI::RENDERING::CAPTURE {
-struct StudioReferenceCarrier {std::array<float,12> decode{};std::array<float,9> linear{};bool pending{};};
+struct StudioReferenceCarrier @@CARRIER@@;
 struct ReadbackBuffer {std::unique_ptr<uint8_t[]> pixels; unsigned width=0,height=0;int stride=0,format=0;
- bool colorEncodingVerified=true,studioSrgb=false;};
+ bool colorEncodingVerified=true,studioSrgb=false;void* transfer{};};
 bool ReadFramebufferRegion(int,int,int w,int h,int bits,bool upsideDown,ReadbackBuffer& out){
  assert(w==3840 && h==2160);depth=bits;flip=upsideDown;readTarget=bound;
  if(allocated!=destroyed)assert(bound==78);
  if(!readOK)return false;
- out.width=2;out.height=1;out.stride=8;out.format=readFormat;
+ out.width=2;out.height=1;out.stride=upsideDown ? -8 : 8;out.format=readFormat;
  out.pixels=std::make_unique<uint8_t[]>(8);
  std::copy_n(carrierPixels,8,out.pixels.get());
  return true;
 }
 bool ReadScaledFramebufferRegion(int x,int y,int w,int h,unsigned mw,unsigned mh,int bits,bool flip,
                                  ReadbackBuffer& out,bool pairs){
- assert(mw==640 && mh==360 && (pairs ? bits==8 && flip : bits==16 && !flip));
+ assert(mw==640 && mh==360 && (pairs ? bits==8 && flip : (bits==16 && !flip) || (bits==10 && flip)));
  return ReadFramebufferRegion(x,y,w,h,bits,flip,out);
 }}
 struct StudioGpuPreview {
@@ -286,7 +286,8 @@ int main(){
   const auto* packed=reinterpret_cast<const uint16_t*>(out.pixels.get());
   assert(std::equal(expanded,expanded+3,packed));
  }
- ++receipt.resolve_serial;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.resolve_serial;
+ ++receipt.resolve_serial;assert(!bridge.ResolvedPolicyDVScreenshot());
+ assert(!bridge.ReadScreenshot(out,false,0,0,&deferred));--receipt.resolve_serial;
  ++receipt.value.final_framebuffer;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.value.final_framebuffer;
  receipt.value.final_target=&bridge.picture;assert(!bridge.ResolvedPolicyDVScreenshot());receipt.value.final_target=bridge.m_scanout;
  ++receipt.value.identity.picture;assert(!bridge.ResolvedPolicyDVScreenshot());--receipt.value.identity.picture;
@@ -301,6 +302,14 @@ int main(){
  bridge.m_scanoutFramebuffer=0; // Native EGL output may be the default framebuffer.
  assert(bridge.ReadScreenshot(out) && bridge.pqCalls==priorPQ && bound==99);
  assert(depth==10 && flip && out.format==AV_PIX_FMT_RGBA64LE && out.stride==-16);
+ deferred={};
+ assert(bridge.ReadScreenshot(out,false,0,0,&deferred));
+ assert(deferred.pending && deferred.sdr && deferred.sdr->bits==10 && !out.colorEncodingVerified);
+ assert(out.format==AV_PIX_FMT_RGBA && out.stride==-8 && !deferred.sdr->wide);
+ deferred={};
+ assert(bridge.ReadScreenshot(out,false,640,360,&deferred));
+ assert(deferred.pending && deferred.sdr && !out.colorEncodingVerified);
+ assert(bridge.ReadScreenshot(out,false,640,360) && out.colorEncodingVerified);
  bridge.m_direct=false;accepted=out.pixels.get();
  assert(!bridge.ReadScreenshot(out) && out.pixels.get()==accepted && bound==99);
  DVBRIDGE::enabled=true;bridge.m_prepared=false;
@@ -324,7 +333,9 @@ int main(){
 '''.replace('@@BODY@@',implementation).replace('@@POLICY_CARRIER@@',policy_carrier).replace('@@STANDARD@@',standard).replace('@@PLAYER_LED@@',player_led).replace('DIAGNOSTICS',diagnostics).replace('CARRIER_MATRICES',carrier_matrices)
         with tempfile.TemporaryDirectory() as directory:
             source,binary=Path(directory)/'read.cpp',Path(directory)/'read'
-            source.write_text(program.replace("@@NATIVE_REFERENCE@@", native_reference_declaration()))
+            carrier=body(shipped_code('xbmc/rendering/capture/CaptureTypes.h'), 'struct StudioReferenceCarrier')
+            source.write_text(program.replace("@@NATIVE_REFERENCE@@", native_reference_declaration())
+                              .replace("@@CARRIER@@", carrier))
             result=subprocess.run(['c++','-std=c++20','-O2',str(source),'-o',str(binary)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             result=subprocess.run([str(binary)],capture_output=True,text=True)

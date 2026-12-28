@@ -173,7 +173,7 @@ constexpr int GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
 using GLint=int;void glGetIntegerv(int,int* p){*p=0;}void glBindFramebuffer(int,unsigned){}
 namespace KODI::RENDERING::CAPTURE {
  struct StudioReferenceCarrier;
- struct ReadbackBuffer{int width=0,height=0;};
+ struct ReadbackBuffer{int width=0,height=0;void* transfer{};};
  bool ReadScaledFramebufferRegion(int,int,int,int,unsigned,unsigned,int,bool,ReadbackBuffer&,bool){return false;}
  bool ReadFramebufferRegion(int,int,int w,int h,int,bool,ReadbackBuffer& p){p.width=w;p.height=h;return true;}
 }
@@ -209,7 +209,7 @@ struct Test{
  int m_effectiveMode=DVBRIDGE_MODE_STANDARD;bool m_prepared=true,m_direct=true;unsigned m_scanoutFramebuffer=0,m_outputBits=8;
  struct Texture{struct{int w=1920,h=1080;}params;} texture;Texture* m_scanout=&texture;
  bool videoOnly=false,m_nativeOverlayEnabled=false,m_guiComposed=false,m_playerLed=false,m_hdr10=false,regraded=false;
- bool m_advanced=false,m_pendingExpansion=false,m_dvPolicyActive=false;
+ bool m_advanced=false,m_pendingExpansion=false,m_dvPolicyActive=false,m_packed=false;
  bool StandardDVScreenshot()const @@STANDARD@@
  bool ResolvedPolicyDVScreenshot()const{
   assert(m_effectiveMode!=DVBRIDGE_MODE_ENHANCED_DV);return false;
