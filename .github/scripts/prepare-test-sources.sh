@@ -112,6 +112,7 @@ meson install -C "$test_root/placebo-build"
   fi
   make -j2
   make install
+  LD_LIBRARY_PATH="$test_root/prefix/lib" make -j2 fate-api-mpegts-null
 )
 printf '%s\n' \
   "CB1_TEST_ENGINE=$test_root/engine" \
