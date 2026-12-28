@@ -194,6 +194,8 @@ int main()
                         f"void CWinSystemGbm{api}Context::RefreshHDR10LinkDepth()")
                    for api in ("GL", "GLES")]
         self.assertEqual(methods[0], methods[1])
+        gui = body((gbm / "WinSystemGbmEGLContext.cpp").read_text(),
+                   "bool CWinSystemGbmEGLContext::GuiDolbyMatchesConnector()")
         scanout_guards = []
         for api in ("GL", "GLES"):
             source = (gbm / f"WinSystemGbm{api}Context.cpp").read_text()
@@ -218,7 +220,7 @@ constexpr auto HDR10_DEEP_COLOR="DVBRIDGE_HDR10_DEEP_COLOR";
 struct Connector {
   bool guard=false, packedHDR10=false, deepColor=true;
   std::string type="HDMI-A";
-  uint64_t current=8, hdr10Guard=0, sdrFormat=0;
+  uint64_t limit=16, current=8, hdr10Guard=0, sdrFormat=0;
   std::string GetType() const { return type; }
   bool SupportsProperty(const char* name) const { return std::string(name)!=HDR10_DEEP_COLOR || deepColor; }
   std::optional<uint64_t> GetPropertyValue(std::string s) const
@@ -235,21 +237,33 @@ struct Connector {
     return {};
   }
   std::optional<std::pair<uint64_t,uint64_t>> GetRangePropertyLimits(const char*) const
-  { return std::pair<uint64_t,uint64_t>{8,16}; }
+  { return std::pair<uint64_t,uint64_t>{8,limit}; }
 };
 struct DRM { Connector c; Connector* GetConnector() { return &c; } };
+using CDRMAtomic = DRM;
 struct Snapshot {
-  std::optional<uint64_t> before; bool wasWide=false;
+  bool owns=true;
+  bool Owns(DRM&) const { return owns; }
+  std::optional<uint64_t> before; bool wasWide=false, hadFormat=false;
   bool Captured() const { return before.has_value(); }
   std::optional<uint64_t> Before(std::string s) const {
     if (!Captured()) return {};
     if (s==SDR_BT2020_DEEP_COLOR) return wasWide;
-    if (s==SDR_HDMI_FORMAT) return 0;
+    if (s==SDR_HDMI_FORMAT) return hadFormat;
     return before;
   }
 };
 struct Win {
-  DRM drm; DRM* m_DRM=&drm; Snapshot m_cb1ConnectorState,m_dvState;
+  struct Handle {
+    DRM* ptr;
+    DRM* get() const { return ptr; }
+    DRM* operator->() const { return ptr; }
+    explicit operator bool() const { return ptr; }
+  };
+  DRM drm; Handle m_DRM{&drm}; Snapshot m_cb1ConnectorState,m_dvState,m_guiDolbyState;
+  struct { unsigned connector=1, edid=2; } m_guiOutputDisplay;
+  std::pair<unsigned,unsigned> GuiConnectorEpoch() const { return {1,2}; }
+  bool GuiDolbyMatchesConnector() const @MATCH@
   int m_maxBpc=0; bool m_maxBpcFallback=false; uint64_t m_hdr10MaxBpc=0;
   bool m_hdr10Y44412Capable=false;
   bool SupportsNativeHDR10Format(unsigned selection) const {assert(selection==4);return false;}
@@ -264,6 +278,35 @@ struct Win {
   }
 };
 int main() {
+  // The GUI temporarily uses an 8-bit Dolby carrier at film admission.
+  for (auto depth : {10u,12u}) {
+    Win gui;
+    gui.m_guiDolbyState.before=depth;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==depth);
+    gui.m_guiDolbyState.owns=false;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_guiDolbyState.owns=true;
+    gui.m_guiOutputDisplay.edid++;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_guiOutputDisplay.edid--;
+    gui.m_guiOutputDisplay.connector++;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_guiOutputDisplay.connector--;
+    gui.m_maxBpc=1;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_maxBpc=0; gui.drm.c.limit=8;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.drm.c.limit=16; gui.m_dvState.before=8;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_dvState.before.reset(); gui.m_guiDolbyState.wasWide=true;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_guiDolbyState.wasWide=false; gui.m_guiDolbyState.hadFormat=true;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==8);
+    gui.m_guiDolbyState.hadFormat=false; gui.drm.c.type="DP";
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==depth);
+    gui.drm.c.deepColor=false;
+    gui.RefreshHDR10LinkDepth(); assert(gui.m_hdr10MaxBpc==0);
+  }
   Win w;
   w.m_cb1ConnectorState.before=8; w.m_maxBpc=2;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==10);
@@ -296,7 +339,7 @@ int main() {
   assert(!w.HasPascalConnector());
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==0);
 }
-""".replace("@EFFECTIVE@", effective).replace("@REFRESH@", methods[0]).replace("@PASCAL_CONNECTOR@", scanout_guards[0])
+""".replace("@MATCH@", gui).replace("@EFFECTIVE@", effective).replace("@REFRESH@", methods[0]).replace("@PASCAL_CONNECTOR@", scanout_guards[0])
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "wide-hdr-depth"
             result = subprocess.run(["c++", "-std=c++20", "-x", "c++", "-", "-o", str(binary)],

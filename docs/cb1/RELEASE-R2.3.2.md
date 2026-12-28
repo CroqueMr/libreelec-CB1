@@ -11,6 +11,8 @@ R2.3.2 keeps the Kodi panels and CB1 Studio interface from R2.3.1. It brings the
 ### Dolby Vision and playback
 
 - **Dolby Vision LLDV Reference and HDR10 LLDV Reference** – More precise CMv4.0 trims across shadows, midtones and highlights. Both outputs preserve colour better near the limits of the display gamut and handle low peak brightness more consistently.
+- **Switching from the Dolby Vision menu to a film** – Kodi now checks the display’s original colour depth when starting HDR10 LLDV playback. This prevents a temporary 8-bit menu setting from blocking a supported 10- or 12-bit mode.
+- **LLDV zoom** – Both LLDV outputs now resize the picture in display light before PQ encoding and apply the active area and profile limit at the final resolution.
 - **Playback and seeking** – Improved synchronisation at startup, after a seek and when switching profiles. Compatible HDR10+ source changes can keep the active Dolby Vision output. [#738](https://github.com/CroqueMr/libreelec-CB1/pull/738) [#739](https://github.com/CroqueMr/libreelec-CB1/pull/739) [#744](https://github.com/CroqueMr/libreelec-CB1/pull/744) [Kodi #270](https://github.com/CroqueMr/xbmc/pull/270)
 - **Black bars** – The new expert setting **Disable L5 metadata** helps with incorrect borders. It is off by default. When enabled, Kodi ignores the file’s L5 offsets and sends zero offsets where applicable. Profiles protect detected black bars and Video Analyzer excludes them from its measurements. [#743](https://github.com/CroqueMr/libreelec-CB1/pull/743)
 - **AV1 and interlaced video** – Updated the AV1 software decoder to dav1d 1.6.0 and improved upscaler selection when interlaced playback starts. [#710](https://github.com/CroqueMr/libreelec-CB1/pull/710)

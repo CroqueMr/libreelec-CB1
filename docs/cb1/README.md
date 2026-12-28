@@ -24,7 +24,7 @@ See the [project README](../../README.md) for rendering circuits by source, HDMI
 | [LLDV](LLDV.md) | EDID target, HDMI format selection and HDR10 output |
 | [Native playback](NATIVE-PLAYBACK.md) | Native Kodi paths and HDR10+ fallback |
 | [Audio information](AUDIO-INFORMATION.md) | Source codec/Atmos details and actual PCM, passthrough or transcoded output |
-| [CM2.9 to CM4 controls](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CM4-APPEND.md) | Optional metadata conversion, Auto/Auto 2 and independent L2 removal |
+| [CM2.9 to CM4 controls](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/CM4-APPEND.md) | Optional metadata conversion, Auto/Auto 2 and independent L2 removal |
 | [Diagnostics](DIAGNOSTICS.md) | Issue reports and bounded playback logs |
 | [R2.3.2 release notes](RELEASE-R2.3.2.md) | Linux 7.4, Dolby Vision, playback and audio fixes |
 | [R2.3.1 release notes](RELEASE-R2.3.1.md) | Playback, picture quality, audio and HDMI improvements |
@@ -35,29 +35,29 @@ See the [project README](../../README.md) for rendering circuits by source, HDMI
 
 | Page | Content |
 | --- | --- |
-| [CB1 engine 2.6](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/BUILD.md) | Pinned engine boundary and source layout |
-| [Algorithms](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/ALGORITHMS.md) | Curves, variables, metadata and color processing |
-| [Circuit versions](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CIRCUITS.md) | Current end-to-end identifiers |
-| [Master Reference](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/MASTER-REFERENCE.md) | Representation, reconstruction and fidelity contract |
-| [HDR10+](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/HDR10PLUS.md) | Native metadata, DV conversion and output transport |
-| [FEL upscaling](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/FEL-VAAPI.md) | VAAPI, GPU fallback and source lifetimes |
-| [Transport](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/SOURCE-TRANSPORT.md) | Source-domain packing and shared optimizations |
-| [Player API](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/API.md) | Preparation, accepted output and resource ownership |
+| [CB1 engine 2.6](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/BUILD.md) | Pinned engine boundary and source layout |
+| [Algorithms](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/ALGORITHMS.md) | Curves, variables, metadata and color processing |
+| [Circuit versions](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/CIRCUITS.md) | Current end-to-end identifiers |
+| [Master Reference](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/MASTER-REFERENCE.md) | Representation, reconstruction and fidelity contract |
+| [HDR10+](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/HDR10PLUS.md) | Native metadata, DV conversion and output transport |
+| [FEL upscaling](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/FEL-VAAPI.md) | VAAPI, GPU fallback and source lifetimes |
+| [Transport](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/SOURCE-TRANSPORT.md) | Source-domain packing and shared optimizations |
+| [Player API](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/API.md) | Preparation, accepted output and resource ownership |
 | [Kodi information](KODI-INFORMATION.md) | Native source facts and accepted-output labels |
-| [AI model](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/models/l1l3/README.md) | Included LightGBM bundle and runtime contract |
-| [Creative mapping](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CREATIVE-MAPPING.md) | CM2.9/CM4 implementation and attribution |
-| [Creative integration](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CREATIVE-INTEGRATION.md) | Policy and metadata transaction contracts |
-| [CM4 qualification](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/CM4-QUALIFICATION.md) | Applied controls and qualification limits |
+| [AI model](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/models/l1l3/README.md) | Included LightGBM bundle and runtime contract |
+| [Creative mapping](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/CREATIVE-MAPPING.md) | CM2.9/CM4 implementation and attribution |
+| [Creative integration](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/CREATIVE-INTEGRATION.md) | Policy and metadata transaction contracts |
+| [CM4 qualification](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/CM4-QUALIFICATION.md) | Applied controls and qualification limits |
 | [Historical Master / Standard comparison](../reports/master-reference-vs-standard-2026-10-21.md) | Beta5 measurements; Standard is now named Reference |
 
 ## Build and licenses
 
-[Image build](BUILD.md) · [Engine build](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/BUILD.md)
+[Image build](BUILD.md) · [Engine build](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/BUILD.md)
 · [Versions](VERSIONS.md) · [Licensing and credits](LICENSING.md)
-· [Engine licensing](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/LICENSING.md)
+· [Engine licensing](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/LICENSING.md)
 · [Original LibreELEC README](UPSTREAM.md).
 
-[Archived numerical contracts](https://github.com/CroqueMr/CB1/blob/a7b1a9668c524f39e9c38db981571a5190ff0bfa/docs/REFERENCE-CONTRACTS.md) retain earlier
+[Archived numerical contracts](https://github.com/CroqueMr/CB1/blob/fdfb9ae16bb0532a56e4d6e13a061c35504f0268/docs/REFERENCE-CONTRACTS.md) retain earlier
 experiments; they do not define the current playback menu.
 
 Archived release notes: [RC2](RELEASE-RC2.md) · [Beta5](RELEASE-BETA5.md) · [Beta4](RELEASE-BETA4.md).
