@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/78f8e7c2ddee4036b5c3569ef5385232e17554ad/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/3832cfaf5e092f9ce75a5b2551d9b79bec44920d/docs/CM4-APPEND.md).
 
 ## Playback panels
 
@@ -243,6 +243,10 @@ of the Dolby Vision circuits, or converted to sRGB for SDR output. Their
 brightness and colour are therefore the disc's own, for example about 283 nits
 for The Call of the Wild's menu text and about 409 nits for Avatar: Fire and
 Ash's. Menus over SDR video are unchanged.
+
+On both LLDV outputs, SDR subtitles sit behind the disc's PQ menu.
+Kodi's playback controls remain above it. Partially transparent PQ
+palette entries retain fractional coverage through texture filtering.
 
 Blu-ray navigation uses Kodi/libbluray. RC3 bundles the Java runtime and BD-J
 JAR pair matching native libbluray 1.5.0; no separate Java add-on is required.

@@ -31,6 +31,8 @@ namespace KODI::UTILS {enum class Eotf {TRADITIONAL_SDR,PQ};}
 struct CWinSystemBase {
  virtual ~CWinSystemBase()=default;
  bool composite=true,limited=false,cb1=false,nativeSDRBT2020=false;
+ bool premultiplied=false;
+ bool UsesPremultipliedGui() const {return premultiplied;}
  KODI::UTILS::Eotf eotf=KODI::UTILS::Eotf::PQ;
  bool IsHdrComposite() const {return composite;}
  bool UsesNativeSDRBT2020() const {return nativeSDRBT2020;}
@@ -54,6 +56,7 @@ class COverlay OVERLAY_CLASS;
 COverlay::COverlay() CONSTRUCTOR
 COverlay::~COverlay()=default;
 bool ShouldConvertPQPaletteToSRGB(bool isHDROverlay) SHOULD_CONVERT
+constexpr unsigned PQ_PALETTE_HIGH_PRECISION=4;
 OUTPUT_STATE_HELPER
 struct Texture : COverlay {
  unsigned loadedState;
@@ -115,6 +118,14 @@ int main() {
  auto cb1=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
  assert(cb1->loadedState==0 && cb1!=limited && "CB1 composition must not reuse pre-encoded limited PQ");
  assert(renderer.Convert(entry)==cb1);
+ CServiceBroker::window.premultiplied=true;
+ auto high=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
+ assert(high!=cb1 && high->loadedState==PQ_PALETTE_HIGH_PRECISION);
+ assert(renderer.Convert(entry)==high);
+ CServiceBroker::window.premultiplied=false;
+ auto ordinary=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
+ assert(ordinary!=high && ordinary->loadedState==0);
+ CServiceBroker::window.premultiplied=true;
  CServiceBroker::window.sdr=true;
  auto cb1SDR=std::dynamic_pointer_cast<Texture>(renderer.Convert(entry));
  assert(cb1SDR->loadedState==1 && cb1SDR!=cb1 && "CB1 SDR composite consumes an sRGB palette");
