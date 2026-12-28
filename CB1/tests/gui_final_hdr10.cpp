@@ -31,9 +31,9 @@ GLuint shader(GLenum kind,const std::string& text)
   if(!ok){char log[4096];glGetShaderInfoLog(value,sizeof(log),nullptr,log);std::cerr<<log;assert(ok);}
   return value;
 }
-GLuint program(const std::string& fragment,bool modern=false)
+GLuint program(const std::string& fragment,bool modern=false,const std::string& source={})
 {
-  const std::string vertex=modern?
+  const std::string vertex=!source.empty()?source:modern?
       "#version 300 es\nin vec2 a_pos;void main(){gl_Position=vec4(a_pos,0,1);}":
       "attribute vec2 a_pos;attribute vec2 a_tex;varying vec2 v_tex;uniform mat4 u_proj;"
       "void main(){gl_Position=u_proj*vec4(a_pos,0,1);v_tex=a_tex;}";
@@ -144,9 +144,21 @@ struct CWinSystemGbmGLESContext {
   bool HasDVBridgeScreenshot()const{return m_dvPQSubtitleDraws!=0;}
   unsigned GetGUIElementCount()const{return 2;}
   bool UseLimitedColor()const{return limited;}
+  bool expert=false;
+  bool UsesPremultipliedGui()const{return expert || m_dvBridge->playerLed;}
   int GetOutputBitDepth()const{return 10;}
   void CompositeGui() GUI_COMPOSITE_BODY
 };
+
+GLuint compositeProgram(const std::string& path,const std::string& fragment,bool es3=true)
+{
+  std::ifstream file(path.substr(0,path.rfind('.'))+".vert");
+  std::stringstream vertex;
+  vertex<<file.rdbuf();
+  assert(!vertex.str().empty());
+  const std::string prefix=es3?"#version 300 es\n":"#version 100\n";
+  return program(prefix+fragment,false,prefix+vertex.str());
+}
 
 int main(int argc,char** argv)
 {
@@ -160,7 +172,7 @@ int main(int argc,char** argv)
   EGLContext context=eglCreateContext(display,config,EGL_NO_CONTEXT,version);
   assert(eglMakeCurrent(display,surface,surface,context));
   std::ifstream file(argv[1]);std::stringstream content;content<<file.rdbuf();assert(!content.str().empty());
-  nativeProgram=program(content.str());
+  nativeProgram=compositeProgram(argv[1],content.str());
   const float degamma[]={.5,.5,.5,1},pq[]={.8,.8,.8,1};
   degammaTexture=texture(1,1,degamma);pqTexture=texture(1,1,pq);
   // Dyadic PQ inputs isolate range/alpha from the existing mediump GUI rounding.
@@ -302,6 +314,76 @@ int main(int argc,char** argv)
     std::array<GLint,4> restored{};
     glGetIntegerv(GL_VIEWPORT, restored.data());
     assert(restored == eye && glIsEnabled(GL_SCISSOR_TEST));
+  }
+  // Exercise the real composite on the full grey ramp, including the first
+  // interval of the linear-light LUT. The GUI FBO stores colour times alpha.
+  glDisable(GL_SCISSOR_TEST);
+  glViewport(0,0,width,height);
+  std::array<float,256> degammaValues{};
+  std::array<float,256*4> ramp{},pqRamp{};
+  for(unsigned i=0;i<256;i++){
+    const double s=i/255.;
+    degammaValues[i]=s<=.04045?s/12.92:std::pow((s+.055)/1.055,2.4);
+    const double m=std::pow(s*.0203,2610./16384.);
+    pqRamp[4*i]=std::pow((3424./4096.+2413./128.*m)/(1.+2392./128.*m),2523./32.);
+  }
+  glActiveTexture(GL_TEXTURE2);
+  pqTexture=texture(256,1,pqRamp.data());
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+  glActiveTexture(GL_TEXTURE1);
+  glBindTexture(GL_TEXTURE_2D,degammaTexture);
+  glTexImage2D(GL_TEXTURE_2D,0,GL_R16F,256,1,0,GL_RED,GL_FLOAT,degammaValues.data());
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+  framebuffer(degammaTexture);
+  glReadPixels(0,0,256,1,GL_RGBA,GL_FLOAT,ramp.data());
+  glActiveTexture(GL_TEXTURE0);
+  std::array<unsigned char,width*height*4> encoded{};
+  glBindTexture(GL_TEXTURE_2D,guiTexture);
+  glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+  const GLuint guiFbo=framebuffer(guiTexture);
+  film.fill(.2f);
+  for(bool dv:{false,true})for(unsigned bits:{10u,12u})for(float alpha:{1.f,128.f/255.f}){
+    const unsigned span=219u<<(bits-8),offset=16u<<(bits-8),maximum=(1u<<bits)-1;
+    for(unsigned start=0;start<256;start+=width*height){
+      for(unsigned j=0;j<width*height;j++){
+        encoded[4*j]=encoded[4*j+1]=encoded[4*j+2]=std::lround(alpha*(start+j));
+        encoded[4*j+3]=std::lround(alpha*255);
+      }
+      glBindTexture(GL_TEXTURE_2D,guiTexture);
+      glTexSubImage2D(GL_TEXTURE_2D,0,0,0,width,height,GL_RGBA,GL_UNSIGNED_BYTE,encoded.data());
+      glBindFramebuffer(GL_FRAMEBUFFER,guiFbo);
+      glReadPixels(0,0,width,height,GL_RGBA,GL_UNSIGNED_BYTE,encoded.data());
+      glBindTexture(GL_TEXTURE_2D,dv?pqTargetTexture:targetTexture);
+      glTexSubImage2D(GL_TEXTURE_2D,0,0,0,width,height,GL_RGBA,GL_FLOAT,film.data());
+      glBindFramebuffer(GL_FRAMEBUFFER,pqFramebuffer);
+      CWinSystemGbmGLESContext window;
+      window.expert=!dv;window.limited=true;window.m_hdrConversion=!dv;
+      window.m_dvState.captured=dv;window.m_dvBridge->playerLed=dv;
+      window.m_dvBridge->m_direct=!dv;window.m_dvBridge->m_outputBits=bits;
+      if(dv)window.m_dvSelection.route=DVBRIDGE::OutputRoute::PlayerLed;
+      window.CompositeGui();
+      assert(!window.m_compositeShader->m_unpremultiplyGui);
+      glBindFramebuffer(GL_FRAMEBUFFER,dv?pqFramebuffer:finalFramebuffer);
+      glReadPixels(0,0,width,height,GL_RGBA,GL_FLOAT,actual.data());
+      for(unsigned j=0;j<width*height;j++){
+        const unsigned i=dv?(height-1-j/width)*width+j%width:j;
+        const double code=255.*encoded[4*j]/encoded[4*j+3];
+        const unsigned lo=static_cast<unsigned>(code);
+        const unsigned hi=lo==255?lo:lo+1;
+        const double l=std::lerp(ramp[4*lo],ramp[4*hi],code-lo)*.0203;
+        const double m=std::pow(l,2610./16384.);
+        const double pq=std::pow((3424./4096.+2413./128.*m)/(1.+2392./128.*m),2523./32.);
+        const double expected=(dv?l*10.:(offset+span*pq)/maximum)*alpha+.2*(1-alpha);
+        for(unsigned c=0;c<3;c++)
+          if(std::abs(actual[i*4+c]-expected)*maximum>.25){
+            std::cerr<<"LLDV GUI dv="<<dv<<" bits="<<bits<<" level="<<start+j<<" alpha="<<alpha
+                     <<" got="<<actual[i*4+c]<<" expected="<<expected<<'\n';
+            return 1;
+          }
+      }
+    }
   }
   assert(glGetError()==GL_NO_ERROR);
   if(failures)return 1;
