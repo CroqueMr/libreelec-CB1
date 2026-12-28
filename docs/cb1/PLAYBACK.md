@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/803736218621ac1f5cea51ef15f264d3bd83d2e2/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/78f8e7c2ddee4036b5c3569ef5385232e17554ad/docs/CM4-APPEND.md).
 
 ## Playback panels
 
@@ -204,12 +204,14 @@ Reconstruction and processing precede final spatial scaling and tunnel packing.
 FEL upscaling is a separate enhancement-layer operation.
 
 Dolby Vision uses the file's L5 active area by default, including after an upgrade.
-On both LLDV outputs, a single-layer Dolby Vision source without L5 can
-still have encoded letterbox bars. CB1 protects matching top and bottom bars
-after two consecutive pictures confirm the edges. This local mask leaves
-the file's trims and Kodi zoom unchanged. Explicit zero offsets keep the
-full picture. Ambiguous edges and separate enhancement layers also keep the
-full picture when L5 is absent.
+On both LLDV outputs, CB1 checks the reconstructed picture for encoded
+letterbox bars when L5 is absent. Profile 7 FEL uses both paired layers.
+Profile 8 and FEL require exact black across all three components. Profile 5
+also checks the decoded intensity and allows limited compression noise.
+Two consecutive pictures must agree on matching top and bottom boundaries.
+Non-black FEL edge detail remains visible. Ambiguous pictures keep the full
+frame. Explicit L5 offsets, including zero, take priority. This local mask
+leaves the authored trims and Kodi zoom unchanged.
 
 **Disable L5 metadata** is an expert setting shared with Studio playback settings.
 Turn it on for incorrect borders. All circuits ignore the authored offsets, and
