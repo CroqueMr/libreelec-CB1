@@ -198,7 +198,7 @@ int main() {
 
     def test_secondary_failure_waits_for_real_bl_verdict_and_survives_seek(self):
         source = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp').read_text()
-        actual = body(source, 'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(')
+        actual = body(source, 'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(')
         start = actual.index('      auto emit =')
         end = actual.index('      VCReturn paired = emit();', start)
         emit = actual[start:end]

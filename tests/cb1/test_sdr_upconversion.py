@@ -262,7 +262,7 @@ int main(){
             self.assertEqual(build.returncode,0,build.stderr)
             subprocess.run([str(exe)],check=True)
         codec=(VIDEO/"DVDVideoCodecFFmpeg.cpp").read_text()
-        final=body(codec,"CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(")
+        final=body(codec,"CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(")
         pre=body(codec,"bool CDVDVideoCodecFFmpeg::GetPictureCommon(")
         self.assertIn("BindSDRPresentation",final)
         self.assertNotIn("BindSDRPresentation",pre)
