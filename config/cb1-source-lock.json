@@ -532,7 +532,7 @@
     "tests/cb1/processing_service.cpp": "bb640d45fb7f9de465c53f4edfdb32edce616fad31401e20e38a353fb9ea0f49",
     "tests/cb1/quick_math.c": "4be798c770016c455baf03cca0eebcd317550d0d67c9693b9db2e9ab54ba857d",
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
-    "tests/cb1/sdr_direct_owners.cpp": "5f3c0c474876aeaaae0fd140ed02d816e54ad1e39afc6a6ca9b5ceb52145d829",
+    "tests/cb1/sdr_direct_owners.cpp": "4e0b8c7ef7a9390b8b84f6bc63bf22f6c39388b3f7bda582431984c66fe77464",
     "tests/cb1/sdr_direct_provenance.cpp": "98f8940ff038a403d20465534fe72973876019ec84a54ff3578759a8f15fdd97",
     "tests/cb1/studio_frame_peak.c": "257c9891b2a16f9d74e0a9951c863c716b2233b018b4f09ad38eae4f80dd4c29",
     "tests/cb1/studio_live_edit.cpp": "494975941f58ab5ac89eee4648712a359285fe976bacda94bd90db9d934bea85",
