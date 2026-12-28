@@ -17,7 +17,7 @@ case; applicability follows the authored events and stream properties.
 | Chapter and language navigation | Marks at different times sharing a transport packet; keep later authored marks after seeking rather than special-case their indices |
 | Clip/angle transitions | Announce navigation boundaries before new transport bytes; preserve normal non-navigation read behavior |
 | DV decode preroll | Negotiated client capability plus one HEVC base stream and one HEVC DV stream; retain decode references while suppressing presentation outside authored timestamps, rather than changing every clip |
-| Audio/subtitle selection | Keep disc-authored opening selection and retire deselected subtitles; menu overlays remain independent |
+| Audio/subtitle selection | Keep disc-authored opening selection and the explicit OSD pick even when navigation activation is blocked; retire deselected subtitles; menu overlays remain independent |
 | Image root resolution | Local and HTTP/SMB image paths, spaces/escaping and UDF roots; folder/MPLS inputs keep their own path rules |
 | Java capability reporting | Report supported stereo capability accurately so discs with an authored fallback can select it; unsupported stereo Java behavior is not emulated |
 

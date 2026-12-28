@@ -1,0 +1,42 @@
+Subject: [PATCH] Keep explicit OSD stream pick when BD-J blocks activation
+
+After a BD-J menu handover libbluray can refuse the first
+SetActiveSubtitleStream / SetActiveAudioStream call, but VideoPlayer still
+overwrote the stored pick with the default, so the OSD switcher showed the
+wrong stream even though the user had explicitly chosen one. Record the
+explicit pick before attempting activation so the choice survives a refused
+activation and the next OSD query reports the selected stream.
+
+--- a/xbmc/cores/VideoPlayer/VideoPlayer.cpp
++++ b/xbmc/cores/VideoPlayer/VideoPlayer.cpp
+@@ -4145,9 +4145,13 @@
+           if (IsBlurayInput() && STREAM_SOURCE_MASK(st.source) == STREAM_SOURCE_DEMUX && m_pDemuxer)
+           {
+             CDemuxStream* stream = m_pDemuxer->GetStream(st.demuxerId, st.id);
+-            if (stream && static_cast<CDVDInputStreamBluray&>(*m_pInputStream)
+-                              .SetActiveAudioStream(stream->dvdNavId))
++            if (stream && !IsBluraySecondary(stream))
++            {
++              // Record the explicit pick even when libbluray cannot activate it right now
++              // (e.g. during a BD-J menu handover) so the previous selection is not restored.
+               m_dvd.iSelectedAudioStream = stream->dvdNavId;
++              static_cast<CDVDInputStreamBluray&>(*m_pInputStream).SetActiveAudioStream(stream->dvdNavId);
++            }
+             else if (IsBluraySecondary(stream))
+               secondaryPid = stream->dvdNavId;
+           }
+@@ -4232,8 +4236,13 @@
+ 
+             CDemuxStream* stream = m_pDemuxer->GetStream(st.demuxerId, st.id);
+             const bool visible = restoreVisibility.value_or(m_VideoPlayerVideo->IsSubtitleEnabled());
+-            if (stream && bluray.SetActiveSubtitleStream(stream->dvdNavId, visible))
++            if (stream)
++            {
++              // Record the explicit pick even when libbluray cannot activate it right now
++              // (e.g. during a BD-J menu handover) so the previous selection is not restored.
+               m_dvd.iSelectedSPUStream = stream->dvdNavId;
++              bluray.SetActiveSubtitleStream(stream->dvdNavId, visible);
++            }
+           }
+ #endif
+           // a stream disabled in the demuxer is only enabled again by a reopen

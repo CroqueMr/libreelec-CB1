@@ -2875,5 +2875,11 @@
       "src/nvidia-modeset/kapi/src/nvkms-kapi.c": "Encode verified active display attributes as a programmed sample.",
       "src/nvidia-modeset/src/nvkms.c": "Sample depth, colour format and range within the same active head query."
     }
+  },
+  "projects/Generic/patches/kodi/kodi-9999-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-bluray-osd-stream-switch.patch": {
+    "owner": "Keep the audio or subtitle stream chosen from the OSD when BD-J navigation cannot activate it immediately.",
+    "files": {
+      "xbmc/cores/VideoPlayer/VideoPlayer.cpp": "Record the explicit demuxer pick before attempting Blu-ray navigation activation so the previous selection is not restored during menu handover."
+    }
   }
 }
