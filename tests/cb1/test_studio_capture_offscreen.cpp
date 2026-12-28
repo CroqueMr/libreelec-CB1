@@ -144,6 +144,51 @@ static void CheckCarrier(unsigned width, unsigned bound, unsigned expectedWidth)
   glDeleteTextures(1, &texture);
 }
 
+static void checkTransfer(int depth)
+{
+  ReadbackBuffer reference, pending;
+  assert(ReadFramebufferRegion(0, 0, 1280, 720, depth, true, reference));
+  GLuint bound{};
+  glGenBuffers(1, &bound);
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, bound);
+  glPixelStorei(GL_PACK_ALIGNMENT, 8);
+  glPixelStorei(GL_PACK_ROW_LENGTH, 1300);
+  glPixelStorei(GL_PACK_SKIP_ROWS, 1);
+  glPixelStorei(GL_PACK_SKIP_PIXELS, 4);
+  CReadbackTransfer transfer;
+  pending.transfer = &transfer;
+  assert(ReadFramebufferRegion(0, 0, 1280, 720, depth, true, pending));
+  assert(transfer.Active() && !pending.pixels);
+  assert(pending.format == reference.format && pending.stride == reference.stride);
+  GLint current{};
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &current);
+  assert(static_cast<unsigned>(current) == bound);
+  glGetIntegerv(GL_PACK_ALIGNMENT, &current);
+  assert(current == 8);
+  glGetIntegerv(GL_PACK_ROW_LENGTH, &current);
+  assert(current == 1300);
+  glGetIntegerv(GL_PACK_SKIP_ROWS, &current);
+  assert(current == 1);
+  glGetIntegerv(GL_PACK_SKIP_PIXELS, &current);
+  assert(current == 4);
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
+  glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+  glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+  glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+  glFinish();
+  assert(transfer.Poll(pending.pixels) == CReadbackTransfer::Status::COMPLETE);
+  assert(!std::memcmp(pending.pixels.get(), reference.pixels.get(), 720 * -reference.stride));
+  transfer.Reset();
+  assert(!transfer.Active());
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &current);
+  assert(static_cast<unsigned>(current) == bound);
+  assert(ReadFramebufferRegion(0, 0, 1280, 720, depth, true, pending));
+  transfer.Reset();
+  assert(transfer.Poll(pending.pixels) == CReadbackTransfer::Status::FAILED);
+  glDeleteBuffers(1, &bound);
+  assert(glGetError() == GL_NO_ERROR);
+}
+
 int main()
 {
   StudioPresentedDynamicPeak dynamic;
@@ -194,6 +239,7 @@ int main()
   glClear(GL_COLOR_BUFFER_BIT);
 
   ReadbackBuffer result;
+  checkTransfer(8);
   assert(ReadScaledFramebufferRegion(0, 0, 1280, 720, 640, 360, 8, true, result));
   assert(result.width == 640 && result.height == 360);
   assert(result.stride == -2560);
@@ -229,7 +275,7 @@ int main()
   GLuint texture{}, framebuffer{};
   glGenTextures(1, &texture);
   glBindTexture(GL_TEXTURE_2D, texture);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB10_A2, 1280, 720, 0, GL_RGBA,
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB10_A2, 2048, 1088, 0, GL_RGBA,
                GL_UNSIGNED_INT_2_10_10_10_REV, nullptr);
   glGenFramebuffers(1, &framebuffer);
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
@@ -237,8 +283,37 @@ int main()
                          texture, 0);
   assert(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
   glDisable(GL_SCISSOR_TEST);
+  // Cross a slice boundary with different data on either side. An aborted
+  // transfer must never publish a prefix or keep it for the next image.
+  glClearColor(0, 1, 0, 1);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glEnable(GL_SCISSOR_TEST);
+  glScissor(0, 1024, 2048, 64);
+  glClearColor(0, 0, 1, 1);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glDisable(GL_SCISSOR_TEST);
+  ReadbackBuffer original, sliced;
+  assert(ReadFramebufferRegion(0, 0, 2048, 1088, 10, true, original));
+  CReadbackTransfer transfer;
+  sliced.transfer = &transfer;
+  for (int attempt = 0; attempt < 2; ++attempt)
+  {
+    assert(ReadFramebufferRegion(0, 0, 2048, 1088, 10, true, sliced));
+    glFinish();
+    assert(transfer.Poll(sliced.pixels) == CReadbackTransfer::Status::PENDING);
+    assert(!sliced.pixels);
+    if (attempt)
+    {
+      assert(transfer.Poll(sliced.pixels) == CReadbackTransfer::Status::COMPLETE);
+      assert(!std::memcmp(sliced.pixels.get(), original.pixels.get(), 1088 * -original.stride));
+    }
+    transfer.Reset();
+  }
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB10_A2, 1280, 720, 0, GL_RGBA,
+               GL_UNSIGNED_INT_2_10_10_10_REV, nullptr);
   glClearColor(0.5f, 0.6f, 0.75f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
+  checkTransfer(10);
   assert(ReadScaledFramebufferRegion(0, 0, 1280, 720, 640, 360, 10, false, result));
   assert(result.width == 640 && result.height == 360);
   assert(result.colorEncodingVerified);
@@ -248,6 +323,15 @@ int main()
   assert((packed & 1023) >= 511 && (packed & 1023) <= 512);
   assert(((packed >> 10) & 1023) >= 613 && ((packed >> 10) & 1023) <= 615);
   assert(((packed >> 20) & 1023) >= 766 && ((packed >> 20) & 1023) <= 768);
+  ReadbackBuffer preview;
+  preview.transfer = &transfer;
+  assert(ReadScaledFramebufferRegion(0, 0, 1280, 720, 640, 360, 10, false, preview));
+  assert(!preview.pixels && preview.format == result.format && preview.stride == result.stride);
+  glFinish();
+  assert(transfer.Poll(preview.pixels) == CReadbackTransfer::Status::COMPLETE);
+  assert(!std::memcmp(preview.pixels.get(), result.pixels.get(), 360 * result.stride));
+  transfer.Reset();
+  assert(!ReadScaledFramebufferRegion(0, 0, 1280, 720, 640, 360, 8, true, preview, true));
   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
   assert(read == int(framebuffer) && draw == int(framebuffer));
