@@ -248,6 +248,9 @@ dvbridge_dv_policy_status dvbridge_render_dv_policy_advance(dvbridge_renderer*){
 bool dvbridge_render_dv_policy_update_overlay(dvbridge_renderer*,const dvbridge_native_overlay*,bool){return false;}
 bool dvbridge_render_dv_policy_commit(dvbridge_renderer*,const dvbridge_identity*,pl_tex,uint64_t){return false;}
 bool dvbridge_render_dv_policy_committed(const dvbridge_renderer*,dvbridge_dv_policy_snapshot*){return false;}
+const struct dvbridge_dv_policy_output* dvbridge_render_dv_policy_output(const dvbridge_renderer*){return nullptr;}
+const dvbridge_candidate* dvbridge_render_candidate(const dvbridge_renderer*){return nullptr;}
+bool dvbridge_candidate_has_l5(const dvbridge_candidate*){return false;}
 bool dvbridge_render_commit(dvbridge_renderer*){return false;}
 }
 static void setup(CDVBridgeGLES& r){

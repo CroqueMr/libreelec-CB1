@@ -45,7 +45,7 @@ int main() {
  s.output.flags|=CDVPlaybackInfo::HDR10PLUS; s.output.effective=7;
  assert(DVBRIDGE::NativeProcessingInfo(s).outputType==VideoOutputType::HDR10Plus);
  s.profile=0; s.output.flags=CDVPlaybackInfo::HDMI; s.output.effective=1;
- s.output.hdr10AI=true; s.output.aiL1L3={1,2000,1000,2,3,4};
+ s.output.hdr10AI=true; s.output.transmittedL5=true; s.output.aiL1L3={1,2000,1000,2,3,4};
  s.output.aiModel="CB1-L1L3 0.1";s.output.aiBaseline={0,1900,900};
  info=DVBRIDGE::NativeProcessingInfo(s);
  assert(info.outputType==VideoOutputType::DolbyVision && !info.metadata && info.blocks.none());
