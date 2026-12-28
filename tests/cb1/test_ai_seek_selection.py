@@ -37,6 +37,7 @@ struct CRenderManager {
  Renderer renderer; Renderer* m_pRenderer=&renderer; Clock m_dvdClock;
  bool m_aiQueuePreparationStale=false,m_aiQueueReady=true,m_aiGuiReady=false;
  bool m_showVideo=true,m_cb1PresentPending=false,m_aiStartupBuffered=false,observedPause=false;
+ bool m_aiSwitchPriming=false;
  double m_aiStartPts=DVD_NOPTS_VALUE;
  int m_presentstep=PRESENT_FRAME,m_presentsource=1;
  std::deque<int> m_queued{2,3},observed;
@@ -63,11 +64,40 @@ int main() {
  assert((manager.observed==std::deque<int>{1,2,3}));
  CServiceBroker::GetDataCacheCore().speed=0.0f;
  assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ // Pause during the first analysis. FLIP revalidates the same ready head
+ // without charging the pause to a partially completed admission.
+ manager.m_aiSwitchPriming=true;
+ assert(manager.PrepareHDR10AILookahead(lock) && !manager.observedPause);
+ assert((manager.observed==std::deque<int>{1,2,3}));
+ manager.m_aiQueueReady=false;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.m_aiQueueReady=true;manager.m_cb1PresentPending=true;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.m_cb1PresentPending=false;manager.renderer.committed=true;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.renderer.committed=false;manager.m_aiGuiReady=true;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.m_aiGuiReady=false;CServiceBroker::GetDataCacheCore().speed=2.0f;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.m_aiSwitchPriming=false;
  CServiceBroker::GetDataCacheCore().speed=1.0f;
  manager.m_presentstep=PRESENT_FRAME;
  assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
  manager.m_aiStartPts=DVD_NOPTS_VALUE;manager.m_queued.clear();
  assert(!manager.PrepareHDR10AILookahead(lock));
+ // A hot switch may invalidate the PTS after FLIP but before the draw.
+ // The selected head must survive even if the previous draw succeeded.
+ manager.renderer.pending=false;manager.m_aiSwitchPriming=true;
+ assert(manager.PrepareHDR10AILookahead(lock));
+ assert((manager.observed==std::deque<int>{1}) && !manager.observedPause);
+ manager.m_queued={2,3};manager.m_aiStartPts=1000;
+ assert(manager.PrepareHDR10AILookahead(lock));
+ assert((manager.observed==std::deque<int>{1,2,3}) && !manager.observedPause);
+ CServiceBroker::GetDataCacheCore().speed=0.0f;
+ assert(manager.PrepareHDR10AILookahead(lock) && manager.observedPause);
+ manager.m_aiSwitchPriming=false;manager.m_aiStartPts=DVD_NOPTS_VALUE;
+ assert(manager.PrepareHDR10AILookahead(lock));
+ assert((manager.observed==std::deque<int>{2,3}));
 }
 '''.replace('SELECTION',selection)
         with tempfile.TemporaryDirectory() as temporary:
