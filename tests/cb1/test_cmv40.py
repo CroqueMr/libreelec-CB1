@@ -153,22 +153,31 @@ int main(){
 #include <cassert>
 struct CDVPlaybackInfo {enum {HDMI=1};};
 struct S {
- struct {unsigned flags=1;bool authoredLegacy=false,l2TrimsDisabled=false,cmv40Appended=false,lldv=false,ignoreL5=false;} output;
+ struct {unsigned flags=1;bool authoredLegacy=false,l2TrimsDisabled=false,cmv40Appended=false,lldv=false,ignoreL5=false,transmittedL5=false;} output;
  bool metadata=true;std::bitset<256> blocks;
  std::bitset<256> TransmittedBlocks()const BODY
 };
 int main(){
  S s;s.blocks[1]=s.blocks[2]=true;
  assert(!s.TransmittedBlocks()[254]);
+ assert(!s.TransmittedBlocks()[5]);
  s.output.cmv40Appended=true;
  auto sent=s.TransmittedBlocks();assert(sent[1] && sent[2] && sent[3] && sent[9] && sent[11] && sent[254]);
  assert(!s.blocks[254]);
+ s.output.transmittedL5=true;
+ assert(s.TransmittedBlocks()[5] && !s.blocks[5]); // player-added borders
+ s.output.transmittedL5=false;
+ assert(!s.TransmittedBlocks()[5]); // full frame again
  s.output.ignoreL5=true;
  assert(!s.TransmittedBlocks()[5]); // no L5 invented for an untagged source
- s.blocks[5]=true;
+ s.blocks[5]=true;s.output.transmittedL5=true;
  assert(s.TransmittedBlocks()[5]); // an existing block is sent with zero offsets
  assert(s.TransmittedBlocks()[2] && s.TransmittedBlocks()[254]);
  s.output.l2TrimsDisabled=true;assert(!s.TransmittedBlocks()[2]);
+ s.output.authoredLegacy=true;
+ assert(s.TransmittedBlocks()[1] && s.TransmittedBlocks()[5]);
+ s.output.transmittedL5=false;
+ assert(s.TransmittedBlocks()[1] && !s.TransmittedBlocks()[5]);
  s.output.lldv=true;assert(s.TransmittedBlocks().none());
  s.output.lldv=false;
  s.output.flags=0;assert(s.TransmittedBlocks().none());
