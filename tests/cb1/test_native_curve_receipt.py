@@ -144,6 +144,7 @@ struct W {
  } m_nativeAnalyzer;
  std::optional<int> m_nativeStudioPeak=1;
  std::shared_ptr<Source> m_videoSourceSideData=std::make_shared<Source>();
+ struct { unsigned polls{}; void Poll() { ++polls; } } m_managedStudio;
  bool m_studioCapturePending{}, m_studioCaptureAccepted{};
  bool m_videoFrameRendered{}, m_nativePairReady{}, m_nativeSourceStaged{}, m_dvStopPending{}, m_nativeCurveFrameAbandoned{}; Eotf signal=Eotf::PQ; Eotf GetEotf()const{return signal;}
  void StageNativeToneCurve(uint64_t generation,uint64_t serial,uint64_t selectionRevision,
@@ -191,6 +192,7 @@ int main(){
  assert(!w.RejectNativeToneCurve(4,91));w.Present(flips);assert(flips==2);
  assert(w.RejectNativeToneCurve(5,91));w.m_nativeSourceStaged=true; // renderer reported no video
  w.m_videoSourceSideData.reset();w.Present(flips);w.Present(flips);assert(flips==2);
+ assert(w.m_managedStudio.polls == 4);
  assert(w.NativeToneCurveWasAccepted(5,Circuit::Hdr10Native,42,13));
  w.BeginFrame();w.Present(flips);assert(flips==3); // next GUI-only or restore frame passes normally
  w.AbandonNativeToneCurveFrame();w.Present(flips);assert(flips==3);
