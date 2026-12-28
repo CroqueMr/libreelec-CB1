@@ -32,8 +32,14 @@ class GUICoverageAlpha(unittest.TestCase):
         # unchanged; absence of a new symbol must not be the RED failure.
         native_policy = body(base, signature) if signature in base else '{return !IsHdrComposite();}'
         policy = body(header, signature) if signature in header else '{return CWinSystemBase::UseGuiCoverageAlpha();}'
+        quad = body((TREE / 'xbmc/guilib/GUITextureGLES.cpp').read_text(),
+                    'void CGUITextureGLES::DrawQuadInternal(')
+        blend = quad.index('GLint priorBlend')
         for key, value in {
+            'QUAD_BLEND': quad[blend:quad.index('VerifyGLState();', blend)],
             'NATIVE_POLICY': native_policy, 'CB1_POLICY': policy,
+            'NATIVE_PMA': body(base, 'bool UsesPremultipliedGui() const'),
+            'CB1_PMA': body(header, 'bool UsesPremultipliedGui() const'),
             'FONT_BEGIN': body((TREE / 'xbmc/guilib/GUIFontTTFGLES.cpp').read_text(),
                                'bool CGUIFontTTFGLES::FirstBegin()'),
             'TEXTURE_BEGIN': body((TREE / 'xbmc/guilib/GUITextureGLES.cpp').read_text(),

@@ -9,10 +9,17 @@ namespace Drawing {
 struct CWinSystemBase {
   bool m_guiCompositing=true,nativeSDR=false;
   bool UsesNativeSDRBT2020() const {return nativeSDR;}
+  virtual bool UsesPremultipliedGui() const @@NATIVE_PMA@@
   virtual bool IsHdrComposite()const{return m_guiCompositing;}
   virtual bool UseGuiCoverageAlpha()const @@NATIVE_POLICY@@
 };
 struct Window:CWinSystemBase {
+  enum {DVBRIDGE_MODE_PLAYER_LED=1,DVBRIDGE_MODE_HDR10_EXPERT=2};
+  int m_dvConfiguredOutput=0;
+  struct {bool curve=false;} m_dvSelection;
+#ifdef HAVE_DVBRIDGE
+  bool UsesPremultipliedGui() const override @@CB1_PMA@@
+#endif
   bool m_cb1RestoringPreferences=false,m_dvOrdinaryFrame=false,m_hdrConversion=false;
   void* m_dvContext=nullptr;
   struct{bool captured=false;bool Captured()const{return captured;}}m_dvState;
@@ -77,12 +84,14 @@ GLuint guiProgram(const std::string& fragment){
   GLint linked;glGetProgramiv(p,GL_LINK_STATUS,&linked);assert(linked);return p;
 }
 std::string read(const std::string& path){std::ifstream f(path);std::stringstream s;s<<f.rdbuf();assert(f);return s.str();}
-void draw(int x,bool font,float alpha,const std::array<float,3>& colour={.8f,.8f,.8f}){
+void quadBlend(bool aperture,bool blending){@@QUAD_BLEND@@}
+void draw(int x,bool font,float alpha,const std::array<float,3>& colour={.8f,.8f,.8f},int quad=0){
   render.colour=colour;
   glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,inputTexture);
   const float pixel[]={1,1,1,alpha};glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1,1,GL_RGBA,GL_FLOAT,pixel);
   if(font){CGUIFontTTFGLES glyph;assert(glyph.FirstBegin());}
   else {CGUITextureGLES image;image.Begin(0xffcccccc);}
+  if(quad)quadBlend(quad==2,true);
   glViewport(x,0,1,1);const float vertices[]={-1,-1,1,-1,-1,1,1,1};
   const GLuint p=font?fontProgram:textureProgram;const GLint pos=glGetAttribLocation(p,"a_pos");
   glVertexAttribPointer(pos,2,GL_FLOAT,GL_FALSE,0,vertices);glEnableVertexAttribArray(pos);
@@ -99,7 +108,12 @@ int main(int argc,char**argv){
   EGLint size[]={EGL_WIDTH,width,EGL_HEIGHT,height,EGL_NONE},version[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
   EGLSurface surface=eglCreatePbufferSurface(display,config,size);EGLContext context=eglCreateContext(display,config,EGL_NO_CONTEXT,version);
   assert(eglMakeCurrent(display,surface,surface,context));
-  std::string shaders=argv[1];nativeProgram=program(Drawing::read(shaders+"/gles_gui_composite.frag"));
+  std::string shaders=argv[1],path=shaders+"/gles_gui_composite.frag";
+#ifdef CB1_TEST_DISABLE_DV
+  nativeProgram=compositeProgram(path,Drawing::read(path),false);
+#else
+  nativeProgram=compositeProgram(path,Drawing::read(path));
+#endif
   Drawing::fontProgram=Drawing::guiProgram(Drawing::read(shaders+"/gles_shader_fonts.frag"));
   Drawing::textureProgram=Drawing::guiProgram(Drawing::read(shaders+"/gles_shader_texture.frag"));
   const float lut[]={.8,.8,.8,1},input[]={1,1,1,.5};
@@ -111,6 +125,18 @@ int main(int argc,char**argv){
     auto&w=Drawing::window;w.m_guiCompositing=mode!=4;w.m_dvState.captured=mode==1||mode==6||mode==7;
     w.m_hdrConversion=mode==2||mode==3;w.m_dvContext=mode==5?&w:nullptr;
     w.m_cb1RestoringPreferences=mode==6;w.m_dvOrdinaryFrame=mode==7;w.nativeSDR=mode==8;
+    w.m_dvConfiguredOutput=mode==2?Drawing::Window::DVBRIDGE_MODE_HDR10_EXPERT:
+                           mode==3?0:Drawing::Window::DVBRIDGE_MODE_PLAYER_LED;
+#ifdef HAVE_DVBRIDGE
+    assert(w.UsesPremultipliedGui()==(mode==1||mode==2||w.nativeSDR));
+    if(mode==2){
+      w.m_dvSelection.curve=true;
+      assert(!w.UsesPremultipliedGui());
+      w.m_dvSelection.curve=false;
+    }
+#else
+    assert(w.UsesPremultipliedGui()==w.nativeSDR);
+#endif
     bool coverage=mode==1||mode==2||mode==3||mode==4||w.nativeSDR;
 #ifdef CB1_TEST_DISABLE_DV
     coverage=mode==4||w.nativeSDR;
@@ -136,6 +162,8 @@ int main(int argc,char**argv){
       glScissor(4,0,1,1);glClear(GL_COLOR_BUFFER_BIT);glDisable(GL_SCISSOR_TEST);
       Drawing::draw(0,font,.5);Drawing::draw(1,font,.5);
       Drawing::draw(3,false,roundedEdge);Drawing::draw(4,font,.5);Drawing::draw(4,font,.5);
+      Drawing::draw(5,false,.5,{1,1,1},1);
+      Drawing::draw(5,false,.5,{0,0,0},2);
     };
     redraw();std::array<float,width*height*4> pixels{};
     readGUI(pixels);
@@ -143,6 +171,9 @@ int main(int argc,char**argv){
     check(std::abs(pixels[3]-(coverage?1.f:.75f))<=tolerance,"AA drawing changed opaque panel alpha");
     check(std::abs(pixels[7]-(coverage?.5f:.25f))<=tolerance,"standalone AA coverage is wrong");
     check(pixels[11]==0,"uncovered outside gained opacity");
+    const bool pma=w.UsesPremultipliedGui();
+    check(std::abs(pixels[20]-(pma?.25f:.5f))<=tolerance,"aperture RGB");
+    check(std::abs(pixels[23]-(pma?.25f:.125f))<=tolerance,"aperture alpha");
     const float edge=roundedEdge;
     // The shipped mediump shader rounds a non-dyadic asset-edge sample.
     const float shaderTolerance=std::max(tolerance,1.f/2048);
