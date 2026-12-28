@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/c59fc6e2d61a9792f5ed926535a2a92aaac53081/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/7653b17a8c162b10e2a74f761aac4778f62aa4cb/docs/CM4-APPEND.md).
 
 ## Playback panels
 
