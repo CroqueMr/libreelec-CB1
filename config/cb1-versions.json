@@ -22,7 +22,7 @@
   "FFmpeg": {
     "version": "9.0.2",
     "modified": true,
-    "source_revision": "b9a797fe67999d0151fe052e7188485feceb4467"
+    "source_revision": "3140eb58c2045a6b650bd7f3da9bc2d93c9eef00"
   },
   "libplacebo": {
     "version": "7.387.0",

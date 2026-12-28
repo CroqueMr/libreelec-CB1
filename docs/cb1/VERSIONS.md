@@ -10,7 +10,7 @@ This table follows the current main integration. The native LibreELEC package re
 | CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/3832cfaf5e092f9ce75a5b2551d9b79bec44920d) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
-| FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/b9a797fe67999d0151fe052e7188485feceb4467) |
+| FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
 | libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/e98ee096cf4d25f08016e9ee3943d13fb5d82541) |
 | libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
 | Mesa | 26.3.0 |
