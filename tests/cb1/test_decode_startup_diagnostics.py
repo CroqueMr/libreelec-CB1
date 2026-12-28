@@ -21,7 +21,7 @@ class DecodeStartupDiagnostics(unittest.TestCase):
         signature = 'void CDVDVideoCodecFFmpeg::ReportDVStartup('
         self.assertTrue(signature in source, 'Once-only decoder startup diagnostic owner missing')
         report = body(source, signature)
-        picture = body(source, 'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(')
+        picture = body(source, 'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(')
         begin = source.index('  // Submit once, only after BL accepted the packet')
         submitted = source[begin:source.index('\n#endif', begin)]
         program = r'''
