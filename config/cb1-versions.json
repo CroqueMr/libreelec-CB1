@@ -22,7 +22,7 @@
   "FFmpeg": {
     "version": "9.0.2",
     "modified": true,
-    "source_revision": "b9a797fe67999d0151fe052e7188485feceb4467"
+    "source_revision": "3140eb58c2045a6b650bd7f3da9bc2d93c9eef00"
   },
   "libplacebo": {
     "version": "7.387.0",
@@ -44,7 +44,7 @@
   },
   "CB1": {
     "version": "2.5",
-    "revision": "3832cfaf5e092f9ce75a5b2551d9b79bec44920d",
+    "revision": "805411757a4e4db7a40453486e356d9ae5e0e90c",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"
