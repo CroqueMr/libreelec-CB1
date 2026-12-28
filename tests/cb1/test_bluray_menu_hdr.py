@@ -9,7 +9,7 @@ from test_native_video_source import TREE, body
 
 BLURAY = 'xbmc/cores/VideoPlayer/DVDInputStreams/DVDInputStreamBluray.cpp'
 UTILITY = 'xbmc/cores/VideoPlayer/VideoRenderers/OverlayRendererUtil.cpp'
-TEXTURE = 'xbmc/cores/VideoPlayer/VideoRenderers/OverlayRendererGLES.cpp'
+TEXTURE = 'xbmc/cores/VideoPlayer/VideoRenderers/OverlayRenderer{}.cpp'
 
 
 def build_and_run(test, program):
@@ -219,6 +219,10 @@ int main()
   PreparePQPixels(same, 0);
   assert(same == pixels);
 
+  // The precision flag only applies to indexed palettes, never to straight ARGB.
+  PreparePQPixels(same, 4u);
+  assert(same == pixels);
+
   // SDR output: every pixel is what ConvertPQPaletteToSRGB makes of it as a palette entry.
   auto srgb = pixels;
   PreparePQPixels(srgb, 1);
@@ -291,10 +295,16 @@ class BlurayMenuHDR(unittest.TestCase):
         self.assertLess(playitem.index('m_clip = &m_titleInfo->clips[m_event.param];'),
                         playitem.index('UpdateGraphicsDynamicRange();'))
         # A PQ BD-J page is converted for its destination as a PQ palette is; others load as-is.
-        texture = body((TREE / TEXTURE).read_text(),
-                       'COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSource)')
-        self.assertIn('if (o.palette.empty() && m_isHDROverlay && m_paletteOutputState)', texture)
-        self.assertIn('OVERLAY::PreparePQPixels(rgba, m_paletteOutputState);', texture)
+        for backend in ('GL', 'GLES'):
+            with self.subTest(backend=backend):
+                name = f'COverlayTexture{backend}'
+                texture = body((TREE / TEXTURE.format(backend)).read_text(),
+                               f'{name}::{name}(const CDVDOverlayImage& o, CRect& rSource)')
+                conversion = body(texture, 'if (o.palette.empty() && m_isHDROverlay && (m_paletteOutputState & 3u))')
+                self.assertIn('OVERLAY::PreparePQPixels(rgba, m_paletteOutputState);', conversion)
+                direct = body(texture, 'else if (o.palette.empty())')
+                self.assertIn('o.pixels.data()', direct)
+                self.assertNotIn('PreparePQPixels', direct)
 
 
 if __name__ == '__main__':

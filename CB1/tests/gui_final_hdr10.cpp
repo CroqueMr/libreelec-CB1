@@ -13,6 +13,11 @@
 #include <string>
 #include "cb1_dv_enhanced_shader.h"
 #include "rendering/RenderSystemTypes.h"
+#include "utils/Geometry.h"
+#if __has_include("windowing/gbm/MenuSubtitle.h")
+#include "windowing/gbm/MenuSubtitle.h"
+using KODI::WINDOWING::GBM::DrawMenuSubtitle;
+#endif
 #include "windowing/gbm/SDROutputGamut.h"
 #define HAVE_DVBRIDGE 1
 
@@ -44,7 +49,7 @@ GLuint program(const std::string& fragment,bool modern=false,const std::string& 
 GLuint texture(int w,int h,const float* pixels,GLint format=GL_RGBA32F)
 {
   GLuint value;glGenTextures(1,&value);glBindTexture(GL_TEXTURE_2D,value);
-  glTexImage2D(GL_TEXTURE_2D,0,format,w,h,0,GL_RGBA,GL_FLOAT,pixels);
+  glTexImage2D(GL_TEXTURE_2D,0,format,w,h,0,GL_RGBA,format==GL_RGBA8?GL_UNSIGNED_BYTE:GL_FLOAT,pixels);
   glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
@@ -58,8 +63,19 @@ GLuint framebuffer(GLuint tex)
   assert(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE);return value;
 }
 struct GUIFramebuffer {
-  bool IsValid()const{return true;} bool IsBound()const{return true;}
-  GLuint Texture()const{return guiTexture;}
+  GLuint id{},fbo{};
+  bool failAllocation{};
+  bool IsValid()const{return id!=0;} bool IsBound()const{return true;}
+  GLuint Texture()const{return id;}
+  void Cleanup(){glDeleteFramebuffers(1,&fbo);glDeleteTextures(1,&id);id=fbo=0;}
+  bool Initialize(){return !failAllocation;}
+  bool CreateAndBindToTexture(GLenum,int w,int h,GLint format,GLenum) {
+    id=texture(w,h,nullptr,format);
+    fbo=framebuffer(id);
+    return true;
+  }
+  bool AttachDepthBuffer(int,int){return false;}
+  bool BeginRender(){glBindFramebuffer(GL_FRAMEBUFFER,fbo);return fbo!=0;}
 };
 struct CompositeShader {
   const GLfloat* m_proj{};bool m_inputPQ{},m_sdrBT2020{},m_unpremultiplyGui{};float m_outputScale=1,m_outputOffset=0,m_ootfGamma=0;
@@ -123,12 +139,17 @@ ColorMatrix pl_get_color_mapping_matrix(pl_color_primaries,const pl_color_primar
 struct CGraphicContext {
   RenderStereoMode mode=RenderStereoMode::OFF;
   RenderStereoMode GetStereoMode() const {return mode;}
+  RenderStereoView GetStereoView() const {return RenderStereoView::OFF;}
 };
 GUI_STEREO_HELPERS
 struct CWinSystemGbmGLESContext {
   CGraphicContext context;
   CGraphicContext& GetGfxContext(){return context;}
-  GUIFramebuffer m_guiFbo,m_dvPQSubtitleFbo;
+  GUIFramebuffer m_guiFbo{guiTexture},m_dvPQSubtitleFbo{guiTexture},m_dvMenuSubtitleFbo;
+  CRect m_dvMenuSubtitleBounds;
+  uint64_t m_dvGUIContentGeneration=1,m_dvMenuSubtitleGeneration=0;
+  unsigned m_dvMenuSubtitleDraws{},elements=2;
+  bool m_dvMenuSubtitleRendering{};
   bool m_guiWillRender=true,m_guiFboClean=false,m_dvNativeGui=false;
   bool m_hdrConversion=true,m_sdrConversion=false,m_dvFrame=true,limited=false;
   int m_guiColorTransfer=0;
@@ -142,11 +163,11 @@ struct CWinSystemGbmGLESContext {
   std::unique_ptr<Bridge> m_dvBridge=std::make_unique<Bridge>();
   std::unique_ptr<CompositeShader> m_compositeShader=std::make_unique<CompositeShader>();
   bool HasDVBridgeScreenshot()const{return m_dvPQSubtitleDraws!=0;}
-  unsigned GetGUIElementCount()const{return 2;}
+  unsigned GetGUIElementCount()const{return elements;}
   bool UseLimitedColor()const{return limited;}
   bool expert=false;
   bool UsesPremultipliedGui()const{return expert || m_dvBridge->playerLed;}
-  int GetOutputBitDepth()const{return 10;}
+  int GetOutputBitDepth()const{return m_dvBridge->m_outputBits;}
   void CompositeGui() GUI_COMPOSITE_BODY
 };
 
