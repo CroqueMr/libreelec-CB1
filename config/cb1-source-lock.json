@@ -587,7 +587,7 @@
     "tests/cb1/test_bluray_display_capabilities.py": "03b3b8079b8a0dd2edaa07733118d69beffb814c5dfba36172174611c6ac0e92",
     "tests/cb1/test_bluray_el_preroll.py": "bfa210ab7b5d86e9ee4a4842f44a0a0121a9c663635cc6fc8788560c46547b8e",
     "tests/cb1/test_bluray_image_root.py": "f0a6a37b799d386cd28304a7b65adcc163f757ec7a44b4a6db5e3225af7e0dcb",
-    "tests/cb1/test_bluray_menu_hdr.py": "4731dfbfd65029871bff11e33e70f9eba13135491b2208a3a5c34e4a37656c8e",
+    "tests/cb1/test_bluray_menu_hdr.py": "1541bfd558a56181b40ba5e21786dbb15d994d0c20addcba5d7250baf9392035",
     "tests/cb1/test_bluray_menu_source.py": "f6eb28be8adcc08e80e309d7d5bf8317c59b13db73e4bc821005d535b150692f",
     "tests/cb1/test_bluray_navigation_drain.py": "5b2b6f19254f088ae59475c90f4b415a9938daed4eebc23f771c430de8ff270f",
     "tests/cb1/test_bluray_navigation_open.py": "d2bbc888cf7bb478df0a899563305bf9154b281884bf43d43a6ed7f3459f38a0",
