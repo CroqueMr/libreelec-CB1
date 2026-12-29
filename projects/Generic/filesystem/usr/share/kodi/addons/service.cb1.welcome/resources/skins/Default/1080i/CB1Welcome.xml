@@ -164,7 +164,7 @@
     <control type="image">
       <left>267</left><top>660</top><width>34</width><height>34</height>
       <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
-      <colordiffuse>FF071328</colordiffuse>
+      <colordiffuse>FF152F4B</colordiffuse>
     </control>
     <control type="image">
       <left>287</left><top>660</top><width>34</width><height>34</height>
