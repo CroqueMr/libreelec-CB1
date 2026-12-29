@@ -104,6 +104,7 @@ Try **Quick Switch → Omniphony** while playing a seekable film. Choose **Headp
 
 - **Encoded black bars** – When L5 active-area metadata is missing, both LLDV outputs check the reconstructed picture, including FEL detail, before protecting black bars. The player keeps the full frame if the boundaries are uncertain. [#752](https://github.com/CroqueMr/libreelec-CB1/pull/752) · [#753](https://github.com/CroqueMr/libreelec-CB1/pull/753)
 - **Incorrect borders** – The new expert option **Disable L5 metadata** is available in Kodi and CB1 Studio. Leave it off to follow the film’s original framing. Player Info now reports the L5 metadata sent to a TV-led display. [#743](https://github.com/CroqueMr/libreelec-CB1/pull/743) · [#750](https://github.com/CroqueMr/libreelec-CB1/pull/750)
+- **Dolby Vision playback** – TV-led playback now accepts valid L5 framing on P5 and P8 without L1. AV1 Profile 10 files that require a missing enhancement layer play their compatible HDR10 base using your HDR10 settings.
 - **FEL and seeking** – Improved the first moving frames after a still image, playback restarts and chapter seeks when frames arrive out of order. [#756](https://github.com/CroqueMr/libreelec-CB1/pull/756) · [#762](https://github.com/CroqueMr/libreelec-CB1/pull/762) · [#766](https://github.com/CroqueMr/libreelec-CB1/pull/766)
 
 </details>
