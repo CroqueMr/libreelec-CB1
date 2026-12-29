@@ -38,6 +38,7 @@ constexpr double DVD_NOPTS_VALUE=-1e20, DVD_TIME_BASE=1e6;
 constexpr double DVD_MSEC_TO_TIME(double x){return x*DVD_TIME_BASE/1000;}
 constexpr int PRESENT_READY=0,PRESENT_IDLE=1,PRESENT_FLIP=2,PRESENT_FRAME=3;
 constexpr int PRESENT_METHOD_SINGLE=0,FS_NONE=0,LOGERROR=0,LOGDEBUG=0,LOGAVTIMING=0;
+enum ERENDERFEATURE { RENDERFEATURE_FRAME_BLENDING = 1 };
 struct CLog {template<class...T> static void Log(T...){} template<class...T> static void LogFC(T...){} };
 uint64_t g_nowNs=1;
 PRESENTATION
@@ -57,7 +58,7 @@ struct Clock {
 struct Gfx {double refresh=24,latencyMs=125;
  double GetFPS(){return refresh;} float GetDisplayLatency(){return float(latencyMs);}};
 struct Window {virtual ~Window()=default;Gfx gfx;Gfx& GetGfxContext(){return gfx;}
- float GetFrameLatencyAdjustment(){return 0;}};
+ float frameLatencyAdjMs=0; float GetFrameLatencyAdjustment(){return frameLatencyAdjMs;}};
 namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:Window {
  std::optional<double> age;std::optional<std::pair<double,uint64_t>> presented;
@@ -79,7 +80,7 @@ struct CWinSystemGbmGLESContext:Window {
 }
 inline KODI::WINDOWING::GBM::CWinSystemGbmGLESContext window;
 struct CServiceBroker {static Window* GetWinSystem(){return &window;}};
-struct Renderer {bool bypass=false; bool HDR10AILookahead(){return window.segment;} bool VideoBypassesFramebuffer(){return bypass;}};
+struct Renderer {bool bypass=false,blending=false; bool HDR10AILookahead(){return window.segment;} bool VideoBypassesFramebuffer(){return bypass;} bool Supports(ERENDERFEATURE f) const {return f==RENDERFEATURE_FRAME_BLENDING && blending;}};
 struct Port {void UpdateRenderBuffers(size_t,size_t,size_t){} void UpdateVideoRender(bool){}};
 struct Event {void notifyAll(){}};
 struct CRenderManager {
@@ -90,14 +91,14 @@ struct CRenderManager {
  Renderer renderer;Renderer* m_pRenderer=&renderer;
  Port port;Port* m_playerPort=&port;
  Clock m_dvdClock;
- struct Sync {bool m_enabled=false,m_cb1Phase=false;double m_error=0,m_syncOffset=0;int m_errCount=0;
+ struct Sync {bool m_enabled=false,m_cb1Phase=false,m_hasOffset=false;double m_error=0,m_syncOffset=0;int m_errCount=0;
   DVBRIDGE::PresentationLatency m_cb1Latency;bool m_cb1LatencyActive=false;} m_clockSync;
  struct Picture {double pts=0,duration=0;int presentmethod=0,presentfield=0;} m_Queue[8];
  std::deque<int> m_queued,m_discard,m_free;
  bool m_aiQueueReady=true,m_showVideo=true,m_aiFullscreenRequested=false,m_aiGuiReady=true;
  bool m_aiSwitchPriming=false;
  bool m_cb1PresentPending=false;
- double m_aiStartPts=DVD_NOPTS_VALUE,m_displayLatency=0,m_presentpts=0,m_latencyTweak=0;
+ double m_aiStartPts=DVD_NOPTS_VALUE,m_displayLatency=0,m_frameLatencyAdjustment=0,m_presentpts=0,m_latencyTweak=0;
  float m_fps=24;
  std::atomic_int m_videoDelay{0};
  int m_presentsource=0,m_presentsourcePast=-1,m_presentstep=PRESENT_READY,m_lateframes=0;
@@ -271,7 +272,13 @@ class CB1PresentationSyncTests(unittest.TestCase):
      case TwoPeriods: r.m_dvdClock.now=30010573; break;
    }
    r.PrepareNextRender();
-   if (c==Paused) { assert(r.m_presentsource==1 && r.m_presentsourcePast==0); continue; }
+   if (c==Paused) {
+     assert(r.m_presentsource==0 && r.m_presentsourcePast==-1);
+     r.renderer.blending=true;
+     r.PrepareNextRender();
+     assert(r.m_presentsource==1 && r.m_presentsourcePast==0);
+     continue;
+   }
    if (c==CpuReserve) { assert(r.m_presentsource==3); continue; }
    if (c==TwoPeriods) {
      assert(r.m_presentsource==1 && std::abs(r.m_presentpts-30071700+82734)<1);
@@ -939,6 +946,260 @@ class CB1PresentationSyncTests(unittest.TestCase):
    for(int i=0;i<40;++i){r.m_presentstep=PRESENT_READY;r.PrepareNextRender();}
    assert(r.m_clockSync.m_syncOffset==1000 && r.m_dvdClock.adjust==-1000 && r.m_clockSync.m_errCount==0);
  }
+""")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_vblank_latency_adjustment_does_not_double_subtract_cb1_async(self):
+        result = run(r"""
+ // 24p@24Hz async DV with GetFrameLatencyAdjustment() returning 11 ms vblank age:
+ // m_cb1Latency.Selected() anchors to the last vblank so EstimateUs() stays at 2*T,
+ // and clock sync skips the duplicate completionAge subtraction.
+ // At -900 us the render loop woke inside the vblank, whose stamp is for its end and still ahead.
+ constexpr double T = 1e6 * 1001.0 / 24000.0;
+ for (const double ageUs : {11000.0, -900.0}) {
+   window = {};
+   window.async = true;
+   window.gfx.refresh = 24000.0 / 1001.0;
+   window.gfx.latencyMs = 2.0 * T / 1000.0;
+   CRenderManager r;
+   r.m_fps = float(window.gfx.refresh);
+   r.m_clockSync.m_enabled = true;
+   r.m_clockSync.m_cb1Phase = true;
+   for (int i = 0; i < 40; ++i) {
+     const uint64_t vblankNs = 1000000000ULL + static_cast<uint64_t>(std::llround(i * T * 1000.0));
+     g_nowNs = vblankNs + static_cast<int64_t>(ageUs * 1000.0);
+     window.frameLatencyAdjMs = float(ageUs / 1000.0);
+     window.age = ageUs;
+     window.presented = std::make_pair((i - 1) * T, vblankNs);
+     r.m_presentsource = 0; r.m_presentsourcePast = -1;
+     r.m_Queue[0].pts = (i - 1) * T; r.m_Queue[0].duration = T;
+     r.m_Queue[1].pts = (i + 1) * T; r.m_Queue[1].duration = T;
+     r.m_Queue[2].pts = (i + 2) * T; r.m_Queue[2].duration = T;
+     r.m_queued = {1, 2};
+     r.m_dvdClock.now = (i - 1) * T + ageUs;
+     r.m_presentstep = PRESENT_READY;
+     r.PrepareNextRender();
+   }
+   const auto est = r.m_clockSync.m_cb1Latency.EstimateUs();
+   assert(est && std::abs(*est - 2.0 * T) < 100.0);
+   assert(std::abs(r.m_clockSync.m_syncOffset) < 100.0);
+ }
+ // 25p@50Hz async repeated refresh: completionAge=30ms, vblank age=10ms -> no double subtraction.
+ {
+   constexpr double F = 40000.0;
+   window = {};
+   window.async = true;
+   window.gfx.refresh = 50.0;
+   window.gfx.latencyMs = 60.0;
+   CRenderManager r;
+   r.m_fps = 50.0f;
+   r.m_clockSync.m_enabled = true;
+   r.m_clockSync.m_cb1Phase = true;
+   r.m_Queue[0].pts = 0; r.m_Queue[0].duration = F;
+   r.m_Queue[1].pts = F; r.m_Queue[1].duration = F;
+   r.m_Queue[2].pts = 2 * F; r.m_Queue[2].duration = F;
+   r.m_queued = {1, 2};
+   const uint64_t v0 = 20000000000ULL;
+   g_nowNs = v0 + 30000000ULL;
+   window.presented = std::make_pair(0.0, v0);
+   window.age = 30000.0;
+   window.frameLatencyAdjMs = 10.0f;
+   r.m_dvdClock.now = 30000.0;
+   r.m_presentstep = PRESENT_READY;
+   r.PrepareNextRender();
+   assert(std::abs(r.m_clockSync.m_error) < 200.0);
+ }
+ // Generated HDR segment with live GetFrameLatencyAdjustment() > 0 does not double-subtract.
+ {
+   auto pts = [&](int i) { return 1e6 + 1000.0 * std::round(i * T / 1000.0); };
+   window = {};
+   window.async = true;
+   window.segment = true;
+   window.gfx.refresh = 24000.0 / 1001.0;
+   window.gfx.latencyMs = T / 1000.0;
+   CRenderManager r;
+   r.m_fps = float(window.gfx.refresh);
+   r.m_clockSync.m_enabled = true;
+   window.m_generatedCadence.Begin(1000000000ULL, std::llround(T * 1000.0));
+   for (int i = 0; i < 40; ++i) {
+     uint64_t start = 1000000000ULL + std::llround(i * T * 1000.0);
+     window.presented = std::make_pair(pts(i), start);
+     r.m_presentsource = 0; r.m_presentsourcePast = -1;
+     for (int j = 0; j <= 3; ++j) r.m_Queue[j].pts = pts(i + j);
+     r.m_queued = {1, 2, 3};
+     for (double age : {10494.0, 22200.0, 34000.0}) {
+       window.age = age;
+       window.frameLatencyAdjMs = float(age / 1000.0);
+       g_nowNs = start + static_cast<uint64_t>(age * 1000.0);
+       r.m_dvdClock.now = 1e6 + i * T + age;
+       r.m_presentstep = PRESENT_READY;
+       r.PrepareNextRender();
+       assert(r.m_presentsource == 1 && r.m_QueueSkip == 0);
+       assert((r.m_presentstep == PRESENT_FLIP) == (age == 10494.0));
+     }
+   }
+   assert(std::abs(r.m_clockSync.m_syncOffset) < 1000.0);
+ }
+ // First-motion lead after a long still still fires when GetFrameLatencyAdjustment() > 0.
+ {
+   constexpr double T60 = 1e6 / 60.0;
+   window = {};
+   window.async = true;
+   window.gfx.refresh = 60.0;
+   window.gfx.latencyMs = 2.0 * T60 / 1000.0;
+   window.frameLatencyAdjMs = 8.0f;
+   window.presented = std::make_pair(0.0, 1000000000ULL);
+   g_nowNs = 1400000000ULL;
+   CRenderManager r;
+   r.m_fps = 60.0f;
+   r.m_clockSync.m_enabled = true;
+   r.m_clockSync.m_cb1Phase = true;
+   r.m_Queue[0].pts = 0.0; r.m_Queue[0].duration = T60;
+   r.m_Queue[1].pts = 417000.0; r.m_Queue[1].duration = T60;
+   r.m_Queue[2].pts = 417000.0 + T60; r.m_Queue[2].duration = T60;
+   r.m_queued = {1, 2};
+   r.m_dvdClock.now = 417000.0 - 1.6 * T60 + 8000.0;
+   r.m_presentstep = PRESENT_READY;
+   r.PrepareNextRender();
+   assert(r.m_presentstep == PRESENT_READY);
+ }
+ return 0;
+""")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_vblank_age_is_signed_within_the_vblank(self):
+        # DRM stamps a vblank with the end of its interval, so at its start the age is negative.
+        gbm = shipped('xbmc/windowing/gbm/WinSystemGbm.cpp')
+        helpers = re.search(r'^constexpr int maxVblankAgeInRefreshes = .*?^}', gbm, re.S | re.M)[0]
+        code = r"""
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+using namespace std::chrono_literals;
+int64_t g_now = 0;
+uint64_t g_stamp = 0;
+int g_result = 0;
+struct FakeClock {
+  using time_point = std::chrono::steady_clock::time_point;
+  static time_point now() { return time_point{std::chrono::nanoseconds{g_now}}; }
+};
+int drmCrtcGetSequence(int, int, uint64_t* sequence, uint64_t* ns) {
+  *sequence = 1; *ns = g_stamp; return g_result;
+}
+struct Crtc { int GetCrtcId() const { return 1; } };
+struct Drm { Crtc crtc; const Crtc* GetCrtc() const { return &crtc; } int GetFileDescriptor() const { return 1; } };
+struct Gfx { float fps = 0; float GetFPS() const { return fps; } };
+struct CWinSystemGbm {
+  Drm drm; Drm* m_DRM = &drm; Gfx gfx; Gfx& GetGfxContext() { return gfx; }
+  float GetFrameLatencyAdjustment();
+};
+""" + helpers + "\nfloat CWinSystemGbm::GetFrameLatencyAdjustment()\n" + body(
+            gbm, 'float CWinSystemGbm::GetFrameLatencyAdjustment()').replace(
+                'std::chrono::steady_clock::now()', 'FakeClock::now()') + r"""
+int main() {
+  for (const float fps : {23.976f, 24.0f, 25.0f, 50.0f, 59.94f, 60.0f}) {
+    CWinSystemGbm window; window.gfx.fps = fps;
+    const double period = 1000.0 / fps;
+    auto expect = [&](double ageMs, double wanted, const char* what) {
+      g_stamp = 1000000000000ULL;
+      g_now = static_cast<int64_t>(g_stamp) + std::llround(ageMs * 1e6);
+      const double got = window.GetFrameLatencyAdjustment();
+      if (std::abs(got - wanted) > 0.005) {
+        std::printf("FAILED %s at %.3f Hz: %.3f ms, wanted %.3f\n", what, fps, got, wanted);
+        std::exit(1);
+      }
+    };
+    expect(-0.9, -0.9, "start of the vblank");
+    expect(-0.04 * period, -0.04 * period, "whole vblank ahead");
+    expect(5.0, 5.0, "within the refresh");
+    expect(2.25 * period, 0.25 * period, "two refreshes late");
+    expect(5.5 * period, 0.0, "too old");
+    expect(-1.5 * period, 0.0, "too far ahead");
+    g_result = -1; expect(5.0, 0.0, "no timestamp"); g_result = 0;
+  }
+}
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'age.cpp').write_text(code)
+            subprocess.run(['c++', '-std=c++20', '-O1', '-Wall', str(root / 'age.cpp'), '-o', str(root / 'age')], check=True)
+            result = subprocess.run([str(root / 'age')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_ordinary_clock_sync_no_early_pick_without_blending_and_phase_wrap(self):
+        result = run(r"""
+ // Non-blending renderer does not take 25p@50Hz a refresh early when clock sync is enabled;
+ // a blending renderer (GL/VDPAU) and unmatched refresh rates keep the early branch.
+ {
+   constexpr double F = 40000.0;
+   auto takesEarly = [&](bool blending, bool clockSync) {
+     window = {};
+     window.async = false;
+     window.gfx.refresh = 50.0;
+     window.gfx.latencyMs = 20.0;
+     CRenderManager r;
+     r.renderer.blending = blending;
+     r.m_fps = 25.0f;
+     r.m_clockSync.m_enabled = clockSync;
+     r.m_Queue[0].pts = 0.0; r.m_Queue[0].duration = F;
+     r.m_Queue[1].pts = F; r.m_Queue[1].duration = F;
+     r.m_queued = {1};
+     r.m_dvdClock.now = 5000.0;
+     r.m_presentstep = PRESENT_READY;
+     r.PrepareNextRender();
+     return r.m_presentstep == PRESENT_FLIP && r.m_presentsourcePast == 0;
+   };
+   assert(!takesEarly(false, true));
+   assert(takesEarly(true, true));
+   assert(takesEarly(false, false));
+ }
+ // Ordinary clock sync averages phase across the refresh boundary and keeps a 0.6-refresh margin.
+ {
+   constexpr double F = 40000.0;
+   window = {};
+   window.async = false;
+   window.gfx.refresh = 50.0;
+   window.gfx.latencyMs = 20.0;
+   CRenderManager r;
+   r.m_fps = 25.0f;
+   r.m_clockSync.m_enabled = true;
+   r.m_Queue[0].pts = 0.0; r.m_Queue[0].duration = F;
+   r.m_Queue[1].pts = F; r.m_Queue[1].duration = F;
+   for (int i = 0; i < 31; ++i) {
+     r.m_presentstep = PRESENT_READY;
+     r.m_presentsource = 0; r.m_presentsourcePast = -1;
+     r.m_Queue[1].pts = 100000.0;
+     r.m_queued = {1};
+     const double diff = (i % 2 == 0) ? 9600.0 : -10400.0;
+     r.m_dvdClock.now = 100000.0 - 20000.0 + diff;
+     r.PrepareNextRender();
+   }
+   assert(std::abs(r.m_clockSync.m_syncOffset - 9600.0) < 200.0);
+   assert(r.m_clockSync.m_hasOffset);
+   // Within 0.6*frametime (11 ms <= 12 ms): stays unwrapped.
+   for (int i = 0; i < 31; ++i) {
+     r.m_presentstep = PRESENT_READY;
+     r.m_presentsource = 0; r.m_presentsourcePast = -1;
+     r.m_Queue[1].pts = 200000.0;
+     r.m_queued = {1};
+     r.m_dvdClock.now = 200000.0 - 20000.0 + 11000.0;
+     r.PrepareNextRender();
+   }
+   assert(std::abs(r.m_clockSync.m_syncOffset - 11000.0) < 200.0);
+   // Past 0.6*frametime (13 ms > 12 ms): wraps via std::remainder to -7 ms.
+   for (int i = 0; i < 31; ++i) {
+     r.m_presentstep = PRESENT_READY;
+     r.m_presentsource = 0; r.m_presentsourcePast = -1;
+     r.m_Queue[1].pts = 300000.0;
+     r.m_queued = {1};
+     r.m_dvdClock.now = 300000.0 - 20000.0 + 13000.0;
+     r.PrepareNextRender();
+   }
+   assert(std::abs(r.m_clockSync.m_syncOffset + 7000.0) < 200.0);
+ }
+ return 0;
 """)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
