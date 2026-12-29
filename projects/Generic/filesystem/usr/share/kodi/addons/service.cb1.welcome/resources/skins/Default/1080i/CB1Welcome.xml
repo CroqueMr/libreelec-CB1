@@ -242,7 +242,7 @@
     <control type="image">
       <left>527</left><top>660</top><width>34</width><height>34</height>
       <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
-      <colordiffuse>FF192F4E</colordiffuse>
+      <colordiffuse>FF152842</colordiffuse>
     </control>
     <control type="image">
       <left>547</left><top>660</top><width>34</width><height>34</height>
@@ -281,7 +281,7 @@
     <control type="image">
       <left>657</left><top>660</top><width>34</width><height>34</height>
       <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
-      <colordiffuse>FF193959</colordiffuse>
+      <colordiffuse>FF15304C</colordiffuse>
     </control>
     <control type="image">
       <left>677</left><top>660</top><width>34</width><height>34</height>
@@ -320,7 +320,7 @@
     <control type="image">
       <left>787</left><top>660</top><width>34</width><height>34</height>
       <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
-      <colordiffuse>FF1C415A</colordiffuse>
+      <colordiffuse>FF18374C</colordiffuse>
     </control>
     <control type="image">
       <left>807</left><top>660</top><width>34</width><height>34</height>

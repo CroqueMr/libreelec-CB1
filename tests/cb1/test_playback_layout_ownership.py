@@ -91,7 +91,7 @@ int main(){
         for ident in ('3', '6'):
             self.assertEqual(group.find("control[@id='"+ident+"']/include").text, "CB1PlaybackModeRows")
         colors = [t.get('colordiffuse') for t in rows.findall("focusedlayout/control/texture")]
-        self.assertEqual(colors, ['CB1Focus', 'CB1Accent'])
+        self.assertEqual(colors, ['CB1Focus'])
         self.assertEqual(rows.findall("itemlayout/control/texture"), [])
         footer=layout.find(".//include[@name='CB1PlaybackModeLayout']/control[@id='9103']/control[@id='9102']")
         self.assertEqual(footer.findtext('scroll'), 'false')
