@@ -165,7 +165,7 @@ static void fixed_sdr_gamut(pl_gpu gpu, pl_dispatch dp)
 static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
 {
     enum { W = 128, H = 128 };
-    const uint32_t zero[PL_CB1_DYNAMIC_BINS] = {0};
+    const uint32_t zero[PL_CB1_DYNAMIC_WORDS] = {0};
     pl_buf buf = pl_buf_create(gpu, pl_buf_params(.size=sizeof(zero),
         .storable=true,.host_writable=true,.host_mapped=true,.initial_data=zero));
     assert(buf && buf->data);
@@ -229,10 +229,12 @@ static void dynamic_case(pl_gpu gpu, pl_dispatch dp, bool hdr_in, bool hdr_out)
         pl_shader_cb1_sample_dynamic_peak(sh,buf,&c,true,analysis_area);
         assert(pl_dispatch_finish(dp,pl_dispatch_params(.shader=&sh,.target=out)));
         assert(!pl_buf_poll(gpu,buf,1000000000));
-        uint32_t bins[PL_CB1_DYNAMIC_BINS];
-        memcpy(bins,buf->data,sizeof(bins));
-        float peak = pl_cb1_update_scene_peak(&estimate,bins);
-        assert(fabsf(log2f(peak/scenes[j])) <= .13f);
+        uint32_t stats[PL_CB1_DYNAMIC_WORDS];
+        memcpy(stats,buf->data,sizeof(stats));
+        float peak = pl_cb1_update_scene_stats(&estimate,stats,1.0f);
+        assert(fabsf(peak-scenes[j]) < .01f);
+        const float expected = pl_hdr_rescale(PL_HDR_NITS,PL_HDR_PQ,scenes[j]);
+        assert(fabsf(estimate.average_pq-expected) < .00005f);
         curve.hdr_mapping.source_peak = peak;
         // The histogram attachment is a sampling side effect, not another tone pass.
         pl_buf_write(gpu,buf,0,zero,sizeof(zero));
