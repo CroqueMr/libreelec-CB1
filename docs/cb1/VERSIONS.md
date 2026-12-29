@@ -6,8 +6,8 @@ This table follows the current main integration. The native LibreELEC package re
 | --- | --- |
 | R2.5.0 build | CB1-R2.5.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/d1827990bf060e6a00fd690663e3b7c52f0f540f) |
-| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/502c38e97898c9e5d01ae2b45ec96cbd5ab52e0b) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/dee4f3acfe599c3a706997af8046769fb1050ef5) |
+| CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/659f3a6d3599950ca4ca065dd8761655f0950446) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
@@ -22,7 +22,7 @@ This table follows the current main integration. The native LibreELEC package re
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
 Dolby Vision LLDV Reference and HDR10 LLDV Reference both use circuit version 2.0.
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/502c38e97898c9e5d01ae2b45ec96cbd5ab52e0b/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/659f3a6d3599950ca4ca065dd8761655f0950446/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 

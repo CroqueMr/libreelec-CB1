@@ -16,6 +16,7 @@ class NativeHDR10PlusClassification(unittest.TestCase):
         signature = 'bool CDataCacheCore::HasVideoHDR10PlusSource()'
         getter = body(cache, signature) if signature in cache else '{return false;}'
         primary_getter = body(cache, 'bool CDataCacheCore::HasVideoHDR10PlusPrimary()')
+        snapshot = body(cache, 'CDataCacheCore::GetVideoSourceSideDataSnapshot()')
         reset = body(cache, 'uint64_t CDataCacheCore::ResetVideoProcessingInfo()')
         player = (tree / 'cores/VideoPlayer/VideoPlayer.cpp').read_text()
         method = body(player, 'void CVideoPlayer::GetVideoStreamInfo(')
@@ -29,9 +30,10 @@ class NativeHDR10PlusClassification(unittest.TestCase):
 #include <mutex>
 enum class StreamHdrType {HDR_TYPE_NONE,HDR_TYPE_HDR10,HDR_TYPE_DOLBYVISION,HDR_TYPE_HLG,HDR_TYPE_HDR10PLUS};
 struct VideoSourceSideData {
- uint64_t generation;bool plus,primary{};
+ uint64_t generation;bool plus,primary{},base{};
  uint64_t Generation()const{return generation;}
  const void* HDR10Plus()const{return plus?this:nullptr;}
+ bool HDR10BaseIsPrimary()const{return base;}
  bool HDR10PlusIsPrimary()const{return primary;}
 };
 struct VideoPicture;
@@ -42,6 +44,7 @@ struct CDataCacheCore {
  bool m_hasAVInfoChanges=false;
  struct {uint64_t informationGeneration{};} m_videoProcessingInfo;
  std::shared_ptr<const VideoSourceSideData> m_videoSourceSideData;
+ std::shared_ptr<const VideoSourceSideData> GetVideoSourceSideDataSnapshot() SNAPSHOT
  bool HasVideoHDR10PlusSource() GETTER
  bool HasVideoHDR10PlusPrimary() PRIMARY_GETTER
  uint64_t ResetVideoProcessingInfo() RESET
@@ -50,8 +53,8 @@ CDataCacheCore cache;
 struct CServiceBroker {static CDataCacheCore& GetDataCacheCore(){return cache;}};
 struct Player {
  struct{int m_videoIndex=0;}m_content;
- StreamHdrType expose(int streamId,StreamHdrType input){
-  struct {StreamHdrType hdrType;}s{input},info{};
+ StreamHdrType expose(int streamId,StreamHdrType input,int profile=0){
+  struct {StreamHdrType hdrType;struct {int dv_profile;}dovi;}s{input,{profile}},info{};
   EXPOSE
   return info.hdrType;
  }
@@ -70,13 +73,19 @@ int main(){
  cache.m_videoSourceSideData=std::make_shared<VideoSourceSideData>(6,true,true);
  assert(p.expose(0,H::HDR_TYPE_DOLBYVISION)==H::HDR_TYPE_DOLBYVISION);
  assert(!cache.HasVideoHDR10PlusSource());assert(p.expose(0,H::HDR_TYPE_HDR10)==H::HDR_TYPE_HDR10);
+ cache.m_videoSourceSideData=std::make_shared<VideoSourceSideData>(7,false,false,true);
+ assert(p.expose(0,H::HDR_TYPE_DOLBYVISION,10)==H::HDR_TYPE_HDR10);
+ assert(p.expose(1,H::HDR_TYPE_DOLBYVISION,10)==H::HDR_TYPE_DOLBYVISION);
+ assert(p.expose(0,H::HDR_TYPE_DOLBYVISION,8)==H::HDR_TYPE_DOLBYVISION);
+ cache.m_videoSourceSideData=std::make_shared<VideoSourceSideData>(6,false,false,true);
+ assert(p.expose(0,H::HDR_TYPE_DOLBYVISION,10)==H::HDR_TYPE_DOLBYVISION);
  cache.m_videoSourceSideData=std::make_shared<VideoSourceSideData>(7,false);
  assert(!cache.HasVideoHDR10PlusSource());
  cache.m_videoSourceSideData=std::make_shared<VideoSourceSideData>(7,true);
  cache.ResetVideoProcessingInfo();assert(!cache.HasVideoHDR10PlusSource());
  assert(p.expose(0,H::HDR_TYPE_HDR10)==H::HDR_TYPE_HDR10);
 }
-'''.replace('PRIMARY_GETTER', primary_getter).replace('GETTER', getter).replace('RESET', reset).replace('EXPOSE', expose)
+'''.replace('SNAPSHOT', snapshot).replace('PRIMARY_GETTER', primary_getter).replace('GETTER', getter).replace('RESET', reset).replace('EXPOSE', expose)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
             (path / 'test.cpp').write_text(code)

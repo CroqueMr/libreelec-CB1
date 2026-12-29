@@ -29,7 +29,8 @@ bool IsKodiDefaultPQ(CurveCircuit circuit) ISKODI
 using Circuit=CB1::ToneCurves::CurveCircuit;
 struct Conf {unsigned dv_profile,dv_bl_signal_compatibility_id,bl_present_flag;};
 struct Source {
-  std::string m_config;bool m_hdr10Base{},dv{},primary{},plus{};int m_rejected{};
+  std::string m_config;bool m_hdr10Base{},dv{},primary{},plus{},base{};int m_rejected{};
+  bool HDR10BaseIsPrimary()const{return base;}
   bool HasDolbyVision()const{return dv;} bool HDR10PlusIsPrimary()const{return primary;}
   bool HDR10Plus()const{return plus;}bool StaticPQBase(bool dolby) const SOURCE
   static bool Compatible(const Conf& config) CLASSIFY
@@ -127,6 +128,9 @@ int main(){
    auto& raw=draw(66,0);w.RecordNativeKodiPQ(raw);
    assert((raw.reason==0)==!dv && raw.curveAvailable==!dv);
    s.m_rejected=1;assert(!s.StaticPQBase(dv));s.m_rejected=0;
+   s.base=true;s.m_config="P10";
+   assert(s.StaticPQBase(false) && !s.StaticPQBase(true));
+   s.base=false;
    s.primary=!dv;s.m_config="P5";
    auto& bad=draw(66,0);w.RecordNativeKodiPQ(bad);assert(bad.reason==42639 && !bad.curveAvailable);
  }
