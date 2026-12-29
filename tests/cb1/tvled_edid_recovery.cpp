@@ -214,8 +214,26 @@ int main()
   timeout.Track(owner, 534, 30, good, 1000);
   timeout.FirstPresented(owner, 1010);
   assert(timeout.Begin(Cause::Committed, owner, 1100));
-  assert(timeout.Inspect(534, 31, good, true, 2901) == Result::Failed);
-  assert(!timeout.Begin(Cause::Committed, owner, 2902));
+  // The film is on the screen: a converter took 2.3 s to bring the EDID back.
+  assert(timeout.Inspect(534, 0, absent, false, 2901) == Result::Waiting);
+  assert(timeout.Inspect(534, 31, good, true, 3400) == Result::Ready);
+  // With the interrupt lost only a new probe finds it. One a second, none at the end.
+  assert(!timeout.TakeProbe(2099));
+  assert(timeout.TakeProbe(2100));
+  assert(!timeout.TakeProbe(3099));
+  assert(timeout.TakeProbe(3105));
+  assert(timeout.TakeProbe(6099));
+  assert(!timeout.TakeProbe(6100));
+  assert(timeout.Inspect(534, 31, good, true, 6100) == Result::Failed);
+  assert(!timeout.Begin(Cause::Committed, owner, 6101));
+  timeout.Finish();
+  assert(!timeout.TakeProbe(9000));
+  // A refused TEST keeps its short wait and is never probed.
+  Recovery refused;
+  refused.Track(owner, 534, 30, good, 1000);
+  assert(refused.Begin(Cause::RejectedTest, owner, 1100));
+  assert(!refused.TakeProbe(2200));
+  assert(refused.Inspect(534, 31, good, true, 2900) == Result::Failed);
 
   // #579: the same paused film loses its EDID on AVR wake, 47 minutes
   // after activation. DRM can report a zero blob or no property at all.

@@ -326,6 +326,7 @@ struct Window{
  enum class StreamHdrType{HDR_TYPE_HDR10,HDR_TYPE_HDR10PLUS,HDR_TYPE_HLG};
  struct Picture{struct{int profile=0;}doviSourceInfo;Binding doviSourceBinding;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10PLUS;}picture{{},{11,2,17}};
  unsigned m_aiPolicy=7,m_aiSelectionPolicy=7;mutable std::mutex m_dvCapabilityMutex;
+ bool waitingEdid{};bool WaitForCommittedTVLedEdid(auto&&){return waitingEdid;}
  DVBRIDGE::Caps GetDVOutputCapabilities(const Picture*,const DVBRIDGE::Preferences&)const{return caps;}
  bool Pending()const PENDING
  bool Stop(){PREFIX return false;}
@@ -1121,6 +1122,7 @@ struct Window{
  struct Picture{struct{int profile=0;}doviSourceInfo;Binding doviSourceBinding;StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;}picture{{},{7,17,1}};
  bool m_dvOrdinaryFrame=false,m_dvEndPending=false,m_dvStopPending=false;
  Context context;Context* m_dvContext=&context;
+ bool waitingEdid{};bool WaitForCommittedTVLedEdid(auto&&){return waitingEdid;}
  auto GetDVOutputCapabilities(Picture*,DVBRIDGE::Preferences){return DVBRIDGE::Caps{};}
  bool Prepare()
   SELECTION
