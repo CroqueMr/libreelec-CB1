@@ -36,9 +36,10 @@ struct OutputPreferences { OutputMode output=OutputMode::Disabled;HDR10SourceMod
                            HLGSourceMode hlgSource{};SDRSourceMode sdrSource{};};
 }
 struct Source{
- bool dv,plus,primary;std::vector<unsigned char> m_config;
+ bool dv,plus,primary;bool base{};std::vector<unsigned char> m_config;
  Source(bool declared,bool side,bool chosen):dv(declared),plus(side),primary(chosen) {if(declared)m_config.push_back(1);}
  bool HDR10PlusIsPrimary()const{return primary;}
+ bool HDR10BaseIsPrimary()const{return base;}
  bool HasDolbyVision()const{return dv;}
  bool HDR10Plus()const{return plus;}
  StreamHdrType PrimaryType(StreamHdrType stream) const BOUND
@@ -56,6 +57,8 @@ int main(){
     assert(picture.hdrType==effective && buf.curveSource==authored);
     assert(menu(&meta,picture)==authored && Resolve(buf.curveSource,prefs)==expected);
  };
+ Source av1{true,false,false};av1.base=true;
+ check(av1,S::HDR_TYPE_HDR10,S::HDR_TYPE_HDR10,Circuit::Hdr10Native);
  check({true,false,false},S::HDR_TYPE_HDR10,S::HDR_TYPE_DOLBYVISION,Circuit::DvKodiDefault);
  check({true,false,false},S::HDR_TYPE_DOLBYVISION,S::HDR_TYPE_DOLBYVISION,Circuit::DvKodiDefault);
  check({true,true,false},S::HDR_TYPE_HDR10PLUS,S::HDR_TYPE_DOLBYVISION,Circuit::DvKodiDefault);
