@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "dfd83161e9bdc552e9b649dda7e95837d2f83eca"
+    "source_revision": "d1827990bf060e6a00fd690663e3b7c52f0f540f"
   },
   "Linux": {
     "version": "7.4",
@@ -80,6 +80,6 @@
   "libbluray": {
     "version": "1.5.2",
     "modified": true,
-    "source_revision": "dfd20f2d4507ebd540988bf9bc285ceed7e82bc4"
+    "source_revision": "d43c25352fbf5fe0d36865e3473ed86b55e74b9a"
   }
 }

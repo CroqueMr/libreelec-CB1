@@ -47,6 +47,7 @@ void bd_select_stream(Library* bd,int type,unsigned number,unsigned on){
  if(type==BLURAY_AUDIO_STREAM)bd->audio=number;else {bd->subtitle=number;bd->visible=on;}}
 @NUMBER@
 struct CDVDInputStreamBluray {
+ struct {unsigned number=0;bool visible=false;} m_pendingPg;
  Library library;Library* m_bd=&library;Player player;Player* m_player=&player;
  bool m_navmode=false;int title=0;int* m_titleInfo=&title;Clip* m_clip=nullptr;int m_hold=HOLD_NONE;
  struct {int event=BD_EVENT_NONE;unsigned param=0;} m_event;
@@ -97,6 +98,9 @@ int main(){
   d.player.visible=int(visible);
   d.Event(BD_EVENT_PG_TEXTST,!visible);assert(d.player.visible==int(visible));
  }
+ d.m_hold=HOLD_HELD;d.m_pendingPg.number=2;d.SetSubtitleVisible(true);
+ assert(d.m_pendingPg.visible && d.library.visible==-1);
+ d.m_pendingPg.number=0;d.m_hold=HOLD_NONE;
  d.m_navmode=true;d.SetSubtitleVisible(true);assert(d.library.visible==1);
  d.Event(BD_EVENT_PG_TEXTST,0);assert(d.player.visible==0);
  d.Event(BD_EVENT_PG_TEXTST,1);assert(d.player.visible==1);

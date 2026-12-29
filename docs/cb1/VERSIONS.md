@@ -6,13 +6,13 @@ This table follows the current main integration. The native LibreELEC package re
 | --- | --- |
 | R2.5.0 build | CB1-R2.5.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
-| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/dfd83161e9bdc552e9b649dda7e95837d2f83eca) |
+| Kodi | [22.0 RC2](https://github.com/CroqueMr/xbmc/tree/d1827990bf060e6a00fd690663e3b7c52f0f540f) |
 | CB1 engine | 2.5 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/502c38e97898c9e5d01ae2b45ec96cbd5ab52e0b) |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
 | libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/1b092c09be53c563178856002e2bdc1b5f259100) |
-| libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/dfd20f2d4507ebd540988bf9bc285ceed7e82bc4) |
+| libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/d43c25352fbf5fe0d36865e3473ed86b55e74b9a) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
 | libva | 2.24.1 |

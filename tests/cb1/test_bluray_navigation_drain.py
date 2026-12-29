@@ -101,6 +101,9 @@ struct CDVDInputStreamBluray : CDVDInputStream {
   if(m_event.event==BD_EVENT_ERROR||m_event.event==BD_EVENT_ENCRYPTED)m_hold=HOLD_ERROR;
   m_event={};
  }
+ bool pending=false;
+ void ClearPendingSelections(){pending=false;}
+ void ApplyPendingSelections(){assert(m_hold==HOLD_DATA && fake.queue.empty());pending=false;}
  int Read(uint8_t*,int);bool PosTime(int);bool SeekChapter(int);ENextStream NextStream();
  void UserInput(bd_vk_key_e);void SkipStill();bool HoldEvent(bool sequentialRead=false);
  bool HasGivenUpReading() const;
@@ -117,7 +120,7 @@ int main() {
  assert(b.processed.empty() && "Side input must not consume the reader's navigation boundary");
  assert(b.Read(&byte,1)==0&&b.m_hold==HOLD_HELD&&b.m_event.event==BD_EVENT_PLAYITEM);
  const auto pending=b.m_event;const int calls=b.fake.calls;
- b.UserInput(2);assert(b.m_event.event==pending.event&&b.m_event.param==pending.param);
+ b.pending=true;b.UserInput(2);assert(!b.pending);assert(b.m_event.event==pending.event&&b.m_event.param==pending.param);
  assert(b.Read(&byte,1)==0&&b.fake.calls==calls);
  assert(b.NextStream()==CDVDInputStream::NEXTSTREAM_OPEN);
  assert((b.processed==std::vector<int>{BD_EVENT_PLAYITEM*10+1,BD_EVENT_DISCONTINUITY*10,
@@ -126,7 +129,7 @@ int main() {
  // Seek may be requested while a prior boundary event is still held.
  for(bool chapter:{false,true}) {
   b.processed.clear();b.m_hold=HOLD_HELD;b.m_event={BD_EVENT_PLAYITEM,3};
-  assert(chapter?b.SeekChapter(2):b.PosTime(1200));
+  b.pending=true;assert(chapter?b.SeekChapter(2):b.PosTime(1200));assert(!b.pending);
   assert(b.m_hold==HOLD_HELD&&b.processed.empty()&&b.m_event.param==3);
   assert(b.Read(&byte,1)==0);
   assert(b.NextStream()==CDVDInputStream::NEXTSTREAM_OPEN);
