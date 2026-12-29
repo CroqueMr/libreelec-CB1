@@ -55,6 +55,10 @@ struct Player{
  unsigned m_drainPending=0;std::mutex m_drainMutex;
  Queue m_messageQueue;struct{void SetLevelVQ(int){}bool IsFrameAdvance(){return false;}}m_processInfo;
  int m_outputSate=0,m_speed=1,m_syncState=IDVDStreamPlayer::SYNC_INSYNC,drains=0;
+ static constexpr int OUTPUT_DROPPED=3;
+ int m_seekDroppedPictures=0;
+ double m_seekDropBeforePts=DVD_NOPTS_VALUE;
+ bool pollAfterPreroll=false;
  bool m_paused=false,decoderReady=false;
  enum class DrainState { Idle, Draining, Complete };
  DrainState drain=DrainState::Idle;

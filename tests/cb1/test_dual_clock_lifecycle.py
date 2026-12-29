@@ -126,6 +126,7 @@ struct CDVDVideoCodecFFmpeg {
 struct CDemuxStream{};
 struct CDVDMsgDemuxerPacket{
  DemuxPacket* packet;
+ double m_seekTarget{};
  CDVDMsgDemuxerPacket(DemuxPacket* p,bool drop):packet(p){assert(!drop);}
 };
 struct Video{
@@ -133,7 +134,7 @@ struct Video{
  void SendMessage(std::shared_ptr<CDVDMsgDemuxerPacket>){++calls;}
 };
 struct CCurrentStream{
- enum{AV_SYNC_CHECK,AV_SYNC_NONE};int avsync=AV_SYNC_CHECK,packets=0;
+ enum{AV_SYNC_CHECK,AV_SYNC_NONE};int avsync=AV_SYNC_CHECK,packets=0;double startpts{};
 };
 struct CVideoPlayer{
  CCurrentStream m_CurrentVideo;Video output;Video* m_VideoPlayerVideo=&output;
