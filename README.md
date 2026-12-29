@@ -18,17 +18,10 @@ For more control, open [CB1 Studio](#cb1-studio) in a browser while the film pla
 </p>
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6"><img src="docs/cb1/images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="docs/cb1/images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6"><strong>▶ Take the Kodi tour</strong></a> · 1:12
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12
 </p>
-
-<details>
-<summary>Watch the Kodi tour on this page</summary>
-
-https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6
-
-</details>
 
 ## From the file to your screen
 
@@ -96,17 +89,10 @@ Open CB1 Studio in a browser on your local network. The film stays on the TV whi
 In Kodi, go to **Settings → Player → CB1 Studio & Remote**, enable **Activate CB1 Studio & Remote** and open the **CB1 Studio** address shown there.
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b"><img src="docs/cb1/images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><img src="docs/cb1/images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
 </p>
-
-<details>
-<summary>Watch the CB1 Studio tour on this page</summary>
-
-https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b
-
-</details>
 
 ### Video · Tune the picture for your display
 

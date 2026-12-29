@@ -16,17 +16,10 @@ With R3.0.0, you can browse your library on a redesigned home screen, control pl
 </p>
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6"><img src="images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6"><strong>▶ Take the Kodi tour</strong></a> · 1:12
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12
 </p>
-
-<details>
-<summary>Watch the Kodi tour on this page</summary>
-
-https://github.com/user-attachments/assets/3f0b2d3e-22c1-48b4-a783-c4c3a31a3db6
-
-</details>
 
 **Feedback welcome** – The Omniphony integration and the redesigned interface are new, so you may still encounter minor bugs. If something feels off, please [report it on GitHub](https://github.com/CroqueMr/libreelec-CB1/issues). Tell us which device you used, what you did and what happened. A screenshot or a Kodi log can help us reproduce the problem.
 
@@ -90,17 +83,10 @@ Try **Quick Switch → Omniphony** while playing a seekable film. Choose **Headp
 ### CB1 Studio · Picture profiles and Live Edit
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b"><img src="images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><img src="images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
 </p>
-
-<details>
-<summary>Watch the CB1 Studio tour on this page</summary>
-
-https://github.com/user-attachments/assets/dedb71f3-491d-4991-b146-aff52268359b
-
-</details>
 
 - **Desktop and mobile** – The editor opens on your profiles. Picture profiles and Omniphony have separate controls, so changing your headphones or speaker setup leaves the picture untouched.
 - **Live Edit** – Sliders keep their position and focus as Kodi responds. The playback bar shows when Live Edit is active. Use **… → Stop Live Edit** to return to the saved profile.
