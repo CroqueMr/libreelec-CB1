@@ -20,6 +20,7 @@ struct Sink {
   void Drain() { ++drained; }
   void Deinitialize() { ++closed; }
 };
+namespace Measurement { bool reserved = false; }
 struct Audio {
   std::unique_ptr<Sink> m_sink;
   bool m_hasSubmittedAudio = false;
@@ -40,6 +41,11 @@ int main() {
   audio.m_hasSubmittedAudio = true;
   audio.CloseSink(false);
   assert(drained == 1 && closed == 3 && !audio.m_hasSubmittedAudio);
+  open();
+  Measurement::reserved = true;
+  audio.m_hasSubmittedAudio = true;
+  audio.CloseSink();
+  assert(drained == 1 && closed == 4 && !audio.m_hasSubmittedAudio);
 }
 '''
         self.run_cpp(code.replace('CLOSE', body(source, 'void CActiveAESink::CloseSink(')))
@@ -55,18 +61,22 @@ int main() {
 #include <chrono>
 #include <mutex>
 #include <string>
+#include <strings.h>
 using namespace std::chrono_literals;
 constexpr int AE_FMT_RAW=1,AE_FMT_INVALID=-1,MODE_RAW=1,MODE_TRANSCODE=2,LOGERROR=0;
 struct AEAudioFormat {int m_dataFormat=0;};
-namespace AE{enum class SinkMode{Unknown,PCM,Passthrough,Transcoded};struct SinkInfo{AEAudioFormat format;SinkMode mode=SinkMode::Unknown;};}
+namespace AE{enum class SinkMode{Unknown,PCM,Passthrough,Transcoded};struct SinkInfo{AEAudioFormat format;SinkMode mode=SinkMode::Unknown;std::string device{};double cacheTotal{};};}
 struct CLog {template<class... T>static void Log(T...){}};
 struct AESinkDevice{std::string driver="ALSA",name="HDMI";};
-struct CAESinkFactory{static AESinkDevice ParseDevice(const std::string&){return {};}};
+namespace StringUtils {bool EqualsNoCase(const std::string& lhs,const char* rhs){return !strcasecmp(lhs.c_str(),rhs);}}
+bool IsDefaultDevice(const AESinkDevice& device) DEFAULT_DEVICE
+struct CAESinkFactory{static AESinkDevice ParseDevice(const std::string& name){return {"ALSA",name};}};
 struct CEngineStats{std::mutex m_lock;AEAudioFormat m_sinkFormat;AE::SinkMode m_sinkMode=AE::SinkMode::Unknown;
- void SetCurrentSinkFormat(const AEAudioFormat& SinkFormat,AE::SinkMode mode=AE::SinkMode::Unknown) SET
+ std::string m_sinkDevice;double m_sinkCacheTotal{};
+ void SetCurrentSinkFormat(const AEAudioFormat& SinkFormat,AE::SinkMode mode=AE::SinkMode::Unknown,const std::string& device={}) SET
  AE::SinkInfo GetCurrentSinkInfo() GET
  void InvalidateCurrentSinkInfo() INVALID
- void SetSinkCacheTotal(double){}void SetSinkLatency(double){}void SetSinkNeedIec(bool){}
+ void SetSinkCacheTotal(double total){m_sinkCacheTotal=total;}void SetSinkLatency(double){}void SetSinkNeedIec(bool){}
 };
 struct SinkConfig{AEAudioFormat format;CEngineStats* stats;std::string* device;};
 struct SinkReply{AEAudioFormat format;std::string* device=nullptr;bool hasVolume=false;double cacheTotal=0,latency=0;};
@@ -90,6 +100,11 @@ int main(){
  auto& port=engine.m_sink.m_controlPort;
  AE::SinkInfo report;
  const auto success=[&]{port.timeout=false;port.reply.signal=CSinkControlProtocol::ACC;port.reply.data=&data;assert(engine.InitSink());assert(engine.GetCurrentSinkInfo(report));assert(report.mode==AE::SinkMode::Passthrough);};
+ std::string device="HDMI";
+ data.device=&device;data.cacheTotal=0.25;
+ success();assert(report.device==device && report.cacheTotal==0.25);
+ device="Default";success();assert(report.device.empty());
+ data.device=nullptr;
  success();engine.UnconfigureSink();assert(!engine.GetCurrentSinkInfo(report));
  success();port.reply.signal=-1;assert(!engine.InitSink());assert(!engine.GetCurrentSinkInfo(report));
  success();port.timeout=true;assert(!engine.InitSink());assert(!engine.GetCurrentSinkInfo(report));
@@ -102,6 +117,7 @@ int main(){
         for token, signature in [(' SET','void CEngineStats::SetCurrentSinkFormat('),
                                  (' GET','AE::SinkInfo CEngineStats::GetCurrentSinkInfo('),
                                  (' INVALID','void CEngineStats::InvalidateCurrentSinkInfo('),
+                                 (' DEFAULT_DEVICE','bool IsDefaultDevice('),
                                  (' INIT','bool CActiveAE::InitSink('),
                                  (' UNCONFIGURE','void CActiveAE::UnconfigureSink('),
                                  (' SNAPSHOT','bool CActiveAE::GetCurrentSinkInfo(')]:

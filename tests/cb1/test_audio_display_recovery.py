@@ -41,6 +41,7 @@ struct DVDAudioFrame {
  const unsigned char* bytes=nullptr;
 };
 struct Codec {
+ bool IsOmniphony() const { return false; }
  int reads=0;bool empty=false,passthrough=false;int channels=2;
  std::vector<unsigned char> storage{0x01,0x10,0x20,0x7f};
  void AddData() {storage.assign({0xde,0xad,0xbe,0xef});}
@@ -76,7 +77,7 @@ struct ProcessInfo {
 struct Clock {double ErrorAdjust(double,const char*) {return 0;}double GetClock() {return 0;}};
 struct SStartMsg {int player;double cachetotal,cachetime,timestamp;};
 struct CDVDMsg {enum {PLAYER_STARTED,PLAYER_AVCHANGE};explicit CDVDMsg(int) {}};
-struct CDVDMsgAudioCodecChange : CDVDMsg {int m_hints=0;std::unique_ptr<Codec> m_codec;
+struct CDVDMsgAudioCodecChange : CDVDMsg {int m_hints=0;std::unique_ptr<Codec> m_codec, m_fallback;
  CDVDMsgAudioCodecChange():CDVDMsg(0),m_codec(std::make_unique<Codec>()) {}};
 template<class T> struct CDVDMsgType : CDVDMsg {CDVDMsgType(int n,T) : CDVDMsg(n) {}};
 struct Parent {int messages=0;template<class T>void Put(T) {++messages;}};
@@ -93,9 +94,10 @@ struct CVideoPlayerAudio {
  bool m_displayReset=true,m_stalled=true,m_paused=false,m_hasAudioTimestamp=false;double m_audioClock=0;
  Clock clock;Clock* m_pClock=&clock;Parent m_messageParent;
  DVDAudioFrame* watched=nullptr;std::unique_ptr<Codec> replacement;
- void OpenStream(int,std::unique_ptr<Codec> next) {
+ void OpenStream(int,std::unique_ptr<Codec> next,std::unique_ptr<Codec> fallback) {
    assert(watched && watched->nb_frames==0 && watched->framesOut==0);
    codec.storage.clear();codec.storage.shrink_to_fit();
+   assert(!fallback);
    replacement=std::move(next);m_pAudioCodec=replacement.get();}
  std::pair<int,std::chrono::milliseconds> Poll(DVDAudioFrame& audioframe,bool onlyPrioMsgs) {
    SCHEDULING
@@ -105,6 +107,7 @@ struct CVideoPlayerAudio {
  int lastDialnorm=-1;
  void PublishDialnorm(const AE::DialnormReport& report) {lastDialnorm=report.level;}
  void SetSyncType(bool) {}
+ void SignalStarted(const DVDAudioFrame& audioframe) STARTED_IMPL
  bool ProcessDecoderOutput(DVDAudioFrame& audioframe) BODY
 };
 int main(int argc,char** argv) {
@@ -164,7 +167,7 @@ int main(int argc,char** argv) {
  CVideoPlayerAudio empty;DVDAudioFrame none;empty.codec.empty=true;
  assert(!empty.ProcessDecoderOutput(none) && empty.m_audioSink.creates==0);
 }
-'''.replace('BODY', code).replace('SCHEDULING', scheduling).replace('STREAM_CHANGE', stream_change)
+'''.replace('STARTED_IMPL', body(source, 'void CVideoPlayerAudio::SignalStarted(')).replace('BODY', code).replace('SCHEDULING', scheduling).replace('STREAM_CHANGE', stream_change)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)

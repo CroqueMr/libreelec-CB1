@@ -22,12 +22,22 @@ class IndependentUpscalerContract(unittest.TestCase):
         tabs = root.find(".//include[@name='CB1PlaybackModeLayout']//control[@id='9110']")
         upscalers = [tab for tab in tabs.findall(".//include[@content='CB1PlaybackTab']")
                      if tab.find("param[@name='label']").get("value") == "$LOCALIZE[41518]"]
-        self.assertEqual(len(upscalers), 2)
+        self.assertEqual(len(upscalers), 4)
+        layouts = []
+        for group in tabs.findall("control"):
+            children = group.findall("include[@content='CB1PlaybackTab']")
+            if not any(child in upscalers for child in children):
+                continue
+            labels = {child.find("param[@name='label']").get("value") for child in children}
+            layouts.append(("Omniphony" in labels, "$LOCALIZE[42750]" in labels))
+            self.assertEqual(sum(int(child.find("param[@name='width']").get("value"))
+                                 for child in children), int(tabs.findtext("width")))
+        self.assertCountEqual(layouts, [(False, False), (False, True), (True, False), (True, True)])
         for tab in upscalers:
             self.assertIn("CB1.SwitchUpscalers", tab.find("param[@name='active']").get("value"))
         underline = root.find(".//include[@name='CB1PlaybackTab']//control[@type='image']")
         self.assertEqual(underline.findtext("visible"), "$PARAM[active]")
-        self.assertEqual(underline.find("texture").get("colordiffuse"), "FF65E18D")
+        self.assertEqual(underline.find("texture").get("colordiffuse"), "CB1Accent")
 
     def test_renderer_selection_not_circuit_conditioned(self):
         source = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()

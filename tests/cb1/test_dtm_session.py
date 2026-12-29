@@ -56,6 +56,22 @@ struct CGUIDialogBoxBase {
 struct CGUIDialogSelect : CGUIDialogBoxBase {
   std::unique_ptr<Items> m_vecList{std::make_unique<Items>()}, m_cb1OtherItems;
   struct { int row{}; int GetSelectedItem() const { return row; } } m_viewControl;
+  std::unique_ptr<Items> m_audioCircuits;
+  int m_audioFocus{};
+  bool audioAvailable{};
+  int audioRefreshes{};
+  void ShowPlaybackAudio(bool show) {
+    if (show) {
+      m_audioFocus = m_viewControl.row;
+      m_audioCircuits = std::move(m_vecList);
+      m_vecList = std::make_unique<Items>();
+      m_viewControl.row = 0;
+    } else {
+      m_vecList = std::move(m_audioCircuits);
+      m_viewControl.row = m_audioFocus;
+    }
+  }
+  void RefreshPlaybackAudio() { ++audioRefreshes; }
   int m_cb1OtherFocus{}, m_playbackFocus{-1};
   bool m_bConfirmed{}, closed{}, profilesVisible{}, m_cb1ShowingUpscalers{};
   bool HasPlaybackUpscalers() const { return bool(m_cb1OtherItems); }
@@ -70,7 +86,7 @@ struct CGUIDialogSelect : CGUIDialogBoxBase {
   std::function<int()> m_playbackReceipt;
   std::function<bool(Items&)> m_playbackRefresh;
   Property GetProperty(std::string_view key) const {
-    return {key == "CB1.PlaybackModes" || (key == "CB1.SwitchProfiles" && profilesVisible)};
+    return {key == "CB1.PlaybackModes" || (key == "CB1.SwitchHasAudio" && audioAvailable) || (key == "CB1.SwitchProfiles" && profilesVisible)};
   }
   void SetProperty(std::string_view key, bool value) {
     assert(key == "CB1.SwitchProfiles");
@@ -108,6 +124,15 @@ int main()
     if (!moveFocus)
       assert(menu.m_playbackFocus == 0 && menu.m_playbackPage == QuickSwitchPage::Curves);
   }
+  CGUIDialogSelect audio;
+  audio.audioAvailable = true;
+  audio.m_viewControl.row = 1;
+  audio.m_vecList->rows[1].available = true;
+  assert(audio.OnAction({ACTION_MOVE_LEFT}) && audio.m_audioCircuits);
+  audio.FrameMove();
+  assert(audio.audioRefreshes == 1 && audio.profilesVisible);
+  assert(audio.OnAction({ACTION_MOVE_RIGHT}) && !audio.m_audioCircuits);
+  assert(audio.m_viewControl.row == 1 && audio.CanSwitchPlaybackProfiles());
   CGUIDialogSelect rejected;
   rejected.m_playbackRefresh = [](Items&) { return false; };
   assert(!rejected.OnAction({ACTION_MOVE_RIGHT}));

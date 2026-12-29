@@ -96,9 +96,9 @@ using CB1::ToneCurves::QuickSwitchPage;
 struct Settings {
  std::map<std::string,int> ints;std::map<std::string,double> numbers;
  unsigned writes=0,saves=0;std::string fail;
- int GetInt(const char* key){return ints[key];}
+ int GetInt(const char* key)const{return ints.contains(key)?ints.at(key):0;}
  double GetNumber(const char* key){return numbers[key];}
- bool GetBool(const char* key){return ints[key];}
+ bool GetBool(const char* key)const{return GetInt(key)!=0;}
  bool SetInt(const char* key,int value){++writes;if(fail==key)return false;ints[key]=value;return true;}
  bool saveOk=true;
  bool Save(){++saves;return saveOk;}
@@ -137,6 +137,7 @@ struct CGUIDialogSelect {
  void SetProperty(const char*,CVariant){}
  void Open(){if(stale)++KODI::VIDEO::UPSCALER::token;if(upscalers && selectUpscaler)selectUpscaler(method);}
  void Close(bool){}
+ void OpenOnPlaybackAudio(bool open){assert(!open);}
  void OpenOnPlaybackUpscalers(bool open){if(open)upscalers=true;}
  bool HasPlaybackUpscalers()const{return bool(selectUpscaler);}
  void SetPlaybackRefresh(std::function<bool(CFileItemList&)>){}
