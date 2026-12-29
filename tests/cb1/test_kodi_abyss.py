@@ -1504,7 +1504,7 @@ class AbyssTests(unittest.TestCase):
         includes = ET.parse(self.skin / "xml/Includes.xml")
         for name in ("AbyssShelfList", "AbyssPictureStrip", "AbyssNoFavourites"):
             layer = includes.find(f"include[@name='{name}']//texture[.='{texture}']")
-            self.assertEqual(layer.get("colordiffuse"), "FFCFCFCF")
+            self.assertEqual(layer.get("colordiffuse"), "FFB0B0B0")
         transparent = includes.find("variable[@name='AbyssGlassRight']/value")
         self.assertEqual(transparent.text, "00FFFFFF")
         self.assertIn("Window.IsActive(music)", transparent.get("condition"))
@@ -1515,7 +1515,7 @@ class AbyssTests(unittest.TestCase):
             layers = xml.findall(f".//control[texture='{texture}']")
             self.assertEqual(len(layers), int(name in ("MyVideoNav", "Custom_1126_Shows")), name)
             for layer in layers:
-                self.assertEqual(layer.find("texture").get("colordiffuse"), "FFCFCFCF")
+                self.assertEqual(layer.find("texture").get("colordiffuse"), "FFB0B0B0")
                 self.assertEqual([layer.findtext(key) for key in ("left", "top", "width", "height")],
                                  ["0", "0", "1920", "1080"])
 
@@ -1543,7 +1543,7 @@ class AbyssTests(unittest.TestCase):
             out = Path(folder) / "rail.png"
             for name in ("Ink", "Frost", "Altair", "Vert", "Boreal"):
                 with Image.open(self.skin / f"media/abyss/lueur-{name}.jpg") as img:
-                    page = img.resize((1920, 1080), Image.Resampling.BILINEAR).point(lambda c: c * .81)
+                    page = img.resize((1920, 1080), Image.Resampling.BILINEAR).point(lambda c: c * .69)
                 blurred = page.filter(ImageFilter.GaussianBlur(16))
                 for kind, tools in (("sheet", glass["SHOW_TOOLS"]), ("video", glass["VIDEO_TOOLS"])):
                     panel = glass["page_backdrop"](name, kind)
