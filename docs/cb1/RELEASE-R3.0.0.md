@@ -34,7 +34,7 @@ With R3.0.0, you can browse your library on a redesigned home screen, control pl
   <img src="images/r3/themes.gif" alt="Ink, Slate, Altair, Frost and Boreal on Kodi, CB1 Studio and CB1 Remote" width="1200">
 </p>
 
-<p align="center"><a href="https://croquemr.github.io/CB1-Gallery/"><strong>Compare themes and interfaces in 530 screenshots</strong></a><br><sub>Kodi · CB1 Studio · CB1 Remote</sub></p>
+<p align="center"><a href="https://croquemr.github.io/CB1-Gallery/"><strong>Compare themes and interfaces in 535 screenshots</strong></a><br><sub>Kodi · CB1 Studio · CB1 Remote</sub></p>
 
 - **Playback controls** – Jump directly to Player Info, Quick Switch, Signal Analyzer or Omniphony. When you seek, a compact indicator shows how far you moved. Interface sounds are off by default on Generic x86-64.
 - **Player Info** – Three columns show the source, the active circuit and profile, and the video and audio output.

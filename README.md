@@ -78,7 +78,7 @@ Choose **Ink**, **Slate**, **Altair**, **Frost** or **Boreal** in Kodi under **S
 
 ![The Kodi movie gallery, CB1 Studio with dynamic tone mapping on a tablet and CB1 Remote on a phone in all five themes](docs/cb1/images/r3/themes.gif)
 
-<p align="center"><a href="https://croquemr.github.io/CB1-Gallery/"><strong>Compare themes and interfaces in 530 screenshots</strong></a><br><sub>Kodi · CB1 Studio · CB1 Remote</sub></p>
+<p align="center"><a href="https://croquemr.github.io/CB1-Gallery/"><strong>Compare themes and interfaces in 535 screenshots</strong></a><br><sub>Kodi · CB1 Studio · CB1 Remote</sub></p>
 
 [CB1 Abyss Skin for Kodi](https://github.com/CroqueMr/CB1-Abyss-Skin) shares the five themes with LibreELEC × CB1. The built-in edition adds player controls for CB1 and [Omniphony](https://github.com/CroqueMr/Omniphony).
 
