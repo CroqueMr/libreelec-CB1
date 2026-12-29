@@ -12,6 +12,12 @@ ROOT = Path(__file__).resolve().parents[2]
 MEDIA = ROOT / 'projects/Generic/filesystem/usr/share/kodi/media'
 
 
+PALETTES = {
+    key: {node.get("name"): node.text for node in ET.parse(MEDIA / "cb1" / f"{key}.xml").iter("color")}
+    for key in ("Vert", "Ink", "Altair", "Frost", "Boreal")
+}
+
+
 class QuickSwitchResources(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("KODI_NATIVE_SOURCE_TREE"), "Set patched Kodi source tree")
     def test_video_settings_button_reuses_quick_switch_title(self):
@@ -36,7 +42,7 @@ class QuickSwitchResources(unittest.TestCase):
         switch = background.find('texture')
         texture = analyzer.find('texture')
         self.assertEqual((texture.text, texture.attrib), (switch.text, switch.attrib))
-        self.assertIsNone(texture.get('colordiffuse'))
+        self.assertEqual(texture.get('colordiffuse'), 'FFCCCCCC')
         self.assertEqual(tuple(int(analyzer.findtext(key)) for key in ('left', 'top', 'width', 'height')),
                          (32, 780, 1856, 276))
 
@@ -44,7 +50,7 @@ class QuickSwitchResources(unittest.TestCase):
         layout = ET.parse(MEDIA / 'cb1/IncludesDVProcessInfo.xml')
         panel = layout.find("./include[@name='CB1PlaybackModeLayout']/control[@id='9100']")
         icon = panel.find("control[texture='special://xbmc/media/cb1-switch-icon.png']")
-        self.assertEqual(icon.find('texture').get('colordiffuse'), 'FF72E79D')
+        self.assertEqual(icon.find('texture').get('colordiffuse'), 'CB1Tool')
         title = panel.find("control[@id='1']")
         cancel = panel.find("control[@type='button'][@id='7']")
         for first, second in ((icon, title), (title, cancel)):
@@ -75,7 +81,7 @@ class QuickSwitchResources(unittest.TestCase):
         tabs = panel.find("control[@id='9110']")
         self.assertIsNotNone(tabs)
         self.assertEqual(tabs.findtext('visible'),
-                         'String.IsEqual(Window.Property(CB1.SwitchTabs),true) + [String.IsEqual(Window.Property(CB1.SwitchProfiles),true) | String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true)]')
+                         'String.IsEqual(Window.Property(CB1.SwitchTabs),true) + [String.IsEqual(Window.Property(CB1.SwitchProfiles),true) | String.IsEqual(Window.Property(CB1.SwitchHasUpscalers),true) | String.IsEqual(Window.Property(CB1.SwitchHasAudio),true)]')
         tabs_left = int(tabs.findtext('left'))
         tabs_width = int(tabs.findtext('width'))
         self.assertEqual(2 * tabs_left + tabs_width, int(panel.findtext('width')))
@@ -94,6 +100,16 @@ class QuickSwitchResources(unittest.TestCase):
             (enabled + ' + !' + has_upscalers, ['$LOCALIZE[41519]', '$LOCALIZE[42750]'],
              ['!' + profile, profile]),
         ]
+        has_audio = 'String.IsEqual(Window.Property(CB1.SwitchHasAudio),true)'
+        audio = 'String.IsEqual(Window.Property(CB1.SwitchAudio),true)'
+        original = cases
+        cases = [('!' + has_audio + ' + ' + gate, names, focus)
+                 for gate, names, focus in original]
+        for gate, names, focus in original + [
+                ('!' + enabled + ' + !' + has_upscalers, ['$LOCALIZE[41519]'], [''])]:
+            cases.append((has_audio + ' + ' + gate, names + ['Omniphony'],
+                          ['!' + audio + ' + !' + upscale + ' + !' + profile] + focus[1:] + [audio]))
+        self.assertEqual(len(tabs.findall("control")), len(cases))
         for gate, expected, focus in cases:
             calls = tabs.findall(f"control[visible='{gate}']/include[@content='CB1PlaybackTab']")
             params = [{p.attrib['name']: p.attrib['value'] for p in call.findall('param')} for call in calls]
@@ -110,7 +126,7 @@ class QuickSwitchResources(unittest.TestCase):
         underline = entry.find("control[@type='image']")
         self.assertEqual(underline.findtext('height'), '2')
         self.assertEqual(underline.findtext('visible'), '$PARAM[active]')
-        self.assertEqual(underline.find('texture').get('colordiffuse'), 'FF65E18D')
+        self.assertEqual(underline.find('texture').get('colordiffuse'), 'CB1Accent')
         labels = entry.findall("control[@type='label']")
         self.assertEqual([label.findtext('visible') for label in labels],
                          ['$PARAM[active]', '![$PARAM[active]]'])
@@ -162,7 +178,7 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertEqual(background.findtext('width'), footer_group.findtext('width'))
         self.assertEqual(background.findtext('height'), footer_group.findtext('height'))
         self.assertEqual(background.findtext('texture'), 'special://xbmc/media/cb1-chip.png')
-        self.assertEqual(background.find('texture').get('colordiffuse'), 'FF111B1C')
+        self.assertEqual(background.find('texture').get('colordiffuse'), 'CB1Base')
         footer = footer_group.find("control[@id='9102']")
         self.assertEqual(footer.get('type'), 'label')
         row = definitions.find("./include[@name='CB1PlaybackModeRowContents']")
@@ -210,16 +226,23 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertFalse(window.findall('.//include'))
         for node in window.iter():
             if node.tag in ('texture', 'texturefocus', 'texturenofocus') and node.text:
-                self.assertTrue(node.text.startswith('special://xbmc/media/cb1-'), node.text)
-                self.assertTrue((MEDIA / node.text.removeprefix('special://xbmc/media/')).is_file())
+                self.assertTrue(node.text.startswith(('special://xbmc/media/cb1-',
+                    'special://xbmc/media/cb1/$INFO[System.CB1Palette]/')), node.text)
+                asset = node.text.removeprefix('special://xbmc/media/')
+                for key in PALETTES:
+                    path = MEDIA / asset.replace('$INFO[System.CB1Palette]', key)
+                    self.assertTrue(path.is_file() and path.resolve().is_relative_to(MEDIA.resolve()), path)
             if node.tag == 'font':
                 self.assertTrue((node.text or '').startswith('CB1.'), node.text)
             if node.tag in ('textcolor', 'colordiffuse', 'shadowcolor'):
                 # Native list-label colors use container context, not row context.
                 # Per-item color therefore belongs in item-aware label markup.
-                self.assertRegex(node.text or '', '^[0-9A-Fa-f]{8}$')
+                for key, roles in PALETTES.items():
+                    self.assertRegex(roles.get(node.text, node.text) or '', '^[0-9A-Fa-f]{8}$', key)
             if 'colordiffuse' in node.attrib:
-                self.assertRegex(node.attrib['colordiffuse'], '^[0-9A-Fa-f]{8}$')
+                colour = node.attrib['colordiffuse']
+                for key, roles in PALETTES.items():
+                    self.assertRegex(roles.get(colour, colour), '^[0-9A-Fa-f]{8}$', key)
         self.assertRegex(window.findtext('depth', ''), r'^\d+(?:\.\d+)?$')
         for kind in ('itemlayout','focusedlayout'):
             label=window.find('.//'+kind+"/control[@type='label']/label")
@@ -320,19 +343,27 @@ struct Dialog {
 enum class CurveCircuit { DvToLldv, DvToHdr10, Hdr10PlusKodiDefault, DvKodiDefault, Hdr10PlusNative, DvToHdr10Plus };
 auto MenuCurve(const auto& choice){return choice.circuit;}
 bool adaptiveAvailable(CurveCircuit){return false;}
-bool CurveCircuitAvailable(CurveCircuit){return false;}
+bool CurveCircuitAvailable(CurveCircuit){return true;}
+bool preset=false;
+bool PresetOnly(CurveCircuit){return preset;}
+int ReadCurveTarget(CurveCircuit,int,bool){return 1;}
+struct Profile {int route; bool supports, fits;};
+bool FitsMenuProfile(CurveCircuit,const Profile& p,int){return p.fits;}
 bool ManagedOnly(CurveCircuit){return false;}
 bool CircuitPresented(CurveCircuit,const auto&){return false;}
-double CurveTarget(CurveCircuit,int){assert(false);return 0;}
+double CurveTarget(CurveCircuit,int){return 1000;}
 namespace CB1::ToneCurves {
 constexpr bool AdaptivePresetLab=false;
 bool IsKodiDefaultPQ(CurveCircuit c){return c==CurveCircuit::Hdr10PlusKodiDefault||c==CurveCircuit::DvKodiDefault;}
 struct Description {int route;};
-const Description* Describe(CurveCircuit){assert(false);return nullptr;}
-bool ValidTarget(int,double){assert(false);return false;}
+const Description* Describe(CurveCircuit){static const Description d{3};return &d;}
+bool ValidTarget(int,double value){return value>0;}
+bool SupportsProcessing(CurveCircuit,const Profile& p){return p.supports;}
 }
 int main(){
  Dialog d;auto* dialog=&d;
+ bool profilesEnabled=true;
+ struct {std::vector<Profile> curves;} menuProfiles;
  const bool settingsMenu=false, cb1Active=true, recommendMaster=false, recommendLldv=false, sdrSource=false;
  const int current=2,nativeSource=0,video=0,preferences=0;
  struct {int label,output;std::optional<CurveCircuit> circuit{};bool adaptive{};} choices[]{{10,0},{11,0},{12,0}};
@@ -346,11 +377,23 @@ int main(){
  assert(d.items.size()==3);
  assert(d.items[0].GetProperty("CB1.TextColor").text=="FFF2F5F6");
  assert(d.items[1].GetProperty("CB1.TextColor").text=="FFBEC7CB");
- assert(d.items[2].GetProperty("CB1.TextColor").text=="FF65E18D");
+ assert(d.items[2].GetProperty("CB1.TextColor").text=="CB1Accent");
  assert(d.items[0].GetProperty("CB1.SwitchStatus").text.empty());
  assert(d.items[1].GetProperty("CB1.SwitchStatus").text=="40851");
  assert(d.items[2].GetProperty("CB1.SwitchStatus").text=="40878");
  assert(d.items[1].GetProperty("disabled").asBoolean());
+ choices[0].circuit=CurveCircuit::DvToLldv;
+ const auto has=[&]{return makeRow(options[0],presented).GetProperty("CB1.HasCurves").asBoolean();};
+ assert(!has());
+ menuProfiles.curves={{2,true,true},{3,false,true},{3,true,false}};
+ assert(!has());
+ menuProfiles.curves.push_back({3,true,true});
+ assert(has());
+ profilesEnabled=false;
+ assert(!has());
+ profilesEnabled=true;
+ preset=true;
+ assert(!has());
 }
 '''.replace('OWNER', owner)
         with tempfile.TemporaryDirectory() as tmp:

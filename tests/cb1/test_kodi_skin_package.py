@@ -1,6 +1,8 @@
 """Exercise native recipe cache invalidation and whole-skin installation."""
 from pathlib import Path
+import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 import tempfile
 import unittest
 
@@ -8,6 +10,19 @@ REPO=Path(__file__).resolve().parents[2]
 
 
 class KodiSkinPackage(unittest.TestCase):
+    def test_generic_navigation_sounds_default_off(self):
+        kodi = REPO / "packages/mediacenter/kodi"
+        settings = ET.fromstring(subprocess.check_output([
+            "python3", kodi / "scripts/xml_merge.py", kodi / "config/appliance.xml",
+            kodi / "config/appliance-gbm-generic.xml", REPO / "projects/Generic/kodi/appliance.xml"
+        ]))
+        audio = settings.find("./section[@id='system']/category[@id='audio']")
+        mode, = audio.findall("./group[@id='2']/setting[@id='audiooutput.guisoundmode']")
+        self.assertEqual("0", mode.findtext("default"))
+        self.assertIsNone(mode.find("visible"))
+        self.assertIsNone(audio.find(".//setting[@id='audiooutput.guisoundvolume']"))
+        self.assertIsNotNone(audio.find("./group[@id='1']/setting[@id='audiooutput.volumesteps']"))
+
     def test_kodi_skin_consumer_tracks_its_parent_inputs(self):
         functions=(REPO/'config/functions').read_text(encoding='utf-8')
         build=(REPO/'scripts/build').read_text(encoding='utf-8')
@@ -19,15 +34,19 @@ class KodiSkinPackage(unittest.TestCase):
         guard=build[start:build.index('\n${SCRIPTS}/unpack',start)]
         start=build.rindex('PKG_DEEPHASH=$(calculate_stamp)')
         stamp=build[start:build.index('\npkg_lock_status',start)]
-        recipe=(REPO/'packages/mediacenter/kodi-theme-Estuary/package.mk').read_text(encoding='utf-8')
+        theme=REPO/'packages/mediacenter/kodi-theme-Estuary'
         cases=['project-patch','device-patch','project-create','device-create',
                'project-versioned','device-versioned','parent-package','project-package',
                'unrelated-package','without-device','unchanged']
         for case in cases:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
                 root=Path(temporary)
-                pkg=root/'packages/mediacenter/kodi-theme-Estuary';pkg.mkdir(parents=True)
-                (pkg/'package.mk').write_text(recipe,encoding='utf-8')
+                pkg=root/'packages/mediacenter/kodi-theme-Estuary'
+                shutil.copytree(theme,pkg)
+                colors = Path("projects/Generic/filesystem/usr/share/kodi/media/cb1")
+                (root/colors).mkdir(parents=True)
+                for name in ("Ink", "Vert", "Altair", "Frost", "Boreal"):
+                    shutil.copy(REPO/colors/(name+".xml"), root/colors)
                 parent=root/'packages/mediacenter/kodi';parent.mkdir()
                 (parent/'package.mk').write_text('parent package inputs\n')
                 project=root/'projects/Generic/patches/kodi';project.mkdir(parents=True)
@@ -45,12 +64,79 @@ class KodiSkinPackage(unittest.TestCase):
                 producer=root/'producer/.noinstall/skin.estuary';(producer/'xml').mkdir(parents=True)
                 (producer/'xml/layout.xml').write_text('<theme revision="old"/>')
                 (producer/'second-asset').write_text('old asset')
+                # Exercise the actual assembly step with a minimal native layout.
+                (producer/'playlists').mkdir()
+                (producer/'playlists/inprogress_movies.xsp').write_text(
+                    '<smartplaylist type="movies"><name>Resume</name><rule field="inprogress" operator="true"/></smartplaylist>')
+                native = {
+                    "SkinSettings": '<window><controls>'
+                                    + ''.join(f'<control type="button" id="{cid}"/>' for cid in (701,702,703,704,705,706,707,708,605,623,624))
+                                    + '</controls></window>',
+                    "Timers": "<timers/>",
+                    "DialogButtonMenu": '<window><controls><control id="9000"><content/></control></controls></window>',
+                    "Custom_1107_SearchDialog": '<window><controls><control id="9000"><content/></control></controls></window>',
+                    "Font": "<fonts><fontset/></fonts>",
+                    "Includes": '<includes><include name="DefaultDialogSelectLayout"><control>'
+                                '<include content="DialogBackgroundCommons"/>'
+                                '<control type="image"/><control type="label"><visible>true</visible></control>'
+                                '<control id="9001"><control id="9010"/></control><control id="61"/>'
+                                '<control id="3"><include><param name="fontcolor"/></include></control>'
+                                '<control id="6"><itemlayout/><focusedlayout/></control></control></include>'
+                                '<include name="DialogBackgroundCommons"><include content="DialogBackground"/></include>'
+                                '<include name="DialogBackground"><control>'
+                                '<control type="image"><texture/></control>'
+                                '<control type="image"><bottom/><texture/></control>'
+                                '<control type="label"/><control type="radiobutton"><texturefocus/></control>'
+                                '<control type="button"><visible>Skin.HasSetting(touchmode)</visible>'
+                                '<texturefocus/></control>'
+                                '</control></include></includes>',
+                    "MyVideoNav": '<window><views>50,51</views><controls><control><include>View_50_List</include>'
+                                  '<include>View_51_Poster</include><control><include>MediaMenuCommon</include>'
+                                  '<control id="9000"><top>0</top></control></control></control></controls></window>',
+                    "MusicVisualisation": '<window><controls><control><bottom>0</bottom><height>300</height>'
+                                          '</control></controls></window>',
+                    "MusicOSD": '<window><controls><control id="200"><bottom>0</bottom><control type="label"/>'
+                                '<control id="201"><itemgap>8</itemgap><left>0</left><width>456</width></control>'
+                                '<control id="202"><itemgap>8</itemgap><right>0</right><width>456</width></control>'
+                                '</control></controls></window>',
+                    "MyPVRGuide": '<window><controls><control><control><control><control id="63">'
+                                  '<include><param name="control_id" value="50"/></include></control>'
+                                  '</control><control/></control></control></controls></window>',
+                    "DialogVideoInfo": '<window><controls><control type="group"><control id="138"/><control type="grouplist" id="4000"><left/><top/><height/><onleft/><onright/><onup/><ondown/></control><control id="5000"><content/></control></control></controls></window>',
+                    "Includes_MediaMenu": '<includes><include name="MediaMenuItemsCommon"><texturefocus/><alttexturefocus/></include></includes>',
+                    "DialogSelect": '<window><controls><include condition="true">DefaultDialogSelectLayout</include></controls></window>',
+                    "DialogSeekBar": "<window><controls/></window>",
+                    "VideoOSD": '<window><controls><control><control id="200"/><control id="6000"><top>60</top>'
+                                  '<control type="button" id="87"><onleft>StepBack</onleft>'
+                                  '<onright condition="!Player.Paused">StepForward</onright>'
+                                  '<onright condition="Player.Paused">PlayerControl(FrameAdvance(1))</onright></control></control>'
+                                + ''.join(f'<control id="{i}"/>' for i in [600,601,603,606,607,804,*range(70040,70049)])
+                                + '<control id="608" type="radiobutton"><width>76</width><height>76</height>'
+                                  '<radiowidth>74</radiowidth><radioheight>74</radioheight><radioposx>1</radioposx><radioposy>0</radioposy>'
+                                  '<animation center="38,38">Focus</animation><texturenofocus/></control>'
+                                + '</control></controls></window>',
+                    "LoginScreen": '<window><controls><control id="52"><top/><focusposition/></control>'
+                                   '<control id="20"><height/><bottom/><width/></control></controls></window>',
+                    "SettingsProfile": '<window><controls><control type="group"><control id="2"/>'
+                                       '<control id="9001"/></control><control type="group">'
+                                       '<include content="ContentPanel"/><control id="9000"/></control></controls></window>',
+                    "DialogKeyboard": '<window><controls><control>'
+                                      + '<control type="image"><texture/></control>' * 4
+                                      + '<control id="311"><centerleft/></control><control id="312"/>'
+                                      '<control id="78500"/><control id="95200"/>'
+                                      '<control id="9010"><itemlayout/><focusedlayout/></control>'
+                                      '</control></controls></window>',
+                    "DialogPlayerProcessInfo": "<window/>",
+                }
+                for name, xml in native.items():
+                    (producer/'xml'/(name+'.xml')).write_text(xml)
                 script=root/'run.sh'
                 script.write_text('''#!/bin/bash
 set -e
 ROOT="$1";cd "$ROOT"
 PROJECT_DIR="$ROOT/projects";PROJECT=Generic;DEVICE="$2"
 PKG_DIR="$ROOT/packages/mediacenter/kodi-theme-Estuary"
+PKG_BUILD="${CB1_ABYSS_SOURCE:?set CB1_ABYSS_SOURCE to the extracted Abyss source}"
 STAMPS="$ROOT/stamps";INSTALL="$ROOT/consumer";TARGET=target;BUILD_WITH_DEBUG=no
 PKG_NEED_UNPACK=
 get_pkg_directory() { printf '%s\\n' "$ROOT/packages/mediacenter/$1"; }
@@ -83,6 +169,18 @@ calculate_stamp > "$ROOT/calculated-hash"
                     (producer/'new-asset').write_text('new whole-skin member')
                 result=run();new_hash=(root/'calculated-hash').read_text()
                 consumer=root/'consumer/usr/share/kodi/addons/skin.estuary'
+                abyss=consumer.with_name("skin.abyss")
+                self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Skins")
+                self.assertEqual((consumer/'xml/layout.xml').read_bytes(), (abyss/'xml/layout.xml').read_bytes())
+                for name in ("LoginScreen", "SettingsProfile", "DialogKeyboard"):
+                    self.assertEqual((consumer/'xml'/(name+'.xml')).read_text(), native[name])
+                    self.assertNotEqual((abyss/'xml'/(name+'.xml')).read_text(), native[name])
+                panel = 'xml/DialogPlayerProcessInfo.xml'
+                self.assertEqual((consumer/panel).read_bytes(), (abyss/panel).read_bytes())
+                self.assertFalse((consumer/'sections.py').exists())
+                self.assertTrue((abyss/'sections.py').exists())
+                self.assertTrue((abyss/'xml/Custom_1127_HomeRows.xml').is_file())
+                self.assertFalse((consumer/'xml/Custom_1127_HomeRows.xml').exists())
                 self.assertEqual(old_hash!=new_hash,changed)
                 self.assertEqual('already built' in result.stdout,not changed)
                 self.assertEqual((consumer/'xml/layout.xml').read_text(),'<theme revision="new"/>' if changed else '<theme revision="old"/>')

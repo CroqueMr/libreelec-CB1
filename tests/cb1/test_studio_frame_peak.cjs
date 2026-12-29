@@ -37,3 +37,16 @@ assert.equal(liveCompatibleOption(option,'HDR → SDR'),false);
 for(const changed of [{enabled:false},{profileSwitch:false},{legacy:true}])
   assert.equal(liveCompatibleOption({...option,...changed},option.route),false);
 console.log('Frame peak graph fixtures passed');
+
+{
+  const {pausedScene}=require(process.argv[2]||'../../system/cb1-studio/studio.js');
+  const source={...frame,dynamicPeakNits:[79,1000,4]};
+  const next={...frame,profileRevision:'10',selectionRevision:5,dynamicPeakNits:[0,1000,0]};
+  const confirmed={...receipt,picture:3,revision:5,effectiveProfileRevision:'10'};
+  assert.deepEqual(pausedScene(next,source,confirmed),[79,1000,4]);
+  for(const key of ['generation','stream','picture','id'])
+    assert.equal(pausedScene(next,{...source,[key]:99},confirmed),next.dynamicPeakNits);
+  for(const scene of [[-1,1000,0],[0,4000,0],[100,1000,4],undefined])
+    assert.equal(pausedScene({...next,dynamicPeakNits:scene},source,confirmed),scene);
+  assert.equal(pausedScene(next,source,receipt),next.dynamicPeakNits);
+}

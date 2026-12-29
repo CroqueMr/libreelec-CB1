@@ -1,0 +1,833 @@
+From ea5cd87678c5321907266be0bcf4c9335bac96bb Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 08:50:40 +0100
+Subject: [PATCH] capture: use CPAL with paired ALSA availability and delay
+
+The old optimized Linux capture reported zero hardware delay even with
+a full period queued. That turned callback jitter into a discontinuity.
+Keep the input ID stable and skip ALSA plugins without an actual input.
+Request two 50 ms periods for offline recording where supported.
+Retain the continuity check, including repeated or backwards timestamps.
+---
+ Cargo.lock                            | 354 +++++++++++++-------------
+ crates/companion-cli/src/embedded.rs  |   1 +
+ crates/measurement-capture/Cargo.toml |   2 +-
+ crates/measurement-capture/src/lib.rs | 110 ++++++--
+ 4 files changed, 264 insertions(+), 203 deletions(-)
+
+diff --git a/Cargo.lock b/Cargo.lock
+index bd10dfe..1b862b2 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -59,9 +59,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "alsa"
+-version = "0.9.1"
++version = "0.11.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ed7572b7ba83a31e20d1b48970ee402d2e3e0537dcfe0a3ff4d6eb7508617d43"
++checksum = "812947049edcd670a82cd5c73c3661d2e58468577ba8489de58e1a73c04cbd5d"
+ dependencies = [
+  "alsa-sys",
+  "bitflags 2.13.2",
+@@ -71,9 +71,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "alsa-sys"
+-version = "0.3.1"
++version = "0.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "db8fee663d06c4e303404ef5f40488a53e062f89ba8bfed81f42325aafad1527"
++checksum = "ad7569085a265dd3f607ebecce7458eaab2132a84393534c95b18dcbc3f31e04"
+ dependencies = [
+  "libc",
+  "pkg-config",
+@@ -88,12 +88,12 @@ dependencies = [
+  "android-properties",
+  "bitflags 2.13.2",
+  "cc",
+- "jni 0.22.4",
++ "jni",
+  "libc",
+  "log",
+- "ndk 0.9.0",
++ "ndk",
+  "ndk-context",
+- "ndk-sys 0.6.0+11769913",
++ "ndk-sys",
+  "num_enum",
+  "thiserror 2.0.21",
+ ]
+@@ -412,12 +412,6 @@ dependencies = [
+  "shlex 2.0.1",
+ ]
+ 
+-[[package]]
+-name = "cesu8"
+-version = "1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c"
+-
+ [[package]]
+ name = "cexpr"
+ version = "0.6.0"
+@@ -654,45 +648,46 @@ dependencies = [
+ 
+ [[package]]
+ name = "coreaudio-rs"
+-version = "0.11.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "321077172d79c662f64f5071a03120748d5bb652f5231570141be24cfcd2bace"
+-dependencies = [
+- "bitflags 1.3.2",
+- "core-foundation-sys",
+- "coreaudio-sys",
+-]
+-
+-[[package]]
+-name = "coreaudio-sys"
+-version = "0.2.18"
++version = "0.14.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b9b4739a805a62757a83e5654fa3faabec0442666b263bb2287d5a8185bfd953"
++checksum = "7d5d7dca3ebcf65a035582c9ad4385371a9d9ee6537474d2a278f4e1e475bb58"
+ dependencies = [
+- "bindgen",
++ "bitflags 2.13.2",
++ "libc",
++ "objc2-audio-toolbox",
++ "objc2-core-audio",
++ "objc2-core-audio-types",
++ "objc2-core-foundation",
+ ]
+ 
+ [[package]]
+ name = "cpal"
+-version = "0.15.3"
++version = "0.18.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "873dab07c8f743075e57f524c583985fbaf745602acbe916a01539364369a779"
++checksum = "6f02e8d0327b42d3e2e4ab2119af397344eb9fc54a34bf0ddeaa1277af8681f1"
+ dependencies = [
+  "alsa",
+- "core-foundation-sys",
++ "block2 0.6.2",
+  "coreaudio-rs",
+  "dasp_sample",
+- "jni 0.21.1",
++ "jni",
+  "js-sys",
+  "libc",
+  "mach2",
+- "ndk 0.8.0",
++ "ndk",
+  "ndk-context",
+- "oboe",
+- "wasm-bindgen",
+- "wasm-bindgen-futures",
++ "num-derive",
++ "num-traits",
++ "objc2 0.6.5",
++ "objc2-audio-toolbox",
++ "objc2-avf-audio",
++ "objc2-core-audio",
++ "objc2-core-audio-types",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
+  "web-sys",
+  "windows",
++ "windows-core",
+ ]
+ 
+ [[package]]
+@@ -1486,22 +1481,6 @@ version = "1.0.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+ 
+-[[package]]
+-name = "jni"
+-version = "0.21.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97"
+-dependencies = [
+- "cesu8",
+- "cfg-if",
+- "combine",
+- "jni-sys 0.3.1",
+- "log",
+- "thiserror 1.0.69",
+- "walkdir",
+- "windows-sys 0.45.0",
+-]
+-
+ [[package]]
+ name = "jni"
+ version = "0.22.4"
+@@ -1690,12 +1669,9 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
+ 
+ [[package]]
+ name = "mach2"
+-version = "0.4.3"
++version = "0.6.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d640282b302c0bb0a2a8e0233ead9035e3bed871f0b7e81fe4a1ec829765db44"
+-dependencies = [
+- "libc",
+-]
++checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
+ 
+ [[package]]
+ name = "measurement-capture"
+@@ -1795,20 +1771,6 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
+-[[package]]
+-name = "ndk"
+-version = "0.8.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2076a31b7010b17a38c01907c45b945e8f11495ee4dd588309718901b1f7a5b7"
+-dependencies = [
+- "bitflags 2.13.2",
+- "jni-sys 0.3.1",
+- "log",
+- "ndk-sys 0.5.0+25.2.9519653",
+- "num_enum",
+- "thiserror 1.0.69",
+-]
+-
+ [[package]]
+ name = "ndk"
+ version = "0.9.0"
+@@ -1818,7 +1780,7 @@ dependencies = [
+  "bitflags 2.13.2",
+  "jni-sys 0.3.1",
+  "log",
+- "ndk-sys 0.6.0+11769913",
++ "ndk-sys",
+  "num_enum",
+  "raw-window-handle",
+  "thiserror 1.0.69",
+@@ -1830,15 +1792,6 @@ version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "27b02d87554356db9e9a873add8782d4ea6e3e58ea071a9adb9a2e8ddb884a8b"
+ 
+-[[package]]
+-name = "ndk-sys"
+-version = "0.5.0+25.2.9519653"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8c196769dd60fd4f363e11d948139556a344e79d451aeb2fa2fd040738ef7691"
+-dependencies = [
+- "jni-sys 0.3.1",
+-]
+-
+ [[package]]
+ name = "ndk-sys"
+ version = "0.6.0+11769913"
+@@ -2018,6 +1971,32 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+ ]
+ 
++[[package]]
++name = "objc2-audio-toolbox"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6948501a91121d6399b79abaa33a8aa4ea7857fe019f341b8c23ad6e81b79b08"
++dependencies = [
++ "bitflags 2.13.2",
++ "libc",
++ "objc2 0.6.5",
++ "objc2-core-audio",
++ "objc2-core-audio-types",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++]
++
++[[package]]
++name = "objc2-avf-audio"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "13a380031deed8e99db00065c45937da434ca987c034e13b87e4441f9e4090be"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2 0.6.5",
++ "objc2-foundation 0.3.2",
++]
++
+ [[package]]
+ name = "objc2-cloud-kit"
+ version = "0.2.2"
+@@ -2042,6 +2021,29 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
++[[package]]
++name = "objc2-core-audio"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e1eebcea8b0dbff5f7c8504f3107c68fc061a3eb44932051c8cf8a68d969c3b2"
++dependencies = [
++ "dispatch2",
++ "objc2 0.6.5",
++ "objc2-core-audio-types",
++ "objc2-core-foundation",
++ "objc2-foundation 0.3.2",
++]
++
++[[package]]
++name = "objc2-core-audio-types"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5a89f2ec274a0cf4a32642b2991e8b351a404d290da87bb6a9a9d8632490bd1c"
++dependencies = [
++ "bitflags 2.13.2",
++ "objc2 0.6.5",
++]
++
+ [[package]]
+ name = "objc2-core-data"
+ version = "0.2.2"
+@@ -2061,7 +2063,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
+ dependencies = [
+  "bitflags 2.13.2",
++ "block2 0.6.2",
+  "dispatch2",
++ "libc",
+  "objc2 0.6.5",
+ ]
+ 
+@@ -2128,6 +2132,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
+ dependencies = [
+  "bitflags 2.13.2",
++ "block2 0.6.2",
++ "libc",
+  "objc2 0.6.5",
+  "objc2-core-foundation",
+ ]
+@@ -2235,29 +2241,6 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "oboe"
+-version = "0.6.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e8b61bebd49e5d43f5f8cc7ee2891c16e0f41ec7954d36bcb6c14c5e0de867fb"
+-dependencies = [
+- "jni 0.21.1",
+- "ndk 0.8.0",
+- "ndk-context",
+- "num-derive",
+- "num-traits",
+- "oboe-sys",
+-]
+-
+-[[package]]
+-name = "oboe-sys"
+-version = "0.6.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6c8bb09a4a2b1d668170cfe0a7d5bc103f8999fb316c98099b6a9939c9f2e79d"
+-dependencies = [
+- "cc",
+-]
+-
+ [[package]]
+ name = "omniphony-adapter"
+ version = "0.1.0"
+@@ -3519,7 +3502,7 @@ version = "1.2.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "62c35be770821a214dbc362fc26908c853e776c0004294d0b10b8a6bad582f94"
+ dependencies = [
+- "jni 0.22.4",
++ "jni",
+  "log",
+  "ndk-context",
+  "objc2 0.6.5",
+@@ -3665,22 +3648,69 @@ checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
+ 
+ [[package]]
+ name = "windows"
+-version = "0.54.0"
++version = "0.62.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9252e5725dbed82865af151df558e754e4a3c2c30818359eb17465f1346a1b49"
++checksum = "527fadee13e0c05939a6a05d5bd6eec6cd2e3dbd648b9f8e447c6518133d8580"
++dependencies = [
++ "windows-collections",
++ "windows-core",
++ "windows-future",
++ "windows-numerics",
++]
++
++[[package]]
++name = "windows-collections"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "23b2d95af1a8a14a3c7367e1ed4fc9c20e0a26e79551b1454d72583c97cc6610"
+ dependencies = [
+  "windows-core",
+- "windows-targets 0.52.6",
+ ]
+ 
+ [[package]]
+ name = "windows-core"
+-version = "0.54.0"
++version = "0.62.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "12661b9c89351d684a50a8a643ce5f608e20243b9fb84687800163429f161d65"
++checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
+ dependencies = [
++ "windows-implement",
++ "windows-interface",
++ "windows-link",
+  "windows-result",
+- "windows-targets 0.52.6",
++ "windows-strings",
++]
++
++[[package]]
++name = "windows-future"
++version = "0.3.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e1d6f90251fe18a279739e78025bd6ddc52a7e22f921070ccdc67dde84c605cb"
++dependencies = [
++ "windows-core",
++ "windows-link",
++ "windows-threading",
++]
++
++[[package]]
++name = "windows-implement"
++version = "0.60.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "windows-interface"
++version = "0.59.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
+ ]
+ 
+ [[package]]
+@@ -3689,22 +3719,32 @@ version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+ 
++[[package]]
++name = "windows-numerics"
++version = "0.3.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
++dependencies = [
++ "windows-core",
++ "windows-link",
++]
++
+ [[package]]
+ name = "windows-result"
+-version = "0.1.2"
++version = "0.4.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5e383302e8ec8515204254685643de10811af0ed97ea37210dc26fb0032647f8"
++checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
+ dependencies = [
+- "windows-targets 0.52.6",
++ "windows-link",
+ ]
+ 
+ [[package]]
+-name = "windows-sys"
+-version = "0.45.0"
++name = "windows-strings"
++version = "0.5.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "75283be5efb2831d37ea142365f009c02ec203cd29a3ebecbc093d52315b66d0"
++checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
+ dependencies = [
+- "windows-targets 0.42.2",
++ "windows-link",
+ ]
+ 
+ [[package]]
+@@ -3713,7 +3753,7 @@ version = "0.52.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"
+ dependencies = [
+- "windows-targets 0.52.6",
++ "windows-targets",
+ ]
+ 
+ [[package]]
+@@ -3722,7 +3762,7 @@ version = "0.59.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+ dependencies = [
+- "windows-targets 0.52.6",
++ "windows-targets",
+ ]
+ 
+ [[package]]
+@@ -3734,42 +3774,30 @@ dependencies = [
+  "windows-link",
+ ]
+ 
+-[[package]]
+-name = "windows-targets"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8e5180c00cd44c9b1c88adb3693291f1cd93605ded80c250a75d472756b4d071"
+-dependencies = [
+- "windows_aarch64_gnullvm 0.42.2",
+- "windows_aarch64_msvc 0.42.2",
+- "windows_i686_gnu 0.42.2",
+- "windows_i686_msvc 0.42.2",
+- "windows_x86_64_gnu 0.42.2",
+- "windows_x86_64_gnullvm 0.42.2",
+- "windows_x86_64_msvc 0.42.2",
+-]
+-
+ [[package]]
+ name = "windows-targets"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+ dependencies = [
+- "windows_aarch64_gnullvm 0.52.6",
+- "windows_aarch64_msvc 0.52.6",
+- "windows_i686_gnu 0.52.6",
++ "windows_aarch64_gnullvm",
++ "windows_aarch64_msvc",
++ "windows_i686_gnu",
+  "windows_i686_gnullvm",
+- "windows_i686_msvc 0.52.6",
+- "windows_x86_64_gnu 0.52.6",
+- "windows_x86_64_gnullvm 0.52.6",
+- "windows_x86_64_msvc 0.52.6",
++ "windows_i686_msvc",
++ "windows_x86_64_gnu",
++ "windows_x86_64_gnullvm",
++ "windows_x86_64_msvc",
+ ]
+ 
+ [[package]]
+-name = "windows_aarch64_gnullvm"
+-version = "0.42.2"
++name = "windows-threading"
++version = "0.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "597a5118570b68bc08d8d59125332c54f1ba9d9adeedeef5b99b02ba2b0698f8"
++checksum = "3949bd5b99cafdf1c7ca86b43ca564028dfe27d66958f2470940f73d86d75b37"
++dependencies = [
++ "windows-link",
++]
+ 
+ [[package]]
+ name = "windows_aarch64_gnullvm"
+@@ -3777,24 +3805,12 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+ 
+-[[package]]
+-name = "windows_aarch64_msvc"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e08e8864a60f06ef0d0ff4ba04124db8b0fb3be5776a5cd47641e942e58c4d43"
+-
+ [[package]]
+ name = "windows_aarch64_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+ 
+-[[package]]
+-name = "windows_i686_gnu"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c61d927d8da41da96a81f029489353e68739737d3beca43145c8afec9a31a84f"
+-
+ [[package]]
+ name = "windows_i686_gnu"
+ version = "0.52.6"
+@@ -3807,48 +3823,24 @@ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+ 
+-[[package]]
+-name = "windows_i686_msvc"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "44d840b6ec649f480a41c8d80f9c65108b92d89345dd94027bfe06ac444d1060"
+-
+ [[package]]
+ name = "windows_i686_msvc"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+ 
+-[[package]]
+-name = "windows_x86_64_gnu"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8de912b8b8feb55c064867cf047dda097f92d51efad5b491dfb98f6bbb70cb36"
+-
+ [[package]]
+ name = "windows_x86_64_gnu"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+ 
+-[[package]]
+-name = "windows_x86_64_gnullvm"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "26d41b46a36d453748aedef1486d5c7a85db22e56aff34643984ea85514e94a3"
+-
+ [[package]]
+ name = "windows_x86_64_gnullvm"
+ version = "0.52.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+ 
+-[[package]]
+-name = "windows_x86_64_msvc"
+-version = "0.42.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9aec5da331524158c6d1a4ac0ab1541149c0b9505fde06423b02f5ef0106b9f0"
+-
+ [[package]]
+ name = "windows_x86_64_msvc"
+ version = "0.52.6"
+@@ -3877,7 +3869,7 @@ dependencies = [
+  "js-sys",
+  "libc",
+  "memmap2",
+- "ndk 0.9.0",
++ "ndk",
+  "objc2 0.5.3",
+  "objc2-app-kit 0.2.2",
+  "objc2-foundation 0.2.2",
+diff --git a/crates/companion-cli/src/embedded.rs b/crates/companion-cli/src/embedded.rs
+index 5048404..ee82a8b 100644
+--- a/crates/companion-cli/src/embedded.rs
++++ b/crates/companion-cli/src/embedded.rs
+@@ -13,6 +13,7 @@ fn inputs() -> AppResult<std::collections::BTreeMap<String, u16>> {
+     let mut result = std::collections::BTreeMap::new();
+     for device in measurement_capture::devices()? {
+         if device.is_monitor
++            || (cfg!(target_os = "linux") && device.name == "null")
+             || device.name.is_empty()
+             || device.name.len() > 256
+             || device.name.chars().any(|c| c.is_control())
+diff --git a/crates/measurement-capture/Cargo.toml b/crates/measurement-capture/Cargo.toml
+index 1b56df7..92ddda6 100644
+--- a/crates/measurement-capture/Cargo.toml
++++ b/crates/measurement-capture/Cargo.toml
+@@ -13,7 +13,7 @@ default = ["pipewire"]
+ pipewire = ["dep:pipewire"]
+ 
+ [dependencies]
+-cpal = "0.15.3"
++cpal = "0.18.2"
+ rtrb = "0.4"
+ rustfft = "6.4"
+ serde.workspace = true
+diff --git a/crates/measurement-capture/src/lib.rs b/crates/measurement-capture/src/lib.rs
+index 58dd712..7b52a82 100644
+--- a/crates/measurement-capture/src/lib.rs
++++ b/crates/measurement-capture/src/lib.rs
+@@ -79,25 +79,27 @@ pub fn devices() -> Result<Vec<InputDevice>> {
+         return Ok(inputs);
+     }
+     let host = cpal::default_host();
+-    host.input_devices()?
+-        .map(|device| {
+-            Ok(InputDevice {
+-                name: device.name()?,
+-                description: device.name()?,
++    // ALSA hints can advertise both directions for playback-only plugins.
++    // Probe each device independently. Opening the selected ID remains strict.
++    Ok(host.input_devices()?
++        .filter_map(|device| {
++            let configurations = device.supported_input_configs().ok()?;
++            Some(InputDevice {
++                name: device.id().ok()?.id().to_owned(),
++                description: device.description().ok()?.name().to_owned(),
+                 channel_names: Vec::new(),
+                 is_monitor: false,
+-                configurations: device
+-                    .supported_input_configs()?
++                configurations: configurations
+                     .map(|c| InputConfiguration {
+                         channels: c.channels(),
+-                        min_sample_rate: c.min_sample_rate().0,
+-                        max_sample_rate: c.max_sample_rate().0,
++                        min_sample_rate: c.min_sample_rate(),
++                        max_sample_rate: c.max_sample_rate(),
+                         sample_format: c.sample_format().to_string(),
+                     })
+                     .collect(),
+             })
+         })
+-        .collect()
++        .collect())
+ }
+ 
+ #[derive(Debug, Clone, Serialize)]
+@@ -160,9 +162,11 @@ impl Sink {
+             let expected = previous_frames as f64 / self.rate as f64;
+             // Host timestamps are diagnostic, not the acoustic time reference.
+             // A conservative 5 ms discontinuity threshold also catches stalls.
+-            if timestamp
+-                .duration_since(&previous)
+-                .is_none_or(|d| (d.as_secs_f64() - expected).abs() > 0.005)
++            // CPAL clamps a backwards timestamp to the previous instant.
++            // A repeated instant is invalid even for blocks shorter than 5 ms.
++            if timestamp.checked_duration_since(previous).is_none_or(|d| {
++                (previous_frames != 0 && d.is_zero()) || (d.as_secs_f64() - expected).abs() > 0.005
++            })
+             {
+                 self.faults.fetch_or(TIMESTAMP_GAP, Ordering::Relaxed);
+             }
+@@ -186,6 +190,20 @@ impl Sink {
+         }
+     }
+ }
++#[cfg(target_os = "linux")]
++fn capture_period(rate: u32, range: &cpal::SupportedBufferSize) -> cpal::BufferSize {
++    // Sweeps are recorded for offline analysis. Keep the low-latency playback
++    // path unchanged and request a 100 ms ALSA ring (two 50 ms periods) only
++    // when the active microphone explicitly supports that period.
++    let period = rate / 20;
++    match *range {
++        cpal::SupportedBufferSize::Range { min, max } if (min..=max).contains(&period) => {
++            cpal::BufferSize::Fixed(period)
++        }
++        _ => cpal::BufferSize::Default,
++    }
++}
++
+ fn build<T>(
+     device: &cpal::Device,
+     config: &cpal::StreamConfig,
+@@ -197,7 +215,7 @@ where
+ {
+     let faults = sink.faults.clone();
+     Ok(device.build_input_stream(
+-        config,
++        *config,
+         move |data: &[T], info| sink.accept(data, info.timestamp().capture),
+         move |_| {
+             faults.fetch_or(STREAM_ERROR, Ordering::Relaxed);
+@@ -239,7 +257,7 @@ impl Capture {
+         let host = cpal::default_host();
+         let mut matches = host
+             .input_devices()?
+-            .filter(|d| d.name().is_ok_and(|n| n == device_name));
++            .filter(|d| d.id().is_ok_and(|n| n.id() == device_name));
+         let device = matches
+             .next()
+             .ok_or("input device name not found; list devices again")?;
+@@ -251,8 +269,8 @@ impl Capture {
+             .filter(|c| {
+                 c.channels() >= input_channel
+                     && c.channels() <= 64
+-                    && c.min_sample_rate().0 <= sample_rate
+-                    && c.max_sample_rate().0 >= sample_rate
++                    && c.min_sample_rate() <= sample_rate
++                    && c.max_sample_rate() >= sample_rate
+                     && matches!(
+                         c.sample_format(),
+                         SampleFormat::F32 | SampleFormat::I16 | SampleFormat::I32
+@@ -269,7 +287,7 @@ impl Capture {
+                 )
+             })
+             .ok_or("no supported f32/i32/i16 input configuration for this channel and rate")?
+-            .with_sample_rate(cpal::SampleRate(sample_rate));
++            .with_sample_rate(sample_rate);
+         let (producer, consumer) = RingBuffer::new(sample_rate as usize * 4);
+         let faults = Arc::new(AtomicU32::new(0));
+         let sink = Sink {
+@@ -280,10 +298,16 @@ impl Capture {
+             rate: sample_rate,
+             previous: None,
+         };
++        let stream_config = config.config();
++        #[cfg(target_os = "linux")]
++        let stream_config = cpal::StreamConfig {
++            buffer_size: capture_period(sample_rate, config.buffer_size()),
++            ..stream_config
++        };
+         let stream = match config.sample_format() {
+-            SampleFormat::F32 => build::<f32>(&device, &config.config(), sink)?,
+-            SampleFormat::I16 => build::<i16>(&device, &config.config(), sink)?,
+-            SampleFormat::I32 => build::<i32>(&device, &config.config(), sink)?,
++            SampleFormat::F32 => build::<f32>(&device, &stream_config, sink)?,
++            SampleFormat::I16 => build::<i16>(&device, &stream_config, sink)?,
++            SampleFormat::I32 => build::<i32>(&device, &stream_config, sink)?,
+             _ => return Err("unsupported input sample format".into()),
+         };
+         let metadata = CaptureMetadata {
+@@ -435,6 +459,50 @@ mod tests {
+             LENGTH_LIMIT | QUEUE_OVERFLOW
+         );
+     }
++    #[cfg(target_os = "linux")]
++    #[test]
++    fn capture_period_respects_input_limits() {
++        use cpal::BufferSize::{Default, Fixed};
++        use cpal::SupportedBufferSize::{Range, Unknown};
++        assert_eq!(capture_period(48000, &Range { min: 64, max: 4096 }), Fixed(2400));
++        assert_eq!(capture_period(48000, &Range { min: 64, max: 1024 }), Default);
++        assert_eq!(capture_period(48000, &Range { min: 4096, max: 8192 }), Default);
++        assert_eq!(capture_period(48000, &Unknown), Default);
++    }
++
++    #[test]
++    fn acquisition_follows_the_previous_packet_and_rejects_discontinuities() {
++        let (producer, _consumer) = RingBuffer::new(4800);
++        let faults = Arc::new(AtomicU32::new(0));
++        let mut sink = Sink {
++            producer,
++            faults: faults.clone(),
++            channels: 1,
++            channel: 0,
++            rate: 48000,
++            previous: None,
++        };
++        let stamp = |ms| {
++            cpal::StreamInstant::ZERO
++                .checked_add(std::time::Duration::from_millis(ms))
++                .unwrap()
++        };
++        sink.accept(&[0.0_f32; 480], stamp(0));
++        sink.accept(&[0.0_f32; 960], stamp(10));
++        sink.accept(&[0.0_f32; 480], stamp(30));
++        assert_eq!(faults.load(Ordering::Relaxed), 0);
++        sink.accept(&[0.0_f32; 480], stamp(46));
++        assert_eq!(faults.swap(0, Ordering::Relaxed), TIMESTAMP_GAP);
++        sink.accept(&[0.0_f32; 480], stamp(26));
++        assert_eq!(faults.swap(0, Ordering::Relaxed), TIMESTAMP_GAP);
++        for frames in [128, 240] {
++            sink.previous = None;
++            sink.accept(&[0.0_f32; 240][..frames], stamp(80));
++            sink.accept(&[0.0_f32; 240][..frames], stamp(80));
++            assert_eq!(faults.swap(0, Ordering::Relaxed), TIMESTAMP_GAP);
++        }
++    }
++
+     #[test]
+     fn level_checks_distinguish_silence_clipping_and_invalid_samples() {
+         assert_eq!(levels(&[0.0; 10]), (None, None, 0));

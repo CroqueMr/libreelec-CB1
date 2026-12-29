@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="d1827990bf060e6a00fd690663e3b7c52f0f540f"
-CB1_KODI_SOURCE_SHA256="a514cd5c7c16a57a8de4bdf4949471137f619882dc6592881e1c8c9c20a52700"
+CB1_KODI_SOURCE_COMMIT="3a4a5006c74ed082e1bddfffd17e357edf2b913f"
+CB1_KODI_SOURCE_SHA256="2c3e14dc7ccd6082fa139d59076b868fdf124623ad449a123a54327e1de677ed"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   # This fork already contains the package and Generic GBM patch series.
@@ -27,6 +27,8 @@ if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPL
   PKG_LICENSE="GPL-3.0-or-later"
   PKG_SKIP_PATCHES="yes"
   PKG_DEPENDS_UNPACK+=" cb1-engine"
+  PKG_DEPENDS_TARGET+=" websocket-client"
+  PKG_DEPENDS_TARGET+=" omniphony-bridges omniphony-companion"
 fi
 
 if [ "${TARGET_ARCH}" = "arm" ]; then
@@ -498,6 +500,12 @@ post_makeinstall_target() {
 
   # update addon manifest
   ADDON_MANIFEST=${INSTALL}/usr/share/kodi/system/addon-manifest.xml
+  if [ "${CB1_HDR10_AI}" = "yes" ] && [ "${PROJECT}" = "Generic" ]; then
+    xmlstarlet ed -L -s "/addons" -t elem -n "addon" -v "service.cb1.remote" "${ADDON_MANIFEST}"
+    xmlstarlet ed -L -s "/addons" -t elem -n "addon" -v "service.cb1.welcome" "${ADDON_MANIFEST}"
+  fi
+  xmlstarlet ed -L -s "/addons" -t elem -n "addon" -v "skin.abyss" \
+    -i "/addons/addon[text()='skin.abyss']" -t attr -n "optional" -v "true" "${ADDON_MANIFEST}"
   xmlstarlet ed -L -d "/addons/addon[text()='service.xbmc.versioncheck']" ${ADDON_MANIFEST}
   xmlstarlet ed -L --subnode "/addons" -t elem -n "addon" -v "repository.libreelec.tv" ${ADDON_MANIFEST}
   if [ -n "${DISTRO_PKG_SETTINGS}" ]; then

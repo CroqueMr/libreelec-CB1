@@ -693,6 +693,22 @@ class SecureUpdate(unittest.TestCase):
         manager.postboot()
         self.assertEqual(settings.read_text(), "profile")
 
+    def switch_build(self, manager, target, action):
+        self.manifest.update(id=target["id"], version=target["id"],
+                             sequence=target["sequence"], data_epoch=target["data_epoch"])
+        self.catalogue["sequence"] += 1
+        self.write_all()
+        manager.refresh()
+        manager.download(target["id"], action)
+        manager.confirm(target["id"], action)
+        manager.install()
+        pending = manager.base / "pending"
+        (pending / "request.json").rename(pending / "installed.json")
+        self.build.write_text(json.dumps(target))
+        manager.postboot()
+        with patch("manager.time.sleep"):
+            manager.healthy()
+
     def test_signed_upgrade_rollback_and_recovery_keep_both_generations(self):
         old = {**json.loads(self.build.read_text()), "id": "CB1-R2.0.0", "data_epoch": 2}
         new = {**old, "id": "CB1-R2.1.0", "sequence": 11, "data_epoch": 3}
@@ -706,36 +722,20 @@ class SecureUpdate(unittest.TestCase):
         new_library = {"version": 15, "assignments": {"future-circuit": 42}}
         new_rules = {"future-circuit": {"mode": "peak", "default": 42}}
 
-        def switch(target, action):
-            self.manifest.update(id=target["id"], version=target["id"],
-                                 sequence=target["sequence"], data_epoch=target["data_epoch"])
-            self.catalogue["sequence"] += 1
-            self.write_all()
-            manager.refresh()
-            manager.download(target["id"], action)
-            manager.confirm(target["id"], action)
-            manager.install()
-            pending = manager.base / "pending"
-            (pending / "request.json").rename(pending / "installed.json")
-            self.build.write_text(json.dumps(target))
-            manager.postboot()
-            with patch("manager.time.sleep"):
-                manager.healthy()
-
         settings.write_text("original 2.0 settings")
         profiles.write_text(json.dumps(previous_library))
-        switch(new, "update")
+        self.switch_build(manager, new, "update")
         self.assertIsNone(manager.status()["saved_profile"])
         settings.write_text("my 2.1 settings")
         profiles.write_text(json.dumps(new_library))
         rules.write_text(json.dumps(new_rules))
-        switch(old, "rollback")
+        self.switch_build(manager, old, "rollback")
         self.assertEqual(settings.read_text(), "original 2.0 settings")
         self.assertEqual(json.loads(profiles.read_text()), previous_library)
         self.assertFalse(rules.exists())
         settings.write_text("edited in 2.0 after rollback")
 
-        switch(new, "update")
+        self.switch_build(manager, new, "update")
         self.assertEqual(settings.read_text(), "edited in 2.0 after rollback")
         saved = manager.status()["saved_profile"]
         with self.assertRaisesRegex(ValueError, "changed or are unavailable"):
@@ -750,6 +750,79 @@ class SecureUpdate(unittest.TestCase):
         with tarfile.open(manager.restore_archive(new)) as archive:
             updated = archive.extractfile("userdata/guisettings.xml")
             self.assertEqual(updated.read(), b"edited in 2.0 after rollback")
+
+    def test_r3_skin_and_audio_survive_round_trip_to_r232(self):
+        old = {**json.loads(self.build.read_text()), "id": "CB1-R2.3.2",
+               "sequence": 12, "data_epoch": 4}
+        new = {**old, "id": "CB1-R3.0.0", "sequence": 13, "data_epoch": 5}
+        self.build.write_text(json.dumps(old))
+        manager, _ = self.manager()
+        folder = manager.userdata
+        settings = folder / "guisettings.xml"
+        profiles = folder / "cb1-tone-curves.json"
+        profiles.write_text('{"profiles":[{"name":"Cinema"}]}')
+        settings.write_text('<settings><setting id="lookandfeel.skin">skin.estuary</setting></settings>')
+        previous = settings.read_bytes()
+
+        self.switch_build(manager, new, "update")
+        self.assertEqual(settings.read_bytes(), previous)
+        self.assertIsNone(manager.status()["saved_profile"])
+        changes = {
+            "guisettings.xml": b'<settings><setting id="lookandfeel.skin">skin.abyss</setting>'
+                               b'<setting id="audiooutput.omniphony">1</setting></settings>',
+            "addon_data/skin.abyss/settings.xml": b'<settings><setting id="theme">1</setting></settings>',
+            "addon_data/service.cb1.welcome/seen-3.0": b"1",
+            "omniphony/speakers-51.yaml": b"layout: 5.1",
+            "omniphony/5.1.json": b'{"correction":true}',
+            "omniphony/headphones.yaml": b"radius: 87.5",
+            "profiles/Guest/omniphony/speakers-71.yaml": b"layout: 7.1",
+            "cb1-profile-rules.json": b'{"cinema":{"default":5}}',
+        }
+        for name, value in changes.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(value)
+        self.switch_build(manager, old, "rollback")
+        self.assertEqual(settings.read_bytes(), previous)
+        self.assertEqual(json.loads(profiles.read_text())["profiles"][0]["name"], "Cinema")
+        for name in changes.keys() - {"guisettings.xml"}:
+            self.assertFalse((folder / name).exists(), name)
+
+        profiles.write_text('{"profiles":[{"name":"Edited in 2.3.2"}]}')
+        edited = profiles.read_bytes()
+        self.switch_build(manager, new, "update")
+        self.assertEqual(profiles.read_bytes(), edited)
+        self.assertFalse((folder / "omniphony").exists())
+        saved = manager.status()["saved_profile"]
+        manager.recover_profile(saved["sha256"])
+        manager.install()
+        for name, value in changes.items():
+            self.assertEqual((folder / name).read_bytes(), value, name)
+        self.assertTrue(manager.matching_backup(old))
+        with tarfile.open(manager.restore_archive(old)) as archive:
+            self.assertEqual(archive.extractfile("userdata/cb1-tone-curves.json").read(), edited)
+
+    def test_r3_rollback_requires_exact_intact_snapshot_before_stopping_kodi(self):
+        new = {**json.loads(self.build.read_text()), "id": "CB1-R3.0.0",
+               "sequence": 13, "data_epoch": 5}
+        self.build.write_text(json.dumps(new))
+        old = {**new, "id": "CB1-R2.3.2", "sequence": 12, "data_epoch": 4}
+        self.manifest.update(id=old["id"], version=old["id"], sequence=12, data_epoch=4)
+        manager, calls = self.manager()
+        manager.refresh()
+        manager.download(old["id"], "rollback")
+        manager.backup({**old, "id": "CB1-R2.3.1", "sequence": 11})
+        with self.assertRaisesRegex(ValueError, "matching profile backup"):
+            manager.confirm(old["id"], "rollback")
+        manager.backup(old)
+        manager.confirm(old["id"], "rollback")
+        snapshot = manager.restore_archive(old)
+        data = snapshot.read_bytes()
+        snapshot.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        with self.assertRaisesRegex(ValueError, "compatibility changed"):
+            manager.install()
+        self.assertNotIn(("stop", "kodi.service"), calls)
+        self.assertFalse((manager.base / "pending").exists())
 
     def test_rollback_across_data_epoch_requires_backup(self):
         self.manifest["id"]=self.manifest["version"]="CB1-R1.3.9";self.manifest["sequence"]=9;self.manifest["data_epoch"]=2

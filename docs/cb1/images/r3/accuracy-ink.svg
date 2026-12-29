@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="844" viewBox="0 0 1440 844" role="img" aria-labelledby="title description">
+  <title id="title">Dolby Vision output accuracy · DMDreview</title>
+  <desc id="description">Greyscale test of LibreELEC × CB1 Master Reference, AM6B+ and Dune. The charts show the percentage of samples differing from the reference and the range of nonzero differences for intensity and both chroma components.</desc>
+  <defs><radialGradient id="ink" cx="80%" cy="8%" r="94%" gradientTransform="translate(0 -.16) scale(1 3)"><stop stop-color="#142d4d"/><stop offset="1" stop-color="#040f20"/></radialGradient></defs>
+  <rect width="1440" height="844" rx="22" fill="url(#ink)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="48" y="58" font-size="34" fill="#f3f8ff" font-weight="600" text-anchor="start">Samples differing from the reference</text>
+    <text x="1392" y="55" font-size="19" fill="#abd8ff" font-weight="600" text-anchor="end">LOWER IS BETTER</text>
+    <path d="M48 87H1392 M48 356H1392 M48 734H1392" stroke="#324960" stroke-width="1.5" fill="none"/>
+    <text x="48" y="415" font-size="34" fill="#f3f8ff" font-weight="600" text-anchor="start">Range of nonzero differences</text>
+    <text x="1392" y="412" font-size="22" fill="#b5c8dc" font-weight="500" text-anchor="end">Player output − reference  ·  12-bit code values</text>
+    <text x="48" y="134" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">Player</text>
+    <text x="48" y="478" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">Player</text>
+    <text x="48" y="187" font-size="24" fill="#abd8ff" font-weight="600" text-anchor="start">LibreELEC × CB1</text>
+    <text x="48" y="211" font-size="20" fill="#abd8ff" font-weight="400" text-anchor="start">Master Reference</text>
+    <text x="48" y="528" font-size="24" fill="#abd8ff" font-weight="600" text-anchor="start">LibreELEC × CB1</text>
+    <text x="48" y="552" font-size="20" fill="#abd8ff" font-weight="400" text-anchor="start">Master Reference</text>
+    <text x="48" y="252" font-size="24" fill="#f3f8ff" font-weight="600" text-anchor="start">AM6B+</text>
+    <text x="48" y="276" font-size="20" fill="#b5c8dc" font-weight="400" text-anchor="start">S922X</text>
+    <text x="48" y="593" font-size="24" fill="#f3f8ff" font-weight="600" text-anchor="start">AM6B+</text>
+    <text x="48" y="617" font-size="20" fill="#b5c8dc" font-weight="400" text-anchor="start">S922X</text>
+    <text x="48" y="317" font-size="24" fill="#f3f8ff" font-weight="600" text-anchor="start">Dune</text>
+    <text x="48" y="341" font-size="20" fill="#b5c8dc" font-weight="400" text-anchor="start">S928X</text>
+    <text x="48" y="658" font-size="24" fill="#f3f8ff" font-weight="600" text-anchor="start">Dune</text>
+    <text x="48" y="682" font-size="20" fill="#b5c8dc" font-weight="400" text-anchor="start">S928X</text>
+    <text x="327" y="134" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">I · Intensity</text>
+    <text x="327" y="478" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">I · Intensity</text>
+    <path d="M327 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="327" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−8</text>
+    <path d="M363 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="363" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−6</text>
+    <path d="M399 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="399" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−4</text>
+    <path d="M435 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="435" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−2</text>
+    <path d="M471 503V681" stroke="#99aec3" stroke-width="2" fill="none"/>
+    <text x="471" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">0</text>
+    <path d="M507 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="507" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+2</text>
+    <path d="M543 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="543" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+4</text>
+    <rect x="327" y="182" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="327" y="182" width="4.7952" height="16" rx="2.3976" fill="#abd8ff"/>
+    <text x="645" y="198" font-size="22" fill="#abd8ff" font-weight="600" text-anchor="end">2.22%</text>
+    <path d="M435 531H507 M435 522v18 M507 522v18" stroke="#abd8ff" stroke-width="5" fill="none"/>
+    <text x="645" y="539" font-size="21" fill="#abd8ff" font-weight="600" text-anchor="end">−2 / +2</text>
+    <rect x="327" y="247" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="327" y="247" width="213.3648" height="16" rx="8" fill="#7490ad"/>
+    <text x="645" y="263" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">98.78%</text>
+    <path d="M381 596H489 M381 587v18 M489 587v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="645" y="604" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−5 / +1</text>
+    <rect x="327" y="312" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="327" y="312" width="194.724" height="16" rx="8" fill="#7490ad"/>
+    <text x="645" y="328" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">90.15%</text>
+    <path d="M345 661H525 M345 652v18 M525 652v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="645" y="669" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−7 / +3</text>
+    <text x="696" y="134" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">T · Chroma</text>
+    <text x="696" y="478" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">T · Chroma</text>
+    <path d="M696 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="696" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−8</text>
+    <path d="M732 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="732" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−6</text>
+    <path d="M768 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="768" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−4</text>
+    <path d="M804 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="804" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−2</text>
+    <path d="M840 503V681" stroke="#99aec3" stroke-width="2" fill="none"/>
+    <text x="840" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">0</text>
+    <path d="M876 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="876" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+2</text>
+    <path d="M912 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="912" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+4</text>
+    <rect x="696" y="182" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="696" y="182" width="0.0864" height="16" rx="0.0432" fill="#abd8ff"/>
+    <text x="1014" y="198" font-size="22" fill="#abd8ff" font-weight="600" text-anchor="end">0.04%</text>
+    <circle cx="858" cy="531" r="6" fill="#abd8ff"/>
+    <text x="1014" y="539" font-size="21" fill="#abd8ff" font-weight="600" text-anchor="end">+1 / +1</text>
+    <rect x="696" y="247" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="696" y="247" width="42.0336" height="16" rx="8" fill="#7490ad"/>
+    <text x="1014" y="263" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">19.46%</text>
+    <path d="M732 596H858 M732 587v18 M858 587v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="1014" y="604" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−6 / +1</text>
+    <rect x="696" y="312" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="696" y="312" width="68.7096" height="16" rx="8" fill="#7490ad"/>
+    <text x="1014" y="328" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">31.81%</text>
+    <path d="M732 661H858 M732 652v18 M858 652v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="1014" y="669" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−6 / +1</text>
+    <text x="1065" y="134" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">P · Chroma</text>
+    <text x="1065" y="478" font-size="24" fill="#b5c8dc" font-weight="600" text-anchor="start">P · Chroma</text>
+    <path d="M1065 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1065" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−8</text>
+    <path d="M1101 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1101" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−6</text>
+    <path d="M1137 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1137" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−4</text>
+    <path d="M1173 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1173" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">−2</text>
+    <path d="M1209 503V681" stroke="#99aec3" stroke-width="2" fill="none"/>
+    <text x="1209" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">0</text>
+    <path d="M1245 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1245" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+2</text>
+    <path d="M1281 503V681" stroke="#324960" stroke-width="1" fill="none"/>
+    <text x="1281" y="705" font-size="17" fill="#b5c8dc" font-weight="400" text-anchor="middle">+4</text>
+    <rect x="1065" y="182" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="1065" y="182" width="0.0864" height="16" rx="0.0432" fill="#abd8ff"/>
+    <text x="1383" y="198" font-size="22" fill="#abd8ff" font-weight="600" text-anchor="end">0.04%</text>
+    <circle cx="1227" cy="531" r="6" fill="#abd8ff"/>
+    <text x="1383" y="539" font-size="21" fill="#abd8ff" font-weight="600" text-anchor="end">+1 / +1</text>
+    <rect x="1065" y="247" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="1065" y="247" width="42.0336" height="16" rx="8" fill="#7490ad"/>
+    <text x="1383" y="263" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">19.46%</text>
+    <path d="M1173 596H1227 M1173 587v18 M1227 587v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="1383" y="604" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−2 / +1</text>
+    <rect x="1065" y="312" width="216" height="16" rx="8" fill="#233d57"/>
+    <rect x="1065" y="312" width="68.7096" height="16" rx="8" fill="#7490ad"/>
+    <text x="1383" y="328" font-size="22" fill="#f3f8ff" font-weight="600" text-anchor="end">31.81%</text>
+    <path d="M1173 661H1227 M1173 652v18 M1227 652v18" stroke="#7490ad" stroke-width="5" fill="none"/>
+    <text x="1383" y="669" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">−2 / +1</text>
+    <text x="48" y="780" font-size="21" fill="#b5c8dc" font-weight="500" text-anchor="start">4:2:2 sampling  ·  I  8,294,400 samples  ·  T and P  4,147,200 each</text>
+    <text x="1392" y="780" font-size="21" fill="#f3f8ff" font-weight="600" text-anchor="end">DMDreview  ·  LibreELEC × CB1 R1.0.0 Beta5</text>
+    <text x="48" y="815" font-size="20" fill="#b5c8dc" font-weight="400" text-anchor="start">Ranges exclude unchanged samples. Mean absolute error was not reported.</text>
+  </g>
+</svg>

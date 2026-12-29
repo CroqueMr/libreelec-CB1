@@ -39,6 +39,8 @@ post_makeinstall_target() {
       -i ${INSTALL}/usr/lib/libreelec/factory-reset
 
   ADDON_INSTALL_DIR=${INSTALL}/usr/share/kodi/addons/service.libreelec.settings
+  # WindowXML looks in the active skin's directory before loading Default.
+  python3 -B "${PKG_DIR}/abyss.py" "${ADDON_INSTALL_DIR}/resources/skins"
   python_compile ${ADDON_INSTALL_DIR}/resources/lib/
 }
 

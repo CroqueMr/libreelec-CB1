@@ -42,16 +42,29 @@ namespace DVBRIDGE {
  } overlayTrace;
 }
 struct RESOLUTION_INFO {int width,height;RESOLUTION_INFO(int w,int h):width(w),height(h){}};
-struct CGUIMessage {int type;int GetMessage() const {return type;}};
+struct CGUIMessage {
+ int type;
+ std::string param;
+ int GetMessage() const {return type;}
+ const std::string& GetStringParam() const {return param;}
+};
 constexpr int FONT_STYLE_NORMAL=0,FONT_STYLE_BOLD=1,FONT_STYLE_UPPERCASE=8;
 namespace XFILE {struct CFile {static bool estuary;static bool Exists(const std::string& file) {
+ if(file=="special://skin/fonts/AbyssTabs.ttf") return estuary;
  return estuary && file=="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";}};
  bool CFile::estuary=true;}
 struct LangInfo {struct Locale {std::string GetLanguageCode() const {return "en";}}; Locale GetLocale() const {return {};}} g_langInfo;
 struct FontManager {
- int loads=0,analyzerTitles=0;std::string face;
+ int loads=0,analyzerTitles=0,tabs=0;std::string face;
  void LoadTTF(const char* name, const std::string& file, unsigned, unsigned, int size, int style,
               bool, float, float, const RESOLUTION_INFO*) {
+  if(std::string(name)=="CB1.AnalyzerTab"){
+    assert(size==21);
+    if(XFILE::CFile::estuary) assert(file=="special://skin/fonts/AbyssTabs.ttf" && style==FONT_STYLE_NORMAL);
+    else assert(file==face && style==FONT_STYLE_BOLD);
+    ++tabs;
+    return;
+  }
   assert(file==face);
   if(std::string(name)=="CB1.AnalyzerTitle"){
     assert(size==24 && style==FONT_STYLE_BOLD);
@@ -59,6 +72,7 @@ struct FontManager {
   } else ++loads;
  }
 } g_fontManager;
+TAB_FONT
 struct Value {std::string value;std::string asString() const {return value;}};
 // Only resource I/O is replaced; the production message handler is executed below.
 struct CGUIDialog {
@@ -83,6 +97,8 @@ struct CGUIDialog {
 struct CGUIDialogPlayerProcessInfo : CGUIDialog {
  CGUIDialogPlayerProcessInfo() CONSTRUCTOR
  void AllocResources(bool forceLoad) override ALLOC
+ bool expanded=false;
+ bool ShowScope(bool on, bool audio, bool large) {return expanded=on && audio && large;}
  bool OnMessage(CGUIMessage& message) BODY
 };
 int main() {
@@ -91,17 +107,18 @@ int main() {
  g_fontManager.face="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";
  dialog.AllocResources(false);
  assert(dialog.preloads==1 && dialog.parses==1 && dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
- assert(g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
+ assert(g_fontManager.loads==8 && g_fontManager.analyzerTitles==1 && g_fontManager.tabs==1);
  dialog.OnMessage(open);
  assert(dialog.parses==1 && dialog.preloads==1);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
  // Skin reload must discard the old layout and use the new font set.
  dialog.FreeResources(true);
- g_fontManager.loads=0;g_fontManager.analyzerTitles=0;
+ g_fontManager.loads=0;g_fontManager.analyzerTitles=0;g_fontManager.tabs=0;
  // Without Estuary's Noto Sans the panel keeps Kodi's bundled DejaVu Sans.
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
  assert(dialog.parses==2 && g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
+ assert(g_fontManager.tabs==1);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);
  assert(dialog.loaded=="DialogPlayerProcessInfo.xml");
@@ -116,10 +133,16 @@ int main() {
  assert(dialog.parses==4 && dialog.preloads==1);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
  assert(DVBRIDGE::overlayTrace.kind==DVBRIDGE::PLAYER_INFO_CB1);
- CGUIMessage other{42};dialog.OnMessage(other);
+ assert(!dialog.expanded);
+ CGUIMessage other{42,"omniphony"};dialog.OnMessage(other);
+ assert(!dialog.expanded);
+ CGUIMessage audio{GUI_MSG_WINDOW_INIT,"omniphony"};dialog.OnMessage(audio);
+ assert(dialog.expanded);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
 }
 '''
+        tab_font = (tree / 'xbmc/dialogs/CB1TabFont.h').read_text()
+        program = program.replace('TAB_FONT', tab_font[tab_font.index('namespace CB1'):])
         program = (program.replace('CONSTRUCTOR', body('CGUIDialogPlayerProcessInfo('))
                    .replace('ALLOC', body('AllocResources('))
                    .replace('BODY', body('OnMessage(')))

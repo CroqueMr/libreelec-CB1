@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <defaultcontrol always="true">10</defaultcontrol>
+  <animation effect="fade" start="0" end="100" time="160">WindowOpen</animation>
+  <animation effect="fade" start="100" end="0" time="120">WindowClose</animation>
+  <controls>
+    <control type="image">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture border="7">special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+      <colordiffuse>FF03070F</colordiffuse>
+    </control>
+    <control type="image">
+      <left>191</left><top>96</top><width>1538</width><height>888</height>
+      <texture border="22">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>192</left><top>97</top><width>1536</width><height>886</height>
+      <texture border="22">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Panel)]</colordiffuse>
+    </control>
+    <control type="label">
+      <left>244</left><top>137</top><width>600</width><height>42</height>
+      <label>LibreELEC × CB1 3.0</label><font>font12</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
+    </control>
+    <control type="label">
+      <left>242</left><top>183</top><width>643</width><height>78</height>
+      <label>[B]$ADDON[service.cb1.welcome 32000][/B]</label><font>font37</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="label">
+      <left>244</left><top>258</top><width>640</width><height>45</height>
+      <label>$ADDON[service.cb1.welcome 32001]</label><font>font10</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
+    </control>
+    <control type="image">
+      <left>244</left><top>329</top><width>640</width><height>1</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+    </control>
+    <control type="button" id="10">
+      <left>244</left><top>337</top><width>640</width><height>92</height>
+      <onup>12</onup><ondown>11</ondown><onleft>10</onleft><onright condition="Control.IsEnabled(13)">13</onright><onright>12</onright>
+      <label></label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor><focusedcolor>$INFO[Window.Property(CB1FocusText)]</focusedcolor><disabledcolor>66A9B5C8</disabledcolor>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus />
+    </control>
+    <control type="image">
+      <left>259</left><top>367</top><width>32</width><height>32</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Palette.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+    </control>
+    <control type="label">
+      <left>310</left><top>345</top><width>476</width><height>38</height>
+      <label>[B]CB1 Skins[/B]</label><font>font13</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="label">
+      <left>310</left><top>383</top><width>493</width><height>35</height>
+      <label>$ADDON[service.cb1.welcome 32002]</label><font>font10</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
+    </control>
+    <control type="image">
+      <left>809</left><top>367</top><width>58</width><height>32</height>
+      <visible>String.IsEqual(Window.Property(selected10),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-toggle.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Track)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>839</left><top>371</top><width>24</width><height>24</height>
+      <visible>String.IsEqual(Window.Property(selected10),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>809</left><top>367</top><width>58</width><height>32</height>
+      <visible>!String.IsEqual(Window.Property(selected10),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-toggle.png</texture>
+      <colordiffuse>FF465568</colordiffuse>
+    </control>
+    <control type="image">
+      <left>813</left><top>371</top><width>24</width><height>24</height>
+      <visible>!String.IsEqual(Window.Property(selected10),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FFEAF0F5</colordiffuse>
+    </control>
+    <control type="image">
+      <left>244</left><top>436</top><width>640</width><height>1</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+    </control>
+    <control type="button" id="11">
+      <left>244</left><top>443</top><width>640</width><height>92</height>
+      <onup>10</onup><ondown condition="String.IsEqual(Window.Property(theme),0)">15</ondown><ondown condition="String.IsEqual(Window.Property(theme),2)">16</ondown><ondown condition="String.IsEqual(Window.Property(theme),3)">17</ondown><ondown condition="String.IsEqual(Window.Property(theme),4)">18</ondown><ondown>14</ondown><onleft>11</onleft><onright condition="Control.IsEnabled(13)">13</onright><onright>12</onright>
+      <label></label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor><focusedcolor>$INFO[Window.Property(CB1FocusText)]</focusedcolor><disabledcolor>66A9B5C8</disabledcolor>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus />
+    </control>
+    <control type="image">
+      <left>259</left><top>473</top><width>32</width><height>32</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Monitor.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+    </control>
+    <control type="label">
+      <left>310</left><top>451</top><width>476</width><height>38</height>
+      <label>[B]CB1 Studio &amp; Remote[/B]</label><font>font13</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="label">
+      <left>310</left><top>489</top><width>493</width><height>35</height>
+      <label>$ADDON[service.cb1.welcome 32003]</label><font>font10</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
+    </control>
+    <control type="image">
+      <left>809</left><top>473</top><width>58</width><height>32</height>
+      <visible>String.IsEqual(Window.Property(selected11),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-toggle.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Track)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>839</left><top>477</top><width>24</width><height>24</height>
+      <visible>String.IsEqual(Window.Property(selected11),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>809</left><top>473</top><width>58</width><height>32</height>
+      <visible>!String.IsEqual(Window.Property(selected11),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-toggle.png</texture>
+      <colordiffuse>FF465568</colordiffuse>
+    </control>
+    <control type="image">
+      <left>813</left><top>477</top><width>24</width><height>24</height>
+      <visible>!String.IsEqual(Window.Property(selected11),yes)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FFEAF0F5</colordiffuse>
+    </control>
+    <control type="image">
+      <left>244</left><top>542</top><width>640</width><height>1</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+    </control>
+    <control type="label">
+      <left>244</left><top>564</top><width>590</width><height>51</height>
+      <label>[B]$ADDON[service.cb1.welcome 32007][/B]</label><font>font13</font>
+      <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="button" id="14">
+      <left>244</left><top>630</top><width>120</width><height>136</height>
+      <onup>11</onup><ondown condition="Control.IsEnabled(13)">13</ondown><ondown>12</ondown>
+      <onleft>18</onleft><onright>15</onright>
+      <label></label>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="12" colordiffuse="$INFO[Window.Property(CB1Base)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="image">
+      <left>265</left><top>658</top><width>38</width><height>38</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF53627A</colordiffuse>
+    </control>
+    <control type="image">
+      <left>267</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF081830</colordiffuse>
+    </control>
+    <control type="image">
+      <left>287</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF8AAACA</colordiffuse>
+    </control>
+    <control type="image">
+      <left>307</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FFD9EAFF</colordiffuse>
+    </control>
+    <control type="label">
+      <left>246</left><top>705</top><width>116</width><height>43</height>
+      <label>Ink</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="image">
+      <left>338</left><top>636</top><width>19</width><height>19</height>
+      <visible>String.IsEqual(Window.Property(theme),1)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Check.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Accent)]</colordiffuse>
+    </control>
+    <control type="button" id="15">
+      <left>374</left><top>630</top><width>120</width><height>136</height>
+      <onup>11</onup><ondown condition="Control.IsEnabled(13)">13</ondown><ondown>12</ondown>
+      <onleft>14</onleft><onright>16</onright>
+      <label></label>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="12" colordiffuse="$INFO[Window.Property(CB1Base)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="image">
+      <left>395</left><top>658</top><width>38</width><height>38</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF53627A</colordiffuse>
+    </control>
+    <control type="image">
+      <left>397</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF0E141E</colordiffuse>
+    </control>
+    <control type="image">
+      <left>417</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF293947</colordiffuse>
+    </control>
+    <control type="image">
+      <left>437</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF72E79D</colordiffuse>
+    </control>
+    <control type="label">
+      <left>376</left><top>705</top><width>116</width><height>43</height>
+      <label>Slate</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="image">
+      <left>468</left><top>636</top><width>19</width><height>19</height>
+      <visible>String.IsEqual(Window.Property(theme),0)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Check.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Accent)]</colordiffuse>
+    </control>
+    <control type="button" id="16">
+      <left>504</left><top>630</top><width>120</width><height>136</height>
+      <onup>11</onup><ondown condition="Control.IsEnabled(13)">13</ondown><ondown>12</ondown>
+      <onleft>15</onleft><onright>17</onright>
+      <label></label>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="12" colordiffuse="$INFO[Window.Property(CB1Base)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="image">
+      <left>525</left><top>658</top><width>38</width><height>38</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF53627A</colordiffuse>
+    </control>
+    <control type="image">
+      <left>527</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF060E1C</colordiffuse>
+    </control>
+    <control type="image">
+      <left>547</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF497AA4</colordiffuse>
+    </control>
+    <control type="image">
+      <left>567</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FFEBC887</colordiffuse>
+    </control>
+    <control type="label">
+      <left>506</left><top>705</top><width>116</width><height>43</height>
+      <label>Altair</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="image">
+      <left>598</left><top>636</top><width>19</width><height>19</height>
+      <visible>String.IsEqual(Window.Property(theme),2)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Check.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Accent)]</colordiffuse>
+    </control>
+    <control type="button" id="17">
+      <left>634</left><top>630</top><width>120</width><height>136</height>
+      <onup>11</onup><ondown condition="Control.IsEnabled(13)">13</ondown><ondown>12</ondown>
+      <onleft>16</onleft><onright>18</onright>
+      <label></label>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="12" colordiffuse="$INFO[Window.Property(CB1Base)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="image">
+      <left>655</left><top>658</top><width>38</width><height>38</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF53627A</colordiffuse>
+    </control>
+    <control type="image">
+      <left>657</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF0D2340</colordiffuse>
+    </control>
+    <control type="image">
+      <left>677</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF8CB4E1</colordiffuse>
+    </control>
+    <control type="image">
+      <left>697</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF51E3C2</colordiffuse>
+    </control>
+    <control type="label">
+      <left>636</left><top>705</top><width>116</width><height>43</height>
+      <label>Frost</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="image">
+      <left>728</left><top>636</top><width>19</width><height>19</height>
+      <visible>String.IsEqual(Window.Property(theme),3)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Check.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Accent)]</colordiffuse>
+    </control>
+    <control type="button" id="18">
+      <left>764</left><top>630</top><width>120</width><height>136</height>
+      <onup>11</onup><ondown condition="Control.IsEnabled(13)">13</ondown><ondown>12</ondown>
+      <onleft>17</onleft><onright>14</onright>
+      <label></label>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="12" colordiffuse="$INFO[Window.Property(CB1Base)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="image">
+      <left>785</left><top>658</top><width>38</width><height>38</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF53627A</colordiffuse>
+    </control>
+    <control type="image">
+      <left>787</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF081B35</colordiffuse>
+    </control>
+    <control type="image">
+      <left>807</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF408DCB</colordiffuse>
+    </control>
+    <control type="image">
+      <left>827</left><top>660</top><width>34</width><height>34</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+      <colordiffuse>FF50E6C6</colordiffuse>
+    </control>
+    <control type="label">
+      <left>766</left><top>705</top><width>116</width><height>43</height>
+      <label>Boreal</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+    </control>
+    <control type="image">
+      <left>858</left><top>636</top><width>19</width><height>19</height>
+      <visible>String.IsEqual(Window.Property(theme),4)</visible>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/Check.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Accent)]</colordiffuse>
+    </control>
+    <control type="image">
+      <left>244</left><top>857</top><width>1432</width><height>1</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+    </control>
+    <control type="button" id="12">
+      <left>244</left><top>882</top><width>197</width><height>58</height>
+      <onup condition="String.IsEqual(Window.Property(theme),0)">15</onup><onup condition="String.IsEqual(Window.Property(theme),2)">16</onup><onup condition="String.IsEqual(Window.Property(theme),3)">17</onup><onup condition="String.IsEqual(Window.Property(theme),4)">18</onup><onup>14</onup><ondown>10</ondown><onleft>12</onleft><onright condition="Control.IsEnabled(13)">13</onright><onright>12</onright>
+      <label>$ADDON[service.cb1.welcome 32004]</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor><focusedcolor>$INFO[Window.Property(CB1FocusText)]</focusedcolor><disabledcolor>66A9B5C8</disabledcolor>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus />
+    </control>
+    <control type="image">
+      <left>1468</left><top>882</top><width>208</width><height>58</height>
+      <texture border="12">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+      <colordiffuse>$INFO[Window.Property(CB1Active)]</colordiffuse>
+    </control>
+    <control type="button" id="13">
+      <left>1468</left><top>882</top><width>208</width><height>58</height>
+      <onup condition="String.IsEqual(Window.Property(theme),0)">15</onup><onup condition="String.IsEqual(Window.Property(theme),2)">16</onup><onup condition="String.IsEqual(Window.Property(theme),3)">17</onup><onup condition="String.IsEqual(Window.Property(theme),4)">18</onup><onup>14</onup><ondown>10</ondown><onleft>12</onleft><onright>13</onright>
+      <label>$ADDON[service.cb1.welcome 32019]</label><font>font12</font><align>center</align><aligny>center</aligny>
+      <textcolor>$INFO[Window.Property(CB1Text)]</textcolor><focusedcolor>$INFO[Window.Property(CB1FocusText)]</focusedcolor><disabledcolor>66A9B5C8</disabledcolor>
+      <texturefocus border="12" colordiffuse="$INFO[Window.Property(CB1Focus)]">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus />
+    </control>
+    <control type="group">
+      <left>938</left><top>151</top><width>738</width><height>667</height>
+      <visible>!Control.HasFocus(11)</visible>
+      <control type="image">
+        <left>0</left><top>0</top><width>738</width><height>667</height>
+        <texture border="16">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="group">
+        <visible>Control.HasFocus(10)</visible>
+        <control type="image">
+          <left>0</left><top>0</top><width>738</width><height>658</height>
+          <texture>special://xbmc/addons/skin.estuary/extras/home-images/movie.jpg</texture>
+          <aspectratio>scale</aspectratio>
+        </control>
+        <control type="image">
+          <left>0</left><top>0</top><width>738</width><height>658</height>
+          <texture>$INFO[Window.Property(backdrop)]</texture>
+          <aspectratio>scale</aspectratio>
+        </control>
+        <control type="image">
+          <left>0</left><top>224</top><width>738</width><height>441</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/floor.png</texture>
+          <colordiffuse>FF040810</colordiffuse>
+        </control>
+        <control type="image">
+          <left>0</left><top>592</top><width>738</width><height>75</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+        </control>
+        <control type="image">
+          <left>24</left><top>409</top><width>360</width><height>96</height>
+          <texture>$INFO[Window.Property(logo)]</texture>
+          <aspectratio>keep</aspectratio>
+        </control>
+      </control>
+      <control type="group">
+        <visible>!Control.HasFocus(10)</visible>
+        <control type="image">
+          <left>0</left><top>0</top><width>738</width><height>525</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/sheet-wash.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Top)]</colordiffuse>
+        </control>
+        <control type="label">
+          <left>38</left><top>37</top><width>480</width><height>64</height>
+          <label>[B]$INFO[Window.Property(paletteName)][/B]</label>
+          <font>font30_title</font><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+        </control>
+        <control type="image">
+          <left>33</left><top>150</top><width>672</width><height>92</height>
+          <texture border="16">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Focus)]</colordiffuse>
+        </control>
+        <control type="image">
+          <left>64</left><top>178</top><width>36</width><height>36</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/SlidersHorizontal.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+        </control>
+        <control type="label">
+          <left>130</left><top>164</top><width>500</width><height>64</height>
+          <label>CB1 Studio</label><font>font13</font><aligny>center</aligny>
+          <textcolor>$INFO[Window.Property(CB1FocusText)]</textcolor>
+        </control>
+        <control type="image">
+          <left>64</left><top>286</top><width>36</width><height>36</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/Monitor.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+        </control>
+        <control type="label">
+          <left>130</left><top>272</top><width>500</width><height>64</height>
+          <label>CB1 Remote</label><font>font13</font><aligny>center</aligny>
+          <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+        </control>
+        <control type="image">
+          <left>64</left><top>394</top><width>36</width><height>36</height>
+          <texture>special://xbmc/addons/skin.abyss/media/abyss/Cog.png</texture>
+          <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+        </control>
+        <control type="label">
+          <left>130</left><top>380</top><width>500</width><height>64</height>
+          <label>LibreELEC</label><font>font13</font><aligny>center</aligny>
+          <textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+        </control>
+      </control>
+      <control type="label">
+        <left>25</left><top>538</top><width>180</width><height>36</height>
+        <label>01:04:36</label><font>font10</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="label">
+        <left>547</left><top>538</top><width>165</width><height>36</height>
+        <label>02:46:00</label><font>font10</font>
+        <align>right</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="image">
+        <left>26</left><top>579</top><width>686</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>53E2E8F0</colordiffuse>
+      </control>
+      <control type="image">
+        <left>26</left><top>579</top><width>268</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Track)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>100</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>178</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>244</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>355</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>491</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>620</left><top>579</top><width>3</width><height>5</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>290</left><top>576</top><width>11</width><height>11</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Track)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>26</left><top>605</top><width>275</width><height>46</height>
+        <texture border="10">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Active)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>46</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/SkipBack.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>99</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/RotateCcw.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>140</left><top>608</top><width>46</width><height>40</height>
+        <texture border="8">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Focus)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>152</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/Pause.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>205</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/RotateCw.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>258</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/SkipForward.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>341</left><top>605</top><width>169</width><height>46</height>
+        <texture border="10">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Active)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>361</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-infotv.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>414</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-quick.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>467</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/cb1-analyzer.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>543</left><top>605</top><width>169</width><height>46</height>
+        <texture border="10">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Active)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>563</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/ListVideo.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>616</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/Captions.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>669</left><top>617</top><width>23</width><height>23</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/SlidersHorizontal.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Text)]</colordiffuse>
+      </control>
+    </control>
+    <control type="group">
+      <left>938</left><top>151</top><width>738</width><height>667</height>
+      <visible>Control.HasFocus(11)</visible>
+      <control type="image">
+        <left>0</left><top>0</top><width>738</width><height>667</height>
+        <texture border="16">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Base)]</colordiffuse>
+      </control>
+      <control type="image">
+        <left>38</left><top>99</top><width>42</width><height>42</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/Lock.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Tool)]</colordiffuse>
+      </control>
+      <control type="label">
+        <left>37</left><top>158</top><width>665</width><height>65</height>
+        <label>[B]$ADDON[service.cb1.welcome 32008][/B]</label><font>font32</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="image">
+        <left>39</left><top>258</top><width>42</width><height>42</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Focus)]</colordiffuse>
+      </control>
+      <control type="label">
+        <left>39</left><top>258</top><width>42</width><height>42</height>
+        <label>[B]1[/B]</label><font>font12</font>
+        <align>center</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1FocusText)]</textcolor>
+      </control>
+      <control type="label">
+        <left>101</left><top>255</top><width>623</width><height>49</height>
+        <label>$ADDON[service.cb1.welcome 32009]</label><font>font10</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="image">
+        <left>39</left><top>341</top><width>42</width><height>42</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Focus)]</colordiffuse>
+      </control>
+      <control type="label">
+        <left>39</left><top>341</top><width>42</width><height>42</height>
+        <label>[B]2[/B]</label><font>font12</font>
+        <align>center</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1FocusText)]</textcolor>
+      </control>
+      <control type="label">
+        <left>101</left><top>338</top><width>623</width><height>49</height>
+        <label>$ADDON[service.cb1.welcome 32010]</label><font>font10</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="image">
+        <left>39</left><top>424</top><width>42</width><height>42</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/round.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Focus)]</colordiffuse>
+      </control>
+      <control type="label">
+        <left>39</left><top>424</top><width>42</width><height>42</height>
+        <label>[B]3[/B]</label><font>font12</font>
+        <align>center</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1FocusText)]</textcolor>
+      </control>
+      <control type="label">
+        <left>101</left><top>421</top><width>623</width><height>49</height>
+        <label>$ADDON[service.cb1.welcome 32011]</label><font>font10</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Text)]</textcolor>
+      </control>
+      <control type="image">
+        <left>39</left><top>526</top><width>657</width><height>1</height>
+        <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+        <colordiffuse>$INFO[Window.Property(CB1Rule)]</colordiffuse>
+      </control>
+      <control type="label">
+        <left>39</left><top>550</top><width>676</width><height>57</height>
+        <label>$ADDON[service.cb1.welcome 32012]</label><font>font10</font>
+        <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
+      </control>
+    </control>
+    <control type="image">
+      <left>1492</left><top>164</top><width>162</width><height>55</height>
+      <texture border="12">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texture>
+      <colordiffuse>AA030A14</colordiffuse>
+    </control>
+    <control type="image">
+      <left>1509</left><top>173</top><width>128</width><height>37</height>
+      <texture>special://xbmc/addons/skin.abyss/media/abyss/kodi-white.png</texture>
+      <aspectratio>keep</aspectratio>
+    </control>
+  </controls>
+</window>

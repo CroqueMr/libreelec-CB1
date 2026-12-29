@@ -23,6 +23,20 @@ An eligible older version in **Available versions** is marked **Rollback**. It f
 
 To switch builds manually, put a compatible LibreELEC update archive in `/storage/.update` and restart. The manual path uses LibreELEC's compatibility and integrity checks and does not require a CB1 signature. A pending OTA installation takes priority on that boot. A separate USB installer uses its normal installation procedure.
 
+### Switching between R2.3.2 and R3.0.0
+
+A signed upgrade preserves the current settings and saves an R2.3.2 snapshot.
+R3 uses data epoch 5 for Abyss and Omniphony settings. A signed rollback
+requires a verified snapshot of the exact destination build. A fresh R3
+installation without that snapshot cannot safely use this rollback path.
+
+After rollback, edits in R2.3.2 stay active when upgrading again. To recover
+the earlier R3 settings, choose **Restore saved settings** under **System →
+Software updates** in CB1 Studio. This restores all Kodi userdata together,
+including profiles, skin settings, speaker layouts and room correction.
+The updater retains the changes made in R2.3.2 in a separate backup.
+Manual file installation through `/storage/.update` does not perform this exchange.
+
 ### Preserve settings when switching between R2.0 and R2.1
 
 - A signed update from R2.0.0 keeps the current settings and saves a backup for R2.0.0. Circuit assignments refer to stable identifiers. Changing a displayed name preserves the assignment.

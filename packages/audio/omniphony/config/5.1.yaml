@@ -1,0 +1,47 @@
+# Omniphony 5.1 · Kodi AudioEngine
+# LFE remains non-spatialized.
+name: "Kodi 5.1"
+radius_m: 1
+speakers:
+  - name: "FL"
+    coord_mode: "cartesian"
+    x: -1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "FR"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "C"
+    coord_mode: "cartesian"
+    x: 0.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "LFE"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 1.0
+    z: -1.0
+    spatialize: false
+    delay_ms: 0
+  - name: "SL"
+    coord_mode: "cartesian"
+    x: -1.0
+    y: 0.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "SR"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 0.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0

@@ -25,36 +25,72 @@ class PlayerColumns(unittest.TestCase):
  def test_analyzer_text_uses_the_panel_clip_and_restores_it(self):
   source=(TREE/'xbmc/dialogs/VideoAnalyzerPanel.cpp').read_text()
   render=function_body(source,'void CVideoAnalyzerPanel::Render()')
-  self.assertRegex(render,r'if \(!gfx\.SetClipRegion\(left, top, width, height\)\)\s+return;')
+  self.assertRegex(render,r'if \(!gfx\.SetClipRegion\(left, origin, width, rows\)\)\s+return;')
+  self.assertIn('const int origin = top + height - rows;',render)
   labels=render[render.index('gfx.SetClipRegion('):render.index('gfx.RestoreClipRegion();')]
   self.assertIn('v.panel.heading.Render(',labels)
   self.assertIn('CGUITextLayout::DrawText(',labels)
   self.assertEqual(labels.count('return;'),1)
+ def test_audio_and_video_use_the_same_analyzer_heading(self):
+  source=(TREE/'xbmc/dialogs/VideoAnalyzerPanel.cpp').read_text()
+  audio=function_body(source,'void Panel::Audio(')
+  self.assertIn('heading.Update(Text(tabs[Objects]))',audio)
+  self.assertIn('heading.GetTextWidth()',audio)
+  self.assertNotIn('CB1.InfoHero',audio)
+  self.assertIn('CGUITextLayout heading{g_fontManager.GetFont("CB1.AnalyzerTitle")',source)
  def test_native_o_handler_keeps_the_old_behavior(self):
   source=(TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
   start=source.index('bool CGUIDialogPlayerProcessInfo::OnAction(')
   body=source[source.index('{',start):].strip()
-  for unwanted in ('ACTION_MOVE_UP','ACTION_MOVE_DOWN','ACTION_PAGE_UP','ACTION_PAGE_DOWN'):
+  for unwanted in ('ACTION_PAGE_UP','ACTION_PAGE_DOWN'):
    self.assertNotIn(unwanted,body)
   program=r'''
 #include <cassert>
 #include <initializer_list>
 #include <memory>
+#include <string_view>
+namespace KODI::AUDIO::OMNIPHONY {
+constexpr std::string_view Version(){return "0.8.0";}
+}
+constexpr int ACTION_PLAYBACK_MODE_MENU=13, ACTION_MOVE_UP=14, ACTION_MOVE_DOWN=15;
 constexpr int ACTION_PLAYER_PROCESS_INFO=7, ACTION_SELECT_ITEM=8, ACTION_NAV_BACK=9;
 constexpr int ACTION_PREVIOUS_MENU=10, ACTION_MOVE_LEFT=11, ACTION_MOVE_RIGHT=12;
-struct CVideoAnalyzerPanel {int tab=0;void Move(int step){tab+=step;}};
+struct CVideoAnalyzerPanel {
+ int tab=0;
+ bool expanded=false, layout=false;
+ void Move(int step){if(expanded)layout=!layout;else tab+=step;}
+ bool IsAudio() const{return tab==4;}
+ void Select(bool audio,bool full){tab=audio?4:0;expanded=full;layout=false;}
+};
 struct CAction {int id;int GetID()const{return id;}};
 struct CGUIDialog {virtual ~CGUIDialog()=default;virtual bool OnAction(const CAction&){return false;}};
 struct CDVPlaybackModes {static inline bool enabled=false;static inline int shown=0;
- static bool MenuEnabled(){return enabled;}static void ShowMenu(){++shown;}};
+ static bool MenuEnabled(){return enabled;}static bool ShowMenu(){++shown;return true;}};
 struct CGUIDialogPlayerProcessInfo:CGUIDialog {
  int closed=0;bool force=false;
+ struct Motion {int changes=0;void From(CGUIDialog&){++changes;}} m_motion;
+ int toQuick=0;
+ void TransitionToQuickSwitch(){++toQuick;}
  std::unique_ptr<CVideoAnalyzerPanel> m_analyzer;
  int m_nextRefresh=500;
  bool enhanced=false,visible=false;
  struct Value {bool flag;bool asBoolean() const{return flag;}};
- Value GetProperty(const char*) const{return {enhanced};}
- void SetProperty(const char*,bool enabled){visible=enabled;}
+ Value GetProperty(std::string_view key) const{return {key=="DV.Enhanced"?enhanced:expanded};}
+ bool expanded=false;
+ void SetProperty(std::string_view key,bool enabled){
+  if(key=="DV.Analyzer") visible=enabled;
+  if(key=="CB1.ExpandedAudio") expanded=enabled;
+ }
+ struct Panel {
+  int top=0,height=0;
+  void SetPosition(int x,int y){assert(x==32);top=y;}
+  void SetHeight(int h){height=h;}
+ } panel;
+ Panel* GetControl(int id){assert(id==9602);return &panel;}
+ bool IsActive() const{return true;}
+ bool AudioScope() const AUDIO_BODY
+ bool ExpandedScope() const EXPANDED_BODY
+ bool ShowScope(bool analyzer,bool audio=false,bool expanded=false) SHOW_BODY
  void MarkDirtyRegion(){}
  void Close(bool f=false){++closed;force=f;}
  bool OnAction(const CAction& action) override BODY
@@ -65,16 +101,35 @@ int main(){
  dialog.enhanced=true;
  for(int back:{ACTION_NAV_BACK,ACTION_PREVIOUS_MENU,ACTION_SELECT_ITEM}){
    assert(dialog.OnAction({ACTION_SELECT_ITEM})&&dialog.visible&&dialog.m_nextRefresh==0);
+   assert(!dialog.OnAction({ACTION_MOVE_UP})&&!dialog.OnAction({ACTION_MOVE_DOWN}));
    assert(dialog.OnAction({ACTION_MOVE_RIGHT})&&dialog.m_analyzer->tab==1);
    assert(dialog.OnAction({ACTION_MOVE_LEFT})&&dialog.m_analyzer->tab==0);
    assert(dialog.OnAction({back})&&!dialog.visible&&!dialog.m_analyzer);
  }
+ assert(dialog.m_motion.changes==6 && dialog.toQuick==0);
+ assert(dialog.ShowScope(true,true)&&dialog.panel.top==780&&dialog.panel.height==276);
+ assert(dialog.OnAction({ACTION_SELECT_ITEM})&&dialog.ExpandedScope());
+ assert(dialog.panel.top==422&&dialog.panel.height==634);
+ assert(dialog.OnAction({ACTION_MOVE_RIGHT})&&dialog.AudioScope()&&dialog.m_analyzer->layout);
+ assert(!dialog.OnAction({ACTION_MOVE_UP})&&dialog.m_analyzer->layout);
+ assert(dialog.OnAction({ACTION_MOVE_DOWN})&&dialog.AudioScope()&&!dialog.ExpandedScope());
+ assert(!dialog.OnAction({ACTION_MOVE_DOWN})&&dialog.AudioScope());
+ assert(dialog.OnAction({ACTION_MOVE_UP})&&dialog.ExpandedScope()&&!dialog.m_analyzer->layout);
+ assert(dialog.OnAction({ACTION_SELECT_ITEM})&&!dialog.ExpandedScope()&&dialog.AudioScope());
+ assert(dialog.OnAction({ACTION_MOVE_UP})&&dialog.ExpandedScope());
+ assert(dialog.OnAction({ACTION_NAV_BACK})&&!dialog.ExpandedScope()&&dialog.AudioScope());
+ assert(dialog.panel.top==780&&dialog.panel.height==276);
+ assert(dialog.OnAction({ACTION_NAV_BACK})&&!dialog.m_analyzer);
  assert(dialog.closed==0&&CDVPlaybackModes::shown==0);
  assert(dialog.OnAction({7})&&dialog.closed==1&&!dialog.force);
  CDVPlaybackModes::enabled=true;
  assert(dialog.OnAction({7})&&dialog.closed==2&&dialog.force&&CDVPlaybackModes::shown==1);
+ assert(dialog.toQuick==1);
+ assert(dialog.OnAction({ACTION_PLAYBACK_MODE_MENU})&&dialog.toQuick==2&&dialog.force);
 }
-'''.replace('BODY',body).replace('\\n#include','\n#include')
+'''.replace('override BODY','override '+body).replace('\\n#include','\n#include')
+  for key,method in [('AUDIO','AudioScope'),('EXPANDED','ExpandedScope'),('SHOW','ShowScope')]:
+   program=program.replace(key+'_BODY',function_body(source,'bool CGUIDialogPlayerProcessInfo::'+method+'('))
   with tempfile.TemporaryDirectory() as temporary:
    root=Path(temporary);(root/'check.cpp').write_text(program)
    build=subprocess.run(['c++','-std=c++20','-DHAVE_DVBRIDGE','-Wall','-Wextra','-Werror',str(root/'check.cpp'),'-o',str(root/'check')],capture_output=True,text=True)
@@ -96,7 +151,8 @@ int main(){
   self.assertEqual(dimensions['valueleft'],'264')
   source=(TREE/'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
   self.assertIn('const float height = 108.0f + content + 16.0f;',source)
-  self.assertIn('surface->SetHeight(height + 40.0f);',source)
+  self.assertIn('surface->SetHeight(height);',source)
+  self.assertIn('rule->SetHeight(std::max(0.0f, height - 148.0f));',source)
   self.assertIn('0, 20, FONT_STYLE_NORMAL',source)
   self.assertNotIn('list->SetHeight',source)
  def test_each_column_reserves_the_centered_divider_above_its_details(self):
@@ -204,47 +260,78 @@ int main(){
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.LinkFormat))',condition)
   self.assertIn('!String.IsEqual(Window(playerprocessinfo).Property(DV.LinkFormat),$LOCALIZE[40851])',condition)
   self.assertNotIn('DVNativePanelMode',panel.find('./variable[@name="DVRenderMeterColor"]/value').get('condition'))
- def test_active_green_retains_the_accepted_cb1_output_path(self):
+ def test_active_accent_retains_the_accepted_cb1_output_path(self):
   panel=english_panel(PANEL, TREE)
   for name in ('DVPanelMode','DVRenderMeterColor'):
    values=panel.find('./variable[@name="'+name+'"]').findall('value')
    active=values[0]
    self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport))',active.get('condition',''))
    self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',active.get('condition',''))
-   self.assertIn('FF65E18D',active.text)
+   colour='CB1Circuit' if name=='DVPanelMode' else 'CB1Accent'
+   self.assertIn(colour,active.text)
    for inactive in values[1:]:
-    self.assertNotIn('65E18D',inactive.text)
+    self.assertNotIn(colour,inactive.text)
   mode=panel.find('./variable[@name="DVPanelMode"]').findall('value')
-  self.assertEqual(mode[0].text,'[COLOR FF65E18D]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]')
+  self.assertEqual(mode[0].text,'[COLOR CB1Circuit]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]')
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',mode[1].get('condition',''))
   self.assertEqual(mode[1].text,'$INFO[Window(playerprocessinfo).Property(DV.Mode)]')
   self.assertEqual(mode[-1].text,'Kodi Default')
  def test_panel_has_no_translucent_surface_or_inherited_fade(self):
   panel=english_panel(PANEL, TREE)
-  dialog=ET.parse(PANEL.with_name('DialogPlayerProcessInfo.xml'))
-  self.assertFalse(dialog.findall('.//animation'))
-  rounded={('DVProcessLayout','texture'):('cb1-glass.png','60,60,60,150'),
+  # The entire surface stays opaque while it moves.
+  for name in ('DialogPlayerProcessInfo.xml', 'DialogPlaybackModes.xml'):
+   dialog=ET.parse(PANEL.with_name(name))
+   self.assertFalse(dialog.findall('./controls//animation'))
+   motion=dialog.findall('./animation')
+   self.assertEqual([a.get('type') for a in motion],['WindowOpen','WindowClose'])
+   for anim,ms in zip(motion,('152','123')):
+    self.assertEqual(anim.get('condition'),'!Skin.HasSetting(Abyss.Reduce)')
+    self.assertEqual(anim.get('reversible'),'false')
+    effects=anim.findall('effect')
+    self.assertCountEqual([e.get('type') for e in effects],['slide','zoom'])
+    self.assertTrue(all(e.get('time')==ms for e in effects))
+    self.assertIsNone(anim.find("./effect[@type='fade']"))
+  self.assertIsNotNone(panel.find("./include[@name='DVProcessPanel']/control[@id='9602']"))
+  rounded={('DVProcessLayout','texture'):('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30'),
            ('DVMeters','texture'):('cb1-white.png',None),
            ('DVBlockChip','texture'):('cb1-chip.png','6'),
            ('DVMeterBar','texturebg'):('cb1-bar.png','2,0,2,0'),
            ('DVMeterBar','midtexture'):('cb1-bar.png','2,0,2,0')}
-  rounded['DVProcessPanel','texture']=('cb1-switch-panel.png','30')
+  rounded['DVProcessPanel','texture']=('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30')
+  palettes={name: {n.get("name"):n.text for n in ET.parse(PANEL.with_name(name+".xml")).iter("color")}
+            for name in ("Ink","Vert","Altair","Frost","Boreal")}
   seen=[]
   hint=[]
+  audio=panel.find("./include[@name='DVProcessPanel']/control[visible='String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true) + String.IsEqual(Window(playerprocessinfo).Property(CB1.ExpandedAudio),true)']")
+  self.assertIsNotNone(audio)
+  self.assertEqual(audio.findtext('height'),'92')
+  overlays=audio.findall('./control/texture')
+  self.assertEqual([(t.text,t.get('border'),t.get('colordiffuse')) for t in overlays],[
+     ('special://xbmc/media/cb1-omniphony-shade.png','30,0,30,0',None),
+     ('special://xbmc/media/cb1-omniphony.png',None,'CB1Accent')])
+  for overlay in overlays:
+   self.assertTrue((PANEL.parent.parent / overlay.text.rsplit('/',1)[1]).is_file())
   # The playback-mode chooser is a separate dialog, outside the information panel.
   for include in panel.findall('./include'):
    if include.get('name','').startswith('CB1PlaybackMode'):continue
    for node in include.iter():
     for color in (node.get('colordiffuse'), node.get('value') if node.tag=='param' and node.get('name') in ('fill','color','labelcolor') else None, node.get('default') if node.tag=='param' and node.get('name') in ('fill','color','labelcolor') else None, node.text if node.tag=='textcolor' else None):
      if color and not color.startswith('$'):
-      self.assertTrue(color.startswith('FF'),(include.get('name'),color))
+      for name,roles in palettes.items():
+       self.assertRegex(roles.get(color,color),'^FF[0-9A-F]{6}$',(name,include.get('name'),color))
     if node.tag in ('texture','texturebg','midtexture') and node.text:
      key=(include.get('name'),node.tag)
      if key==('DVAnalyzerHint','texture') and node.text.endswith('/cb1-card.png'):
       hint.append(node.get('border'))
+     elif node in overlays:
+      self.assertEqual(key,('DVProcessPanel','texture'))
+     elif key == ('DVProcessLayout','texture') and node.text.endswith('/cb1-white.png'):
+      self.assertEqual(node.get('colordiffuse'),'CB1Rule')
      elif key in rounded:
       asset,border=rounded[key]
       self.assertEqual(node.text,'special://xbmc/media/'+asset)
+      for name in palettes:
+       self.assertTrue((PANEL.parent.parent / asset.replace('$INFO[System.CB1Palette]',name)).is_file())
       self.assertEqual(node.get('border'),border)
       seen.append(key)
      else:self.assertEqual(node.text,'special://xbmc/media/cb1-white.png')

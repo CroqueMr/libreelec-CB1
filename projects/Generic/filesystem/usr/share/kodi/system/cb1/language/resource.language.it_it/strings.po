@@ -221,7 +221,7 @@ msgstr "Esito dell'uscita atomica"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "Non disponibile"
+msgstr "Indisponibile"
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -2198,3 +2198,503 @@ msgstr "Disattiva i metadati L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Azzera i margini dell’area attiva Dolby Vision in tutte le modalità di riproduzione."
+
+msgctxt "#42752"
+msgid "CB1 theme"
+msgstr "Tema CB1"
+
+msgctxt "#42753"
+msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
+msgstr "Scegli i colori per CB1 Skins, i pannelli di riproduzione, CB1 Studio e il telecomando."
+
+msgctxt "#44800"
+msgid "Default audio renderer"
+msgstr "Processore audio predefinito"
+
+msgctxt "#44801"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "Scegli il processore audio per i nuovi film. Kodi mantiene le impostazioni di decodifica e passthrough."
+
+msgctxt "#44802"
+msgid "Kodi"
+msgstr "Kodi"
+
+msgctxt "#44803"
+msgid "Omniphony · Speakers"
+msgstr "Omniphony · Diffusori"
+
+msgctxt "#44804"
+msgid "Omniphony · Headphones"
+msgstr "Omniphony · Cuffie"
+
+msgctxt "#44805"
+msgid "Audio for this movie"
+msgstr "Audio per questo film"
+
+msgctxt "#44806"
+msgid "Use this audio renderer by default"
+msgstr "Usa come predefinito"
+
+msgctxt "#44807"
+msgid "Only for this movie"
+msgstr "Solo per questo film"
+
+msgctxt "#44808"
+msgid "This playback cannot switch audio renderer."
+msgstr "Non è possibile cambiare processore durante questa riproduzione."
+
+msgctxt "#44809"
+msgid "Omniphony unavailable · Kodi is handling audio"
+msgstr "Omniphony non disponibile · Audio gestito da Kodi"
+
+msgctxt "#44810"
+msgid "3D scene"
+msgstr "Scena 3D"
+
+msgctxt "#44811"
+msgid "active objects"
+msgstr "oggetti attivi"
+
+msgctxt "#44812"
+msgid "Object levels"
+msgstr "Livelli degli oggetti"
+
+msgctxt "#44813"
+msgid "Speakers"
+msgstr "Diffusori"
+
+msgctxt "#44814"
+msgid "Overall level"
+msgstr "Livello generale"
+
+msgctxt "#44815"
+msgid "Peak"
+msgstr "Picco"
+
+msgctxt "#44816"
+msgid "Expand"
+msgstr "Espandi"
+
+msgctxt "#44817"
+msgid "Kodi is handling audio"
+msgstr "Audio gestito da Kodi"
+
+msgctxt "#44818"
+msgid "Choose a renderer in Quick Switch"
+msgstr "Scegli il processore audio in «Cambio rapido»"
+
+msgctxt "#44819"
+msgid "No active objects"
+msgstr "Nessun oggetto attivo"
+
+msgctxt "#44820"
+msgid "Channel-based audio"
+msgstr "Audio a canali"
+
+msgctxt "#44821"
+msgid "Headphones"
+msgstr "Cuffie"
+
+msgctxt "#44822"
+msgid "Omniphony"
+msgstr "Omniphony"
+
+msgctxt "#44823"
+msgid "Signal Analyzer"
+msgstr "Analizzatore di segnale"
+
+msgctxt "#44824"
+msgid "Audio rendering"
+msgstr "Elaborazione audio"
+
+msgctxt "#44825"
+msgid "Renderer"
+msgstr "Processore"
+
+msgctxt "#44826"
+msgid "Render layout"
+msgstr "Disposizione"
+
+msgctxt "#44827"
+msgid "Binaural"
+msgstr "Binaurale"
+
+msgctxt "#44828"
+msgid "Choose for this movie"
+msgstr "Scegli per questo film"
+
+msgctxt "#44829"
+msgid "Passthrough · Decoded by the receiver"
+msgstr "Passthrough · Decodifica nel ricevitore"
+
+msgctxt "#44830"
+msgid "Waiting for audio"
+msgstr "In attesa di audio"
+
+msgctxt "#44831"
+msgid "Room correction"
+msgstr "Correzione ambientale"
+
+msgctxt "#44832"
+msgid "Room correction active"
+msgstr "Correzione attiva"
+
+msgctxt "#44833"
+msgid "Inactive"
+msgstr "Inattivo"
+
+msgctxt "#44834"
+msgid "active object"
+msgstr "oggetto attivo"
+
+msgctxt "#44835"
+msgid "Virtual scene"
+msgstr "Scena virtuale"
+
+msgctxt "#44836"
+msgid "Headphone output"
+msgstr "Uscita cuffie"
+
+msgctxt "#44837"
+msgid "L"
+msgstr "S"
+
+msgctxt "#44838"
+msgid "R"
+msgstr "D"
+
+msgctxt "#44839"
+msgid "Speaker layout"
+msgstr "Disposizione diffusori"
+
+msgctxt "#44840"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "Per i prossimi film. Decodifica e passthrough invariati."
+
+msgctxt "#44841"
+msgid "Reanalysed L1"
+msgstr "L1 rianalizzato"
+
+msgctxt "#44842"
+msgid "Reanalysed L1 / L5"
+msgstr "L1 / L5 rianalizzati"
+
+msgctxt "#42608"
+msgid "Circuit"
+msgstr "Circuito"
+
+msgctxt "#42626"
+msgid "Default"
+msgstr "Predefinito"
+
+msgctxt "#42629"
+msgid "HDR10 Conversion"
+msgstr "Conversione HDR10"
+
+msgctxt "#42633"
+msgid "Default processing profile"
+msgstr "Profilo di elaborazione predefinito"
+
+msgctxt "#42710"
+msgid "Circuit profiles"
+msgstr "Profili dei circuiti"
+
+msgctxt "#42735"
+msgid "No profile"
+msgstr "Nessun profilo"
+
+msgctxt "#42743"
+msgid "Profile unavailable"
+msgstr "Profilo non disponibile"
+
+msgctxt "#42747"
+msgid "Processing profile"
+msgstr "Profilo di elaborazione"
+
+msgctxt "#42749"
+msgid "Profile selection"
+msgstr "Scelta del profilo"
+
+msgctxt "#42750"
+msgid "Profiles"
+msgstr "Profili"
+
+msgctxt "#42819"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision HDR adattivo (precedente)"
+
+msgctxt "#42868"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision HDR adattivo (precedente)"
+
+msgctxt "#42914"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision HDR adattivo (precedente)"
+
+msgctxt "#43845"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Rendering Dolby Vision LLDV"
+
+msgctxt "#43846"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Rendering Dolby Vision LLDV"
+
+msgctxt "#43847"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Rendering Dolby Vision LLDV"
+
+msgctxt "#43848"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Rendering Dolby Vision LLDV"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "L2 escluso dal profilo"
+
+msgctxt "#43859"
+msgid "Active signal"
+msgstr "Segnale attivo"
+
+msgctxt "#43862"
+msgid "Experimental"
+msgstr "Sperimentale"
+
+msgctxt "#43863"
+msgid "No video playing"
+msgstr "Nessun video in riproduzione"
+
+msgctxt "#42605"
+msgid "This output needs an available GPU and a compatible display mode."
+msgstr "Questa uscita richiede una GPU e una modalità video compatibile."
+
+msgctxt "#42627"
+msgid "The profile or display mode is no longer available."
+msgstr "Il profilo o la modalità video non è più disponibile."
+
+msgctxt "#42628"
+msgid "Profile does not match the display target."
+msgstr "Il profilo non corrisponde al valore di destinazione dello schermo."
+
+msgctxt "#42634"
+msgid "Start this circuit to detect its display target."
+msgstr "Avvia il circuito per rilevare la destinazione dello schermo."
+
+msgctxt "#42637"
+msgid "Display target checked at playback"
+msgstr "Destinazione verificata alla riproduzione"
+
+msgctxt "#42638"
+msgid "Static HDR10 output required"
+msgstr "Richiesta uscita HDR10 statica"
+
+msgctxt "#42639"
+msgid "HDR10-compatible base layer required"
+msgstr "Richiesto livello base compatibile con HDR10"
+
+msgctxt "#42640"
+msgid "Static HDR10 output unconfirmed"
+msgstr "Uscita HDR10 statica non confermata"
+
+msgctxt "#42641"
+msgid "10-bit HDR10 link unconfirmed"
+msgstr "Collegamento HDR10 a 10 bit non confermato"
+
+msgctxt "#42642"
+msgid "Curve unavailable for this video layout"
+msgstr "Curva non disponibile per questo formato video"
+
+msgctxt "#42660"
+msgid "HDR10+ curve testing is disabled"
+msgstr "Test delle curve HDR10+ disattivato"
+
+msgctxt "#42661"
+msgid "HDR10+ output could not confirm this frame"
+msgstr "Uscita HDR10+ non confermata per il fotogramma"
+
+msgctxt "#42662"
+msgid "Authored HDR10+ guidance requires the original image"
+msgstr "Le indicazioni HDR10+ richiedono l’immagine originale"
+
+msgctxt "#42666"
+msgid "Adjustments unavailable for this circuit"
+msgstr "Regolazioni non disponibili per questo circuito"
+
+msgctxt "#42667"
+msgid "Neutral profile — select Default"
+msgstr "Profilo neutro. Seleziona «Predefinito»"
+
+msgctxt "#42668"
+msgid "Native tone mapping retained"
+msgstr "Mappatura tonale nativa mantenuta"
+
+msgctxt "#42669"
+msgid "No highlight headroom"
+msgstr "Nessun margine per le alte luci"
+
+msgctxt "#42670"
+msgid "Peak exceeds display target"
+msgstr "Il picco supera il valore di destinazione dello schermo"
+
+msgctxt "#42671"
+msgid "Calibration LUT target mismatch"
+msgstr "Destinazione della LUT di calibrazione non corrispondente"
+
+msgctxt "#42673"
+msgid "Display target unavailable"
+msgstr "Destinazione dello schermo non disponibile"
+
+msgctxt "#42705"
+msgid "Display target changed. Select the profile again."
+msgstr "La destinazione dello schermo è cambiata. Riseleziona il profilo."
+
+msgctxt "#42712"
+msgid "Adaptive preset assignment is not available here."
+msgstr "Qui non puoi assegnare il preset adattivo."
+
+msgctxt "#44720"
+msgid "Add frame to test images"
+msgstr "Aggiungi fotogramma alle immagini di prova"
+
+msgctxt "#44721"
+msgid "Frame added to test images."
+msgstr "Fotogramma aggiunto alle immagini di prova."
+
+msgctxt "#44722"
+msgid "Only progressive SDR and static HDR10 up to 3840 × 2160 are supported."
+msgstr "Sono supportati solo video progressivi SDR e HDR10 statico fino a 3840 × 2160."
+
+msgctxt "#44723"
+msgid "The decoder could not provide a lossless frame in a pixel format supported by the curve editor."
+msgstr "Il decodificatore non ha fornito un fotogramma senza perdita in un formato pixel supportato dall’editor delle curve."
+
+msgctxt "#44724"
+msgid "Another frame capture is being saved."
+msgstr "È in corso il salvataggio di un’altra cattura."
+
+msgctxt "#44725"
+msgid "Unable to write the lossless test image."
+msgstr "Impossibile salvare l’immagine di prova senza perdita."
+
+msgctxt "#44726"
+msgid "Play a video before capturing a test image."
+msgstr "Avvia un video prima di acquisire un’immagine di prova."
+
+msgctxt "#44727"
+msgid "No accepted source frame is available for capture."
+msgstr "Nessun fotogramma sorgente valido da acquisire."
+
+msgctxt "#44728"
+msgid "Saved captures"
+msgstr "Catture salvate"
+
+msgctxt "#44729"
+msgid "No saved captures match the selected input format."
+msgstr "Nessuna cattura salvata corrisponde al formato di ingresso selezionato."
+
+msgctxt "#42731"
+msgid "Mastering peak rules"
+msgstr "Regole per il picco di mastering"
+
+msgctxt "#42732"
+msgid "Add threshold"
+msgstr "Aggiungi soglia"
+
+msgctxt "#42733"
+msgid "Threshold in nits"
+msgstr "Soglia in nit"
+
+msgctxt "#42736"
+msgid "Unknown mastering peak"
+msgstr "Picco di mastering sconosciuto"
+
+msgctxt "#42737"
+msgid "Up to {} nits"
+msgstr "Fino a {} nit"
+
+msgctxt "#42738"
+msgid "Over {} and up to {} nits"
+msgstr "Oltre {} e fino a {} nit"
+
+msgctxt "#42739"
+msgid "Above {} nits"
+msgstr "Oltre {} nit"
+
+msgctxt "#42740"
+msgid "All known mastering peaks"
+msgstr "Tutti i picchi di mastering noti"
+
+msgctxt "#42741"
+msgid "Enter a whole number from {} to {} nits."
+msgstr "Inserisci un numero intero tra {} e {} nit."
+
+msgctxt "#42742"
+msgid "Rules changed elsewhere. Reopen this circuit to edit the latest rules."
+msgstr "Le regole sono state modificate altrove. Riapri il circuito per modificare le regole aggiornate."
+
+msgctxt "#42744"
+msgid "{:g} nits"
+msgstr "{:g} nit"
+
+msgctxt "#42745"
+msgid "Above the last threshold"
+msgstr "Oltre l’ultima soglia"
+
+msgctxt "#42746"
+msgid "Remove threshold"
+msgstr "Rimuovi soglia"
+
+msgctxt "#42748"
+msgid "By mastering peak · {} thresholds"
+msgstr "Per picco di mastering · {} soglie"
+
+msgctxt "#43840"
+msgid "Dolby Vision output"
+msgstr "Uscita Dolby Vision"
+
+msgctxt "#43842"
+msgid "TV-Led"
+msgstr "TV-Led"
+
+msgctxt "#43843"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#43853"
+msgid "Choose HDMI output preferences and review the current display signal."
+msgstr "Scegli le preferenze di uscita HDMI e controlla il segnale attuale dello schermo."
+
+msgctxt "#43855"
+msgid "Dolby Vision transport"
+msgstr "Trasporto Dolby Vision"
+
+msgctxt "#43856"
+msgid "HDR HDMI format"
+msgstr "Formato HDMI per HDR"
+
+msgctxt "#43861"
+msgid "Available for HDR10 LLDV Reference when the HDMI output supports 4:2:2 at 12 bits."
+msgstr "Disponibile per HDR10 LLDV Reference se l’uscita HDMI supporta 4:2:2 a 12 bit."
+
+msgctxt "#43864"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43865"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43870"
+msgid "The graphics driver cannot verify this SDR format and bit depth."
+msgstr "Il driver grafico non può verificare questo formato SDR e la profondità di bit."
+
+msgctxt "#43871"
+msgid "The connected display does not advertise this SDR format or bit depth."
+msgstr "Lo schermo collegato non dichiara questo formato SDR o questa profondità di bit."
+
+msgctxt "#43872"
+msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
+msgstr "Questo formato SDR e la profondità di bit non sono disponibili nella modalità HDMI attuale."
+
+msgctxt "#43841"
+msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
+msgstr "Auto preferisce TV-Led se lo schermo lo supporta e usa LLDV se è l’unica modalità compatibile. Le modifiche si applicano dalla prossima riproduzione."

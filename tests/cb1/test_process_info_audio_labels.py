@@ -59,7 +59,10 @@ class AudioLabelsTests(unittest.TestCase):
     def test_analyzer_is_a_view_of_player_info(self):
         controls = self.panel.find('./include[@name="DVProcessPanel"]')
         hint = self.panel.find('./include[@name="DVAnalyzerHint"]')
-        self.assertIn('Video Analyzer', [node.text for node in hint.iter('label')])
+        self.assertIn('$VAR[CB1ScopeName]', [node.text for node in hint.iter('label')])
+        fallback = self.panel.find('./variable[@name="CB1ScopeName"]')
+        self.assertIn('Video Analyzer', [node.text for node in fallback.iter('value')])
+        self.assertIn('CB1.AnalyzerName', fallback.find('value').text)
         key = hint.find('./control/control[@type="image"]')
         caption = hint.find('./control/control[@type="label"]')
         self.assertEqual(caption.findtext('label'), '[B]OK[/B]')
@@ -91,7 +94,16 @@ class AudioLabelsTests(unittest.TestCase):
         # OK toggles the analyzer. The information rows still cannot scroll.
         self.assertIn('id == ACTION_SELECT_ITEM && GetProperty("DV.Enhanced").asBoolean()', source)
         self.assertIn('m_analyzer && (id == ACTION_MOVE_LEFT || id == ACTION_MOVE_RIGHT)', source)
-        for action in ('ACTION_PAGE_DOWN','ACTION_MOVE_DOWN','SetScrollOffset'):
+        # Vertical arrows resize the audio scope only. They must not move any information row.
+        for direction, scope, target in (
+            ('DOWN', 'ExpandedScope()', 'ShowScope(true, true)'),
+            ('UP', 'AudioScope()', 'ShowScope(true, true, true)'),
+        ):
+            action = 'ACTION_MOVE_' + direction
+            self.assertEqual(source.count(action), 1)
+            self.assertRegex(source, r'if \(' + re.escape(scope) + r' && [^\n]*' + action
+                             + r'\)+\s+return ' + re.escape(target) + ';')
+        for action in ('ACTION_PAGE_DOWN', 'ACTION_PAGE_UP', 'SetScrollOffset'):
             self.assertNotIn(action,source)
         for value in row.findall('./definition/control[@type="label"]'):
             self.assertEqual(value.findtext('scroll'),'false')

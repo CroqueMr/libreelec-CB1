@@ -74,34 +74,36 @@ class LocalizationTests(unittest.TestCase):
                              ('fr_fr', 'fr_ca', 'hu_hu', 'de_de', 'es_es', 'es_ar', 'es_mx',
                               'it_it', 'pt_br', 'pt_pt', 'pl_pl')}
                 localized_policy = policy_labels | new_folder_labels if path.parent.name in languages else set()
-                hungarian_v2 = {42815, 42819, 42868, 42880, 42914, 42926} if (
+                hungarian_v2 = {42815, 42880, 42926} if (
                     path.parent.name == "resource.language.hu_hu"
                 ) else set()
-                playback_sections = {42706, 42707, 42708, 42714, 42715, 42716, 42729, 42730, 42734,
-                                     43800, 43801} if path.parent.name in languages | {
+                playback_sections = {42706, 42707, 42708, 42714, 42715, 42716, 42729, 42730,
+                                     42752, 42753, 43800, 43801} if path.parent.name in languages | {
                     'resource.language.ja_jp', 'resource.language.ko_kr',
                     'resource.language.nl_nl', 'resource.language.ru_ru',
                     'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',
                 } else set()
-                dolby_transport = set(range(43840, 43845)) if path.parent.name == "resource.language.fr_fr" else set()
+                panel_labels = set()
+                if playback_sections:
+                    panel_labels = {
+                        42605, 42608, *range(42626, 42630), 42633, 42634, *range(42637, 42643),
+                        42660, 42661, 42662, *range(42666, 42672), 42673, 42705, 42710, 42712,
+                        *range(42731, 42751), 42819, 42868, 42914,
+                        *range(43840, 43844), *range(43845, 43850), 43853, 43855, 43856,
+                        43859, *range(43861, 43866), *range(43870, 43873), *range(44720, 44730),
+                        *range(44800, 44843),
+                    }
+                    if path.parent.name in {'resource.language.pl_pl', 'resource.language.ru_ru'}:
+                        panel_labels.add(44843)
                 player_info = {43844, 43875, 43876}
                 output_labels = {43852, 43857, 43900, 43921}
-                french_outputs = path.parent.name in {
-                    'resource.language.fr_fr', 'resource.language.fr_ca'
-                }
-                localized_outputs = french_outputs or path.parent.name in {
-                    'resource.language.de_de', 'resource.language.es_ar', 'resource.language.es_es',
-                    'resource.language.es_mx', 'resource.language.hu_hu', 'resource.language.it_it',
-                    'resource.language.pt_br', 'resource.language.pt_pt',
-                }
                 display_target = (set(range(43877, 43886)) | set(range(43901, 43921)) | set(range(43922, 43926))
-                                  if localized_outputs else set())
-                french_help = {43849, 43853, 43855, 43856} if french_outputs else set()
+                                  if playback_sections else set())
                 shared_profile = {43877, 43880, 43881, 43882, 43883, 43884, 43923}
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
-                                 playback_sections | dolby_transport | player_info | output_labels |
-                                 display_target | french_help | shared_profile | {43926, 43927})
+                                 playback_sections | panel_labels | player_info | output_labels |
+                                 display_target | shared_profile | {43926, 43927})
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
@@ -119,6 +121,8 @@ class LocalizationTests(unittest.TestCase):
                     self.assertIn(label, strings)
                 self.assertIn("20", strings[41766])
                 if playback_sections:
+                    self.assertIn(strings[40876], strings[44818])
+                    self.assertNotEqual(strings[44837], strings[44838])
                     self.assertEqual(strings[43801], 'CB1 Studio & Remote')
                     self.assertIn(strings[43801], strings[42706])
                     self.assertIn('LG', strings[42707])

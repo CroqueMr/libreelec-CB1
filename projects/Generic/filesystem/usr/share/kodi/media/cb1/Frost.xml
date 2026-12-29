@@ -1,0 +1,19 @@
+<colors>
+  <color name="CB1Text">FFD8E6F4</color>
+  <color name="CB1Muted">FFA6C1DE</color>
+  <color name="CB1Focus">FF205178</color>
+  <color name="CB1FocusText">FFF0F8FF</color>
+  <color name="CB1Panel">FF0D2340</color>
+  <color name="CB1Active">FF193959</color>
+  <color name="CB1Base">FF040B1B</color>
+  <color name="CB1Accent">FF71E7D2</color>
+  <color name="CB1Circuit">FF71E7D2</color>
+  <color name="CB1Track">FF8CB4E1</color>
+  <color name="CB1Tool">FF51E3C2</color>
+  <color name="CB1SurfaceTint">FF5594E3</color>
+  <color name="CB1Top">FF0D2340</color>
+  <color name="CB1Bottom">FF091931</color>
+  <color name="CB1Rule">FF294766</color>
+  <color name="CB1Edge">FF203756</color>
+  <color name="CB1SheetEdge">FF0F1822</color>
+</colors>

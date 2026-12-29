@@ -2,6 +2,7 @@
 import unittest
 from test_native_video_source import TREE, body
 from test_ai_reentry import execute
+from localization_helpers import catalog
 
 
 class NativeDVCurve(unittest.TestCase):
@@ -65,7 +66,9 @@ class NativeDVCurve(unittest.TestCase):
         self.assertIn('output.authoredLegacy && !output.toneCurveRevision', telemetry)
         self.assertIn('output.nativeCurveGeometry = dvbridge_reference_curve_geometry_supported', renderer)
         panel = (TREE / 'xbmc/dialogs/GUIDialogPlayerProcessInfo.cpp').read_text()
-        self.assertIn('Reanalysed L1 / L5', panel)
+        self.assertIn('Text(data.output.ignoreL5 ? 44841 : 44842)', panel)
+        self.assertEqual(catalog(TREE)[44841], 'Reanalysed L1')
+        self.assertEqual(catalog(TREE)[44842], 'Reanalysed L1 / L5')
 
     def test_reference_regrade_preserves_last_poll_failure(self):
         win=(TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()

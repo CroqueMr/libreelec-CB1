@@ -32,7 +32,7 @@ class ProcessInfoReadability(unittest.TestCase):
     def test_rounded_panel_has_a_flat_meter_strip_and_solid_metadata(self):
         panel=english_panel(Path(__file__).resolve().parents[2]/
             'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml', TREE)
-        shapes=[('DVProcessLayout','texture','cb1-glass.png','60,60,60,150'),
+        shapes=[('DVProcessLayout','texture','cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30'),
                 ('DVMeters','texture','cb1-white.png',None),
                 ('DVBlockChip','texture','cb1-chip.png','6'),
                 ('DVMeterBar','texturebg','cb1-bar.png','2,0,2,0'),
@@ -42,7 +42,7 @@ class ProcessInfoReadability(unittest.TestCase):
             self.assertEqual(node.text,'special://xbmc/media/'+asset)
             self.assertEqual(node.get('border'),border)
         surface=panel.find('./include[@name="DVProcessLayout"]//texture')
-        self.assertIsNone(surface.get('colordiffuse'))
+        self.assertEqual(surface.get('colordiffuse'), 'FFCCCCCC')
         chips=panel.find('./include[@name="DVBlockChips"]')
         for name in ['fill','color']:
             self.assertTrue(chips.find('./param[@name="'+name+'"]').get('default').startswith('FF'))

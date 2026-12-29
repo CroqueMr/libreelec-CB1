@@ -23,3 +23,11 @@ if (set(build) != fields or build["schema"] != 1 or build["repo"] != 1388186965
 # persist newer schemas, so rollback needs the saved compatible userdata.
 if build["data_epoch"] < 3:
     raise SystemExit("Secure CB1 data_epoch must be at least 3 for this profile writer")
+
+# R3 adds skin selection and Omniphony settings. Require the previous
+# version's own snapshot on rollback, even when both use Kodi 22.
+if version.startswith("CB1-R3."):
+    if build["data_epoch"] < 5:
+        raise SystemExit("R3 requires data_epoch 5 or later for profile recovery")
+    if build["sequence"] <= 12:
+        raise SystemExit("R3 sequence must follow CB1-R2.3.2")

@@ -98,6 +98,11 @@ class Companion(unittest.TestCase):
         self.assertEqual('192.168.2.90', webos.private_ip('192.168.2.90'))
 
     @unittest.skipUnless(hasattr(os, 'O_NOFOLLOW'), 'Linux filesystem')
+    def test_generic_image_starts_the_service_with_its_websocket_client(self):
+        package = (ROOT / 'packages/mediacenter/kodi/package.mk').read_text()
+        self.assertIn('PKG_DEPENDS_TARGET+=" websocket-client"', package)
+        self.assertIn('-v "service.cb1.remote" "${ADDON_MANIFEST}"', package)
+
     def test_pair_and_reconnect(self):
         self.tv.handle({'command': 'configure', 'name': 'enabled', 'value': True})
         socket_client = Mock()
@@ -126,6 +131,47 @@ class Companion(unittest.TestCase):
             self.assertTrue(self.tv.public()['revoked'])
             self.tv.handle({'command': 'forget'})
             self.assertFalse(self.tv.path.exists())
+
+    def test_only_one_complete_ethernet_neighbour_of_the_tv_is_eligible(self):
+        target = '192.168.1.10'
+        mac = 'ac:bc:de:23:45:67'
+        other = 'ac:bc:de:23:45:68'
+        table = ('192.168.1.1 0x1 0x2 ac:bc:00:11:22:33 * eth0\n'
+                 f'{target} 0x1 0x0 {other} * eth0\n'
+                 f'{target} 0x1 0x2 ff:ff:ff:ff:ff:ff * eth0\n'
+                 f'{target} 0x1 0x2 00:00:00:00:00:00 * eth0\n')
+        with patch.object(Path, 'read_text', return_value=table) as arp:
+            self.assertEqual(webos.local_mac(target), '')
+            arp.return_value += f'{target} 0x1 0x2 {mac.upper()} * wlan0\n'
+            self.assertEqual(webos.local_mac(target), mac)
+            arp.return_value += f'{target} 0x1 0x2 {other} * eth0\n'
+            self.assertEqual(webos.local_mac(target), '')
+            arp.side_effect = OSError
+            self.assertEqual(webos.local_mac(target), '')
+
+    def test_learn_wol_for_existing_pair_and_keep_manual_override(self):
+        self.paired()
+        one, two = 'ac:bc:de:23:45:67', 'ac:bc:de:23:45:68'
+        with patch.object(webos, 'local_mac', side_effect=(one, '', two)) as query:
+            self.tv.remember_mac()
+            self.assertEqual(webos.Display(self.tv.path).config['mac'], one)
+            self.tv.remember_mac()
+            self.assertEqual(self.tv.config['mac'], one)
+            self.tv.remember_mac()
+            self.assertEqual(self.tv.config['mac'], two)
+            self.tv.handle({'command': 'configure', 'name': 'mac', 'value': one})
+            self.tv.remember_mac()
+            self.assertEqual(self.tv.config['mac'], one)
+            self.assertEqual(query.call_count, 3)
+        # A stale TV socket can survive standby. Wake must still transmit.
+        with patch.object(socket, 'socket') as sock:
+            self.tv.wake(False)
+            sock.return_value.__enter__.return_value.sendto.assert_called_once_with(
+                b'\xff'*6 + bytes.fromhex(one.replace(':', ''))*16, ('255.255.255.255', 9))
+        self.tv.ws.recv.return_value = ''
+        with self.assertRaises(OSError):
+            self.tv.receive()
+        self.assertIsNone(self.tv.ws)
 
     def test_input_only_when_requested(self):
         self.paired()
@@ -163,13 +209,53 @@ class Companion(unittest.TestCase):
         self.assertEqual(self.tv.handle({'command': 'undo'})['picture'], current['picture'])
         self.assertIsNone(self.tv.last)
 
+    def test_remote_continue_uses_native_bookmarks_and_media_type(self):
+        rows = [{'movies': [{'movieid': 8, 'title': 'Movie', 'lastplayed': '2026-01-03',
+                             'resume': {'position': 85, 'total': 210}},
+                            {'movieid': 9, 'resume': {'position': 42, 'total': 42}}]},
+                {'episodes': [{'episodeid': 8, 'title': 'Pilot', 'lastplayed': '2026-02-01',
+                               'resume': {'position': 29, 'total': 92}}]}]
+        with patch.object(remote, 'rpc', side_effect=rows) as call:
+            feed = remote.library(dict(command='library', kind='continue'))
+        self.assertEqual([(i['kind'], i['item'], i['duration']) for i in feed['items']],
+                         [('episode', 8, 92), ('movie', 8, 210)])
+        self.assertEqual('inprogress', call.call_args.kwargs['filter']['field'])
+
+    def test_remote_series_specials_and_compact_details(self):
+        with patch.object(remote, 'rpc', side_effect=[
+                {'tvshows': [{'tvshowid': 7, 'title': 'Show'}]},
+                {'seasons': [{'seasonid': 3, 'season': 0, 'label': 'Specials'}]},
+                {'episodes': [{'episodeid': 27, 'season': 0, 'episode': 2}]},
+                {'episodedetails': {'plot': 'Synopsis', 'file': '/path'}}]) as call:
+            def page(kind, **args):
+                return remote.library(dict(command='library', kind=kind, **args))
+            self.assertEqual(7, page('tvshow')['items'][0]['item'])
+            self.assertEqual(7, page('season', showId=7)['items'][0]['showId'])
+            self.assertEqual(27, page('episode', showId=7, season=0)['items'][0]['item'])
+            self.assertEqual(0, call.call_args.kwargs['season'])
+            self.assertEqual(7, call.call_args.kwargs['tvshowid'])
+            details = page('episode', item=27)
+            self.assertEqual('Synopsis', details['plot'])
+            self.assertNotIn('file', details)
+            self.assertEqual('VideoLibrary.GetEpisodeDetails', call.call_args.args[0])
+            for args in ({'kind': 'season', 'showId': False}, {'kind': 'episode', 'season': 1},
+                         {'kind': 'episode', 'showId': 7, 'season': -1}, {'kind': 'movie', 'item': True}):
+                with self.assertRaises(ValueError):
+                    page(**args)
+            for kind in ('season', 'tvshow', 'continue'):
+                with self.assertRaises(ValueError):
+                    remote.library(dict(command='open', kind=kind, item=7, resume=False))
+            self.assertEqual(4, call.call_count)
+
     def test_library_filter_and_open(self):
         replies = [{'result': {'episodes': [{'episodeid': 87, 'title': 'Pilot', 'resume': {'position': 324}}],
                                'limits': {'total': 1}}}, {'result': 'OK'}]
         remote.xbmc.executeJSONRPC.side_effect = list(map(json.dumps, replies))
         first = remote.library(dict(command='library', kind='episode', query='Star'))
         self.assertEqual(324, first['items'][0]['resume'])
+        self.assertIsNone(first['items'][0]['cover'])
         args = json.loads(remote.xbmc.executeJSONRPC.call_args.args[0])
+        self.assertIn('art', args['params']['properties'])
         self.assertNotIn('year', args['params']['properties'])
         self.assertEqual(['title', 'tvshow'], [x['field'] for x in args['params']['filter']['or']])
         remote.library(dict(command='open', kind='episode', item=87, resume=True))
@@ -179,6 +265,35 @@ class Companion(unittest.TestCase):
             with self.assertRaises(ValueError):
                 remote.library({**dict(command='open', kind='movie', item=41, resume=True), **invalid})
         self.assertEqual(2, remote.xbmc.executeJSONRPC.call_count)
+
+    def test_library_uses_series_poster_before_episode_still(self):
+        cache = self.tv.path.parent
+        cached = cache / 'd' / 'deadbeef.jpg'
+        cached.parent.mkdir()
+        series = 'image://%2fstorage%2fSeries%2fShow%20A%2fposter.jpg/'
+        with (patch.object(remote.xbmcvfs, 'translatePath', return_value=str(cache)),
+              patch.object(remote.xbmc, 'getCacheThumbName', return_value='deadbeef.tbn') as key,
+              patch.object(remote.xbmcvfs, 'File') as load,
+              patch.object(remote, 'thumbnail', return_value='small cover') as resize):
+            load.return_value.close.side_effect = cached.touch
+            art = {'tvshow.poster': series, 'thumb': 'still.jpg'}
+            self.assertEqual('small cover', remote.library_cover(art))
+            self.assertEqual('small cover', remote.library_cover(art))
+            key.assert_called_with('/storage/Series/Show A/poster.jpg')
+            load.assert_called_once_with(series)
+            resize.assert_called_with(cached, cached.stat().st_mtime_ns, False)
+            self.assertEqual('small cover', remote.library_cover(art, large=True))
+            resize.assert_called_with(cached, cached.stat().st_mtime_ns, True)
+            resize.side_effect = OSError('unreadable')
+            self.assertIsNone(remote.library_cover({'poster': series}))
+
+    def test_missing_network_poster_does_not_fetch_or_break_search(self):
+        with (patch.object(remote.xbmcvfs, 'translatePath', return_value=str(self.tv.path.parent)),
+              patch.object(remote.xbmc, 'getCacheThumbName', return_value='deadbeef.tbn'),
+              patch.object(remote.xbmcvfs, 'File') as load):
+            for url in ('https%3a%2f%2fexample.org', 'smb%3a%2f%2fmedia', '%2f%2fmedia'):
+                self.assertIsNone(remote.library_cover({'poster': 'image://' + url + '%2fposter.jpg/'}))
+            load.assert_not_called()
 
     @unittest.skipUnless(hasattr(socket, 'AF_UNIX') and hasattr(socket, 'SOCK_SEQPACKET'),
                          'Requires a Unix sequenced-packet socket')

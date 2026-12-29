@@ -505,6 +505,35 @@ int main(void)
         assert(out && out->value.fel_reconstructed && out->value.sample_count==2073600);
         assert(out->output_metadata && av_dovi_find_level(out->output_metadata,1) &&
             av_dovi_find_level(out->output_metadata,5) && !av_dovi_find_level(out->output_metadata,2));
+        float previous[4], sampled[4];
+        reference_read(gpu,out->intermediate,512,512,1,1,previous);
+        size_t metadata_size=out->bytes;
+        void *metadata_copy=malloc(metadata_size);
+        assert(metadata_copy);
+        memcpy(metadata_copy,out->output_metadata,metadata_size);
+        dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
+
+        // A TV-led profile must still expose the input image to Studio.
+        id.picture++;
+        assert(dvbridge_renderer_begin_studio_analyzer(r,&id));
+        assert(dvbridge_render_dv_reference_curve_prepare(r,&policy,&id,&source,m,bytes,10,10,geom,&profile)==DVBRIDGE_DV_PENDING);
+        assert(ready(r)==DVBRIDGE_DV_READY);
+        assert(dvbridge_renderer_finish_studio_analyzer(r,true));
+        glFinish();
+        struct dvbridge_identity measured;
+        static uint32_t scope[PL_CB1_SCOPE_WORDS];
+        assert(dvbridge_renderer_read_studio_analyzer(r,&measured,scope,PL_CB1_SCOPE_WORDS));
+        assert(dvbridge_identity_equal(&measured,&id));
+        assert(scope[PL_CB1_SCOPE_MATRIX_READY]);
+        for(unsigned i=0;i<PL_CB1_SCOPE_PIXELS;i++){
+            assert(scope[768+i]);
+            assert(scope[PL_CB1_SCOPE_RGB_START+i]);
+        }
+        out=dvbridge_render_dv_policy_output(r);
+        assert(out && out->bytes==metadata_size && !memcmp(metadata_copy,out->output_metadata,metadata_size));
+        free(metadata_copy);
+        reference_read(gpu,out->intermediate,512,512,1,1,sampled);
+        assert(!memcmp(previous,sampled,sizeof(previous)));
         dvbridge_render_dv_policy_cancel(r);glFinish();assert(dvbridge_render_dv_policy_poll(r)==DVBRIDGE_DV_IDLE);
     }
     // The mastering target is creative (2000 nits), not the 10k wire.
