@@ -754,7 +754,7 @@ int main(){
             access_unit(hdr_sei(version))))+'};' for version in (0,1))
         native = Path(os.environ.get('KODI_TEST_SUPPORT_TREE', str(TREE)))
         decoder = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp').read_text()
-        begin = decoder.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||')
+        begin = decoder.index('  if ((!m_av1HDR10Base && pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10) ||')
         classification = decoder[begin:decoder.index('\n#ifdef CB1_HAS_HDR10_AI',begin)]
         binding = body(decoder, 'void CDVDVideoCodecFFmpeg::BindHDR10AISource(')
         source_type = TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/HDR10SourceType.h'
@@ -778,6 +778,7 @@ struct Picture {
  int64_t doviSourcePts=AV_NOPTS_VALUE;
 };
 struct DecoderFlow {
+ bool m_av1HDR10Base=false;
  AVFrame* m_pFrame;DVBRIDGE::SourceOwner m_dvSourceOwner;
  struct {StreamHdrType hdrType=StreamHdrType::HDR_TYPE_HDR10;}m_hints;
  explicit DecoderFlow(AVFrame* frame):m_pFrame(frame){m_dvSourceOwner.BeginStream();}
@@ -839,8 +840,8 @@ int main(){
         count = body(decoder, 'unsigned CDVDVideoCodecFFmpeg::GetHDR10AIBufferCount() const')
         reopen = body(decoder, 'void CDVDVideoCodecFFmpeg::PrepareHDR10AIReopen()')
         common = body(decoder, 'bool CDVDVideoCodecFFmpeg::GetPictureCommon(')
-        promotion = common[common.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||'):
-                           common.index('#ifdef CB1_HAS_HDR10_AI', common.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||'))]
+        promotion = common[common.index('  if ((!m_av1HDR10Base && pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10) ||'):
+                           common.index('#ifdef CB1_HAS_HDR10_AI', common.index('  if ((!m_av1HDR10Base && pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10) ||'))]
         vaapi = (TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp').read_text()
         check = body(vaapi, 'CDVDVideoCodec::VCReturn CDecoder::Check(')
         check = check[check.index('  if (state == VAAPI_OPEN &&'):check.index('#endif')]
@@ -952,6 +953,7 @@ bool CanUseDecodedHDR(const Hints& hints) CAN_DECODE
 StreamHdrType DecodedHDR(AVColorTransferCharacteristic transfer) DECODED
 struct Decoder:ICallbackHWAccel{
  Hints m_hints;
+ bool m_av1HDR10Base=false;
  AVCodecContext* m_pCodecContext=nullptr;
  unsigned m_hdr10AIReopenBuffers=0;
  bool m_interlaced=false;enum{STATE_NONE,STATE_HW}m_decoderState=STATE_HW;
