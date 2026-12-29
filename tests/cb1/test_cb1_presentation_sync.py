@@ -216,6 +216,77 @@ class CB1PresentationSyncTests(unittest.TestCase):
         result = run(CHECK + tests)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_native_sync_handoff_does_not_skip_a_future_picture(self):
+        self.assertRuns(r"""
+ // At 23.976 Hz the blocking playlist page just drained the one-ahead queue.
+ // Test the main source: the first discard becomes a blend slot without
+ // incrementing the skip counter.
+ enum Case { Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Forced,
+             NoSamples, Playlist, Uneven, Paused, CpuReserve, TwoPeriods, LongerLatency };
+ for (Case c : {Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Forced,
+                NoSamples, Playlist, Uneven, Paused, CpuReserve, TwoPeriods, LongerLatency}) {
+   window={}; window.async=false; window.gfx.refresh=24000./1001;
+   const double period=1e6/window.gfx.refresh;
+   window.gfx.latencyMs=2*period/1000;
+   CRenderManager r; r.m_fps=window.gfx.refresh;
+   r.m_clockSync.m_enabled=true;
+   r.m_clockSync.m_cb1Phase=true;
+   r.m_clockSync.m_cb1LatencyActive=true;
+   const auto latency=c==TwoPeriods ? 82734000 : c==LongerLatency ? 90000000 : 31000000;
+   for (int i=1;i<=12;++i) {
+     r.m_clockSync.m_cb1Latency.Selected(-i,i*100000000ULL);
+     r.m_clockSync.m_cb1Latency.Completed(-i,i*100000000ULL+latency);
+   }
+   r.m_Queue[0].pts=30030000; r.m_Queue[1].pts=30071700;
+   r.m_Queue[2].pts=30113411; r.m_Queue[3].pts=30155122;
+   r.m_queued={1,2,3}; r.m_dvdClock.now=30051574;
+   switch (c) {
+     case Steady: case LongerLatency: break;
+     case Pending: window.pending=true; break;
+     case Startup: r.m_clockSync.m_cb1Phase=false; break;
+     case Generated: r.m_clockSync.m_cb1LatencyActive=false; break;
+     case OtherRate: r.m_fps=25; break;
+     case Seek: r.m_Queue[0].pts-=period; break;
+     case Late: r.m_dvdClock.now+=period; break;
+     case Forced: r.m_forceNext=true; break;
+     case NoSamples: r.m_clockSync.m_cb1Latency.Reset(); break;
+     case Playlist:
+       r.m_dvdClock.now=859554358;
+       r.m_Queue[0].pts=859525311; r.m_Queue[1].pts=859567011;
+       r.m_Queue[2].pts=859608722; r.m_Queue[3].pts=859650433;
+       break;
+     case Uneven: r.m_Queue[2].pts-=5000; break;
+     case Paused: r.m_dvdClock.paused=true; break;
+     case CpuReserve: window.gfx.latencyMs=3*period/1000; break;
+     case TwoPeriods: r.m_dvdClock.now=30010573; break;
+   }
+   r.PrepareNextRender();
+   if (c==Paused) { assert(r.m_presentsource==1 && r.m_presentsourcePast==0); continue; }
+   if (c==CpuReserve) { assert(r.m_presentsource==3); continue; }
+   if (c==TwoPeriods) {
+     assert(r.m_presentsource==1 && std::abs(r.m_presentpts-30071700+82734)<1);
+     continue;
+   }
+   if (c==LongerLatency) assert(std::abs(r.m_presentpts-30113411+2*period)<1);
+   if (c!=Steady && c!=Playlist) { assert(r.m_presentsource==2); continue; }
+   assert(r.m_presentsource==1 && r.m_presentpts>r.m_Queue[0].pts-31000);
+   assert(r.m_presentsourcePast==-1 && r.m_queued.front()==2);
+   assert(!r.m_clockSync.m_cb1LatencyActive && !r.m_clockSync.m_cb1Phase);
+   window.async=true;
+   if (c==Steady) {
+     // Before the first fence, the next picture becomes due between 9 and 10 ms.
+     window.pending=true; r.m_dvdClock.now+=9000;
+     r.PrepareNextRender();
+     assert(r.m_presentsource==1);
+     r.m_dvdClock.now+=1000;
+   } else {
+     window.age=10000; r.m_dvdClock.now+=period;
+   }
+   r.PrepareNextRender();
+   assert(r.m_presentsource==2 && r.m_presentsourcePast==-1);
+ }
+""")
+
     def test_native_24p60_with_one_and_two_refresh_render_costs(self):
         # Feed back the selected PTS and the previous flip's completion. The
         # next picture must be selected without knowing its completion time.
