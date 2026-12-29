@@ -88,6 +88,11 @@ int main(){
         rows=layout.find(".//include[@name='CB1PlaybackModeRows']")
         for kind in ('itemlayout','focusedlayout'):
             self.assertEqual(rows.find(kind).attrib, {'width':'560','height':'38'})
+        for ident in ('3', '6'):
+            self.assertEqual(group.find("control[@id='"+ident+"']/include").text, "CB1PlaybackModeRows")
+        colors = [t.get('colordiffuse') for t in rows.findall("focusedlayout/control/texture")]
+        self.assertEqual(colors, ['CB1Focus', 'CB1Accent'])
+        self.assertEqual(rows.findall("itemlayout/control/texture"), [])
         footer=layout.find(".//include[@name='CB1PlaybackModeLayout']/control[@id='9103']/control[@id='9102']")
         self.assertEqual(footer.findtext('scroll'), 'false')
         self.assertEqual(footer.findtext('wrapmultiline'), 'false')
