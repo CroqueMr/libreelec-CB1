@@ -34,13 +34,15 @@ static GLuint Compile(GLenum type, const std::string& source)
 
 static GLuint Program(const std::string& body,Domain domain)
 {
-  std::string source="#version 100\nprecision highp float;\n#define CB1_NATIVE_PROCESSING\n";
+  // The numeric probe reads RGBA32F. GLES 100 gl_FragColor may round to
+  // mediump before the readback. LinkFullVideoShader tests the production source.
+  std::string source="#version 300 es\nprecision highp float;\nout highp vec4 resultColor;\n#define CB1_NATIVE_PROCESSING\n";
   if (domain==Domain::Pq2020) source+="#define CB1_NATIVE_PQ\n";
   if (domain==Domain::Hlg2020) source+="#define CB1_NATIVE_HLG\n";
   source+=PL_CB1_COLOR_GLSL PL_CB1_CALIBRATION_GLSL;
   source+=body;
-  source+="\nuniform highp vec3 inputRgb; uniform float directInput;\nvoid main(){ gl_FragColor=directInput>0.5?vec4(cb1NativeProfile(inputRgb*cb1Peaks.x)/cb1Peaks.x,1.):cb1NativeCorrect(vec4(inputRgb,1.),cb1Range); }\n";
-  const GLuint vs=Compile(GL_VERTEX_SHADER,"attribute vec2 position; void main(){gl_Position=vec4(position,0.,1.);}");
+  source+="\nuniform highp vec3 inputRgb; uniform float directInput;\nvoid main(){ resultColor=directInput>0.5?vec4(cb1NativeProfile(inputRgb*cb1Peaks.x)/cb1Peaks.x,1.):cb1NativeCorrect(vec4(inputRgb,1.),cb1Range); }\n";
+  const GLuint vs=Compile(GL_VERTEX_SHADER,"#version 300 es\nin vec2 position; void main(){gl_Position=vec4(position,0.,1.);}");
   const GLuint fs=Compile(GL_FRAGMENT_SHADER,source);
   GLuint program=glCreateProgram();
   glAttachShader(program,vs);glAttachShader(program,fs);
@@ -209,6 +211,46 @@ int main(int argc,char** argv)
   glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,nullptr);glEnableVertexAttribArray(0);
   glViewport(0,0,1,1);
   pl_cb1_processing p{};
+  // Sample the real native GPU LUT while two pictures share the same reading.
+  // The analytical reference stays fixed, but the applied expansion must move.
+  {
+    pl_cb1_adaptive_curve transition{};
+    pl_cb1_luminance_curve profile{};
+    profile.processing=&p;
+    pl_cb1_hdr_mapping base{};
+    base.mode=PL_CB1_BASE_DYNAMIC_ADAPTIVE_HDR;
+    base.target_peak=2000;
+    base.dynamic.fallback_peak=1000;
+    base.dynamic.strength=1;
+    pl_cb1_adaptive_advance(&transition,base,0);
+    base.source_peak=1000;
+    const GLuint program=Program(source,Domain::Pq2020);
+    float previous=300;
+    for(unsigned frame=1;frame<=3;frame++){
+      assert(pl_cb1_adaptive_advance(&transition,base,frame/24.));
+      profile.adaptive=&transition;
+      NativeToneCurve native;
+      assert(native.Prepare(Domain::Pq2020,profile,base));
+      assert(native.Link(program,false));
+      glUseProgram(program);
+      native.Bind();
+      glUniform3f(glGetUniformLocation(program,"inputRgb"),.03f,.03f,.03f);
+      glUniform1f(glGetUniformLocation(program,"directInput"),1.f);
+      glDrawArrays(GL_TRIANGLES,0,3);
+      float rgba[4];
+      glReadPixels(0,0,1,1,GL_RGBA,GL_FLOAT,rgba);
+      assert(glGetError()==GL_NO_ERROR);
+      for(int c=0;c<3;c++){
+        const float actual=rgba[c]*10000;
+        assert(actual>previous);
+        assert(std::abs(actual-pl_cb1_adaptive_sample(&transition,300))<.01f);
+      }
+      previous=rgba[0]*10000;
+      native.Unbind();
+    }
+    glUseProgram(0);
+    glDeleteProgram(program);
+  }
   Set(p,PL_CB1_TWEAK_EXPOSURE,-0.7f);
   Set(p,PL_CB1_TWEAK_SATURATION,0.5f);
   Set(p,PL_CB1_TWEAK_TEMPERATURE,0.3f);
