@@ -131,6 +131,11 @@ struct CDVDVideoCodec{
 };
 struct CVideoPlayerVideo{
  int m_syncState=IDVDStreamPlayer::SYNC_STARTING;CRenderManager&m_renderManager;
+ static constexpr int OUTPUT_DROPPED=3;
+ int m_seekDroppedPictures=0;
+ double m_seekDropBeforePts=DVD_NOPTS_VALUE;
+ bool pollAfterPreroll=false;
+ int m_outputSate=0;
  CDVDVideoCodec codec;CDVDVideoCodec*m_pVideoCodec=&codec;
  struct Picture{std::string stereoMode="stereo";}m_picture;
  struct Parent{unsigned starts=0;template<class T>void Put(T){++starts;}}m_messageParent;
