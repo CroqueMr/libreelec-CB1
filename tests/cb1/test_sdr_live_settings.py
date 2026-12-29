@@ -95,7 +95,7 @@ struct Window{
  bool m_guiCacheValid=false,m_guiCompositing=false,m_compositeShaderLimited=false,m_dvOutputRetiring=false,m_dvRejectedSurface=true,m_dvRollbackFailed=false;
  bool m_dvPQGuiMergeAttempted=false,m_dvPQGuiComposed=false,m_dvPQSubtitleRendering=false,m_dvPQSubtitleCleared=false,m_dvNativeGui=false;
  int m_guiColorTransfer=0,m_dvPQSubtitleWidth=0,m_dvPQSubtitleHeight=0,m_dvPQSubtitleDraws=0,m_guiFboWidth=0,m_guiFboHeight=0;
- float m_guiSDRGamma=2.4f,m_dvPriorGuiSDRGamma=2.4f;FBO m_guiFbo,m_dvPQSubtitleFbo;
+ float m_guiSDRGamma=2.4f,m_dvPriorGuiSDRGamma=2.4f;FBO m_guiFbo,m_dvPQSubtitleFbo,m_dvMenuSubtitleFbo;
  std::optional<int>m_dvConfiguredOutput=DVBRIDGE_MODE_SDR,m_dvPriorConfiguredOutput,m_hdr10Signal;
  std::unique_ptr<CGuiCompositeShaderGLES>m_compositeShader;std::unique_ptr<Bridge>m_dvBridge=std::make_unique<Bridge>();std::unique_ptr<Context>m_dvContext=std::make_unique<Context>();
  bool UseLimitedColor(){return false;}bool CompleteDVOutputSurface(bool){return true;}bool CompleteDVBridgePage(){return true;}

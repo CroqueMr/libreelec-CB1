@@ -31,11 +31,13 @@ double DVD_MSEC_TO_TIME(double t) {return t*1000;}
 struct IDVDStreamPlayer {enum {SYNC_STARTING,SYNC_WAITSYNC,SYNC_INSYNC};};
 struct Layout {int count;Layout(int n=2):count(n) {} int Count() const {return count;}
  operator int() const {return count;}};
+namespace AE {struct DialnormReport {int level=0;};}
 struct DVDAudioFrame {
  unsigned nb_frames=0,framesOut=0;bool hasDownmix=false,hasTimestamp=false,passthrough=false;
  double pts=DVD_NOPTS_VALUE,duration=4000,centerMixLevel=0;
  int bits_per_sample=24;
- struct {unsigned m_sampleRate=48000;Layout m_channelLayout;} format;
+ struct {unsigned m_sampleRate=48000;Layout m_channelLayout;
+   struct {AE::DialnormReport m_dialnorm{27};} m_streamInfo;} format;
  const unsigned char* bytes=nullptr;
 };
 struct Codec {
@@ -100,6 +102,8 @@ struct CVideoPlayerAudio {
    return {priority,timeout};}
  void SwitchStream(DVDAudioFrame& audioframe,std::shared_ptr<CDVDMsg> pMsg) STREAM_CHANGE
  bool SwitchCodecIfNeeded() {m_displayReset=false;return false;}
+ int lastDialnorm=-1;
+ void PublishDialnorm(const AE::DialnormReport& report) {lastDialnorm=report.level;}
  void SetSyncType(bool) {}
  bool ProcessDecoderOutput(DVDAudioFrame& audioframe) BODY
 };
@@ -134,7 +138,7 @@ int main(int argc,char** argv) {
    if(!pending)player.codec.AddData();
    assert(pending);
    assert(player.codec.reads==1 && player.m_messageParent.messages==0);
-   assert(CLog::errors==1);
+   assert(CLog::errors==1 && player.lastDialnorm==-1);
    // Priority events clear onlyPrioMsgs in Process(), but must not admit new data.
    auto [priority,timeout]=player.Poll(frame,false);
    if(priority==0)player.codec.AddData();
@@ -143,6 +147,7 @@ int main(int argc,char** argv) {
    player.m_audioSink.available=true;
    assert(player.ProcessDecoderOutput(frame));
    assert(player.m_audioSink.creates==3 && player.codec.reads==1);
+   assert(player.lastDialnorm==(passthrough?27:0));
    assert(player.m_audioSink.written==std::vector<unsigned char>({0x01,0x10,0x20,0x7f}));
    assert(frame.framesOut==4 && frame.pts==180000000);
    assert(player.m_syncState==State::SYNC_WAITSYNC && player.m_messageParent.messages==2);
@@ -151,7 +156,9 @@ int main(int argc,char** argv) {
  // Normal and partial writes keep one sink and consume every byte once.
  CVideoPlayerAudio normal;DVDAudioFrame frame;normal.m_audioSink.writeLimit=2;
  assert(normal.ProcessDecoderOutput(frame) && frame.framesOut==2);
+ assert(normal.lastDialnorm==-1);
  assert(normal.ProcessDecoderOutput(frame) && frame.framesOut==4);
+ assert(normal.lastDialnorm==0);
  assert(normal.codec.reads==1 && normal.m_audioSink.creates==1);
  assert(normal.m_audioSink.written==std::vector<unsigned char>({0x01,0x10,0x20,0x7f}));
  CVideoPlayerAudio empty;DVDAudioFrame none;empty.codec.empty=true;

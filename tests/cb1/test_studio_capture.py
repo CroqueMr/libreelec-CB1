@@ -29,17 +29,23 @@ struct StudioVideoAnalyzer {
  bool Active()const{return false;}
 };
 StudioVideoAnalyzer VideoAnalyzer(){return {};}
-enum class CaptureState { PENDING, LATCHED, IN_FLIGHT, DONE, FAILED };
+enum class CaptureState { PENDING, LATCHED, IN_FLIGHT, DONE, FAILED, CANCELLED };
 enum class CaptureContent { COMPOSITE };
-struct Spec { bool studio{true},studioPeak{true}; unsigned width{4},height{2}; };
-struct CaptureRequest { Spec spec; CaptureState state{CaptureState::LATCHED}; bool served{}; };
+struct Spec { bool studio{true},studioPeak{true}; unsigned width{4},height{2};
+ bool IsCompositeScreenshot()const{return !studio && !width && !height;} };
+struct CaptureRequest { Spec spec; CaptureState state{CaptureState::LATCHED}; bool served{};
+ uint64_t presentationGeneration{};std::chrono::steady_clock::time_point presentationDeadline{};
+ bool PresentationExpired()const EXPIRED };
 struct StudioFrameIdentity {
  unsigned picture{};
+ uint64_t generation{42};
  bool Valid()const{return picture!=0;}
  bool operator==(const StudioFrameIdentity&)const=default;
 };
 struct StudioReferenceCarrier {bool pending{};};
+struct CReadbackTransfer {bool Active() const {return false;}};
 struct ReadbackBuffer {
+ CReadbackTransfer* transfer{};
  std::unique_ptr<unsigned char[]> pixels;unsigned width{},height{};int stride{},format{};
  bool colorEncodingVerified{},studioSrgb{};
 };
@@ -52,14 +58,16 @@ struct CaptureResult {
  unsigned width{},height{}; int stride{},format{};
  ImageColorMetadata color;
  bool colorEncodingVerified{},studioSrgb{};CaptureContent content{}; StudioFrameIdentity identity{};
- StudioReferenceCarrier referenceCarrier;float frameSourcePeakNits{-1},frameInputPeakNits{-1},frameOutputPeakNits{-1};
+ StudioReferenceCarrier referenceCarrier;float frameSourcePeakNits{-1},frameInputPeakNits{-1},frameOutputPeakNits{-1},screenshotPeakNits{};
  std::array<float,2> dynamicPeak{};
 };
 struct CCaptureService {
  std::mutex m_lock;
  std::vector<std::shared_ptr<CaptureRequest>> m_stack;
  std::shared_ptr<CaptureRequest> StudioPeakRequest() PEEK
- std::shared_ptr<CaptureRequest> ClaimStudio() CLAIM
+ std::shared_ptr<CaptureRequest> ClaimPresentation() CLAIM
+ CaptureState GetState(const CaptureRequest& request) const{return request.state;}
+ bool AwaitPresentation(const std::shared_ptr<CaptureRequest>& request,uint64_t generation) AWAIT
  void Fail(const std::shared_ptr<CaptureRequest>& request){request->state=CaptureState::FAILED;}
  void FrameComplete() FRAME_COMPLETE
  auto Request(bool studio=true,bool peak=true){
@@ -88,22 +96,37 @@ struct CDVBridgeGLES {
  std::shared_ptr<CaptureRequest> StudioPeakAttempt()const ATTEMPT
  StudioFrameIdentity StudioScreenshotIdentity()const{return {static_cast<unsigned>(m_pendingIdentity.picture)};}
  bool ReadScaledScreenshot(ReadbackBuffer& pixels,unsigned w,unsigned h,StudioReferenceCarrier*){
+  assert(pixels.transfer);
   ++reads;pixels.pixels=std::make_unique<unsigned char[]>(w*h*4);
   pixels.width=w;pixels.height=h;pixels.stride=w*4;pixels.colorEncodingVerified=true;
   pixels.studioSrgb=gpuPreview;return true;
  }
  float StudioSourcePeak(){++sourceReads;return 280;}
+ float ScreenshotPeakNits(){return 1000;}
+ bool ReadScreenshot(ReadbackBuffer& pixels,bool video,unsigned w,unsigned h,StudioReferenceCarrier* deferred){
+  assert(!video && !w && !h && deferred && pixels.transfer);
+  pixels.pixels=std::make_unique<unsigned char[]>(32);
+  pixels.width=8;pixels.height=1;pixels.stride=-32;deferred->pending=true;return true;
+ }
  float StudioInputPeak(){++peakReads;return 250;}
  float StudioOutputPeak(){++outputReads;return 180;}
  std::array<float,2> StudioDynamicPeak(){return {275,1000};}
 };
 struct CWinSystemBase {};
+bool UsesPresentedScreenshot(CWinSystemBase&){return true;}
 ImageColorMetadata GetOutputColorMetadata(CWinSystemBase&){return {9,16,1};}
 enum { LOGDEBUG };struct CLog{static void Log(auto...){}};
 struct Owner {
  std::shared_ptr<CaptureRequest> m_request;
+ CReadbackTransfer m_transfer;
  CaptureResult m_result;uint64_t m_sequence{};
- void Finish(bool accepted){assert(accepted);m_request->state=CaptureState::DONE;m_request.reset();m_result={};}
+ bool m_waitingTransfer{};
+ void Poll() POLL_OWNER
+ void Finish(bool accepted){
+  if(accepted)m_request->state=CaptureState::DONE;
+  else assert(m_request->state==CaptureState::CANCELLED);
+  m_request.reset();m_result={};m_waitingTransfer=false;
+ }
  void Begin(CWinSystemBase& window,CDVBridgeGLES& bridge,uint64_t sequence) BEGIN
 };
 int main(){
@@ -151,17 +174,51 @@ int main(){
  assert(owner.m_result.studioSrgb && owner.m_result.color.primaries==AVCOL_PRI_BT709 &&
         owner.m_result.color.transfer==AVCOL_TRC_IEC61966_2_1 && owner.m_result.color.range==AVCOL_RANGE_JPEG);
  owner.Finish(true);
+ auto file=service.Request(false,false);
+ file->spec.width=file->spec.height=0;
+ assert(!service.AwaitPresentation(file,0));
+ assert(service.AwaitPresentation(file,42));
+ const auto deadline=file->presentationDeadline;
+ service.FrameComplete();
+ assert(file->state==CaptureState::LATCHED && !owner.m_request);
+ file->served=false;
+ assert(!service.AwaitPresentation(file,43));
+ assert(service.AwaitPresentation(file,42) && file->presentationDeadline==deadline);
+ file->served=false; // A KMS retry presents an already composed picture without another GUI tap.
+ owner.Begin(window,renderer,9);
+ assert(owner.m_request==file && file->state==CaptureState::IN_FLIGHT);
+ assert(owner.m_result.width==8 && owner.m_result.stride==-32 && !owner.m_result.colorEncodingVerified);
+ assert(owner.m_result.referenceCarrier.pending && owner.m_result.screenshotPeakNits==1000);
+ assert(renderer.reads==4 && renderer.peakReads==3 && !service.ClaimPresentation());
+ owner.Finish(true);
+ auto late=service.Request(false,false);late->spec.width=late->spec.height=0;
+ assert(service.AwaitPresentation(late,42));
+ late->presentationDeadline=std::chrono::steady_clock::now()-std::chrono::seconds(1);
+ assert(!service.ClaimPresentation() && !service.AwaitPresentation(late,42));
+ late->state=CaptureState::FAILED;
+ auto timedOut=service.Request(true,false);
+ owner.Begin(window,renderer,10);assert(owner.m_request==timedOut);
+ owner.m_waitingTransfer=true;
+ timedOut->state=CaptureState::CANCELLED;
+ owner.Poll();
+ assert(!owner.m_request && !owner.m_waitingTransfer);
+ auto next=service.Request(true,false);
+ owner.Begin(window,renderer,11);assert(owner.m_request==next);
+ owner.Finish(true);
 }
 '''
         policy = (Path(os.environ["CB1_TEST_ENGINE"]) / "src/dvbridge_policy.c").read_text()
         for marker, implementation in {
             "PEEK": body(capture, "CCaptureService::StudioPeakRequest()"),
-            "CLAIM": body(capture, "CCaptureService::ClaimStudio()"),
+            "CLAIM": body(capture, "CCaptureService::ClaimPresentation()"),
+            "AWAIT": body(capture, "CCaptureService::AwaitPresentation("),
+            "EXPIRED": body((TREE / "xbmc/rendering/capture/CaptureRequest.h").read_text(), "bool PresentationExpired()"),
             "FRAME_COMPLETE": body(capture, "void CCaptureService::FrameComplete()"),
             "EQUAL": body(policy, "bool dvbridge_identity_equal("),
             "PREPARE": body(bridge, "void CDVBridgeGLES::BeginStudioPeak("),
             "ATTEMPT": body(bridge, "CDVBridgeGLES::StudioPeakAttempt() const"),
             "BEGIN": body(owner, "void Begin("),
+            "POLL_OWNER": body(owner, "void Poll("),
         }.items():
             program = program.replace(marker, implementation)
         with tempfile.TemporaryDirectory() as directory:
@@ -219,7 +276,7 @@ int main(){
     def test_studio_does_not_starve_existing_screenshots(self):
         source = (TREE / "xbmc/rendering/capture/CaptureService.cpp").read_text()
         implementation = body(source, "bool CCaptureService::LatchFrame()")
-        claim = body(source, "CCaptureService::ClaimStudio()")
+        claim = body(source, "CCaptureService::ClaimPresentation()")
         program = r"""
 #include <vector>
 #include <atomic>
@@ -229,13 +286,16 @@ int main(){
 enum class CaptureState { PENDING, LATCHED, IN_FLIGHT, DONE, FAILED, CANCELLED };
 enum class CaptureCadence { ONESHOT, CONTINUOUS };
 struct Spec { CaptureCadence cadence; bool studio; };
-struct CaptureRequest { Spec spec; CaptureState state{CaptureState::PENDING}; bool served{}; };
+struct CaptureRequest { Spec spec; CaptureState state{CaptureState::PENDING}; bool served{};
+    unsigned presentationGeneration{}; bool expired{};
+    bool PresentationExpired() const { return expired; } };
 struct CCaptureService {
     std::atomic<bool> m_hasPending{false};
     std::vector<std::shared_ptr<CaptureRequest>> m_stack, m_pending;
     std::mutex m_lock;
+    void Fail(const std::shared_ptr<CaptureRequest>& r){r->state=CaptureState::FAILED;}
     bool LatchFrame() BODY
-    std::shared_ptr<CaptureRequest> ClaimStudio() CLAIM
+    std::shared_ptr<CaptureRequest> ClaimPresentation() CLAIM
     auto submit(bool studio, CaptureCadence cadence = CaptureCadence::ONESHOT) {
         auto request = std::make_shared<CaptureRequest>();
         request->spec={cadence,studio};
@@ -249,7 +309,7 @@ int main(){
     auto studio=svc.submit(true);
     assert(!svc.LatchFrame()); // Studio cannot force frames over continuous capture.
     assert(ordinary->state==CaptureState::LATCHED && studio->state==CaptureState::PENDING);
-    assert(!svc.ClaimStudio());
+    assert(!svc.ClaimPresentation());
     auto screenshot=svc.submit(false);
     assert(svc.LatchFrame());
     assert(screenshot->state==CaptureState::LATCHED);
@@ -257,13 +317,21 @@ int main(){
     ordinary->state=CaptureState::CANCELLED;
     assert(svc.LatchFrame());
     assert(studio->state==CaptureState::LATCHED);
-    assert(svc.ClaimStudio()==studio);
+    assert(svc.ClaimPresentation()==studio);
     assert(!svc.LatchFrame()); // deferred native page owns the request
     auto next=svc.submit(false);
     assert(svc.LatchFrame() && next->state==CaptureState::LATCHED);
     assert(studio->state==CaptureState::IN_FLIGHT);
     next->state=studio->state=CaptureState::CANCELLED;
     assert(!svc.LatchFrame());
+    auto old=svc.submit(false);
+    assert(svc.LatchFrame());
+    old->presentationGeneration=7;
+    assert(svc.ClaimPresentation()==old);
+    old->expired=true;
+    auto after=svc.submit(true);
+    assert(svc.LatchFrame() && old->state==CaptureState::FAILED);
+    assert(svc.ClaimPresentation()==after);
 }
 """.replace("BODY", implementation).replace("CLAIM", claim)
         with tempfile.TemporaryDirectory() as directory:

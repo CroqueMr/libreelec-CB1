@@ -275,7 +275,9 @@ struct CDataCacheCore {
         begin = renderer.index('  if (m_playerLedCpu &&\n      (!m_playerLedCpuDevice')
         block = renderer[begin:renderer.index('  const auto retired', begin)]
         run(self, {'test.cpp': r'''
+#include <algorithm>
 #include <cassert>
+#include <vector>
 #include <cstdint>
 #include <deque>
 #include <memory>
@@ -300,6 +302,9 @@ struct Cpu
 struct Renderer
 {
   std::unique_ptr<Cpu> m_playerLedCpu=std::make_unique<Cpu>();
+  struct Receipt {bool playerLed, pagePending;};
+  std::vector<Receipt> m_analyzerReceipts;
+  void ResetPlayerLedCpu() CPU_CLEAR_METHOD
   bool m_playerLedCpuDevice=true;
   bool m_studioGpuSample{};
   bool PlayerLedCpuPending() const PENDING
@@ -328,7 +333,7 @@ int main()
   assert(r.Prepare(layer,9,true)==FrameStatus::Ready);
   assert(!r.m_playerLedCpu);
 }
-'''.replace('BLOCK', block).replace('PENDING', body(renderer, 'bool CDVBridgeGLES::PlayerLedCpuPending() const'))})
+'''.replace('CPU_CLEAR_METHOD', body(renderer, 'void CDVBridgeGLES::ResetPlayerLedCpu()')).replace('BLOCK', block).replace('PENDING', body(renderer, 'bool CDVBridgeGLES::PlayerLedCpuPending() const'))})
 
     def test_cpu_carrier_wait_preserves_unready_and_failed_heads(self):
         source = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()

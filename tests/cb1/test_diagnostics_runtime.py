@@ -103,12 +103,14 @@ struct CLog {
         source='\n'.join(function(relative, signature) for signature in (
             'void CDVBridgeGLES::Summary(', 'void CDVBridgeGLES::CountPresentation(',
             'void CDVBridgeGLES::BeginDiagnosticStream(', 'void CDVBridgeGLES::Reset()',
-            'void CDVBridgeGLES::Cancel()', 'CDVBridgeGLES::~CDVBridgeGLES()'))
+            'void CDVBridgeGLES::Cancel()', 'void CDVBridgeGLES::ResetPlayerLedCpu()',
+            'CDVBridgeGLES::~CDVBridgeGLES()'))
         log=(TREE/'xbmc/utils/DVBridgeDiagnosticLog.h').read_text()
         counter_log='DiagnosticRendererCounterLog' if 'bool DiagnosticRendererCounterLog(' in log else 'DiagnosticLog'
         self.run_cpp(r'''
 #define CB1_HAS_HDR10_AI
 #include "utils/DVBridgeDiagnosticLog.h"
+#include <algorithm>
 #include <cassert>
 #include <array>
 #include <memory>
@@ -130,6 +132,9 @@ inline void ClearInheritedGLErrors() {}
 struct CDVBridgeGLES {
  struct Context{unsigned epoch=1;void ClearNextHDR10AI(){++epoch;}void Detach(int*){}};
  struct {void reset(){}} m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu();
  std::shared_ptr<Context>m_context=std::make_shared<Context>();
  struct GL{int gpu=1;}gl;GL*m_gl=&gl;
  struct{int texture=1,degamma=2,pq=3;}m_nativeOverlay;
@@ -427,7 +432,7 @@ int main(){
   assert(frame.find(key)!=std::string::npos);
  const auto& settings=CLog::lines[1];
  assert(settings.find("requested=7 effective=2")!=std::string::npos);
- for(auto key:{"tv_peak=1500","tv_panel=2","tv_gamut=3","tv_profile_valid=true","method=1","encoded_active_area=false"})
+ for(auto key:{"tv_peak=1500","tv_panel=2","tv_gamut=3","tv_profile_valid=true","method=1","l5_disabled=false"})
   assert(settings.find(key)!=std::string::npos);
  enhancement=nullptr;
  FIRST

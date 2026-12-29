@@ -154,7 +154,7 @@ int main(){CVideoPlayerVideo p;assert(!p.HasData());
 
     def test_actual_fel_decoder_reports_terminal_failure_and_keeps_vanilla_result(self):
         source=(TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecFFmpeg.cpp').read_text()
-        native=body(source,'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(')
+        native=body(source,'CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(')
         control=body(source,'void CDVDVideoCodecFFmpeg::SetCodecControl(').split('  if (m_pCodecContext)',1)[0]+'}'
         program=r'''
 #include <cassert>

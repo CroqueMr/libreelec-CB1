@@ -39,6 +39,7 @@ struct Picture {
   struct { uint64_t informationGeneration; } doviSourceInfo;
 };
 struct Window {
+ struct { unsigned polls{}; void Poll() { ++polls; } } m_managedStudio;
  bool m_nativeCurveFrameAbandoned{};
   struct Bridge {
     uint64_t generation = 7;
@@ -70,6 +71,7 @@ int main() {
   assert(!renderer.Render(0));
   window.Present();
   assert(window.m_nativeCurveFrameAbandoned && !window.submitted);
+  assert(window.m_managedStudio.polls == 1);
 
   // The next render pass clears the abandoned-frame flag.
   window.m_nativeCurveFrameAbandoned = false;

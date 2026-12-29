@@ -173,7 +173,7 @@ constexpr int GL_READ_FRAMEBUFFER_BINDING=1,GL_READ_FRAMEBUFFER=2;
 using GLint=int;void glGetIntegerv(int,int* p){*p=0;}void glBindFramebuffer(int,unsigned){}
 namespace KODI::RENDERING::CAPTURE {
  struct StudioReferenceCarrier;
- struct ReadbackBuffer{int width=0,height=0;};
+ struct ReadbackBuffer{int width=0,height=0;void* transfer{};};
  bool ReadScaledFramebufferRegion(int,int,int,int,unsigned,unsigned,int,bool,ReadbackBuffer&,bool){return false;}
  bool ReadFramebufferRegion(int,int,int w,int h,int,bool,ReadbackBuffer& p){p.width=w;p.height=h;return true;}
 }
@@ -209,7 +209,7 @@ struct Test{
  int m_effectiveMode=DVBRIDGE_MODE_STANDARD;bool m_prepared=true,m_direct=true;unsigned m_scanoutFramebuffer=0,m_outputBits=8;
  struct Texture{struct{int w=1920,h=1080;}params;} texture;Texture* m_scanout=&texture;
  bool videoOnly=false,m_nativeOverlayEnabled=false,m_guiComposed=false,m_playerLed=false,m_hdr10=false,regraded=false;
- bool m_advanced=false,m_pendingExpansion=false,m_dvPolicyActive=false;
+ bool m_advanced=false,m_pendingExpansion=false,m_dvPolicyActive=false,m_packed=false;
  bool StandardDVScreenshot()const @@STANDARD@@
  bool ResolvedPolicyDVScreenshot()const{
   assert(m_effectiveMode!=DVBRIDGE_MODE_ENHANCED_DV);return false;
@@ -330,8 +330,11 @@ int main(){Test t;
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()
         rebind = body(text, "bool CDVBridgeGLES::RebindOutputSurface(")
         prefix = rebind[1:rebind.index("  GLint draw,")]
+        reset = body(text, "void CDVBridgeGLES::ResetPlayerLedCpu()")
         self.run_program(r'''
+#include <algorithm>
 #include <cassert>
+#include <vector>
 inline void ClearInheritedGLErrors() {}
 using EGLint=int;
 constexpr int EGL_DRAW=1,EGL_WIDTH=2,EGL_HEIGHT=3,EGL_NO_DISPLAY=0,EGL_NO_SURFACE=0;
@@ -341,6 +344,9 @@ bool eglQuerySurface(int,int,int attr,int* out){*out=attr==EGL_WIDTH?w:h;return 
 struct pl_opengl_wrap_params{int width=0,height=0;};
 struct Test {bool m_gl=true,m_pending=false,m_prepared=false;
  struct {void reset(){}} m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu() RESET
  bool run(){ PREFIX
  return output.width==w && output.height==h;
  }};
@@ -348,7 +354,7 @@ int main(){Test t;assert(t.run());w=2560;h=1440;assert(t.run());w=3840;h=2160;as
  w=0;assert(!t.run());w=1921;assert(!t.run());w=1920;h=0;assert(!t.run());
  h=1080;valid=false;assert(!t.run());valid=true;surface=0;assert(!t.run());
  surface=1;display=0;assert(!t.run());}
-'''.replace("PREFIX", prefix))
+'''.replace("PREFIX", prefix).replace("RESET", reset))
 
     def test_native_carrier_pack_accepts_current_target_and_rejects_stale_target(self):
         text = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()

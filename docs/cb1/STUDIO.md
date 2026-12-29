@@ -4,15 +4,21 @@ This guide follows the [R2.3.0 source integration](SOURCES.md).
 
 CB1 Studio is the browser interface for configuring picture processing in LibreELEC × CB1. Kodi owns playback, saved profiles and display output. The browser connects to the Kodi device on your network.
 
-## Connect
+## Connect Studio and Remote
 
-1. In Kodi, open **Settings → Player → CB1 Profiles & Studio** and turn on **Activate CB1 Studio**.
-2. Follow the Kodi prompts to set a password. Open **Connection URL** to see the address of the device.
-3. On a device on the same network, open the displayed address and enter the password. The Studio sign-in form asks for the password only.
+1. In Kodi, open **Settings → Player → CB1 Studio & Remote** and turn on **Activate CB1 Studio & Remote**. Both interfaces are off by default.
+2. Follow the prompts to set a password if needed. Kodi shows two addresses under the switch. **CB1 Studio** opens the editor at `/cb1/`. **CB1 Remote** opens the remote control at `/cb1/remote/`.
+3. Open Remote directly on a trusted local network. Anyone on that network can use the remote controls, including LG TV controls if enabled. Studio asks for the password when you open the editor. Use the menu at the top to switch between the two pages in the same browser.
 
-Studio starts disabled. **Change password** in the same Kodi settings group lets you reset access if you forget the password. It uses Kodi's authenticated web server. A changed server password also affects other clients using those credentials. Use **Sign out** to end a browser session or turn off **Activate CB1 Studio** in Kodi to disable Studio access. Existing saved profiles remain usable from Kodi.
+**Change password** updates the Kodi web server password for Studio and other clients that use it. **Sign out** ends the Studio session. Turning off the switch disables both pages and LG automation, including the keyboard shortcut. It keeps saved profiles and TV pairing details.
 
-If Kodi shows **Web server unavailable** on R2.3.0, switch **Activate CB1 Studio** off and back on, confirm the prompt and set a password if asked. Open **Connection URL** again. Under **Settings → Services → Control**, both **Allow remote control via HTTP** and **Require authentication** must be on.
+If Kodi shows **Web server unavailable**, check **Settings → Services → Control**. Both **Allow remote control via HTTP** and **Require authentication** must be on. Check the addresses again after changing the port or network.
+
+## Optional LG TV control
+
+In Remote, open **Settings → Control an LG TV**. Choose **Find a TV** or enter the TV's local IP address. Select the TV and accept the pairing request on its screen. Select the HDMI port connected to Kodi. For wake-up, enter the TV's MAC address and enable Wake on LAN on the TV. Power sync and **Win + H** are optional.
+
+The picture controls depend on what the TV reports for the current input and picture mode. During audio passthrough Kodi cannot adjust the volume. Use the paired TV if it controls the sound, or adjust the receiver directly.
 
 ## Profiles and Live Edit
 
@@ -41,7 +47,7 @@ Expand **Video Analyzer** to inspect the histogram, luminance history, waveform 
 
 ## Assign profiles
 
-Open **Circuit Profiles** in Studio or **Circuit profiles** under **CB1 Profiles & Studio** in Kodi. Both edit the same assignments. **Fixed** assigns a profile for that circuit. **By mastering peak** selects a profile using the declared mastering peak when the movie opens. The chosen profile stays active for that title. Quick Switch can select a compatible profile for the current video.
+Open **Circuit Profiles** in Studio or **Circuit profiles** under **CB1 Studio & Remote** in Kodi. Both edit the same assignments. **Fixed** assigns a profile for that circuit. **By mastering peak** selects a profile using the declared mastering peak when the movie opens. The chosen profile stays active for that title. Quick Switch can select a compatible profile for the current video.
 
 Choose **None** to clear an assignment. The **Processing profiles** toggle bypasses assigned profiles while keeping saved assignments. Adaptive HDR legacy circuits apply their existing processing and do not accept profiles. For Dolby Vision conversions, match the input and output families shown for the active circuit. A profile association on a TV-led circuit can update the outgoing Dolby Vision metadata. The player handles the mapping on LLDV routes.
 

@@ -521,6 +521,7 @@ PREFERENCES
 }
 struct Source {
  bool m_active=true;DVBRIDGE::SourceBinding m_binding{7,14,11};
+ bool m_ended=false;uint64_t m_lastSubmitted=0;
  uint64_t m_revision=31;DVBRIDGE::OutputPreferences m_preferences;
  bool Matches(DVBRIDGE::SourceBinding binding)const MATCHES
  cb1_ai_identity Identity(DVBRIDGE::SourceBinding binding)const IDENTITY
@@ -531,6 +532,9 @@ struct Source {
 int main(){
  Source s;DVBRIDGE::SourceBinding b{7,14,11};cb1_ai_result p{};p.id={7,14,31};
  assert(s.Current(b,s.m_preferences) && s.Describes(b,p));
+ s.m_ended=true;s.m_lastSubmitted=14;
+ assert(s.Describes(b,p) && !s.Current({7,15,11},s.m_preferences));
+ s.m_ended=false;
  p.id.revision=11;assert(!s.Describes(b,p));
  p.id.revision=31;b.revision=12;assert(!s.Describes(b,p));
  b.revision=11;p.id.picture=15;assert(!s.Describes(b,p));

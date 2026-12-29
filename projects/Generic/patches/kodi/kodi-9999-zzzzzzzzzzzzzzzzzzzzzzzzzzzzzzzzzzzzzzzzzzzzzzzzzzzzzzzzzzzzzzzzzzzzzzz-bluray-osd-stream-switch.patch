@@ -1,4 +1,11 @@
 Subject: [PATCH] Keep explicit OSD stream pick when BD-J blocks activation
+After a BD-J menu handover libbluray can refuse the first
+SetActiveSubtitleStream / SetActiveAudioStream call, but VideoPlayer still
+overwrote the stored pick with the default, so the OSD switcher showed the
+wrong stream even though the user had explicitly chosen one. Record the
+explicit pick before attempting activation so the choice survives a refused
+activation and the next OSD query reports the selected stream.
+Subject: [PATCH] Keep explicit OSD stream pick when BD-J blocks activation
 
 After a BD-J menu handover libbluray can refuse the first
 SetActiveSubtitleStream / SetActiveAudioStream call, but VideoPlayer still

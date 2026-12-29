@@ -193,6 +193,102 @@ int main()
 """)
 
 
+    def test_interlaced_source_rate_seeds_above_30fps(self):
+        header = (VIDEO / 'UpscalerPlaybackSelection.h').as_posix()
+        settings_h = (VIDEO / 'UpscalerSettings.h').read_text()
+        vpv = (TREE / 'xbmc/cores/VideoPlayer/VideoPlayerVideo.cpp').read_text()
+        rm = (VIDEO / 'RenderManager.cpp').read_text()
+        self.assertIn('DoubleRateDeinterlace', vpv)
+        self.assertIn('hint.interlaced', vpv)
+        self.assertIn('StartUpscalerCadence(hint.fpsrate, hint.fpsscale, doubleRate)', vpv)
+        self.assertIn('SetSourceRate(m_upscalerToken, rate, scale, doubleRate)', rm)
+        execute(f'#include "{header}"\n' + """
+#include <cassert>
+#include <climits>
+
+enum EINTERLACEMETHOD
+{
+  VS_INTERLACEMETHOD_NONE = 0,
+  VS_INTERLACEMETHOD_AUTO = 1,
+  VS_INTERLACEMETHOD_RENDER_BLEND = 2,
+  VS_INTERLACEMETHOD_RENDER_WEAVE = 4,
+  VS_INTERLACEMETHOD_RENDER_BOB = 6,
+  VS_INTERLACEMETHOD_DEINTERLACE = 7,
+  VS_INTERLACEMETHOD_VDPAU_BOB = 8,
+  VS_INTERLACEMETHOD_VDPAU_INVERSE_TELECINE = 11,
+  VS_INTERLACEMETHOD_VDPAU_TEMPORAL = 12,
+  VS_INTERLACEMETHOD_VDPAU_TEMPORAL_HALF = 13,
+  VS_INTERLACEMETHOD_VDPAU_TEMPORAL_SPATIAL = 14,
+  VS_INTERLACEMETHOD_VDPAU_TEMPORAL_SPATIAL_HALF = 15,
+  VS_INTERLACEMETHOD_DEINTERLACE_HALF = 16,
+  VS_INTERLACEMETHOD_VAAPI_BOB = 22,
+  VS_INTERLACEMETHOD_VAAPI_MADI = 23,
+  VS_INTERLACEMETHOD_VAAPI_MACI = 24,
+  VS_INTERLACEMETHOD_DXVA_AUTO = 32,
+};
+
+namespace KODI::VIDEO::UPSCALER
+{
+constexpr bool DoubleRateDeinterlace(EINTERLACEMETHOD method)
+""" + body(settings_h, "constexpr bool DoubleRateDeinterlace(") + """
+}
+using namespace KODI::VIDEO::UPSCALER;
+
+int main()
+{
+  PlaybackSelection player;
+  const auto token = player.BeginPolicy({Rule::FrameRate, 16, 23, 24});
+  assert(player.SetSourceRate(token, 25, 1, false));
+  assert(player.Preferred(false) == 23);
+  assert(player.SetSourceRate(token, 25, 1, true));
+  assert(player.Preferred(false) == 24);
+  assert(player.SetSourceRate(token, 30000, 1001, true));
+  assert(player.Preferred(false) == 24);
+  assert(player.SetSourceRate(token, 15, 1, true));
+  assert(player.Preferred(false) == 23);
+  assert(player.SetSourceRate(token, 15001, 1000, true));
+  assert(player.Preferred(false) == 24);
+  assert(player.SetSourceRate(token, 0, 1, true));
+  assert(!player.Preferred(false));
+  assert(player.SetSourceRate(token, INT_MAX / 2 + 100, 1000, true));
+  assert(player.Preferred(false) == 24);
+
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_NONE));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_RENDER_BLEND));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_RENDER_WEAVE));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_VDPAU_INVERSE_TELECINE));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_VDPAU_TEMPORAL_HALF));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_VDPAU_TEMPORAL_SPATIAL_HALF));
+  assert(!DoubleRateDeinterlace(VS_INTERLACEMETHOD_DEINTERLACE_HALF));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_AUTO));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_RENDER_BOB));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_DEINTERLACE));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_VAAPI_BOB));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_VAAPI_MADI));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_VAAPI_MACI));
+  assert(DoubleRateDeinterlace(VS_INTERLACEMETHOD_DXVA_AUTO));
+
+  // True 50i stays in 24 with zero transitions; progressive 25p still drops to 23.
+  assert(player.SetSourceRate(token, 25, 1, true));
+  OutputCadence cadence;
+  double pts = 0.0;
+  for (int i = 0; i < 20; ++i)
+  {
+    pts += 0.020;
+    if (const auto above = cadence.Observe(pts, false))
+      player.SetOutputCadence(token, *above);
+    assert(player.Preferred(false) == 24);
+  }
+  for (int i = 0; i < 12; ++i)
+  {
+    pts += 0.040;
+    if (const auto above = cadence.Observe(pts, false))
+      player.SetOutputCadence(token, *above);
+  }
+  assert(player.Preferred(false) == 23);
+}
+""")
+
     def test_existing_settings_migrate_once(self):
         flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'tinyxml'],
                                capture_output=True, text=True)

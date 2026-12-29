@@ -1936,8 +1936,32 @@ msgid "CB1 Playback"
 msgstr "CB1 oynatma"
 
 msgctxt "#43801"
-msgid "CB1 Profiles & Studio"
-msgstr "CB1 profilleri ve Studio"
+msgid "CB1 Studio & Remote"
+msgstr "CB1 Studio & Remote"
+
+msgctxt "#42706"
+msgid "Activate CB1 Studio & Remote"
+msgstr "CB1 Studio & Remote’u etkinleştir"
+
+msgctxt "#42707"
+msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
+msgstr "Studio için parola gerekir. Yerel ağdaki herkes Remote’u parolasız kullanabilir ve LG TV denetimi açıksa TV’yi de kontrol edebilir."
+
+msgctxt "#42708"
+msgid "Set a password for CB1 Studio."
+msgstr "CB1 Studio için bir parola belirleyin."
+
+msgctxt "#42714"
+msgid "Open this address in a browser on the local network."
+msgstr "Bu adresi yerel ağdaki bir tarayıcıda açın."
+
+msgctxt "#42715"
+msgid "Change password"
+msgstr "Parolayı değiştir"
+
+msgctxt "#42716"
+msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio, Kodi web sunucusunun parolasını kullanır. Diğer istemcilerin yeniden oturum açması gerekebilir. Devam edilsin mi?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2006,3 +2030,11 @@ msgstr "TV profilini yapılandır"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID'si"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 meta verilerini devre dışı bırak"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Tüm oynatma modlarında Dolby Vision etkin görüntü alanının kenar boşluklarını sıfırlar."

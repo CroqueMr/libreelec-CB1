@@ -58,7 +58,7 @@ int main(int argc,char**argv){assert(argc==2);std::string test=argv[1];size_t by
  }
  if(test=="ignored-l5"){
   struct{bool ignore_l5=true;}m_sourceGeometry;DVBRIDGE::StreamSnapshot::Output output;IGNORE_FACT s.output=output;s.output.flags=CDVPlaybackInfo::HDR10;s.output.effective=3;
-  auto info=DVBRIDGE::NativeProcessingInfo(s);assert(!info.appliedBlocks[5]&&info.blocks[5]);s.output.flags=CDVPlaybackInfo::HDMI;assert(DVBRIDGE::NativeProcessingInfo(s).transmittedBlocks[5]);
+  auto info=DVBRIDGE::NativeProcessingInfo(s);assert(!info.appliedBlocks[5]&&info.blocks[5]);s.output.flags=CDVPlaybackInfo::HDMI;s.output.transmittedL5=true;assert(DVBRIDGE::NativeProcessingInfo(s).transmittedBlocks[5]);
  }
  if(test=="l6-max-only"){
   pl_color_space target{};dvbridge_hdr10_metadata signal{};assert(dvbridge_hdr10_target(&target,m,bytes)&&dvbridge_get_hdr10_metadata(&signal,m,bytes));assert(target.hdr.max_luma==4000&&target.hdr.min_luma==PL_COLOR_HDR_BLACK);assert(signal.level6&&signal.max_luminance==4000&&!signal.min_luminance&&!signal.max_cll&&!signal.max_fall);

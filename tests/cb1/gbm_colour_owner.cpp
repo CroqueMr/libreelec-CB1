@@ -35,7 +35,7 @@ struct Settings {
 };
 struct Manager {int dirties=0;Manager& GetWindowManager(){return *this;}void MarkDirty(){++dirties;}};
 struct CServiceBroker {static Manager* GetGUI(){static Manager gui;return &gui;}static Settings* GetSettingsComponent() {static Settings settings;return &settings;}};
-struct Blob {bool IsValid() const {return false;} int Get() const {return 0;}};
+struct Blob {bool active=false; bool IsValid() const {return active;} int Get() const {return 0;}};
 struct CDRMConnector {
  std::map<std::string,uint64_t> cache{{"Broadcast RGB",0},{"color format",0},{"max bpc",12}};
  std::map<std::string,std::map<std::string,uint64_t>> enums{
@@ -152,7 +152,10 @@ struct CWinSystemGbm {
 int main() {
  // A limited RGB buffer and its AVI signal must be committed as a pair.
  for (const int depth : {8,10}) {
-  CWinSystemGbm nv;
+  struct Window : CWinSystemGbm {
+   bool pending=false;
+   bool GuiOwnsSDR() const override {return !pending;}
+  } nv;
   const auto drm=std::dynamic_pointer_cast<CDRMAtomic>(nv.m_DRM);
   auto& link=drm->connector;
   drm->nvidia=true;
@@ -185,6 +188,17 @@ int main() {
   drm->Commit(true);
   nv.m_nativeSDRFormatSubmitted=requested;
   assert(nv.UseLimitedColor() && nv.StageNativeSDRSignal(false,changed) && !changed);
+  // A single HDMI guard survives the movie -> menu -> movie handoff.
+  nv.SetColorimetry(nullptr);
+  assert(nv.UseLimitedColor() && nv.StageNativeSDRSignal(true,changed));
+  assert(drm->pending.at("max bpc")==12);
+  drm->Commit(true);
+  assert(link.GetPropertyValue(SDR_HDMI_FORMAT)==guard);
+  nv.SetColorimetry(&movie,true);
+  assert(nv.UseLimitedColor() && nv.StageNativeSDRSignal(true,changed));
+  assert(drm->pending.at("max bpc")==depth);
+  drm->Commit(true);
+  assert(link.GetPropertyValue(SDR_HDMI_FORMAT)==guard);
   nv.allowed=false;
   assert(!nv.UseLimitedColor());
   for (int setting : {0,2}) {
@@ -206,8 +220,44 @@ int main() {
   drm->Commit(true);
   nv.m_nativeSDRFormatSubmitted=0;
   nv.SetColorimetry(nullptr);
+  nv.pending=true;
+  assert(!nv.UseLimitedColor()); // GUI HDR/DV conversion is about to start
+  nv.pending=false;
+  nv.m_hdrBlob.active=true;
+  assert(!nv.UseLimitedColor()); // GUI HDR10 owns its signal
+  nv.m_hdrBlob.active=false;
+  nv.m_info->selectable=false;
   assert(!nv.UseLimitedColor());
+  nv.m_info->selectable=true;
+  link.maxSdrFormat=6;
+  assert(!nv.UseLimitedColor());
+  link.maxSdrFormat=8;
+  // SDR desktop and movie must agree, including after a live settings change.
+  for (int setting : {2,1,2,0,2}) {
+   nv.m_colorRange=setting;
+   nv.ApplyColorRangeSetting(&nv);
+   assert(nv.UseLimitedColor()==(setting==2));
+   assert(nv.StageNativeSDRSignal(true,changed));
+   assert(drm->pending.at(SDR_HDMI_FORMAT)==(setting==2?guard:0));
+   drm->Commit(true);
+   nv.m_nativeSDRFormatSubmitted=nv.m_nativeSDRFormat;
+   assert(link.GetPropertyValue("max bpc")==12);
+  }
+  assert(nv.RejectSDRHDMIFormat(requested) && !nv.UseLimitedColor());
+  nv.ApplyConnectorProperties(true);
+  assert(!nv.UseLimitedColor()); // no retry on redraw
+  nv.m_colorRange=1;
+  nv.ApplyColorRangeSetting(&nv);
+  nv.m_colorRange=2;
+  nv.ApplyColorRangeSetting(&nv);
+  assert(nv.UseLimitedColor()); // a new explicit request is allowed
+  assert(nv.RejectSDRHDMIFormat(2));
+  nv.ApplyColorRangeSetting(&nv);
+  assert(nv.GetSDRHDMIFormatUnavailableReason(2,8)==43872);
+  nv.m_sdrHDMIRejected.reset();
   movie.hdrType=StreamHdrType::HDR_TYPE_NONE;
+  nv.SetColorimetry(&movie,false);
+  assert(!nv.UseLimitedColor()); // no single-shader ownership
   nv.SetColorimetry(&movie,true);
   for (int setting : {0,1,2}) {
    nv.m_colorRange=setting;

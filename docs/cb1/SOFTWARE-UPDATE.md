@@ -30,6 +30,15 @@ To switch builds manually, put a compatible LibreELEC update archive in `/storag
 - Updating to the same R2.1 build again keeps changes made in R2.0 by default. To recover the earlier R2.1 settings, stop playback and select **Restore saved settings** under **Settings → LibreELEC → Updates** or **System → Software updates** in Studio. Kodi saves the current settings before restoring the complete snapshot and restarting Kodi. Reconnect to Studio with the password stored in the restored settings.
 - Restoring replaces the active Kodi userdata as a unit. The updater retains both versions of the settings and earlier replaced snapshots under `/storage/.cb1-update/backups/`. For a manual switch using `/storage/.update`, back up userdata separately and restore the snapshot compatible with the target version before starting Kodi.
 
+### Flatpak cursor themes
+
+In a Flatpak add-on’s `addon_data/flatpak.*/cursors/<theme>/cursors/` folder,
+a cursor name such as `arrow` can link to another cursor in the same folder.
+The updater saves each alias as a regular copy, including its size in the
+space check. Restoring settings restores those copies. Updating leaves the
+original links in place. Broken links, cycles and links outside that folder
+still stop the backup. Check the Kodi log for the affected profile path.
+
 ### Docker and profile backups
 
 The Docker add-on stores containers, layers and volumes under

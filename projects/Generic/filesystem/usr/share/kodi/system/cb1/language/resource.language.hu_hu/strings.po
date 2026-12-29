@@ -2036,8 +2036,32 @@ msgid "CB1 Playback"
 msgstr "CB1 lejátszás"
 
 msgctxt "#43801"
-msgid "CB1 Profiles & Studio"
-msgstr "CB1 profilok és Studio"
+msgid "CB1 Studio & Remote"
+msgstr "CB1 Studio & Remote"
+
+msgctxt "#42706"
+msgid "Activate CB1 Studio & Remote"
+msgstr "CB1 Studio & Remote bekapcsolása"
+
+msgctxt "#42707"
+msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
+msgstr "A Studio jelszót kér. A helyi hálózaton bárki használhatja a Remote-ot jelszó nélkül, és az LG tévét is vezérelheti, ha ez engedélyezve van."
+
+msgctxt "#42708"
+msgid "Set a password for CB1 Studio."
+msgstr "Állítson be jelszót a CB1 Studio számára."
+
+msgctxt "#42714"
+msgid "Open this address in a browser on the local network."
+msgstr "Nyissa meg ezt a címet egy böngészőben a helyi hálózaton."
+
+msgctxt "#42715"
+msgid "Change password"
+msgstr "Jelszó módosítása"
+
+msgctxt "#42716"
+msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "A CB1 Studio a Kodi webszerverének jelszavát használja. Más klienseknek esetleg újra be kell jelentkezniük. Folytatja?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2210,3 +2234,11 @@ msgstr "A kézi LLDV-cél legalább 50 nitet igényel."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Törlöd a mentett TV-profilt?"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 metaadatok kikapcsolása"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Minden lejátszási módban nullára állítja a Dolby Vision aktív képterületének margóit."

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+import xml.etree.ElementTree as ET
 from localization_helpers import catalog
 from test_native_video_source import TREE
 
@@ -26,6 +27,23 @@ def placeholders(text):
 
 
 class LocalizationTests(unittest.TestCase):
+    def test_player_info_condition_labels_are_safe_after_localization(self):
+        # Kodi expands $LOCALIZE before it tokenizes boolean expressions.
+        panel = ET.parse(PANEL)
+        conditions = [e.text for e in panel.iter('expression')]
+        conditions.extend(e.get('condition') for e in panel.findall('.//*[@condition]'))
+        conditions.extend(e.get('value', '') for e in panel.findall('.//param[@name="visible"]'))
+        ids = {int(i) for i in re.findall(r'\$LOCALIZE\[(\d+)\]', ' '.join(conditions))}
+        operators = re.compile(r'[+|!\[\]]')
+        source = catalog(TREE)
+        for i in ids:
+            self.assertNotRegex(source[i], operators, str(i))
+        for path in (ROOT / 'language').glob('resource.language.*/strings.po'):
+            with self.subTest(locale=path.parent.name):
+                for i, _, text in entries(path.read_text(encoding='utf8')):
+                    if i in ids:
+                        self.assertNotRegex(text, operators, str(i))
+
     def test_fragment_integrity(self):
         source = catalog(TREE)
         self.assertEqual(source[41761], "Useful bits")
@@ -59,7 +77,8 @@ class LocalizationTests(unittest.TestCase):
                 hungarian_v2 = {42815, 42819, 42868, 42880, 42914, 42926} if (
                     path.parent.name == "resource.language.hu_hu"
                 ) else set()
-                playback_sections = {42729, 42730, 42734, 43800, 43801} if path.parent.name in languages | {
+                playback_sections = {42706, 42707, 42708, 42714, 42715, 42716, 42729, 42730, 42734,
+                                     43800, 43801} if path.parent.name in languages | {
                     'resource.language.ja_jp', 'resource.language.ko_kr',
                     'resource.language.nl_nl', 'resource.language.ru_ru',
                     'resource.language.tr_tr', 'resource.language.zh_cn', 'resource.language.zh_tw',
@@ -82,7 +101,7 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | dolby_transport | player_info | output_labels |
-                                 display_target | french_help | shared_profile)
+                                 display_target | french_help | shared_profile | {43926, 43927})
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
@@ -99,6 +118,10 @@ class LocalizationTests(unittest.TestCase):
                 for label in (41705, 41757, 41758, *range(41760, 41767)):
                     self.assertIn(label, strings)
                 self.assertIn("20", strings[41766])
+                if playback_sections:
+                    self.assertEqual(strings[43801], 'CB1 Studio & Remote')
+                    self.assertIn(strings[43801], strings[42706])
+                    self.assertIn('LG', strings[42707])
                 self.assertIn('IPT', strings[40917])
                 self.assertIn('5', strings[40917])
                 self.assertIn('Dolby Vision Master Reference', strings[43857])
@@ -128,7 +151,7 @@ process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));
         source = catalog(TREE)
         for key, label in labels.items():
             self.assertEqual(label, source[int(key)], key)
-        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921), *range(43922, 43926)):
+        for key in (43852, 43857, 43900, 43921, *range(43877, 43886), *range(43901, 43921), *range(43922, 43928)):
             self.assertIn(str(key), labels)
 
     def test_hungarian_playback_terms_in_kodi_and_studio(self):

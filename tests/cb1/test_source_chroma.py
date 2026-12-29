@@ -178,11 +178,14 @@ int main(){for(int c:{0,1,2,3}){Frame f{c};int expected=c?c+10:PL_CHROMA_TOP_LEF
 
     def test_all_conversion_imports_preserve_declared_chroma_phase(self):
         text = (TREE / 'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
-        prepare = body(text, 'bool CDVBridgeGLES::Prepare(')
-        prepare = prepare[prepare.index('  dvbridge_gl_frame bl{}, el{};'):prepare.index('  // Subtitle-only')]
-        policy = body(text, 'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
-        start = policy.index('  dvbridge_gl_frame bl{}, el{};')
-        policy = policy[start:policy.index('  const double elPts', start)]
+        def layer_imports(signature):
+            method = body(text, signature)
+            start = method.index('  dvbridge_gl_frame bl{}, el{};')
+            assigned = method.index('bl.frame.enhancement_layer = &el.frame;', start)
+            return method[start:method.index('}', assigned) + 1]
+
+        prepare = layer_imports('bool CDVBridgeGLES::Prepare(')
+        policy = layer_imports('CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
         helper = ''
         if 'bool ImportDVLayer(' in text:
             helper = 'bool ImportDVLayer(dvbridge_gl_frame* frame, int gpu, const Layer& layer,unsigned* hdrInputUsed=nullptr,bool managedSDR=false) ' + body(text, 'bool ImportDVLayer(')

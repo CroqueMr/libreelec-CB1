@@ -55,7 +55,8 @@ struct CServiceBroker { static Window* GetWinSystem(){static Window w; return &w
 namespace MathUtils { int round_int(float v){return std::lround(v);} }
 enum class CaptureCadence { ONESHOT, CONTINUOUS };
 enum class CaptureFormat { NATIVE, BGRA8 }; enum class CaptureContent { VIDEO, COMPOSITE, BOTH };
-struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; bool studio=false; bool deferReferenceCarrier=false; };
+struct CaptureSpec { unsigned width=0,height=0; CaptureFormat format=CaptureFormat::NATIVE; CaptureCadence cadence=CaptureCadence::ONESHOT; CaptureContent content=CaptureContent::VIDEO; bool studio=false; bool deferReferenceCarrier=false;
+ bool IsCompositeScreenshot() const FILE_SPEC };
 struct StudioReferenceCarrier {bool pending=false; unsigned cropX{},cropY{},cropWidth{},cropHeight{};};
 struct CaptureResult {
   std::shared_ptr<ICapturePixels> pixels; unsigned width=0,height=0; int stride=0;
@@ -127,6 +128,7 @@ static bool fresh(const CaptureSpec& spec, bool paused=false) {
   struct Player {bool paused;bool IsPausedPlayback()const{return paused;}} player{paused};
   auto* capturePlayer=&player;
   const bool m_sdrConversion=mode==SDR,m_hdrConversion=mode==HDR10 || m_sdrConversion;
+  const auto UsesPresentedScreenshot=[&](){return mode==SDR || mode==ENHANCED;};
   REFRESH
   if(m_hdrConversion && spec.content==CaptureContent::VIDEO && spec.width==0 && spec.height==0 &&
      spec.format==CaptureFormat::NATIVE && spec.cadence==CaptureCadence::ONESHOT) assert(capturing==!m_sdrConversion);
@@ -199,6 +201,16 @@ int main() {
     assert(single.last.color.range==AVCOL_RANGE_JPEG && !single.last.hasDisplayMetadata && !single.last.hasLightMetadata);
   }
   CaptureSpec studio;studio.studio=true;studio.content=CaptureContent::COMPOSITE;
+  auto file=studio;file.studio=false;file.deferReferenceCarrier=true;
+  for(auto managed:{SDR,ENHANCED}){
+    mode=managed;
+    assert(file.IsCompositeScreenshot() && fresh(file,true) && !fresh(file,false));
+    for(auto content:{CaptureContent::VIDEO,CaptureContent::BOTH}){
+      auto other=file;other.content=content;assert(!other.IsCompositeScreenshot());
+    }
+    auto scaled=file;scaled.width=640;assert(!scaled.IsCompositeScreenshot());
+    auto background=file;background.studio=true;assert(!background.IsCompositeScreenshot());
+  }
   for(auto managed:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT,HDR10,SDR,PLAYER_LED,ENHANCED}){
     mode=managed;
     assert(fresh(studio,true));   // Paused managed image must be prepared for this request.
@@ -231,7 +243,8 @@ int main() {
         engine = Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(tmp) / 'capture.cpp'
-            program.write_text('\n'.join(parts))
+            spec = body((xbmc / 'rendering/capture/CaptureTypes.h').read_text(), 'bool IsCompositeScreenshot()')
+            program.write_text('\n'.join(parts).replace('FILE_SPEC', spec))
             binary = Path(tmp) / 'capture'
             subprocess.run(['c++', '-std=c++20', '-DHAVE_DVBRIDGE', '-I'+str(xbmc),
                             '-I'+str(prefix/'include'), '-I'+str(engine/'src'), str(program), '-L'+str(prefix/'lib'),

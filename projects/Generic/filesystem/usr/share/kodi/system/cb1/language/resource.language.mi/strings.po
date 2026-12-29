@@ -1986,3 +1986,11 @@ msgstr "Tautuhi kōtaha TV"
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "Whakawetohia ngā raraungameta L5"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "Tautuhia ngā tawhē o te wāhi hohe o te atahanga Dolby Vision ki te kore i ngā aratau katoa."

@@ -175,7 +175,7 @@ int main() {
 
         gpu = (engine / "cb1_sdr_expansion.c").read_text()
         wrapper = body(gpu, "enum cb1_ai_status cb1_sdr_expansion_prepare_curve(")
-        self.assertIn("cb1_sdr_expansion_prepare_peak(ptr,gpu,renderer,id,source,pts,dv,pq,description,profile,NULL)", wrapper)
+        self.assertIn("cb1_sdr_expansion_prepare_peak(ptr,gpu,renderer,id,source,pts,dv,pq,description,profile,NULL,NULL)", wrapper)
         prepared = body(gpu, "enum cb1_ai_status cb1_sdr_expansion_prepare_peak(")
         self.assertLess(prepared.index("convert(renderer,source,dv,s->image,&s->frame,profile"),
                         prepared.index("(dv && !measure(s))"))
@@ -262,7 +262,7 @@ int main(){
             self.assertEqual(build.returncode,0,build.stderr)
             subprocess.run([str(exe)],check=True)
         codec=(VIDEO/"DVDVideoCodecFFmpeg.cpp").read_text()
-        final=body(codec,"CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(")
+        final=body(codec,"CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(")
         pre=body(codec,"bool CDVDVideoCodecFFmpeg::GetPictureCommon(")
         self.assertIn("BindSDRPresentation",final)
         self.assertNotIn("BindSDRPresentation",pre)

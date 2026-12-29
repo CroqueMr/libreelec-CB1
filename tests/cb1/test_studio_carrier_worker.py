@@ -27,6 +27,38 @@ class StudioCarrierWorker(unittest.TestCase):
 #include <vector>
 using namespace KODI::RENDERING::CAPTURE;
 int main() {
+  for (auto format : {AV_PIX_FMT_RGBA, AV_PIX_FMT_BGRA, AV_PIX_FMT_X2BGR10LE, AV_PIX_FMT_RGBA64LE})
+  for (unsigned bits : {8u,10u,12u})
+  for (bool limited : {false,true})
+  for (bool wide : {false,true})
+  for (double gamma : {2.2,2.4,2.35}) {
+    constexpr unsigned w=257,h=3;
+    const unsigned step=format==AV_PIX_FMT_RGBA64LE?8:4;
+    auto storage=std::make_unique<uint8_t[]>(w*h*step);
+    for(size_t i=0;i<w*h*step;++i)storage[i]=uint8_t(i*37+(i/257)*13);
+    CaptureResult file;
+    file.width=w;file.height=h;file.stride=-int(w*step);file.format=format;
+    file.colorEncodingVerified=false;file.referenceCarrier.pending=true;
+    auto& target=file.referenceCarrier.sdr.emplace(bits,limited,gamma,wide);
+    float gamut[3][3]={{1.66f,-.59f,-.07f},{-.12f,1.13f,-.01f},{-.02f,-.10f,1.12f}};
+    std::memcpy(target.gamut,gamut,sizeof(gamut));
+    const auto fmt=format==AV_PIX_FMT_RGBA?DVBRIDGE::SDRScreenshotFormat::RGBA8:
+        format==AV_PIX_FMT_BGRA?DVBRIDGE::SDRScreenshotFormat::BGRA8:
+        format==AV_PIX_FMT_X2BGR10LE?DVBRIDGE::SDRScreenshotFormat::RGB10:
+        DVBRIDGE::SDRScreenshotFormat::RGBA16;
+    std::vector<uint16_t> expected(w*h*4);
+    assert(DVBRIDGE::DecodeRGBScreenshot(storage.get(),w,h,fmt,bits,limited,gamma,
+                                         expected.data(),wide?gamut:nullptr));
+    file.pixels=std::make_shared<CHeapCapturePixels>(std::move(storage));
+    auto bad=file;bad.stride*=-1;assert(!DecodeReferenceCarrier(bad));
+    bad=file;bad.referenceCarrier.cropWidth=2;assert(!DecodeReferenceCarrier(bad));
+    bad=file;bad.referenceCarrier.sdr->gamma=NAN;assert(!DecodeReferenceCarrier(bad));
+    assert(!bad.colorEncodingVerified && bad.referenceCarrier.pending);
+    assert(DecodeReferenceCarrier(file) && file.colorEncodingVerified && !file.referenceCarrier.pending);
+    assert(file.format==AV_PIX_FMT_RGBA64LE && file.stride==-int(w*8));
+    CScopedCapturePixels locked(*file.pixels);
+    assert(!std::memcmp(locked.data(),expected.data(),expected.size()*sizeof(uint16_t)));
+  }
   constexpr unsigned width=960, height=540;
   auto raw=std::make_unique<uint8_t[]>(width*height*4);
   for (size_t i=0;i<width*height*4;++i) raw[i]=uint8_t((i*73+31)%256);

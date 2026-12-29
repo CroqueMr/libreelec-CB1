@@ -19,12 +19,7 @@ class AIProducerAdmission(unittest.TestCase):
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
 
     def test_valid_captured_horizon_not_raw_queue_size(self):
-        capture=body(shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp'),
-                     'HDR10AIQueuePreparation CLinuxRendererGLES::CaptureHDR10AIQueue(')
-        at=capture.find('  const bool buffered =')
-        calculation=(capture[at:capture.index('  if (preferences.hdr10Source',at)] if at>=0 else
-                     'const bool buffered=false;')
-        self.run_cpp(r'''
+        program=r'''
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -32,9 +27,10 @@ class AIProducerAdmission(unittest.TestCase):
 #include <vector>
 struct Binding{unsigned stream=1,picture=1,revision=1;bool Valid()const{return stream&&picture&&revision;}};
 struct Layer{Binding binding;double pts;std::shared_ptr<int>lease=std::make_shared<int>(1);};
-bool covers(const std::vector<Layer>&layers,bool end=false,size_t queued=0){Binding binding;
+bool covers(const std::vector<Layer>&layers,bool end=false,size_t queued=0,bool* terminal=nullptr){Binding binding;
  std::vector<int> queue(queued?queued:layers.size());
  @CALCULATION@
+ if(terminal)*terminal=end;
  return buffered;}
 int main(){
  assert(covers({{{1,1,1},9.0},{{1,61,1},10.0}}));
@@ -42,13 +38,24 @@ int main(){
  assert(covers({{{1,1,1},9.0}},true));
  assert(!covers({{{1,1,1},9.0}},true,2)); // EOF cannot validate a failed second import.
  assert(covers({{{1,1,1},9.0},{{1,61,1},10.0}},true,3)); // Complete horizon may be a valid prefix.
+ bool terminal=true;
+ assert(!covers({{{1,217,1},9.0},{{1,240,1},9.959}},true,3,&terminal) && !terminal);
+ assert(covers({{{1,217,1},9.0},{{1,240,1},9.959}},true,2,&terminal) && terminal);
+ assert(covers({{{1,217,1},9.0},{{1,241,1},10.001}},true,3,&terminal) && !terminal);
  assert(!covers({},true)); // EOF cannot manufacture a valid owned head.
  assert(!covers({{{2,1,1},9.0},{{2,61,1},10.0}}));
  assert(!covers({{{1,1,1},9.0},{{1,61,2},10.0}}));
  assert(!covers({{{1,1,1},9.0},{{1,61,1},NAN}},true));
  Layer unowned{{1,1,1},9.0};unowned.lease.reset();assert(!covers({unowned},true));
 }
-'''.replace('@CALCULATION@',calculation))
+'''
+        for backend in ('GL','GLES'):
+            with self.subTest(backend=backend):
+                capture=body(shipped_code(f'xbmc/cores/VideoPlayer/VideoRenderers/LinuxRenderer{backend}.cpp'),
+                             f'HDR10AIQueuePreparation CLinuxRenderer{backend}::CaptureHDR10AIQueue(')
+                at=capture.index('  const bool buffered =')
+                last=capture.index(';',capture.index('  end =',at))
+                self.run_cpp(program.replace('@CALCULATION@',capture[at:last+1]))
 
     def test_full_snapshot_yields_before_gui_ready_and_parent_resync(self):
         manager=shipped_code('xbmc/cores/VideoPlayer/VideoRenderers/RenderManager.cpp')
@@ -84,17 +91,20 @@ struct HDR10AIQueuePreparation {
  std::function<Outcome()>execute;std::function<bool(const Outcome&)>publish;bool buffered=false;
 };
 struct Renderer{
- bool active=true,eligible=true,full=true,accept=true;
+ bool active=true,eligible=true,full=true,accept=true,ended=false;
  std::function<void()>during;
  bool HDR10AILookahead(){return active;}bool HDR10AIQueueEligible(){return eligible;}
- HDR10AIQueuePreparation CaptureHDR10AIQueue(const std::deque<int>&,bool,bool,uint64_t){
+ HDR10AIQueuePreparation CaptureHDR10AIQueue(const std::deque<int>&,bool end,bool,uint64_t){
+ ended=end;
  return {false,[this]{if(during)during();return HDR10AIQueuePreparation::Outcome{true,active};},
  [this](const auto&){return accept;},full};}
 };
 struct CRenderManager{
  Renderer renderer;Renderer*m_pRenderer=&renderer;CCriticalSection m_presentlock;
  bool m_showVideo=false,m_aiFullscreenRequested=true,m_aiGuiReady=false,m_aiFullscreenWanted=true;
+ bool m_aiSwitchPriming=false,m_aiSwitchPreparing=false;
  bool m_aiStartupBuffered=false,m_aiQueuePreparationStale=false,m_aiQueueReady=false,m_aiGUIOwnsRenderer=false,m_aiEnd=false;
+ bool m_aiDraining=false;
  uint64_t m_aiQueueGeneration=1;int m_presentstep=PRESENT_READY;std::deque<int>m_queued{0,1};
  struct Slot{double pts=9000000,duration=16667;}m_Queue[2];
  double m_aiStartPts=DVD_NOPTS_VALUE;
@@ -156,7 +166,12 @@ int main(){
  manager.renderer.accept=true;manager.m_aiQueuePreparationStale=false;
  manager.renderer.during=[&]{++manager.m_aiQueueGeneration;};manager.Prepare();assert(!manager.HDR10AIStartupBuffered());
  manager.renderer.during={};manager.m_aiQueuePreparationStale=false;manager.Prepare();assert(manager.HDR10AIStartupBuffered());
+ assert(!manager.renderer.ended);
+ manager.m_aiDraining=true;manager.Prepare();assert(manager.renderer.ended && !manager.m_aiEnd);
  manager.ResetHDR10AIQueue();assert(!manager.HDR10AIStartupBuffered()); // New stream/flush cannot reuse old coverage.
+ manager.Prepare();assert(!manager.renderer.ended);
+ manager.m_aiEnd=true;manager.Prepare();assert(manager.renderer.ended);
+ manager.ResetHDR10AIQueue();
  manager.m_aiFullscreenRequested=true;manager.renderer.during=[]{throw std::runtime_error("GPU failure");};
  try{manager.Prepare();assert(false);}catch(const std::runtime_error&){}assert(!manager.HDR10AIStartupBuffered());
  worker.codec.blocks=false;double frame=0,pts=0;assert(!worker.ProcessDecoderOutput(frame,pts)); // Explicit drains remain unguarded.

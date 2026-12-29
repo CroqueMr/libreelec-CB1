@@ -62,7 +62,7 @@
       {"name": "DVSection", "params": {"label": "Audio", "visible": "Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"}},
       {"name": "DVInfoRow", "params": {"label": "Format", "value": "$VAR[DVAudioFormat]", "visible": "!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"}},
       {"name": "DVInfoRow", "params": {"label": "$INFO[Player.Process(audiobedobjectslabel)]", "value": "$INFO[Player.Process(audiobedobjects)]", "visible": "!String.IsEmpty(Player.Process(audiobedobjects))"}},
-      {"name": "DVInfoRow", "params": {"label": "Dialnorm", "value": "$INFO[Player.Process(audiodialnorm)]", "visible": "!String.IsEmpty(Player.Process(audiodialnorm))"}},
+      {"name": "DVInfoRow", "params": {"label": "Dialnorm", "value": "$INFO[Player.Process(audiodialnorminfo)]", "visible": "!String.IsEmpty(Player.Process(audiodialnorminfo))"}},
       {"name": "DVInfoRow", "params": {"label": "Bitrate", "value": "$INFO[Player.Process(audiosourcebitrate)]", "visible": "!String.IsEmpty(Player.Process(audiosourcebitrate))"}}
     ],
     "coordinates": [
@@ -139,8 +139,8 @@
       {"name": "DVModeChangeFields", "params": {}},
       {"name": "DVSection", "params": {"label": "Sent to TV", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.TransmittedBlocks)) | !String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
       {"name": "DVBlockChips", "params": {"list": "DV.TransmittedBlocks"}},
-      {"name": "DVInfoRow", "params": {"label": "Levels", "value": "As authored in the file", "visible": "String.Contains(Window(playerprocessinfo).Property(DV.TransmittedBlocks),authored)"}},
-      {"name": "DVInfoRow", "params": {"label": "Out L1 min/max/avg", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
+      {"name": "DVInfoRow", "params": {"label": "L1 PQ min/max/avg", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL1)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1),N/A)"}},
+      {"name": "DVInfoRow", "params": {"label": "L1 nits min/max/avg", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL1Nits)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL1Nits)) + !String.IsEqual(Window(playerprocessinfo).Property(DV.OutputL1Nits),N/A)"}},
       {"name": "DVInfoRow", "params": {"label": "L2 trim targets", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL2Targets)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL2Targets))"}},
       {"name": "DVInfoRow", "params": {"label": "L8 trim targets", "value": "$INFO[Window(playerprocessinfo).Property(DV.OutputL8Targets)]", "visible": "!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL8Targets))"}},
       {"name": "DVSection", "params": {"label": "Audio", "visible": "!String.IsEmpty(Player.Process(audiooutputtransport))"}},
@@ -167,11 +167,11 @@
     ],
     "coordinates": [
       {"tag": "left", "value": "72"},
-      {"tag": "top", "value": "942"},
+      {"tag": "top", "value": "950"},
       {"tag": "right", "value": "72"},
-      {"tag": "height", "value": "82"},
-      {"tag": "left", "value": "96"},
-      {"tag": "top", "value": "954"},
+      {"tag": "height", "value": "1"},
+      {"tag": "left", "value": "72"},
+      {"tag": "top", "value": "972"},
       {"tag": "right", "value": "72"},
       {"tag": "height", "value": "58"}
     ]

@@ -30,7 +30,7 @@ void cb1_hdr10_ai_reset(void*,uint64_t,uint64_t){assert(false);}
 bool cb1_hdr10_ai_set_coalesced_bounds(void*,bool){assert(false);return false;}
 struct HDR10AISource {
  using Decision=DVBRIDGE::HDR10AIActivation::Decision;
- bool m_resetPending=false,m_fallback=false,m_active=false,m_job=true,m_paused=false;
+ bool m_resetPending=false,m_fallback=false,m_active=false,m_job=true,m_paused=false,m_ended=false;
  pl_gpu m_gpu=nullptr;void* m_context=nullptr;uint64_t m_revision=0,m_lastSubmitted=0;
  DVBRIDGE::SourceBinding m_binding{},m_preparedBinding{};DVBRIDGE::OutputPreferences m_preferences;
  double m_origin=0;std::optional<int> m_prepared,m_committed;

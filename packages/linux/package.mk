@@ -41,10 +41,10 @@ case "${LINUX}" in
     PKG_SHA256="b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f"
     PKG_URL="https://www.kernel.org/pub/linux/kernel/v${PKG_VERSION/.*/}.x/${PKG_NAME}-${PKG_VERSION}.tar.xz"
     if [ "${PROJECT}" = "Generic" ]; then
-      PKG_VERSION="7.4-rc4"
-      PKG_SHA256="9f13091e6dd2d3576ad86e0c42ffa76b9993805a3f3a00f06981b242ea48aef9"
-      PKG_URL="https://github.com/torvalds/linux/archive/refs/tags/v${PKG_VERSION}.tar.gz"
-      PKG_SOURCE_NAME="${PKG_NAME}-${PKG_VERSION}.tar.gz"
+      PKG_VERSION="7.4"
+      PKG_SHA256="59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6"
+      PKG_URL="https://www.kernel.org/pub/linux/kernel/v${PKG_VERSION/.*/}.x/${PKG_NAME}-${PKG_VERSION}.tar.xz"
+      PKG_SOURCE_NAME="${PKG_NAME}-${PKG_VERSION}.tar.xz"
     fi
     PKG_PATCH_DIRS="default"
     case ${DEVICE} in

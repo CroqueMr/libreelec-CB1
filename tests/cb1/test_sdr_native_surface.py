@@ -14,6 +14,7 @@ class SDRNativeSurface(unittest.TestCase):
         source=(TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         initialize=body(source,'bool CDVBridgeGLES::Initialize(')
         rebind=body(source,'bool CDVBridgeGLES::RebindOutputSurface(')
+        reset=body(source,'void CDVBridgeGLES::ResetPlayerLedCpu()')
         drain=(body(source,'void ClearInheritedGLErrors()')
                if 'void ClearInheritedGLErrors()' in source else '{}')
         vertex=(ROOT/'CB1/src/pack_gles300.vert').read_text()
@@ -24,6 +25,7 @@ class SDRNativeSurface(unittest.TestCase):
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <vector>
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
 #include <GLES2/gl2ext.h>
@@ -56,6 +58,9 @@ struct CDVBridgeGLES {
  dvbridge_gl_packer* m_packer{};pl_tex m_scanout{};
  bool m_hdr10=false,m_hdr10Packed=false,m_pending=false,m_prepared=false,m_live=true,m_playerLed=false;
  struct {void reset(){}} m_playerLedCpu;
+ struct Receipt {bool playerLed, pagePending;};
+ std::vector<Receipt> m_analyzerReceipts;
+ void ResetPlayerLedCpu() RESET
  unsigned m_scanoutFramebuffer=99,m_outputBits=0;struct{}m_failedIdentity;
  bool Failure(const char*){return false;}
  bool Initialize(bool allowSoftware,bool hdr10,std::shared_ptr<Context> context={},bool sdr=false,unsigned framebuffer=0,bool packed422=false) INITIALIZE
@@ -133,7 +138,7 @@ int main(){
  assert(eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT));
  eglDestroyContext(display,context);eglDestroySurface(display,surface);eglTerminate(display);
 }
-'''.replace('DRAIN',drain).replace('INITIALIZE',initialize).replace('REBIND',rebind).replace('R"SHADER(VERTEX)SHADER"','R"SHADER('+vertex+')SHADER"').replace('R"SHADER(FRAGMENT)SHADER"','R"SHADER('+fragment+')SHADER"')
+'''.replace('DRAIN',drain).replace('INITIALIZE',initialize).replace('REBIND',rebind).replace('RESET',reset).replace('R"SHADER(VERTEX)SHADER"','R"SHADER('+vertex+')SHADER"').replace('R"SHADER(FRAGMENT)SHADER"','R"SHADER('+fragment+')SHADER"')
         env=dict(os.environ)
         prefix=env.get('FFMPEG_TEST_PREFIX')
         if prefix:

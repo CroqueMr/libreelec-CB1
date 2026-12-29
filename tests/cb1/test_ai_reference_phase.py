@@ -50,6 +50,7 @@ namespace KODI::WINDOWING::GBM {
 struct CWinSystemGbmGLESContext:Window {
  bool async=true;std::optional<double> age=8387.119;
  bool CB1AsyncPlayback(){return async;}
+ bool HasPendingCB1VideoPresentation() const {return false;}
  bool CB1AdaptiveScanout(){return false;}
  std::optional<double> CB1PresentationAge(){return age;}
  std::optional<std::pair<double,uint64_t>> CB1PresentedPicture(){return std::nullopt;}
@@ -75,6 +76,7 @@ struct CRenderManager {
  struct Picture {double pts=0,duration=33333.333;int presentmethod=0,presentfield=0;} m_Queue[8];
  std::deque<int> m_queued{2,3},m_discard,m_free;
  bool m_aiQueueReady=true,m_showVideo=true,m_aiFullscreenRequested=false,m_aiGuiReady=true;
+ bool m_aiSwitchPriming=false;
  double m_aiStartPts=1000,m_displayLatency=50000,m_presentpts=0,m_fps=30;
  int m_presentsource=1,m_presentsourcePast=-1,m_presentstep=PRESENT_READY,m_lateframes=0;
  bool m_presentedOverlaysValid=false;

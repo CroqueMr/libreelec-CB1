@@ -1,6 +1,6 @@
 # CB1 builds
 
-## CB1-R2.3.1 x86-64 image
+## CB1-R2.5.0 x86-64 image
 
 Use the source revision corresponding to the build on a non-root Linux x86-64 build host with LibreELEC dependencies. The Generic recipes fetch the exact CB1 engine, Kodi, FFmpeg, libplacebo and libbluray revisions and verify their archives. The bundled CB1 snapshot remains a historical staging input, not the current linked engine. See [versions and component sources](VERSIONS.md).
 
@@ -9,11 +9,11 @@ python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R2.3.1.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.3.1.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R2.3.1` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R2.5.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R2.5.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R2.5.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
 ## Public secure-update inputs
 
-To enable the secure updater for the R2.3.1 candidate,
+To enable the secure updater, use the public inputs for the selected release. For example, for R2.3.1,
 copy the two public inputs into a clean R2.3.1 release checkout before building:
 
     cp config/cb1-release/R2.3.1/cb1-update-root.pub config/
@@ -42,6 +42,15 @@ The Generic GBM integration restores the verified connector ceiling when Kodi
 returns from an external Wayland session. Existing installations of the previous
 CB1 add-on need not be removed or downgraded; the recovery is a no-op when the
 ceiling has already been restored.
+
+For HDR in external Wayland applications, `tools.externalhelper` must include
+a Vulkan-enabled wlroots. The add-on bundles its own compositor and library,
+so updating the OS alone leaves an older installed copy unchanged. Build the
+Generic ZIP with `PROJECT=Generic ARCH=x86_64 ./scripts/create_addon externalhelper`.
+GLES2 remains the default. To opt in on a compatible display, set
+`WLR_RENDERER=vulkan` in the labwc `environment` file and `<hdr>yes</hdr>` inside
+`<core>` in `rc.xml`. The launcher uses `/storage/.config/labwc` when present,
+otherwise the add-on's `labwc-config` directory.
 
 The R1.1.1 RC1 and R1.2.0 release assets are unchanged.
 
@@ -97,7 +106,7 @@ movies, extracted frames and private oracle fixtures are not release inputs.
 
 For regression checks, use the matched-source preparation in
 `.github/scripts/prepare-test-sources.sh` or set the dependency/source paths consumed
-by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/3767ed44a3d330e6fdafdf7370ae186d1f2372a8/docs/BUILD.md).
+by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/502c38e97898c9e5d01ae2b45ec96cbd5ab52e0b/docs/BUILD.md).
 Hardware-dependent checks require the corresponding GPU and display route.
 The CI preparation exports the matching Kodi archive as `KODI_UPSTREAM_ARCHIVE`;
 native display tests also require the host libdrm development headers.

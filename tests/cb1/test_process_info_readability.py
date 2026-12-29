@@ -29,11 +29,11 @@ class ProcessInfoReadability(unittest.TestCase):
                     {'left','right','top','bottom','width','height'}]}
             self.assertEqual(actual,english_value(structure, TREE),name)
 
-    def test_current_panel_uses_original_rounded_assets_with_solid_metadata(self):
+    def test_rounded_panel_has_a_flat_meter_strip_and_solid_metadata(self):
         panel=english_panel(Path(__file__).resolve().parents[2]/
             'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml', TREE)
-        shapes=[('DVProcessLayout','texture','cb1-glass.png','60'),
-                ('DVMeters','texture','cb1-card.png','16'),
+        shapes=[('DVProcessLayout','texture','cb1-glass.png','60,60,60,150'),
+                ('DVMeters','texture','cb1-white.png',None),
                 ('DVBlockChip','texture','cb1-chip.png','6'),
                 ('DVMeterBar','texturebg','cb1-bar.png','2,0,2,0'),
                 ('DVMeterBar','midtexture','cb1-bar.png','2,0,2,0')]
@@ -50,6 +50,34 @@ class ProcessInfoReadability(unittest.TestCase):
         for param in used.findall('.//param[@name="fill"]')+used.findall('.//param[@name="color"]'):
             self.assertTrue(param.get('value').startswith('FF'))
         self.assertNotIn('DV.UnappliedBlocks',ET.tostring(used,encoding='unicode'))
+
+    def test_meter_strip_fits_all_six_columns_below_the_rule(self):
+        layout = ET.parse(Path(__file__).resolve().parents[2] /
+            'projects/Generic/filesystem/usr/share/kodi/media/cb1/IncludesDVProcessInfo.xml')
+        meters = layout.find('./include[@name="DVMeters"]/definition')
+        rule = meters.find('control[@type="image"]')
+        strip = meters.find('control[@type="grouplist"]')
+        self.assertEqual(rule.findtext('height'), '1')
+        self.assertLess(int(rule.findtext('top')), int(strip.findtext('top')))
+        self.assertLess(int(strip.findtext('top')) + int(strip.findtext('height')), 1056)
+        for tag in ('left', 'right'):
+            self.assertEqual(strip.findtext(tag), rule.findtext(tag))
+        width = 1920 - int(strip.findtext('left')) - int(strip.findtext('right'))
+        for kind in ('DVMeterText', 'DVMeterBar'):
+            cell = layout.find(f'./include[@name="{kind}"]/definition/control')
+            cell_width = int(cell.findtext('width'))
+            self.assertEqual(cell_width * 6, width)
+            caption, value = cell.findall('control[@type="label"]')
+            for label in (caption, value) if kind == 'DVMeterText' else (caption,):
+                self.assertEqual(label.findtext('align'), 'center')
+                self.assertEqual(2 * int(label.findtext('left')) + int(label.findtext('width')), cell_width)
+            if kind == 'DVMeterBar':
+                bar = cell.find('control[@type="progress"]')
+                self.assertEqual(value.findtext('align'), 'right')
+                value_end = int(value.findtext('left')) + int(value.findtext('width'))
+                self.assertGreaterEqual(int(bar.findtext('left')) - value_end, 16)
+                self.assertLessEqual(int(bar.findtext('left')) + int(bar.findtext('width')), cell_width - 40)
+        self.assertEqual(strip.findtext('align'), 'center')
 
     def test_native_topbar_is_hidden_only_while_process_info_is_visible(self):
         name='addons/skin.estuary/xml/Custom_1109_TopBarOverlay.xml'
@@ -142,7 +170,9 @@ class ProcessInfoReadability(unittest.TestCase):
         self.assertIn('AI model',labels)
         self.assertIn('DV L1 min/max/avg',labels)
         self.assertIn('DV L3 min/max/avg',labels)
-        self.assertIn('Out L1 min/max/avg',labels)
+        for prop,caption in [('DV.OutputL1','L1 PQ min/max/avg'),('DV.OutputL1Nits','L1 nits min/max/avg')]:
+            row=panel.find(f'.//include[@content="DVInfoRow"]/param[@value="$INFO[Window(playerprocessinfo).Property({prop})]"]/..')
+            self.assertEqual(row.find('./param[@name="label"]').get('value'),caption)
 
     def test_native_dimensions_are_plain_integers(self):
         text=(TREE/'xbmc/guilib/guiinfo/PlayerGUIInfo.cpp').read_text()

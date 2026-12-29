@@ -1986,3 +1986,11 @@ msgstr "රූපවාහිනී පැතිකඩ වින්‍යාස 
 msgctxt "#43923"
 msgid "Display EDID"
 msgstr "Dolby Vision EDID"
+
+msgctxt "#43926"
+msgid "Disable L5 metadata"
+msgstr "L5 පාරදත්ත අක්‍රිය කරන්න"
+
+msgctxt "#43927"
+msgid "Set Dolby Vision active area offsets to zero on all circuits."
+msgstr "සියලුම මාදිලිවල Dolby Vision සක්‍රිය රූප ප්‍රදේශයේ මායිම්වල පරතරය බිංදුවට සකසයි."
