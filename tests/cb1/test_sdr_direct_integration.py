@@ -44,7 +44,7 @@ class SDRDirectIntegration(unittest.TestCase):
         start = demux.index('          sideData =\n',demux.index('// https://github.com/FFmpeg/FFmpeg/blob/release/7.0/doc/APIchanges'))
         demux_copy = demux[start:demux.index('#ifdef HAVE_DVBRIDGE',start)]
         start = decoder.index('  pVideoPicture->doviMetadata.Reset();')
-        decoded = decoder[start:decoder.index('  if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||',start)]
+        decoded = decoder[start:decoder.index('  if ((!m_av1HDR10Base && pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10) ||',start)]
         # The Generic fixture exercises CB1 source ownership without native RPU export.
         native_export = decoded.find('  pVideoPicture->doviRpu.reset();')
         if native_export != -1:

@@ -40,7 +40,9 @@ static AVDOVIDecoderConfigurationRecord copied(AVStream*pStream){
 static bool decoded(Picture*pVideoPicture,AVFrame*m_pFrame,AVDOVIDecoderConfigurationRecord decodedConfig,unsigned generation,bool joined=true){
  struct {AVDOVIDecoderConfigurationRecord dovi;StreamHdrType hdrType;bool preferHybridHDR10Plus{};unsigned codecOptions{};
   unsigned fpsrate=24,fpsscale=1;bool multiview{};std::optional<bool> mvHevcBaseRight{};
+  AVCodecID codec=AV_CODEC_ID_HEVC;
  }m_hints{decodedConfig,pVideoPicture->hdrType};
+ const bool m_av1HDR10Base=false;
  const bool p20 = decodedConfig.dv_profile == 20;
  auto PacksMVHEVC=[] {return false;};
  struct CMVHEVCFramePacker {
