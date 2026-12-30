@@ -15,17 +15,17 @@ With R3.0.0, you can browse your library on a redesigned home screen, control pl
   <img src="images/r3/ink-home.webp" alt="Kodi home screen in the Ink theme with 1917 selected in Continue watching" width="1200">
 </p>
 
+https://github.com/user-attachments/assets/9cfc9e1a-8456-4e03-8dc9-e766695d99ae
+
 <p align="center">
-  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><img src="images/r3/tour-kodi-ink.svg" width="720" alt="Open the full Kodi tour — LibreELEC × CB1"></a>
-  <br>
-  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
 </p>
 
 <details>
 <summary>Preview the Kodi tour · 23 seconds</summary>
 
 <p align="center">
-  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><img src="images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
 </p>
 
 </details>
@@ -106,9 +106,9 @@ Try **Quick Switch → Omniphony** while playing a seekable film. Choose **Headp
 
 ### CB1 Studio · Picture profiles and Live Edit
 
+https://github.com/user-attachments/assets/edd45070-4044-475a-bdad-8148ff85f657
+
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><img src="images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
-  <br>
   <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
 </p>
 

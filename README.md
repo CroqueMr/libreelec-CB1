@@ -17,17 +17,17 @@ For more control, open [CB1 Studio](#cb1-studio) in a browser while the film pla
   <img src="docs/cb1/images/r3/ink-home.webp" alt="Kodi home screen in the Ink theme with 1917 selected in Continue watching" width="1200">
 </p>
 
+https://github.com/user-attachments/assets/9cfc9e1a-8456-4e03-8dc9-e766695d99ae
+
 <p align="center">
-  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><img src="docs/cb1/images/r3/tour-kodi-ink.svg" width="720" alt="Open the full Kodi tour — LibreELEC × CB1"></a>
-  <br>
-  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
 </p>
 
 <details>
 <summary>Preview the Kodi tour · 23 seconds</summary>
 
 <p align="center">
-  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><img src="docs/cb1/images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
+  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="docs/cb1/images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
 </p>
 
 </details>
@@ -110,9 +110,9 @@ Open CB1 Studio in a browser on your local network. The film stays on the TV whi
 
 In Kodi, go to **Settings → Player → CB1 Studio & Remote**, enable **Activate CB1 Studio & Remote** and open the **CB1 Studio** address shown there.
 
+https://github.com/user-attachments/assets/edd45070-4044-475a-bdad-8148ff85f657
+
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><img src="docs/cb1/images/r3/tour-studio-ink.svg" width="720" alt="Play the CB1 Studio &amp; Omniphony tour — LibreELEC × CB1"></a>
-  <br>
   <a href="https://croquemr.github.io/CB1-Gallery/tours/studio.mp4"><strong>▶ CB1 Studio tour</strong></a> · 1:14 · Picture profiles at 0:09 · Omniphony at 0:37
 </p>
 
