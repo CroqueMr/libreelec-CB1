@@ -47,6 +47,8 @@ class PlaybackDefaultsTests(unittest.TestCase):
                            source.index("bool CDVPlaybackModes::ShowMenu(")].rstrip()
         # The helpers live in an anonymous namespace in Kodi.
         selectors = selectors[:selectors.rindex("}")]
+        prompt = source[source.index("bool SaveDisplayTarget("):source.index("void ShowDisplayTarget(")]
+        prompt_declaration = source[source.index("enum class PeakPromptResult"):source.index("DVBRIDGE::LldvConnectorStatus ReadLldvConnector();")]
         menu = body(source, 'bool CDVPlaybackModes::ShowMenu(')
         label = ''
         if 'CDVPlaybackModes::DefaultPlaybackLabel(' in source:
@@ -70,6 +72,7 @@ class PlaybackDefaultsTests(unittest.TestCase):
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <charconv>
 #include <map>
 #include <string>
 #include <vector>
@@ -163,7 +166,7 @@ static VideoStreamInfo currentStream;
 constexpr int CURRENT_STREAM=-1;
 struct CApplicationPlayer {uint64_t PlaybackOpenSerial()const{return 1;}
  bool CanSeek(){return false;}bool IsInMenu(){return false;}
- bool IsPlayingVideo()const{return true;}void GetVideoStreamInfo(int,VideoStreamInfo& stream)const{stream=currentStream;}
+ bool playing=true;bool IsPlayingVideo()const{return playing;}void GetVideoStreamInfo(int,VideoStreamInfo& stream)const{stream=currentStream;}
  float GetPlaySpeed(){return 1.0f;}int GetTime(){return 0;}} player;
 struct AppComponents {template<class T>T* GetComponent(){return &player;}} appComponents;
 struct AppMessenger {void PostMsg(int,int){assert(false);}} appMessenger;
@@ -255,7 +258,39 @@ std::optional<LldvMenuChoice> ChooseLldvFormatInMenu(int preference,bool,bool){r
 LIVE_CHOICE_FUNCTIONS
 DISPLAY_DEFAULTS
 constexpr int LOGDEBUG=0;
+PEAK_DECL
+using StudioJson = nlohmann::json;
+const Strings& StudioStrings(){return resources.GetLocalizeStrings();}
+struct CGUIDialogNumeric {
+ static inline std::vector<std::string> answers;
+ static inline bool startMovie=false;
+ static bool ShowAndGetNumber(std::string& value,const std::string&){
+  assert(!answers.empty() && !player.playing);
+  value=answers.front();answers.erase(answers.begin());
+  if(startMovie)player.playing=true;
+  return value!="cancel";
+ }
+};
+struct CGUIDialogOK {
+ static inline int count=0;
+ static void ShowAndGetInput(CVariant,CVariant){++count;}
+};
 struct CDVPlaybackModes {
+ static inline bool failTarget=false;
+ static StudioJson StudioSettingsRequest(const StudioJson& request){
+  auto& peak=stored->numbers["dvbridge.displaytargetpeak"];
+  if(request["op"]=="settingsRead"){
+   auto value=peak ? StudioJson::array({peak,0.01,3,false}) : StudioJson{};
+   return {{"ok",true},{"context","tv"},{"displayTarget",{{"enabled",!player.playing},{"id","display-target"},{"value",value}}}};
+  }
+  assert(request["op"]=="settingsApply" && request["id"]=="display-target" && request["context"]=="tv");
+  if(failTarget || player.playing)return {{"ok",false}};
+  const auto& value=request["value"];
+  assert(value[1]==0.01 && value[2]==3 && value[3]==false);
+  assert(peak ? request["expected"][0]==peak : request["expected"].is_null());
+  peak=value[0].get<double>();
+  return {{"ok",true}};
+ }
  static nlohmann::json HandleProcessingRequest(const nlohmann::json&,bool){assert(false);return {};}
  static inline StreamHdrType source=StreamHdrType::HDR_TYPE_DOLBYVISION;
  static bool MenuEnabled(){return true;}static StreamHdrType SourceType(){return source;}
@@ -268,6 +303,7 @@ struct CDVPlaybackModes {
  static std::string LldvPreferenceLabel(){return "LLDV format";}
  static std::string SDRGamutLabel(){return "BT.709";}
 };
+PEAK_IMPL
 LABEL
 struct Button {std::string label;std::string GetLabel2(){return label;}} button;
 enum class SettingType{Action};
@@ -413,6 +449,33 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
   assert(persisted.hdr10PlusSource==HDR10SourceMode::HDR10PlusPassthrough);
   assert(persisted.HDR10Mode(true)==HDR10SourceMode::Native);
  }
+ if(scenario=="peak-prompt"){
+  auto& peak=stored->numbers["dvbridge.displaytargetpeak"];
+  auto& output=stored->ints["dvbridge.outputmode"];
+  auto& method=stored->ints["dvbridge.hdr10method"];
+  auto& answers=CGUIDialogNumeric::answers;
+  const auto dv=StreamHdrType::HDR_TYPE_DOLBYVISION;
+  auto reference=[&]{assert(choose(dv,5,true));};
+  peak=0;stored->numbers["dvbridge.displaytargetblack"]=0.01;stored->ints["dvbridge.displaytargetgamut"]=3;
+  reference();assert(peak==0 && method==1);
+  assert(choose(dv,4));assert(peak==0);
+  player.playing=false;
+  assert(choose(dv,4,true));assert(peak==0 && method==0);
+  output=4;method=2;answers={"cancel"};reference();
+  assert(answers.empty() && peak==0 && output==1 && method==0 && actionValue()=="40822");
+  answers={"","49","10001","8x","775"};reference();
+  assert(answers.empty() && CGUIDialogOK::count==4 && peak==775 && method==1 && actionValue()=="40823");
+  reference();assert(peak==775 && method==1);
+  peak=40;answers={"cancel"};reference();assert(peak==40 && method==0);
+  answers={"50"};reference();assert(peak==50 && method==1);
+  peak=0;answers={"10000"};reference();assert(peak==10000 && method==1);
+  peak=0;output=4;method=2;answers={"800"};CDVPlaybackModes::failTarget=true;reference();
+  assert(peak==0 && output==4 && method==2 && CGUIDialogOK::count==5);
+  CDVPlaybackModes::failTarget=false;CGUIDialogNumeric::startMovie=true;
+  answers={"cancel"};reference();assert(peak==0 && output==4 && method==2);
+  player.playing=false;answers={"850"};reference();assert(answers.empty() && peak==0 && output==4 && method==2);
+  assert(stored->ints["dvbridge.hdr10source"]==1);
+ }
  if(scenario=="settings"){
   assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,0));assert(choose(StreamHdrType::HDR_TYPE_DOLBYVISION,6,true));
   assert(dialog.current==5);assert(stored->ints["dvbridge.outputmode"]==1&&stored->ints["dvbridge.hdr10method"]==2);
@@ -550,12 +613,13 @@ int main(int argc,char** argv){assert(argc==2);using namespace DVBRIDGE;std::str
 }
 '''.replace('HEADER',header).replace('BUCKET',bucket).replace('PLAYER_LED_SELECTOR',player_led_selector()).replace('EXPANSION',body((TREE/'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text(), 'inline OutputSelection SelectSDRExpansionOutput(')).replace('SELECTOR',selector).replace('LIVE_CHOICE_FUNCTIONS',selectors).replace('MENU',menu).replace('CHOICES',choices).replace('HELPERS',helpers).replace('DISPLAY_DEFAULTS',display_defaults).replace('LABEL',label).replace('ACTION',action)
         program = program.replace('REJECTED_LLDV', rejection[0])
+        program = program.replace('PEAK_DECL',prompt_declaration).replace('PEAK_IMPL',prompt)
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check';code.write_text(program)
             for flags in ([],['-DCB1_TEST_NO_AI']):
                 built=subprocess.run(['c++','-std=c++20',*flags,'-I'+str(Path(os.environ.get('CB1_TEST_ENGINE', str(ROOT/'CB1')))/'src'),'-I'+str(TREE/'xbmc'),str(code),'-lpcre2-8', '-ltinyxml2','-o',str(binary)],capture_output=True,text=True)
                 self.assertEqual(built.returncode,0,built.stderr)
-                for scenario in ('upscaler','fallback-menu', 'default-edits','legacy-gating','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
+                for scenario in ('peak-prompt','upscaler','fallback-menu', 'default-edits','legacy-gating','live','hdr10plus','settings','label','legacy-toggles','strict','master-first','player-led'):
                     with self.subTest(flags=flags,scenario=scenario):
                         ran=subprocess.run([str(binary),scenario],capture_output=True,text=True)
                         self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
