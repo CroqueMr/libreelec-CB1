@@ -53,7 +53,7 @@ struct Metadata{bool authored=true;bool Data()const{return authored;}};
 struct Context{bool AsyncPreparation(int){return false;}};
 bool holds(dvbridge_mode mode,CDVBridgeGLES::FrameStatus status,bool authored=true){
  Metadata metadata{authored};struct{dvbridge_mode mode;}policy{mode};
- const bool allowAsync=false,m_dvFrame=false;bool m_cb1FramePending=false,m_cb1SourcePreparing=false;
+ const bool allowAsync=false,m_dvFrame=false,referenceRegrade=false;bool m_cb1FramePending=false,m_cb1SourcePreparing=false;
  Context ctx;auto*m_dvContext=&ctx;CDVBridgeGLES bridge;auto*m_dvBridge=&bridge;struct{struct{int stream;}binding;}layer{};
  BODY
  return m_cb1FramePending;
@@ -227,6 +227,7 @@ int main(){
     def test_reconstruction_does_not_apply_basic_mapping_or_direct_pack(self):
         source=(TREE/'xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp').read_text()
         implementation=body(source,'bool CDVBridgeGLES::Prepare(')
+        clock=body(source,'double EnginePtsSeconds(')
         overlay_visibility=body(source,'void CDVBridgeGLES::ApplyOverlayVisibility(')
         program=r'''
 #include <cassert>
@@ -292,6 +293,8 @@ struct CDVBridgeGLES {
  struct Layer {int layout{},width=32,height=32,chromaLocation=AVCHROMA_LOC_UNSPECIFIED;
  struct Plane {int width{},height{};unsigned texture{};} planes[3];
  double pts{};struct {int profile=7;}sourceInfo;};
+ static constexpr int AV_TIME_BASE=1000000;
+ static double EnginePtsSeconds(const Layer& base) CLOCK_HELPER
  struct Pref {bool optimizedDV{},processingOptimizations{},masterIPT{};}m_requested;
  bool m_prepared{},m_packed{},m_direct{},m_hdr10=true,m_overlayVisible{},m_directUsable=true,
  m_nativeOverlayEnabled{},m_nativeOverlayPrimed{},m_asyncEligible=true,m_live=true,m_firstFrame=true;
@@ -346,7 +349,7 @@ int main(){
  }
  assert(masterCalls==2 && iptCalls==2 && compactCalls==4 && !standardCalls);
 }
-'''.replace('BODY',implementation).replace('OVERLAY_VISIBILITY',overlay_visibility)
+'''.replace('BODY',implementation).replace('OVERLAY_VISIBILITY',overlay_visibility).replace('CLOCK_HELPER',clock)
         engine=Path(os.environ.get('CB1_TEST_ENGINE', str(Path(__file__).resolve().parents[2]/'CB1')))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);code=root/'check.cpp';binary=root/'check'
