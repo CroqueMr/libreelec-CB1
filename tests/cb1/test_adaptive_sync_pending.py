@@ -15,7 +15,7 @@ class AdaptiveSynchronousPending(unittest.TestCase):
 constexpr int DVBRIDGE_MODE_ENHANCED_DV=4,DVBRIDGE_MODE_HDR10PLUS=6;
 struct CDVBridgeGLES{enum class FrameStatus{Ready,Pending,Busy,Failed};bool PlayerLed()const{return false;}};
 using Status=CDVBridgeGLES::FrameStatus;
-bool run(bool authored,int mode,Status status,bool allowAsync=false,bool setting=false){
+bool run(bool authored,int mode,Status status,bool allowAsync=false,bool setting=false,bool referenceRegrade=false){
  struct Metadata{bool value;const void* Data(){return value?this:nullptr;}}metadata{authored};
  struct{int mode;}policy{mode};
  struct Context{bool value;bool AsyncPreparation(int){return value;}}context{setting};
@@ -29,6 +29,13 @@ int main(){
  assert(run(true,4,Status::Pending));assert(run(true,4,Status::Busy));
  assert(!run(true,4,Status::Ready));assert(!run(true,4,Status::Failed));
  assert(!run(true,1,Status::Pending));assert(!run(false,4,Status::Pending));
+ // During mode activation the current native DV profile must keep its source.
+ assert(run(true,5,Status::Pending,false,false,true));
+ assert(run(true,5,Status::Busy,false,false,true));
+ assert(!run(true,5,Status::Ready,false,false,true));
+ assert(!run(true,5,Status::Failed,false,false,true));
+ assert(!run(true,5,Status::Pending));
+ assert(!run(false,5,Status::Pending,false,false,true));
  assert(run(true,1,Status::Ready,true,true));
  assert(run(false,4,Status::Pending,true,true));
  assert(!run(true,1,Status::Ready,true,false));
