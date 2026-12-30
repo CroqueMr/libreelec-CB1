@@ -170,6 +170,11 @@ calculate_stamp > "$ROOT/calculated-hash"
                 result=run();new_hash=(root/'calculated-hash').read_text()
                 consumer=root/'consumer/usr/share/kodi/addons/skin.estuary'
                 abyss=consumer.with_name("skin.abyss")
+                palettes = root / "consumer/usr/share/kodi/system/cb1/palettes"
+                for source in (root / colors).glob("*.xml"):
+                    fallback = palettes / source.name
+                    self.assertFalse(fallback.is_symlink())
+                    self.assertEqual(fallback.read_bytes(), source.read_bytes())
                 self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Skins")
                 self.assertEqual((consumer/'xml/layout.xml').read_bytes(), (abyss/'xml/layout.xml').read_bytes())
                 for name in ("LoginScreen", "SettingsProfile", "DialogKeyboard"):

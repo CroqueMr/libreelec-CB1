@@ -34,4 +34,5 @@ def choose_theme():
                         break
             if drawer:
                 xbmc.executebuiltin("ActivateWindow(1120)")
+                xbmc.executebuiltin("SetFocus(37)")
             xbmc.executebuiltin("ActivateWindow(1125)")
