@@ -2038,3 +2038,607 @@ msgstr "停用 L5 中繼資料"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "在所有播放模式下將 Dolby Vision 有效畫面區域的偏移量設為零。"
+
+msgctxt "#42752"
+msgid "CB1 theme"
+msgstr "CB1 主題"
+
+msgctxt "#42753"
+msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
+msgstr "選擇 CB1 Skins、播放面板、CB1 Studio 和遙控器的共用配色。"
+
+msgctxt "#44800"
+msgid "Default audio renderer"
+msgstr "預設音訊渲染器"
+
+msgctxt "#44801"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "為新影片選擇音訊渲染器。Kodi 會保留解碼和直通設定。"
+
+msgctxt "#44802"
+msgid "Kodi"
+msgstr "Kodi"
+
+msgctxt "#44803"
+msgid "Omniphony · Speakers"
+msgstr "Omniphony · 揚聲器"
+
+msgctxt "#44804"
+msgid "Omniphony · Headphones"
+msgstr "Omniphony · 耳機"
+
+msgctxt "#44805"
+msgid "Audio for this movie"
+msgstr "本片音訊"
+
+msgctxt "#44806"
+msgid "Use this audio renderer by default"
+msgstr "設為預設渲染器"
+
+msgctxt "#44807"
+msgid "Only for this movie"
+msgstr "僅用於本片"
+
+msgctxt "#44808"
+msgid "This playback cannot switch audio renderer."
+msgstr "目前無法切換音訊渲染器。"
+
+msgctxt "#44809"
+msgid "Omniphony unavailable · Kodi is handling audio"
+msgstr "Omniphony 無法使用 · 由 Kodi 處理"
+
+msgctxt "#44810"
+msgid "3D scene"
+msgstr "三維音場"
+
+msgctxt "#44811"
+msgid "active objects"
+msgstr "個作用中物件"
+
+msgctxt "#44812"
+msgid "Object levels"
+msgstr "物件電平"
+
+msgctxt "#44813"
+msgid "Speakers"
+msgstr "揚聲器"
+
+msgctxt "#44814"
+msgid "Overall level"
+msgstr "總電平"
+
+msgctxt "#44815"
+msgid "Peak"
+msgstr "峰值"
+
+msgctxt "#44816"
+msgid "Expand"
+msgstr "展開"
+
+msgctxt "#44817"
+msgid "Kodi is handling audio"
+msgstr "由 Kodi 處理音訊"
+
+msgctxt "#44818"
+msgid "Choose a renderer in Quick Switch"
+msgstr "在「快速切換」中選擇音訊渲染器"
+
+msgctxt "#44819"
+msgid "No active objects"
+msgstr "無作用中物件"
+
+msgctxt "#44820"
+msgid "Channel-based audio"
+msgstr "聲道音訊"
+
+msgctxt "#44821"
+msgid "Headphones"
+msgstr "耳機"
+
+msgctxt "#44822"
+msgid "Omniphony"
+msgstr "Omniphony"
+
+msgctxt "#44823"
+msgid "Signal Analyzer"
+msgstr "訊號分析儀"
+
+msgctxt "#44824"
+msgid "Audio rendering"
+msgstr "音訊渲染"
+
+msgctxt "#44825"
+msgid "Renderer"
+msgstr "渲染器"
+
+msgctxt "#44826"
+msgid "Render layout"
+msgstr "聲道配置"
+
+msgctxt "#44827"
+msgid "Binaural"
+msgstr "雙耳音訊"
+
+msgctxt "#44828"
+msgid "Choose for this movie"
+msgstr "為本片選擇"
+
+msgctxt "#44829"
+msgid "Passthrough · Decoded by the receiver"
+msgstr "直通 · 擴大機解碼"
+
+msgctxt "#44830"
+msgid "Waiting for audio"
+msgstr "等待音訊"
+
+msgctxt "#44831"
+msgid "Room correction"
+msgstr "空間校正"
+
+msgctxt "#44832"
+msgid "Room correction active"
+msgstr "空間校正已啟用"
+
+msgctxt "#44833"
+msgid "Inactive"
+msgstr "未啟用"
+
+msgctxt "#44834"
+msgid "active object"
+msgstr "個作用中物件"
+
+msgctxt "#44835"
+msgid "Virtual scene"
+msgstr "虛擬音場"
+
+msgctxt "#44836"
+msgid "Headphone output"
+msgstr "耳機輸出"
+
+msgctxt "#44837"
+msgid "L"
+msgstr "左"
+
+msgctxt "#44838"
+msgid "R"
+msgstr "右"
+
+msgctxt "#44839"
+msgid "Speaker layout"
+msgstr "喇叭配置"
+
+msgctxt "#44840"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "用於後續影片，保留解碼和直通設定。"
+
+msgctxt "#44841"
+msgid "Reanalysed L1"
+msgstr "重新分析 L1"
+
+msgctxt "#44842"
+msgid "Reanalysed L1 / L5"
+msgstr "重新分析 L1 / L5"
+
+msgctxt "#42608"
+msgid "Circuit"
+msgstr "處理電路"
+
+msgctxt "#42626"
+msgid "Default"
+msgstr "預設"
+
+msgctxt "#42629"
+msgid "HDR10 Conversion"
+msgstr "HDR10 轉換"
+
+msgctxt "#42633"
+msgid "Default processing profile"
+msgstr "預設處理設定檔"
+
+msgctxt "#42710"
+msgid "Circuit profiles"
+msgstr "電路設定檔"
+
+msgctxt "#42735"
+msgid "No profile"
+msgstr "無設定檔"
+
+msgctxt "#42743"
+msgid "Profile unavailable"
+msgstr "設定檔無法使用"
+
+msgctxt "#42747"
+msgid "Processing profile"
+msgstr "處理設定檔"
+
+msgctxt "#42749"
+msgid "Profile selection"
+msgstr "選擇設定檔"
+
+msgctxt "#42750"
+msgid "Profiles"
+msgstr "設定檔"
+
+msgctxt "#42819"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 自適應 HDR 映射（舊版）"
+
+msgctxt "#42868"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 自適應 HDR 映射（舊版）"
+
+msgctxt "#42914"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 自適應 HDR 映射（舊版）"
+
+msgctxt "#43845"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV 算繪"
+
+msgctxt "#43846"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV 算繪"
+
+msgctxt "#43847"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV 算繪"
+
+msgctxt "#43848"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV 算繪"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "設定檔已略過 L2"
+
+msgctxt "#43859"
+msgid "Active signal"
+msgstr "目前訊號"
+
+msgctxt "#43862"
+msgid "Experimental"
+msgstr "實驗性"
+
+msgctxt "#43863"
+msgid "No video playing"
+msgstr "未播放影片"
+
+msgctxt "#42605"
+msgid "This output needs an available GPU and a compatible display mode."
+msgstr "此輸出需要可用的 GPU 和相容的顯示模式。"
+
+msgctxt "#42627"
+msgid "The profile or display mode is no longer available."
+msgstr "設定檔或顯示模式已無法使用。"
+
+msgctxt "#42628"
+msgid "Profile does not match the display target."
+msgstr "設定檔與顯示目標不符。"
+
+msgctxt "#42634"
+msgid "Start this circuit to detect its display target."
+msgstr "啟動此電路以偵測顯示目標。"
+
+msgctxt "#42637"
+msgid "Display target checked at playback"
+msgstr "播放時檢查顯示目標"
+
+msgctxt "#42638"
+msgid "Static HDR10 output required"
+msgstr "需要靜態 HDR10 輸出"
+
+msgctxt "#42639"
+msgid "HDR10-compatible base layer required"
+msgstr "需要相容 HDR10 的基礎層"
+
+msgctxt "#42640"
+msgid "Static HDR10 output unconfirmed"
+msgstr "尚未確認靜態 HDR10 輸出"
+
+msgctxt "#42641"
+msgid "10-bit HDR10 link unconfirmed"
+msgstr "尚未確認 10 位元 HDR10 連線"
+
+msgctxt "#42642"
+msgid "Curve unavailable for this video layout"
+msgstr "此影片配置不支援曲線"
+
+msgctxt "#42660"
+msgid "HDR10+ curve testing is disabled"
+msgstr "HDR10+ 曲線測試已停用"
+
+msgctxt "#42661"
+msgid "HDR10+ output could not confirm this frame"
+msgstr "無法確認此畫格的 HDR10+ 輸出"
+
+msgctxt "#42662"
+msgid "Authored HDR10+ guidance requires the original image"
+msgstr "原始 HDR10+ 指引需要原始影像"
+
+msgctxt "#42666"
+msgid "Adjustments unavailable for this circuit"
+msgstr "此電路無法調整"
+
+msgctxt "#42667"
+msgid "Neutral profile — select Default"
+msgstr "中性設定檔。請選擇「預設」"
+
+msgctxt "#42668"
+msgid "Native tone mapping retained"
+msgstr "保留原生色調對映"
+
+msgctxt "#42669"
+msgid "No highlight headroom"
+msgstr "高光無餘裕"
+
+msgctxt "#42670"
+msgid "Peak exceeds display target"
+msgstr "峰值超出顯示目標"
+
+msgctxt "#42671"
+msgid "Calibration LUT target mismatch"
+msgstr "校正 LUT 目標不符"
+
+msgctxt "#42673"
+msgid "Display target unavailable"
+msgstr "顯示目標無法使用"
+
+msgctxt "#42705"
+msgid "Display target changed. Select the profile again."
+msgstr "顯示目標已變更。請重新選擇設定檔。"
+
+msgctxt "#42712"
+msgid "Adaptive preset assignment is not available here."
+msgstr "無法在此處指派自適應預設。"
+
+msgctxt "#44720"
+msgid "Add frame to test images"
+msgstr "將此畫格加入測試影像"
+
+msgctxt "#44721"
+msgid "Frame added to test images."
+msgstr "已將此畫格加入測試影像。"
+
+msgctxt "#44722"
+msgid "Only progressive SDR and static HDR10 up to 3840 × 2160 are supported."
+msgstr "僅支援最高 3840 × 2160 的循序掃描 SDR 和靜態 HDR10 影片。"
+
+msgctxt "#44723"
+msgid "The decoder could not provide a lossless frame in a pixel format supported by the curve editor."
+msgstr "解碼器無法以曲線編輯器支援的像素格式提供無損畫格。"
+
+msgctxt "#44724"
+msgid "Another frame capture is being saved."
+msgstr "正在儲存其他擷取畫面。"
+
+msgctxt "#44725"
+msgid "Unable to write the lossless test image."
+msgstr "無法儲存無損測試影像。"
+
+msgctxt "#44726"
+msgid "Play a video before capturing a test image."
+msgstr "請先播放影片，再擷取測試影像。"
+
+msgctxt "#44727"
+msgid "No accepted source frame is available for capture."
+msgstr "沒有可供擷取的有效來源畫格。"
+
+msgctxt "#44728"
+msgid "Saved captures"
+msgstr "已儲存的擷取畫面"
+
+msgctxt "#44729"
+msgid "No saved captures match the selected input format."
+msgstr "沒有符合所選輸入格式的已儲存畫面。"
+
+msgctxt "#42731"
+msgid "Mastering peak rules"
+msgstr "母帶峰值規則"
+
+msgctxt "#42732"
+msgid "Add threshold"
+msgstr "新增門檻"
+
+msgctxt "#42733"
+msgid "Threshold in nits"
+msgstr "門檻（尼特）"
+
+msgctxt "#42736"
+msgid "Unknown mastering peak"
+msgstr "母帶峰值未知"
+
+msgctxt "#42737"
+msgid "Up to {} nits"
+msgstr "不超過 {} 尼特"
+
+msgctxt "#42738"
+msgid "Over {} and up to {} nits"
+msgstr "大於 {} 且不超過 {} 尼特"
+
+msgctxt "#42739"
+msgid "Above {} nits"
+msgstr "高於 {} 尼特"
+
+msgctxt "#42740"
+msgid "All known mastering peaks"
+msgstr "所有已知的母帶峰值"
+
+msgctxt "#42741"
+msgid "Enter a whole number from {} to {} nits."
+msgstr "請輸入 {} 到 {} 尼特之間的整數。"
+
+msgctxt "#42742"
+msgid "Rules changed elsewhere. Reopen this circuit to edit the latest rules."
+msgstr "規則已在其他位置變更。請重新開啟此電路以編輯最新規則。"
+
+msgctxt "#42744"
+msgid "{:g} nits"
+msgstr "{:g} 尼特"
+
+msgctxt "#42745"
+msgid "Above the last threshold"
+msgstr "高於最後一個門檻"
+
+msgctxt "#42746"
+msgid "Remove threshold"
+msgstr "移除門檻"
+
+msgctxt "#42748"
+msgid "By mastering peak · {} thresholds"
+msgstr "依母帶峰值 · {} 個門檻"
+
+msgctxt "#43840"
+msgid "Dolby Vision output"
+msgstr "Dolby Vision 輸出"
+
+msgctxt "#43842"
+msgid "TV-Led"
+msgstr "TV-Led"
+
+msgctxt "#43843"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#43853"
+msgid "Choose HDMI output preferences and review the current display signal."
+msgstr "選擇 HDMI 輸出偏好設定並查看目前的顯示訊號。"
+
+msgctxt "#43855"
+msgid "Dolby Vision transport"
+msgstr "Dolby Vision 傳輸方式"
+
+msgctxt "#43856"
+msgid "HDR HDMI format"
+msgstr "HDR HDMI 格式"
+
+msgctxt "#43861"
+msgid "Available for HDR10 LLDV Reference when the HDMI output supports 4:2:2 at 12 bits."
+msgstr "HDMI 輸出支援 12 位元 4:2:2 時，可用於 HDR10 LLDV Reference。"
+
+msgctxt "#43864"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43865"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43870"
+msgid "The graphics driver cannot verify this SDR format and bit depth."
+msgstr "顯示卡驅動程式無法驗證此 SDR 格式和位元深度。"
+
+msgctxt "#43871"
+msgid "The connected display does not advertise this SDR format or bit depth."
+msgstr "連接的顯示器未宣告支援此 SDR 格式或位元深度。"
+
+msgctxt "#43872"
+msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
+msgstr "目前的 HDMI 模式無法使用此 SDR 格式和位元深度。"
+
+msgctxt "#43841"
+msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
+msgstr "自動模式優先使用顯示器支援的 TV-Led。若顯示器僅支援 LLDV，則使用 LLDV。變更將於下次播放時生效。"
+
+msgctxt "#43878"
+msgid "Enter a peak from 1 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "請輸入 1 至 10,000 尼特的峰值和 0 至 0.5 尼特的黑階。"
+
+msgctxt "#43879"
+msgid "Shared by HDR10 LLDV Reference, Adaptive and CM4. LLDV uses the display EDID by default."
+msgstr "由 HDR10 LLDV Reference、Adaptive 和 CM4 共用。LLDV 預設使用顯示器 EDID。"
+
+msgctxt "#43885"
+msgid "Stop playback before editing the TV profile."
+msgstr "請先停止播放，再編輯電視設定檔。"
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "選單白階（尼特）"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "看得到 Kodi 選單嗎？若未確認，將自動還原之前的輸出。"
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "保留輸出"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "還原之前的輸出"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "選擇 Kodi 選單的輸出。影片播放使用獨立的輸出。"
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "顯示器連線或更新率正在變更。"
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "Kodi 已停用 HDR 輸出。"
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "此輸出需要重繪整個介面。"
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "此顯示器或影片輸出不支援 HDR10。"
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "輸出預覽無法使用或已過期。"
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "此輸出無法使用。"
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "請先停止播放，再變更選單輸出。"
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "請輸入 80 至 150 尼特之間的值。"
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "目前顯示時序無法使用 Dolby Vision TV-Led。"
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "目前更新率無法使用 Dolby Vision LLDV。"
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "此顯示器和輸出沒有可用的原生 Dolby Vision LLDV 格式。"
+
+msgctxt "#43922"
+msgid "LLDV target"
+msgstr "LLDV 目標"
+
+msgctxt "#43924"
+msgid "Manual LLDV target requires at least 50 nits."
+msgstr "手動設定的 LLDV 目標至少需要 50 尼特。"
+
+msgctxt "#43925"
+msgid "Remove the saved TV profile?"
+msgstr "移除已儲存的電視設定檔？"

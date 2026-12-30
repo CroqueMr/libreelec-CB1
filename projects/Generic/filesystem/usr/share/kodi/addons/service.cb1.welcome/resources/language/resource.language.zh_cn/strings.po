@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: service.cb1.welcome\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#32000"
+msgid "Welcome"
+msgstr "欢迎"
+
+msgctxt "#32001"
+msgid "You can change these options later in Kodi."
+msgstr "稍后可在 Kodi 中更改这些选项。"
+
+msgctxt "#32002"
+msgid "Use CB1 Skins for films and TV shows."
+msgstr "使用 CB1 Skins 浏览电影和电视剧。"
+
+msgctxt "#32003"
+msgid "Profiles and remote control in a browser."
+msgstr "在浏览器中管理配置和遥控播放。"
+
+msgctxt "#32004"
+msgid "Skip"
+msgstr "跳过"
+
+msgctxt "#32005"
+msgid "Apply"
+msgstr "应用"
+
+msgctxt "#32006"
+msgid "Kodi couldn’t load CB1 Skins. You can try again in the skin settings."
+msgstr "Kodi 无法加载 CB1 Skins，可在皮肤设置中重试。"
+
+msgctxt "#32007"
+msgid "Colour theme"
+msgstr "主题颜色"
+
+msgctxt "#32008"
+msgid "Set up access"
+msgstr "设置访问权限"
+
+msgctxt "#32009"
+msgid "Select the switch, then Next."
+msgstr "开启开关，然后选择“下一步”。"
+
+msgctxt "#32010"
+msgid "Confirm access. Set a Studio password if asked."
+msgstr "确认访问，如有提示请设置 Studio 密码。"
+
+msgctxt "#32011"
+msgid "Remote needs no password on the local network."
+msgstr "在局域网内使用 Remote 无需密码。"
+
+msgctxt "#32012"
+msgid "If a Kodi web password exists, it stays the same."
+msgstr "现有的 Kodi 网页密码保持不变。"
+
+msgctxt "#32013"
+msgid "Open on a phone or computer connected to the same network."
+msgstr "请用同一网络中的手机或电脑打开。"
+
+msgctxt "#32014"
+msgid "Kodi web password"
+msgstr "Kodi 网页密码"
+
+msgctxt "#32015"
+msgid "No password on the local network"
+msgstr "局域网免密访问"
+
+msgctxt "#32017"
+msgid "No network address yet. Check your connection."
+msgstr "暂无网络地址，请检查连接。"
+
+msgctxt "#32018"
+msgid "Refresh"
+msgstr "刷新"
+
+msgctxt "#32019"
+msgid "Next"
+msgstr "下一步"
+
+msgctxt "#32020"
+msgid "Circuits"
+msgstr "处理路径"
+
+msgctxt "#32021"
+msgid "Profiles"
+msgstr "配置文件"
+
+msgctxt "#32022"
+msgid "Scaling"
+msgstr "缩放"

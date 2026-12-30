@@ -2,6 +2,14 @@
 <window>
   <defaultcontrol always="true">3</defaultcontrol>
   <depth>0.40</depth>
+  <animation type="WindowOpen" condition="!Skin.HasSetting(Abyss.Reduce)" reversible="false">
+    <effect type="slide" start="0,14" end="0,0" time="152" tween="cubic" easing="out"/>
+    <effect type="zoom" start="97.5" end="100" center="1574,1014" time="152" tween="cubic" easing="out"/>
+  </animation>
+  <animation type="WindowClose" condition="!Skin.HasSetting(Abyss.Reduce)" reversible="false">
+    <effect type="slide" start="0,0" end="0,14" time="123" tween="quadratic" easing="in"/>
+    <effect type="zoom" start="100" end="97.5" center="1574,1014" time="123" tween="quadratic" easing="in"/>
+  </animation>
   <controls>
     <include file="special://xbmc/media/cb1/IncludesDVProcessInfo.xml">CB1PlaybackModeLayout</include>
   </controls>

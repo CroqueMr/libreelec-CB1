@@ -106,21 +106,23 @@ int main(){
         code = r'''
 #include <cassert>
 #include <atomic>
+#include <string>
 #include <mutex>
 #include <thread>
 struct AEAudioFormat{int tag=0;};
 namespace AE{enum class SinkMode{Unknown,PCM,Passthrough,Transcoded};
- struct SinkInfo{AEAudioFormat format;SinkMode mode=SinkMode::Unknown;};}
+ struct SinkInfo{AEAudioFormat format;SinkMode mode=SinkMode::Unknown;std::string device{};double cacheTotal{};};}
 struct CEngineStats{std::mutex m_lock;AEAudioFormat m_sinkFormat;AE::SinkMode m_sinkMode=AE::SinkMode::Unknown;
- void SetCurrentSinkFormat(const AEAudioFormat& SinkFormat, AE::SinkMode mode=AE::SinkMode::Unknown) SET
+ std::string m_sinkDevice;double m_sinkCacheTotal{};
+ void SetCurrentSinkFormat(const AEAudioFormat& SinkFormat, AE::SinkMode mode=AE::SinkMode::Unknown,const std::string& device={}) SET
  AE::SinkInfo GetCurrentSinkInfo() GET
 };
 int main(){
  CEngineStats stats;assert(stats.GetCurrentSinkInfo().mode==AE::SinkMode::Unknown);
- stats.SetCurrentSinkFormat({48},AE::SinkMode::PCM);
+ stats.SetCurrentSinkFormat({48},AE::SinkMode::PCM,"analog");
  std::atomic<bool> done=false;
- std::thread producer([&]{for(int n=0;n<5000;++n){stats.SetCurrentSinkFormat({192},AE::SinkMode::Passthrough);stats.SetCurrentSinkFormat({48},AE::SinkMode::PCM);}done=true;});
- while(!done){auto s=stats.GetCurrentSinkInfo();assert((s.format.tag==48 && s.mode==AE::SinkMode::PCM)||(s.format.tag==192 && s.mode==AE::SinkMode::Passthrough));}
+ std::thread producer([&]{for(int n=0;n<5000;++n){stats.SetCurrentSinkFormat({192},AE::SinkMode::Passthrough,"HDMI");stats.SetCurrentSinkFormat({48},AE::SinkMode::PCM,"analog");}done=true;});
+ while(!done){auto s=stats.GetCurrentSinkInfo();assert((s.format.tag==48 && s.device=="analog" && s.mode==AE::SinkMode::PCM)||(s.format.tag==192 && s.device=="HDMI" && s.mode==AE::SinkMode::Passthrough));}
  producer.join();stats.SetCurrentSinkFormat({});assert(stats.GetCurrentSinkInfo().mode==AE::SinkMode::Unknown);
 }
 '''.replace(' SET',setter).replace(' GET',snapshot)

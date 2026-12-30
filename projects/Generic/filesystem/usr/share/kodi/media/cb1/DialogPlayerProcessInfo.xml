@@ -2,6 +2,14 @@
 <window>
   <depth>0.5</depth>
   <onunload>ClearProperty(DV.Enhanced)</onunload>
+  <animation type="WindowOpen" condition="!Skin.HasSetting(Abyss.Reduce)" reversible="false">
+    <effect type="slide" start="0,18" end="0,0" time="152" tween="cubic" easing="out"/>
+    <effect type="zoom" start="99.5" end="100" center="960,1056" time="152" tween="cubic" easing="out"/>
+  </animation>
+  <animation type="WindowClose" condition="!Skin.HasSetting(Abyss.Reduce)" reversible="false">
+    <effect type="slide" start="0,0" end="0,18" time="123" tween="quadratic" easing="in"/>
+    <effect type="zoom" start="100" end="99.5" center="960,1056" time="123" tween="quadratic" easing="in"/>
+  </animation>
   <controls>
     <include file="special://xbmc/media/cb1/IncludesDVProcessInfo.xml">DVProcessPanel</include>
   </controls>

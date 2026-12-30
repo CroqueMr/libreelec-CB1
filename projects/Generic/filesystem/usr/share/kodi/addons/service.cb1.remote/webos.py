@@ -42,6 +42,31 @@ def private_ip(value):
     return str(ip)
 
 
+def local_mac(address):
+    """Use only the resolved neighbour of this connected LAN display, never its gateway."""
+    try:
+        table = Path('/proc/net/arp').read_text(encoding='ascii')
+    except (OSError, UnicodeError):
+        return ''
+    matches = set()
+    for row in table.splitlines():
+        fields = row.split()
+        if len(fields) != 6 or fields[0] != address:
+            continue
+        try:
+            if int(fields[1], 16) != 1 or not int(fields[2], 16) & 2:
+                continue
+            mac = fields[3].lower()
+            if not re.fullmatch('(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', mac):
+                continue
+            if int(mac[:2], 16) & 1 or mac == '00:00:00:00:00:00':
+                continue
+            matches.add(mac)
+        except ValueError:
+            continue
+    return matches.pop() if len(matches) == 1 else ''
+
+
 def discover():
     # Ignore LOCATION headers. Only return the responding TV address to the picker.
     found = set()
@@ -99,6 +124,23 @@ class Display:
                 'address': self.config.get('address', ''), 'pending': bool(self.pending),
                 'revoked': self.blocked, 'model': self.config.get('model', '')}
 
+    def remember_mac(self):
+        # A manual value always wins. A change of interface must not leave
+        # an automatically learned address tied to a previous connection.
+        if self.config['mac'] and not self.config.get('mac_auto'):
+            return
+        mac = local_mac(self.config['address'])
+        if mac and mac != self.config['mac']:
+            self.config.update(mac=mac, mac_auto=True)
+            self.save()
+
+    def receive(self):
+        message = self.ws.recv()
+        if not message:
+            self.close()
+            raise OSError('webOS disconnected')
+        return json.loads(message)
+
     def connect(self, address, pair=False):
         import websocket
         self.close()
@@ -117,6 +159,8 @@ class Display:
                 self.blocked = True
                 self.close()
                 raise Unavailable('tv-changed')
+            # Existing pairings can learn the MAC even if webOS is temporarily busy.
+            self.remember_mac()
             payload['client-key'] = self.config['key']
         self.ws.send(json.dumps({'type': 'register', 'id': 'pair', 'payload': payload}))
         if pair:
@@ -128,7 +172,7 @@ class Display:
         from websocket import WebSocketTimeoutException
         self.ws.settimeout(.18 if pair else 1.5)
         try:
-            data = json.loads(self.ws.recv())
+            data = self.receive()
         except (TimeoutError, WebSocketTimeoutException):
             if pair and time.monotonic() < self.pending[2]:
                 return
@@ -145,6 +189,7 @@ class Display:
                 self.close()
                 raise Unavailable('pair-refused')
             self.config.update(address=self.pending[0], certificate=self.pending[1], key=key)
+            self.remember_mac()
             self.pending = None
             self.blocked = False
             self.save()
@@ -159,7 +204,7 @@ class Display:
         self.ws.send(json.dumps({'type': 'request', 'id': tag, 'uri': 'ssap://' + route,
                                  'payload': payload or {}}))
         for _ in range(5):
-            data = json.loads(self.ws.recv())
+            data = self.receive()
             if data.get('id') == tag:
                 reply = data.get('payload') or {}
                 if data.get('type') != 'response' or reply.get('returnValue') is False:
@@ -227,7 +272,7 @@ class Display:
         return after
 
     def wake(self, switch):
-        if self.config['mac'] and not self.ws:
+        if self.config['mac']:
             mac = bytes.fromhex(self.config['mac'].replace(':', ''))
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -256,6 +301,8 @@ class Display:
                 raise ValueError('mac')
             if key == 'port' and not re.fullmatch('HDMI_[1-9]', value):
                 raise ValueError('input')
+            if key == 'mac':
+                cfg.pop('mac_auto', None)
             cfg[key] = value
             if not cfg['enabled']:
                 self.close()
@@ -294,6 +341,7 @@ class Display:
                 raise Unavailable('tv-offline')
         elif cmd == 'standby':
             self.switch_until = 0
+            self.remember_mac()
             self.request('system/turnOff')
             self.close()
         elif cmd in ('volume', 'mute', 'hdmi', 'picture', 'undo', 'status'):

@@ -2038,3 +2038,607 @@ msgstr "L5 メタデータを無効にする"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "すべての再生モードで Dolby Vision の有効映像領域のオフセットをゼロにします。"
+
+msgctxt "#42752"
+msgid "CB1 theme"
+msgstr "CB1 テーマ"
+
+msgctxt "#42753"
+msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
+msgstr "CB1 Skins、再生パネル、CB1 Studio、リモコンに共通の配色を選びます。"
+
+msgctxt "#44800"
+msgid "Default audio renderer"
+msgstr "既定の音声レンダラー"
+
+msgctxt "#44801"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "映画の再生時に使う音声レンダラーを選択します。Kodi のデコードとパススルーの設定は保持されます。"
+
+msgctxt "#44802"
+msgid "Kodi"
+msgstr "Kodi"
+
+msgctxt "#44803"
+msgid "Omniphony · Speakers"
+msgstr "Omniphony · スピーカー"
+
+msgctxt "#44804"
+msgid "Omniphony · Headphones"
+msgstr "Omniphony · ヘッドホン"
+
+msgctxt "#44805"
+msgid "Audio for this movie"
+msgstr "この映画の音声"
+
+msgctxt "#44806"
+msgid "Use this audio renderer by default"
+msgstr "既定のレンダラーに設定"
+
+msgctxt "#44807"
+msgid "Only for this movie"
+msgstr "この映画のみ"
+
+msgctxt "#44808"
+msgid "This playback cannot switch audio renderer."
+msgstr "再生中は音声レンダラーを切り替えられません。"
+
+msgctxt "#44809"
+msgid "Omniphony unavailable · Kodi is handling audio"
+msgstr "Omniphony は利用できません · Kodi で再生"
+
+msgctxt "#44810"
+msgid "3D scene"
+msgstr "3D シーン"
+
+msgctxt "#44811"
+msgid "active objects"
+msgstr "個が有効"
+
+msgctxt "#44812"
+msgid "Object levels"
+msgstr "オブジェクトレベル"
+
+msgctxt "#44813"
+msgid "Speakers"
+msgstr "スピーカー"
+
+msgctxt "#44814"
+msgid "Overall level"
+msgstr "全体レベル"
+
+msgctxt "#44815"
+msgid "Peak"
+msgstr "ピーク"
+
+msgctxt "#44816"
+msgid "Expand"
+msgstr "拡大"
+
+msgctxt "#44817"
+msgid "Kodi is handling audio"
+msgstr "Kodi で音声を処理"
+
+msgctxt "#44818"
+msgid "Choose a renderer in Quick Switch"
+msgstr "「クイック切替」で音声レンダラーを選択"
+
+msgctxt "#44819"
+msgid "No active objects"
+msgstr "有効なオブジェクトなし"
+
+msgctxt "#44820"
+msgid "Channel-based audio"
+msgstr "チャンネルベース音声"
+
+msgctxt "#44821"
+msgid "Headphones"
+msgstr "ヘッドホン"
+
+msgctxt "#44822"
+msgid "Omniphony"
+msgstr "Omniphony"
+
+msgctxt "#44823"
+msgid "Signal Analyzer"
+msgstr "信号解析"
+
+msgctxt "#44824"
+msgid "Audio rendering"
+msgstr "音声処理"
+
+msgctxt "#44825"
+msgid "Renderer"
+msgstr "レンダラー"
+
+msgctxt "#44826"
+msgid "Render layout"
+msgstr "チャンネル構成"
+
+msgctxt "#44827"
+msgid "Binaural"
+msgstr "バイノーラル"
+
+msgctxt "#44828"
+msgid "Choose for this movie"
+msgstr "この映画用に選択"
+
+msgctxt "#44829"
+msgid "Passthrough · Decoded by the receiver"
+msgstr "パススルー · 受信機でデコード"
+
+msgctxt "#44830"
+msgid "Waiting for audio"
+msgstr "音声を待機中"
+
+msgctxt "#44831"
+msgid "Room correction"
+msgstr "ルーム補正"
+
+msgctxt "#44832"
+msgid "Room correction active"
+msgstr "ルーム補正が有効"
+
+msgctxt "#44833"
+msgid "Inactive"
+msgstr "無効"
+
+msgctxt "#44834"
+msgid "active object"
+msgstr "個が有効"
+
+msgctxt "#44835"
+msgid "Virtual scene"
+msgstr "仮想音場"
+
+msgctxt "#44836"
+msgid "Headphone output"
+msgstr "ヘッドホン出力"
+
+msgctxt "#44837"
+msgid "L"
+msgstr "左"
+
+msgctxt "#44838"
+msgid "R"
+msgstr "右"
+
+msgctxt "#44839"
+msgid "Speaker layout"
+msgstr "スピーカー配置"
+
+msgctxt "#44840"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "次回以降の映画に適用。デコードとパススルーの設定は変わりません。"
+
+msgctxt "#44841"
+msgid "Reanalysed L1"
+msgstr "L1 を再解析"
+
+msgctxt "#44842"
+msgid "Reanalysed L1 / L5"
+msgstr "L1 / L5 を再解析"
+
+msgctxt "#42608"
+msgid "Circuit"
+msgstr "処理回路"
+
+msgctxt "#42626"
+msgid "Default"
+msgstr "既定"
+
+msgctxt "#42629"
+msgid "HDR10 Conversion"
+msgstr "HDR10 変換"
+
+msgctxt "#42633"
+msgid "Default processing profile"
+msgstr "既定の処理プロファイル"
+
+msgctxt "#42710"
+msgid "Circuit profiles"
+msgstr "処理回路のプロファイル"
+
+msgctxt "#42735"
+msgid "No profile"
+msgstr "プロファイルなし"
+
+msgctxt "#42743"
+msgid "Profile unavailable"
+msgstr "プロファイルは利用できません"
+
+msgctxt "#42747"
+msgid "Processing profile"
+msgstr "処理プロファイル"
+
+msgctxt "#42749"
+msgid "Profile selection"
+msgstr "プロファイルの選択"
+
+msgctxt "#42750"
+msgid "Profiles"
+msgstr "プロファイル"
+
+msgctxt "#42819"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 適応型 HDR マッピング（旧方式）"
+
+msgctxt "#42868"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 適応型 HDR マッピング（旧方式）"
+
+msgctxt "#42914"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision 適応型 HDR マッピング（旧方式）"
+
+msgctxt "#43845"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV レンダリング"
+
+msgctxt "#43846"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV レンダリング"
+
+msgctxt "#43847"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV レンダリング"
+
+msgctxt "#43848"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV レンダリング"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "プロファイルで L2 を省略"
+
+msgctxt "#43859"
+msgid "Active signal"
+msgstr "現在の信号"
+
+msgctxt "#43862"
+msgid "Experimental"
+msgstr "試験的"
+
+msgctxt "#43863"
+msgid "No video playing"
+msgstr "動画を再生していません"
+
+msgctxt "#42605"
+msgid "This output needs an available GPU and a compatible display mode."
+msgstr "この出力には利用可能な GPU と対応する表示モードが必要です。"
+
+msgctxt "#42627"
+msgid "The profile or display mode is no longer available."
+msgstr "プロファイルまたは表示モードが利用できなくなりました。"
+
+msgctxt "#42628"
+msgid "Profile does not match the display target."
+msgstr "プロファイルがディスプレイの目標値と一致しません。"
+
+msgctxt "#42634"
+msgid "Start this circuit to detect its display target."
+msgstr "処理回路を開始するとディスプレイの目標値を検出します。"
+
+msgctxt "#42637"
+msgid "Display target checked at playback"
+msgstr "再生時にディスプレイの目標値を確認"
+
+msgctxt "#42638"
+msgid "Static HDR10 output required"
+msgstr "静的 HDR10 出力が必要です"
+
+msgctxt "#42639"
+msgid "HDR10-compatible base layer required"
+msgstr "HDR10 対応のベースレイヤーが必要です"
+
+msgctxt "#42640"
+msgid "Static HDR10 output unconfirmed"
+msgstr "静的 HDR10 出力を確認できません"
+
+msgctxt "#42641"
+msgid "10-bit HDR10 link unconfirmed"
+msgstr "10 ビット HDR10 接続を確認できません"
+
+msgctxt "#42642"
+msgid "Curve unavailable for this video layout"
+msgstr "この映像構成ではカーブを使用できません"
+
+msgctxt "#42660"
+msgid "HDR10+ curve testing is disabled"
+msgstr "HDR10+ カーブのテストは無効です"
+
+msgctxt "#42661"
+msgid "HDR10+ output could not confirm this frame"
+msgstr "このフレームの HDR10+ 出力を確認できません"
+
+msgctxt "#42662"
+msgid "Authored HDR10+ guidance requires the original image"
+msgstr "HDR10+ の指定には元の映像が必要です"
+
+msgctxt "#42666"
+msgid "Adjustments unavailable for this circuit"
+msgstr "この処理回路では調整できません"
+
+msgctxt "#42667"
+msgid "Neutral profile — select Default"
+msgstr "無調整プロファイルです。「既定」を選択してください"
+
+msgctxt "#42668"
+msgid "Native tone mapping retained"
+msgstr "元のトーンマッピングを維持"
+
+msgctxt "#42669"
+msgid "No highlight headroom"
+msgstr "ハイライトの余裕なし"
+
+msgctxt "#42670"
+msgid "Peak exceeds display target"
+msgstr "ピークがディスプレイの目標値を超えています"
+
+msgctxt "#42671"
+msgid "Calibration LUT target mismatch"
+msgstr "キャリブレーション LUT の目標値が一致しません"
+
+msgctxt "#42673"
+msgid "Display target unavailable"
+msgstr "ディスプレイの目標値を取得できません"
+
+msgctxt "#42705"
+msgid "Display target changed. Select the profile again."
+msgstr "ディスプレイの目標値が変わりました。プロファイルを選び直してください。"
+
+msgctxt "#42712"
+msgid "Adaptive preset assignment is not available here."
+msgstr "ここでは適応型プリセットを割り当てられません。"
+
+msgctxt "#44720"
+msgid "Add frame to test images"
+msgstr "フレームをテスト画像に追加"
+
+msgctxt "#44721"
+msgid "Frame added to test images."
+msgstr "テスト画像に追加しました。"
+
+msgctxt "#44722"
+msgid "Only progressive SDR and static HDR10 up to 3840 × 2160 are supported."
+msgstr "3840 × 2160 までのプログレッシブ SDR と静的 HDR10 のみ対応しています。"
+
+msgctxt "#44723"
+msgid "The decoder could not provide a lossless frame in a pixel format supported by the curve editor."
+msgstr "デコーダーからカーブエディター対応のピクセル形式で可逆フレームを取得できませんでした。"
+
+msgctxt "#44724"
+msgid "Another frame capture is being saved."
+msgstr "別のキャプチャを保存中です。"
+
+msgctxt "#44725"
+msgid "Unable to write the lossless test image."
+msgstr "テスト画像を可逆形式で保存できませんでした。"
+
+msgctxt "#44726"
+msgid "Play a video before capturing a test image."
+msgstr "テスト画像を取得する前に動画を再生してください。"
+
+msgctxt "#44727"
+msgid "No accepted source frame is available for capture."
+msgstr "キャプチャできるソースフレームがありません。"
+
+msgctxt "#44728"
+msgid "Saved captures"
+msgstr "保存済みキャプチャ"
+
+msgctxt "#44729"
+msgid "No saved captures match the selected input format."
+msgstr "選択した入力形式のキャプチャは保存されていません。"
+
+msgctxt "#42731"
+msgid "Mastering peak rules"
+msgstr "マスタリングピークのルール"
+
+msgctxt "#42732"
+msgid "Add threshold"
+msgstr "しきい値を追加"
+
+msgctxt "#42733"
+msgid "Threshold in nits"
+msgstr "しきい値（nit）"
+
+msgctxt "#42736"
+msgid "Unknown mastering peak"
+msgstr "マスタリングピーク不明"
+
+msgctxt "#42737"
+msgid "Up to {} nits"
+msgstr "{} nit 以下"
+
+msgctxt "#42738"
+msgid "Over {} and up to {} nits"
+msgstr "{} nit 超、{} nit 以下"
+
+msgctxt "#42739"
+msgid "Above {} nits"
+msgstr "{} nit 超"
+
+msgctxt "#42740"
+msgid "All known mastering peaks"
+msgstr "既知のすべてのマスタリングピーク"
+
+msgctxt "#42741"
+msgid "Enter a whole number from {} to {} nits."
+msgstr "{}～{} nit の整数を入力してください。"
+
+msgctxt "#42742"
+msgid "Rules changed elsewhere. Reopen this circuit to edit the latest rules."
+msgstr "別の場所でルールが変更されました。最新のルールを編集するには処理回路を開き直してください。"
+
+msgctxt "#42744"
+msgid "{:g} nits"
+msgstr "{:g} nit"
+
+msgctxt "#42745"
+msgid "Above the last threshold"
+msgstr "最後のしきい値を超える場合"
+
+msgctxt "#42746"
+msgid "Remove threshold"
+msgstr "しきい値を削除"
+
+msgctxt "#42748"
+msgid "By mastering peak · {} thresholds"
+msgstr "マスタリングピーク別・しきい値 {} 件"
+
+msgctxt "#43840"
+msgid "Dolby Vision output"
+msgstr "Dolby Vision 出力"
+
+msgctxt "#43842"
+msgid "TV-Led"
+msgstr "TV-Led"
+
+msgctxt "#43843"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#43853"
+msgid "Choose HDMI output preferences and review the current display signal."
+msgstr "HDMI 出力を設定し、現在の表示信号を確認します。"
+
+msgctxt "#43855"
+msgid "Dolby Vision transport"
+msgstr "Dolby Vision 伝送方式"
+
+msgctxt "#43856"
+msgid "HDR HDMI format"
+msgstr "HDR の HDMI 形式"
+
+msgctxt "#43861"
+msgid "Available for HDR10 LLDV Reference when the HDMI output supports 4:2:2 at 12 bits."
+msgstr "HDMI 出力が 12 ビット 4:2:2 に対応する場合、HDR10 LLDV Reference で使用できます。"
+
+msgctxt "#43864"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43865"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43870"
+msgid "The graphics driver cannot verify this SDR format and bit depth."
+msgstr "グラフィックスドライバーがこの SDR 形式とビット深度を確認できません。"
+
+msgctxt "#43871"
+msgid "The connected display does not advertise this SDR format or bit depth."
+msgstr "接続先のディスプレイはこの SDR 形式またはビット深度への対応を通知していません。"
+
+msgctxt "#43872"
+msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
+msgstr "現在の HDMI モードではこの SDR 形式とビット深度を使用できません。"
+
+msgctxt "#43841"
+msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
+msgstr "自動では、ディスプレイが対応していれば TV-Led を優先し、LLDV のみに対応する場合は LLDV を使用します。変更は次回の再生時に適用されます。"
+
+msgctxt "#43878"
+msgid "Enter a peak from 1 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "ピーク輝度は 1～10,000 nit、黒レベルは 0～0.5 nit で入力してください。"
+
+msgctxt "#43879"
+msgid "Shared by HDR10 LLDV Reference, Adaptive and CM4. LLDV uses the display EDID by default."
+msgstr "HDR10 LLDV Reference、Adaptive、CM4 で共有します。LLDV は既定でディスプレイの EDID を使用します。"
+
+msgctxt "#43885"
+msgid "Stop playback before editing the TV profile."
+msgstr "テレビプロファイルを編集するには再生を停止してください。"
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "メニューの白レベル（nit）"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "Kodi メニューが見えますか？確認しないと自動的に元の出力に戻ります。"
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "この出力を維持"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "元の出力に戻す"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "Kodi メニューの出力を選びます。動画再生には専用の出力を使用します。"
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "ディスプレイの接続またはリフレッシュレートを変更中です。"
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "Kodi の HDR 出力は無効です。"
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "この出力には GUI 全画面の再描画が必要です。"
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "このディスプレイまたは映像出力では HDR10 を使用できません。"
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "出力プレビューを利用できないか、有効期限が切れています。"
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "この出力は利用できません。"
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "メニュー出力を変更するには再生を停止してください。"
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "80～150 nit の値を入力してください。"
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "現在の表示タイミングでは Dolby Vision TV-Led を使用できません。"
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "現在のリフレッシュレートでは Dolby Vision LLDV を使用できません。"
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "このディスプレイと出力で利用できるネイティブ Dolby Vision LLDV 形式はありません。"
+
+msgctxt "#43922"
+msgid "LLDV target"
+msgstr "LLDV 目標値"
+
+msgctxt "#43924"
+msgid "Manual LLDV target requires at least 50 nits."
+msgstr "手動の LLDV 目標値は 50 nit 以上にしてください。"
+
+msgctxt "#43925"
+msgid "Remove the saved TV profile?"
+msgstr "保存済みのテレビプロファイルを削除しますか？"

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title">
+  <title id="title">LibreELEC × CB1 — CB1 Studio &amp; Omniphony tour</title>
+  <defs>
+    <radialGradient id="ink" cx="77%" cy="-18%" r="94%">
+      <stop stop-color="#173455"/>
+      <stop offset=".48" stop-color="#0b1c31"/>
+      <stop offset="1" stop-color="#030b17"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#ink)"/>
+  <g transform="translate(640 297) translate(-641 -360)" fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(280 360) rotate(45)">
+      <rect x="-12" y="-12" width="24" height="24" rx="1.8"/>
+      <rect x="-16" y="-32" width="32" height="16" rx="2.3"/>
+      <rect x="-16" y="16" width="32" height="16" rx="2.3"/>
+      <rect x="-32" y="-16" width="16" height="32" rx="2.3"/>
+      <rect x="16" y="-16" width="16" height="32" rx="2.3"/>
+    </g>
+    <text x="324" y="381" font-size="57" font-weight="700" letter-spacing="-2.7" textLength="259" lengthAdjust="spacingAndGlyphs">LibreELEC</text>
+    <path d="M605 352l18 18m0-18-18 18" fill="none" stroke="#9baabc" stroke-width="3.3"/>
+    <text x="646" y="381" font-size="59" font-weight="700" fill="#ecf4ff" textLength="118" lengthAdjust="spacingAndGlyphs">CB1</text>
+    <path d="M799 322v76" stroke="#94a7bd" stroke-width="1"/>
+    <text x="835.35" y="355" font-size="32" font-weight="700" letter-spacing="1.05" textLength="200.75" lengthAdjust="spacingAndGlyphs">Dolby Vision</text>
+    <text x="836" y="388" font-size="25.5" letter-spacing="-.5" textLength="198" lengthAdjust="spacingAndGlyphs" fill="#e1ecfd">Master Reference</text>
+  </g>
+  <text x="640" y="431" text-anchor="middle" fill="#f3f8ff" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" letter-spacing="-1">CB1 Studio &amp; Omniphony tour</text>
+  <circle cx="640" cy="521" r="32" fill="#203b59" stroke="#6984a2" stroke-width="1.5"/>
+  <path d="M632 508 Q632 505 635 507 L655 519 Q658 521 655 523 L635 535 Q632 537 632 534 Z" fill="#f3f8ff"/>
+</svg>

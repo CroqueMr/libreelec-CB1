@@ -221,7 +221,7 @@ msgstr "Resultaat atomaire uitvoer"
 
 msgctxt "#40851"
 msgid "Unavailable"
-msgstr "Onbeschikbaar"
+msgstr "Onbeschikb."
 
 msgctxt "#40852"
 msgid "{}-bit minimum"
@@ -2038,3 +2038,607 @@ msgstr "L5-metadata uitschakelen"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Stelt de marges van het actieve Dolby Vision-beeldgebied in alle afspeelmodi in op nul."
+
+msgctxt "#42752"
+msgid "CB1 theme"
+msgstr "CB1-thema"
+
+msgctxt "#42753"
+msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
+msgstr "Kies de kleuren voor CB1 Skins, de afspeelpanelen, CB1 Studio en de afstandsbediening."
+
+msgctxt "#44800"
+msgid "Default audio renderer"
+msgstr "Standaard audioweergave"
+
+msgctxt "#44801"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "Kies de audioweergave voor nieuwe films. Kodi behoudt de instellingen voor decodering en passthrough."
+
+msgctxt "#44802"
+msgid "Kodi"
+msgstr "Kodi"
+
+msgctxt "#44803"
+msgid "Omniphony · Speakers"
+msgstr "Omniphony · Luidsprekers"
+
+msgctxt "#44804"
+msgid "Omniphony · Headphones"
+msgstr "Omniphony · Hoofdtelefoon"
+
+msgctxt "#44805"
+msgid "Audio for this movie"
+msgstr "Audio voor deze film"
+
+msgctxt "#44806"
+msgid "Use this audio renderer by default"
+msgstr "Als standaard gebruiken"
+
+msgctxt "#44807"
+msgid "Only for this movie"
+msgstr "Alleen voor deze film"
+
+msgctxt "#44808"
+msgid "This playback cannot switch audio renderer."
+msgstr "Wisselen van audioverwerking is nu niet mogelijk."
+
+msgctxt "#44809"
+msgid "Omniphony unavailable · Kodi is handling audio"
+msgstr "Omniphony niet beschikbaar · Audio via Kodi"
+
+msgctxt "#44810"
+msgid "3D scene"
+msgstr "3D-scène"
+
+msgctxt "#44811"
+msgid "active objects"
+msgstr "actieve objecten"
+
+msgctxt "#44812"
+msgid "Object levels"
+msgstr "Objectniveaus"
+
+msgctxt "#44813"
+msgid "Speakers"
+msgstr "Luidsprekers"
+
+msgctxt "#44814"
+msgid "Overall level"
+msgstr "Totaalniveau"
+
+msgctxt "#44815"
+msgid "Peak"
+msgstr "Piek"
+
+msgctxt "#44816"
+msgid "Expand"
+msgstr "Vergroten"
+
+msgctxt "#44817"
+msgid "Kodi is handling audio"
+msgstr "Audio via Kodi"
+
+msgctxt "#44818"
+msgid "Choose a renderer in Quick Switch"
+msgstr "Kies de audioweergave via ‘Snel wisselen’"
+
+msgctxt "#44819"
+msgid "No active objects"
+msgstr "Geen actieve objecten"
+
+msgctxt "#44820"
+msgid "Channel-based audio"
+msgstr "Kanaalgebonden audio"
+
+msgctxt "#44821"
+msgid "Headphones"
+msgstr "Hoofdtelefoon"
+
+msgctxt "#44822"
+msgid "Omniphony"
+msgstr "Omniphony"
+
+msgctxt "#44823"
+msgid "Signal Analyzer"
+msgstr "Signaalanalyse"
+
+msgctxt "#44824"
+msgid "Audio rendering"
+msgstr "Audioverwerking"
+
+msgctxt "#44825"
+msgid "Renderer"
+msgstr "Processor"
+
+msgctxt "#44826"
+msgid "Render layout"
+msgstr "Indeling"
+
+msgctxt "#44827"
+msgid "Binaural"
+msgstr "Binauraal"
+
+msgctxt "#44828"
+msgid "Choose for this movie"
+msgstr "Kiezen voor deze film"
+
+msgctxt "#44829"
+msgid "Passthrough · Decoded by the receiver"
+msgstr "Passthrough · Decodering door ontvanger"
+
+msgctxt "#44830"
+msgid "Waiting for audio"
+msgstr "Wachten op audio"
+
+msgctxt "#44831"
+msgid "Room correction"
+msgstr "Ruimtecorrectie"
+
+msgctxt "#44832"
+msgid "Room correction active"
+msgstr "Ruimtecorrectie actief"
+
+msgctxt "#44833"
+msgid "Inactive"
+msgstr "Inactief"
+
+msgctxt "#44834"
+msgid "active object"
+msgstr "actief object"
+
+msgctxt "#44835"
+msgid "Virtual scene"
+msgstr "Virtuele scène"
+
+msgctxt "#44836"
+msgid "Headphone output"
+msgstr "Hoofdtelefoonuitgang"
+
+msgctxt "#44837"
+msgid "L"
+msgstr "L"
+
+msgctxt "#44838"
+msgid "R"
+msgstr "R"
+
+msgctxt "#44839"
+msgid "Speaker layout"
+msgstr "Luidsprekeropstelling"
+
+msgctxt "#44840"
+msgid "Choose the audio renderer for new movies. Kodi retains your decoding and passthrough settings."
+msgstr "Voor nieuwe films. Decodering en passthrough blijven gelijk."
+
+msgctxt "#44841"
+msgid "Reanalysed L1"
+msgstr "L1 opnieuw geanalyseerd"
+
+msgctxt "#44842"
+msgid "Reanalysed L1 / L5"
+msgstr "L1 / L5 opnieuw geanalyseerd"
+
+msgctxt "#42608"
+msgid "Circuit"
+msgstr "Circuit"
+
+msgctxt "#42626"
+msgid "Default"
+msgstr "Standaard"
+
+msgctxt "#42629"
+msgid "HDR10 Conversion"
+msgstr "HDR10-conversie"
+
+msgctxt "#42633"
+msgid "Default processing profile"
+msgstr "Standaard verwerkingsprofiel"
+
+msgctxt "#42710"
+msgid "Circuit profiles"
+msgstr "Circuitprofielen"
+
+msgctxt "#42735"
+msgid "No profile"
+msgstr "Geen profiel"
+
+msgctxt "#42743"
+msgid "Profile unavailable"
+msgstr "Profiel niet beschikbaar"
+
+msgctxt "#42747"
+msgid "Processing profile"
+msgstr "Verwerkingsprofiel"
+
+msgctxt "#42749"
+msgid "Profile selection"
+msgstr "Profielkeuze"
+
+msgctxt "#42750"
+msgid "Profiles"
+msgstr "Profielen"
+
+msgctxt "#42819"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision adaptieve HDR-mapping (oud)"
+
+msgctxt "#42868"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision adaptieve HDR-mapping (oud)"
+
+msgctxt "#42914"
+msgid "Dolby Vision Adaptive HDR Mapping (Legacy)"
+msgstr "Dolby Vision adaptieve HDR-mapping (oud)"
+
+msgctxt "#43845"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV-weergave"
+
+msgctxt "#43846"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV-weergave"
+
+msgctxt "#43847"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV-weergave"
+
+msgctxt "#43848"
+msgid "Dolby Vision LLDV Rendering"
+msgstr "Dolby Vision LLDV-weergave"
+
+msgctxt "#43849"
+msgid "L2 skipped by profile"
+msgstr "Profiel slaat L2 over"
+
+msgctxt "#43859"
+msgid "Active signal"
+msgstr "Actief signaal"
+
+msgctxt "#43862"
+msgid "Experimental"
+msgstr "Experimenteel"
+
+msgctxt "#43863"
+msgid "No video playing"
+msgstr "Er wordt geen video afgespeeld"
+
+msgctxt "#42605"
+msgid "This output needs an available GPU and a compatible display mode."
+msgstr "Deze uitvoer vereist een GPU en een geschikte schermmodus."
+
+msgctxt "#42627"
+msgid "The profile or display mode is no longer available."
+msgstr "Profiel of schermmodus is niet meer beschikbaar."
+
+msgctxt "#42628"
+msgid "Profile does not match the display target."
+msgstr "Profiel komt niet overeen met het schermdoel."
+
+msgctxt "#42634"
+msgid "Start this circuit to detect its display target."
+msgstr "Start dit circuit om het schermdoel te bepalen."
+
+msgctxt "#42637"
+msgid "Display target checked at playback"
+msgstr "Schermdoel wordt bij afspelen gecontroleerd"
+
+msgctxt "#42638"
+msgid "Static HDR10 output required"
+msgstr "Statische HDR10-uitvoer vereist"
+
+msgctxt "#42639"
+msgid "HDR10-compatible base layer required"
+msgstr "HDR10-compatibele basislaag vereist"
+
+msgctxt "#42640"
+msgid "Static HDR10 output unconfirmed"
+msgstr "Statische HDR10-uitvoer niet bevestigd"
+
+msgctxt "#42641"
+msgid "10-bit HDR10 link unconfirmed"
+msgstr "10-bits HDR10-verbinding niet bevestigd"
+
+msgctxt "#42642"
+msgid "Curve unavailable for this video layout"
+msgstr "Curve niet beschikbaar voor deze video-indeling"
+
+msgctxt "#42660"
+msgid "HDR10+ curve testing is disabled"
+msgstr "HDR10+-curvetest uitgeschakeld"
+
+msgctxt "#42661"
+msgid "HDR10+ output could not confirm this frame"
+msgstr "HDR10+-uitvoer voor dit beeld niet bevestigd"
+
+msgctxt "#42662"
+msgid "Authored HDR10+ guidance requires the original image"
+msgstr "De HDR10+-instructies vereisen het originele beeld"
+
+msgctxt "#42666"
+msgid "Adjustments unavailable for this circuit"
+msgstr "Aanpassingen niet beschikbaar voor dit circuit"
+
+msgctxt "#42667"
+msgid "Neutral profile — select Default"
+msgstr "Neutraal profiel. Kies ‘Standaard’"
+
+msgctxt "#42668"
+msgid "Native tone mapping retained"
+msgstr "Oorspronkelijke tonemapping blijft behouden"
+
+msgctxt "#42669"
+msgid "No highlight headroom"
+msgstr "Geen ruimte voor hoge lichten"
+
+msgctxt "#42670"
+msgid "Peak exceeds display target"
+msgstr "Piek overschrijdt het schermdoel"
+
+msgctxt "#42671"
+msgid "Calibration LUT target mismatch"
+msgstr "Doel van kalibratie-LUT komt niet overeen"
+
+msgctxt "#42673"
+msgid "Display target unavailable"
+msgstr "Schermdoel niet beschikbaar"
+
+msgctxt "#42705"
+msgid "Display target changed. Select the profile again."
+msgstr "Schermdoel gewijzigd. Selecteer het profiel opnieuw."
+
+msgctxt "#42712"
+msgid "Adaptive preset assignment is not available here."
+msgstr "Hier kan geen adaptieve voorinstelling worden toegewezen."
+
+msgctxt "#44720"
+msgid "Add frame to test images"
+msgstr "Frame aan testbeelden toevoegen"
+
+msgctxt "#44721"
+msgid "Frame added to test images."
+msgstr "Frame aan testbeelden toegevoegd."
+
+msgctxt "#44722"
+msgid "Only progressive SDR and static HDR10 up to 3840 × 2160 are supported."
+msgstr "Alleen progressieve SDR en statische HDR10 tot 3840 × 2160 worden ondersteund."
+
+msgctxt "#44723"
+msgid "The decoder could not provide a lossless frame in a pixel format supported by the curve editor."
+msgstr "De decoder kon geen verliesvrij frame leveren in een pixelindeling die de curve-editor ondersteunt."
+
+msgctxt "#44724"
+msgid "Another frame capture is being saved."
+msgstr "Er wordt al een andere opname opgeslagen."
+
+msgctxt "#44725"
+msgid "Unable to write the lossless test image."
+msgstr "Het verliesvrije testbeeld kon niet worden opgeslagen."
+
+msgctxt "#44726"
+msgid "Play a video before capturing a test image."
+msgstr "Speel een video af voordat je een testbeeld vastlegt."
+
+msgctxt "#44727"
+msgid "No accepted source frame is available for capture."
+msgstr "Geen geschikt bronframe voor de opname beschikbaar."
+
+msgctxt "#44728"
+msgid "Saved captures"
+msgstr "Opgeslagen opnamen"
+
+msgctxt "#44729"
+msgid "No saved captures match the selected input format."
+msgstr "Geen opgeslagen opnamen met de gekozen invoerindeling."
+
+msgctxt "#42731"
+msgid "Mastering peak rules"
+msgstr "Regels voor masteringpiek"
+
+msgctxt "#42732"
+msgid "Add threshold"
+msgstr "Drempel toevoegen"
+
+msgctxt "#42733"
+msgid "Threshold in nits"
+msgstr "Drempel in nits"
+
+msgctxt "#42736"
+msgid "Unknown mastering peak"
+msgstr "Masteringpiek onbekend"
+
+msgctxt "#42737"
+msgid "Up to {} nits"
+msgstr "Tot en met {} nits"
+
+msgctxt "#42738"
+msgid "Over {} and up to {} nits"
+msgstr "Meer dan {} tot en met {} nits"
+
+msgctxt "#42739"
+msgid "Above {} nits"
+msgstr "Meer dan {} nits"
+
+msgctxt "#42740"
+msgid "All known mastering peaks"
+msgstr "Alle bekende masteringpieken"
+
+msgctxt "#42741"
+msgid "Enter a whole number from {} to {} nits."
+msgstr "Voer een geheel getal van {} tot {} nits in."
+
+msgctxt "#42742"
+msgid "Rules changed elsewhere. Reopen this circuit to edit the latest rules."
+msgstr "De regels zijn elders gewijzigd. Open dit circuit opnieuw om de nieuwste regels te bewerken."
+
+msgctxt "#42744"
+msgid "{:g} nits"
+msgstr "{:g} nits"
+
+msgctxt "#42745"
+msgid "Above the last threshold"
+msgstr "Boven de laatste drempel"
+
+msgctxt "#42746"
+msgid "Remove threshold"
+msgstr "Drempel verwijderen"
+
+msgctxt "#42748"
+msgid "By mastering peak · {} thresholds"
+msgstr "Op masteringpiek · {} drempels"
+
+msgctxt "#43840"
+msgid "Dolby Vision output"
+msgstr "Dolby Vision-uitvoer"
+
+msgctxt "#43842"
+msgid "TV-Led"
+msgstr "TV-Led"
+
+msgctxt "#43843"
+msgid "LLDV"
+msgstr "LLDV"
+
+msgctxt "#43853"
+msgid "Choose HDMI output preferences and review the current display signal."
+msgstr "Kies de HDMI-uitvoer en controleer het huidige schermsignaal."
+
+msgctxt "#43855"
+msgid "Dolby Vision transport"
+msgstr "Dolby Vision-overdracht"
+
+msgctxt "#43856"
+msgid "HDR HDMI format"
+msgstr "HDMI-indeling voor HDR"
+
+msgctxt "#43861"
+msgid "Available for HDR10 LLDV Reference when the HDMI output supports 4:2:2 at 12 bits."
+msgstr "Beschikbaar voor HDR10 LLDV Reference als de HDMI-uitgang 4:2:2 met 12 bits ondersteunt."
+
+msgctxt "#43864"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43865"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43870"
+msgid "The graphics driver cannot verify this SDR format and bit depth."
+msgstr "Het grafische stuurprogramma kan deze SDR-indeling en bitdiepte niet controleren."
+
+msgctxt "#43871"
+msgid "The connected display does not advertise this SDR format or bit depth."
+msgstr "Het aangesloten scherm meldt geen ondersteuning voor deze SDR-indeling of bitdiepte."
+
+msgctxt "#43872"
+msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
+msgstr "Deze SDR-indeling en bitdiepte zijn niet beschikbaar in de huidige HDMI-modus."
+
+msgctxt "#43841"
+msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
+msgstr "Auto geeft voorrang aan TV-Led als het scherm dit ondersteunt en gebruikt LLDV als dat de enige optie is. Wijzigingen gelden vanaf de volgende weergave."
+
+msgctxt "#43878"
+msgid "Enter a peak from 1 to 10,000 nits and a black level from 0 to 0.5 nits."
+msgstr "Voer een piek van 1 tot 10.000 nits en een zwartniveau van 0 tot 0,5 nits in."
+
+msgctxt "#43879"
+msgid "Shared by HDR10 LLDV Reference, Adaptive and CM4. LLDV uses the display EDID by default."
+msgstr "Gedeeld door HDR10 LLDV Reference, Adaptive en CM4. LLDV gebruikt standaard de EDID van het scherm."
+
+msgctxt "#43885"
+msgid "Stop playback before editing the TV profile."
+msgstr "Stop het afspelen voordat je het tv-profiel bewerkt."
+
+msgctxt "#43901"
+msgid "Menu white (nits)"
+msgstr "Menuwit (nits)"
+
+msgctxt "#43902"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#43903"
+msgid "HDR10"
+msgstr "HDR10"
+
+msgctxt "#43904"
+msgid "Dolby Vision TV-Led"
+msgstr "Dolby Vision TV-Led"
+
+msgctxt "#43905"
+msgid "Dolby Vision LLDV"
+msgstr "Dolby Vision LLDV"
+
+msgctxt "#43906"
+msgid "Can you see the Kodi menu? The previous output returns automatically if you do not confirm."
+msgstr "Zie je het Kodi-menu? Zonder bevestiging wordt de vorige uitvoer automatisch hersteld."
+
+msgctxt "#43907"
+msgid "Keep output"
+msgstr "Uitvoer behouden"
+
+msgctxt "#43908"
+msgid "Restore previous output"
+msgstr "Vorige uitvoer herstellen"
+
+msgctxt "#43909"
+msgid "Choose the output for Kodi menus. Video playback uses its own output."
+msgstr "Kies de uitvoer voor Kodi-menu’s. Video’s gebruiken hun eigen uitvoer."
+
+msgctxt "#43910"
+msgid "The display connection or refresh rate is changing."
+msgstr "De schermverbinding of vernieuwingsfrequentie verandert."
+
+msgctxt "#43911"
+msgid "HDR output is disabled in Kodi."
+msgstr "HDR-uitvoer is uitgeschakeld in Kodi."
+
+msgctxt "#43912"
+msgid "This output requires full-screen GUI redraws."
+msgstr "Voor deze uitvoer moet de hele interface opnieuw worden getekend."
+
+msgctxt "#43913"
+msgid "HDR10 is unavailable on this display or video output."
+msgstr "HDR10 is niet beschikbaar op dit scherm of deze video-uitgang."
+
+msgctxt "#43914"
+msgid "The output preview is unavailable or has expired."
+msgstr "Het uitvoervoorbeeld is niet beschikbaar of is verlopen."
+
+msgctxt "#43915"
+msgid "This output is unavailable."
+msgstr "Deze uitvoer is niet beschikbaar."
+
+msgctxt "#43916"
+msgid "Stop playback to change the menu output."
+msgstr "Stop het afspelen om de menu-uitvoer te wijzigen."
+
+msgctxt "#43917"
+msgid "Enter a value between 80 and 150 nits."
+msgstr "Voer een waarde van 80 tot 150 nits in."
+
+msgctxt "#43918"
+msgid "Dolby Vision TV-Led is unavailable at the current display timing."
+msgstr "Dolby Vision TV-Led is niet beschikbaar met de huidige schermtiming."
+
+msgctxt "#43919"
+msgid "Dolby Vision LLDV is unavailable at the current refresh rate."
+msgstr "Dolby Vision LLDV is niet beschikbaar bij de huidige vernieuwingsfrequentie."
+
+msgctxt "#43920"
+msgid "No native Dolby Vision LLDV format is available on this display and output."
+msgstr "Dit scherm en deze uitgang ondersteunen geen native Dolby Vision LLDV-indeling."
+
+msgctxt "#43922"
+msgid "LLDV target"
+msgstr "LLDV-doel"
+
+msgctxt "#43924"
+msgid "Manual LLDV target requires at least 50 nits."
+msgstr "Een handmatig LLDV-doel vereist minimaal 50 nits."
+
+msgctxt "#43925"
+msgid "Remove the saved TV profile?"
+msgstr "Het opgeslagen tv-profiel verwijderen?"

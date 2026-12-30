@@ -1,0 +1,456 @@
+From 49bbe45802dea71a228df13463af55753f15dade Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 07:23:22 +0100
+Subject: [PATCH] companion: support supervised alignment over inherited
+ streams
+
+Use an exclusive local speaker host and keep capture and correction
+qualification in Companion. Reject unsupported targets and transports
+before offering a proposal to the host.
+---
+ crates/companion-cli/src/embedded.rs | 204 +++++++++++++++++++++++++++
+ crates/companion-cli/src/main.rs     |  23 +++
+ crates/omniphony-adapter/src/lib.rs  | 130 ++++++++++++-----
+ 3 files changed, 318 insertions(+), 39 deletions(-)
+ create mode 100644 crates/companion-cli/src/embedded.rs
+
+diff --git a/crates/companion-cli/src/embedded.rs b/crates/companion-cli/src/embedded.rs
+new file mode 100644
+index 0000000..5048404
+--- /dev/null
++++ b/crates/companion-cli/src/embedded.rs
+@@ -0,0 +1,204 @@
++//! Supervised measurement. The parent owns the playback route and
++//! terminates the child if the route, volume or confirmation changes.
++use companion_service::{
++    AppResult, alignment,
++    controller::{Backend, LiveBackend, Settings},
++    correction,
++    measurement::{MeasureProgress, MeasureRequest},
++};
++use serde_json::json;
++use std::{path::PathBuf, sync::atomic::AtomicBool};
++
++fn inputs() -> AppResult<std::collections::BTreeMap<String, u16>> {
++    let mut result = std::collections::BTreeMap::new();
++    for device in measurement_capture::devices()? {
++        if device.is_monitor
++            || device.name.is_empty()
++            || device.name.len() > 256
++            || device.name.chars().any(|c| c.is_control())
++        {
++            continue;
++        }
++        let max = device
++            .configurations
++            .iter()
++            .filter(|c| {
++                c.channels <= 64
++                    && c.min_sample_rate <= 48000
++                    && c.max_sample_rate >= 48000
++                    && matches!(c.sample_format.as_str(), "f32" | "i32" | "i16")
++            })
++            .map(|c| c.channels)
++            .max()
++            .unwrap_or(0);
++        result
++            .entry(device.name)
++            .and_modify(|v| *v = 0)
++            .or_insert(max);
++    }
++    result.retain(|_, max| *max > 0);
++    Ok(result)
++}
++pub fn list() -> AppResult<()> {
++    println!("{}", json!({"event":"inputs","devices":inputs()?}));
++    Ok(())
++}
++
++pub fn align(
++    device: String,
++    channel: u16,
++    directory: PathBuf,
++    calibration: Option<PathBuf>,
++) -> AppResult<()> {
++    if channel == 0 || inputs()?.get(&device).copied().unwrap_or(0) < channel {
++        return Err("select an available input and channel".into());
++    }
++    let endpoint = omniphony_adapter::use_inherited_host();
++    let backend = LiveBackend;
++    let snapshot = backend.discover(endpoint)?;
++    if snapshot.sample_rate != 48000 || !matches!(snapshot.outputs.len(), 6 | 8) || channel == 0 {
++        return Err("unsupported capture or playback layout".into());
++    }
++    let mut ids = Vec::new();
++    for output in &snapshot.outputs {
++        if output.gain_db != 0.0
++            || output.delay_ms != 0.0
++            || output.muted
++            || (output.id == "LFE" && output.freq_high_hz.is_none_or(|v| v > 120.0))
++        {
++            return Err("use a flat physical layout with a band-limited subwoofer".into());
++        }
++        ids.push(output.id.clone());
++    }
++    if !ids.iter().any(|s| s == "FL") || !ids.iter().any(|s| s == "LFE") {
++        return Err("front left and subwoofer are required".into());
++    }
++    let mut settings = Settings {
++        device: Some(device.clone()),
++        input_channel: channel,
++        automatic_level: false,
++        retake_clipped: false,
++        reference_output: Some("FL".into()),
++        calibration_path: calibration
++            .as_ref()
++            .map(|p| p.to_string_lossy().into_owned())
++            .unwrap_or_default(),
++        output_root: directory
++            .parent()
++            .ok_or("missing output folder")?
++            .to_string_lossy()
++            .into_owned(),
++        ..Settings::default()
++    };
++    settings.sweep.peak_dbfs = -36.0;
++    let request = MeasureRequest {
++        endpoint,
++        snapshot,
++        device,
++        input_channel: channel,
++        sample_rate: 48000,
++        microphone_id: settings.microphone_id.clone(),
++        position_id: settings.position_id.clone(),
++        output: "FL".into(),
++        reference_output: "FL".into(),
++        calibration,
++        sweep: settings.sweep,
++        out_dir: directory.clone(),
++        bass_managed: false,
++        bypass_output_filters: false,
++    };
++    let result = alignment::capture(
++        &backend,
++        request,
++        settings,
++        ids,
++        alignment::Basis::Refine,
++        &AtomicBool::new(false),
++        &mut |pass, channel, state| {
++            let stage = match state {
++                MeasureProgress::Preparing => "prepare",
++                MeasureProgress::OpeningInput => "input",
++                MeasureProgress::LeadIn | MeasureProgress::CheckingInput(_) => "check",
++                MeasureProgress::Playing(_) => "sweep",
++                MeasureProgress::Tail => "tail",
++                MeasureProgress::Saving => "save",
++                MeasureProgress::Analyzing => "analyse",
++            };
++            println!("{}", json!({"event":stage,"pass":pass,"channel":channel}));
++        },
++    )?;
++    let mut a = result.alignment;
++    let live = backend.discover(endpoint)?;
++    let ready = correction::readiness(&a, Some(&live), Some(8));
++    if !a.blockers.is_empty()
++        || a.application_uncertain
++        || a.physical_levels_changed
++        || a.profile.is_none()
++        || a.apply_blocker().is_some()
++        || ready.blocker.is_some()
++    {
++        let reason = if a.blockers.iter().any(|b| b.contains("digital silence")) {
++            "silence"
++        } else if a.blockers.iter().any(|b| b.contains("capture fault")) {
++            "capture"
++        } else if a.blockers.iter().any(|b| b.to_lowercase().contains("clip")) {
++            "clipping"
++        } else {
++            "qualification"
++        };
++        let codes = serde_json::to_value(&a.blocker_codes)?;
++        let codes: Vec<_> = codes
++            .as_array()
++            .into_iter()
++            .flatten()
++            .filter_map(|row| row.get("code"))
++            .collect();
++        println!(
++            "{}",
++            json!({"event":"refused","reason":reason,"codes":codes})
++        );
++        return Err("the alignment was not qualified".into());
++    }
++    let targets = a.targets(false)?;
++    let choices = correction::Choices {
++        with_subwoofer: false,
++        ..Default::default()
++    };
++    a.correction = Some(correction::compute(&a, choices)?);
++    correction::apply_readiness(&a, &live, 8, correction::Target::Corrected)?;
++    let proposal = a.correction.as_ref().ok_or("missing proposal")?;
++    let folder = proposal
++        .directory
++        .file_name()
++        .and_then(|v| v.to_str())
++        .ok_or("invalid output folder")?;
++    for row in &proposal.summary.outputs {
++        if let Some(name) = &row.file {
++            let (rate, taps) = correction::read_taps(&proposal.directory.join(name))?;
++            if !matches!(
++                row.output_id.as_str(),
++                "FL" | "FR" | "C" | "SL" | "SR" | "BL" | "BR"
++            ) || row.refusal.is_some()
++                || rate != 48000
++                || row.taps != Some(taps.len())
++                || taps.is_empty()
++                || taps.len() > 65536
++                || !taps.iter().all(|s| s.is_finite())
++            {
++                return Err("unexpected response export".into());
++            }
++            let raw: Vec<u8> = taps.into_iter().flat_map(f32::to_le_bytes).collect();
++            std::fs::write(directory.join(format!("{}.f32", row.output_id)), raw)?;
++        }
++    }
++    companion_service::files::write_json(
++        &directory.join("profile.json"),
++        a.profile.as_ref().ok_or("missing profile")?,
++    )?;
++    println!(
++        "{}",
++        json!({"event":"complete","folder":folder,"targets":targets,
++                "warnings":ready.warnings,"filters":proposal.filters.len()})
++    );
++    Ok(())
++}
+diff --git a/crates/companion-cli/src/main.rs b/crates/companion-cli/src/main.rs
+index 86bd9d8..e74708b 100644
+--- a/crates/companion-cli/src/main.rs
++++ b/crates/companion-cli/src/main.rs
+@@ -1,4 +1,5 @@
+ mod capture;
++mod embedded;
+ mod renderer;
+ mod simulation;
+ 
+@@ -27,6 +28,21 @@ struct Args {
+ 
+ #[derive(Subcommand)]
+ enum Command {
++    /// Report selectable capture inputs, without opening a recording stream.
++    HostInputs,
++    /// Run one supervised two-pass alignment on the parent player's audio stream.
++    HostAlignment {
++        /// Exact input selector returned by capture devices.
++        #[arg(long)]
++        device: String,
++        #[arg(long, default_value_t = 1)]
++        channel: u16,
++        #[arg(long)]
++        directory: PathBuf,
++        #[arg(long)]
++        calibration: Option<PathBuf>,
++    },
++
+     /// Capture a microphone with acoustic timing references.
+     Capture {
+         #[command(subcommand)]
+@@ -101,6 +117,13 @@ enum Command {
+ 
+ fn run(args: Args) -> AppResult<ExitCode> {
+     match args.command {
++        Command::HostInputs => embedded::list()?,
++        Command::HostAlignment {
++            device,
++            channel,
++            directory,
++            calibration,
++        } => embedded::align(device, channel, directory, calibration)?,
+         Command::Capture { command } => capture::run(command)?,
+         Command::Renderer { command } => renderer::run(command)?,
+         Command::Demo { out_dir } => {
+diff --git a/crates/omniphony-adapter/src/lib.rs b/crates/omniphony-adapter/src/lib.rs
+index c89b91f..71643c5 100644
+--- a/crates/omniphony-adapter/src/lib.rs
++++ b/crates/omniphony-adapter/src/lib.rs
+@@ -18,11 +18,46 @@ pub enum Error {
+ }
+ pub type Result<T> = std::result::Result<T, Error>;
+ 
++/// A short-lived child process may opt into an inherited, private pair
++/// of pipes. This transport carries only the official measurement JSON.
++const HOST_ENDPOINT: SocketAddr = SocketAddr::V4(std::net::SocketAddrV4::new(
++    std::net::Ipv4Addr::LOCALHOST,
++    0,
++));
++static USING_HOST: std::sync::OnceLock<()> = std::sync::OnceLock::new();
++pub fn use_inherited_host() -> SocketAddr {
++    USING_HOST.get_or_init(|| ());
++    HOST_ENDPOINT
++}
++
++fn host_exchange(json: &str) -> Result<protocol::Response> {
++    use std::io::BufRead;
++    if json.len() > protocol::MAX_PACKET_BYTES {
++        return Err(Error::Protocol(
++            "measurement command exceeds maximum size".into(),
++        ));
++    }
++    {
++        let mut out = io::stdout().lock();
++        writeln!(out, "{json}")?;
++        out.flush()?;
++    }
++    let mut reply = String::new();
++    io::stdin()
++        .lock()
++        .take((protocol::MAX_PACKET_BYTES + 1) as u64)
++        .read_line(&mut reply)?;
++    if !reply.ends_with('\n') {
++        return Err(Error::Protocol("measurement host disconnected".into()));
++    }
++    serde_json::from_str(&reply).map_err(|e| Error::Protocol(e.to_string()))
++}
++
+ /// Calls are sequential. Poll status at least once a second while a session is
+ /// open. Timeout/malformed replies close the connection; never retry a Start
+ /// blindly. Dropping the client disconnects its session owner.
+ pub struct Client {
+-    stream: TcpStream,
++    stream: Option<TcpStream>,
+     timeout: Duration,
+     next_request: u64,
+     session: Option<(String, Snapshot)>,
+@@ -43,9 +78,14 @@ impl Client {
+                 "use a loopback endpoint and a timeout in (0, 2s]".into(),
+             ));
+         }
+-        let stream = TcpStream::connect_timeout(&endpoint, timeout)?;
+-        stream.set_nodelay(true)?;
+-        stream.set_write_timeout(Some(timeout))?;
++        let stream = if endpoint == HOST_ENDPOINT && USING_HOST.get().is_some() {
++            None
++        } else {
++            let stream = TcpStream::connect_timeout(&endpoint, timeout)?;
++            stream.set_nodelay(true)?;
++            stream.set_write_timeout(Some(timeout))?;
++            Some(stream)
++        };
+         Ok(Self {
+             stream,
+             timeout,
+@@ -66,7 +106,9 @@ impl Client {
+ 
+     fn fail(&mut self, message: &str) -> Error {
+         self.closed = true;
+-        let _ = self.stream.shutdown(Shutdown::Both);
++        if let Some(stream) = &self.stream {
++            let _ = stream.shutdown(Shutdown::Both);
++        }
+         Error::Protocol(message.into())
+     }
+ 
+@@ -88,39 +130,45 @@ impl Client {
+                 command,
+             })
+             .map_err(|e| Error::Protocol(e.to_string()))?;
+-            let bytes = rosc::encoder::encode(&OscPacket::Message(OscMessage {
+-                addr: protocol::REQUEST_ADDRESS.into(),
+-                args: vec![OscType::String(json)],
+-            }))
+-            .map_err(|e| Error::Protocol(e.to_string()))?;
+-            if bytes.len() > protocol::MAX_PACKET_BYTES {
+-                return Err(Error::Protocol("request is too large".into()));
+-            }
+-            self.stream.write_all(&stream::frame(&bytes)?)?;
+-            let mut reader = DeadlineReader {
+-                stream: &self.stream,
+-                deadline: Instant::now() + self.timeout,
+-            };
+-            let bytes = stream::read_frame(&mut reader, protocol::MAX_PACKET_BYTES)?
+-                .ok_or_else(|| Error::Protocol("renderer closed the connection".into()))?;
+-            let (remaining, packet) =
+-                rosc::decoder::decode_udp(&bytes).map_err(|e| Error::Protocol(e.to_string()))?;
+-            if !remaining.is_empty() {
+-                return Err(Error::Protocol("trailing OSC bytes".into()));
+-            }
+-            let OscPacket::Message(message) = packet else {
+-                return Err(Error::Protocol("expected a measurement reply".into()));
+-            };
+-            if message.addr != protocol::REPLY_ADDRESS {
+-                return Err(Error::Protocol(
+-                    "unexpected OSC reply address; update Omniphony to a compatible build".into(),
+-                ));
+-            }
+-            let [OscType::String(json)] = message.args.as_slice() else {
+-                return Err(Error::Protocol("expected one JSON string".into()));
++            let response = if let Some(stream) = &mut self.stream {
++                let bytes = rosc::encoder::encode(&OscPacket::Message(OscMessage {
++                    addr: protocol::REQUEST_ADDRESS.into(),
++                    args: vec![OscType::String(json)],
++                }))
++                .map_err(|e| Error::Protocol(e.to_string()))?;
++                if bytes.len() > protocol::MAX_PACKET_BYTES {
++                    return Err(Error::Protocol("request is too large".into()));
++                }
++                stream.write_all(&stream::frame(&bytes)?)?;
++                let mut reader = DeadlineReader {
++                    stream,
++                    deadline: Instant::now() + self.timeout,
++                };
++                let bytes = stream::read_frame(&mut reader, protocol::MAX_PACKET_BYTES)?
++                    .ok_or_else(|| Error::Protocol("renderer closed the connection".into()))?;
++                let (remaining, packet) = rosc::decoder::decode_udp(&bytes)
++                    .map_err(|e| Error::Protocol(e.to_string()))?;
++                if !remaining.is_empty() {
++                    return Err(Error::Protocol("trailing OSC bytes".into()));
++                }
++                let OscPacket::Message(message) = packet else {
++                    return Err(Error::Protocol("expected a measurement reply".into()));
++                };
++                if message.addr != protocol::REPLY_ADDRESS {
++                    return Err(Error::Protocol(
++                        "unexpected OSC reply address; update Omniphony to a compatible build"
++                            .into(),
++                    ));
++                }
++                let [OscType::String(json)] = message.args.as_slice() else {
++                    return Err(Error::Protocol("expected one JSON string".into()));
++                };
++                let response: protocol::Response =
++                    serde_json::from_str(json).map_err(|e| Error::Protocol(e.to_string()))?;
++                response
++            } else {
++                host_exchange(&json)?
+             };
+-            let response: protocol::Response =
+-                serde_json::from_str(json).map_err(|e| Error::Protocol(e.to_string()))?;
+             // An older renderer refuses this version in its own: a consistent
+             // reply that discovery may retry in that version.
+             if response.request_id == request_id
+@@ -150,7 +198,9 @@ impl Client {
+             .is_err_and(|e| !matches!(e, Error::Server { .. }))
+         {
+             self.closed = true;
+-            let _ = self.stream.shutdown(Shutdown::Both);
++            if let Some(stream) = &self.stream {
++                let _ = stream.shutdown(Shutdown::Both);
++            }
+         }
+         result
+     }
+@@ -692,7 +742,9 @@ impl Client {
+ 
+ impl Drop for Client {
+     fn drop(&mut self) {
+-        let _ = self.stream.shutdown(Shutdown::Both);
++        if let Some(stream) = &self.stream {
++            let _ = stream.shutdown(Shutdown::Both);
++        }
+     }
+ }
+ 
+-- 
+2.43.0
+

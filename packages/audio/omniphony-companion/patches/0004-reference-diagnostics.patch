@@ -1,0 +1,29 @@
+From 938349c4c61720a3862a45a2a317b3de88f0a977 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 09:44:15 +0100
+Subject: [PATCH] companion: distinguish missing or ambiguous sweep references
+
+---
+ crates/companion-cli/src/embedded.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/crates/companion-cli/src/embedded.rs b/crates/companion-cli/src/embedded.rs
+index ee82a8b..0e5184c 100644
+--- a/crates/companion-cli/src/embedded.rs
++++ b/crates/companion-cli/src/embedded.rs
+@@ -142,6 +142,12 @@ pub fn align(
+             "silence"
+         } else if a.blockers.iter().any(|b| b.contains("capture fault")) {
+             "capture"
++        } else if a
++            .blockers
++            .iter()
++            .any(|b| b.contains("outer sequence references") || b.contains("reference windows"))
++        {
++            "references"
+         } else if a.blockers.iter().any(|b| b.to_lowercase().contains("clip")) {
+             "clipping"
+         } else {
+-- 
+2.43.0
+

@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: service.cb1.welcome\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#32000"
+msgid "Welcome"
+msgstr "Bienvenue"
+
+msgctxt "#32001"
+msgid "You can change these options later in Kodi."
+msgstr "Ces choix restent modifiables dans Kodi."
+
+msgctxt "#32002"
+msgid "Use CB1 Skins for films and TV shows."
+msgstr "L’habillage pour tes films et séries."
+
+msgctxt "#32003"
+msgid "Profiles and remote control in a browser."
+msgstr "Profils et télécommande sur le réseau."
+
+msgctxt "#32004"
+msgid "Skip"
+msgstr "Passer"
+
+msgctxt "#32005"
+msgid "Apply"
+msgstr "Appliquer"
+
+msgctxt "#32006"
+msgid "Kodi couldn’t load CB1 Skins. You can try again in the skin settings."
+msgstr "Kodi n’a pas pu charger CB1 Skins. Réessaie dans les paramètres d’habillage."
+
+msgctxt "#32007"
+msgid "Colour theme"
+msgstr "Thème de couleur"
+
+msgctxt "#32008"
+msgid "Set up access"
+msgstr "Configurer l’accès"
+
+msgctxt "#32009"
+msgid "Select the switch, then Next."
+msgstr "Active l’option puis choisis Suivant."
+
+msgctxt "#32010"
+msgid "Confirm access. Set a Studio password if asked."
+msgstr "Confirme l’accès et crée le mot de passe de Studio."
+
+msgctxt "#32011"
+msgid "Remote needs no password on the local network."
+msgstr "Sur le réseau local, Remote s’ouvre sans mot de passe."
+
+msgctxt "#32012"
+msgid "If a Kodi web password exists, it stays the same."
+msgstr "Si Kodi a déjà un mot de passe web, il est conservé."
+
+msgctxt "#32013"
+msgid "Open on a phone or computer connected to the same network."
+msgstr "Ouvre ces adresses sur un téléphone ou un ordinateur du même réseau."
+
+msgctxt "#32014"
+msgid "Kodi web password"
+msgstr "Mot de passe web de Kodi"
+
+msgctxt "#32015"
+msgid "No password on the local network"
+msgstr "Sans mot de passe sur le réseau local"
+
+msgctxt "#32017"
+msgid "No network address yet. Check your connection."
+msgstr "Adresse indisponible. Vérifie la connexion réseau."
+
+msgctxt "#32018"
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgctxt "#32019"
+msgid "Next"
+msgstr "Suivant"
+
+msgctxt "#32020"
+msgid "Circuits"
+msgstr "Circuits"
+
+msgctxt "#32021"
+msgid "Profiles"
+msgstr "Profils"
+
+msgctxt "#32022"
+msgid "Scaling"
+msgstr "Échelle"

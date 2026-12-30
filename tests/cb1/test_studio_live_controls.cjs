@@ -85,3 +85,36 @@ function fixture() {
   }
   console.log('Live control heartbeat race: passed');
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
+// A pending edit may reuse only the receipt belonging to the displayed JPEG.
+{
+  const {captureMatches}=require(require('node:path').resolve(process.argv[2]));
+  const frame={picture:'55',generation:'11',stream:'2',selectionRevision:'3',id:'0',profileRevision:'7'};
+  const receipt={state:'presented',generation:'11',stream:'2',revision:'3',profileId:'0',profileRevision:'7',adjusted:true};
+  const context=vm.createContext({
+    captureMatches,captureFrame:frame,captureFresh:true,captureSerial:'8',captureEpoch:0,
+    live:{receipt},state:{ok:true,player:{playing:true,serial:'8'},playback:{generation:'11',circuit:'hdr'}},
+    $:()=>({classList:{add(){}}}),page:'editor',intentVersion:1,selectedSlot:0,editCircuit:'hdr',
+    circuitPending:()=>false,equalId:(a,b)=>a===b,expectedFrame:()=>context.presented,
+    presented:receipt,clearTimeout(){},setTimeout(fn){context.expire=fn;},
+    waitCapture(){context.waited=true;},renderLive(){}
+  });
+  vm.runInContext(slice('  let editingPicture=', '  function clearCapture('),context);
+  context.holdEditedPicture();
+  ++context.intentVersion;
+  context.presented=null;
+  assert(captureMatches(frame,context.displayedReceipt()));
+  context.holdEditedPicture();
+  ++context.intentVersion;
+  assert(captureMatches(frame,context.displayedReceipt()));
+  for(const [obj,key,value] of [[context,'selectedSlot',1],[context.state.player,'serial','9'],
+      [context.state.playback,'generation','12'],[context.state.playback,'circuit','sdr'],
+      [context.live,'rejectedVersion',context.intentVersion],[context,'live',null]]){
+    const was=obj[key];obj[key]=value;
+    assert.equal(context.displayedReceipt(),null);
+    obj[key]=was;
+  }
+  context.expire();
+  assert(context.waited);
+  assert.equal(context.displayedReceipt(),null);
+}

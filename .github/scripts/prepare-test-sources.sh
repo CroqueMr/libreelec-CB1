@@ -26,6 +26,9 @@ ffmpeg_revision=$(pin CB1_FFMPEG_SOURCE_COMMIT "$ffmpeg_recipe")
 placebo_recipe=packages/addons/addon-depends/multimedia-tools-depends/libplacebo/package.mk
 placebo_fork=$(pin CB1_PLACEBO_SOURCE_REPOSITORY "$placebo_recipe")
 placebo_revision=$(pin CB1_PLACEBO_SOURCE_COMMIT "$placebo_recipe")
+skin_recipe=packages/mediacenter/kodi-theme-Estuary/package.mk
+skin_fork=$(pin PKG_SITE "$skin_recipe")
+skin_revision=$(pin PKG_VERSION "$skin_recipe")
 engine_recipe=packages/multimedia/cb1-engine/package.mk
 engine_fork=$(pin PKG_SITE "$engine_recipe")
 engine_revision=$(pin PKG_VERSION "$engine_recipe")
@@ -51,6 +54,10 @@ download "$ffmpeg_fork/archive/$ffmpeg_revision.tar.gz" \
   "$test_root/ffmpeg-cb1.tar.gz" "$(pin CB1_FFMPEG_SOURCE_SHA256 "$ffmpeg_recipe")"
 download "$placebo_fork/archive/$placebo_revision.tar.gz" \
   "$test_root/libplacebo.tar.gz" "$(pin CB1_PLACEBO_SOURCE_SHA256 "$placebo_recipe")"
+download "$skin_fork/archive/$skin_revision.tar.gz" \
+  "$test_root/abyss.tar.gz" "$(pin PKG_SHA256 "$skin_recipe")"
+mkdir -p "$test_root/abyss"
+tar -xf "$test_root/abyss.tar.gz" -C "$test_root/abyss" --strip-components=1
 download "$engine_fork/archive/$engine_revision.tar.gz" \
   "$test_root/engine.tar.gz" "$(pin PKG_SHA256 "$engine_recipe")"
 download "$bluray_fork/archive/$bluray_revision.tar.gz" \
@@ -115,6 +122,7 @@ meson install -C "$test_root/placebo-build"
   LD_LIBRARY_PATH="$test_root/prefix/lib" make -j2 fate-api-mpegts-null
 )
 printf '%s\n' \
+  "CB1_ABYSS_SOURCE=$test_root/abyss" \
   "CB1_TEST_ENGINE=$test_root/engine" \
   "CB1_LP_LEGACY_INCLUDE=$test_root/libplacebo-legacy-include" \
   "KODI_NATIVE_SOURCE_TREE=$test_root/kodi" \

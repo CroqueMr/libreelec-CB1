@@ -1,0 +1,132 @@
+From 4fa25e54d7e7db8bcc8b86723f7994a9e75e1477 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 05:11:20 +0100
+Subject: [PATCH] capture: allow an ALSA-only CLI on Linux without PipeWire
+
+Keep PipeWire enabled by default on desktop Linux. Embedded hosts
+without a PipeWire server already use the ALSA path through CPAL.
+---
+ crates/companion-cli/Cargo.toml       |  8 ++++++--
+ crates/companion-service/Cargo.toml   |  6 +++++-
+ crates/measurement-capture/Cargo.toml |  6 +++++-
+ crates/measurement-capture/src/lib.rs | 10 +++++-----
+ 4 files changed, 21 insertions(+), 9 deletions(-)
+
+diff --git a/crates/companion-cli/Cargo.toml b/crates/companion-cli/Cargo.toml
+index 0e82618..3751f89 100644
+--- a/crates/companion-cli/Cargo.toml
++++ b/crates/companion-cli/Cargo.toml
+@@ -12,11 +12,15 @@ description = "Acoustic calibration companion and measurement control for Omniph
+ name = "omniphony-companion"
+ path = "src/main.rs"
+ 
++[features]
++default = ["pipewire"]
++pipewire = ["measurement-capture/pipewire", "companion-service/pipewire"]
++
+ [dependencies]
+ calibration-core.workspace = true
+ omniphony-adapter.workspace = true
+-measurement-capture = { path = "../measurement-capture" }
+-companion-service = { path = "../companion-service" }
++measurement-capture = { path = "../measurement-capture", default-features = false }
++companion-service = { path = "../companion-service", default-features = false }
+ ctrlc = "3.4"
+ clap.workspace = true
+ serde.workspace = true
+diff --git a/crates/companion-service/Cargo.toml b/crates/companion-service/Cargo.toml
+index 6cd58ef..ed43e54 100644
+--- a/crates/companion-service/Cargo.toml
++++ b/crates/companion-service/Cargo.toml
+@@ -8,10 +8,14 @@ publish.workspace = true
+ repository.workspace = true
+ description = "UI-independent discovery and acquisition services for Omniphony Companion"
+ 
++[features]
++default = ["pipewire"]
++pipewire = ["measurement-capture/pipewire"]
++
+ [dependencies]
+ calibration-core.workspace = true
+ omniphony-adapter.workspace = true
+-measurement-capture = { path = "../measurement-capture" }
++measurement-capture = { path = "../measurement-capture", default-features = false }
+ serde = { workspace = true, features = ["rc"] }
+ serde_json.workspace = true
+ hound = "3.5"
+diff --git a/crates/measurement-capture/Cargo.toml b/crates/measurement-capture/Cargo.toml
+index d35e581..1b56df7 100644
+--- a/crates/measurement-capture/Cargo.toml
++++ b/crates/measurement-capture/Cargo.toml
+@@ -8,6 +8,10 @@ publish.workspace = true
+ repository.workspace = true
+ description = "Bounded microphone acquisition and offline timing diagnostics"
+ 
++[features]
++default = ["pipewire"]
++pipewire = ["dep:pipewire"]
++
+ [dependencies]
+ cpal = "0.15.3"
+ rtrb = "0.4"
+@@ -17,7 +21,7 @@ thiserror.workspace = true
+ omniphony-osc-contract.workspace = true
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
+-pipewire = { version = "0.9.2", features = ["v0_3_49"] }
++pipewire = { optional = true, version = "0.9.2", features = ["v0_3_49"] }
+ 
+ [dev-dependencies]
+ tempfile = "3.23"
+diff --git a/crates/measurement-capture/src/lib.rs b/crates/measurement-capture/src/lib.rs
+index 5750a3f..58dd712 100644
+--- a/crates/measurement-capture/src/lib.rs
++++ b/crates/measurement-capture/src/lib.rs
+@@ -14,7 +14,7 @@ pub mod input;
+ pub mod level;
+ pub mod live_level;
+ pub mod noise;
+-#[cfg(target_os = "linux")]
++#[cfg(all(target_os = "linux", feature = "pipewire"))]
+ mod pipewire_capture;
+ pub mod response;
+ pub mod sequence;
+@@ -74,7 +74,7 @@ pub struct InputConfiguration {
+     pub sample_format: String,
+ }
+ pub fn devices() -> Result<Vec<InputDevice>> {
+-    #[cfg(target_os = "linux")]
++    #[cfg(all(target_os = "linux", feature = "pipewire"))]
+     if let Ok(inputs) = pipewire_capture::devices() {
+         return Ok(inputs);
+     }
+@@ -129,7 +129,7 @@ pub struct Capture {
+ }
+ enum CaptureStream {
+     Cpal(cpal::Stream),
+-    #[cfg(target_os = "linux")]
++    #[cfg(all(target_os = "linux", feature = "pipewire"))]
+     PipeWire(Box<pipewire_capture::Stream>),
+ }
+ pub struct Recording {
+@@ -232,7 +232,7 @@ impl Capture {
+         if input_channel == 0 || !(8_000..=192_000).contains(&sample_rate) {
+             return Err("choose a one-based channel and a sample rate in 8000..=192000".into());
+         }
+-        #[cfg(target_os = "linux")]
++        #[cfg(all(target_os = "linux", feature = "pipewire"))]
+         if device_name.starts_with("pipewire:") {
+             return pipewire_capture::start(device_name, input_channel, sample_rate, max_frames);
+         }
+@@ -319,7 +319,7 @@ impl Capture {
+             CaptureStream::Cpal(stream) => {
+                 let _ = stream;
+             }
+-            #[cfg(target_os = "linux")]
++            #[cfg(all(target_os = "linux", feature = "pipewire"))]
+             CaptureStream::PipeWire(stream) => stream.poll(),
+         }
+         drain(
+-- 
+2.43.0
+

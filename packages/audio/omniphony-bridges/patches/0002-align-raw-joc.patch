@@ -1,0 +1,463 @@
+From e2ed64abf8259eab9e26a1570614752fd97b831d Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 05:22:08 +0100
+Subject: [PATCH] eac3: retain the last object reconstruction samples at raw
+ EOF
+
+An embedded player can opt into aligned audio when feeding full JOC
+access units. Use the existing synthesis history at the end of input.
+Preserve IEC, channel-only streams and the original default.
+---
+ bridge-family-dolby/src/dolby.rs         | 135 ++++++++++++++++++++++-
+ bridge-family-dolby/src/eac3_pipeline.rs |  58 +++++++++-
+ bridge-family-dolby/src/eac3_state.rs    |  25 +++++
+ eac3/src/eac3dec/joc.rs                  |  30 +++++
+ eac3/src/eac3dec/pcm.rs                  |  34 ++++++
+ 5 files changed, 271 insertions(+), 11 deletions(-)
+
+diff --git a/bridge-family-dolby/src/dolby.rs b/bridge-family-dolby/src/dolby.rs
+index a55f77f..e33681f 100644
+--- a/bridge-family-dolby/src/dolby.rs
++++ b/bridge-family-dolby/src/dolby.rs
+@@ -167,12 +167,22 @@ impl DolbyPipeline {
+         {
+             return AfterPush::ResetPipeline;
+         }
++        self.eac3.raw_joc = self.eac3.align_joc;
+         // An empty raw packet ends input without switching presentations.
+         if data.is_empty() {
+-            return match self.eac3.finish_presentation(&mut self.common, shared, result) {
+-                Ok(()) => AfterPush::Continue,
+-                Err(_) => AfterPush::ResetPipeline,
+-            };
++            if self
++                .eac3
++                .finish_presentation(&mut self.common, shared, result)
++                .is_err()
++            {
++                return AfterPush::ResetPipeline;
++            }
++            if let Err(message) = self.eac3.finish_joc(&mut self.common, result) {
++                result.did_reset = true;
++                result.error_message = message.into();
++                return AfterPush::ResetPipeline;
++            }
++            return AfterPush::Continue;
+         }
+         self.eac3.push_raw(&mut self.common, shared, data, result)
+     }
+@@ -288,7 +298,11 @@ impl DolbyPipeline {
+         };
+         match last {
+             DolbyInput::RawTrueHd => self.truehd.drop_carry_over(),
+-            DolbyInput::RawEac3 => self.eac3.raw_extractor = Default::default(),
++            DolbyInput::RawEac3 => {
++                self.eac3.raw_extractor = Default::default();
++                self.eac3.raw_joc = false;
++                self.eac3.pending_joc = None;
++            }
+             DolbyInput::Iec61937(data_type) if MatStream::accepts_data_type(data_type) => {
+                 self.truehd.mat_stream.reset();
+                 self.truehd.drop_carry_over();
+@@ -316,6 +330,14 @@ impl DolbyPipeline {
+     /// (TrueHD), and the `bridge-perf` keys. `None` for any other key.
+     pub fn configure(&mut self, key: &str, value: &str) -> Option<bool> {
+         Some(match key {
++            "align_joc" if self.last_input.is_none() => {
++                self.eac3.align_joc = match value {
++                    "on" => true,
++                    "off" => false,
++                    _ => return Some(false),
++                };
++                true
++            }
+             "presentation" => {
+                 let p = match value {
+                     "best" => (MAX_PRESENTATIONS as u8) - 1,
+@@ -1614,6 +1636,109 @@ mod input_switch {
+         );
+     }
+ 
++    const JOC: &[u8] = include_bytes!("../../harletty/tests/fixtures/joc_atmos_1s.eac3");
++
++    fn raw(bridge: &mut Bridge, data: &[u8]) -> RPushResult {
++        let result = bridge.push_packet(RSlice::from_slice(data), RInputTransport::Raw, 0);
++        assert!(result.error_message.is_empty(), "{}", result.error_message);
++        assert!(!result.did_reset);
++        result
++    }
++
++    fn aligned() -> Bridge {
++        let mut bridge = Bridge::new(false);
++        assert!(bridge.configure("align_joc".into(), "on".into()));
++        bridge
++    }
++
++    #[test]
++    fn aligned_joc_uses_real_samples_without_extending_the_stream() {
++        let mut native = Bridge::new(false);
++        let reference = raw(&mut native, JOC);
++        assert_eq!(reference.frames.len(), 47);
++        assert!(raw(&mut native, &[]).frames.is_empty());
++
++        let mut bridge = aligned();
++        let mut frames = Vec::new();
++        for piece in JOC.chunks(997) {
++            frames.extend(raw(&mut bridge, piece).frames);
++        }
++        let latency = eac3::JOC_LATENCY_SAMPLES;
++        assert_eq!(frames.len(), 47);
++        assert_eq!(frames[0].sample_count as usize, 1536 - latency);
++        for (i, (a, b)) in reference.frames.iter().zip(&frames).enumerate() {
++            let trim = if i == 0 { latency } else { 0 };
++            assert_eq!(a.channel_labels, b.channel_labels);
++            assert_eq!(&a.pcm[trim * a.channel_count as usize..], &b.pcm[..]);
++            assert_eq!(a.metadata.len(), b.metadata.len());
++            for (prev, new) in a.metadata.iter().zip(b.metadata.iter()) {
++                assert_eq!(prev.events.len(), new.events.len());
++                for (p, q) in prev.events.iter().zip(new.events.iter()) {
++                    assert_eq!(p.sample_pos, q.sample_pos + latency as u64);
++                }
++            }
++        }
++        let tail = raw(&mut bridge, &[]);
++        assert_eq!(tail.frames.len(), 1);
++        let last = &tail.frames[0];
++        assert_eq!(last.sample_count as usize, latency);
++        assert_eq!(last.channel_labels, frames.last().unwrap().channel_labels);
++        assert!(last.pcm.iter().any(|&v| v != 0));
++        assert!(last.metadata.is_empty());
++        assert_eq!(
++            frames.iter().map(|f| f.sample_count).sum::<u32>() + last.sample_count,
++            47 * 1536
++        );
++        assert!(raw(&mut bridge, &[]).frames.is_empty());
++    }
++
++    #[test]
++    fn aligned_joc_drops_carry_on_seek_and_preserves_a_channel_only_track() {
++        let mut bridge = aligned();
++        let _ = raw(&mut bridge, &JOC[..3072]);
++        bridge.reset();
++        assert!(raw(&mut bridge, &[]).frames.is_empty());
++        assert!(raw(&mut bridge, EAC3).frames.is_empty());
++        assert_eq!(raw(&mut bridge, &[]).frames.len(), 1);
++        assert!(raw(&mut bridge, &[]).frames.is_empty());
++        bridge.reset();
++        let audio = raw(&mut bridge, &JOC[..3072]);
++        let tail = raw(&mut bridge, &[]);
++        assert_eq!(
++            audio.frames[0].sample_count + tail.frames[0].sample_count,
++            1536
++        );
++    }
++
++    #[test]
++    fn aligned_raw_joc_does_not_change_iec_bursts() {
++        let mut native = Bridge::new(false);
++        let mut aligned = aligned();
++        let burst = eac3_burst(&JOC[..3072]);
++        let a = push(&mut native, &burst, EAC3_TYPE);
++        let b = push(&mut aligned, &burst, EAC3_TYPE);
++        assert_eq!(a.frames.len(), 1);
++        assert_eq!(b.frames.len(), 1);
++        assert_eq!(a.frames[0].sample_count, 1536);
++        assert_eq!(a.frames[0].pcm, b.frames[0].pcm);
++    }
++
++    #[test]
++    fn aligned_joc_finishes_before_the_next_standalone_core() {
++        let mut bridge = aligned();
++        let objects = raw(&mut bridge, &JOC[..3072]);
++        let mut frames = raw(&mut bridge, EAC3).frames.into_vec();
++        frames.extend(raw(&mut bridge, &[]).frames);
++        assert_eq!(frames.len(), 2);
++        assert_eq!(frames[0].sample_count, eac3::JOC_LATENCY_SAMPLES as u32);
++        assert_eq!(
++            objects.frames[0].sample_count + frames[0].sample_count,
++            1536
++        );
++        assert_eq!(frames[1].channel_count, 2);
++        assert!(raw(&mut bridge, &[]).frames.is_empty());
++    }
++
+     #[test]
+     fn raw_end_releases_only_the_pending_core() {
+         let mut bridge = Bridge::new(false);
+diff --git a/bridge-family-dolby/src/eac3_pipeline.rs b/bridge-family-dolby/src/eac3_pipeline.rs
+index c42d4ec..f9be37d 100644
+--- a/bridge-family-dolby/src/eac3_pipeline.rs
++++ b/bridge-family-dolby/src/eac3_pipeline.rs
+@@ -252,7 +252,7 @@ fn build_object_frame(
+     result: ObjectPcmPushResult,
+ ) -> RDecodedFrame {
+     update_eac3_dialogue_level(common, &result.info);
+-    let rf = emit_object_frame(&result, state, common, shared);
++    let rf = emit_object_frame(result, state, common, shared);
+     common.perf.maybe_report(state.frame_count);
+     maybe_dump_ok_frame(frame, "obj");
+     rf
+@@ -471,7 +471,7 @@ pub(crate) fn resolve_eac3_presentation(
+             state.diag_stats.paired_object_frames += 1;
+             common.perf.maybe_report(state.frame_count);
+             maybe_dump_ok_frame(last, "depobj");
+-            Ok(emit_object_frame(&result, state, common, shared))
++            Ok(emit_object_frame(result, state, common, shared))
+         }
+         // The dependent announced a JOC payload the decoder then found nothing
+         // in. The merged bed is real audio either way, and dropping the whole
+@@ -844,7 +844,7 @@ fn emit_frame(state: &mut Eac3State, common: &mut DolbyCommon, parts: FrameParts
+ 
+ /// Emit the frame of an E-AC3 object decode result.
+ fn emit_object_frame(
+-    result: &ObjectPcmPushResult,
++    result: ObjectPcmPushResult,
+     state: &mut Eac3State,
+     common: &mut DolbyCommon,
+     shared: &mut SharedState,
+@@ -854,6 +854,18 @@ fn emit_object_frame(
+     let info = &result.info;
+     let core = &pcm_frame.core;
+     let sample_count = pcm_frame.samples_per_channel();
++    let first = state.raw_joc && state.pending_joc.is_none();
++    // A sub-frame stream cannot be trimmed in a single nonempty block.
++    // Leave its native timing intact for the rest of the session.
++    if first && sample_count <= eac3::JOC_LATENCY_SAMPLES {
++        state.raw_joc = false;
++        state.align_joc = false;
++    }
++    let skip = if first && state.raw_joc {
++        eac3::JOC_LATENCY_SAMPLES
++    } else {
++        0
++    };
+     let object_channels = pcm_frame.object_channels.len();
+ 
+     // A bed-only presentation carries no positional object metadata: the
+@@ -863,8 +875,13 @@ fn emit_object_frame(
+     // nothing (no matching object channel in the renderer) and the whole bed
+     // would render silent.
+     let bed_object_labels = eac3_pure_bed_object_labels(pcm_frame);
+-    let (pcm, channel_labels) =
++    let (mut pcm, channel_labels) =
+         build_eac3_object_output_pcm_and_labels(pcm_frame, bed_object_labels.as_deref());
++    // Only the first block loses priming. From the next block on, the
++    // bridge sample clock already includes the adjustment.
++    if skip > 0 {
++        pcm.drain(..skip * channel_labels.len());
++    }
+ 
+     // Metadata from OAMD payloads.
+     #[cfg(feature = "bridge-perf")]
+@@ -877,7 +894,7 @@ fn emit_object_frame(
+         // Dated on the frame's own clock already (`oamd_payloads` includes the
+         // object frame's latency), so it adds to where this frame starts.
+         for (oamd, sample_offset) in &pcm_frame.oamd_payloads {
+-            let evo_base = base_sample_pos + u64::from(*sample_offset);
++            let evo_base = base_sample_pos + u64::from(*sample_offset) - skip as u64;
+             let oamd_ref: &OamdPayload = oamd;
+             let meta = build_eac3_metadata_frame(
+                 oamd_ref,
+@@ -904,12 +921,17 @@ fn emit_object_frame(
+             .note_built_frame(metadata.len(), metadata_events);
+     }
+ 
++    let sample_count = sample_count - skip;
+     let drc = eac3_drc_params(common.drc_mode, info, sample_count as u32);
++    let sample_rate = core.sample_rate;
++    if state.raw_joc {
++        state.pending_joc = Some((result.pcm, drc.0));
++    }
+     emit_frame(
+         state,
+         common,
+         FrameParts {
+-            sample_rate: core.sample_rate,
++            sample_rate,
+             sample_count,
+             channel_labels,
+             pcm,
+@@ -919,6 +941,30 @@ fn emit_object_frame(
+     )
+ }
+ 
++/// The preceding frames already submitted all OAMD events, including
++/// those dated into the postroll. Retain the layout, not duplicate events.
++pub(crate) fn emit_joc_tail(
++    state: &mut Eac3State,
++    common: &mut DolbyCommon,
++    frame: &eac3::ObjectPcmFrame,
++    gain: f32,
++) -> RDecodedFrame {
++    let bed = eac3_pure_bed_object_labels(frame);
++    let (pcm, channel_labels) = build_eac3_object_output_pcm_and_labels(frame, bed.as_deref());
++    emit_frame(
++        state,
++        common,
++        FrameParts {
++            sample_rate: frame.core.sample_rate,
++            sample_count: frame.samples_per_channel(),
++            channel_labels,
++            pcm,
++            metadata: RVec::new(),
++            drc: (gain, 0),
++        },
++    )
++}
++
+ /// For a *bed-only* OAMD presentation — every object is a bed/ISF channel and
+ /// there are no dynamic objects (common in broadcast Atmos, e.g. live sport) —
+ /// return the bed-channel label of each JOC-reconstructed object channel, in
+diff --git a/bridge-family-dolby/src/eac3_state.rs b/bridge-family-dolby/src/eac3_state.rs
+index 87356ce..154598f 100644
+--- a/bridge-family-dolby/src/eac3_state.rs
++++ b/bridge-family-dolby/src/eac3_state.rs
+@@ -119,6 +119,9 @@ pub(crate) struct Eac3State {
+     /// per-stream state never interferes).
+     pub(crate) dependent_pcm_decoder: Box<PcmDecoder>,
+     pub(crate) object_decoder: Box<ObjectPcmDecoder>,
++    pub(crate) align_joc: bool,
++    pub(crate) raw_joc: bool,
++    pub(crate) pending_joc: Option<(eac3::ObjectPcmFrame, f32)>,
+     /// Whether the last independent E-AC-3 frame carried JOC its own channels
+     /// satisfy, so the next one is decoded by the object decoder first. Only
+     /// a guess at the decoder to try: `decode_eac3_independent` confirms it on
+@@ -159,6 +162,9 @@ impl Eac3State {
+             pcm_decoder,
+             dependent_pcm_decoder,
+             object_decoder,
++            align_joc: false,
++            raw_joc: false,
++            pending_joc: None,
+             expect_self_contained_joc: false,
+             ac3_decoder: Box::default(),
+             pending_core: None,
+@@ -178,6 +184,8 @@ impl Eac3State {
+         self.pcm_decoder.reset();
+         self.dependent_pcm_decoder.reset();
+         self.object_decoder.reset();
++        self.raw_joc = false;
++        self.pending_joc = None;
+         self.ac3_decoder.reset();
+         self.pending_core = None;
+         self.frame_count = 0;
+@@ -295,6 +303,22 @@ impl Eac3State {
+         AfterPush::Continue
+     }
+ 
++    pub(crate) fn finish_joc(
++        &mut self,
++        common: &mut DolbyCommon,
++        result: &mut RPushResult,
++    ) -> Result<(), String> {
++        if let Some((mut pcm, gain)) = self.pending_joc.take() {
++            self.object_decoder
++                .finish_joc(&mut pcm)
++                .map_err(|e| format!("JOC tail: {e:?}"))?;
++            result.frames.push(crate::eac3_pipeline::emit_joc_tail(
++                self, common, &pcm, gain,
++            ));
++        }
++        Ok(())
++    }
++
+     /// Resolve the pending presentation, applying the pipeline's failure
+     /// policy: strict mode surfaces the error and resets, as every other decode
+     /// failure here does.
+@@ -345,6 +369,7 @@ impl Eac3State {
+             .last()
+             .filter(|dependent| eac3_frame_carries_joc(&dependent.info));
+         if joc_dependent.is_none() {
++            self.finish_joc(common, result)?;
+             self.object_decoder.note_non_joc_presentation();
+         }
+ 
+diff --git a/eac3/src/eac3dec/joc.rs b/eac3/src/eac3dec/joc.rs
+index 86d2a8e..49bb8e7 100644
+--- a/eac3/src/eac3dec/joc.rs
++++ b/eac3/src/eac3dec/joc.rs
+@@ -333,6 +333,36 @@ impl JocObjectDecoderState {
+         Ok(objects)
+     }
+ 
++    /// Advance the filter banks through silence, holding the last known
++    /// matrix. Re-decoding the last payload would replay its interpolation.
++    pub(crate) fn finish_frame(
++        &mut self,
++        core: &CorePcmFrame,
++        joc: &JocPayload,
++        objects: &mut Vec<Vec<f32>>,
++    ) -> Result<(), ParseError> {
++        let samples = core.samples_per_channel();
++        let indices = map_input_channel_indices(core, joc.downmix_config, joc.channel_count)?;
++        if self.plans.len() != joc.object_count
++            || joc.objects.len() != joc.object_count
++            || self.analysis.len() != joc.channel_count
++        {
++            return Err(ParseError::InvalidHeader("joc-tail-layout"));
++        }
++        let slots = samples / QMF_SUBBANDS;
++        for (i, plan) in self.plans.iter_mut().enumerate() {
++            plan.timeslots = slots;
++            plan.offsets = [0; 2];
++            plan.steep = true;
++            plan.points = usize::from(joc.objects[i].active);
++            plan.silent = plan.points == 0;
++            copy_matrix(&mut self.mix_matrix[i][0], &self.prev_matrix[i]);
++        }
++        prepare_object_output_buffers(objects, joc.object_count, samples);
++        self.reconstruct_timeslots(core, joc, &indices, slots, objects);
++        Ok(())
++    }
++
+     pub fn decode_frame_into(
+         &mut self,
+         core: &CorePcmFrame,
+diff --git a/eac3/src/eac3dec/pcm.rs b/eac3/src/eac3dec/pcm.rs
+index fa90c9f..6d642db 100644
+--- a/eac3/src/eac3dec/pcm.rs
++++ b/eac3/src/eac3dec/pcm.rs
+@@ -819,6 +819,40 @@ impl ObjectPcmDecoder {
+         state.finish()
+     }
+ 
++    /// Release only the reconstruction delay, using the last decoded object
++    /// frame as scratch. Call at EOF, after resolving any dependent stream.
++    pub fn finish_joc(&mut self, frame: &mut ObjectPcmFrame) -> Result<(), ParseError> {
++        if self.joc_sequence != Some(frame.joc.sequence_counter)
++            || !self.core_delay.belongs_to(&frame.core)
++        {
++            return Err(ParseError::InvalidHeader("joc-tail-state"));
++        }
++        let n = JOC_LATENCY_SAMPLES.next_multiple_of(QMF_SUBBANDS);
++        for ch in frame
++            .core
++            .fullband_channels
++            .iter_mut()
++            .chain(frame.core.lfe_channel.iter_mut())
++        {
++            ch.clear();
++            ch.resize(n, 0.0);
++        }
++        self.joc_state
++            .finish_frame(&frame.core, &frame.joc, &mut frame.object_channels)?;
++        frame.core = self.core_delay.delayed(&frame.core);
++        for ch in frame
++            .core
++            .fullband_channels
++            .iter_mut()
++            .chain(frame.core.lfe_channel.iter_mut())
++            .chain(frame.object_channels.iter_mut())
++        {
++            ch.truncate(JOC_LATENCY_SAMPLES);
++        }
++        self.reset_decode_state();
++        Ok(())
++    }
++
+     /// Take the core PCM the most recent frame's objects were reconstructed
+     /// from, before the alignment delay was applied.
+     ///
+-- 
+2.43.0
+

@@ -1,0 +1,69 @@
+From aa9ed2610c6ead835eb7d45dff42035b05e5463e Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 05:08:20 +0100
+Subject: [PATCH] bridges: drain raw AC-3 and DTS streams on end of input
+
+An empty raw input packet marks the end of the stream. Complete the
+pending presentation without changing the Dolby family or waiting
+for another sync word. Seeking continues to discard pending samples.
+---
+ bridge-family-dolby/src/dolby.rs | 21 +++++++++++++++++++++
+ bridge-family-dts/src/family.rs  |  3 +++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/bridge-family-dolby/src/dolby.rs b/bridge-family-dolby/src/dolby.rs
+index dc2658d..a55f77f 100644
+--- a/bridge-family-dolby/src/dolby.rs
++++ b/bridge-family-dolby/src/dolby.rs
+@@ -167,6 +167,13 @@ impl DolbyPipeline {
+         {
+             return AfterPush::ResetPipeline;
+         }
++        // An empty raw packet ends input without switching presentations.
++        if data.is_empty() {
++            return match self.eac3.finish_presentation(&mut self.common, shared, result) {
++                Ok(()) => AfterPush::Continue,
++                Err(_) => AfterPush::ResetPipeline,
++            };
++        }
+         self.eac3.push_raw(&mut self.common, shared, data, result)
+     }
+ 
+@@ -1607,6 +1614,20 @@ mod input_switch {
+         );
+     }
+ 
++    #[test]
++    fn raw_end_releases_only_the_pending_core() {
++        let mut bridge = Bridge::new(false);
++        let mut raw = |data: &[u8]| {
++            bridge.push_packet(RSlice::from_slice(data), RInputTransport::Raw, 0)
++        };
++        assert!(raw(EAC3).frames.is_empty());
++        assert_eq!(raw(&[]).frames.len(), 1);
++        assert!(raw(&[]).frames.is_empty());
++        assert!(raw(EAC3).frames.is_empty());
++        bridge.reset();
++        assert!(bridge.push_packet(RSlice::from_slice(&[]), RInputTransport::Raw, 0).frames.is_empty());
++    }
++
+     /// Leaving the family emits a held core, a whole frame, on its own: it
+     /// takes no dependent from the bursts after.
+     #[test]
+diff --git a/bridge-family-dts/src/family.rs b/bridge-family-dts/src/family.rs
+index 559fa27..21782f0 100644
+--- a/bridge-family-dts/src/family.rs
++++ b/bridge-family-dts/src/family.rs
+@@ -55,6 +55,9 @@ impl FamilyPipeline for DtsPipeline {
+         data: &[u8],
+         out: &mut RPushResult,
+     ) -> AfterPush {
++        if data.is_empty() {
++            return DtsPipeline::leave(self, shared, out);
++        }
+         DtsPipeline::push_raw(self, shared, data, out)
+     }
+ 
+-- 
+2.43.0
+

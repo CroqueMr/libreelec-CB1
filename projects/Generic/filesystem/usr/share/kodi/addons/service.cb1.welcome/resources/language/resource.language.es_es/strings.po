@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: service.cb1.welcome\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#32000"
+msgid "Welcome"
+msgstr "Te damos la bienvenida"
+
+msgctxt "#32001"
+msgid "You can change these options later in Kodi."
+msgstr "Puedes cambiar estas opciones en Kodi."
+
+msgctxt "#32002"
+msgid "Use CB1 Skins for films and TV shows."
+msgstr "CB1 Skins para películas y series."
+
+msgctxt "#32003"
+msgid "Profiles and remote control in a browser."
+msgstr "Perfiles y mando en el navegador."
+
+msgctxt "#32004"
+msgid "Skip"
+msgstr "Omitir"
+
+msgctxt "#32005"
+msgid "Apply"
+msgstr "Aplicar"
+
+msgctxt "#32006"
+msgid "Kodi couldn’t load CB1 Skins. You can try again in the skin settings."
+msgstr "Kodi no ha podido cargar CB1 Skins. Vuelve a intentarlo en los ajustes de interfaz."
+
+msgctxt "#32007"
+msgid "Colour theme"
+msgstr "Tema de color"
+
+msgctxt "#32008"
+msgid "Set up access"
+msgstr "Configurar acceso"
+
+msgctxt "#32009"
+msgid "Select the switch, then Next."
+msgstr "Activa la opción y elige Siguiente."
+
+msgctxt "#32010"
+msgid "Confirm access. Set a Studio password if asked."
+msgstr "Confirma y crea la contraseña de Studio."
+
+msgctxt "#32011"
+msgid "Remote needs no password on the local network."
+msgstr "Remote no pide contraseña en la red local."
+
+msgctxt "#32012"
+msgid "If a Kodi web password exists, it stays the same."
+msgstr "Se conserva la contraseña web de Kodi si ya existe."
+
+msgctxt "#32013"
+msgid "Open on a phone or computer connected to the same network."
+msgstr "Abre estas direcciones en un teléfono u ordenador de la misma red."
+
+msgctxt "#32014"
+msgid "Kodi web password"
+msgstr "Contraseña web de Kodi"
+
+msgctxt "#32015"
+msgid "No password on the local network"
+msgstr "Sin contraseña en la red local"
+
+msgctxt "#32017"
+msgid "No network address yet. Check your connection."
+msgstr "Sin dirección de red. Comprueba la conexión."
+
+msgctxt "#32018"
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgctxt "#32019"
+msgid "Next"
+msgstr "Siguiente"
+
+msgctxt "#32020"
+msgid "Circuits"
+msgstr "Circuitos"
+
+msgctxt "#32021"
+msgid "Profiles"
+msgstr "Perfiles"
+
+msgctxt "#32022"
+msgid "Scaling"
+msgstr "Escalado"

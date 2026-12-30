@@ -59,6 +59,26 @@ class BuildProfileCompatibility(unittest.TestCase):
             subprocess.run(command, check=True, capture_output=True)
 
 
+    def test_r3_rejects_reused_sequence_or_r2_settings_epoch(self):
+        key = ROOT / "config/cb1-release/R2.3.1/cb1-update-root.pub"
+        build = json.loads((key.parent / "cb1-update-build.json").read_text())
+        build.update(id="CB1-R3.0.0", built_at=int(time.time()))
+        validator = ROOT / "packages/sysutils/cb1-secure-update/source/validate_build.py"
+        with tempfile.TemporaryDirectory() as name:
+            identity = Path(name) / "build.json"
+            for seq, epoch, error in ((12, 5, "sequence"), (13, 4, "data_epoch"), (13, 5, None)):
+                with self.subTest(sequence=seq, epoch=epoch):
+                    build.update(sequence=seq, data_epoch=epoch)
+                    identity.write_text(json.dumps(build))
+                    result = subprocess.run([sys.executable, str(validator), str(key), str(identity),
+                                             build["id"]], capture_output=True, text=True)
+                    if error:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn(error, result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 class CatalogueCommand(unittest.TestCase):
     def test_permanent_catalogue_accepts_empty_withdrawal(self):
         with tempfile.TemporaryDirectory() as name:

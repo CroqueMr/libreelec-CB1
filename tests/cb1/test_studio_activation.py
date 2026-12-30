@@ -90,19 +90,25 @@ struct CNetworkServices {
   bool IsWebserverRunning(){return m_settings->running;}
   bool StartWebserver(){return m_settings->Start();}
   bool StopWebserver(){return m_settings->Stop();}
-  bool ActivateStudio();
+  bool ActivateStudio(bool requireConfirmation=false);
   void ChangeStudioPassword();
 };
 thread_local const char* studioConfirmedSetting=nullptr;
 bool SetConfirmedStudioBool(CSettings& settings,const char* id,bool value) CONFIRMED
 bool ReadStudioPassword(std::string& password) READ
-bool CNetworkServices::ActivateStudio() ACTIVATE
+bool CNetworkServices::ActivateStudio(bool requireConfirmation) ACTIVATE
 void CNetworkServices::ChangeStudioPassword() RESET
 void dialogs(bool consent,std::initializer_list<std::pair<bool,std::string>> inputs={}) {
   HELPERS::consent=consent;HELPERS::questions=0;HELPERS::notices=0;HELPERS::lastNotice=0;HELPERS::onConsent={};
   CGUIKeyboardFactory::inputs=inputs;
 }
 int main(){
+  { CNetworkServices n;auto& s=*n.m_settings;
+    s.server=true;s.running=true;s.password="existing";dialogs(false);
+    assert(!n.ActivateStudio(true)&&!s.studio&&s.running&&s.writes==0&&HELPERS::questions==1);
+    dialogs(true);
+    assert(n.ActivateStudio(true)&&s.studio&&s.running&&s.writes==1&&HELPERS::questions==1);
+  }
   { CNetworkServices n;auto& s=*n.m_settings;
     s.server=true;s.running=true;s.password="existing";dialogs(true);
     assert(n.ActivateStudio()&&s.studio&&s.password=="existing"&&s.starts==0);

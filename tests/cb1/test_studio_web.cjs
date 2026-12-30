@@ -202,8 +202,8 @@ assert.equal(retainPausedFrameMetrics(newPicture,pausedFrame,savedPausedReceipt)
     assert.doesNotMatch(html,/This video|class="playback-circuit"/);
     assert.match(css,/\.topbar \{ height:56px/);
     assert.match(css,/\.topbar \{ height:52px/);
-    assert.match(css,/\.ref-1 \{ stroke:#83c5cc/);
-    assert.match(css,/\.ref-2 \{ stroke:#d5b379/);
+    assert.match(css,/\.ref-1 \{ stroke:var\(--scope-input\); stroke-dasharray:5 3;/);
+    assert.match(css,/\.ref-2 \{ stroke:var\(--simulation\); stroke-dasharray:2 3;/);
   }
   await assert.rejects(createApi(async () => ({ok:true,json:async () => ({ok:false,reason:'conflict'})}))('update'),/conflict/);
   console.log('Studio web contract fixtures passed');

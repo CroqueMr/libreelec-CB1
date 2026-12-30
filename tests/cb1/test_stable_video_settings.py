@@ -21,8 +21,9 @@ class StableVideoSettings(unittest.TestCase):
                           "hlgsource", "sdrsource", "curvehdrpeak", "hybridsource", "legacycircuits",
                           "sdrpreset", "sdrhdmiformat", "sdrhdmidepth", "sdrgamut")])
         profiles = self.profiles.find("group[@id='1']")
-        self.assertEqual([setting.get("id") for setting in profiles.findall("setting")], [f"dvbridge.{name}" for name in
-                         ("processingtweaks", "circuitprofiles", "studio", "studiourl", "remoteurl", "studiopassword")])
+        self.assertEqual([setting.get("id") for setting in profiles.findall("setting")],
+                         ["dvbridge.processingtweaks", "dvbridge.circuitprofiles", "cb1.palette",
+                          "dvbridge.studio", "dvbridge.studiourl", "dvbridge.remoteurl", "dvbridge.studiopassword"])
         bypass = profiles.find("setting[@id='dvbridge.processingtweaks']")
         self.assertEqual(bypass.findtext("default"), "false")
         self.assertEqual(bypass.get("type"), "boolean")
