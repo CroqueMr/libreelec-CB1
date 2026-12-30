@@ -260,7 +260,7 @@ class AbyssTests(unittest.TestCase):
     def test_player_info_rim_on_popups_and_docked_menus(self):
         media = Path(__file__).resolve().parents[2] / "projects/Generic/filesystem/usr/share/kodi/media/cb1"
         for name, colour in zip(("Vert", "Ink", "Altair", "Frost", "Boreal"),
-                                ("FF293746", "FF1C2B46", "FF1D2C42", "FF203756", "FF1A314A")):
+                                ("FF26343E", "FF17263F", "FF152336", "FF182D47", "FF152B45")):
             palette = ET.parse(media / (name + ".xml"))
             self.assertEqual(palette.findtext("color[@name='CB1Edge']"), colour)
             self.assertTrue((self.skin / "media/abyss" / f"edge-{name}.png").is_file())
