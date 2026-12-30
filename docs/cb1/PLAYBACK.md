@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/e3477f2d73cd096bd98228f79ede9bc706d9fdaf/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/9c3eaaff65b38267a6f55a30b0926133eca7d0d7/docs/CM4-APPEND.md).
 
 ## Playback panels
 
@@ -170,14 +170,14 @@ their existing capability and safety checks. Movie pixels and metadata are uncha
 ## Geometry, scaling and display modes
 
 Kodi owns the output resolution, refresh-rate whitelist, aspect ratio, zoom and
-video rectangle. Under **Settings → Player → Videos → Upscalers**, choose one
+video rectangle. Under **Settings â†’ Player â†’ Videos â†’ Upscalers**, choose one
 rule for the next playback. **Same filter** uses the default upscaler for every
 video. **By resolution** splits at 1920 pixels wide or 1080 pixels high,
 including cropped 1080p films. **By video frame rate** splits at 30 fps using the
 source video cadence. **By folder** matches a Kodi folder and its subfolders,
 which can be useful for 2D animation. The default upscaler covers files outside
 that folder, sources with unknown frame rates and unavailable filters. You can
-edit the same settings in **CB1 Studio → Playback Settings → Upscalers**.
+edit the same settings in **CB1 Studio â†’ Playback Settings â†’ Upscalers**.
 
 With the verified NScale runtime included in the official image, a new profile
 defaults to **CB1 NScale Fast**. Public-source builds without the bundle default
@@ -291,8 +291,8 @@ or display cannot carry BT.2020, playback renders a fresh BT.709 frame. Player
 Process Info shows the accepted gamut, peak and gamma. The output carries no Dolby Vision, HDR10 or HDR10+ metadata.
 
 The independent SDR target offers Reference (100 nits, gamma 2.4), Bright room
-(200 nits, gamma 2.2), or Custom / Projector. Custom peak is 20–500 nits,
-gamma 1.8–2.8 and black floor 0–5 nits below the peak. These are rendering
+(200 nits, gamma 2.2), or Custom / Projector. Custom peak is 20â€“500 nits,
+gamma 1.8â€“2.8 and black floor 0â€“5 nits below the peak. These are rendering
 targets, not measurements of the screen. HDR calibration is preserved separately.
 
 Plain HLG offers native playback, Dolby Vision Rendering and SDR Conversion. The reference
@@ -319,4 +319,4 @@ commit. The Ryzen 5 7430U path at UHD 23.976/24 Hz carries 10 useful bits in a
 
 ## SDR default playback
 
-Native SDR is unchanged and selected by default. For eligible progressive SDR sources, HDR10 Conversion uses the configured HDR10 target (1,000 nits by default), and Dolby Vision Rendering uses a fixed 600-nit TV-led target. A saved SDR-to-HDR expansion profile can optionally shape HDR10 Conversion. Dolby Vision Rendering uses CB1 GPU expansion. The Dolby Vision L1 statistics describe the expanded picture and L3 is neutral. No Dolby Vision metadata is attributed to SDR input. Quick Switch changes only the current playback; availability follows the actual source import, GPU and HDMI sink. Native SDR and its selected video upscaler remain available. 24 fps conversions were qualified on N100 and Ryzen 5 7430U; 4K60 conversion can exceed the N100’s GPU headroom, particularly with on-screen controls.
+Native SDR is unchanged and selected by default. For eligible progressive SDR sources, HDR10 Conversion uses the configured HDR10 target (1,000 nits by default), and Dolby Vision Rendering uses a fixed 600-nit TV-led target. A saved SDR-to-HDR expansion profile can optionally shape HDR10 Conversion. Dolby Vision Rendering uses CB1 GPU expansion. The Dolby Vision L1 statistics describe the expanded picture and L3 is neutral. No Dolby Vision metadata is attributed to SDR input. Quick Switch changes only the current playback; availability follows the actual source import, GPU and HDMI sink. Native SDR and its selected video upscaler remain available. 24 fps conversions were qualified on N100 and Ryzen 5 7430U; 4K60 conversion can exceed the N100â€™s GPU headroom, particularly with on-screen controls.
