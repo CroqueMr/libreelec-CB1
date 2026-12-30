@@ -830,7 +830,7 @@
     "tests/cb1/test_studio_capture_offscreen.cpp": "1ef1cd14d5cb5d298725233c1ba1fb8839a4b942d32928f0b2a23a4318deddee",
     "tests/cb1/test_studio_carrier_worker.py": "c7710346e2c01b3b6dc341d43d244784c2481963dd1e5e0499dd9a1c8dd24746",
     "tests/cb1/test_studio_frame_peak.cjs": "e5511f53a54b546509058be5d6319003d48dddfa5b822ccabcb21f4ff45b80af",
-    "tests/cb1/test_studio_http_contract.py": "5c6dac471cbd0ae938ce67ecd960b33bc1a548cb99bb6bf56266165dcf41330f",
+    "tests/cb1/test_studio_http_contract.py": "344f10fd4c5febcef6485526663cc55f26737a6a06f0ad4cb4b06d1c7363b06c",
     "tests/cb1/test_studio_live_controls.cjs": "bddda5fa019a75e6af51a25bb79a270b7f250594790462d71403e8fa83732ec2",
     "tests/cb1/test_studio_live_edit.py": "0192006022a8ea6f4067af436ace1ad311f007314b2be2ba64cf584b5c9a8123",
     "tests/cb1/test_studio_logs.py": "375a549fc9e4f194149237ac7e3d90146e2d6fc7b4877bd8588fb2f075e28b98",
