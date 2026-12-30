@@ -30,6 +30,6 @@ CB1 circuit versions are defined in the pinned engine and shown in Player Inform
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).

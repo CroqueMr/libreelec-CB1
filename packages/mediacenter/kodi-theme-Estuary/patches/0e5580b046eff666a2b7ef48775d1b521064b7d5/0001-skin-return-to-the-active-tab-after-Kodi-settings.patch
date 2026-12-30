@@ -1,0 +1,86 @@
+From b7638c85d92d3b7dd30885d2f44dbebf135cedd2 Mon Sep 17 00:00:00 2001
+From: CroqueMr <82093548+CroqueMr@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 21:29:56 +0100
+Subject: [PATCH] skin: return to the active tab after Kodi settings
+
+Start on the Player row when entering from the drawer. Focus the active
+ribbon on return, checking the parent group for shared video windows.
+---
+ generate.py     | 16 +++++++++++-----
+ preferences.py  |  7 +++----
+ test_classic.py | 15 +++++++++++++++
+ 3 files changed, 29 insertions(+), 9 deletions(-)
+
+diff --git a/generate.py b/generate.py
+index 468f0c1..7fdee5f 100644
+--- a/generate.py
++++ b/generate.py
+@@ -277,12 +277,18 @@ def build(base, dest):
+         ET.SubElement(timer, "onstart").text = "SetFocus(5104,0,absolute)" if rail == 5104 else "SetFocus(5106)"
+     timer = ET.SubElement(timers, "timer")
+-    ET.SubElement(timer, "name").text = "AbyssRestoreDrawer"
++    ET.SubElement(timer, "name").text = "AbyssRestoreTab"
++    # MyVideoNav shares a window across tabs. Even a hidden ribbon can report
++    # its children as visible, so check the group before focusing its anchor.
++    anchors = {base + 3: f"[Window.IsActive(videos) + Control.IsVisible({base+9})] | "
++                         f"[!Window.IsActive(videos) + Control.IsVisible({base+3})]"
++               for base in sorted(set(cinema.HEADER_IDS.values()))}
++    visible_tabs = " | ".join(anchors.values())
+     start = ("String.IsEqual(Window(Home).Property(Abyss.ReturnSettings),true) + "
+-             "[Window.IsActive(home) | Window.IsActive(videos)] + !System.HasActiveModalDialog")
++             f"!System.HasActiveModalDialog + [{visible_tabs}]")
+     ET.SubElement(timer, "start").text = start
+     ET.SubElement(timer, "stop").text = f"![{start}]"
+-    for menu in sorted(set(cinema.HEADER_IDS.values())):
+-        ET.SubElement(timer, "onstart", condition=f"Control.IsVisible({menu})").text = f"SetFocus({menu})"
+-    ET.SubElement(timer, "onstart").text = "ActivateWindow(1120)"
++    for cid, visible in anchors.items():
++        ET.SubElement(timer, "onstart", condition=visible).text = f"SetFocus({cid})"
++    ET.SubElement(timer, "onstart").text = "ClearProperty(Abyss.ReturnSettings,home)"
+     write(xml, "Timers", ET.tostring(timers, encoding="unicode"))
+     file = xml / "Includes.xml"
+diff --git a/preferences.py b/preferences.py
+index a3764a4..80e80de 100644
+--- a/preferences.py
++++ b/preferences.py
+@@ -271,5 +271,6 @@ def drawer():
+         action = f"ActivateWindow({target})"
+         if target == "playersettings":
+-            action = ["SetProperty(Abyss.ReturnSettings,true,home)", "Dialog.Close(1120)", action]
++            action = ["SetProperty(Abyss.ReturnSettings,true,home)", "Dialog.Close(1120,true)",
++                      action, "SetFocus(8300)"]
+         elif target not in ("1121", "1125", "1128", "shutdownmenu"):
+             action = ["Dialog.Close(1120)", action]
+@@ -287,7 +288,5 @@ def drawer():
+     fade = '<animation effect="fade" time="85">VisibleChange</animation>'
+     return window(32, backdrop + group(fade + body, active), 1120, '<animation effect="fade" time="160">WindowOpen</animation>'
+-                  '<animation effect="slide" start="-45,0" time="210" tween="cubic" easing="out" condition="!Skin.HasSetting(Abyss.Reduce)">WindowOpen</animation>'
+-                  '<onload condition="String.IsEqual(Window(Home).Property(Abyss.ReturnSettings),true)">SetFocus(33)</onload>'
+-                  '<onload>ClearProperty(Abyss.ReturnSettings,home)</onload>')
++                  '<animation effect="slide" start="-45,0" time="210" tween="cubic" easing="out" condition="!Skin.HasSetting(Abyss.Reduce)">WindowOpen</animation>')
+ 
+ 
+diff --git a/test_classic.py b/test_classic.py
+index 76e31c6..d1fbad4 100644
+--- a/test_classic.py
++++ b/test_classic.py
+@@ -44,4 +44,19 @@ class Classic(unittest.TestCase):
+ 
+     def test_settings_back_and_focus_are_separate_from_selection(self):
++        menu = ET.parse(self.skin / "xml/Custom_1120_Abyss.xml")
++        entry = menu.findall(".//control[@id='33']/onclick")
++        self.assertEqual([a.text for a in entry][-2:], ["ActivateWindow(playersettings)", "SetFocus(8300)"])
++        timers = ET.parse(self.skin / "xml/Timers.xml")
++        restore = timers.find(".//timer[name='AbyssRestoreTab']")
++        self.assertIsNotNone(restore)
++        actions = [a.text for a in restore.findall("onstart")]
++        self.assertIn("SetFocus(8103)", actions)
++        self.assertIn("SetFocus(8703)", actions)
++        for action in restore.findall("onstart[@condition]"):
++            anchor = int(action.text.removeprefix("SetFocus(").removesuffix(")"))
++            self.assertIn(f"Window.IsActive(videos) + Control.IsVisible({anchor + 6})",
++                          action.get("condition"))
++        self.assertNotIn("ActivateWindow(1120)", actions)
++        self.assertEqual(actions[-1], "ClearProperty(Abyss.ReturnSettings,home)")
+         doc = ET.parse(self.skin / "xml/SettingsCategory.xml")
+         tab = doc.find(".//control[@id='10']")

@@ -34,7 +34,7 @@ class ReleaseTests(unittest.TestCase):
         release = json.loads((ROOT / "config/cb1-versions.json").read_text())["Release"]
         version = release["version"]
         image = "LibreELEC-x86_64-13.0-" + version
-        self.assertEqual(result, [version, version, "Community & CroqueMr", "yes", image])
+        self.assertEqual(result, [version, version, "CroqueMr", "yes", image])
         self.assertEqual(release["tag"], version.removeprefix("CB1-"))
         self.assertEqual(release["image"], image)
         for device, override, expected in (
@@ -49,14 +49,14 @@ class ReleaseTests(unittest.TestCase):
                     ["bash", "-c", script, "image-name", device, override], text=True), expected)
 
 
-    def test_community_builder_label_and_official_override(self):
+    def test_cb1_builder_label_and_official_override(self):
         defaults = (ROOT / "projects/Generic/options").read_text().split(
             '################################################################################', 1)[0]
         image = (ROOT / "scripts/image").read_text()
         start = image.index('[ "${BUILDER_NAME,,}" = "official" ]')
         policy = image[start:image.index('if [ -n "${CUSTOM_VERSION}" ]; then', start)]
         for official, name, expected in (
-            ("no", "", "Community & CroqueMr"),
+            ("no", "", "CroqueMr"),
             ("no", "Custom Builder", "Custom Builder"),
             ("yes", "", "official"),
         ):
