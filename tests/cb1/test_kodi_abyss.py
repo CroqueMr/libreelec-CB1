@@ -1015,6 +1015,46 @@ class AbyssTests(unittest.TestCase):
                     self.assertEqual(len(body.findall("focusedlayout")), 1)
                     self.assertEqual(len(body.findall("itemlayout")), 1)
                 continue
+            if file.stem in ("MyPVRChannels", "MyPVRRecordings", "MyPVRTimers", "MyPVRSearch"):
+                for tag in ("defaultcontrol", "menucontrol"):
+                    self.assertEqual(root.findtext(tag), themed.findtext(tag), file.name)
+                self.assertIsNotNone(themed.find(".//include[.='AbyssNativePVRSideBar']"))
+                for cid in ("29", "30"):
+                    self.assertIsNotNone(themed.find(f".//control[@id='{cid}']"))
+                views = ["50", "51"] if file.stem in ("MyPVRChannels", "MyPVRRecordings") else ["50"]
+                self.assertEqual(themed.findtext("views").split(","), views)
+                for cid in views:
+                    view, = themed.findall(f".//control[@id='{cid}']")
+                    self.assertEqual(view.get("type"), "list" if cid == "50" else "panel")
+                    self.assertEqual(view.findtext("onleft"), "9000")
+                    self.assertEqual(view.findtext("onup"), "8370")
+                    self.assertEqual(len(view.findall("itemlayout")), len(view.findall("focusedlayout")))
+                    self.assertIsNotNone(view.find("itemlayout"))
+                continue
+            if file.stem == "MyWeather":
+                self.assertIsNotNone(themed.find(".//include[.='AbyssTabs16']"))
+                self.assertIsNotNone(themed.find(".//onclick[.='Weather.Refresh']"))
+                for cid in ("15100", "15200", "70000"):
+                    view, = themed.findall(f".//control[@id='{cid}']")
+                    self.assertEqual(view.findtext("onback"), "8370")
+                    self.assertIsNotNone(view.find("content/item"))
+                continue
+            if file.stem == "DialogPVRChannelGuide":
+                self.assertEqual(themed.findtext("defaultcontrol"), root.findtext("defaultcontrol"))
+                self.assertEqual(themed.findtext(".//control[@id='11']/pagecontrol"), "60")
+                for cid in ("2", "60"):
+                    self.assertIsNotNone(themed.find(f".//control[@id='{cid}']"))
+                continue
+            if file.stem in ("DialogPVRInfo", "DialogAddonInfo"):
+                self.assertEqual(themed.findtext("defaultcontrol"), root.findtext("defaultcontrol"))
+                for key in ("id", "control_id"):
+                    query = f".//param[@name='{key}']"
+                    self.assertCountEqual([e.get("value") for e in themed.findall(query)],
+                                          [e.get("value") for e in root.findall(query)])
+                for item in root.findall(".//control[@id]"):
+                    ctrl, = themed.findall(f".//control[@id='{item.get('id')}']")
+                    self.assertEqual(list(contract(item)), list(contract(ctrl)), file.name)
+                continue
             verify_header(file.stem, themed)
             if file.stem in ("MyFavourites", "AddonBrowser"):
                 base = 8100 if file.stem == "MyFavourites" else 8500
@@ -1043,6 +1083,15 @@ class AbyssTests(unittest.TestCase):
                         link = themed.find(f".//control[@id='9000']/{direction}")
                         self.assertEqual(link.text, "8320")
                         link.text = root.findtext(f".//control[@id='9000']/{direction}")
+            if file.stem == "AddonBrowser":
+                drawer = ".//control[@id='9000']"
+                self.assertEqual(list(contract(root.find(drawer))), list(contract(themed.find(drawer))), file.name)
+                self.assertEqual(themed.findtext("views"), "50,52")
+                for cid in ("50", "52"):
+                    view, = themed.findall(f".//control[@id='{cid}']")
+                    self.assertEqual(view.findtext("onleft"), "9000")
+                    self.assertEqual(view.findtext("onup"), "8370")
+                continue
             if file.stem == "DialogContextMenu":
                 header = themed.find("./controls/control[@type='group']")
                 decorations = header.findall("./control[@type='label']")
