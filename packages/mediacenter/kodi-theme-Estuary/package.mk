@@ -3,11 +3,11 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kodi-theme-Estuary"
-PKG_VERSION="244fce0dc2985bfa2be4bb74d8cdb1aa13448525"
+PKG_VERSION="e678088e93b69440e2dda9a4f91997e5e5d49b8c"
 PKG_LICENSE="GPL-2.0-only AND CC-BY-SA-4.0 AND ISC AND MIT AND OFL-1.1"
 PKG_SITE="https://github.com/CroqueMr/CB1-Abyss-Skin"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_SHA256="4e580e60b1cdde530d47fdc193ffcbc5d6d14675a715b1b98c585e40cef78f12"
+PKG_SHA256="53ba01dc08a3c57175531dfb79fd54824d384f2b7f0026658a293c487daebadf"
 PKG_SOURCE_DIR="CB1-Abyss-Skin-${PKG_VERSION}"
 PKG_DEPENDS_TARGET="kodi"
 PKG_DEPENDS_UNPACK="kodi"

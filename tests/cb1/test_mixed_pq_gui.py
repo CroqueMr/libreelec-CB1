@@ -78,7 +78,7 @@ struct Window {
   // Valid native wrapping is the external boundary; retain the shipped direct/RGB selection.
   bool m_hdr10plusGraded=false,m_hdr10plusCurveSource=false;bool allowPacked=fullGUI||subtitlesOnly,m_hdr10=false,m_directUsable=true,m_scanout=true,m_direct=false,m_prepared=false,hdr10plus=false;
   int m_effectiveMode=mode,m_renderer=0,hdrSession=0;int*m_hdr10Session=&hdrSession;
-  struct{int frame=0;}bl;struct{double pts=0;}base;double elPts=0;
+  struct{int frame=0;}bl;struct{double pts=0;}base;const double ptsSeconds=base.pts,elPts=ptsSeconds;
   struct{int x=0,y=0,width=8,height=6,target_width=8,target_height=6;}geometry;
   const void* curve=nullptr;
   auto dvbridge_render_hdr10plus_rgb_curve=[](auto...){assert(false);return false;};

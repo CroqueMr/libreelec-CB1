@@ -26,6 +26,7 @@ class SDRDirectIntegration(unittest.TestCase):
         snapshot = snapshot.replace('#ifdef CB1_HAS_HDR10_AI', '#if 1')
         cls = 'struct Picture;\nusing VideoPicture = Picture;\nclass CDVBridgeGLES\n'+body(header,'class CDVBridgeGLES\n').replace('private:', 'public:')+';'
         signatures = (
+            'double EnginePtsSeconds(const CDVBridgeGLES::Layer& base)',
             re.search(r'CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame\([^)]*\)', renderer).group(),
             'void CDVBridgeGLES::ApplyOverlayVisibility(dvbridge_mode mode)',
             'void CDVBridgeGLES::BeginStudioPeak(double pts, bool source)',
@@ -152,7 +153,7 @@ struct Renderer {
  void Failure(const char*){}
  FrameStatus prepare(Layer base,Metadata metadata,bool allowPacked=true){
   const Layer*enhancement=nullptr;Geometry geometry;dvbridge_policy policy{};policy.mode=DVBRIDGE_MODE_SDR;
-  dvbridge_gl_frame bl{},el{};double elPts=base.pts;FrameStatus result=FrameStatus::Failed;
+  dvbridge_gl_frame bl{},el{};const double ptsSeconds=base.pts,elPts=ptsSeconds;FrameStatus result=FrameStatus::Failed;
   std::string sdrAudit;const void* dtm=nullptr;
   { BRANCH
   return result;

@@ -90,7 +90,17 @@ class KodiSkinPackage(unittest.TestCase):
                                 '<control type="button"><visible>Skin.HasSetting(touchmode)</visible>'
                                 '<texturefocus/></control>'
                                 '</control></include></includes>',
-                    "MyVideoNav": '<window><views>50,51</views><controls><control><include>View_50_List</include>'
+                    "MyFavourites": '<window><views>50</views><controls><control>'
+                                    '<include content="AbyssNativeTopBar"/></control>'
+                                    '<control><visible>Integer.IsEqual(Container.NumItems,0)</visible>'
+                                    '<include content="AbyssNativeTopBar"/><control type="textbox"><bottom>0</bottom>'
+                                    '</control></control></controls></window>',
+                    "AddonBrowser": '<window><views>50,52,55</views><controls>'
+                                    '<include>AbyssNativeDefaultBackground</include><control>'
+                                    '<include content="AbyssNativeTopBar"/><control><include>AbyssNativeMediaMenuCommon</include>'
+                                    '<control id="9000"/></control><control><include content="LeftAlignedInfo"/></control>'
+                                    '</control></controls></window>',
+                    "MyVideoNav": '<window><views>50,51</views><controls><control><include content="TopBar"/><include>View_50_List</include>'
                                   '<include>View_51_Poster</include><control><include>MediaMenuCommon</include>'
                                   '<control id="9000"><top>0</top></control></control></control></controls></window>',
                     "MusicVisualisation": '<window><controls><control><bottom>0</bottom><height>300</height>'
