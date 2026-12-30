@@ -698,10 +698,39 @@ class AbyssTests(unittest.TestCase):
             self.assertEqual({"playcount": ("lessthan", ["1"]), "season": ("greaterthan", ["0"])},
                              {r["field"]: (r["operator"], r["value"]) for r in xsp["rules"]["and"]})
 
+    def test_library_motion_keeps_both_view_buttons_live(self):
+        for name in ("Custom_1126_Shows", "MyVideoNav"):
+            doc = ET.parse(self.skin / f"xml/{name}.xml")
+            wrapper, = doc.findall(".//postermotion/..")
+            self.assertIsNone(wrapper.find("visible"))
+            enabled = wrapper.findtext("postermotion")
+            self.assertIn("!Skin.HasSetting(Abyss.Reduce)", enabled)
+            self.assertIn("Control.HasFocus(8372)", enabled)
+            self.assertIsNotNone(wrapper.find("control[@id='51']"))
+            self.assertIsNone(wrapper.find(".//control[@id='8372']"))
+            button, = doc.findall(".//control[@id='8372']")
+            actions = {a.get("condition"): a.text for a in button.findall("onclick")}
+            if name == "MyVideoNav":
+                self.assertIn("Container.Content(movies) | Container.Content(tvshows)", enabled)
+                self.assertIsNotNone(wrapper.find("control[@id='50']"))
+                for a, b in ((50, 51), (51, 50)):
+                    self.assertEqual(f"Container.SetViewMode({b})", actions[f"Control.IsVisible({a})"])
+            else:
+                rows = wrapper.findtext("posterrows")
+                self.assertEqual("SetProperty(Abyss.Rows,1)", actions["!" + rows])
+                self.assertEqual("ClearProperty(Abyss.Rows)", actions[rows])
+                self.assertIn("videodb://tvshows/titles/", doc.findtext(".//control[@id='8370']/onclick"))
+
     def test_shows_tab_uses_the_same_hero_and_opens_info_before_seasons(self):
         panel = ET.parse(self.skin / "xml/Custom_1126_Shows.xml").find(".//control[@id='51']")
         native = ET.parse(self.skin / "xml/MyVideoNav.xml").find(".//control[@id='51']")
         for layout in ("itemlayout", "focusedlayout"):
+            grid, table = panel.findall(layout)
+            rows = "String.IsEqual(Window.Property(Abyss.Rows),1)"
+            self.assertEqual("!" + rows, grid.attrib.pop("condition"))
+            self.assertEqual(rows, table.get("condition"))
+            self.assertEqual(panel.findtext("width"), table.get("width"))
+            self.assertEqual("90", table.get("height"))
             for source in (native, panel):
                 ET.indent(source.find(layout), space="")
             self.assertEqual(ET.tostring(native.find(layout)).strip(), ET.tostring(panel.find(layout)).strip())
