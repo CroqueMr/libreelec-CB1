@@ -703,9 +703,10 @@ class AbyssTests(unittest.TestCase):
         panel = ET.parse(self.skin / "xml/Custom_1126_Shows.xml").find(".//control[@id='51']")
         native = ET.parse(self.skin / "xml/MyVideoNav.xml").find(".//control[@id='51']")
         for layout in ("itemlayout", "focusedlayout"):
-            for source in (native, panel):
-                ET.indent(source.find(layout), space="")
-            self.assertEqual(ET.tostring(native.find(layout)).strip(), ET.tostring(panel.find(layout)).strip())
+            default, = (node for node in native.findall(layout) if not node.get("condition"))
+            for node in (default, panel.find(layout)):
+                ET.indent(node, space="")
+            self.assertEqual(ET.tostring(default).strip(), ET.tostring(panel.find(layout)).strip())
         self.assertEqual("Action(Info)", panel.findtext("onclick"))
         self.assertEqual("videodb://tvshows/titles/", panel.findtext("content"))
         self.assertEqual("never", panel.find("content").get("browse"))
@@ -998,6 +999,22 @@ class AbyssTests(unittest.TestCase):
             if root.tag != "window" or file.stem in rebuilt:
                 continue
             themed = ET.parse(self.skin / "xml" / file.name).getroot()
+            if file.stem in ("MyPics", "MyGames", "MyPrograms", "MyMusicNav"):
+                # The content and ribbon are rebuilt. The native drawer, view
+                # IDs and all of Kodi's own menu actions must survive unchanged.
+                for tag in ("defaultcontrol", "menucontrol", "views"):
+                    self.assertEqual(root.findtext(tag), themed.findtext(tag), file.name)
+                drawer = ".//control[@id='9000']"
+                self.assertEqual(list(contract(root.find(drawer))), list(contract(themed.find(drawer))), file.name)
+                self.assertIsNotNone(themed.find(".//control[@id='8109']//control[@id='8101']"))
+                for view, kind in ((50, "list"), (52, "panel")):
+                    body, = themed.findall(f".//control[@id='{view}']")
+                    self.assertEqual(body.get("type"), kind)
+                    self.assertEqual(body.findtext("onleft"), "9000")
+                    self.assertEqual(body.findtext("onup"), "8373")
+                    self.assertEqual(len(body.findall("focusedlayout")), 1)
+                    self.assertEqual(len(body.findall("itemlayout")), 1)
+                continue
             verify_header(file.stem, themed)
             if file.stem in ("MyFavourites", "AddonBrowser"):
                 base = 8100 if file.stem == "MyFavourites" else 8500
@@ -1417,7 +1434,10 @@ class AbyssTests(unittest.TestCase):
             glass = runpy.run_path(str(self.skin / "glass.py"))
         gui, kodi = modules["xbmcgui"], modules["xbmc"]
         gui.getCurrentWindowDialogId.return_value = glass["NO_DIALOG"]
-        gui.getCurrentWindowId.side_effect = [glass["VIDEOS"], glass["VIDEOS"], 10002, glass["SHOWS"],
+        for window in (10001, 10002, 10502, 10821):
+            self.assertEqual(glass["HEADERS"][window], (8100,))
+            self.assertEqual(glass["SURFACES"][window], "Abyss.LibraryGlass")
+        gui.getCurrentWindowId.side_effect = [glass["VIDEOS"], glass["VIDEOS"], 10004, glass["SHOWS"],
                                               glass["VIDEOS"], glass["SHOWS"], glass["SHOWS"]]
         kodi.getSkinDir.return_value = "skin.abyss"
         kodi.getCondVisibility.return_value = False
@@ -1788,7 +1808,10 @@ class AbyssTests(unittest.TestCase):
         view = lists[0]
         self.assertEqual("list", view.get("type"))
         for kind in ("itemlayout", "focusedlayout"):
-            movie, generic = view.findall(kind)
+            *media, movie, generic = view.findall(kind)
+            paths = ("sources://video/", "videodb://movies/sets/", "videodb://musicvideos/titles/")
+            self.assertCountEqual([node.get("condition") for node in media],
+                                  [f"String.IsEqual(Container.FolderPath,{path})" for path in paths])
             self.assertEqual("[Container.Content(movies) | Container.Content(tvshows)]", movie.get("condition"))
             self.assertEqual(9 * int(movie.get("height")), int(view.findtext("height")))
             self.assertIsNone(generic.get("condition"))
@@ -1978,6 +2001,10 @@ class AbyssTests(unittest.TestCase):
 
         kodi.getCondVisibility.side_effect = None
         kodi.getCondVisibility.return_value = True
+        kodi.getInfoLabel.return_value = "sources://video/"
+        remove()
+        kodi.executeJSONRPC.assert_not_called()
+        kodi.executebuiltin.assert_not_called()
         kodi.getInfoLabel.return_value = "videodb://tvshows/titles/"
         kodi.executeJSONRPC.return_value = '{"result":true}'
         kodi.executebuiltin.side_effect = RuntimeError("cancelled")
