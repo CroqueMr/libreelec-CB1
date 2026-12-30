@@ -218,7 +218,7 @@ constexpr auto HDR10_DEEP_COLOR="DVBRIDGE_HDR10_DEEP_COLOR";
 struct Connector {
   bool guard=false, packedHDR10=false, deepColor=true;
   std::string type="HDMI-A";
-  uint64_t current=8, hdr10Guard=0, sdrFormat=0;
+  uint64_t current=8, maximum=16, hdr10Guard=0, sdrFormat=0;
   std::string GetType() const { return type; }
   bool SupportsProperty(const char* name) const { return std::string(name)!=HDR10_DEEP_COLOR || deepColor; }
   std::optional<uint64_t> GetPropertyValue(std::string s) const
@@ -235,7 +235,7 @@ struct Connector {
     return {};
   }
   std::optional<std::pair<uint64_t,uint64_t>> GetRangePropertyLimits(const char*) const
-  { return std::pair<uint64_t,uint64_t>{8,16}; }
+  { return std::pair<uint64_t,uint64_t>{8,maximum}; }
 };
 struct DRM { Connector c; Connector* GetConnector() { return &c; } };
 struct Snapshot {
@@ -249,7 +249,9 @@ struct Snapshot {
   }
 };
 struct Win {
-  DRM drm; DRM* m_DRM=&drm; Snapshot m_cb1ConnectorState,m_dvState;
+  DRM drm; DRM* m_DRM=&drm; Snapshot m_cb1ConnectorState,m_dvState,m_guiDolbyState;
+  struct { uint32_t connector=1; uint64_t edid=2; } m_guiOutputDisplay;
+  std::pair<uint32_t,uint64_t> GuiConnectorEpoch() const { return {1,2}; }
   int m_maxBpc=0; bool m_maxBpcFallback=false; uint64_t m_hdr10MaxBpc=0;
   bool m_hdr10Y44412Capable=false;
   bool SupportsNativeHDR10Format(unsigned selection) const {assert(selection==4);return false;}
@@ -264,6 +266,29 @@ struct Win {
   }
 };
 int main() {
+  // An 8-bit TV-led menu must not limit the next movie to its carrier depth.
+  Win menu;
+  menu.m_guiDolbyState.before=12;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==12);
+  menu.m_maxBpc=1;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  menu.m_maxBpc=0; menu.drm.c.maximum=8;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  menu.drm.c.maximum=16; menu.m_guiOutputDisplay.edid++;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  menu.m_guiOutputDisplay.edid--; menu.m_guiOutputDisplay.connector++;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  menu.m_guiOutputDisplay.connector--; menu.m_dvState.before=10;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==10);
+  menu.m_dvState.before.reset(); menu.m_guiDolbyState.wasWide=true;
+  menu.m_cb1ConnectorState.before=8;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  // A deep-colour menu must not upgrade a genuinely limited link either.
+  menu.m_guiDolbyState={8,false}; menu.drm.c.current=10;
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==8);
+  menu.m_guiDolbyState.before.reset();
+  menu.RefreshHDR10LinkDepth(); assert(menu.m_hdr10MaxBpc==10);
+
   Win w;
   w.m_cb1ConnectorState.before=8; w.m_maxBpc=2;
   w.RefreshHDR10LinkDepth(); assert(w.m_hdr10MaxBpc==10);
