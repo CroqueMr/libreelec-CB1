@@ -7,7 +7,7 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | R3.0.0 build | CB1-R3.0.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | 22.0 RC2 with the pinned source revision in [cb1-versions.json](../../config/cb1-versions.json) |
-| CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/9c3eaaff65b38267a6f55a30b0926133eca7d0d7) |
+| CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/9a3454201efb9a72f41a8c8c6e1a6f5f18e5c281) |
 | Omniphony | [0.8.0](https://github.com/CroqueMr/Omniphony/tree/38cf64c006c83c73f6fcf583000b6fdfcb02f280) |
 | Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/d1e6168ce87127adc756a0ab5e5edf938fb36b50) with the native CB1 layer |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
@@ -24,7 +24,7 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
 Dolby Vision LLDV Reference and HDR10 LLDV Reference both use circuit version 2.0.
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/9c3eaaff65b38267a6f55a30b0926133eca7d0d7/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/9a3454201efb9a72f41a8c8c6e1a6f5f18e5c281/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 
