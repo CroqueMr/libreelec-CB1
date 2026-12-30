@@ -24,6 +24,10 @@ def remove_parent():
     if not xbmc.getCondVisibility(condition):
         return
     path = xbmc.getInfoLabel("Container.FolderPath")
+    # Sources reload after device discovery. A second refresh can put the
+    # parent back under the cursor after the user has already moved.
+    if path == "sources://video/":
+        return
     setting = "filelists.showparentdiritems"
 
     def show(value):
