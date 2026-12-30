@@ -46,7 +46,7 @@ A **circuit** determines how CB1 plays a film on your display. Here are three wa
 
 **Blu-ray and UHD Blu-ray** playback includes original HDMV and BD-J menus, chapters, extras, audio tracks and subtitles. [Blu-ray 3D](docs/cb1/3D.md) is available on supported setups.
 
-[R3.0.0 changelog](docs/cb1/RELEASE-R3.0.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Studio](#cb1-studio) · [CB1 Remote](#cb1-remote)
+[R3.0.0 changelog](docs/cb1/RELEASE-R3.0.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Remote](#cb1-remote) · [CB1 Studio](#cb1-studio)
 
 <details>
 <summary>Explore video formats, conversions and upscaling</summary>
@@ -104,6 +104,20 @@ Choose **Ink**, **Slate**, **Altair**, **Frost** or **Boreal** in Kodi under **S
 
 [CB1 Abyss Skin for Kodi](https://github.com/CroqueMr/CB1-Abyss-Skin) shares the five themes with LibreELEC × CB1. The built-in edition adds player controls for CB1 and [Omniphony](https://github.com/CroqueMr/Omniphony).
 
+## CB1 Remote
+
+In Kodi, go to **Settings → Player → CB1 Studio & Remote** and enable **Activate CB1 Studio & Remote**. On your phone, open the **CB1 Remote** address shown there.
+
+Resume a film or episode from **Continue watching**, search your library or browse a series by season. Pause, seek, skip chapters and select audio tracks or subtitles. You can also open Player Info, Signal Analyzer, Omniphony and Quick Switch on the TV.
+
+**LG TV control over IP** – Pair a compatible LG webOS TV in **CB1 Remote → Settings → Control an LG TV**. From your phone, adjust the TV volume, switch HDMI inputs and change the picture settings available in the active mode. You can also have Kodi wake the TV and switch to its HDMI input.
+
+<p align="center">
+  <img src="docs/cb1/images/r3/mobile-tour.webp" width="100%" alt="CB1 Remote playing 1917, library search with Continue watching, and the option to resume Blade Runner 2049. CB1 Studio shows a dynamic tone curve and room measurements.">
+  <br>
+  <sub>CB1 Remote · Playback, search and resume &nbsp; | &nbsp; CB1 Studio · Tone mapping and room measurements</sub>
+</p>
+
 ## CB1 Studio
 
 Open CB1 Studio in a browser on your local network. The film stays on the TV while you adjust the picture or set up your headphones, speakers and room correction.
@@ -147,18 +161,6 @@ Try **Quick Switch → Omniphony** for the current film. Choose **Use this audio
   <img src="docs/cb1/images/r3/omniphony-room-ink.jpg" width="48%" alt="Omniphony Room correction in CB1 Studio showing the 3D decay plot for the front left speaker from 20 to 300 Hz.">
   <br>
   <sub>Omniphony in CB1 Studio · 3D scene and speaker levels (left) · Room correction and 3D decay (right)</sub>
-</p>
-
-## CB1 Remote
-
-Open the **CB1 Remote** address from the same Kodi settings page on your phone. Resume a film or episode from **Continue watching**, search your library or browse a series by season. Pause, seek, skip chapters and select audio tracks or subtitles. You can also open Player Info, Signal Analyzer, Omniphony and Quick Switch on the TV.
-
-**LG TV control over IP** – Pair a compatible LG webOS TV in **CB1 Remote → Settings → Control an LG TV**. From your phone, adjust the TV volume, switch HDMI inputs and change the picture settings available in the active mode. You can also have Kodi wake the TV and switch to its HDMI input.
-
-<p align="center">
-  <img src="docs/cb1/images/r3/mobile-tour.webp" width="100%" alt="CB1 Remote playing 1917, library search with Continue watching, and the option to resume Blade Runner 2049. CB1 Studio shows a dynamic tone curve and room measurements.">
-  <br>
-  <sub>CB1 Remote · Playback, search and resume &nbsp; | &nbsp; CB1 Studio · Tone mapping and room measurements</sub>
 </p>
 
 ## Getting started
