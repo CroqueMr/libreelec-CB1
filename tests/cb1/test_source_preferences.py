@@ -39,6 +39,9 @@ class SourcePreferencesTests(unittest.TestCase):
                        menu.index('  const auto choiceSetting=')]
         apply = body(menu, "auto applyChoice =")
         selection = apply[:apply.index('      const auto currentSource =')].lstrip('{')
+        # This fixture uses a configured display. The menu test covers the keypad.
+        selection += apply[apply.index('      int method = choice.method;'):
+                           apply.index('      if (settingsMenu && circuit == CurveCircuit::DvToHdr10Calibrated')]
         writes = apply[apply.index('      bool reprime = false;'):apply.index('      if (settingsMenu) settings->Save();')]
         shared = source[source.index('bool ApplyLivePlaybackChoice('):source.index('void ReprimePlaybackChoice()')]
         program = r'''

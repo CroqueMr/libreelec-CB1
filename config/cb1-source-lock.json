@@ -820,7 +820,7 @@
     "tests/cb1/test_shader_upscaler_sdr10.py": "9d07e1c723ea509c13cf6ed73adeda94977784a8d0e77006749979bf0db313e0",
     "tests/cb1/test_software_dv_import.py": "d4bff148afc783501c05fc3a6d55e06c4ff91a85acabb985495f4ec86145e7e0",
     "tests/cb1/test_source_chroma.py": "7696faf8d16e9b436af2320afb9082086c3671429cbe62debe7ae945843d0c64",
-    "tests/cb1/test_source_preferences.py": "695437aa45796ae182f3b750950a3567b8bb037cd4548b15eabb88af95b11bc4",
+    "tests/cb1/test_source_preferences.py": "ddddd69d13db1d118d6ea8067af6a9919369de2e0092c33443e6bd7bfe787f34",
     "tests/cb1/test_splash_handoff.py": "fee2a0093db3f9ca1222056059a39fdd45b27b0c235554cf228be4374931b8ea",
     "tests/cb1/test_stable_video_settings.py": "b787edd8af1f284e8fcb2ff9ccf2348a9673f36bc3540ae6b7ad389b450f9297",
     "tests/cb1/test_stage.py": "7560c3307ac935d22291e3eee525d18add71853a81618dabf3adbda264c884d0",
