@@ -202,7 +202,25 @@ def back_to_sidebar(source):
     source.write_text(code, encoding="utf-8")
 
 
+def build_source(skins):
+    # Both the fallback layout and Abyss use the add-on's About page.
+    language = skins.parent / "language"
+    title = "Source code for the custom LibreELEC × CB1 build"
+    for locale, translation in (("en_gb", ""), ("fr_fr", "Code source de la version personnalisée LibreELEC × CB1")):
+        catalog = language / f"resource.language.{locale}" / "strings.po"
+        if catalog.is_file() and 'msgctxt "#611"' not in catalog.read_text(encoding="utf-8"):
+            with catalog.open("a", encoding="utf-8") as file:
+                file.write(f'\nmsgctxt "#611"\nmsgid "{title}"\nmsgstr "{translation}"\n')
+
+    source = skins / "Default/1080i/service-LibreELEC-Settings-mainWindow.xml"
+    doc = ET.parse(source)
+    footer = doc.find(".//control[@id='1900']/control[@type='textbox'][top='670']")
+    set_fields(footer, label="[B]$ADDON[service.libreelec.settings 611][/B][CR]https://github.com/CroqueMr/libreelec-CB1")
+    doc.write(source, encoding="utf-8", xml_declaration=True)
+
+
 def install(skins):
+    build_source(skins)
     back_to_sidebar(skins.parent / "lib/oeWindows.py")
     target = skins / "skin.abyss"
     (target / "xml").mkdir(exist_ok=True, parents=True)

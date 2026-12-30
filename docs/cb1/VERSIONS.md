@@ -9,7 +9,7 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | Kodi | 22.0 RC2 with the pinned source revision in [cb1-versions.json](../../config/cb1-versions.json) |
 | CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/9a3454201efb9a72f41a8c8c6e1a6f5f18e5c281) |
 | Omniphony | [0.8.0](https://github.com/CroqueMr/Omniphony/tree/38cf64c006c83c73f6fcf583000b6fdfcb02f280) |
-| Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/0e23006f99f7c87a9fc0666e87ad480ef937811f) with the native CB1 layer |
+| Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/e3e3e894be78fdf5bc2eef9e55d102d5bb1d91c2) with the native CB1 layer |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
@@ -30,6 +30,6 @@ CB1 circuit versions are defined in the pinned engine and shown in Player Inform
 
 Exact version and revision metadata is in [cb1-versions.json](../../config/cb1-versions.json), with integration/staging receipts in [cb1-source-lock.json](../../config/cb1-source-lock.json). The native package recipes are the authority for the archives and hashes actually selected by the build. [Build instructions](BUILD.md).
 
-The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `Community & CroqueMr`.
+The x86-64 release files are named `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. Internal platform identity remains `Generic.x86_64` for updates. Builder: `CroqueMr`.
 
 AMD HDMI 3D changes are part of the matched Linux/Kodi sources, not a separate CB1 circuit. [3D support](3D.md).
