@@ -1124,6 +1124,10 @@ class AbyssTests(unittest.TestCase):
             name = variant.get("name")
             if name.startswith("AbyssNative"):
                 verify_header(name[len("AbyssNative"):], variant)
+                if name == "AbyssNativePVRSideBar":
+                    shortcuts = variant.find(".//control[@id='6056']")
+                    self.assertEqual(shortcuts.findtext("onback"), "50")
+                    shortcuts.remove(shortcuts.find("onback"))
                 if name == "AbyssNativeFileManagerPanel":
                     up = variant.find("definition/control/onup")
                     self.assertEqual(up.text, "8320")
