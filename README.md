@@ -11,7 +11,7 @@ Our goal is **the most faithful video output possible**. We modified the graphic
 
 On compatible hardware, CB1 supports **HDR10+** and **Dolby Vision** out of the box, including **Profile 7 FEL** playback and both **TV-led** and **player-led (LLDV)** output.
 
-With [CB1 Remote](#cb1-remote), you can browse your library and control playback from your phone.
+With [CB1 Remote](#cb1-remote), you can browse your library and control both Kodi and a compatible LG webOS TV from your phone.
 
 For more control, open [CB1 Studio](#cb1-studio) in a browser while the film plays. Fine-tune dynamic tone mapping for your TV or projector. [Omniphony](https://github.com/mgth/Omniphony), created by [Mathieu Grenet](https://github.com/mgth), brings binaural audio to headphones and room correction to speakers.
 
@@ -115,9 +115,10 @@ Resume a film or episode from **Continue watching**, search your library or brow
 **LG TV control over IP** – Pair a compatible LG webOS TV in **CB1 Remote → Settings → Control an LG TV**. From your phone, adjust the TV volume, switch HDMI inputs and change the picture settings available in the active mode. You can also have Kodi wake the TV and switch to its HDMI input.
 
 <p align="center">
-  <img src="docs/cb1/images/r3/mobile-tour.webp" width="100%" alt="CB1 Remote playing 1917, library search with Continue watching, and the option to resume Blade Runner 2049. CB1 Studio shows a dynamic tone curve and room measurements.">
+  <a href="docs/cb1/images/r3/phone-lg-tv.webp"><img src="docs/cb1/images/r3/phone-lg-tv.webp" width="16%" alt="CB1 Remote controlling an LG OLED G5, with HDMI input, picture mode, OLED pixel brightness and contrast."></a>
+  <img src="docs/cb1/images/r3/mobile-tour.webp" width="82.6%" alt="CB1 Remote playing 1917, library search with Continue watching, and the option to resume Blade Runner 2049. CB1 Studio shows a dynamic tone curve and room measurements.">
   <br>
-  <sub>CB1 Remote · Playback, search and resume &nbsp; | &nbsp; CB1 Studio · Tone mapping and room measurements</sub>
+  <sub>CB1 Remote · LG TV controls, playback, search and resume &nbsp; | &nbsp; CB1 Studio · Tone mapping and room measurements</sub>
 </p>
 
 ## CB1 Studio
