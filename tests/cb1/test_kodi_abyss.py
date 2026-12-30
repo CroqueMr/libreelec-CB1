@@ -398,6 +398,28 @@ class AbyssTests(unittest.TestCase):
             self.assertIsNotNone(panel.find(f".//control[label='[B]{name}[/B]']"))
         self.assertTrue((self.skin/"media/abyss/demo-ring.png").is_file())
 
+    def test_palette_reload_restores_the_appearance_entry_only_from_the_drawer(self):
+        drawer = ET.parse(self.skin / "xml/Custom_1120_Abyss.xml")
+        entry = drawer.find(".//control[onclick='ActivateWindow(1125)']").get("id")
+        hooks = Path(__file__).resolve().parents[2] / "packages/mediacenter/kodi-theme-Estuary/theme_hooks.py"
+        for appearance, drawer_open in ((False, False), (True, False), (True, True)):
+            with self.subTest(appearance=appearance, drawer=drawer_open):
+                xbmc, gui = Mock(), Mock()
+                gui.Dialog.return_value.select.return_value = 1
+                xbmc.getCondVisibility.side_effect = (appearance, drawer_open)
+                xbmc.Monitor.return_value.waitForAbort.return_value = False
+                xbmc.getInfoLabel.return_value = "Vert"
+                rpc = Mock(side_effect=[{"value": 1}, True])
+                runpy.run_path(str(hooks), {"xbmc": xbmc, "xbmcgui": gui, "rpc": rpc})["choose_theme"]()
+                actions = [c.args[0] for c in xbmc.executebuiltin.call_args_list]
+                if drawer_open:
+                    self.assertEqual(actions[-3:], ["ActivateWindow(1120)", f"SetFocus({entry})",
+                                                    "ActivateWindow(1125)"])
+                elif appearance:
+                    self.assertEqual(actions, ["Dialog.Close(1125,true)", "ActivateWindow(1125)"])
+                else:
+                    self.assertEqual(actions, [])
+
     def test_power_popup_replaces_drawer_and_keeps_native_actions(self):
         before, after = [ET.parse(root / "xml/DialogButtonMenu.xml") for root in (self.base, self.skin)]
         self.assertEqual([x.text for x in before.findall(".//item/visible")],

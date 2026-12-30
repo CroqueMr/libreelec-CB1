@@ -31,6 +31,13 @@ makeinstall_target() {
   CB1_ABYSS_SOURCE="${PKG_BUILD}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
     "${INSTALL}/usr/share/kodi/addons/skin.estuary" \
     "${INSTALL}/usr/share/kodi/addons/skin.abyss"
+  # A Player Info add-on can cover media/cb1 with its own dialog resources.
+  if [ "${PROJECT}" = "Generic" ]; then
+    local media="${PROJECT_DIR}/Generic/filesystem/usr/share/kodi/media/cb1"
+    local palettes="${INSTALL}/usr/share/kodi/system/cb1/palettes"
+    mkdir -p "${palettes}"
+    cp "${media}"/{Vert,Ink,Altair,Frost,Boreal}.xml "${palettes}/"
+  fi
   # Kodi reads system and profile keymaps, not skin resources. Esc must
   # first offer Back to the active settings control, as the remote does.
   mkdir -p "${INSTALL}/usr/share/kodi/system/keymaps"
