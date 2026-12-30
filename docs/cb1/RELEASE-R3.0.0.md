@@ -16,10 +16,19 @@ With R3.0.0, you can browse your library on a redesigned home screen, control pl
 </p>
 
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
+  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><img src="images/r3/tour-kodi-ink.svg" width="720" alt="Open the full Kodi tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12
+  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
 </p>
+
+<details>
+<summary>Preview the Kodi tour · 23 seconds</summary>
+
+<p align="center">
+  <a href="images/r3/kodi-tour-ink.mp4?raw=true"><img src="images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
+</p>
+
+</details>
 
 **Feedback welcome** – The Omniphony integration and the redesigned interface are new, so you may still encounter minor bugs. If something feels off, please [report it on GitHub](https://github.com/CroqueMr/libreelec-CB1/issues). Tell us which device you used, what you did and what happened. A screenshot or a Kodi log can help us reproduce the problem.
 
@@ -40,6 +49,21 @@ With R3.0.0, you can browse your library on a redesigned home screen, control pl
 - **Player Info** – Three columns show the source, the active circuit and profile, and the video and audio output.
 - **Signal Analyzer** – Open Player Info with **O**, then press **OK**. Check the histogram, luminance history, waveform and colour gamut. Switch to Omniphony and press **Up** or **OK** to expand the 3D view. Press **Down** or **OK** to return.
 - **Quick Switch** – Choose a circuit, upscaler or audio renderer during playback. The Profiles tab appears when processing profiles are enabled and a compatible profile is available.
+
+<details>
+<summary>View Kodi screenshots in Ink</summary>
+
+<p align="center">
+  <img src="images/r3/player-info.webp" alt="Player Info showing Dolby Vision Master Reference and Omniphony headphones" width="97%">
+  <br>
+  <img src="images/r3/kodi-signal-analyzer.webp" width="48%" alt="Signal Analyzer with live Omniphony object levels">
+  <img src="images/r3/kodi-omniphony.webp" width="48%" alt="Omniphony headphones and moving objects in the expanded 3D scene">
+  <br>
+  <img src="images/r3/kodi-quick-switch.webp" width="48%" alt="Quick Switch with Omniphony headphone rendering selected">
+  <img src="images/r3/kodi-power-options.webp" width="48%" alt="Power options in the Ink theme">
+</p>
+
+</details>
 
 ### CB1 Remote
 

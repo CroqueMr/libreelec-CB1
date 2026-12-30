@@ -18,10 +18,19 @@ For more control, open [CB1 Studio](#cb1-studio) in a browser while the film pla
 </p>
 
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="docs/cb1/images/r3/tour-kodi-ink.svg" width="720" alt="Play the Kodi tour — LibreELEC × CB1"></a>
+  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><img src="docs/cb1/images/r3/tour-kodi-ink.svg" width="720" alt="Open the full Kodi tour — LibreELEC × CB1"></a>
   <br>
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12
+  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
 </p>
+
+<details>
+<summary>Preview the Kodi tour · 23 seconds</summary>
+
+<p align="center">
+  <a href="docs/cb1/images/r3/kodi-tour-ink.mp4?raw=true"><img src="docs/cb1/images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
+</p>
+
+</details>
 
 ## From the file to your screen
 
@@ -71,6 +80,19 @@ Open **Player Info** from the playback controls or press **O**. Read across the 
 
 - **Signal Analyzer** opens with **OK** from Player Info. Check the histogram, brightness over time, waveform and colour gamut. On the Omniphony tab, press **Up** or **OK** to expand the 3D scene and **Down** or **OK** to return.
 - **Quick Switch** lets you try another circuit, upscaler or audio renderer while the film plays. The Profiles tab appears when processing profiles are enabled and a compatible profile is available.
+
+<details>
+<summary>View Kodi screenshots in Ink</summary>
+
+<p align="center">
+  <img src="docs/cb1/images/r3/kodi-signal-analyzer.webp" width="48%" alt="Signal Analyzer with live Omniphony object levels">
+  <img src="docs/cb1/images/r3/kodi-omniphony.webp" width="48%" alt="Omniphony headphones and moving objects in the expanded 3D scene">
+  <br>
+  <img src="docs/cb1/images/r3/kodi-quick-switch.webp" width="48%" alt="Quick Switch with Omniphony headphone rendering selected">
+  <img src="docs/cb1/images/r3/kodi-power-options.webp" width="48%" alt="Power options in the Ink theme">
+</p>
+
+</details>
 
 ### One theme across your screens
 
