@@ -1665,6 +1665,23 @@ class AbyssTests(unittest.TestCase):
         self.assertTrue(folded(folded("A very long translated label for this collection")).endswith("…"))
         self.assertEqual(folded("LongTitleWithoutSpaces").count("[CR]"), 1)
 
+    def test_favourites_tab_uses_the_bundled_provider_and_shared_layouts(self):
+        manifest = ET.parse(self.skin / "addon.xml")
+        plugin = manifest.find("extension[@point='xbmc.python.pluginsource']")
+        self.assertTrue((self.skin / plugin.get("library")).is_file())
+        xml = self.skin / "xml"
+        includes = ET.parse(xml / "Includes.xml")
+        provider = includes.findtext(".//variable[@name='AbyssFavouriteURL']/value")
+        self.assertTrue(provider.startswith("plugin://skin.abyss/items/"))
+        drawer = ET.parse(xml / "Custom_1120_Abyss.xml")
+        for doc in (drawer, includes):
+            self.assertIsNotNone(doc.find(".//onclick[.='ActivateWindow(1129)']"))
+        tab = ET.parse(xml / "Custom_1129_Favourites.xml")
+        self.assertIsNotNone(tab.find(".//include[.='AbyssTabs6']"))
+        self.assertEqual(tab.findtext(".//control[@id='8550']/content"), "favourites://")
+        self.assertEqual(len(tab.findall(".//control[@id='51']/itemlayout")), 2)
+        self.assertTrue((xml / "Custom_1130_FavouriteTypes.xml").is_file())
+
     def test_sets_and_music_videos_keep_their_own_active_tab(self):
         doc = ET.parse(self.skin / "xml/MyVideoNav.xml")
         for parent, key, title in ((8809, 8, "sets"), (8909, 11, "musicvideos")):
