@@ -1055,7 +1055,11 @@ class AbyssTests(unittest.TestCase):
             self.assertEqual(anchor.findtext("onclick"), "noop")
             self.assertIsNotNone(anchor.find("ondown"))
             search = page.find(f".//control[@id='{base+1}']")
-            self.assertEqual(search.findtext("onright"), str(base+2))
+            self.assertEqual(search.findtext("onright"), str(base+10))
+            left = page.findall(f".//control[@id='{base}']/onleft")
+            self.assertEqual([int(item.text) for item in left], list(range(base+10, base+27)))
+            self.assertIsNone(left[-1].get("condition"))
+            self.assertEqual(page.findtext(f".//control[@id='{base+4}']/label"), f"$VAR[AbyssTabPage{index}]")
             if name in ("MyVideoNav", "Custom_1126_Shows"):
                 for cid in ((8370, 8375) if name.startswith("Custom") else (8370, 8371, 8372, 8373)):
                     self.assertIn(str(base+1), [n.text for n in page.findall(f".//control[@id='{cid}']/onup")])
@@ -1089,7 +1093,7 @@ class AbyssTests(unittest.TestCase):
                 self.assertEqual(node.findtext("disabledcolor"), "FF121212" if node is tabs[active] else "E0FFFFFF")
                 self.assertEqual([x.text for x in node.findall("include")],
                                  ["AbyssTabLatin", "AbyssTabDefault"])
-            for index, target in ((0, 8103), (1, 8103), (2, 8603), (7, 8703), (8, 8803), (9, 8103), (11, 8903)):
+            for index, target in ((0, 8103), (1, 8103), (2, 8603), (7, 50), (8, 50), (9, 8103), (11, 50)):
                 if index == active:
                     continue
                 actions = tabs[index].findall("onclick")
@@ -1097,6 +1101,8 @@ class AbyssTests(unittest.TestCase):
                 self.assertNotIn("SetFocus(51)", [a.text for a in actions])
                 if index == 1:
                     self.assertEqual(actions[-1].get("condition"), "Library.HasContent(movies)")
+                    self.assertEqual([n.text for n in actions if n.get("condition") == "!Library.HasContent(movies)"][-1],
+                                     "SetFocus(50)")
                 if index == 9:
                     self.assertEqual(actions[-1].get("condition"), "System.HasPVRAddon")
             for name, tab in zip(names, tabs):
@@ -1112,7 +1118,8 @@ class AbyssTests(unittest.TestCase):
                 self.assertEqual("center", tab.findtext("align"))
                 self.assertIn("Abyss.Page", tab.findtext("visible"))
                 self.assertTrue(tab.find("visible").get("allowhiddenfocus"))
-                self.assertTrue(any("Abyss.NavPage," in n.text for n in tab.findall("onfocus")))
+                self.assertIsNone(tab.find("onfocus"))
+                self.assertIn("Control.GetLabel(", tab.findtext("visible"))
         self.assertTrue((self.skin / "fonts/AbyssTabs.ttf").is_file())
         size = 8 + self.genres["SLOTS"]
         for cid in range(5100, 5100 + size):
@@ -1379,6 +1386,28 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual([call.args[1] for call in arrange.call_args_list],
                          [glass["VIDEOS"], glass["SHOWS"]])
 
+    def test_switch_while_ribbon_is_pending_keeps_one_measurement_and_publishes_glass_first(self):
+        modules = {name: Mock() for name in ("xbmc", "xbmcgui", "xbmcvfs", "excerpt")}
+        with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(self.skin), *sys.path]):
+            glass = runpy.run_path(str(self.skin / "glass.py"))
+        gui = modules["xbmcgui"]
+        gui.getCurrentWindowDialogId.return_value = glass["NO_DIALOG"]
+        gui.getCurrentWindowId.side_effect = [glass["VIDEOS"], glass["SHOWS"]]
+        modules["xbmc"].getInfoLabel.return_value = ""
+        modules["xbmc"].getCondVisibility.return_value = False
+        home, monitor, frames, clock = Mock(), Mock(), Mock(), Mock()
+        home.getProperty.return_value = ""
+        monitor.waitForAbort.side_effect = [False, False, True]
+        frames.ready = {}
+        frames.get.side_effect = [None, "neutral.png", None]
+        clock.monotonic.side_effect = (i / 5 for i in range(32))
+        arrange = Mock(return_value=([[0, 1, 2]], (360,)))
+        with patch.dict(glass["follow"].__globals__, time=clock, arrange=arrange):
+            glass["follow"](home, Mock(), monitor, frames, 5100, lambda: [0, 1, 2])
+        arrange.assert_called_once()
+        published = [c.args for c in home.setProperty.call_args_list if c.args[0].startswith("Abyss.Nav")]
+        self.assertEqual(published, [("Abyss.NavGlass", "neutral.png"), ("Abyss.NavReady", "/0/1/2/")])
+
     def test_library_header_never_reads_selected_art(self):
         modules = {name: Mock() for name in ("xbmc", "xbmcgui", "xbmcvfs", "excerpt")}
         with patch.dict(sys.modules, modules), patch.object(sys, "path", [str(self.skin), *sys.path]):
@@ -1390,8 +1419,11 @@ class AbyssTests(unittest.TestCase):
             levels = xml.findall(f"variable[@name='AbyssRibbon{active}']/value")
             self.assertTrue(levels, active)
             source = {0: "Abyss.Glass", 9: "Abyss.GuideGlass", "Shows": "Abyss.ShowsGlass"}.get(active, "Abyss.LibraryGlass")
-            for level in levels:
+            self.assertEqual(len(levels), 12)
+            for fallback, level in zip(levels[::2], levels[1::2]):
+                self.assertIn(f"String.IsEmpty(Window(Home).Property({source}))", fallback.get("condition"))
                 self.assertIn(f"Property({source})", level.text)
+                self.assertEqual(fallback.text, level.text.replace(source, "Abyss.NavGlass"))
         gui = modules["xbmcgui"]
         gui.getCurrentWindowDialogId.return_value = glass["NO_DIALOG"]
         gui.Window.return_value.getControl.return_value.getWidth.return_value = 120
@@ -1416,9 +1448,10 @@ class AbyssTests(unittest.TestCase):
             prop = {glass["GUIDE"]: "Abyss.GuideGlass", glass["SHOWS"]: "Abyss.ShowsGlass"}.get(window, "Abyss.LibraryGlass")
             home.setProperty.assert_any_call(prop, "clear.png")
             kind = {glass["SHOWS"]: "sheet", glass["VIDEOS"]: "video", glass["GUIDE"]: "guide"}
-            self.assertEqual([call.args[2] for call in frames.get.call_args_list],
+            self.assertIsNone(frames.get.call_args_list[0].args[2])
+            self.assertEqual([call.args[2] for call in frames.get.call_args_list[1:]],
                              [glass["page_backdrop"](name, kind[window]) for name in ("Ink", "Boreal", "Boreal")])
-            self.assertEqual([call.args[-1] for call in frames.get.call_args_list], [138, 138, 96])
+            self.assertEqual([call.args[-1] for call in frames.get.call_args_list], [138, 138, 138, 96])
         for call in kodi.getInfoLabel.call_args_list:
             self.assertNotIn(".Art(", call.args[0])
         kodi.executeJSONRPC.assert_not_called()
