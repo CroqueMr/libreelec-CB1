@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Sobivat mõõtmist pole"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Otseedastus"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Ümberkodeeritud"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Algne PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekodeeritud PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Algne"

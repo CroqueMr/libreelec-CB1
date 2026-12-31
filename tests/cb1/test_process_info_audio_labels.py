@@ -25,10 +25,14 @@ class AudioLabelsTests(unittest.TestCase):
         for name in ('audiosourceformat', 'audiosourcechannels'):
             self.assertIn('$INFO[Player.Process('+name+')]', audio_format)
             self.assertIn('!String.IsEmpty(Player.Process('+name+'))', format_row)
-        for name in ('audiobedobjects',
+        transport = '$INFO[Player.Process(audiooutputtransport)]$INFO[Player.Process(audiooutputcodec), · ]'
+        self.assertIn(transport, rows)
+        self.assertEqual(rows[transport].find('./param[@name="visible"]').get('value'),
+                         '!String.IsEmpty(Player.Process(audiooutputtransport))')
+        self.assertNotIn('$INFO[Player.Process(audiooutputcodec)]', rows)
+        for name in ('audiosourcetitle', 'audiobedobjects',
                      'audiodialnorminfo',
-                     'audiosourcebitrate', 'audiooutputtransport', 'audiooutputdata',
-                     'audiooutputchannels', 'audiooutputcodec'):
+                     'audiosourcebitrate', 'audiooutputdata', 'audiooutputchannels'):
             value = '$INFO[Player.Process('+name+')]'
             self.assertIn(value, rows)
             self.assertIn('!String.IsEmpty(Player.Process('+name+'))',

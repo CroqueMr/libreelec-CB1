@@ -275,6 +275,7 @@
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41605]"/><param name="value" value="$INFO[Player.Process(videodar)]"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41611]"/><param name="value" value="$INFO[Player.Process(videolivebitrate)]"/></include>
       <include content="DVSection"><param name="label" value="$LOCALIZE[41606]"/><param name="visible" value="Integer.IsGreater(VideoPlayer.AudioStreamCount,0)"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[21446]"/><param name="value" value="$INFO[Player.Process(audiosourcetitle)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcetitle))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41639]"/><param name="value" value="$VAR[DVAudioFormat]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiosourcechannels)) | !String.IsEmpty(Player.Process(audiosourceformat))"/></include>
       <include content="DVInfoRow"><param name="label" value="$INFO[Player.Process(audiobedobjectslabel)]"/><param name="value" value="$INFO[Player.Process(audiobedobjects)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiobedobjects))"/></include>
       <include content="DVInfoRow"><param name="label" value="Dialnorm"/><param name="value" value="$INFO[Player.Process(audiodialnorminfo)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiodialnorminfo))"/></include>
@@ -386,8 +387,7 @@
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41662]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL2Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL2Targets))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41670]"/><param name="value" value="$INFO[Window(playerprocessinfo).Property(DV.OutputL8Targets)]"/><param name="visible" value="!String.IsEmpty(Window(playerprocessinfo).Property(DV.OutputL8Targets))"/></include>
       <include content="DVSection"><param name="label" value="$LOCALIZE[41606]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41717]"/><param name="value" value="$INFO[Player.Process(audiooutputtransport)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
-      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41706]"/><param name="value" value="$INFO[Player.Process(audiooutputcodec)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputcodec))"/></include>
+      <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41717]"/><param name="labelwidth" value="158"/><param name="valueleft" value="170"/><param name="value" value="$INFO[Player.Process(audiooutputtransport)]$INFO[Player.Process(audiooutputcodec), · ]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41625]"/><param name="value" value="$INFO[Player.Process(audiooutputdata)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputdata))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41694]"/><param name="value" value="$INFO[Player.Process(audiooutputchannels)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputchannels))"/></include>
       <include content="DVInfoRow"><param name="label" value="$LOCALIZE[41627]"/><param name="value" value="$INFO[Player.Process(audiodecoder)]"/><param name="visible" value="!String.IsEmpty(Player.Process(audiooutputtransport)) + !String.IsEmpty(Player.Process(audiodecoder))"/></include>
@@ -581,14 +581,14 @@
         <ondown condition="Control.IsVisible(3)">3</ondown>
       </control>
       <control type="label">
-        <left>24</left><top>61</top><width>196</width><height>26</height>
+        <left>24</left><top>61</top><width>268</width><height>26</height>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>CB1Muted</textcolor><aligny>center</aligny>
         <visible>!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
         <label>$LOCALIZE[41654]  [COLOR FFF5FBF8]$INFO[Window.Property(CB1.SwitchInput)][/COLOR]</label>
         <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
       <control type="label">
-        <left>224</left><top>61</top><width>360</width><height>26</height><align>right</align>
+        <left>300</left><top>61</top><width>284</width><height>26</height><align>right</align>
         <font>CB1.SwitchHelp</font><fitfont>CB1.SwitchHelpCompact</fitfont><textcolor>CB1Muted</textcolor><aligny>center</aligny>
         <visible>!String.IsEqual(Window.Property(CB1.PlaybackCurves),true)</visible>
         <label>$LOCALIZE[40879]  [COLOR FFF5FBF8]$INFO[Window.Property(CB1.SwitchOutput)][/COLOR]</label>

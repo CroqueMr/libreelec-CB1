@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Eşleşen ölçüm yok"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Doğrudan aktarım"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Dönüştürüldü"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Yerel PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Çözülmüş PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Doğal"

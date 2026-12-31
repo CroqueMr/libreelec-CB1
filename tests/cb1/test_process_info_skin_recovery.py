@@ -74,6 +74,25 @@ struct FontManager {
 } g_fontManager;
 TAB_FONT
 struct Value {std::string value;std::string asString() const {return value;}};
+struct GUI {
+ std::string palette="Vert", held;
+ int loads=0, releases=0;
+ GUI& GetColorManager() {return *this;}
+ GUI& GetTextureManager() {return *this;}
+ const std::string& GetCB1Palette() const {return palette;}
+ const std::string& Load(const std::string& path) {
+  assert(held.empty());
+  ++loads;
+  held=path;
+  return held;
+ }
+ void ReleaseTexture(const std::string& path) {
+  assert(!held.empty() && held==path);
+  ++releases;
+  held.clear();
+ }
+} gui;
+struct CServiceBroker {static GUI* GetGUI() {return &gui;}};
 // Only resource I/O is replaced; the production message handler is executed below.
 struct CGUIDialog {
  enum {KEEP_IN_MEMORY, LOAD_ON_GUI_INIT};
@@ -83,7 +102,8 @@ struct CGUIDialog {
  RESOLUTION_INFO resolution{1280,720};
  Value GetProperty(const char*) const {return xml;}
  void SetProperty(const char*,const std::string& file) {xml.value=file;}
- void FreeResources(bool) {m_windowLoaded=false;}
+ virtual void OnWindowUnload() {}
+ void FreeResources(bool unload) {if(unload) {OnWindowUnload();m_windowLoaded=false;}}
  void SetCoordsRes(RESOLUTION_INFO value) {resolution=value;}
  void SetInitialVisibility() {assert(!m_active && m_windowLoaded);++preloads;}
  virtual void AllocResources(bool forceLoad) {
@@ -96,6 +116,8 @@ struct CGUIDialog {
 };
 struct CGUIDialogPlayerProcessInfo : CGUIDialog {
  CGUIDialogPlayerProcessInfo() CONSTRUCTOR
+ std::string m_panelTexture;
+ void OnWindowUnload() override UNLOAD
  void AllocResources(bool forceLoad) override ALLOC
  bool expanded=false;
  bool ShowScope(bool on, bool audio, bool large) {return expanded=on && audio && large;}
@@ -107,17 +129,23 @@ int main() {
  g_fontManager.face="special://xbmc/addons/skin.estuary/fonts/NotoSans-Regular.ttf";
  dialog.AllocResources(false);
  assert(dialog.preloads==1 && dialog.parses==1 && dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
+ assert(gui.held=="special://xbmc/media/cb1/Vert/cb1-switch-panel.png");
  assert(g_fontManager.loads==8 && g_fontManager.analyzerTitles==1 && g_fontManager.tabs==1);
  dialog.OnMessage(open);
+ assert(gui.loads==1 && gui.releases==0);
  assert(dialog.parses==1 && dialog.preloads==1);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
  // Skin reload must discard the old layout and use the new font set.
+ gui.palette="Ink";
  dialog.FreeResources(true);
+ dialog.FreeResources(true);
+ assert(gui.held.empty() && gui.releases==1);
  g_fontManager.loads=0;g_fontManager.analyzerTitles=0;g_fontManager.tabs=0;
  // Without Estuary's Noto Sans the panel keeps Kodi's bundled DejaVu Sans.
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
  assert(dialog.parses==2 && g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
+ assert(gui.held=="special://xbmc/media/cb1/Ink/cb1-switch-panel.png");
  assert(g_fontManager.tabs==1);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);
@@ -127,6 +155,7 @@ int main() {
  assert(vanilla.m_loadType==CGUIDialog::KEEP_IN_MEMORY);
  vanilla.OnMessage(open);
  assert(vanilla.loaded=="DialogPlayerProcessInfo.xml");
+ assert(gui.held.empty() && gui.loads==2 && gui.releases==2);
  DVBRIDGE::enabled=true;
  dialog.loaded="foreign-skin-vanilla.xml";dialog.m_windowLoaded=true;
  dialog.OnMessage(open);
@@ -139,11 +168,14 @@ int main() {
  CGUIMessage audio{GUI_MSG_WINDOW_INIT,"omniphony"};dialog.OnMessage(audio);
  assert(dialog.expanded);
  assert(dialog.loaded=="special://xbmc/media/cb1/DialogPlayerProcessInfo.xml");
+ dialog.FreeResources(true);
+ assert(gui.held.empty() && gui.loads==3 && gui.releases==3);
 }
 '''
         tab_font = (tree / 'xbmc/dialogs/CB1TabFont.h').read_text()
         program = program.replace('TAB_FONT', tab_font[tab_font.index('namespace CB1'):])
         program = (program.replace('CONSTRUCTOR', body('CGUIDialogPlayerProcessInfo('))
+                   .replace('UNLOAD', body('OnWindowUnload('))
                    .replace('ALLOC', body('AllocResources('))
                    .replace('BODY', body('OnMessage(')))
         with tempfile.TemporaryDirectory() as directory:

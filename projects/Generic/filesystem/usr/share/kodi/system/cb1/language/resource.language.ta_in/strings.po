@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "பொருந்தும் அளவீடு இல்லை"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "நேரடி அனுப்பல்"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "மறுகுறியாக்கம்"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "அசல் PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "குறிவிலக்கிய PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR அசல்"

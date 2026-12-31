@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nema odgovarajućeg merenja"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Direktan prenos"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Prekodirano"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Izvorni PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekodirani PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Izvorno"
