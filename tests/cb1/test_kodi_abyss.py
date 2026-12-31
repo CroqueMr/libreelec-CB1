@@ -131,12 +131,66 @@ class AbyssTests(unittest.TestCase):
         for button in buttons[2:]:
             self.assertEqual(button.findtext("visible"), "System.GetBool(dvbridge.enhancedinfo)")
         for button, icon in zip(buttons, ("infotv", "quick", "analyzer", "omniphony")):
-            self.assertEqual("CB1Active", button.find("texturenofocus").get("colordiffuse"))
+            self.assertFalse(button.findtext("texturenofocus"))
             self.assertEqual(f"abyss/cb1-{icon}.png", button.findtext("textureradiooffnofocus"))
-            self.assertEqual(button.find("textureradiooffnofocus").get("colordiffuse"), "CB1Tool")
-            self.assertEqual(button.find("textureradioofffocus").get("colordiffuse"), "FF07121F")
-            self.assertEqual(button.find("texturefocus").get("colordiffuse"), "CB1Track")
+            for state in ("on", "off"):
+                for focus in ("focus", "nofocus"):
+                    icon = button.find(f"textureradio{state}{focus}")
+                    self.assertEqual("$VAR[AbyssVideoTool]", icon.get("colordiffuse"))
+            self.assertEqual(button.find("texturefocus").get("colordiffuse"), "CB1Focus")
             self.assertEqual(button.findtext("radiowidth"), "30")
+
+    def test_video_ribbon_palette_is_local_to_video(self):
+        xml = self.skin / "xml"
+        includes = ET.parse(xml / "Includes.xml")
+        music = (xml / "MusicOSD.xml").read_text()
+        for role, ink in (("Tool", "FFFFFFFF"), ("Track", "CB1Track")):
+            name = "AbyssVideo" + role
+            variable = includes.find(f"./variable[@name='{name}']")
+            values = [(v.get("condition"), v.text) for v in variable.findall("value")]
+            self.assertEqual(values, [("String.IsEqual(System.CB1Palette,Ink)", ink),
+                                      ("String.IsEqual(System.CB1Palette,Frost)", "CB1Track"),
+                                      (None, "CB1Accent")])
+            self.assertNotIn(name, music)
+
+    def test_duo_and_compact_ribbons(self):
+        xml = self.skin / "xml"
+        for name, rect, rail in (("VideoOSD", (62, 902, 1796, 134), (457, 937, 1000)),
+                                 ("DialogSeekBar", (155, 964, 1610, 72), (281, 1000, 1358))):
+            window = ET.parse(xml / (name + ".xml"))
+            def box(item):
+                return tuple(int(item.findtext(k)) for k in ("left", "top", "width", "height"))
+            bar = window.find(".//control[@id='9870']")
+            x, y, w, height = box(bar)
+            self.assertEqual((x, y + height//2, w), rail)
+            for path in ("control[@id='9871']", "control[@id='9872']/control[@type='image']"):
+                self.assertEqual(bar.find(path + "/texture").get("colordiffuse"), "$VAR[AbyssVideoTrack]")
+            frame = window.find(".//control[texture='abyss/round-mask.png']")
+            self.assertEqual(box(frame), rect)
+            self.assertEqual(rect[1] + rect[3], 1036)
+            self.assertTrue(rect[1] <= y and y + height <= 1036)
+            for tag in ("Player.SeekTime", "Player.Duration"):
+                timer = window.find(f".//control[label='$INFO[{tag}]']")
+                tx, ty, tw, th = box(timer)
+                self.assertEqual(ty + th//2, rail[1])
+                self.assertTrue(tx + tw <= x or tx >= x + w)
+            if name == "DialogSeekBar":
+                self.assertIsNone(window.find(".//control[@id='203']"))
+                continue
+            logo = window.find(".//control[texture='$INFO[Player.Art(clearlogo)]']")
+            text = window.find(".//control[label='[B]$INFO[VideoPlayer.Title][/B]']")
+            self.assertEqual(logo.findtext("visible"), "!" + text.findtext("visible"))
+            for item in (logo, text):
+                tx, ty, tw, th = box(item)
+                self.assertEqual(tx, 92)
+                self.assertLess(ty + th, rect[1])
+            for cid in ("201", "202", "203"):
+                bank = window.find(f".//control[@id='{cid}']")
+                _, by, _, bh = box(bank)
+                self.assertGreater(by, y + height)
+                self.assertLess(by + bh, 1036)
+            play = window.find(".//control[@id='602']")
+            self.assertEqual(play.find("texturefocus").get("colordiffuse"), "FFF3F6FA")
 
     def test_osd_shortcuts_centre_between_visible_buttons(self):
         tree = ET.parse(self.skin / "xml/VideoOSD.xml")
@@ -148,7 +202,7 @@ class AbyssTests(unittest.TestCase):
             for button in side.findall("control"):
                 self.assertEqual(button.findtext("width"), button.findtext("height"))
                 if button.get("type") == "radiobutton" and button.get("id") != "608":
-                    self.assertEqual(["16", "16", "30", "30"], [button.findtext(prop)
+                    self.assertEqual(["12", "12", "30", "30"], [button.findtext(prop)
                                      for prop in ("radioposx", "radioposy", "radiowidth", "radioheight")])
         film = {"608", "70040", "70041", "804", "70042", "70045", "70047"}
         for hidden in (film, film | {"600", "607"}, film | {"600", "601", "606", "607", "698"},
@@ -165,8 +219,8 @@ class AbyssTests(unittest.TestCase):
             shift = sum(value for condition, value in offsets.items() if condition in enabled)
             start = int(middle.findtext("left")) + shift
             end = start + int(middle.findtext("width"))
-            self.assertEqual(start - 86 - edges[0], 1834 - edges[1] - end)
-            self.assertGreater(start - 86 - edges[0], 0)
+            self.assertEqual(start - 92 - edges[0], 1828 - edges[1] - end)
+            self.assertGreater(start - 92 - edges[0], 0)
 
     def test_native_overlay(self):
         name = "DialogPlayerProcessInfo.xml"
@@ -322,7 +376,7 @@ class AbyssTests(unittest.TestCase):
             self.assertFalse(caption.findall("animation"))
             left, right, middle = bubble.findall("control[@type='image']")
             for part in (left, right, middle):
-                self.assertEqual("CB1Track", part.find("texture").get("colordiffuse"))
+                self.assertEqual("$VAR[AbyssVideoTrack]", part.find("texture").get("colordiffuse"))
             span = float(middle.findtext("width"))
             width = int(right.findtext("left")) + int(right.findtext("width")) - int(left.findtext("left"))
             self.assertEqual(54, width)

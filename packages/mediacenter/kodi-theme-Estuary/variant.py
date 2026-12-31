@@ -16,7 +16,9 @@ SYSTEM_DIALOG = " | Window.IsVisible(1128)"
 THEME_HINT = 42753
 SAMPLES = (("cb1-infotv", "Player Info"), ("cb1-quick", "Quick Switch"), ("cb1-analyzer", "Signal Analyzer"),
            ("cb1-omniphony", "Omniphony"))
-OSD_ICONS = tuple(f"abyss/{name}.png" for name, _ in SAMPLES)
+# Video tools resolve both icon states in panels.py. Keep the shared
+# Classic surface pass from recolouring them as generic OSD buttons.
+OSD_ICONS = ()
 SIMPLE_LIST = " + String.IsEmpty(Window.Property(CB1.LldvStatus))"
 
 
@@ -58,7 +60,15 @@ def seek(timers):
     ET.SubElement(delta, "reset").text = playback.SEEK_STEP
     ET.SubElement(delta, "stop").text = ("!Window.IsActive(fullscreenvideo) | !Player.HasVideo | "
                                          "Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(abyssseekdelta),1)")
-    return playback.seek_delta()
+    # Only Ink uses different colours for the shortcuts and progress.
+    # Frost uses its blue track even if the global accent is turquoise.
+    def video_colour(name, ink):
+        return (f'<variable name="AbyssVideo{name}">'
+                f'<value condition="String.IsEqual(System.CB1Palette,Ink)">{ink}</value>'
+                '<value condition="String.IsEqual(System.CB1Palette,Frost)">CB1Track</value>'
+                '<value>CB1Accent</value></variable>')
+
+    return playback.seek_delta() + video_colour("Tool", "FFFFFFFF") + video_colour("Track", "CB1Track")
 
 
 def video(base, dest, write):
