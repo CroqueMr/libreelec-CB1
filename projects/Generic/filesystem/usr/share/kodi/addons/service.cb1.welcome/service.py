@@ -206,7 +206,34 @@ def edit_sections(monitor):
     return ready(monitor)
 
 
+def configure_skin(monitor):
+    # RunScript starts asynchronously. Only the editor can tell an explicit
+    # choice from a window being destroyed by a restart or a skin reload.
+    home = xbmcgui.Window(10000)
+    home.clearProperty("CB1.EditorResult")
+    try:
+        xbmc.executebuiltin("RunScript(skin.abyss,configure,welcome)", True)
+        idle = 0
+        while master() and not monitor.abortRequested() and xbmc.getSkinDir() == SKIN:
+            result = home.getProperty("CB1.EditorResult")
+            if result:
+                return result == "done"
+            if xbmc.getCondVisibility("Window.IsVisible(InkConfigure.xml)"):
+                idle = 0
+            else:
+                idle += 1
+            if idle >= 100 or monitor.waitForAbort(.1):
+                return False
+        return False
+    finally:
+        home.clearProperty("CB1.EditorResult")
+
+
 def personalise(monitor):
+    editor = "special://skin/resources/skins/Default/1080i/InkConfigure.xml"
+    if Path(xbmcvfs.translatePath(editor)).is_file():
+        return configure_skin(monitor)
+    # The previously shipped skin has only the separate layout and colour dialogs.
     current = palette = settings()
     was_scrolling = scroll = xbmc.getCondVisibility("Skin.HasSetting(Abyss.Scroller)")
     rows = True
@@ -361,7 +388,7 @@ def run():
             temp = pending.with_suffix(".tmp")
             temp.write_text(version + " rows")
             temp.replace(pending)
-            if personalise(monitor):
+            if ready(monitor) and personalise(monitor) and master() and not monitor.abortRequested():
                 marker.touch()
     finally:
         xbmcgui.Window(10000).clearProperty("CB1.FirstRun")
