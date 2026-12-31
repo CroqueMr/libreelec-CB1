@@ -11,7 +11,7 @@ COLORS = HERE.parents[2] / "projects/Generic/filesystem/usr/share/kodi/media/cb1
 LUEUR = "$INFO[System.CB1Palette,abyss/lueur-,.jpg]"
 EDGE = "$INFO[System.CB1Palette,abyss/edge-,.png]"
 SYSTEM_WINDOW = "1128"
-HIDE_PENDING_PARENT = True
+HIDE_PENDING_PARENT = False
 SYSTEM_DIALOG = " | Window.IsVisible(1128)"
 THEME_HINT = 42753
 SAMPLES = (("cb1-infotv", "Player Info"), ("cb1-quick", "Quick Switch"), ("cb1-analyzer", "Signal Analyzer"),
@@ -94,7 +94,7 @@ def prepare(dest):
     include(dest, "glass.py", {"palette_backdrop": 'return page_backdrop(xbmc.getInfoLabel("System.CB1Palette"), kind)\n'})
     include(dest, "sections.py", {
         "library_hooks": (HERE / "library_hooks.py").read_text().split("\n", 1)[1] + "\n\n",
-        "list_ready": "remove_parent()\n",
+        "list_ready": "",
         "initial_action": "default_video_action()\n",
         "system_info": 'elif sys.argv[1:] == ["system"]:\n    from summary import populate\n    populate()\n',
     })
@@ -106,3 +106,7 @@ def prepare(dest):
 def finish(dest):
     import first_run
     first_run.install(dest)
+    path = dest / "xml/MyVideoNav.xml"
+    doc = ET.parse(path)
+    doc.find("views").set("hideparent", "true")
+    doc.write(path, encoding="UTF-8", xml_declaration=True)

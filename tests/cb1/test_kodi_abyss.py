@@ -2121,31 +2121,25 @@ class AbyssTests(unittest.TestCase):
                 self.assertEqual("24", chip.findtext("height"))
                 self.assertEqual("11", chip.findtext("top"))
 
-    def test_video_parent_preference_is_restored_even_on_refresh_error(self):
+    def test_listing_a_video_folder_does_not_change_settings_or_refresh(self):
         kodi = Mock()
         gui = Mock(WindowXMLDialog=object)
+        gui.getCurrentWindowId.return_value = 10025
         with patch.dict(sys.modules, {"xbmc": kodi, "xbmcgui": gui, "xbmcaddon": Mock()}):
-            remove = runpy.run_path(str(self.skin / "sections.py"))["remove_parent"]
+            library = runpy.run_path(str(self.skin / "sections.py"))["Library"]()
 
-        kodi.getCondVisibility.side_effect = lambda rule: "System.GetBool" not in rule
-        remove()
-        kodi.executeJSONRPC.assert_not_called()
-        kodi.executebuiltin.assert_not_called()
-
-        kodi.getCondVisibility.side_effect = None
         kodi.getCondVisibility.return_value = True
-        kodi.getInfoLabel.return_value = "sources://video/"
-        remove()
-        kodi.executeJSONRPC.assert_not_called()
-        kodi.executebuiltin.assert_not_called()
-        kodi.getInfoLabel.return_value = "videodb://tvshows/titles/"
-        kodi.executeJSONRPC.return_value = '{"result":true}'
-        kodi.executebuiltin.side_effect = RuntimeError("cancelled")
-        with self.assertRaises(RuntimeError):
-            remove()
-        kodi.executebuiltin.assert_called_once_with("Container.Refresh", True)
-        self.assertEqual([{"setting": "filelists.showparentdiritems", "value": v} for v in (False, True)],
-                         [json.loads(c.args[0])["params"] for c in kodi.executeJSONRPC.call_args_list])
+        labels = {"Container.NumItems": "2", "Container(51).Position": "0"}
+        kodi.getInfoLabel.side_effect = labels.__getitem__
+        for path in ("plugin://plugin.video.example/", "plugin://plugin.video.example/?season=1",
+                     "videodb://tvshows/titles/", "sources://video/"):
+            with self.subTest(path=path):
+                labels["Container.FolderPath"] = path
+                library.update("51")
+                library.window.setProperty.assert_called_once_with("Abyss.PosterSlot", "0")
+                library.window.setProperty.reset_mock()
+                kodi.executeJSONRPC.assert_not_called()
+                kodi.executebuiltin.assert_not_called()
 
     def test_library_tools_use_native_windows(self):
         doc = ET.parse(self.skin / "xml/MyVideoNav.xml")
@@ -2154,7 +2148,7 @@ class AbyssTests(unittest.TestCase):
         for cid in (50, 51):
             view = doc.find(f".//control[@id='{cid}']")
             self.assertEqual("8370", view.findtext("onup"))
-            self.assertTrue(any("Container.HasParent" in a.get("condition", "") for a in view.findall("animation")))
+            self.assertFalse(any("Container.HasParent" in a.get("condition", "") for a in view.findall("animation")))
         title = doc.find(".//control[@id='8370']")
         self.assertIn("$VAR[AbyssLibraryTitle]", title.findtext("label"))
         self.assertEqual("Action(Back)", title.findtext("onclick"))
@@ -2162,7 +2156,9 @@ class AbyssTests(unittest.TestCase):
         self.assertIn("ChevronLeft", ET.tostring(title, encoding="unicode"))
         timers = ET.parse(self.skin / "xml/Timers.xml")
         parent = timers.find("./timer[name='abysslibraryparent']")
-        self.assertIn("Container.HasParent", parent.findtext("start"))
+        self.assertIsNone(parent)
+        self.assertEqual("true", doc.find("views").get("hideparent"))
+        self.assertNotIn("hideparent", (self.skin / "xml/MyMusicNav.xml").read_text())
 
     def test_video_alternate_views_keep_their_own_way_back(self):
         doc = ET.parse(self.skin / "xml/MyVideoNav.xml")
@@ -2176,7 +2172,7 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual(len(ids), len(routes))
         for route in routes:
             self.assertEqual({"8374"}, {n.text for n in route.findall("onup")})
-            self.assertTrue(any("Container.HasParent" in a.get("condition", "") for a in route.findall("animation")))
+            self.assertFalse(any("Container.HasParent" in a.get("condition", "") for a in route.findall("animation")))
         sort = ET.parse(self.skin / "xml/DialogSelect.xml")
         self.assertIsNotNone(sort.find(".//include[.='AbyssSortMenu']"))
         self.assertIsNotNone(sort.find(".//include[.='AbyssNativeDefaultDialogSelectLayout']"))
