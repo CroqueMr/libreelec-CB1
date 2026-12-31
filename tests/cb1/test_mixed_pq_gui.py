@@ -9,6 +9,97 @@ from test_native_video_source import TREE, body
 
 
 class MixedPQGUI(unittest.TestCase):
+    def test_reference_colours_with_and_without_pgs(self):
+        # Exercise the two shipped conversions at a pixel away from the subtitle.
+        root = Path(__file__).resolve().parents[2]
+        engine = Path(os.environ.get('CB1_TEST_ENGINE', root / 'CB1'))
+        fixture = (root / 'CB1/tests/gui_final_hdr10.cpp').read_text()
+        shader = (TREE / 'xbmc/rendering/gles/GuiCompositeShaderGLES.cpp').read_text()
+        program = (fixture[:fixture.index('struct GUIFramebuffer')] +
+                   shader[shader.index('namespace\n{'):shader.index('} // namespace') + 1] + '\n' +
+                   '#include "cb1_composite_glsl.h"\n' +
+                   fixture[fixture.index('int main('):fixture.index('  nativeProgram=compositeProgram')])
+        program += r'''
+  const std::string prefix = "#version 300 es\n";
+  const std::string vertex = prefix +
+      "out highp vec2 v_tex;void main(){v_tex=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
+      "gl_Position=vec4(2.0*v_tex-1.0,0.,1.);}";
+  GLuint mixed = program(prefix + content.str(), false, vertex);
+  GLuint native = program(prefix +
+      "precision highp float;in highp vec2 v_tex;out vec4 colour;"
+      "uniform highp sampler2D u_samp,subtitle_degamma,subtitle_pq;"
+      "const mat3 overlay_decode=mat3(1),overlay_linear=mat3(1);const vec3 overlay_offset=vec3(0);\n"
+      "#define CB1_NATIVE_OVERLAY\n#define CB1_REFERENCE_TRANSPORT\n"
+      CB1_COMPOSITE_HEADER_GLSL
+      "void main(){vec4 g=texture(u_samp,v_tex);"
+      "colour=vec4(cb1_gui_pq(g.a>0.?g.rgb/g.a:vec3(0))*g.a,g.a);}",false,vertex);
+
+  // The same opaque Ink stops and partially covered seek-bar pixels.
+  const unsigned stops[width]={0,0x030b17,0x020918,0x0a1730,0x0f243d,0x101010,0x808080,0xffffff};
+  for(int i=0;i<width*height;++i){
+    float a=i<width?1.f:(i==width?0.f:.5f);
+    gui[i*4+3]=a;
+    for(int c=0;c<3;c++)gui[i*4+c]=a*((stops[i%width]>>(16-8*c))&255)/255.f;
+  }
+  framebuffer(texture(width,height,nullptr,GL_RGBA16F));
+  texture(width,height,gui.data(),GL_RGBA16F);
+  for(unsigned unit:{1,2}){
+    float lut[256];
+    for(int i=0;i<256;i++)
+      lut[i]=unit==1?SRGBToLinear(i/255.f):ForwardPQ(.0203f*i/255.f);
+    glActiveTexture(GL_TEXTURE0+unit);
+    texture(256,1,nullptr,GL_RGBA16F);
+    glTexImage2D(GL_TEXTURE_2D,0,GL_R16F,256,1,0,GL_RED,GL_FLOAT,lut);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+  }
+  std::array<float,width*height*4> result[2];
+  for(int i:{0,1}){
+    GLuint p=i?mixed:native;
+    glUseProgram(p);
+    glUniform1i(glGetUniformLocation(p,"u_samp"),0);
+    glUniform1i(glGetUniformLocation(p,i?"u_lutDegamma":"subtitle_degamma"),1);
+    glUniform1i(glGetUniformLocation(p,i?"u_lutTF":"subtitle_pq"),2);
+    if(i){
+      glUniform2f(glGetUniformLocation(p,"u_outputRange"),1,0);
+      glUniform1i(glGetUniformLocation(p,"u_mergePQGui"),1);
+      glEnable(GL_BLEND);
+      glBlendFuncSeparate(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA,GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+    }
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDrawArrays(GL_TRIANGLES,0,3);
+    glReadPixels(0,0,width,height,GL_RGBA,GL_FLOAT,result[i].data());
+    assert(glGetError()==GL_NO_ERROR);
+    assert(result[i][5]>.1f && result[i][7]==1.f && result[i][4*width+3]==0.f);
+  }
+  for(size_t j=0;j<gui.size();j++)
+    assert(std::abs(result[0][j]-result[1][j])*1023.f<=1.f);
+
+  // An opaque PQ glyph beneath the menu must survive clear pixels, blend once
+  // under the seek gradient and disappear entirely behind opaque Player Info.
+  glClearColor(.5f,.5f,.5f,1.f);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glDrawArrays(GL_TRIANGLES,0,3);
+  glReadPixels(0,0,width,height,GL_RGBA,GL_FLOAT,result[1].data());
+  assert(glGetError()==GL_NO_ERROR);
+  for(size_t j=0;j<gui.size();j+=4){
+    for(size_t c=0;c<3;c++){
+      float expected=result[0][j+c]+.5f*(1.f-gui[j+3]);
+      assert(std::abs(result[1][j+c]-expected)*1023.f<=1.f);
+    }
+    assert(result[1][j+3]==1.f);
+  }
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            src, exe = Path(tmp)/'colours.cpp', Path(tmp)/'colours'
+            src.write_text(program)
+            subprocess.run(['c++', '-std=c++20', '-I', engine/'src', '-I', TREE/'xbmc',
+                            src, '-lEGL', '-lGLESv2', '-o', exe], check=True)
+            subprocess.run([exe, TREE/'system/shaders/GLES/2.0/gles_gui_composite.frag'],
+                           env=dict(os.environ, EGL_PLATFORM='surfaceless',
+                                    LIBGL_ALWAYS_SOFTWARE='1'), check=True)
+
     def test_master_mixed_overlay_and_generation_ownership(self):
         tree = TREE
         window = (tree/'xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp').read_text()
@@ -54,7 +145,8 @@ struct CDVBridgeGLES {static bool CanComposeSDRGUI(bool enabled,bool hdr10,bool 
 struct CRect {};
 struct FBO{bool IsValid(){return true;}bool BeginRender(){return true;}GLuint Texture(){return 1;}};
 struct Shader{const float* projection=nullptr;void SetInputPQ(bool){}void SetProjection(const float*p){projection=p;}
- int GetPosLoc(){return 0;}int GetTexLoc(){return 1;}bool Enable(){return true;}void Disable(){}};
+ bool mergePQGui=false;void SetMergePQGui(bool b){mergePQGui=b;}
+ int GetPosLoc(){return 0;}int GetTexLoc(){return 1;}bool Enable(){assert(mergePQGui);return true;}void Disable(){}};
 struct Window {
  bool m_dvPQGuiMergeAttempted=false,m_dvPQGuiComposed=false,m_guiWillRender=true,m_hdrConversion=false,guiAvailable=true;
  bool m_dvPQSubtitleCleared=false,m_cb1FramePending=false,m_dvFrame=false,m_dvNativeGui=false;
@@ -96,6 +188,7 @@ int main(){
    w.Redraw();assert(w.Ready(true,3,nativeMode)&&"Master PGS+GUI must prepare");const auto once=draws;
    assert(!w.GUIIsClean()&&"merging must not mark the physically dirty SDR source clean");
    assert(once==1);assert(w.Ready(true,3,nativeMode)&&draws==once&&"same GUI generation must not blend twice");
+   assert(!w.shader.mergePQGui);
    assert(w.shader.projection==nullptr&&"shared shader must not retain stack projection");
    w.Redraw();assert(w.Ready(true,3,nativeMode)&&draws==once+1&&"paused redraw must merge exactly once again");
    w.Redraw();assert(w.Ready(true,0,nativeMode)&&draws==once+1&&"menu close returns to PGS-only without stale GUI");
@@ -103,6 +196,7 @@ int main(){
    assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD)&&w.SDRConsumed()&&"same-generation Master-to-Standard must consume merged PQ once, not redraw SDR");
    w.Redraw();assert(w.Ready(true,3,DVBRIDGE_MODE_STANDARD)&&!w.SDRConsumed()&&"ordinary Standard generation retains its two-layer compositor");
    w.Redraw();failDraw=true;assert(!w.Ready(true,3,nativeMode)&&!w.m_dvPQGuiComposed);const auto failed=draws;
+   assert(!w.shader.mergePQGui);
    failDraw=false;assert(!w.Ready(true,3,nativeMode)&&draws==failed&&"failed generation cannot accumulate");
    w.Redraw();assert(w.Ready(true,3,nativeMode)&&draws==failed+1);
  }
