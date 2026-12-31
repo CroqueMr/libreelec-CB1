@@ -1992,5 +1992,17 @@ msgid "Disable L5 metadata"
 msgstr "L5 мета өгөгдлийг идэвхгүй болгох"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Бүх горимд Dolby Vision зургийн идэвхтэй хэсгийн захын зайг тэглэнэ."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 захын зайг хэзээ тэглэхийг сонгоно уу. Хадмал идэвхтэй үед мөр хооронд ч тэг хэвээр байна."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Зөвхөн хадмалтай үед"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Унтраалттай"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Үргэлж"

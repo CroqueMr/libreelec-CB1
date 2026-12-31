@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "L5 meta verilerini devre dışı bırak"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Tüm oynatma modlarında Dolby Vision etkin görüntü alanının kenar boşluklarını sıfırlar."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led için L5 kenar boşluklarının ne zaman sıfırlanacağını seçin. Altyazılar açıkken satırlar arasında da sıfırda kalır."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Yalnızca altyazılarla"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Kapalı"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Her zaman"
 
 msgctxt "#42752"
 msgid "CB1 theme"

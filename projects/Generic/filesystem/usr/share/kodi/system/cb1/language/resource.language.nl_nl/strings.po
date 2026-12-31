@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "L5-metadata uitschakelen"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Stelt de marges van het actieve Dolby Vision-beeldgebied in alle afspeelmodi in op nul."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Kies wanneer de L5-marges bij Dolby Vision TV-led op nul staan. Met ondertiteling blijven ze ook tussen de regels op nul."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Alleen met ondertitels"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Uit"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Altijd"
 
 msgctxt "#42752"
 msgid "CB1 theme"

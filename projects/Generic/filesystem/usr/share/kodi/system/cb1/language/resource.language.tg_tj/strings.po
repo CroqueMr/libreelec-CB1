@@ -1992,5 +1992,17 @@ msgid "Disable L5 metadata"
 msgstr "Ғайрифаъол кардани метамаълумоти L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Фосилаи канорҳои қисми фаъоли тасвири Dolby Vision-ро дар ҳамаи реҷаҳо ба сифр баробар мекунад."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Вақти ба сифр баргардондани ҳошияҳои L5-ро интихоб кунед. Ҳангоми фаъол будани зернавис байни сатрҳо низ сифр мемонанд."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Танҳо бо зернавис"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Хомӯш"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Ҳамеша"

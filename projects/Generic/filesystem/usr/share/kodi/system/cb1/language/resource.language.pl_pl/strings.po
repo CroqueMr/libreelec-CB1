@@ -2092,8 +2092,20 @@ msgid "Disable L5 metadata"
 msgstr "Wyłącz metadane L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Zeruje marginesy aktywnego obszaru obrazu Dolby Vision we wszystkich trybach odtwarzania."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Wybierz, kiedy zerować marginesy L5 w Dolby Vision TV-led. Przy włączonych napisach pozostają zerowe między kwestiami."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Tylko z napisami"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Wyłączone"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Zawsze"
 
 msgctxt "#42752"
 msgid "CB1 theme"

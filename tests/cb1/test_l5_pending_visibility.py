@@ -37,7 +37,7 @@ int main() {
   assert(retires(DVBRIDGE_MODE_MASTER_REFERENCE, 1, false, false, true));
   assert(!retires(DVBRIDGE_MODE_MASTER_REFERENCE, 1, true, false, true));
   assert(!retires(DVBRIDGE_MODE_MASTER_REFERENCE, 2, true, true, true));
-  assert(!retires(REFERENCE, 2, false, false, true));
+  assert(retires(REFERENCE, 2, false, false, true));
 }
 '''.replace('@ROUTE@', route)
         with tempfile.TemporaryDirectory() as temporary:
@@ -62,12 +62,12 @@ struct Slot {
   struct { struct { struct { int mode; } policy; } value; } output;
   bool ready = true, overlay_dirty = false;
 };
-struct Renderer { bool overlay_visible, full; bool* context; };
+struct Renderer { bool overlay_visible, full; bool* context; bool explicit_l5; };
 void dvbridge_set_overlay_visible(bool* full, bool value) { *full = value; }
 unsigned refreshed = 0;
 bool dve_refresh_candidate(Renderer*) { ++refreshed; return true; }
-bool update(int mode, bool before, bool visible, bool& full) {
-  Renderer renderer{before, full, &full};
+bool update(int mode, bool before, bool visible, bool& full, bool explicitL5 = false) {
+  Renderer renderer{before, full, &full, explicitL5};
   Renderer* r = &renderer;
   Slot slot{};
   slot.output.value.policy.mode = mode;
@@ -77,6 +77,10 @@ bool update(int mode, bool before, bool visible, bool& full) {
 }
 int main() {
   bool full = true;
+  assert(update(DVBRIDGE_MODE_REFERENCE_COMPACT, true, false, full, true) && full && refreshed == 0);
+  full=false;
+  assert(update(DVBRIDGE_MODE_REFERENCE_COMPACT, false, true, full, true) && !full && refreshed == 0);
+  full=true;
   assert(update(DVBRIDGE_MODE_MASTER_REFERENCE, true, false, full) && full && refreshed == 0);
   assert(update(DVBRIDGE_MODE_MASTER_REFERENCE, false, true, full) && full && refreshed == 0);
   assert(update(DVBRIDGE_MODE_REFERENCE_COMPACT, true, false, full) && !full && refreshed == 1);

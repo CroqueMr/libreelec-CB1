@@ -1992,5 +1992,17 @@ msgid "Disable L5 metadata"
 msgstr "Analluogi metadata L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Gosod ymylon ardal weithredol y llun Dolby Vision i sero ym mhob modd."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Dewiswch pryd i osod ymylon L5 i sero. Gyda’r isdeitlau ymlaen, maent yn aros ar sero rhwng llinellau."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Gydag isdeitlau yn unig"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "I ffwrdd"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Bob amser"

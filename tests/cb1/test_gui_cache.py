@@ -127,7 +127,7 @@ struct CWinSystemGbmGLESContext:CRenderSystemGLES {
  const auto* player = &::player;
  bool capturing=false,masterCapture=false,m_dvOverlays=false;
  const bool m_dvOverlayRequiresFullRaster=fullRasterSubtitle;
- struct{bool optimizedDV=true;}preferences;
+ struct{bool optimizedDV=true;int l5Policy=1;}preferences;
  struct{struct{dvbridge_mode mode;}policy;}m_dvSelection{{mode}};
  struct{void*Data(){return this;}}metadata;
  @AVAILABLE@
@@ -159,12 +159,15 @@ int main(){
   assert(w.m_dvSubtitleBounds.x1==10 && w.m_dvSubtitleBounds.y2==40);
   assert(w.m_dvGUIContentGeneration==generation && binds==draws && clears==clearCount);
   for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT})
-   assert(w.Visible(mode)); // Cached controls still reserve L5 and use the native compositor.
+   assert(!w.Visible(mode)); // Cached controls compose without changing L5.
  }
  w.m_guiWillRender=true;
  w.m_GUIElementCount=w.m_dvSubtitleDraws=1;
  assert(!w.Visible(DVBRIDGE_MODE_MASTER_REFERENCE));
+ assert(!w.Visible(DVBRIDGE_MODE_MASTER_REFERENCE,true));
+ player.visible=true;
  assert(w.Visible(DVBRIDGE_MODE_MASTER_REFERENCE,true));
+ player.visible=false;
  w.m_guiWillRender=false;w.m_GUIElementCount=5;w.m_dvSubtitleDraws=0;
  for(unsigned bad=0;bad<10;bad++){
   CWinSystemGbmGLESContext invalid=w;
