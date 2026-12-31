@@ -1,5 +1,6 @@
 """Exercise native recipe cache invalidation and whole-skin installation."""
 from pathlib import Path
+import ast
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
@@ -13,7 +14,11 @@ class KodiSkinPackage(unittest.TestCase):
     def test_welcome_languages_are_available_before_the_network(self):
         package = REPO / "packages/mediacenter/kodi-theme-Estuary"
         guide = REPO / "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.welcome"
-        expected = {p.name for p in (guide / "resources/language").glob("resource.language.*")}
+        wizard = ast.parse((package.parent / "LibreELEC-settings/ink_wizard.py").read_text())
+        codes = next(ast.literal_eval(n.value) for n in ast.walk(wizard)
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "LANGUAGES")
+        expected = {"resource.language." + code for code in codes}
+        self.assertTrue({p.name for p in (guide / "resources/language").glob("resource.language.*")} <= expected)
         expected.remove("resource.language.en_gb")  # part of Kodi
         self.assertIn("locales/install.py", (package / "package.mk").read_text())
         with tempfile.TemporaryDirectory() as temp:

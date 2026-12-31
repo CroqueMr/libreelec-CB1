@@ -762,6 +762,9 @@ class AbyssTests(unittest.TestCase):
             self.assertIn(f"Abyss.{row}Reload),detach", path.get("condition"))
             if row == "Resume":
                 self.assertEqual(("lastplayed", "descending"), (source.get("sortby"), source.get("sortorder")))
+                values = includes.find("./variable[@name='AbyssResumeURL']")
+                self.assertEqual(values[-2].text.count("_12w.xsp"), 2)
+                self.assertIsNone(values[-1].text)
                 paths = path.text.removeprefix("multipath://").strip("/").split("/")
                 self.assertEqual(["special://skin/playlists/inprogress_movies.xsp",
                                   "special://skin/playlists/abyss_resume_episodes.xsp"], list(map(unquote, paths)))
