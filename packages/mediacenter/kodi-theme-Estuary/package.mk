@@ -3,11 +3,11 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kodi-theme-Estuary"
-PKG_VERSION="e678088e93b69440e2dda9a4f91997e5e5d49b8c"
+PKG_VERSION="cee15b0daf34a17eec952d9593dfba78b45d9fdb"
 PKG_LICENSE="GPL-2.0-only AND CC-BY-SA-4.0 AND ISC AND MIT AND OFL-1.1"
 PKG_SITE="https://github.com/CroqueMr/CB1-Abyss-Skin"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_SHA256="53ba01dc08a3c57175531dfb79fd54824d384f2b7f0026658a293c487daebadf"
+PKG_SHA256="b5321dd052d03ef09eb351eeb715f395359fc696f1958c6540dd0b1a1cf1433d"
 PKG_SOURCE_DIR="CB1-Abyss-Skin-${PKG_VERSION}"
 PKG_DEPENDS_TARGET="kodi"
 PKG_DEPENDS_UNPACK="kodi"
@@ -27,6 +27,7 @@ makeinstall_target() {
   local engine=""
   if [ "${PROJECT}" = "Generic" ] && [ -f "${kodi_bin}" ]; then
     engine="${kodi_bin}"
+    python3 -B "${PKG_DIR}/locales/install.py" "${INSTALL}/usr/share/kodi/addons"
   fi
   local skin_src="${CB1_ABYSS_SOURCE:-${PKG_BUILD}}"
   CB1_ABYSS_SOURCE="${skin_src}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \

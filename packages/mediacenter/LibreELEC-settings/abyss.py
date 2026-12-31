@@ -215,7 +215,7 @@ def build_source(skins):
     source = skins / "Default/1080i/service-LibreELEC-Settings-mainWindow.xml"
     doc = ET.parse(source)
     footer = doc.find(".//control[@id='1900']/control[@type='textbox'][top='670']")
-    set_fields(footer, label="[B]$ADDON[service.libreelec.settings 611][/B][CR]https://github.com/CroqueMr/libreelec-CB1")
+    set_fields(footer, label="[B]$ADDON[service.libreelec.settings 611][/B]   ·   Charles de Bourqueney (CroqueMr)[CR]https://github.com/CroqueMr/libreelec-CB1")
     doc.write(source, encoding="utf-8", xml_declaration=True)
 
 
@@ -231,8 +231,34 @@ def first_run(lib):
     (lib / source.name).write_bytes(source.read_bytes())
 
 
+def defer_release_list(module):
+    """Network discovery belongs after the network wizard on a blank disk."""
+    if not module.is_file():
+        return
+    code = module.read_text()
+    if "self.cb1_channel_list_pending" in code:
+        return
+    # Keep upstream update policy and the CB1 signed updater untouched.
+    start = "        self.update_json = self.build_json()"
+    menu = "    def load_menu(self, focusItem):"
+    if start not in code or menu not in code:
+        raise ValueError("Check LibreELEC channel discovery in " + str(module))
+    code = code.replace(start, """        self.cb1_channel_list_pending = (
+            getattr(self, 'is_service', False) and
+            oe.read_setting('libreelec', 'wizard_completed') is None)
+        self.update_json = {} if self.cb1_channel_list_pending else self.build_json()""", 1)
+    code = code.replace(menu, menu + """
+        if getattr(self, 'cb1_channel_list_pending', False):
+            self.cb1_channel_list_pending = False
+            self.update_json = self.build_json()
+            self.struct['update']['settings']['Channel']['values'] = self.get_channels()
+            self.struct['update']['settings']['Build']['values'] = self.get_available_builds()""", 1)
+    module.write_text(code)
+
+
 def install(skins):
     first_run(skins.parent / "lib")
+    defer_release_list(skins.parent / "lib/modules/updates.py")
     build_source(skins)
     back_to_sidebar(skins.parent / "lib/oeWindows.py")
     target = skins / "skin.abyss"

@@ -40,6 +40,22 @@ class BootstrapTest(unittest.TestCase):
     def prepare(self):
         self.bootstrap["prepare"](self.storage, self.share)
 
+    def test_new_builds_boot_into_branded_setup_and_resume(self):
+        for number in ("3.5.0", "4.0.0"):
+            with self.subTest(version=number), tempfile.TemporaryDirectory() as temp:
+                profile = Path(temp)
+                tag = "CB1-R" + number
+                self.write(self.share / "cb1-update/build.json", json.dumps({"id": tag}))
+                self.bootstrap["prepare"](profile, self.share)
+                user = profile / ".kodi/userdata"
+                doc = ET.parse(user / "guisettings.xml")
+                self.assertEqual(doc.findtext("./setting[@id='lookandfeel.skin']"), "skin.abyss")
+                stage = user / "addon_data/service.cb1.welcome/setup"
+                self.assertEqual(stage.read_text(), tag + " tools")
+                stage.write_text(tag + " rows")
+                self.bootstrap["prepare"](profile, self.share)
+                self.assertEqual(stage.read_text(), tag + " rows")
+
     def test_seed_only_uninitialised_storage(self):
         self.prepare()
         tree = ET.parse(self.settings)
@@ -154,7 +170,7 @@ class WelcomeTest(unittest.TestCase):
         self.offer.return_value = False
         self.run_once = self.service["run"]
         self.run_once.__globals__["offer_access"] = self.offer
-        self.run_once.__globals__["is_30"] = lambda: True
+        self.run_once.__globals__["supports_guide"] = lambda: True
         Dialog.last = None
 
     def choose(self, *buttons):
@@ -163,10 +179,10 @@ class WelcomeTest(unittest.TestCase):
 
     def test_release_scope(self):
         for version, eligible in (("CB1-R3.0.0-Abyss-VM", True), ("CB1-R3.0.1", True),
-                                  ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
+                                  ("CB1-R3.5.0", True), ("CB1-R4.0.0", True), ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
             path = self.root / "os-release"
             path.write_text(f'NAME="LibreELEC"\nVERSION="{version}"\n')
-            self.assertEqual(self.service["is_30"](path), eligible)
+            self.assertEqual(self.service["supports_guide"](path), eligible)
 
     def test_requires_home_master_and_complete_wizard(self):
         self.home = False

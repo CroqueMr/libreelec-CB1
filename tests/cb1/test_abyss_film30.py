@@ -30,22 +30,26 @@ class VideoNavigationTests(unittest.TestCase):
 
     def test_short_rows_keep_their_real_cards_and_focus_ring(self):
         definitions = {}
-        cinema.home(definitions)
+        with patch.object(sys, "path", [str(SKIN), *sys.path]):
+            cinema.home(definitions)
         for name, *_ in cinema.ROWS:
             row = ET.fromstring(definitions["Row" + name])
-            rail = row.find("control[@type='fixedlist']")
+            rail = row.find(".//control[@type='fixedlist']")
             self.assertEqual("top", rail.findtext("aligny"))
-            start = int(rail.findtext("focusposition"))
-            last = start + int(rail.findtext("endmovement"))
-            left = int(rail.findtext("left"))
-            step = int(rail.find("focusedlayout").get("width"))
-            rings = row.findall("control[texture='abyss/rail-ring.png']")
-            self.assertEqual(5, len(rings))
-            for position, ring in zip(range(start, last+1), rings, strict=True):
-                self.assertIn(f".Position({position})", ring.findtext("visible"))
-                self.assertEqual(left + position*step - 5, int(ring.findtext("left")))
-                self.assertLessEqual(int(ring.findtext("left")) + int(ring.findtext("width")), 1920)
-            self.assertFalse(any(".ListItem(" in text for text in row.itertext()))
+            self.assertEqual("1", rail.findtext("focusposition"))
+            for count, (w, h, step) in cinema.FORMATS.items():
+                layout = ("FavouriteList" if name == "Favourites" else "List") + str(count)
+                self.assertIsNotNone(rail.find(f"include[@content='Abyss{layout}']"))
+                shape = ET.fromstring("<slot>" + definitions[layout] + "</slot>")
+                self.assertEqual(count-1, int(shape.findtext("endmovement")))
+                left = int(shape.findtext("left"))
+                edges = ET.fromstring("<slot>" + cinema.edges(rail.get("id"), count) + "</slot>")
+                self.assertEqual(count, len(edges))
+                for position, ring in enumerate(edges, 1):
+                    self.assertIn(f".Position({position})", ring.findtext("visible"))
+                    self.assertEqual(left + position*step - 7, int(ring.findtext("left")))
+                    self.assertEqual(w + 14, int(ring.findtext("width")))
+                    self.assertLessEqual(int(ring.findtext("left")) + int(ring.findtext("width")), 1920)
             for direction in ("onleft", "onright"):
                 self.assertEqual([rail.get("id")], [e.text for e in rail.findall(direction)])
 
@@ -74,7 +78,8 @@ class VideoNavigationTests(unittest.TestCase):
         root = ET.fromstring("<controls>" + scene.lower() + "</controls>")
         group = root.find(".//control[@id='5100']")
         tab = group.find(".//control[@id='5102']/..")
-        self.assertEqual(int(group.findtext("width")), int(tab.findtext("left")) + int(tab.findtext("width")))
+        self.assertLessEqual(int(tab.findtext("left")) + int(tab.findtext("width")), int(group.findtext("width")))
+        self.assertGreaterEqual(int(tab.findtext("width")), 160)
         art = ET.fromstring("<controls>" + scene.artwork() + "</controls>")
         poster = art.find(".//control[texture='$INFO[Container(50).ListItem.Art(poster)]']/..")
         self.assertIn(scene.HAS_FILMS, poster.findtext("visible"))

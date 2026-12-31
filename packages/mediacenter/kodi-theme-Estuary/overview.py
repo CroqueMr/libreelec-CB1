@@ -54,7 +54,8 @@ def compact():
 
 def sources(y):
     return (pair(553, y, 587, "LibreELEC", "github.com/CroqueMr/libreelec-CB1")
-            + pair(1208, y, 587, "CB1", "github.com/CroqueMr/CB1"))
+            + pair(1208, y, 587, "CB1", "github.com/CroqueMr/CB1")
+            + label("Charles de Bourqueney (CroqueMr)", 553, y+64, 1242, 45, 21, "CB1Muted"))
 
 
 def details():

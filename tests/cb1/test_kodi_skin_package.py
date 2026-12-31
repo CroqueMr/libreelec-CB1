@@ -10,6 +10,22 @@ REPO=Path(__file__).resolve().parents[2]
 
 
 class KodiSkinPackage(unittest.TestCase):
+    def test_welcome_languages_are_available_before_the_network(self):
+        package = REPO / "packages/mediacenter/kodi-theme-Estuary"
+        guide = REPO / "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.welcome"
+        expected = {p.name for p in (guide / "resources/language").glob("resource.language.*")}
+        expected.remove("resource.language.en_gb")  # part of Kodi
+        self.assertIn("locales/install.py", (package / "package.mk").read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.run(["python3", "-B", package / "locales/install.py", temp], check=True)
+            self.assertEqual(expected, {p.name for p in Path(temp).iterdir()})
+            for name in sorted(expected):
+                root = Path(temp) / name
+                addon = ET.parse(root / "addon.xml").getroot()
+                self.assertEqual(addon.get("id"), name)
+                self.assertTrue((root / "resources/strings.po").stat().st_size > 10000)
+                self.assertTrue((root / "resources/langinfo.xml").is_file())
+
     def test_generic_navigation_sounds_default_off(self):
         kodi = REPO / "packages/mediacenter/kodi"
         settings = ET.fromstring(subprocess.check_output([
@@ -73,6 +89,7 @@ class KodiSkinPackage(unittest.TestCase):
                                     + ''.join(f'<control type="button" id="{cid}"/>' for cid in (701,702,703,704,705,706,707,708,605,623,624))
                                     + '</controls></window>',
                     "Timers": "<timers/>",
+                    "VideoFullScreen": "<window><controls/></window>",
                     "DialogButtonMenu": '<window><controls><control id="9000"><content/></control></controls></window>',
                     "Custom_1107_SearchDialog": '<window><controls><control id="9000"><content/></control></controls></window>',
                     "Font": "<fonts><fontset/></fonts>",

@@ -25,8 +25,8 @@ AVAILABLE = ("Window.IsActive(home) + !System.HasActiveModalDialog + "
              "!Player.HasMedia + !System.ScreenSaverActive")
 
 
-def is_30(path=Path("/etc/os-release")):
-    return bool(re.search(r'^VERSION="?CB1-R3\.0\.\d+(?:[-+][^"\n]*)?"?$',
+def supports_guide(path=Path("/etc/os-release")):
+    return bool(re.search(r'^VERSION="?CB1-R(?:3\.(?:0|5)|4\.0)\.\d+(?:[-+][^"\n]*)?"?$',
                           path.read_text(encoding="utf-8"), re.MULTILINE))
 
 
@@ -316,7 +316,7 @@ def setup_access(monitor):
 
 
 def run():
-    if not is_30() or not master() or Path("/storage/.kodi.FAILED").exists():
+    if not supports_guide() or not master() or Path("/storage/.kodi.FAILED").exists():
         return
     root = Path(xbmcvfs.translatePath("special://masterprofile/")) / "addon_data"
     marker = root / "service.cb1.welcome/seen-3.0"

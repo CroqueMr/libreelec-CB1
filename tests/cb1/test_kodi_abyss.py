@@ -460,7 +460,8 @@ class AbyssTests(unittest.TestCase):
 
     def test_palette_reload_restores_the_appearance_entry_only_from_the_drawer(self):
         drawer = ET.parse(self.skin / "xml/Custom_1120_Abyss.xml")
-        entry = drawer.find(".//control[onclick='ActivateWindow(1125)']").get("id")
+        entry = drawer.find(".//control[onclick='RunScript(skin.abyss,configure)']").get("id")
+        self.assertEqual(entry, "37")
         hooks = Path(__file__).resolve().parents[2] / "packages/mediacenter/kodi-theme-Estuary/theme_hooks.py"
         for appearance, drawer_open in ((False, False), (True, False), (True, True)):
             with self.subTest(appearance=appearance, drawer=drawer_open):
@@ -642,10 +643,13 @@ class AbyssTests(unittest.TestCase):
         home = ET.parse(self.skin / "xml/Home.xml")
         blocks = home.findall(".//control[label='$VAR[AbyssHomePlot]']/..")
         self.assertEqual(len(blocks), 8 + self.genres["SLOTS"])
-        for cid, block in enumerate(blocks, 5100):
-            self.assertIsNotNone(block.find("control/include[.='AbyssScaleLogo']"))
-            seed, enter = block.findall("animation")
-            cue = seed.get("condition")
+        # A single parent keeps the poster alive when changing rows.
+        self.assertIsNotNone(home.find(".//control[texture='$VAR[AbyssClearLogo]']"))
+        parents = home.findall(".//control[label='$VAR[AbyssHomePlot]']/../..")
+        self.assertEqual(len(parents), 1)
+        seed, enter = parents[0].findall("animation")
+        cue = seed.get("condition")
+        for cid in range(5100, 5100 + len(blocks)):
             for term in (f"Control.HasFocus({cid})", f"Container({cid}).OnNext",
                          f"Container({cid}).OnPrevious", f"Integer.IsGreater(Container({cid}).NumItems,1)",
                          "!Skin.HasSetting(Abyss.Reduce)"):
@@ -654,7 +658,7 @@ class AbyssTests(unittest.TestCase):
             self.assertEqual(enter.get("reversible"), "false")
             slide = enter.find("effect[@type='slide']")
             self.assertEqual(slide.get("start"), seed.find("effect[@type='slide']").get("end"))
-            self.assertEqual((slide.get("time"), slide.get("end")), ("180", "0,0"))
+            self.assertEqual((slide.get("time"), slide.get("end")), ("238", "0,0"))
 
     def test_home_cascade_uses_final_timings_and_skips_the_header_from_tabs(self):
         xml = self.skin / "xml"
@@ -667,24 +671,30 @@ class AbyssTests(unittest.TestCase):
         self.assertIsNotNone(home.find("onload[.='ClearProperty(Abyss.QuickHome,home)']"))
         self.assertIsNotNone(home.find("onunload[.='ClearProperty(Abyss.Entry,home)']"))
         row = includes.find(".//control[@id='5100']")
-        for kind in ("itemlayout", "focusedlayout"):
-            self.assertEqual(row.find(f"{kind}//include[@content='AbyssTileEntry']/param").get("value"), "5100")
+        for count in (5, 6, 7):
+            spec = row.find(f"include[@content='AbyssList{count}']/param")
+            self.assertEqual(spec.get("value"), "5100")
+            layout = includes.find(f"include[@name='AbyssArtwork{count}']")
+            for kind in ("itemlayout", "focusedlayout"):
+                param = layout.find(f"{kind}//include[@content='AbyssTileEntry{count}']/param")
+                self.assertEqual(param.get("value"), "$PARAM[rail]")
         for slot in range(7):
             position = includes.findtext(f".//control[@id='5100{slot}']/label")
             self.assertEqual(position, f"$INFO[Container(5100).ListItemPosition({slot}).CurrentItem]")
-        tiles = includes.find("include[@name='AbyssTileEntry']")
-        for mode, end in (("full", 692), ("tab", 230)):
-            delays = []
-            for anim in tiles.findall("animation"):
-                if f"Property(Abyss.Entry),{mode})" not in anim.get("condition"):
-                    continue
-                self.assertEqual(anim.get("reversible"), "false")
-                slide = anim.find("effect[@type='slide']")
-                delays.append(int(slide.get("delay")))
-                self.assertIn(f"ListItem.CurrentItem,Control.GetLabel($PARAM[rail]{len(delays)})", anim.get("condition"))
-            self.assertEqual(sorted(set(delays)), delays)
-            self.assertEqual(len(delays), 5)
-            self.assertEqual(delays[-1] + int(slide.get("time")), end)
+        for count in (5, 6, 7):
+            tiles = includes.find(f"include[@name='AbyssTileEntry{count}']")
+            for mode, end in (("full", 692), ("tab", 230)):
+                delays = []
+                for anim in tiles.findall("animation"):
+                    if f"Property(Abyss.Entry),{mode})" not in anim.get("condition"):
+                        continue
+                    self.assertEqual(anim.get("reversible"), "false")
+                    slide = anim.find("effect[@type='slide']")
+                    delays.append(int(slide.get("delay")))
+                    self.assertIn(f"ListItem.CurrentItem,Control.GetLabel($PARAM[rail]{len(delays)})", anim.get("condition"))
+                self.assertEqual(sorted(set(delays)), delays)
+                self.assertEqual(len(delays), count)
+                self.assertEqual(delays[-1] + int(slide.get("time")), end)
         drops = home.findall(".//effect[@type='slide'][@start='0,-78']/..")
         self.assertTrue(drops)
         self.assertTrue(all("Abyss.Entry),full)" in a.get("condition") for a in drops))
@@ -695,13 +705,15 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual(timer.findtext("onstop"), "ClearProperty(Abyss.Entry,home)")
 
     def test_home_tile_titles_keep_their_weight_when_focus_moves(self):
-        row = ET.parse(self.skin / "xml/Includes.xml").find(".//control[@id='5100']")
-        for layout in ("itemlayout", "focusedlayout"):
-            title = next(x for x in row.findall(f"{layout}//control[@type='label']")
-                         if "ListItem.Label" in x.findtext("label"))
-            self.assertEqual(("abyss18", "[B]$INFO[ListItem.Label][/B]"),
-                             (title.findtext("font"), title.findtext("label")))
-            self.assertEqual(layout == "focusedlayout", title.findtext("scroll") == "true")
+        xml = ET.parse(self.skin / "xml/Includes.xml")
+        for count in (5, 6, 7):
+            row = xml.find(f"include[@name='AbyssArtwork{count}']")
+            for layout in ("itemlayout", "focusedlayout"):
+                title = next(x for x in row.findall(f"{layout}//control[@type='label']")
+                             if "ListItem.Label" in x.findtext("label"))
+                self.assertEqual(("abyss18", "[B]$INFO[ListItem.Label][/B]"),
+                                 (title.findtext("font"), title.findtext("label")))
+                self.assertEqual(layout == "focusedlayout", title.findtext("scroll") == "true")
 
     def test_genre_catalogue_uses_one_provider_for_movies_and_shows(self):
         def directory(path):
@@ -835,7 +847,7 @@ class AbyssTests(unittest.TestCase):
         keys = ET.parse(self.skin / "resources/keymaps/abyss-escape.xml")
         self.assertEqual({"Home", "MovieInformation", "Settings", "PlayerSettings", "MediaSettings",
                           "InterfaceSettings", "PVRSettings", "ServiceSettings", "GameSettings",
-                          "SystemSettings", "Profiles", "EventLog", "SystemInfo"},
+                          "SystemSettings", "Profiles", "EventLog", "SystemInfo", "Music", "MusicPlaylist"},
                          {node.tag for node in keys.getroot()})
         for node in keys.getroot():
             self.assertEqual("Back", node.findtext("keyboard/escape"))
@@ -1110,7 +1122,12 @@ class AbyssTests(unittest.TestCase):
                 for view, kind in ((50, "list"), (52, "panel")):
                     body, = themed.findall(f".//control[@id='{view}']")
                     self.assertEqual(body.get("type"), kind)
-                    self.assertEqual(body.findtext("onleft"), "9000")
+                    if file.stem == "MyMusicNav" and view == 50:
+                        self.assertEqual([(n.text, n.get("condition")) for n in body.findall("onleft")],
+                                         [("8376", "Control.IsVisible(8376)"), ("9000", "!Control.IsVisible(8376)")])
+                        self.assertEqual("9000", themed.findtext(".//control[@id='8376']/onleft"))
+                    else:
+                        self.assertEqual(body.findtext("onleft"), "9000")
                     self.assertEqual(body.findtext("onup"), "8373")
                     self.assertEqual(len(body.findall("focusedlayout")), 1)
                     self.assertEqual(len(body.findall("itemlayout")), 1)
@@ -1217,12 +1234,22 @@ class AbyssTests(unittest.TestCase):
                 cleanup = themed.find("onunload[.='ClearProperty(Abyss.Sort,Videos)']")
                 self.assertIsNotNone(cleanup)
                 themed.remove(cleanup)
+            if file.stem == "VideoFullScreen":
+                extra = [c for c in themed if c.tag in ("onload", "onunload")]
+                self.assertEqual([(c.tag, c.text) for c in extra], [
+                    ("onunload", "SetProperty(Abyss.Parked,1,home)"), ("onunload", "PlayerControl(Play)"),
+                    ("onload", "PlayerControl(Play)"), ("onload", "ClearProperty(Abyss.Parked,home)")])
+                self.assertEqual(extra[0].get("condition"), extra[1].get("condition"))
+                self.assertIn("!Skin.HasSetting(Abyss.Background)", extra[0].get("condition"))
+                self.assertIn("Player.Paused", extra[2].get("condition"))
+                for control in extra:
+                    themed.remove(control)
             self.assertEqual(list(contract(root)), list(contract(themed)), file.name)
         variants = ET.parse(self.skin / "xml/Includes.xml").findall("./include[@name]")
         checked = 0
         for variant in variants:
             name = variant.get("name")
-            if name.startswith("AbyssNative"):
+            if name.startswith("AbyssNative") and name != "AbyssNativeFonts":
                 verify_header(name[len("AbyssNative"):], variant)
                 if name == "AbyssNativePVRSideBar":
                     shortcuts = variant.find(".//control[@id='6056']")
@@ -1238,12 +1265,17 @@ class AbyssTests(unittest.TestCase):
 
     def test_no_missing_fonts_or_skin_assets(self):
         fonts = ET.parse(self.skin / "xml/Font.xml")
+        includes = ET.parse(self.skin / "xml/Includes.xml")
+        for fontset in fonts.findall("./fontset"):
+            cases = {node.text for node in fontset.findall("include") if node.get("condition")}
+            self.assertTrue({"AbyssNativeFonts", "AbyssCJKFonts"}.issubset(cases))
+        common = set.intersection(*[{node.text for node in includes.findall(f"include[@name='{key}']/font/name")}
+                                    for key in ("AbyssNativeFonts", "AbyssCJKFonts")])
         for path in (self.skin / "xml").glob("*.xml"):
             doc = ET.parse(path)
             for node in doc.iter():
                 if node.tag == "font" and (node.text or "").startswith("abyss"):
-                    for fontset in fonts.findall("./fontset"):
-                        self.assertIsNotNone(fontset.find(f"./font/name[.='{node.text}']"), path.name + " " + node.text)
+                    self.assertIn(node.text, common, path.name + " " + node.text)
                 if (node.text or "").startswith("abyss/") and "$" not in node.text:
                     self.assertTrue((self.skin / "media" / node.text).is_file(), node.text)
 
@@ -1267,11 +1299,15 @@ class AbyssTests(unittest.TestCase):
             page = ET.parse(self.skin / "xml" / (name + ".xml"))
             anchor = page.find(f".//control[@id='{base+3}']")
             for direction in ("onleft", "onright"):
-                self.assertEqual(anchor.findtext(direction), str(base+10+index))
+                self.assertEqual(anchor.findtext(direction+"[@condition]") if direction=="onleft" else None,
+                                 str(base+5) if direction=="onleft" else None)
+                self.assertEqual([x.text for x in anchor.findall(direction) if not x.get("condition")], [str(base+10+index)])
             self.assertEqual(anchor.findtext("onclick"), "noop")
             self.assertIsNotNone(anchor.find("ondown"))
             search = page.find(f".//control[@id='{base+1}']")
-            self.assertEqual(search.findtext("onright"), str(base+10))
+            self.assertEqual([b.text for b in search.findall("onright")], [str(base+5), str(base+10)])
+            self.assertIn("Player.HasAudio", search.find("onright").get("condition"))
+            self.assertIn("Player.HasVideo", search.find("onright").get("condition"))
             left = page.findall(f".//control[@id='{base}']/onleft")
             self.assertEqual([int(item.text) for item in left], list(range(base+10, base+27)))
             self.assertIsNone(left[-1].get("condition"))
@@ -1316,8 +1352,10 @@ class AbyssTests(unittest.TestCase):
                 self.assertEqual(actions[-1].text, f"SetFocus({target})")
                 self.assertNotIn("SetFocus(51)", [a.text for a in actions])
                 if index == 1:
-                    self.assertEqual(actions[-1].get("condition"), "Library.HasContent(movies)")
-                    self.assertEqual([n.text for n in actions if n.get("condition") == "!Library.HasContent(movies)"][-1],
+                    condition = actions[-1].get("condition")
+                    self.assertTrue(condition.endswith("Library.HasContent(movies)"))
+                    self.assertIn("Abyss.MoviesView", condition)
+                    self.assertEqual([n.text for n in actions if n.get("condition", "").endswith("!Library.HasContent(movies)")][-1],
                                      "SetFocus(50)")
                 if index == 9:
                     self.assertEqual(actions[-1].get("condition"), "System.HasPVRAddon")
@@ -1351,7 +1389,7 @@ class AbyssTests(unittest.TestCase):
                 for effect in ("slide", "zoom"):
                     self.assertEqual("131", animation.find(f"effect[@type='{effect}']").get("time"))
         for cue in ("Previous", "Next"):
-            values = doc.findall(f"./variable[@name='Abyss{cue}']/value")
+            values = doc.findall(f"./variable[@name='AbyssHome{cue}']/value")
             for slot in range(size):
                 choices = {int(v.text) for v in values if f"Abyss.RowOrder{slot})" in v.get("condition")}
                 expected = set(range(5100, 5108))
@@ -1363,12 +1401,23 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual("ClearProperty(Abyss.ScrollLayout,home)", layout["!Skin.HasSetting(Abyss.Scroller)"])
         rows = home.find(".//control[@id='510']")
         self.assertEqual(rows.findtext("onup"), "8101")
-        modes = {i.get("condition"): i.get("content") for i in rows.findall("include[@content]")}
-        for toggle, style, top, height in (("!", "Carousel", 771, 262), ("", "Scroll", 404, 626)):
-            name = modes[toggle + "Skin.HasSetting(Abyss.Scroller)"]
-            self.assertEqual(f"Abyss{style}Viewport", name)
-            viewport = doc.find(f"./include[@name='{name}']")
-            self.assertEqual([top, height], [int(viewport.findtext(t)) for t in ("top", "height")])
+        modes = [n.text for n in rows.findall("include") if not n.get("content")]
+        self.assertEqual(["AbyssHome5Viewport", "AbyssHome6Viewport", "AbyssHome7Viewport"], modes)
+        for count, carousel, scroll, ms in [(5, (771, 262), (720, 626), 131),
+                                            (6, (804, 229), (753, 560), 131),
+                                            (7, (613, 420), (621, 886), 196)]:
+            refs = doc.findall(f"./include[@name='AbyssHome{count}Viewport']/include")
+            self.assertEqual(len(refs), 2)
+            for style, bounds in (("Carousel", carousel), ("Scroll", scroll)):
+                name = f"AbyssGeometryViewport{count}{style}"
+                self.assertIn(name, [ref.text for ref in refs if "Abyss.Scroller" in ref.get("condition", "")])
+                viewport = doc.find(f"./include[@name='{name}']")
+                self.assertEqual(bounds, tuple(int(viewport.findtext(t)) for t in ("top", "height")))
+                if style == "Carousel":
+                    self.assertEqual([f"AbyssRowDuration{ms}", "AbyssInstant"],
+                                     [i.text for i in viewport.findall("include")])
+                else:
+                    self.assertGreaterEqual(len(viewport.findall("animation")), 2)
         for cid in range(5100, 5100 + size):
             rail = doc.find(f".//control[@type='fixedlist'][@id='{cid}']")
             # The first populated row depends on user ordering and library content.
@@ -1379,8 +1428,7 @@ class AbyssTests(unittest.TestCase):
                     self.assertNotIn("Abyss.Scroller", action.get("condition", ""))
                     self.assertNotIn("Abyss.ScrollLayout", action.get("condition", ""))
             self.assertEqual({"8101", "8102"}, {n.text for n in rail.findall("onback")})
-        self.assertEqual(["AbyssTime131", "AbyssInstant"],
-                         [i.text for i in rows.findall("include") if not i.get("content")])
+
 
     def test_guide_previews_fit_all_five_covers(self):
         guide = self.skin / "resources/skins/Default/1080i"
@@ -1856,7 +1904,7 @@ class AbyssTests(unittest.TestCase):
                         with Image.open(f"{out}.{cid}.png") as texture:
                             pixel = texture.getpixel((texture.width//2, 39))
                             check(name, x+width//2, y+24, pixel)
-                for suffix, xs in (("", (70, 128, 960, 1646, 1805)), (".1.png", (960,))):
+                for suffix, xs in ((".sides.png", (70, 128, 1646, 1805)), ("", (960,)), (".1.png", (960,))):
                     with Image.open(str(out) + suffix) as texture:
                         for x in xs:
                             check(name, x, 47, texture.getpixel((x, 47)))
@@ -1986,7 +2034,8 @@ class AbyssTests(unittest.TestCase):
             button = doc.find(f".//control[@id='{cid}']")
             self.assertEqual(other, button.findtext("onleft"))
             self.assertEqual(other, button.findtext("onright"))
-            self.assertEqual("5000", button.findtext("ondown"))
+            self.assertEqual(["5200","5000","5001"], [x.text for x in button.findall("ondown")])
+            self.assertIn("ListItem.DBType,episode", button.find("ondown").get("condition"))
             self.assertEqual("FF101115", button.find("textureradioofffocus").get("colordiffuse"))
             circle = doc.find(f".//control[visible='Control.HasFocus({cid})'][texture='abyss/round.png']")
             self.assertEqual("52", circle.findtext("width"))
@@ -1997,10 +2046,12 @@ class AbyssTests(unittest.TestCase):
         primary = doc.find(".//control[@id='5000']")
         self.assertEqual("170", primary.findtext("onup"))
         self.assertIsNotNone(primary.find("content/item/onclick[.='SendClick(8)']"))
-        for condition, ink in (("Control.HasFocus(5000)", "FFF5F5F7"), ("!Control.HasFocus(5000)", "FF26262B")):
+        for condition, ink in (("Control.HasFocus(5000)", "FFF5F5F7"), ("!Control.HasFocus(5000)", "660F1821")):
             group = primary.find(f"focusedlayout/control[visible='{condition}']")
-            texture = group.find("control/texture[.='abyss/corner.png']")
+            texture = group.find(".//texture[.='abyss/tab-active.png']")
             self.assertEqual(ink, texture.get("colordiffuse"))
+            if ink == "660F1821":
+                self.assertIn("Abyss.DetailGlass", ET.tostring(group, encoding="unicode"))
 
     def test_movie_table_keeps_one_native_list_and_a_generic_fallback(self):
         doc = ET.parse(self.skin / "xml/MyVideoNav.xml")
@@ -2025,7 +2076,7 @@ class AbyssTests(unittest.TestCase):
             self.assertIsNotNone(doc.find(f".//label[.='$LOCALIZE[{key}]']"))
         detail = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
         self.assertIsNone(doc.find(".//texture[@colordiffuse='1D8798DC']"))
-        self.assertIsNotNone(detail.find(".//texture[@colordiffuse='1D8798DC']"))
+        self.assertIsNotNone(detail.find(".//texture[@colordiffuse='CB1Active']"))
         for window in (doc, detail):
             self.assertIsNone(window.find(".//texture[.='abyss/studio.png']"))
 
@@ -2074,7 +2125,10 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual(actions(self.base), [c for c in commands if c[0] not in extra])
         info = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
         for cid, target in [(5010, 5002), (4000, 5002)]:
-            self.assertEqual(str(target), info.findtext(f".//control[@id='{cid}']/onback"))
+            routes = info.findall(f".//control[@id='{cid}']/onback")
+            self.assertEqual(["5252", str(target)], [x.text for x in routes])
+            self.assertIn("ListItem.DBType,movie", routes[0].get("condition"))
+            self.assertIsNone(routes[-1].get("condition"))
         for prop in ("More", "Tab", "Star"):
             self.assertIsNotNone(info.find(f"onload[.='ClearProperty(Abyss.{prop},movieinformation)']"))
         self.assertIsNotNone(info.find(".//control[@id='5104']/content[@target='videos']"))
@@ -2114,10 +2168,10 @@ class AbyssTests(unittest.TestCase):
 
     def test_detail_journey_and_reduced_motion(self):
         doc = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
-        self.assertEqual("5000", doc.findtext("defaultcontrol[@always='true']"))
+        self.assertEqual("170", doc.findtext("defaultcontrol[@always='true']"))
         for stage, ms, pos in (("WindowOpen", 230, "start"), ("WindowClose", 165, "end")):
             moves = [a for a in doc.findall(f".//animation[@type='{stage}']")
-                     if a.find(f"effect[@type='zoom'][@{pos}='107,791,329,185']") is not None]
+                     if a.find(f"effect[@type='zoom'][@{pos}='107,478,329,185']") is not None]
             self.assertTrue(moves)
             for anim in moves:
                 self.assertIn("!Skin.HasSetting(Abyss.Reduce)", anim.get("condition"))
@@ -2147,8 +2201,8 @@ class AbyssTests(unittest.TestCase):
             self.assertIn(action, [e.text for e in change.findall("onstart")])
         self.assertNotIn("Abyss.Related", ET.tostring(doc.getroot(), encoding="unicode"))
         lifts = doc.findall(".//animation[@type='Visible']/effect[@type='zoom']")
-        self.assertTrue(any(e.get("start") == "640,813,262,147"
-                            and e.get("end") == "102,162,468,263" for e in lifts))
+        self.assertTrue(any(e.get("start") == "666,808,262,147"
+                            and e.get("end") == "100,164,304,171" for e in lifts))
 
     def test_only_series_and_collections_have_detail_rails(self):
         doc = ET.parse(self.skin / "xml/DialogVideoInfo.xml")

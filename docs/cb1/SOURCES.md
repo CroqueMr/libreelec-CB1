@@ -4,7 +4,7 @@ Use [component versions](VERSIONS.md) to reproduce a Generic x86-64 build. Each 
 
 | Component | Source and reviews | What to change there |
 | --- | --- | --- |
-| [Abyss](https://github.com/CroqueMr/CB1-Abyss-Skin) | [Classic](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/e678088e93b69440e2dda9a4f91997e5e5d49b8c) | Shared Kodi skin. CB1 overlays and shortcuts live in the LibreELEC recipe. |
+| [Abyss](https://github.com/CroqueMr/CB1-Abyss-Skin) | Classic · `cee15b0daf34a17eec952d9593dfba78b45d9fdb` (local) | Shared Kodi skin. CB1 overlays and shortcuts live in the LibreELEC recipe. |
 | Omniphony | [Renderer](https://github.com/CroqueMr/Omniphony/pull/1) · [Integration](OMNIPHONY.md) | Audio rendering, object data and measurements. |
 | CB1 2.6 | [193](https://github.com/CroqueMr/CB1/pull/193) · [main](https://github.com/CroqueMr/CB1/tree/main) · [115](https://github.com/CroqueMr/CB1/pull/115) · [116](https://github.com/CroqueMr/CB1/pull/116) · [117](https://github.com/CroqueMr/CB1/pull/117) · [118](https://github.com/CroqueMr/CB1/pull/118) · [119](https://github.com/CroqueMr/CB1/pull/119) | FEL reconstruction, colour, trim selection, tone curve execution and the rendering contract |
 | Kodi | [298](https://github.com/CroqueMr/xbmc/pull/298) · [main](https://github.com/CroqueMr/xbmc/tree/main) · [186](https://github.com/CroqueMr/xbmc/pull/186) | Playback, output switching, profile selection, look-ahead, CB1 Studio and its HTTP handlers |

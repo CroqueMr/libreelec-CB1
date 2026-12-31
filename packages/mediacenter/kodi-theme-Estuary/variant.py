@@ -77,7 +77,7 @@ def video(base, dest, write):
     # Escape otherwise sends PreviousMenu, which bypasses a control's onback.
     keys = dest / "resources/keymaps"
     keys.mkdir(parents=True, exist_ok=True)
-    back_windows = ("Home", "MovieInformation", "Settings", "PlayerSettings", "MediaSettings",
+    back_windows = ("Home", "Music", "MusicPlaylist", "MovieInformation", "Settings", "PlayerSettings", "MediaSettings",
                     "InterfaceSettings", "PVRSettings", "ServiceSettings", "GameSettings",
                     "SystemSettings", "Profiles", "EventLog", "SystemInfo")
     mapping = "".join(f"<{w}><keyboard><escape>Back</escape></keyboard></{w}>" for w in back_windows)

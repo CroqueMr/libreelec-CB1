@@ -1,0 +1,74 @@
+{
+  "resource.language.de_de": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.de_de/resource.language.de_de-11.0.114.zip",
+    "sha256": "c07bb815c7403938897baebafbe16adffa69f93649b920cb052154797bf43791"
+  },
+  "resource.language.es_ar": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_ar/resource.language.es_ar-11.0.76.zip",
+    "sha256": "df49acefb91a9b77ecc8bfb3bd4b0683c1670b6a79ec3d792db0d65d34b8f4f3"
+  },
+  "resource.language.es_es": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_es/resource.language.es_es-11.0.111.zip",
+    "sha256": "27fef945dbf5e21bd2952c6a8241fa68aa77d45729e3857c0b720d1e559cd05d"
+  },
+  "resource.language.es_mx": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_mx/resource.language.es_mx-11.0.86.zip",
+    "sha256": "3a4fe62face1ea0249de546e303819d2daf61995b6dc03f614fd85d832366a39"
+  },
+  "resource.language.fr_ca": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.fr_ca/resource.language.fr_ca-11.0.93.zip",
+    "sha256": "9d90808f9a526b69795f26ac137331f2c06d08e54266f22b07a3b1ee3be4c7bc"
+  },
+  "resource.language.fr_fr": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.fr_fr/resource.language.fr_fr-11.0.112.zip",
+    "sha256": "3bd3f79a12bb2dceae1e2cab643938af85016b7f85400e600387ef43972cc8bc"
+  },
+  "resource.language.hu_hu": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.hu_hu/resource.language.hu_hu-11.0.101.zip",
+    "sha256": "d3e96b5e7d467d7c3c89fe0e2bfd2460c91cd90e8e9cc10a0ff105f316fdc840"
+  },
+  "resource.language.it_it": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.it_it/resource.language.it_it-11.0.114.zip",
+    "sha256": "96efffbd1dee69d2912511d533f0f1532ed7d752426115d5499b41a386397a04"
+  },
+  "resource.language.ja_jp": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ja_jp/resource.language.ja_jp-11.0.87.zip",
+    "sha256": "cb434e4e824f763a76bdc579e8f7fadc199113d56ceffb2c265a8129197b440b"
+  },
+  "resource.language.ko_kr": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ko_kr/resource.language.ko_kr-11.0.99.zip",
+    "sha256": "17dafab2aa3768fd5e38f5e627ce3365af2951d21777e8e25ed74558ce2dc339"
+  },
+  "resource.language.nl_nl": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.nl_nl/resource.language.nl_nl-11.0.94.zip",
+    "sha256": "c9ba2a6552582db26c547fc04a4d6a87d6d342c97de45437c2a696a0ee621a54"
+  },
+  "resource.language.pl_pl": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pl_pl/resource.language.pl_pl-11.0.96.zip",
+    "sha256": "82f7b4ff0b1574b856b15f8b9b896c2e902470813bcedfa809ee08544f38903a"
+  },
+  "resource.language.pt_br": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pt_br/resource.language.pt_br-11.0.110.zip",
+    "sha256": "6bbca04d9158d302c574f1af315229b2a453ce6c0b6b605d1fe62554a8a3e257"
+  },
+  "resource.language.pt_pt": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pt_pt/resource.language.pt_pt-11.0.83.zip",
+    "sha256": "6973d2c36c3ed40456cf6058db5a8562ca85bb423e5164136113a590834ac69a"
+  },
+  "resource.language.ru_ru": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ru_ru/resource.language.ru_ru-11.0.106.zip",
+    "sha256": "11172d0e7b3f6fba15ef661047bb9cddc1f894f59d306ed2aaa0a0bc747a23f0"
+  },
+  "resource.language.tr_tr": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.tr_tr/resource.language.tr_tr-11.0.99.zip",
+    "sha256": "4a70f2d8c439c8f229ea1391d69f1e6ec2f64aa8d83aff69db57c31611a6dba9"
+  },
+  "resource.language.zh_cn": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.zh_cn/resource.language.zh_cn-11.0.105.zip",
+    "sha256": "62a2ca8d487bb5d0cabb52fe71c21174004627b5bd9d84de16913e0d4b023d05"
+  },
+  "resource.language.zh_tw": {
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.zh_tw/resource.language.zh_tw-11.0.100.zip",
+    "sha256": "819086a4727d863ee7b0e05ab6474b760ca43f924b3e98516327b28922bdd94b"
+  }
+}
