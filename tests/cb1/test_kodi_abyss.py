@@ -675,29 +675,70 @@ class AbyssTests(unittest.TestCase):
         recently = includes.find(".//control[@id='5102']/content")
         self.assertEqual("videodb://movies/titles/", recently.text)
         self.assertEqual(("dateadded", "descending"), (recently.get("sortby"), recently.get("sortorder")))
-        group = includes.find("./include[@name='AbyssRowEpisodes']/control")
-        self.assertIn("Abyss.NextEpisodes", group.findtext("visible"))
-        self.assertNotIn("NumItems", group.findtext("visible"))
+        for cid, row in ((5100, "Resume"), (5101, "Episodes")):
+            group = includes.find(f"./include[@name='AbyssRow{row}']/control")
+            visible = group.findtext("visible")
+            self.assertIn(f"Container({cid}).NumItems", visible)
+            self.assertIn(f"Container({cid}).IsUpdating", visible)
+            self.assertIn(f"Abyss.{row}Reload", visible)
+            rail = group.find(f".//control[@id='{cid}']")
+            self.assertIsNone(rail.find("onclick"))
+            source, = rail.findall("content")
+            self.assertEqual(f"$VAR[Abyss{row}URL]", source.text)
+            path = includes.find(f"./variable[@name='Abyss{row}URL']/value")
+            self.assertIn(f"!Skin.HasSetting(Abyss.Row{row})", path.get("condition"))
+            self.assertIn(f"Abyss.{row}Reload),detach", path.get("condition"))
+            if row == "Resume":
+                self.assertEqual(("lastplayed", "descending"), (source.get("sortby"), source.get("sortorder")))
+                paths = path.text.removeprefix("multipath://").strip("/").split("/")
+                self.assertEqual(["special://skin/playlists/inprogress_movies.xsp",
+                                  "special://skin/playlists/abyss_resume_episodes.xsp"], list(map(unquote, paths)))
+                for playlist in paths:
+                    file = self.skin / unquote(playlist).removeprefix("special://skin/")
+                    self.assertIsNone(ET.parse(file).find("limit"))
+            else:
+                self.assertEqual("plugin://skin.abyss/next/", path.text)
+                self.assertIsNone(source.get("sortby"))
 
-    def test_next_episode_has_a_separate_limit_per_unfinished_series(self):
-        shows = [{"tvshowid": n, "episode": 7, "watchedepisodes": n % 7, "dateadded": "2026-01-02"}
+    def test_next_episode_prefers_resumes_and_limits_unwatched_per_started_series(self):
+        shows = [dict(tvshowid=n, episode=7, watchedepisodes=1, lastplayed="2026-01-02")
                  for n in range(1, 45)]
-        shows.append({"tvshowid": 88, "episode": 3, "watchedepisodes": 3})
-        shows[-2]["lastplayed"] = "2026-01-03"
-        choose = self.genres["next_episodes"]
-        self.assertEqual("", choose(shows[-1:]))
-        self.assertTrue(choose(shows[:1]).startswith("videodb://tvshows/titles/1/-1/"))
-        urls = choose(shows).removeprefix("multipath://").strip("/").split("/")
-        self.assertEqual(44, len(urls))
-        self.assertIn("titles/44/", unquote(urls[0]))
-        for url in urls:
-            parts = urlsplit(unquote(url))
-            self.assertEqual("tvshows", parts.netloc)
-            xsp = json.loads(parse_qs(parts.query)["xsp"][0])
-            self.assertEqual(("episodes", 1), (xsp["type"], xsp["limit"]))
-            self.assertEqual({"method": "episode", "direction": "ascending"}, xsp["order"])
-            self.assertEqual({"playcount": ("lessthan", ["1"]), "season": ("greaterthan", ["0"])},
-                             {r["field"]: (r["operator"], r["value"]) for r in xsp["rules"]["and"]})
+        shows[12]["lastplayed"] = "2026-01-03"
+        shows.extend([dict(tvshowid=88, episode=3, watchedepisodes=3, lastplayed="2026-01-04"),
+                      dict(tvshowid=89, episode=3, watchedepisodes=0, lastplayed="")])
+
+        def episode(show, number, resume=0):
+            return dict(tvshowid=show, episodeid=show*10+number, season=1, episode=number,
+                        title="Episode", showtitle="Series", label="Title", playcount=0,
+                        lastplayed="2026-01-05" if resume else "", resume=dict(position=resume, total=800),
+                        file=f"plugin://plugin.video.jellyfin/{show}/{number}")
+
+        def query(method, **params):
+            if method == "VideoLibrary.GetTVShows":
+                return {"tvshows": shows}
+            self.assertEqual(method, "VideoLibrary.GetEpisodes")
+            rules = {r["field"]: (r["operator"], r["value"]) for r in params["filter"]["and"]}
+            self.assertEqual(rules["season"], ("greaterthan", "0"))
+            if "inprogress" in rules:
+                self.assertEqual(rules["inprogress"][0], "true")
+                return {"episodes": [episode(3, 5, 283)]}
+            self.assertEqual(rules["playcount"], ("lessthan", "1"))
+            self.assertEqual(params["limits"], {"end": 1})
+            self.assertEqual(params["sort"], {"method": "episode", "order": "ascending"})
+            return {"episodes": [episode(params["tvshowid"], 2)]}
+
+        runtime, plugin, gui = Mock(), Mock(), Mock()
+        runtime.rpc.side_effect = query
+        modules = dict(xbmc=Mock(), xbmcgui=gui, xbmcplugin=plugin, sheets_runtime=runtime)
+        with patch.dict(sys.modules, modules):
+            runpy.run_path(str(self.skin / "episodes.py"))["listing"](42)
+        handle, rows = plugin.addDirectoryItems.call_args.args
+        self.assertEqual(handle, 42)
+        self.assertEqual(len(rows), 44)
+        self.assertEqual([row[0] for row in rows[:2]], [episode(3, 5)["file"], episode(13, 2)["file"]])
+        self.assertEqual({row[0] for row in rows[1:]}, {episode(i, 2)["file"] for i in range(1, 45) if i != 3})
+        gui.ListItem().getVideoInfoTag().setResumePoint.assert_called_once_with(283, 800)
+        plugin.endOfDirectory.assert_called_once_with(42, cacheToDisc=False)
 
     def test_library_motion_keeps_both_view_buttons_live(self):
         for name in ("Custom_1126_Shows", "MyVideoNav"):
