@@ -3,6 +3,11 @@
 THEMES = {1: "Ink", 0: "Slate", 2: "Altair", 3: "Frost", 4: "Boreal"}
 
 
+def current_theme():
+    current = rpc("Settings.GetSettingValue", setting="cb1.palette").get("value", 1)
+    return THEMES.get(current, "Ink")
+
+
 def choose_theme():
     ids = list(THEMES)
     active = rpc("Settings.GetSettingValue", setting="cb1.palette").get("value", 1)

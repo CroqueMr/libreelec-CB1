@@ -28,9 +28,13 @@ makeinstall_target() {
   if [ "${PROJECT}" = "Generic" ] && [ -f "${kodi_bin}" ]; then
     engine="${kodi_bin}"
   fi
-  CB1_ABYSS_SOURCE="${PKG_BUILD}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
+  local skin_src="${CB1_ABYSS_SOURCE:-${PKG_BUILD}}"
+  CB1_ABYSS_SOURCE="${skin_src}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
     "${INSTALL}/usr/share/kodi/addons/skin.estuary" \
     "${INSTALL}/usr/share/kodi/addons/skin.abyss"
+  if [ -f "${skin_src}/resource.uisounds.ink/addon.xml" ]; then
+    cp -a "${skin_src}/resource.uisounds.ink" "${INSTALL}/usr/share/kodi/addons/"
+  fi
   # A Player Info add-on can cover media/cb1 with its own dialog resources.
   if [ "${PROJECT}" = "Generic" ]; then
     local media="${PROJECT_DIR}/Generic/filesystem/usr/share/kodi/media/cb1"
