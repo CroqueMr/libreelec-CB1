@@ -110,6 +110,10 @@ class AbyssTests(unittest.TestCase):
             self.assertTrue({"CB1Focus", "CB1Accent", "CB1Text", "CB1Tool", "CB1Track", "CB1Circuit"} <= colours.keys())
             self.assertNotEqual(colours["CB1Focus"], colours["CB1FocusText"])
             self.assertNotEqual(colours["CB1Panel"], colours["CB1Text"])
+            self.assertNotEqual(colours["CB1Top"], colours["CB1Bottom"])
+            if name == "Boreal":
+                self.assertEqual(colours["CB1Focus"], "FF17546A")
+                self.assertEqual(colours["CB1FocusText"], "FFEDF9FF")
             themes.append(colours)
         self.assertEqual(len({t["CB1Accent"] for t in themes}), 5)
         self.assertEqual(len({frozenset(t) for t in themes}), 1)
