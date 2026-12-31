@@ -9,7 +9,7 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | Kodi | 22.0 RC2 with the pinned source revision in [cb1-versions.json](../../config/cb1-versions.json) |
 | CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/c9bf8a8b2acf5c1cbf31a58d64afb747c11f2219) |
 | Omniphony | [0.8.0](https://github.com/CroqueMr/Omniphony/tree/2a61df5516d8211513ed7cca249c90f3cc9add46) |
-| Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/e3e3e894be78fdf5bc2eef9e55d102d5bb1d91c2) with the native CB1 layer |
+| Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/e678088e93b69440e2dda9a4f91997e5e5d49b8c) with the native CB1 layer |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
