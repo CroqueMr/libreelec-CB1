@@ -1944,12 +1944,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "CB1 Studio & Remote を有効にする"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Studio にはパスワードが必要です。ローカルネットワーク上では誰でもパスワードなしで Remote を使えます。LG テレビの操作を有効にすると、その機能も使えます。"
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "両方のアプリに共通のパスワードを設定できます。未設定の場合、ローカルネットワーク上の誰でも設定変更、再生操作、有効な場合は LG テレビの操作ができます。"
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "CB1 Studio のパスワードを設定してください。"
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "CB1 Studio & Remote のパスワードを設定してください。"
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -1960,8 +1960,8 @@ msgid "Change password"
 msgstr "パスワードを変更"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio は Kodi のウェブサーバーのパスワードを使用します。他のクライアントで再ログインが必要になる場合があります。続行しますか？"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote は Kodi のウェブサーバーのパスワードを使用します。他のクライアントで再ログインが必要になる場合があります。続行しますか？"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "L5 メタデータを無効にする"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "すべての再生モードで Dolby Vision の有効映像領域のオフセットをゼロにします。"
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led の L5 余白をゼロにする条件を選びます。字幕使用時は台詞の合間もゼロのままです。"
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "字幕使用時のみ"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "常に"
 
 msgctxt "#42752"
 msgid "CB1 theme"

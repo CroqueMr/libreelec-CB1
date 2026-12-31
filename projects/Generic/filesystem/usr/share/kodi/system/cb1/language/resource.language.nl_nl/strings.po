@@ -1944,12 +1944,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "CB1 Studio & Remote inschakelen"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Studio vereist een wachtwoord. Iedereen op het lokale netwerk kan Remote zonder wachtwoord gebruiken en de LG-tv bedienen als die optie aanstaat."
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "Eén optioneel wachtwoord beveiligt beide apps. Zonder wachtwoord kan iedereen op het lokale netwerk instellingen wijzigen, de speler bedienen en eventueel de LG-tv besturen."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "Stel een wachtwoord in voor CB1 Studio."
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Stel een wachtwoord in voor CB1 Studio & Remote."
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -1960,8 +1960,8 @@ msgid "Change password"
 msgstr "Wachtwoord wijzigen"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio gebruikt het wachtwoord van de Kodi-webserver. Andere clients moeten zich mogelijk opnieuw aanmelden. Doorgaan?"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote gebruiken het wachtwoord van de Kodi-webserver. Andere clients moeten zich mogelijk opnieuw aanmelden. Doorgaan?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "L5-metadata uitschakelen"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Stelt de marges van het actieve Dolby Vision-beeldgebied in alle afspeelmodi in op nul."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Kies wanneer de L5-marges bij Dolby Vision TV-led op nul staan. Met ondertiteling blijven ze ook tussen de regels op nul."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Alleen met ondertitels"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Uit"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Altijd"
 
 msgctxt "#42752"
 msgid "CB1 theme"

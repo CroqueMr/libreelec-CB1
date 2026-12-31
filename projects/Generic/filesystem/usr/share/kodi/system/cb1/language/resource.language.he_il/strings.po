@@ -1992,8 +1992,20 @@ msgid "Disable L5 metadata"
 msgstr "השבתת מטא־נתוני L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "איפוס השוליים של אזור התמונה הפעיל של Dolby Vision בכל מצבי העיבוד."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · בחרו מתי לאפס את שולי L5. כשהכתוביות מופעלות השוליים נשארים מאופסים גם בין השורות."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "רק עם כתוביות"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "כבוי"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "תמיד"
 
 msgctxt "#44844"
 msgid "Levels and gain"

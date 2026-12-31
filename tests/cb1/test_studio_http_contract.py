@@ -131,7 +131,7 @@ class StudioHTTP(unittest.TestCase):
         self.assertIn('42708',src)
         self.assertIn('42709',src)
         strings=(TREE/'addons/resource.language.en_gb/resources/strings.po').read_text()
-        self.assertIn('Set a password for CB1 Studio.',strings)
+        self.assertIn('Set a password for CB1 Studio & Remote.',strings)
         xml=(TREE/'system/settings/settings.xml').read_text()
         self.assertIn('id="dvbridge.studio"',xml)
 

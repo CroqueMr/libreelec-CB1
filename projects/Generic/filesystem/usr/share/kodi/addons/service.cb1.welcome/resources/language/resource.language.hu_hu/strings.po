@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Kapcsold be, majd válaszd a Tovább gombot."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Erősítsd meg, és adj meg egy Studio-jelszót."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "A Remote helyi hálózaton jelszó nélkül használható."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "A meglévő Kodi webes jelszó változatlan marad."
@@ -93,3 +85,207 @@ msgstr "Profilok"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Nagyítás"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Hozz létre képprofilokat, állítsd be a tónusleképezést, és igazítsd a hangzást a szobához az Omniphony segítségével."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "A telefonodon választhatsz filmet, vezérelheted a lejátszást, és válthatsz hangsávot vagy feliratot."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "CB1 Studio és Remote bekapcsolása"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Kép"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D hang"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Szobakorrekció"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Példa"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Rejtsd el vagy rendezd át a felső menü lapjait."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Válaszd ki a látható sorokat és a sorrendjüket."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Testreszabás most"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Kész"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "Váltás a CB1 Skins felületre?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Fedezd fel a Kodi új felületét. A médiatár és a lejátszási beállítások megmaradnak."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Jelenlegi felszín"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Jelenlegi megtartása"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "CB1 Skins használata"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "A kezdőlap mindig látható marad."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Menü"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Vissza"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "{n}. lépés az 5-ből"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Válaszd ki a Kodi nyelvét. Később a beállításokban bármikor módosíthatod."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Nyelv"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Hálózat"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Csatlakozz a hálózathoz a megosztott mappák eléréséhez és a plakátok letöltéséhez."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Kapcsolat nélkül is folytathatod."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Az eszközöd"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Adj nevet a lejátszónak a hálózaton, és ellenőrizd az időzónát."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Eszköz neve"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Időzóna"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Megosztás és elérés"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Válaszd ki a helyi hálózaton elérhető szolgáltatásokat."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "A lejátszó mappáinak megosztása."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "A lejátszó távoli kezelése."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "A szolgáltatásokat a LibreELEC beállításaiban módosíthatod."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "Választható. Nyisd meg az eszközöket egy böngészőben ugyanazon a hálózaton."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "A frissítés befejeződött"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "A felszín itt módosítható: Beállítások › Felület › Felszín."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "A beállítások később itt érhetők el"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Csatlakozva"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Látható"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Rejtett"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "A tartalom továbbra is elérhető az Összes rész alatt."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "A következő sorok feljebb kerülnek. A filmek és sorozatok a médiatárban maradnak."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "Közös jelszóval védi a CB1 Studio és a Remote alkalmazást? Jelszó nélkül a helyi hálózaton bárki módosíthatja a beállításokat és vezérelheti a lejátszást."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "Jelszóval"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Jelszó nélkül"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Megjelenítés"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Két példa a filmek és sorozatok megjelenítésére a kezdőképernyőn."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "Soronként 5 helyett 6 bélyegkép"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Álló poszterek"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "A felület beállításainak helye"

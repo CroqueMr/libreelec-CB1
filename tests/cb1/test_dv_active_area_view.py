@@ -40,8 +40,8 @@ struct Resolution {
 using RESOLUTION_INFO=Resolution;
 #define HAVE_DVBRIDGE 1
 struct Settings {
- bool disableL5=false;
- bool GetBool(const std::string& id)const{assert(id=="dvbridge.disablel5");return disableL5;}
+ int l5Policy=0;
+ int GetInt(const std::string& id)const{assert(id=="dvbridge.l5policy");return l5Policy;}
  static constexpr int SETTING_VIDEOPLAYER_STRETCH43=0,SETTING_VIDEOPLAYER_ERRORINASPECT=1;
  int GetInt(int)const{return 0;}
 };
@@ -121,9 +121,11 @@ int main(){
  const Metadata scope=l5(376,376,433,433),imax=l5(376,376,0,0),none(0);
  r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
  auto* settings=CServiceBroker::GetSettingsComponent()->GetSettings();
- settings->disableL5=true;
- r.Render(&scope);expect(r,frame,frame);
- settings->disableL5=false;
+ for(int mode : {1, 2}){
+   settings->l5Policy=mode;
+   r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
+ }
+ settings->l5Policy=0;
  r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
  // A picture that already fits its area keeps the whole uncropped frame.
  r.Render(&imax);expect(r,frame,frame);

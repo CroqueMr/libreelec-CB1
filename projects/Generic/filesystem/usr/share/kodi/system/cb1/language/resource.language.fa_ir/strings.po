@@ -1992,8 +1992,20 @@ msgid "Disable L5 metadata"
 msgstr "غیرفعال کردن فرادادهٔ L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "در همهٔ حالت‌ها حاشیه‌های ناحیهٔ فعال تصویر Dolby Vision را روی صفر تنظیم می‌کند."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · زمان صفر شدن حاشیه‌های L5 را انتخاب کنید. وقتی زیرنویس روشن است، حاشیه‌ها بین جمله‌ها نیز صفر می‌مانند."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "فقط با زیرنویس"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "خاموش"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "همیشه"
 
 msgctxt "#44844"
 msgid "Levels and gain"

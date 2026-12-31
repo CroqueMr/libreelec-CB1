@@ -1992,8 +1992,20 @@ msgid "Disable L5 metadata"
 msgstr "Desactivar los metadatos L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Pon a cero los márxenes de la imaxe activa de Dolby Vision en tolos modos."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Escueyi cuándo poner a cero los márxenes L5. Colos subtítulos activaos queden a cero ente diálogos."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Solo con subtítulos"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Desactiváu"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Siempre"
 
 msgctxt "#44844"
 msgid "Levels and gain"

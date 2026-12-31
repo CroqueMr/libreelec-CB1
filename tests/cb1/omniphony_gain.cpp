@@ -25,6 +25,16 @@ int main(int argc, char** argv)
   centre["centre"]=31;
   assert(!api::DecodeRequestIdentifiers(centre));
 
+  // The head turns in the room, opposite to the renderer's world rotation.
+  const auto forward = ListenerOrientation({1.f,0.f,0.f,0.f}).front;
+  assert(forward.x==0 && forward.y==1 && forward.z==0);
+  for (float side : {-1.f,1.f})
+  {
+    const auto axes = ListenerOrientation({.70710678f,0.f,0.f,side*.70710678f});
+    assert(std::abs(axes.front.x-side)<1e-5f && std::abs(axes.front.y)<1e-5f);
+    assert(std::abs(axes.right.y+side)<1e-5f && axes.up.z==1);
+  }
+
   History scope;
   Snapshot stream;
   stream.active=SPEAKERS;

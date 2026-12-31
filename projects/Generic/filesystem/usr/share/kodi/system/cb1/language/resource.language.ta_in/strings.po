@@ -1992,8 +1992,20 @@ msgid "Disable L5 metadata"
 msgstr "L5 மெட்டாடேட்டாவை முடக்கு"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "எல்லா முறைகளிலும் Dolby Vision செயல்படும் படப் பகுதியின் ஓர இடைவெளிகளைப் பூஜ்ஜியமாக அமைக்கும்."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 ஓரங்களை எப்போது பூஜ்ஜியமாக்குவது என்பதைத் தேர்ந்தெடுக்கவும். வசனங்கள் இயக்கப்பட்டால் வரிகளுக்கு இடையிலும் அவை பூஜ்ஜியமாக இருக்கும்."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "வசனங்களுடன் மட்டும்"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "முடக்கு"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "எப்போதும்"
 
 msgctxt "#44844"
 msgid "Levels and gain"

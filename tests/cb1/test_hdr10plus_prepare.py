@@ -296,7 +296,7 @@ struct CDVBridgeGLES {
  static constexpr int AV_TIME_BASE=1000000;
  static double EnginePtsSeconds(const Layer& base) CLOCK_HELPER
  struct Pref {bool optimizedDV{},processingOptimizations{},masterIPT{};}m_requested;
- bool m_prepared{},m_packed{},m_direct{},m_hdr10=true,m_overlayVisible{},m_directUsable=true,
+ bool m_prepared{},m_packed{},m_direct{},m_hdr10=true,m_overlayVisible{},m_overlayRequiresFullRaster{},m_directUsable=true,
  m_nativeOverlayEnabled{},m_nativeOverlayPrimed{},m_asyncEligible=true,m_live=true,m_firstFrame=true;
  int m_renderer=1,m_scanout=1,m_nativeOverlay{};GL gl{};GL* m_gl=&gl;
  std::optional<int>m_hdr10Session=1;bool m_hdr10Limited{};unsigned m_outputBits=10;

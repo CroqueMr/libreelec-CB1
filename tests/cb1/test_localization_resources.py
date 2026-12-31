@@ -103,7 +103,7 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | panel_labels | player_info | output_labels |
-                                 display_target | shared_profile | {43926, 43927})
+                                 display_target | shared_profile | {43926, 43927, 43928, 43929, 43930})
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
@@ -116,6 +116,9 @@ class LocalizationTests(unittest.TestCase):
                         if term in original:
                             self.assertIn(term, translated, (i, term))
                 strings = {i: value for i, _, value in rows}
+                self.assertEqual(len({strings[i] for i in (43928, 43929, 43930)}), 3)
+                self.assertIn("L5", strings[43927])
+                self.assertIn("TV-led", strings[43927])
                 self.assertNotEqual(strings[41762], strings[41763])
                 for label in (41705, 41757, 41758, *range(41760, 41767)):
                     self.assertIn(label, strings)

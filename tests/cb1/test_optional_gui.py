@@ -57,15 +57,17 @@ int main(){
         self.assertNotIn('encodedActiveArea',source)
         self.assertNotIn('GetBool("dvbridge.optimizedgui")',source)
         self.assertNotIn('GetBool("dvbridge.encodedactivearea")',source)
-        option=settings.find(".//setting[@id='dvbridge.disablel5']")
-        self.assertEqual(option.findtext("default"), "false")
+        option=settings.find(".//setting[@id='dvbridge.l5policy']")
+        self.assertEqual(option.findtext("default"), "0")
+        self.assertEqual([(o.get("label"),o.text) for o in option.findall("constraints/options/option")],
+                         [("43929","0"),("43928","1"),("43930","2")])
         self.assertIsNone(option.find("dependencies"))
-        self.assertIn('{"dolby","dvbridge.disablel5","live"}',
+        self.assertIn('{"dolby","dvbridge.l5policy","live"}',
                       (TREE/'xbmc/dialogs/DVPlaybackModes.cpp').read_text())
         for api in ('GL','GLES'):
             native=(TREE/f'xbmc/windowing/gbm/WinSystemGbm{api}Context.cpp').read_text()
-            self.assertIn('importGeometry.ignore_l5 = preferences.disableL5;',native)
-            self.assertIn('geometry.ignore_l5 = preferences.disableL5;',native)
+            self.assertNotIn('importGeometry.ignore_l5 =',native)
+            self.assertNotIn('geometry.ignore_l5 =',native)
             self.assertNotIn('preferences.encodedActiveArea',native)
 
 if __name__=='__main__':unittest.main()

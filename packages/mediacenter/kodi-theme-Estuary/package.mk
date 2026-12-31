@@ -35,6 +35,13 @@ makeinstall_target() {
   if [ "${PROJECT}" = "Generic" ]; then
     local media="${PROJECT_DIR}/Generic/filesystem/usr/share/kodi/media/cb1"
     local palettes="${INSTALL}/usr/share/kodi/system/cb1/palettes"
+    # Reuse Kodi's CJK glyphs after the wizard switches the UI language.
+    local fonts="${INSTALL}/usr/share/kodi/system/cb1/fonts"
+    local lang
+    mkdir -p "${fonts}"
+    for lang in ja ko zh; do
+      ln -sf ../../../media/Fonts/arial.ttf "${fonts}/${lang}.ttf"
+    done
     mkdir -p "${palettes}"
     cp "${media}"/{Vert,Ink,Altair,Frost,Boreal}.xml "${palettes}/"
   fi

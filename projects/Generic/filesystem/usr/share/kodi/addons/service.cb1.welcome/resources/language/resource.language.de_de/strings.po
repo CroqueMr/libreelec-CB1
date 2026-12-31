@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Option aktivieren und Weiter wählen."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Zugriff bestätigen und Studio-Passwort festlegen."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "Im lokalen Netz nutzt du Remote ohne Passwort."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "Ein vorhandenes Kodi-Webpasswort bleibt erhalten."
@@ -93,3 +85,207 @@ msgstr "Profile"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Skalierung"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Erstelle Bildprofile, passe das Tone Mapping an und stimme mit Omniphony den Klang auf deinen Raum ab."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "Wähle am Smartphone einen Film, steuere die Wiedergabe und wechsle Tonspur oder Untertitel."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "CB1 Studio und Remote aktivieren"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Bild"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D-Audio"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Raumkorrektur"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Demo"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Blende Tabs im oberen Menü aus oder verschiebe sie."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Wähle die sichtbaren Reihen und ihre Reihenfolge."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Jetzt anpassen"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Fertig"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "Zu CB1 Skins wechseln?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Entdecke die neue Oberfläche für Kodi. Deine Mediathek und die Wiedergabeeinstellungen bleiben erhalten."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Aktueller Skin"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Skin behalten"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "CB1 Skins aktivieren"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "Die Startseite bleibt immer sichtbar."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Menü"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Zurück"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "Schritt {n} von 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Wähle die Sprache für Kodi. Du kannst sie später in den Einstellungen ändern."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Sprache"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Netzwerk"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Verbinde dein Gerät mit dem Netzwerk, um auf Freigaben zuzugreifen und Filmposter zu laden."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Du kannst ohne Netzwerk fortfahren."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Dein Gerät"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Gib deinem Player einen Namen für das Netzwerk und prüfe die Zeitzone."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Gerätename"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Zeitzone"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Freigaben und Zugriff"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Wähle die Dienste für dein lokales Netzwerk."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "Ordner dieses Players freigeben."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "Den Player aus der Ferne verwalten."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "Diese Dienste lassen sich in den LibreELEC-Einstellungen ändern."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "Optional. Öffne die Tools im Browser im selben Netzwerk."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "Update abgeschlossen"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "Skin wechseln unter Einstellungen › Oberfläche › Skin."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "Diese Optionen findest du unter"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Verbunden"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Sichtbar"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "Alle Inhalte bleiben unter „Alle Bereiche“ verfügbar."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "Die nächsten Reihen rücken nach. Deine Filme und Serien bleiben in der Bibliothek."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "CB1 Studio und Remote mit einem gemeinsamen Passwort schützen? Ohne Passwort kann jeder im lokalen Netzwerk Einstellungen ändern und die Wiedergabe steuern."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "Mit Passwort"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Ohne Passwort"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Anzeigeoptionen"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Zwei Beispiele für die Anzeige von Filmen und Serien auf der Startseite."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "6 statt 5 Bilder pro Reihe"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Poster im Hochformat"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "Die Einstellungen der Oberfläche findest du unter"

@@ -1944,12 +1944,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "Включить CB1 Studio & Remote"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Для Studio нужен пароль. В локальной сети любой пользователь может открыть Remote без пароля и управлять телевизором LG, если эта функция включена."
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "Обе программы можно защитить общим паролем. Без него каждый в локальной сети может менять настройки, управлять воспроизведением и телевизором LG, если эта функция включена."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "Задайте пароль для CB1 Studio."
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Задайте пароль для CB1 Studio & Remote."
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -1960,8 +1960,8 @@ msgid "Change password"
 msgstr "Изменить пароль"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio использует пароль веб-сервера Kodi. Другим клиентам может потребоваться повторный вход. Продолжить?"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote используют пароль веб-сервера Kodi. Другим клиентам может потребоваться повторный вход. Продолжить?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "Отключить метаданные L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Обнуляет отступы активной области изображения Dolby Vision во всех режимах воспроизведения."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Когда обнулять поля L5 в Dolby Vision TV-led. При включённых субтитрах поля остаются нулевыми между репликами."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Только с субтитрами"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Выкл."
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Всегда"
 
 msgctxt "#42752"
 msgid "CB1 theme"

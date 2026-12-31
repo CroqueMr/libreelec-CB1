@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "6396a3dca0f8442f99dedb8c712502a896ce9f01"
+    "source_revision": "7c4ce169e9aec4afdd3847281f2fe46c49c5111d"
   },
   "Linux": {
     "version": "7.4",
@@ -44,7 +44,7 @@
   },
   "CB1": {
     "version": "2.6",
-    "revision": "c9bf8a8b2acf5c1cbf31a58d64afb747c11f2219",
+    "revision": "923ea3fbb536306316c4d7d198ca880a9fa21b0d",
     "base_revision": "b852bd0b5e4c1422e0aa5e005520bca765dcb00a",
     "modified": true,
     "historical_revision": "R1.0.0-RC4-Preview:CB1/"

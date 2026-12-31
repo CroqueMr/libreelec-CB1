@@ -82,6 +82,11 @@ in headphone settings and reopen playback. Only the installed binaural stream
 requests the helper. Sony expects a local pose source. Waves Nx requires a
 compatible Bluetooth device. Neither an app nor a sensor is bundled.
 
+In the 3D scene, the listener wears headphones whenever binaural playback
+is active. The arrow shows the current direction only while tracking is
+receiving valid poses. If the sensor stops reporting, the arrow disappears
+and the headphones remain visible. Speaker playback shows the listener alone.
+
 Recenter applies to the current stream only. A stale pose, a missing helper
 or a busy port must not interrupt headphone playback. After an automatic
 fallback to native PCM, the renderer releases the helper. Diagnostic events

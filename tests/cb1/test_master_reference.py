@@ -16,7 +16,8 @@ class MasterReferenceTests(unittest.TestCase):
         program = r'''
 #include <cassert>
 #include <utility>
-enum { DVBRIDGE_MODE_MASTER_REFERENCE = 5 };
+enum { DVBRIDGE_MODE_MASTER_REFERENCE = 5, DVBRIDGE_MODE_STANDARD = 1, DVBRIDGE_MODE_ENHANCED_DV = 4 };
+bool dvbridge_mode_native_reference(int mode) { return mode == 5 || mode == 9; }
 struct Geometry { int x, y, width, height, target_width, target_height; };
 struct Player {
   bool enabled;
@@ -29,8 +30,9 @@ struct Bridge {
 };
 auto overlayState(int mode, Geometry geometry, Player* player, unsigned elements = 0,
                   unsigned m_dvSubtitleDraws = 0, bool m_dvOverlays = false,
-                  bool m_dvOverlayRequiresFullRaster = false, bool guiAvailable = true)
+                  bool m_dvOverlayRequiresFullRaster = false, bool guiAvailable = true, int l5Policy = 1)
 {
+  const struct { int l5Policy; } preferences{l5Policy};
   const auto GetGUIElementCount = [&]() { return elements; };
   const struct { struct { int mode; } policy; } m_dvSelection{{mode}};
   Bridge bridge;
@@ -46,6 +48,17 @@ int main()
   constexpr Geometry fullscreen{0, 0, 3840, 2160, 3840, 2160};
   Player subtitles{true};
   Player hidden{false};
+  for (int mode : {2, 3, 6, 7, 8})
+    assert(!overlayState(mode, fullscreen, &subtitles, 1, 1, true, true, true, 2).second);
+  for (int mode : {master, 9, 4, 1})
+    for (int policy : {0, 1, 2})
+      for (auto* track : {&hidden, &subtitles})
+        for (unsigned gui : {0u, 1u, 2u})
+        {
+          auto result = overlayState(mode, fullscreen, track, gui, gui == 1, false, false, true, policy);
+          assert(result.first == (gui != 0));
+          assert(result.second == (policy == 2 || (policy == 1 && track->enabled)));
+        }
   assert((overlayState(master, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
   assert((overlayState(master, letterbox, &subtitles, 2, 1, true) == std::pair{true, true}));
@@ -57,8 +70,8 @@ int main()
   assert((overlayState(master, fullscreen, &subtitles, 2, 1, true) == std::pair{true, true}));
   assert((overlayState(master, fullscreen, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, fullscreen, &hidden) == std::pair{false, false}));
-  assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, true}));
-  assert((overlayState(1, letterbox, &subtitles) == std::pair{false, false}));
+  assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, false}));
+  assert((overlayState(1, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(1, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
 }
 '''
