@@ -1994,3 +1994,63 @@ msgstr "Desactivar los metadatos L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Pon a cero los márxenes de la imaxe activa de Dolby Vision en tolos modos."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveles y ganancia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ganancia xeneral"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Afitao"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicao"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marxe"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducción auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Tres saturación"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM del motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturaciones"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Estándar"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Fuerte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sí"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Amiestu estéreu"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Llatencia"

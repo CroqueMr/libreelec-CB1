@@ -1994,3 +1994,63 @@ msgstr "Անջատել L5 մետատվյալները"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Բոլոր ռեժիմներում զրոյացնում է Dolby Vision պատկերի ակտիվ տիրույթի եզրերի շեղումները։"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Մակարդակ և ուժ"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ընդհանուր ուժեղացում"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Տրված"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Կիրառված"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Պաշար"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Ինքնանվազում"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Գերբեռնումից հետո"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM ելք"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Գերբեռնումներ"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Կենտրոնական անցուղի"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Սովորական"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Ուժեղ"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Միացված"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Ստերեո խառնում"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Ուշացում"

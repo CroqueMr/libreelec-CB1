@@ -1994,3 +1994,63 @@ msgstr "Analluogi metadata L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Gosod ymylon ardal weithredol y llun Dolby Vision i sero ym mhob modd."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Lefelau ac ennill"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Prif ennill"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Gosod"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Ar waith"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Lle rhydd"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Lleihau awto"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Ar ôl clipio"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Allbwn PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Clipiau"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Sianel ganol"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Safonol"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Trwm"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ymlaen"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Cymysgedd stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Oedi"

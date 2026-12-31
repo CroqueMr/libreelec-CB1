@@ -1994,3 +1994,63 @@ msgstr "Изключване на метаданните L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Задава нулеви отстъпи на активната област на картината Dolby Vision във всички режими."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Нива и усилване"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Общо усилване"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Зададено"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Приложено"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Резерв"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Авт. намаляване"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "След претоварване"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM изход"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Претоварвания"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Централен канал"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Стандартно"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Силно"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Вкл."
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стерео микс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Закъснение"

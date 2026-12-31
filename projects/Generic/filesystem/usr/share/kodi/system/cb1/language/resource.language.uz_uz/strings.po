@@ -1994,3 +1994,63 @@ msgstr "L5 metamaʼlumotlarini oʻchirish"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Barcha rejimlarda Dolby Vision faol tasvir maydoni chetlaridagi oraliqlarni nolga sozlaydi."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Daraja va kuch"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Asosiy kuchaytirish"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Sozlangan"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Amalda"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Zaxira"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Avto pasayish"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Kesilishdan so‘ng"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM chiqishi"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Kesilishlar"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Markaziy kanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standart"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kuchli"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Yoqilgan"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo aralashma"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Kechikish"

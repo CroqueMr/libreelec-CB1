@@ -2698,3 +2698,63 @@ msgstr "Ce format SDR et cette profondeur de couleur sont indisponibles dans le 
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "Le mode Auto privilégie TV-Led si l’écran le prend en charge et utilise LLDV si c’est le seul mode compatible. Les changements s’appliquent à la prochaine lecture."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveaux et gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gain général"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Réglé"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Appliqué"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marge"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Réduction auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Après dépassement"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Sortie PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Dépassements"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Activée"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mixage stéréo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latence"

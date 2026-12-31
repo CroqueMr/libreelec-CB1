@@ -1994,3 +1994,63 @@ msgstr "Ғайрифаъол кардани метамаълумоти L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Фосилаи канорҳои қисми фаъоли тасвири Dolby Vision-ро дар ҳамаи реҷаҳо ба сифр баробар мекунад."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Сатҳ ва тақвият"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Тақвияти асосӣ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Танзим"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Татбиқ"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Захира"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Коҳиши худкор"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Пас аз буриш"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Баромади PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Буришҳо"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Канали марказӣ"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Стандартӣ"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Қавӣ"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Фаъол"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Омезиши стерео"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Таъхир"

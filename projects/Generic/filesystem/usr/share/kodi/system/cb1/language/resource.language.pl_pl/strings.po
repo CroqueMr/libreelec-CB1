@@ -2702,3 +2702,63 @@ msgstr "Ręcznie ustawiony cel LLDV wymaga co najmniej 50 nitów."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Usunąć zapisany profil TV?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Poziomy i zysk"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Wzmocnienie główne"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ustawione"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aktywne"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Zapas"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autoredukcja"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po przesterowaniu"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM silnika"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Przesterowania"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kanał centralny"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standardowa"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Silna"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Tak"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Miks stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Opóźnienie"

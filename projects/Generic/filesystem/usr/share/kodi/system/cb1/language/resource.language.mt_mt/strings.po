@@ -1994,3 +1994,63 @@ msgstr "Itfi l-metadejta L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Issettja l-marġini taż-żona attiva tal-istampa Dolby Vision għal żero fil-modi kollha."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Livelli u gwadann"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gwadann ewlieni"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Issettjat"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Applikat"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marġni"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Tnaqqis awto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Wara s-saturazzjoni"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Ħruġ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturazzjonijiet"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kanal tan-nofs"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Qawwi"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Mixgħul"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Taħlit stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Dewmien"

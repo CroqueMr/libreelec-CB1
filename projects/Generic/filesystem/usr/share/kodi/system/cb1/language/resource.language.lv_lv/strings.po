@@ -1994,3 +1994,63 @@ msgstr "Atspējot L5 metadatus"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Visos režīmos iestata Dolby Vision aktīvā attēla apgabala nobīdes uz nulli."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Līmenis un gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Kopējais pastiprinājums"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Iestatīts"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Lietots"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerve"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto samazinājums"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Pēc pārslodzes"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM izvade"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Pārslodzes"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centra kanāls"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standarta"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Stiprs"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ieslēgts"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mikss"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Aizture"

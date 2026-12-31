@@ -1994,3 +1994,63 @@ msgstr "Keela L5 metaandmed"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Nullib Dolby Visioni aktiivse pildiala nihked kõigis režiimides."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Tase ja võimendus"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Peavõimendus"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Määratud"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Rakendatud"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Varu"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Automaatlangus"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Pärast lõikumist"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-väljund"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Lõikumised"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Keskkanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Tavaline"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Tugev"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sees"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomiks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Viivitus"

@@ -1994,3 +1994,63 @@ msgstr "Nonaktifkan metadata L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Mengatur offset area gambar aktif Dolby Vision ke nol di semua mode."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Level dan gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gain utama"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Diatur"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Diterapkan"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Ruang sisa"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reduksi otomatis"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Setelah kliping"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Keluaran PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Kliping"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kanal tengah"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standar"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kuat"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Aktif"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Campuran stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latensi"

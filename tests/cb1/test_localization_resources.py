@@ -52,7 +52,7 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual(source[41370], "ArtCNN C4F16")
         fragments = sorted((ROOT / 'language').glob('resource.language.*/strings.po'))
         self.assertEqual(len(fragments), 74)
-        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656}
+        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656 or 44844 <= i <= 44858}
         for path in fragments:
             with self.subTest(locale=path.parent.name):
                 content = path.read_text(encoding='utf8')
@@ -142,7 +142,10 @@ class LocalizationTests(unittest.TestCase):
 for(const locale of studioLocales){
   if(locale.startsWith('en_'))continue;
   for(const key of ['Active signal','Resolution','Refresh rate','No video playing',
-                    'Live Edit unavailable','Output pending','Actual','Programmed'])
+                    'Live Edit unavailable','Output pending','Actual','Programmed',
+                    'Gain and dynamics','Master gain','Auto reduction','After clipping',
+                    'Stereo downmix','Acoustics','Bass management','Spatialisation',
+                    'Virtual room','Link L/R','Per speaker','Custom position','Elevation'])
     if(!studioTranslations[locale]?.[key]?.trim())throw Error(locale+' '+key);
 }
 process.stdout.write(JSON.stringify([studioNativeEnglish, studioLocales]));

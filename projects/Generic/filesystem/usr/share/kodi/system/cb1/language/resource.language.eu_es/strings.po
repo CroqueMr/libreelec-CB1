@@ -1994,3 +1994,63 @@ msgstr "Desgaitu L5 metadatuak"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Dolby Vision irudiaren eremu aktiboaren marjinak zeroan jartzen ditu modu guztietan."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Mailak eta irabazia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Irabazi nagusia"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ezarrita"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplikatuta"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Tartea"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Jaitsiera auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Mozketaren ondoren"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM irteera"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Mozketak"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Erdiko kanala"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Arrunta"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Indartsua"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Bai"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Estereo nahasketa"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Atzerapena"

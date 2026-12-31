@@ -1994,3 +1994,63 @@ msgstr "Tắt siêu dữ liệu L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Đặt độ lệch vùng ảnh hoạt động của Dolby Vision về 0 trong mọi chế độ."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Mức và độ lợi"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Độ lợi chính"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Đã đặt"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Áp dụng"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Dự phòng"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Tự động giảm"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Sau khi cắt đỉnh"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Đầu ra PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Số lần cắt đỉnh"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kênh giữa"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Chuẩn"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Mạnh"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Bật"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Trộn stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Độ trễ"

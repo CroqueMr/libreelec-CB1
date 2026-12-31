@@ -1994,3 +1994,63 @@ msgstr "L5 मेटाडेटा बंद करें"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "सभी मोड में Dolby Vision के सक्रिय चित्र क्षेत्र के ऑफ़सेट शून्य पर सेट करता है।"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "स्तर और गेन"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "मुख्य गेन"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "निर्धारित"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "लागू"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "हेडरूम"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "स्वतः कमी"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "क्लिपिंग के बाद"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "रेंडरर PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "रेंडरर क्लिपिंग"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "सेंटर मिक्स"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "मानक"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "तीव्र"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "चालू"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "स्टीरियो डाउनमिक्स"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "विलंब"

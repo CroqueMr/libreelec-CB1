@@ -2718,3 +2718,63 @@ msgstr "L’écran connecté ne déclare pas ce format SDR ou cette profondeur d
 msgctxt "#43872"
 msgid "This SDR format and bit depth are unavailable in the current HDMI mode."
 msgstr "Ce format SDR et cette profondeur de couleur sont indisponibles dans le mode HDMI actuel."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveaux et gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gain général"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Réglé"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Appliqué"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marge"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Réduction auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Après dépassement"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Sortie PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Dépassements"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Activée"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mixage stéréo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latence"

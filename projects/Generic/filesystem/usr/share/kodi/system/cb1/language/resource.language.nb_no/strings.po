@@ -1994,3 +1994,63 @@ msgstr "Deaktiver L5-metadata"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Nullstiller forskyvningene for det aktive bildeområdet i Dolby Vision i alle moduser."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivå og gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hovedforsterkning"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Innstilt"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Brukt"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Margin"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autoreduksjon"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Etter klipping"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-utgang"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klippinger"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Senterkanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kraftig"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "På"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomiks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Forsinkelse"

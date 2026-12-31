@@ -2642,3 +2642,63 @@ msgstr "手動の LLDV 目標値は 50 nit 以上にしてください。"
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "保存済みのテレビプロファイルを削除しますか？"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "レベルとゲイン"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "マスターゲイン"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "設定値"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "適用値"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "余裕"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "自動低減"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "クリップ後"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM出力"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "クリップ回数"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "センター音量"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "標準"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "強"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "オン"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ステレオミックス"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "遅延"

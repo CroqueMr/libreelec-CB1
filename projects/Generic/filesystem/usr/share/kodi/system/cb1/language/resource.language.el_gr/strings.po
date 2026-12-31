@@ -1994,3 +1994,63 @@ msgstr "Απενεργοποίηση μεταδεδομένων L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Μηδενίζει τα περιθώρια της ενεργής περιοχής εικόνας Dolby Vision σε όλες τις λειτουργίες."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Στάθμες και κέρδος"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Γενικό κέρδος"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ρύθμιση"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Εφαρμογή"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Περιθώριο"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Αυτόμ. μείωση"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Μετά τον ψαλιδισμό"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Έξοδος PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Ψαλιδισμοί"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Κεντρικό κανάλι"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Τυπική"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Ισχυρή"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ναι"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Στερεοφωνική μίξη"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Καθυστέρηση"

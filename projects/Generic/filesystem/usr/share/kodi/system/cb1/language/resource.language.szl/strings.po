@@ -1994,3 +1994,63 @@ msgstr "Wyłōncz metadane L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Zeruje marginesy aktywnego ôbszaru ôbrazu Dolby Vision we wszyjskich trybach ôdtwŏrzaniŏ."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Poziōmy i zysk"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Głōwne wzmocniynie"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nasztalowane"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Użyte"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerwa"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. zniżka"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po przesterowaniu"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Wyjście PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Przesterowania"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Strzodkowy kanał"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Zwyczajno"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Mocno"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Tak"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Miks stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Ôpōźniynie"

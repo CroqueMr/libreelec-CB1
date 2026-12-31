@@ -1994,3 +1994,63 @@ msgstr "ปิดใช้เมทาดาทา L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "ตั้งค่าระยะขอบของพื้นที่ภาพที่ใช้งานใน Dolby Vision เป็นศูนย์ในทุกโหมด"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "ระดับและเกน"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "เกนหลัก"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "ค่าที่ตั้ง"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "ค่าที่ใช้"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "เฮดรูม"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "ลดอัตโนมัติ"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "หลังคลิป"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM เรนเดอเรอร์"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "จำนวนครั้งที่คลิป"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "มิกซ์ช่องกลาง"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "มาตรฐาน"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "หนัก"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "เปิด"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ดาวน์มิกซ์สเตอริโอ"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "ความหน่วง"

@@ -2698,3 +2698,63 @@ msgstr "Dieses SDR-Format und die Farbtiefe sind im aktuellen HDMI-Modus nicht v
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "Auto bevorzugt TV-Led, sofern das Display dies unterstützt. Bei reinen LLDV-Displays wird LLDV verwendet. Änderungen gelten ab der nächsten Wiedergabe."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Pegel und Gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gesamtverstärkung"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Soll"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Ist"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Reserve"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto-Absenkung"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Nach Übersteuerung"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Renderer-PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Übersteuerungen"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Center-Pegel"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Stark"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ein"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo-Downmix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latenz"

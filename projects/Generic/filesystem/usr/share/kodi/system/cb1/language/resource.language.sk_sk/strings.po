@@ -1994,3 +1994,63 @@ msgstr "Vypnúť metadáta L5"
 msgctxt "#43927"
 msgid "Set Dolby Vision active area offsets to zero on all circuits."
 msgstr "Vo všetkých režimoch nastaví odsadenie aktívnej oblasti obrazu Dolby Vision na nulu."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Úrovne a zosilnenie"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hlavné zosilnenie"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nastavené"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Použité"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerva"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. zníženie"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po prebudení"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Výstup PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Prebudenia"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Stredový kanál"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Bežná"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Silná"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Zapnuté"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latencia"
