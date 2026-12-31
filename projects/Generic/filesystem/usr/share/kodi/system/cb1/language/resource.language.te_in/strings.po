@@ -2006,3 +2006,63 @@ msgstr "ఆఫ్"
 msgctxt "#43930"
 msgid "Always"
 msgstr "ఎల్లప్పుడూ"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "స్థాయిలు మరియు గెయిన్"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "ప్రధాన గెయిన్"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "నిర్దేశితం"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "వర్తించింది"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "హెడ్‌రూమ్"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "స్వయంచాలక తగ్గింపు"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "క్లిప్పింగ్ తర్వాత"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "రెండరర్ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "క్లిప్పింగ్‌లు"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "మధ్య మిక్స్"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "సాధారణం"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "తీవ్రం"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "ఆన్"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "స్టీరియో మిక్స్"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "జాప్యం"

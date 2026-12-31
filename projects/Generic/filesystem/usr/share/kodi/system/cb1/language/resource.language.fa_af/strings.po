@@ -2006,3 +2006,63 @@ msgstr "خاموش"
 msgctxt "#43930"
 msgid "Always"
 msgstr "همیشه"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "سطوح و بهره"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "بهره اصلی"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "تنظیم"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "اعمال‌شده"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "حاشیه"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "کاهش خودکار"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "پس از برش"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM پردازشگر"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "برش پردازشگر"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "ترکیب مرکزی"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "استاندارد"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "شدید"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "روشن"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ترکیب استریو"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "تأخیر"

@@ -2006,3 +2006,63 @@ msgstr "Išjungta"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Visada"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Lygis ir stiprinimas"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Bendras stiprinimas"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nustatyta"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Taikoma"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Atsarga"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto mažinimas"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po perkrovos"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM išvestis"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Perkrovos"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centro kanalas"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Įprastas"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Stiprus"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Įjungta"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mišinys"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Delsa"

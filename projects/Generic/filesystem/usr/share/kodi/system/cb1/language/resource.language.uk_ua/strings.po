@@ -2006,3 +2006,63 @@ msgstr "Вимкнено"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Завжди"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Рівні та підсилення"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Головне підсилення"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Задано"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Застосовано"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Запас"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Автозниження"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Після відсікання"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Вихід PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Перевантаження"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Центральний канал"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Звичайне"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Сильне"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Увімк."
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стереомікс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Затримка"

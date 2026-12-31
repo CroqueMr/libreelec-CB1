@@ -2006,3 +2006,63 @@ msgstr "ጠፍቷል"
 msgctxt "#43930"
 msgid "Always"
 msgstr "ሁልጊዜ"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "ደረጃዎች እና ማጉያ"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "ዋና ማጉያ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "የተዘጋጀ"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "የተተገበረ"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "የቀረ ክልል"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "ራስ ቅነሳ"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "ከመቆረጥ በኋላ"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "የአቅራቢው PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "የድምፅ መቆረጥ"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "የመሃል ቅልቅል"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "መደበኛ"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ከፍተኛ"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "በርቷል"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ወደ ስቴሪዮ ቀላቅል"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "መዘግየት"

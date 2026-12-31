@@ -2654,3 +2654,63 @@ msgstr "Een handmatig LLDV-doel vereist minimaal 50 nits."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Het opgeslagen tv-profiel verwijderen?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveaus en gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hoofdversterking"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ingesteld"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Toegepast"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marge"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autom. reductie"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Na oversturing"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-renderer"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Oversturingen"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Middenkanaal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standaard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Sterk"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Aan"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Vertraging"

@@ -2006,3 +2006,63 @@ msgstr "Malŝaltita"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Ĉiam"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveloj kaj gajno"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ĉefa gajno"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Agordita"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplikita"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezervo"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Aŭta redukto"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Post tondado"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-eligo"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Tondoj"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centra kanalo"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Normala"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forta"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ŝaltita"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Sterea mikso"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Prokrasto"

@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "4a41788fab7ff3a268e0b6042249f2d2df019360"
+    "source_revision": "7c4ce169e9aec4afdd3847281f2fe46c49c5111d"
   },
   "Linux": {
     "version": "7.4",
@@ -84,7 +84,7 @@
   },
   "Omniphony": {
     "version": "0.8.0",
-    "source_revision": "38cf64c006c83c73f6fcf583000b6fdfcb02f280",
+    "source_revision": "2a61df5516d8211513ed7cca249c90f3cc9add46",
     "modified": true
   },
   "CB1 Abyss Skin": {

@@ -2006,3 +2006,63 @@ msgstr "Pois"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Aina"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Tasot ja vahvistus"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Päävahvistus"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Asetettu"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Käytössä"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Pelivara"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autovaimennus"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Leikkauksen jälkeen"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-lähtö"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Leikkaukset"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Keskikanava"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Tavallinen"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Voimakas"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Päällä"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomiksaus"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Viive"

@@ -2710,3 +2710,63 @@ msgstr "Este formato SDR e profundidade de bits não estão disponíveis no modo
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "O modo automático dá prioridade a TV-Led se o ecrã o suportar e usa LLDV se for a única opção. As alterações aplicam-se na reprodução seguinte."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Níveis e ganho"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ganho geral"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ajustado"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicado"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Margem"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Redução auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Após saturação"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM do motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturações"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Padrão"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sim"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mistura estéreo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latência"

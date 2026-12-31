@@ -2006,3 +2006,63 @@ msgstr "Slökkt"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Alltaf"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Styrkur og mögnun"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Aðalmögnun"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Stillt"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Virk"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Svigrúm"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Sjálfvirk lækkun"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Eftir klippingu"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-úttak"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klippingar"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Miðrás"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Venjuleg"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Mikil"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Á"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Víðómsblöndun"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Seinkun"

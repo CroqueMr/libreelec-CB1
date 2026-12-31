@@ -2006,3 +2006,63 @@ msgstr "Isključeno"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Uvek"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivoi i pojačanje"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Glavno pojačanje"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Zadato"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Primenjeno"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerva"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. smanjenje"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Nakon zasićenja"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM izlaz"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Zasićenja"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Središnji kanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standardno"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Jako"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Da"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo miks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Kašnjenje"

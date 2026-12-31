@@ -2006,3 +2006,63 @@ msgstr "Унтраалттай"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Үргэлж"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Түвшин ба өсгөлт"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Үндсэн өсгөлт"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Тохируулсан"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Хэрэглэсэн"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Нөөц"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Авто бууралт"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Хэтрэлтийн дараа"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM гаралт"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Хэтрэлт"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Төв суваг"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Ердийн"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Хүчтэй"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Асаалттай"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стерео холимог"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Саатал"

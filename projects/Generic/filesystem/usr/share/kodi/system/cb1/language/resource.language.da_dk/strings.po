@@ -2006,3 +2006,63 @@ msgstr "Fra"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Altid"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveau og gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hovedforstærkning"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Indstillet"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Anvendt"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Luft"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autoreduktion"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Efter klipning"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-udgang"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klipninger"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centerkanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kraftig"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Til"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomiks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Forsinkelse"

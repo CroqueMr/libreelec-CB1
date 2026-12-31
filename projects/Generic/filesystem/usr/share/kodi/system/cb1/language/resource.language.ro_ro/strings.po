@@ -2006,3 +2006,63 @@ msgstr "Dezactivat"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Întotdeauna"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivel și câștig"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Câștig general"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Setat"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicat"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezervă"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducere auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "După saturație"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Ieșire PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturații"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Puternic"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Da"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mixaj stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latență"
