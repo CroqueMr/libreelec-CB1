@@ -1992,5 +1992,17 @@ msgid "Disable L5 metadata"
 msgstr "Tắt siêu dữ liệu L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Đặt độ lệch vùng ảnh hoạt động của Dolby Vision về 0 trong mọi chế độ."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Chọn thời điểm đặt lề L5 về 0. Khi bật phụ đề, lề vẫn bằng 0 giữa các câu thoại."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Chỉ khi bật phụ đề"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Tắt"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Luôn luôn"

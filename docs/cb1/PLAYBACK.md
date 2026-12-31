@@ -123,7 +123,7 @@ trims or alter reconstructed pixels. Auto uses mastering brightness and its
 selected trigger. On player-led output Auto 2 acts as Always. On TV-led output it uses scene L1 and TV peak, with 20% headroom by default.
 The decision uses original L2 presence even when **Disable L2 trims** is enabled.
 Both settings deliberately change outgoing metadata; leave both off to retain
-the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/c9bf8a8b2acf5c1cbf31a58d64afb747c11f2219/docs/CM4-APPEND.md).
+the original Master metadata. [Conditions and defaults](https://github.com/CroqueMr/CB1/blob/923ea3fbb536306316c4d7d198ca880a9fa21b0d/docs/CM4-APPEND.md).
 
 ## Playback panels
 
@@ -213,11 +213,17 @@ Non-black FEL edge detail remains visible. Ambiguous pictures keep the full
 frame. Explicit L5 offsets, including zero, take priority. This local mask
 leaves the authored trims and Kodi zoom unchanged.
 
-**Disable L5 metadata** is an expert setting shared with Studio playback settings.
-Turn it on for incorrect borders. All circuits ignore the authored offsets, and
-any L5 sent to a Dolby Vision display carries zeros. Kodi zoom and placement
-still apply. Profiles use the decoded picture to protect encoded black bars,
-and Video Analyzer excludes detected bars from both input and output measurements.
+**Disable L5 metadata** is shared by Kodi and CB1 Studio under Dolby Vision.
+It controls the active-area offsets sent to a TV-led display.
+
+- **Off** (default) keeps the picture margins, even with menus or subtitles.
+  Some displays may mask subtitles in the black bars.
+- **Only with subtitles** sends zero offsets while the selected track can
+  draw subtitles, including forced bitmap captions and gaps between lines.
+- **Always** sends zero offsets throughout playback.
+
+This does not change Kodi zoom, source masking, or player-led tone mapping.
+An existing enabled switch migrates to Always.
 
 **Normal** fits the picture using Kodi's normal aspect-ratio rules.
 **Original size** keeps source-sized placement within the selected HDMI mode;

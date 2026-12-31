@@ -1992,5 +1992,17 @@ msgid "Disable L5 metadata"
 msgstr "Onemogoči metapodatke L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "V vseh načinih predvajanja nastavi odmike aktivnega območja slike Dolby Vision na nič."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Izberite, kdaj naj se robovi L5 nastavijo na nič. Ob vklopljenih podnapisih ostanejo na nič tudi med vrsticami."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Samo s podnapisi"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Izklopljeno"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Vedno"

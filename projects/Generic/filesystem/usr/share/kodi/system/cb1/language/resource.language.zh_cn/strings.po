@@ -2036,8 +2036,20 @@ msgid "Disable L5 metadata"
 msgstr "禁用 L5 元数据"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "在所有播放模式下将 Dolby Vision 有效画面区域的偏移量设为零。"
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "选择何时将 Dolby Vision TV-led 的 L5 边距归零。启用字幕时，字幕间隔内也保持为零。"
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "仅在启用字幕时"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "关闭"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "始终"
 
 msgctxt "#42752"
 msgid "CB1 theme"
