@@ -2066,3 +2066,19 @@ msgstr "ස්ටීරියෝ මිශ්‍රණය"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "ප්‍රමාදය"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "දෘශ්‍යකරණය සහ විශ්ලේෂණය පමණි"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · දෘශ්‍යකරණය සහ විශ්ලේෂණය පමණි"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "යොමු මිශ්‍රණය"

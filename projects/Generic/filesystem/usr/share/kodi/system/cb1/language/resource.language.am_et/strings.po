@@ -2066,3 +2066,19 @@ msgstr "ወደ ስቴሪዮ ቀላቅል"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "መዘግየት"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "ለማሳያ እና ለትንተና ብቻ. ድምፁን Kodi ያስተዳድራል።"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · ለማሳያ እና ለትንተና ብቻ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "የማጣቀሻ ቅልቅል"

@@ -2066,3 +2066,19 @@ msgstr "Stereomiks"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Forsinkelse"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Bare visualisering og analyse. Kodi håndterer lyden."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Bare visualisering og analyse"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referansemiks"

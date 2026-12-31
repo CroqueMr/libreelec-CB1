@@ -2066,3 +2066,19 @@ msgstr "Stereo mikss"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Aizture"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Tikai vizualizācija un analīze. Skaņu apstrādā Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Tikai vizualizācija un analīze"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Atsauces mikss"

@@ -2066,3 +2066,19 @@ msgstr "Stereomix"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Fördröjning"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Endast visualisering och analys. Kodi hanterar ljudet."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Endast visualisering och analys"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referensmix"

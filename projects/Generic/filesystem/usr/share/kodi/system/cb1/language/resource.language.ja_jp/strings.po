@@ -2714,3 +2714,19 @@ msgstr "ステレオミックス"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "遅延"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "表示と解析のみ。音声は Kodi が処理します。"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · 表示と解析のみ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "参照ミックス"
