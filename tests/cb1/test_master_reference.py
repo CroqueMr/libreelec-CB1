@@ -70,9 +70,20 @@ int main()
         {
           auto result = overlayState(mode, fullscreen, track, gui, gui == 1, false, false, true, policy);
           assert(result.first == (gui != 0));
-          assert(result.second == (policy == 2 || (policy == 1 && canDraw)));
+          assert(result.second == (gui > 1 || policy == 2 || (policy == 1 && canDraw)));
           assert(overlayState(mode, letterbox, track, gui, gui == 1, false, false, true, policy) == result);
+          assert(overlayState(mode, pillarbox, track, gui, gui == 1, false, false, true, policy) == result);
         }
+  // Notifications and panels span the display even without a subtitle stream.
+  for (int mode : {master, 9, 4, 1})
+  {
+    assert(overlayState(mode, fullscreen, nullptr, 1, 0, false, false, true, 0).second);
+    assert(overlayState(mode, fullscreen, &hidden, 2, 1, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 1, 0, false, false, false, 0).second);
+    assert(!overlayState(mode, fullscreen, &subtitles, 1, 1, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 0, 0, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 0, 0, false, true, true, 0).second);
+  }
   assert((overlayState(master, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
   assert((overlayState(master, letterbox, &subtitles, 2, 1, true) == std::pair{true, true}));
@@ -84,7 +95,7 @@ int main()
   assert((overlayState(master, fullscreen, &subtitles, 2, 1, true) == std::pair{true, true}));
   assert((overlayState(master, fullscreen, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, fullscreen, &hidden) == std::pair{false, false}));
-  assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, false}));
+  assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, true}));
   assert((overlayState(1, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(1, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
 }

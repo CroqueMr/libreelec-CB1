@@ -159,7 +159,7 @@ int main(){
   assert(w.m_dvSubtitleBounds.x1==10 && w.m_dvSubtitleBounds.y2==40);
   assert(w.m_dvGUIContentGeneration==generation && binds==draws && clears==clearCount);
   for(auto mode:{DVBRIDGE_MODE_MASTER_REFERENCE,DVBRIDGE_MODE_REFERENCE_COMPACT})
-   assert(!w.Visible(mode)); // Cached controls compose without changing L5.
+   assert(w.Visible(mode)); // A cached panel needs the same area as its first draw.
  }
  w.m_guiWillRender=true;
  w.m_GUIElementCount=w.m_dvSubtitleDraws=1;
