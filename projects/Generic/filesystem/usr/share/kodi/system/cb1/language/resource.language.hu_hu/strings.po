@@ -2802,3 +2802,19 @@ msgstr "Sztereó keverés"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Késés"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Csak megjelenítés és elemzés. A hangot a Kodi kezeli."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Csak megjelenítés és elemzés"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referenciamix"

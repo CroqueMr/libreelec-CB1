@@ -2066,3 +2066,19 @@ msgstr "Στερεοφωνική μίξη"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Καθυστέρηση"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Μόνο απεικόνιση και ανάλυση. Το Kodi χειρίζεται τον ήχο."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Μόνο απεικόνιση και ανάλυση"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Μίξη αναφοράς"

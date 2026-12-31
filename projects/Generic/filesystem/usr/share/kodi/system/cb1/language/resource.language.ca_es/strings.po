@@ -2066,3 +2066,19 @@ msgstr "Mescla estèreo"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Latència"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Només visualització i anàlisi. Kodi gestiona l’àudio."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Només visualització i anàlisi"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referència"

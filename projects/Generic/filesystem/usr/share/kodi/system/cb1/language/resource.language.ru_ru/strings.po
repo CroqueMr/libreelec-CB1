@@ -2718,3 +2718,19 @@ msgstr "Стереомикс"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Задержка"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Только визуализация и анализ. Звуком управляет Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Только визуализация и анализ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Эталонный микс"

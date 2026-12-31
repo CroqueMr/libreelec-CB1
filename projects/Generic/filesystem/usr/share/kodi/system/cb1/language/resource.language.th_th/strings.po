@@ -2066,3 +2066,19 @@ msgstr "ดาวน์มิกซ์สเตอริโอ"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "ความหน่วง"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "สำหรับแสดงผลและวิเคราะห์เท่านั้น. Kodi จัดการเสียง"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · สำหรับแสดงผลและวิเคราะห์เท่านั้น"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "มิกซ์อ้างอิง"

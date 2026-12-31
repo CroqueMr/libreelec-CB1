@@ -2066,3 +2066,19 @@ msgstr "Amiestu estéreu"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Llatencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Namái visualización y análisis. Kodi xestiona l’audiu."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Namái visualización y análisis"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referencia"

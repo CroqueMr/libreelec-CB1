@@ -2066,3 +2066,19 @@ msgstr "स्टीरियो डाउनमिक्स"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "विलंब"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "केवल विज़ुअलाइज़ेशन और विश्लेषण. ऑडियो Kodi संभालता है।"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · केवल विज़ुअलाइज़ेशन और विश्लेषण"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "संदर्भ मिक्स"

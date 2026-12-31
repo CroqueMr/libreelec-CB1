@@ -2066,3 +2066,19 @@ msgstr "Stereo mix"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Latencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Iba vizualizácia a analýza. Zvuk spracúva Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Iba vizualizácia a analýza"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referenčný mix"

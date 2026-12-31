@@ -2066,3 +2066,19 @@ msgstr "Стерео холимог"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Саатал"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Зөвхөн дүрслэл ба шинжилгээ. Дууг Kodi боловсруулна."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Зөвхөн дүрслэл ба шинжилгээ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Жишиг холимог"

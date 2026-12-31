@@ -2066,3 +2066,19 @@ msgstr "Stereo downmix"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Latency"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Visualisation and analysis only. Kodi handles the audio."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Visualisation and analysis only"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Reference mix"
