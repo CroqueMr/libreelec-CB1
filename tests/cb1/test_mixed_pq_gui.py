@@ -74,6 +74,21 @@ class MixedPQGUI(unittest.TestCase):
   }
   for(size_t j=0;j<gui.size();j++)
     assert(std::abs(result[0][j]-result[1][j])*1023.f<=1.f);
+
+  // An opaque PQ glyph beneath the menu must survive clear pixels, blend once
+  // under the seek gradient and disappear entirely behind opaque Player Info.
+  glClearColor(.5f,.5f,.5f,1.f);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glDrawArrays(GL_TRIANGLES,0,3);
+  glReadPixels(0,0,width,height,GL_RGBA,GL_FLOAT,result[1].data());
+  assert(glGetError()==GL_NO_ERROR);
+  for(size_t j=0;j<gui.size();j+=4){
+    for(size_t c=0;c<3;c++){
+      float expected=result[0][j+c]+.5f*(1.f-gui[j+3]);
+      assert(std::abs(result[1][j+c]-expected)*1023.f<=1.f);
+    }
+    assert(result[1][j+3]==1.f);
+  }
 }
 '''
         with tempfile.TemporaryDirectory() as tmp:
