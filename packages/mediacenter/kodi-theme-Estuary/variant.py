@@ -104,4 +104,5 @@ def prepare(dest):
 
 
 def finish(dest):
-    pass
+    import first_run
+    first_run.install(dest)

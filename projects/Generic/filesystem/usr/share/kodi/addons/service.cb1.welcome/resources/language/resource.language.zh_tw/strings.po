@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "開啟開關，然後選擇「下一步」。"
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "確認存取，若出現提示請設定 Studio 密碼。"
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "在區域網路內使用 Remote 無需密碼。"
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "現有的 Kodi 網頁密碼保持不變。"
@@ -93,3 +85,207 @@ msgstr "設定檔"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "縮放"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "建立影像設定檔、調整色調映射，並使用 Omniphony 依照房間聲學特性調整音效。"
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "用手機選擇影片、控制播放、切換音軌或字幕。"
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "啟用 CB1 Studio 和 Remote"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "影像"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D 音訊"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "空間校正"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "示範"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "隱藏或移動頂端選單中的分頁。"
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "選擇要顯示的內容列及順序。"
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "立即自訂"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "完成"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "切換至 CB1 Skins？"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "體驗 Kodi 的新介面。媒體庫和播放設定會完整保留。"
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "目前的佈景主題"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "保留目前設定"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "使用 CB1 Skins"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "首頁分頁一律顯示。"
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "選單"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "上一步"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "第 {n} 步，共 5 步"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "選擇 Kodi 的語言。之後可隨時在設定中變更。"
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "語言"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "網路"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "連線至網路以存取共用資料夾和下載海報。"
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "也可以離線繼續。"
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "您的裝置"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "設定裝置在網路上顯示的名稱，並檢查時區。"
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "裝置名稱"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "時區"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "分享與存取"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "選擇要在區域網路中使用的服務。"
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "分享播放器的資料夾。"
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "遠端管理播放器。"
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "可在 LibreELEC 設定中變更這些服務。"
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "選用。在同一網路的瀏覽器中開啟這些工具。"
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "更新完成"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "可在設定 › 介面 › 佈景主題中變更。"
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "稍後可在此處調整"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "已連線"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "顯示"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "隱藏"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "隱藏分頁後，仍可從「所有分類」存取其中的內容。"
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "下方各列會往上移動。電影和影集仍保留在媒體庫中。"
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "要為 CB1 Studio 和 Remote 設定相同的密碼嗎？不設密碼時，區域網路內的任何人都能更改設定及控制播放。"
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "設定密碼"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "不設密碼"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "顯示選項"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "以下是兩種在首頁顯示電影和影集的方式。"
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "每列縮圖從 5 張增加到 6 張"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "直式海報"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "介面設定位置"

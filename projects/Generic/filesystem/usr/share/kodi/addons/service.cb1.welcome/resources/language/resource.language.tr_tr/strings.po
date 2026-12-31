@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Seçeneği açıp İleri’yi seçin."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Onaylayın ve istenirse Studio parolası belirleyin."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "Yerel ağda Remote parola istemez."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "Kodi’nin mevcut web parolası değişmez."
@@ -93,3 +85,207 @@ msgstr "Profiller"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Ölçekleme"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Görüntü profilleri oluşturun, ton eşlemeyi ayarlayın ve Omniphony ile sesi odanıza uyarlayın."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "Telefonunuzdan film seçin, oynatmayı yönetin, ses parçasını veya altyazıyı değiştirin."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "CB1 Studio ve Remote’u etkinleştir"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Görüntü"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3B ses"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Oda düzeltme"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Örnek"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Üst menüdeki sekmeleri gizleyin veya taşıyın."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Hangi satırların hangi sırada görüneceğini seçin."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Şimdi özelleştir"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Bitir"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "CB1 Skins’e geçilsin mi?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Kodi’nin yeni arayüzünü deneyin. Kitaplığınız ve oynatma ayarlarınız korunur."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Geçerli kaplama"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Kaplamamı koru"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "CB1 Skins’i kullan"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "Ana ekran sekmesi her zaman görünür."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Menü"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Geri"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "Adım {n} / 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Kodi’nin dilini seçin. Daha sonra ayarlardan değiştirebilirsiniz."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Dil"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Ağ"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Paylaşılan klasörlere erişmek ve afişleri indirmek için ağa bağlanın."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Ağ bağlantısı olmadan devam edebilirsiniz."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Cihazınız"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Oynatıcınıza ağda görünecek bir ad verin ve saat dilimini kontrol edin."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Cihaz adı"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Paylaşım ve erişim"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Yerel ağda kullanılabilecek hizmetleri seçin."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "Oynatıcının klasörlerini paylaşın."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "Oynatıcıyı uzaktan yönetin."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "Bu hizmetleri LibreELEC ayarlarından değiştirebilirsiniz."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "İsteğe bağlı. Araçları aynı ağdaki bir tarayıcıdan açın."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "Güncelleme tamamlandı"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "Ayarlar › Arayüz › Kaplama bölümünden kaplamayı değiştirin."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "Bu ayarlara şuradan ulaşabilirsiniz"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Bağlı"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Görünür"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Gizli"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "İçeriklere Tüm bölümler üzerinden erişmeye devam edebilirsiniz."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "Sonraki satırlar yukarı kayar. Filmler ve diziler arşivde kalır."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "CB1 Studio ve Remote aynı parolayla korunsun mu? Parola olmadan yerel ağdaki herkes ayarları değiştirebilir ve oynatmayı yönetebilir."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "Parola koy"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Parolasız"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Görünüm seçenekleri"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Ana ekranda film ve dizileri göstermek için iki örnek."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "Satırda 5 yerine 6 küçük resim"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Dikey afişler"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "Arayüz ayarlarının konumu"
