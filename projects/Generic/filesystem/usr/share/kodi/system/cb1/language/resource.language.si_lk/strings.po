@@ -2006,3 +2006,63 @@ msgstr "අක්‍රියයි"
 msgctxt "#43930"
 msgid "Always"
 msgstr "සැමවිටම"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "මට්ටම් සහ වර්ධනය"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "ප්‍රධාන වර්ධනය"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "සැකසූ"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "යෙදූ"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "ඉතිරි පරාසය"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "ස්වයං අඩු කිරීම"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "කැපීමෙන් පසු"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "විදැහුම් PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "ශබ්ද කැපීම්"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "මැද මිශ්‍රණය"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "සම්මත"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ප්‍රබල"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "සක්‍රිය"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ස්ටීරියෝ මිශ්‍රණය"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "ප්‍රමාදය"

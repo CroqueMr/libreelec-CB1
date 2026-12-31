@@ -7,8 +7,8 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | R3.0.0 build | CB1-R3.0.0 |
 | LibreELEC | [13 Beta 1 (12.95.1)](https://github.com/LibreELEC/LibreELEC.tv/tree/3a98afddff5b38120e34487da8851558425b06cf) |
 | Kodi | 22.0 RC2 with the pinned source revision in [cb1-versions.json](../../config/cb1-versions.json) |
-| CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/923ea3fbb536306316c4d7d198ca880a9fa21b0d) |
-| Omniphony | [0.8.0](https://github.com/CroqueMr/Omniphony/tree/38cf64c006c83c73f6fcf583000b6fdfcb02f280) |
+| CB1 engine | 2.6 from the [pinned engine source](https://github.com/CroqueMr/CB1/tree/ea755ea8621c4ea62a0af68c6653bbc6dd063f7c) |
+| Omniphony | [0.8.0](https://github.com/CroqueMr/Omniphony/tree/2a61df5516d8211513ed7cca249c90f3cc9add46) |
 | Abyss | [Classic 0.5.2](https://github.com/CroqueMr/CB1-Abyss-Skin/tree/e678088e93b69440e2dda9a4f91997e5e5d49b8c) with the native CB1 layer |
 | Linux | [7.4](https://github.com/torvalds/linux/tree/v7.4) with CB1 display-driver changes |
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
@@ -24,7 +24,7 @@ This table describes the R3.0.0 build. The native LibreELEC package recipes pin 
 | CB1 NScale | Separately licensed runtime bundle in the official distribution image; excluded from public source builds |
 
 Dolby Vision LLDV Reference and HDR10 LLDV Reference both use circuit version 2.0.
-CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/923ea3fbb536306316c4d7d198ca880a9fa21b0d/docs/CIRCUITS.md).
+CB1 circuit versions are defined in the pinned engine and shown in Player Information. [Current circuit identifiers](https://github.com/CroqueMr/CB1/blob/ea755ea8621c4ea62a0af68c6653bbc6dd063f7c/docs/CIRCUITS.md).
 
 [Integration history and source checks](SOURCES.md) trace the changes to the source forks.
 

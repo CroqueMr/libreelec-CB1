@@ -2006,3 +2006,63 @@ msgstr "Av"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Alltid"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivåer och gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Huvudförstärkning"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Inställd"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Tillämpad"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marginal"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autosänkning"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Efter klippning"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-utgång"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klippningar"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centerkanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kraftig"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "På"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Fördröjning"

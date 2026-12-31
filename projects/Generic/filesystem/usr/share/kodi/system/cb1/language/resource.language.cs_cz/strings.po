@@ -2006,3 +2006,63 @@ msgstr "Vypnuto"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Vždy"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Úrovně a zesílení"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hlavní zesílení"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nastaveno"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Použito"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerva"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. snížení"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po přebuzení"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Výstup PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Přebuzení"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Středový kanál"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Běžná"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Silná"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Zapnuto"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latence"

@@ -2006,3 +2006,63 @@ msgstr "Desactivat"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Sempre"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivells i guany"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Guany general"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ajustat"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicat"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marge"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducció auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Després de saturar"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM del motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturacions"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Estàndard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forta"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sí"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mescla estèreo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latència"

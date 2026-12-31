@@ -2654,3 +2654,63 @@ msgstr "Elle ayarlanan LLDV hedefi en az 50 nit olmalıdır."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Kayıtlı TV profili kaldırılsın mı?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Düzey ve kazanç"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ana kazanç"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ayarlı"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Uygulanan"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Pay"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Oto. azaltma"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Kırpma sonrası"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM çıkışı"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Kırpılma"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Merkez kanalı"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standart"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Güçlü"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Açık"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo karışım"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Gecikme"

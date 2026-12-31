@@ -2006,3 +2006,63 @@ msgstr "Sönülü"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Həmişə"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Səviyyə və güc"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ümumi gücləndirmə"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Seçilən"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Tətbiq"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Ehtiyat"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Avtomatik azalma"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Kəsilmədən sonra"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM çıxışı"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Kəsilmələr"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Mərkəz kanalı"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standart"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Güclü"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Aktiv"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo qarışıq"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Gecikmə"

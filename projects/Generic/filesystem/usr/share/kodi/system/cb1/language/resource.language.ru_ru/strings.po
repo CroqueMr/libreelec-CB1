@@ -2658,3 +2658,63 @@ msgstr "Ручная настройка цели LLDV требует не мен
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Удалить сохранённый профиль ТВ?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Уровни и усиление"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Общее усиление"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Задано"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Применено"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Запас"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Автоснижение"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "После перегрузки"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Выход PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Перегрузки"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Центр в миксе"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Обычная"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Сильная"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Вкл."
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стереомикс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Задержка"

@@ -42,6 +42,7 @@ struct DVDAudioFrame {
 };
 struct Codec {
  bool IsOmniphony() const { return false; }
+ const void* StereoTrim() const { return nullptr; }
  int reads=0;bool empty=false,passthrough=false;int channels=2;
  std::vector<unsigned char> storage{0x01,0x10,0x20,0x7f};
  void AddData() {storage.assign({0xde,0xad,0xbe,0xef});}
@@ -60,7 +61,7 @@ struct Sink {
    valid=true;channels=f.format.m_channelLayout;passthrough=f.passthrough;return true;}
  void Resume() {++resumes;} void SetDynamicRangeCompression(long) {}
  double GetSyncError() {return 0;} void SetSyncErrorCorrection(double) {}
- int AddPackets(const DVDAudioFrame& f) {if(!valid)return 0;
+ int AddPackets(const DVDAudioFrame& f,const void* trim) {assert(!trim);if(!valid)return 0;
    int n=std::min<unsigned>(writeLimit,f.nb_frames-f.framesOut);
    written.insert(written.end(),f.bytes+f.framesOut,f.bytes+f.framesOut+n);return n;}
  double GetCacheTotal() {return valid?0.3:0;} double GetCacheTime() {return valid?0.3:0;}

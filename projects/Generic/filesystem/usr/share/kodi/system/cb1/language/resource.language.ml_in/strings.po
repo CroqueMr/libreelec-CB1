@@ -2006,3 +2006,63 @@ msgstr "ഓഫ്"
 msgctxt "#43930"
 msgid "Always"
 msgstr "എപ്പോഴും"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "നിലകളും ഗെയിനും"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "മാസ്റ്റർ ഗെയിൻ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "ക്രമീകരിച്ചത്"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "പ്രയോഗിച്ചത്"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "ഹെഡ്‌റൂം"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "സ്വയം കുറയ്ക്കൽ"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "ക്ലിപ്പിങ്ങിന് ശേഷം"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "റെൻഡറർ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "റെൻഡറർ ക്ലിപ്പിങ്ങുകൾ"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "സെന്റർ മിക്സ്"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "സാധാരണം"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ശക്തം"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "ഓൺ"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "സ്റ്റീരിയോ ഡൗൺമിക്സ്"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "കാലതാമസം"

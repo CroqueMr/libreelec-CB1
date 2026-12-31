@@ -2654,3 +2654,63 @@ msgstr "手動設定的 LLDV 目標至少需要 50 尼特。"
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "移除已儲存的電視設定檔？"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "電平與增益"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "主增益"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "設定值"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "實際值"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "餘裕"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "自動衰減"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "削波後目標"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM 輸出"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "削波次數"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "中央聲道"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "標準"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "強"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "開啟"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "立體聲混音"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "延遲"

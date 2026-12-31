@@ -2006,3 +2006,63 @@ msgstr "Off"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Always"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Levels and gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Master gain"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Set"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Applied"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Headroom"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto reduction"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "After clipping"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Renderer PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Renderer clips"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centre mix"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Heavy"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "On"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo downmix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latency"

@@ -2006,3 +2006,63 @@ msgstr "Исклучено"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Секогаш"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Нивоа и засилување"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Главно засилување"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Зададено"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Применето"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Резерва"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Авт. намалување"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "По заситување"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM излез"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Заситувања"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Централен канал"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Стандардно"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Силно"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Вкл."
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стерео микс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Доцнење"

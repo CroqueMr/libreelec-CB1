@@ -2742,3 +2742,63 @@ msgstr "Ez az SDR-formátum és bitmélység a jelenlegi HDMI-módban nem érhet
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "Az Automatikus mód a TV-Led átvitelt részesíti előnyben, ha a kijelző támogatja. Ha csak LLDV érhető el, azt használja. A módosítások a következő lejátszáskor lépnek életbe."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Szintek és erősítés"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Fő erősítés"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Beállított"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Alkalmazott"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Tartalék"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. csökkentés"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Túlvezérlés után"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-kimenet"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Túlvezérlések"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Középcsatorna"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Normál"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Erős"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Be"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Sztereó keverés"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Késés"

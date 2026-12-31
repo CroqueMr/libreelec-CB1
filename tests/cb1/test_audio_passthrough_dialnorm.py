@@ -391,6 +391,42 @@ class PassthroughDialnorm(unittest.TestCase):
         self.assertEqual(self.parse(joc + group, 'da'), joc + group)
         self.assertEqual(self.parse(group, 'dpa'), group)
 
+    def test_bluray_ddplus_surround_with_skip_fields(self):
+        def core(level):
+            return self.encode('ac3', 48000, '5.1', -level, '448k')[:1792]
+
+        def surround(level, channel_map=0x1a00, aux=False):
+            frame = bytearray(1280)
+            frame[:6] = bytes.fromhex('0b77427f3a80')  # 320 kb/s, 48 kHz, six blocks.
+            putbits(frame, 45, 5, level)
+            putbits(frame, 50, 9, 0x107)  # Final dependent and nonzero compr.
+            putbits(frame, 59, 17, 0x10000 | channel_map)
+            putbits(frame, 76, 15, 0x5248)  # mixmdate and mix levels.
+            putbits(frame, 103, 1, 1)  # skipflde
+            frame[200:204] = bytes.fromhex('55aa33cc')
+            if aux:
+                frame[-3] |= 2
+            return seal_eac3(frame)
+
+        primary = core(27)
+        group = primary + surround(27)
+        neutral = core(31) + surround(31)
+        for chunk in (7, 1792, 3072, 8192):
+            with self.subTest(chunk=chunk):
+                self.assertEqual(self.parse(group * 3, 'dr', chunk), neutral * 3)
+                self.assertEqual(self.parse(group, 'dar', chunk), neutral)
+                self.assertEqual(self.parse(group, 'r', chunk), group)
+                self.assertEqual(self.parse(group, 'ar', chunk), group)
+                self.assertEqual(self.parse(neutral, 'dr', chunk), neutral)
+        self.assertEqual(self.parse(group, 'dv'), b'dolby 27 0 1\n')
+
+        for packet in (primary + surround(27, channel_map=0x1803),
+                       primary + surround(27, aux=True),
+                       eac3_header() + surround(27),
+                       group[:-1] + bytes([group[-1] ^ 1])):
+            self.assertEqual(self.parse(packet + group, 'dr'), packet + neutral)
+            self.assertEqual(self.parse(packet, 'dv'), b'dolby 27 0 0\n')
+
     def test_eac3_group_reports_actual_size_and_drains_final_dependent(self):
         independent = eac3_header()
         dependent = bytearray(eac3_header(stream_type=1))

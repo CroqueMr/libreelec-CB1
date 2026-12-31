@@ -13,6 +13,34 @@ This is an experimental, opt-in audio path for Generic x86-64 GBM. The upstream 
 7. Review the proposed gains, delays and predicted response. Only explicit Apply saves a bank for the next speaker stream. Stop playback to restore the previous correction in the same session within 15 minutes. A Kodi restart or a different login loses the temporary undo. Export important filters before editing. A measured input and the predicted result are different from a second acoustic measurement.
 8. The live analyzer aligns block telemetry to accepted audio and the reported sink queue. A 10 ms bucket retains peaks and sample-weighted RMS. Normal movie playback follows the sink until the final buffered frames have been presented, when the player is still active. External HDMI, receiver and display latency are unknown. This is a monitor of the render path, not acoustic feedback. A missing or incompatible library falls back to native Kodi. Select Kodi explicitly before removing the package if the previous selection should not return after reinstall.
 
+## Gain, output and monitoring
+
+In CB1 Studio, open **Audio → Omniphony → Gain and dynamics**. Each output
+has its own settings. Start at 0 dB. Saving master gain or automatic
+reduction updates the active renderer at the next audio packet. Reduction
+reacts **after** a clipping event, so the first peak can clip. The gain
+stays reduced until a new gain is set or the stream reopens. DialNorm
+and Dolby compression take effect at the next stream open when the
+decoder supplies the metadata.
+
+- **Stereo speakers** use Kodi's 5.1 to 2.0 downmix. Centre mix belongs
+  to the current movie. Left and right trims and delays act after the
+  downmix. Enable the link to edit both together.
+- **5.1 and 7.1** have independent speaker positions, crossovers and
+  spatial settings. FIR can add about 100 ms of processing latency.
+  Kodi removes the priming samples and drains the tail. Manual channel
+  delays can extend the tail. Recheck room correction after moving speakers.
+- **Headphones** keep a separate profile. A measured room replaces the
+  synthetic reflections and reverb. Tracking controls require a sensor.
+
+In Kodi, expand the Omniphony panel with **OK**, then use **Left/Right**
+to reach **Levels and gain**. Compare the configured gain with the
+applied gain, check peaks, headroom and clipping, and follow 10 seconds
+of peak and RMS history. Studio shows 30 seconds. The stereo meters
+switch to the downmix once ActiveAE reports samples. The clip counter
+belongs to the renderer. These readings cannot detect clipping in the
+receiver or measure acoustic output.
+
 ## Checking a measurement
 
 For Linux capture, Companion uses CPAL 0.18.2 with ALSA 0.11. The device identifier is used to reopen the selected input. Enumeration probes recording support per device. A playback-only plugin cannot hide the remaining microphones. Where the advertised range permits it, capture requests two 50 ms periods. The device can negotiate a different size. This setting does not affect film playback.
@@ -40,7 +68,7 @@ The [renderer fork](https://github.com/CroqueMr/Omniphony/pull/1) and [Kodi inte
 | DTS:X, HRA, MA, Auro-3D | Unverified | Requires identified, authorised media and reference output. |
 | IAMF and Eclipsa | Raw IAMF LPCM bridge tested | Stream descriptors and split audio units are covered in the digital host. This does not deliver presentation descriptors from the Kodi demuxer. Container playback remains unverified. |
 | 5.1, 7.1, speaker gain and delay, crossover, FIR | Tested digitally | Verify real output order on the selected receiver. Manual tuning follows layout. Correction also binds to the negotiated route. |
-| Binaural, SOFA and BRIR | Tested digitally | Impulse and timing tests. Arbitrary heights and custom speaker geometries remain open. |
+| Binaural, SOFA and BRIR | Tested digitally | Impulse and timing tests. Speaker layouts remain limited to the supported channel sets. |
 | Head tracking | Synthetic Sony poses through the packaged helper | Verify BLE, real sensor orientation and motion-to-ear latency on hardware. |
 | Room correction | Virtual microphone and file import | Validate an actual USB microphone, playback level and receiver. Multiposition and full subwoofer workflows remain external. |
 | Player Info, Quick Switch, Remote, diagnostics and CB1 Studio | VM and browser | Browser viewport tests include mobile widths. Real mobile devices and AV receivers remain unverified. |
@@ -49,10 +77,15 @@ The [renderer fork](https://github.com/CroqueMr/Omniphony/pull/1) and [Kodi inte
 ### Optional head tracking
 
 CB1 Studio shows the loaded Omniphony version next to NScale in System. The local
-host extensions use ABI 0.17. Head tracking is off by default. Choose a sensor
+host extensions use ABI 0.18. Head tracking is off by default. Choose a sensor
 in headphone settings and reopen playback. Only the installed binaural stream
 requests the helper. Sony expects a local pose source. Waves Nx requires a
 compatible Bluetooth device. Neither an app nor a sensor is bundled.
+
+In the 3D scene, the listener wears headphones whenever binaural playback
+is active. The arrow shows the current direction only while tracking is
+receiving valid poses. If the sensor stops reporting, the arrow disappears
+and the headphones remain visible. Speaker playback shows the listener alone.
 
 Recenter applies to the current stream only. A stale pose, a missing helper
 or a busy port must not interrupt headphone playback. After an automatic

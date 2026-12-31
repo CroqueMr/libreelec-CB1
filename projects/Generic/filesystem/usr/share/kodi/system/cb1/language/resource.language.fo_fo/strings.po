@@ -2006,3 +2006,63 @@ msgstr "Frá"
 msgctxt "#43930"
 msgid "Always"
 msgstr "Altíð"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Støði og styrki"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Høvuðsstyrki"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ásett"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Nýtt"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rúm"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Sjálvvirkin lækking"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Eftir klipping"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-úttak"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klippingar"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Miðrás"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Vanligt"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Sterkt"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Á"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereoblanding"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Seinking"

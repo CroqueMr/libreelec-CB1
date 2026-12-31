@@ -2654,3 +2654,63 @@ msgstr "수동 LLDV 목표값은 50니트 이상이어야 합니다."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "저장된 TV 프로필을 삭제할까요?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "레벨 및 게인"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "마스터 게인"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "설정값"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "적용값"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "헤드룸"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "자동 감소"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "클리핑 후"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM 출력"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "클리핑 횟수"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "중앙 채널"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "표준"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "강함"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "켜짐"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "스테레오 믹스"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "지연"

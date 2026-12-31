@@ -2006,3 +2006,63 @@ msgstr "Weto"
 msgctxt "#43930"
 msgid "Always"
 msgstr "I ngā wā katoa"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Taumata me te hiki"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hiki matua"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Kua tautuhia"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Kua hoatu"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Wāhi wātea"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Whakaheke aunoa"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Whai i te tapahi"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Putanga PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Tapahitanga"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Hongere waenga"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Paerewa"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kaha"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Kā"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Whakaranu tīwharawhara"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Takaware"
