@@ -160,7 +160,7 @@ int main(){
   spacer=panel.find('./include[@name="DVColumnSpacer"]/definition/control')
   line=spacer.find('control[@type="image"]')
   self.assertEqual((line.findtext('width'),line.findtext('height')),('104','1'))
-  self.assertEqual(line.find('texture').get('colordiffuse'),'FF69817E')
+  self.assertEqual(line.find('texture').get('colordiffuse'),'CB1Track')
   self.assertEqual(spacer.findtext('height'),'56')
   self.assertIsNone(panel.find('./include[@name="DVColumnHeading"]//control[@type="image"]'))
   columns=panel.findall('./include[@name="DVProcessLayout"]/definition/control/control[@type="grouplist"]')
@@ -271,6 +271,9 @@ int main(){
    self.assertIn(colour,active.text)
    for inactive in values[1:]:
     self.assertNotIn(colour,inactive.text)
+  # Unconfirmed modes inherit the neutral label, not a second accent.
+  heading=panel.find('./include[@name="DVColumnHeading"]')
+  self.assertEqual(heading.findtext(".//control[label='$PARAM[primary]']/textcolor"),'CB1Text')
   mode=panel.find('./variable[@name="DVPanelMode"]').findall('value')
   self.assertEqual(mode[0].text,'[COLOR CB1Circuit]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]')
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',mode[1].get('condition',''))
@@ -338,15 +341,15 @@ int main(){
    self.assertFalse(include.findall('.//animation'))
   self.assertEqual(hint,['16'])
   self.assertEqual(sorted(seen),sorted(rounded))
- def test_column_and_section_titles_are_white(self):
+ def test_column_and_section_titles_stay_neutral(self):
   panel=ET.parse(PANEL)
   for name in ('DVColumnHeading','DVSection'):
-   self.assertEqual(panel.findtext(f'./include[@name="{name}"]//control[@type="label"]/textcolor'),'FFFFFFFF')
+   self.assertEqual(panel.findtext(f'./include[@name="{name}"]//control[@type="label"]/textcolor'),'FFEBEFF6')
  def test_all_data_rows_use_the_same_caption_and_value_colours(self):
   panel=ET.parse(PANEL)
   template=panel.find('./include[@name="DVInfoRow"]')
   controls={c.findtext('label'):c.findtext('textcolor') for c in template.iter('control') if c.get('type')=='label'}
-  self.assertEqual(controls,{'$PARAM[label]':'FFAFC2BE','$PARAM[value]':'FFF3F8F6'})
+  self.assertEqual(controls,{'$PARAM[label]':'CB1Muted','$PARAM[value]':'CB1Text'})
   for row in panel.findall('.//include[@content="DVInfoRow"]'):
    label=row.find('./param[@name="label"]').get('value')
    with self.subTest(label=label):

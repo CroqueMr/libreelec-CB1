@@ -113,7 +113,9 @@ class AbyssTests(unittest.TestCase):
             themes.append(colours)
         self.assertEqual(len({t["CB1Accent"] for t in themes}), 5)
         self.assertEqual(len({frozenset(t) for t in themes}), 1)
-        self.assertNotEqual(themes[2]["CB1Track"], themes[2]["CB1Tool"])
+        for theme, accent in ((themes[2], "FFD9B778"), (themes[4], "FF65E8C9")):
+            for role in ("CB1Accent", "CB1Track", "CB1Circuit"):
+                self.assertEqual(theme[role], accent)
         controls = ET.parse(self.skin / "xml/VideoOSD.xml")
         middle = controls.find(".//control[@id='203']")
         width = int(middle.findtext("width"))
@@ -929,8 +931,16 @@ class AbyssTests(unittest.TestCase):
         self.assertIsNotNone(categories.find(".//control[label='$INFO[Control.GetLabel(20)]']"))
         header = categories.find(".//control[@id='10']")
         self.assertEqual(header.findtext("focusedcolor"), "CB1Accent")
-        self.assertEqual(header.findtext("texturefocus"), "abyss/corner.png")
-        self.assertEqual(header.find("texturefocus").get("colordiffuse"), "CB1Focus")
+        # Support both the package pin and the local two-tone skin source.
+        if (self.skin / "media/abyss/category-Ink.png").is_file():
+            for name in ("Ink", "Vert", "Altair", "Frost", "Boreal"):
+                face = header.find(f"include[.='AbyssCategoryFocus{name}']")
+                self.assertEqual(face.get("condition"), f"String.IsEqual(System.CB1Palette,{name})")
+            self.assertEqual(header.find("alttexturefocus").get("colordiffuse"), "CB1Track")
+        else:
+            self.assertEqual(header.findtext("texturefocus"), "abyss/corner.png")
+            self.assertEqual(header.find("texturefocus").get("colordiffuse"), "CB1Focus")
+            self.assertEqual(header.find("alttexturefocus").get("colordiffuse"), "CB1Accent")
         self.assertEqual(header.findtext("alttexturefocus"), "abyss/category-line.png")
         rows = categories.find(".//control[@id='5']")
         self.assertEqual(rows.findtext("onback"), "3")

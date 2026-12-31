@@ -124,9 +124,10 @@ class QuickSwitchResources(unittest.TestCase):
             self.assertEqual(edge, tabs_width)
         entry = layout.find("./include[@name='CB1PlaybackTab']/definition/control")
         underline = entry.find("control[@type='image']")
-        self.assertEqual(underline.findtext('height'), '2')
+        self.assertEqual(underline.findtext('height'), '3')
+        self.assertEqual(int(underline.findtext('top')) + 3, int(entry.findtext('height')))
         self.assertEqual(underline.findtext('visible'), '$PARAM[active]')
-        self.assertEqual(underline.find('texture').get('colordiffuse'), 'CB1Accent')
+        self.assertEqual(underline.find('texture').get('colordiffuse'), 'CB1Track')
         labels = entry.findall("control[@type='label']")
         self.assertEqual([label.findtext('visible') for label in labels],
                          ['$PARAM[active]', '![$PARAM[active]]'])

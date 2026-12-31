@@ -164,7 +164,7 @@ def update_tools():
     for key in (23, 24, 25, 26, 27, 28, 57):
         content = content.replace(text(key), local(key))
     root = ET.fromstring(window(1600, content))
-    colours = {"CB1Track": "FF8AAACA", "CB1Focus": "FF1C4268", "CB1Active": "FF152F4B",
+    colours = {"CB1Track": "FF8AAACA", "CB1Focus": "FF29435F", "CB1Active": "FF152F4B",
                "CB1Text": WHITE, "CB1FocusText": WHITE}
     for node in root.iter():
         if node.tag == "texture":
