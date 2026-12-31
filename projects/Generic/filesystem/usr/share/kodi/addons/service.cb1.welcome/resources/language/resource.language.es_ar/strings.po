@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Activa la opción y elige Siguiente."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Confirma y crea la contraseña de Studio."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "Remote no pide contraseña en la red local."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "Se conserva la contraseña web de Kodi si ya existe."
@@ -93,3 +85,207 @@ msgstr "Perfiles"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Escalado"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Crea perfiles de imagen, ajusta el mapeo de tonos y adapta el sonido a tu sala con Omniphony."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "Elige una película, controla la reproducción y cambia de pista de audio o de subtítulos desde el móvil."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "Activar CB1 Studio y Remote"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Imagen"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "Audio 3D"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Corrección de sala"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Demo"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Oculta o mueve pestañas del menú superior."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Elige qué filas mostrar y en qué orden."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Personalizar ahora"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Finalizar"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "¿Cambiar a CB1 Skins?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Descubre la nueva interfaz de Kodi. Se conservan tu biblioteca y los ajustes de reproducción."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Skin actual"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Mantener mi skin"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "Activar CB1 Skins"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "La pestaña Inicio siempre está visible."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Menú"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "Paso {n} de 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Elige el idioma de Kodi. Podrás cambiarlo cuando quieras en Ajustes."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Idioma"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Red"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Conecta el dispositivo a la red para acceder a las carpetas compartidas y descargar carátulas."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Puedes continuar sin conexión."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Tu dispositivo"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Elige un nombre para identificar tu reproductor en la red y comprueba la zona horaria."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Nombre del dispositivo"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Zona horaria"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Uso compartido y acceso"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Elige qué servicios estarán disponibles en la red local."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "Compartir carpetas del reproductor."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "Administrar el reproductor a distancia."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "Puedes cambiar estos servicios en los ajustes de LibreELEC."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "Opcional. Abre estas herramientas en un navegador de la misma red."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "Actualización completada"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "Puedes cambiar la skin en Ajustes › Interfaz › Skin."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "Encontrarás estas opciones en"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Conectado"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Visible"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Oculto"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "El contenido sigue disponible en Todas las secciones."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "Las filas siguientes suben. Tus películas y series siguen en la biblioteca."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "¿Proteger CB1 Studio y Remote con la misma contraseña? Sin ella, cualquiera en la red local podrá cambiar los ajustes y controlar la reproducción."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "Proteger"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Acceso libre"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Opciones de vista"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Dos ejemplos para mostrar películas y series en la pantalla de inicio."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "De 5 a 6 miniaturas por fila"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Pósteres verticales"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "Los ajustes de la interfaz están en"

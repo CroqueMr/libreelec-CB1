@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr ""
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr ""
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr ""
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr ""
@@ -92,4 +84,208 @@ msgstr ""
 
 msgctxt "#32022"
 msgid "Scaling"
+msgstr ""
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr ""
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr ""
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr ""
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr ""
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr ""
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr ""
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr ""
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr ""
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr ""
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr ""
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr ""
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr ""
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr ""
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr ""
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr ""
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr ""
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr ""
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr ""
+
+msgctxt "#32041"
+msgid "Back"
+msgstr ""
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr ""
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr ""
+
+msgctxt "#32044"
+msgid "Language"
+msgstr ""
+
+msgctxt "#32045"
+msgid "Network"
+msgstr ""
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr ""
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr ""
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr ""
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr ""
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr ""
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr ""
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr ""
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr ""
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr ""
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr ""
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr ""
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr ""
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr ""
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr ""
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr ""
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr ""
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr ""
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr ""
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr ""
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr ""
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr ""
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr ""
+
+msgctxt "#32068"
+msgid "No password"
+msgstr ""
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr ""
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr ""
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr ""
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr ""
+
+msgctxt "#32073"
+msgid "Find interface settings under"
 msgstr ""

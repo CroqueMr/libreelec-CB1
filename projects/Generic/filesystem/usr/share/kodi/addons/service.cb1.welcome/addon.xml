@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="service.cb1.welcome" name="CB1 Welcome" version="1.2.0" provider-name="CB1">
+<addon id="service.cb1.welcome" name="CB1 Welcome" version="1.3.0" provider-name="CB1">
   <requires><import addon="xbmc.python" version="3.0.0"/></requires>
   <extension point="xbmc.service" library="service.py"/>
   <extension point="xbmc.addon.metadata">

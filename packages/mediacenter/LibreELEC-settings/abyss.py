@@ -219,7 +219,20 @@ def build_source(skins):
     doc.write(source, encoding="utf-8", xml_declaration=True)
 
 
+def first_run(lib):
+    # Use the stock wizard as the fallback for other skins and recovery.
+    target = lib / "oeWindows.py"
+    if not target.is_file() or "class wizard(" not in target.read_text():
+        return
+    if "StockWizard = wizard" not in target.read_text():
+        with target.open("a", encoding="utf-8") as file:
+            file.write("\n\nStockWizard = wizard\nfrom ink_wizard import create as wizard\n")
+    source = Path(__file__).with_name("ink_wizard.py")
+    (lib / source.name).write_bytes(source.read_bytes())
+
+
 def install(skins):
+    first_run(skins.parent / "lib")
     build_source(skins)
     back_to_sidebar(skins.parent / "lib/oeWindows.py")
     target = skins / "skin.abyss"

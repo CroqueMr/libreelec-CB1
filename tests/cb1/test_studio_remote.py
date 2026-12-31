@@ -326,7 +326,11 @@ class Companion(unittest.TestCase):
         self.assertNotIn('studio.js', (ui / 'remote.html').read_text(encoding='utf-8'))
         js = (ui / 'remote.js').read_text(encoding='utf-8')
         self.assertIn("fetch('/cb1/remote/api'", js)
-        self.assertIn("credentials:'omit'", js)
+        self.assertNotIn("credentials:'omit'", js)
+        self.assertIn("credentials:'same-origin'", js)
+        self.assertIn("location.replace('/cb1/?remote=1')", js)
+        self.assertIn("path == REMOTE_API && !request.webserver->HasStudioSession(request)", handler)
+        self.assertIn("location.replace('/cb1/remote/')", (ui / 'studio.js').read_text(encoding='utf-8'))
         self.assertNotIn('password', (ui / 'remote.html').read_text(encoding='utf-8'))
         for call in ("'capture'", "'videoAnalyzer'", "'previewQuick'", 'jsonrpc'):
             self.assertNotIn(call, js)

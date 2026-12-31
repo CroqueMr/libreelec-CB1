@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Zet de optie aan en kies Volgende."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Bevestig en stel een wachtwoord in voor Studio."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "Lokaal werkt Remote zonder wachtwoord."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "Je huidige Kodi-webwachtwoord blijft behouden."
@@ -93,3 +85,207 @@ msgstr "Profielen"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Schalen"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Maak beeldprofielen, stel tone mapping in en stem het geluid met Omniphony af op je kamer."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "Kies een film, bedien het afspelen en wissel van audiospoor of ondertitels op je telefoon."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "CB1 Studio en Remote inschakelen"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Beeld"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D-audio"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Kamercorrectie"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Demo"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Verberg of verplaats tabbladen bovenaan."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Kies welke rijen je ziet en in welke volgorde."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Nu aanpassen"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Klaar"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "Overstappen op CB1 Skins?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Ontdek de nieuwe interface van Kodi. Je bibliotheek en afspeelinstellingen blijven behouden."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Huidige skin"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Mijn skin behouden"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "CB1 Skins gebruiken"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "Het tabblad Start blijft altijd zichtbaar."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Menu"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Terug"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "Stap {n} van 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Kies de taal voor Kodi. Je kunt deze later wijzigen in de instellingen."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Taal"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Netwerk"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Verbind je apparaat met het netwerk om gedeelde mappen te openen en posters te downloaden."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Je kunt zonder verbinding doorgaan."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Je apparaat"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Geef je speler een naam voor het netwerk en controleer de tijdzone."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Apparaatnaam"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Tijdzone"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Delen en toegang"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Kies welke diensten je op je lokale netwerk aanbiedt."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "Mappen van de speler delen."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "De speler op afstand beheren."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "Je kunt deze diensten wijzigen in de instellingen van LibreELEC."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "Optioneel. Open de tools in een browser op hetzelfde netwerk."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "Update voltooid"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "Je kunt de skin wijzigen via Instellingen › Interface › Skin."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "Je vindt deze opties onder"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Verbonden"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Zichtbaar"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Verborgen"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "De inhoud blijft beschikbaar via Alle onderdelen."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "De volgende rijen schuiven omhoog. Je films en series blijven in de bibliotheek."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "CB1 Studio en Remote met hetzelfde wachtwoord beveiligen? Zonder wachtwoord kan iedereen op het lokale netwerk instellingen wijzigen en het afspelen bedienen."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "Beveiligen"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Vrije toegang"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Weergaveopties"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Twee voorbeelden van hoe films en series op het beginscherm kunnen staan."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "Van 5 naar 6 miniaturen per rij"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Staande posters"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "De instellingen voor de interface staan onder"

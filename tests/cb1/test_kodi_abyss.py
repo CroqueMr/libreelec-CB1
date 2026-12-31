@@ -1314,6 +1314,46 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual(["AbyssTime131", "AbyssInstant"],
                          [i.text for i in rows.findall("include") if not i.get("content")])
 
+    def test_guide_previews_fit_all_five_covers(self):
+        guide = self.skin / "resources/skins/Default/1080i"
+        for screen in (guide / "InkTip.xml", guide / "AbyssSections.xml",
+                       self.skin / "xml/Custom_1125_Appearance.xml", self.skin / "xml/SkinSettings.xml"):
+            with self.subTest(screen=screen.name):
+                strips = 0
+                for row in ET.parse(screen).iter("control"):
+                    covers = [c for c in row.findall("control")
+                              if c.find("texture[@diffuse='abyss/ink-tile-mask.png']") is not None]
+                    if not covers:
+                        continue
+                    strips += 1
+                    slots = {(int(c.findtext("left")), int(c.findtext("width"))) for c in covers}
+                    self.assertEqual(len(slots), 5)
+                    self.assertEqual(len({width for _, width in slots}), 1)
+                    margin = int(row.findtext("left"))
+                    self.assertGreater(margin, 0)
+                    self.assertLessEqual(max(x+w for x, w in slots) + margin, int(row.findtext("width")))
+                self.assertGreater(strips, 0)
+
+    def test_display_options_illustrate_the_skin_menu_without_moving_focus(self):
+        panel = ET.parse(self.skin / "resources/skins/Default/1080i/InkAdvanced.xml")
+        self.assertEqual([c.get("id") for c in panel.findall(".//control[@id]")], ["83"])
+        self.assertIsNone(panel.find(".//onclick"))
+        self.assertIsNotNone(panel.find(".//texture[.='abyss/Menu.png']"))
+        labels = [node.text for node in panel.iter("label")]
+        self.assertNotIn("$LOCALIZE[31700]", labels)
+        for token in ("$LOCALIZE[31705]", "$LOCALIZE[31707]"):
+            self.assertIn(token, labels)
+        posters = panel.findall(".//texture[@diffuse='abyss/ink-poster-mask.png']")
+        self.assertTrue(posters)
+        for mask in ("ink-tile-mask", "ink-poster-mask", "ink-left-mask"):
+            self.assertTrue((self.skin / "media/abyss" / (mask + ".png")).is_file())
+        clocks = panel.findall(".//animation[@loop='true']")
+        self.assertTrue(clocks)
+        self.assertTrue(all("Abyss.Reduce" in c.get("condition") for c in clocks))
+        periods = {max(int(e.get("delay", 0))+int(e.get("time")) for e in c.iter("effect"))
+                   for c in clocks}
+        self.assertEqual(len(periods), 1)
+
     def test_home_rows_picker(self):
         drawer = ET.parse(self.skin / "xml/Custom_1125_Appearance.xml")
         self.assertEqual("ActivateWindow(1127)", drawer.findtext(".//control[@id='23']/onclick"))
@@ -1364,6 +1404,14 @@ class AbyssTests(unittest.TestCase):
             po = (self.skin / "language" / ("resource.language." + lang) / "strings.po").read_text("utf-8")
             for key in range(31752, 31759):
                 self.assertEqual(1, po.count(f'msgctxt "#{key}"'), (lang, key))
+
+    def test_first_run_labels_cover_studio_languages_without_duplicates(self):
+        for locale in ("en_gb", "fr_fr", "fr_ca", "de_de", "es_es", "es_mx", "es_ar",
+                       "it_it", "nl_nl", "pl_pl", "ru_ru", "hu_hu", "pt_br", "pt_pt", "tr_tr", "ja_jp",
+                       "ko_kr", "zh_cn", "zh_tw"):
+            po = (self.skin / "language" / ("resource.language." + locale) / "strings.po").read_text("utf-8")
+            for key in (*range(31700, 31708), *range(31713, 31725), *range(31751, 31759)):
+                self.assertEqual(1, po.count(f'msgctxt "#{key}"'), (locale, key))
 
     def test_previews_stop_at_a_sentence_or_use_the_remaining_space(self):
         excerpt = runpy.run_path(str(self.skin / "excerpt.py"))

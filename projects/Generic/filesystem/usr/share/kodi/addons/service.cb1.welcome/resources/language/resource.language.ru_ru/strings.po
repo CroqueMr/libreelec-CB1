@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "Включите опцию и нажмите Далее."
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "Подтвердите доступ и задайте пароль Studio."
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "В локальной сети для Remote пароль не нужен."
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "Если веб-пароль Kodi уже задан, он сохранится."
@@ -93,3 +85,207 @@ msgstr "Профили"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "Масштаб"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "Создавайте профили изображения, настраивайте тональную компрессию и адаптируйте звук к комнате с Omniphony."
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "Выбирайте фильм, управляйте воспроизведением, меняйте звуковые дорожки и субтитры с телефона."
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "Включить CB1 Studio и Remote"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "Картинка"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D-звук"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "Коррекция акустики"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "Пример"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "Скрывайте и перемещайте вкладки верхнего меню."
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "Выберите видимые ряды и их порядок."
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "Настроить сейчас"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "Готово"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "Перейти на CB1 Skins?"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Попробуйте новый интерфейс Kodi. Медиатека и настройки воспроизведения сохранятся."
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "Текущая обложка"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "Оставить текущую"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "Включить CB1 Skins"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "Главная вкладка видна всегда."
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "Меню"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "Назад"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "Шаг {n} из 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Выберите язык Kodi. Его можно изменить в настройках в любое время."
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "Язык"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "Сеть"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "Подключитесь к сети для доступа к общим папкам и загрузки постеров."
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "Можно продолжить без подключения к сети."
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "Ваше устройство"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "Задайте сетевое имя проигрывателя и проверьте часовой пояс."
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "Имя устройства"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "Общий доступ"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "Выберите службы для работы в локальной сети."
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "Открыть доступ к папкам."
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "Управлять устройством удалённо."
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "Эти службы можно изменить в настройках LibreELEC."
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "Необязательно. Откройте инструменты в браузере в той же сети."
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "Обновление завершено"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "Сменить обложку можно в меню Настройки › Интерфейс › Обложка."
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "Эти параметры доступны в разделе"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "Подключено"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "Видно"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "Скрыто"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "Содержимое по-прежнему доступно в меню «Все разделы»."
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "Следующие ряды сдвигаются вверх. Фильмы и сериалы остаются в медиатеке."
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "Защитить CB1 Studio и Remote общим паролем? Без пароля любой в локальной сети сможет менять настройки и управлять воспроизведением."
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "С паролем"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "Без пароля"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "Варианты отображения"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "Два примера оформления фильмов и сериалов на главном экране."
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "6 миниатюр в ряду вместо 5"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "Вертикальные постеры"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "Настройки интерфейса находятся в разделе"
