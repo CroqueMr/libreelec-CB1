@@ -8,6 +8,11 @@ def current_theme():
     return THEMES.get(current, "Ink")
 
 
+def apply_theme(name):
+    key = next(k for k, title in THEMES.items() if title == name)
+    return rpc("Settings.SetSettingValue", setting="cb1.palette", value=key)
+
+
 def choose_theme():
     ids = list(THEMES)
     active = rpc("Settings.GetSettingValue", setting="cb1.palette").get("value", 1)
