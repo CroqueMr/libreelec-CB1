@@ -82,6 +82,8 @@ struct CompositeShader {
   GLuint m_lutDegammaTexId=degammaTexture,m_lutTFTexId=pqTexture;
   GLint m_hProj=glGetUniformLocation(nativeProgram,"u_proj");
   GLint m_hOotfGamma=glGetUniformLocation(nativeProgram,"u_ootfGamma");
+  bool m_mergePQGui{};
+  GLint m_hMergePQGui=glGetUniformLocation(nativeProgram,"u_mergePQGui");
   GLint m_hInputPQ=glGetUniformLocation(nativeProgram,"u_inputPQ");
   GLint m_hSDRBT2020=glGetUniformLocation(nativeProgram,"u_sdrBT2020");
   GLint m_hUnpremultiplyGui=glGetUniformLocation(nativeProgram,"u_unpremultiplyGui");
