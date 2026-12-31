@@ -2066,3 +2066,19 @@ msgstr "Stereo aralashma"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Kechikish"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Faqat ko‘rsatish va tahlil. Ovozni Kodi boshqaradi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Faqat ko‘rsatish va tahlil"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Namuna miks"

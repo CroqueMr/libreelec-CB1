@@ -2066,3 +2066,19 @@ msgstr "ترکیب استریو"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "تأخیر"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "فقط نمایش و تحلیل. پردازش صدا با Kodi است."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · فقط نمایش و تحلیل"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "میکس مرجع"

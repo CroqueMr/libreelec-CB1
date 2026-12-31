@@ -13,6 +13,12 @@ This is an experimental, opt-in audio path for Generic x86-64 GBM. The upstream 
 7. Review the proposed gains, delays and predicted response. Only explicit Apply saves a bank for the next speaker stream. Stop playback to restore the previous correction in the same session within 15 minutes. A Kodi restart or a different login loses the temporary undo. Export important filters before editing. A measured input and the predicted result are different from a second acoustic measurement.
 8. The live analyzer aligns block telemetry to accepted audio and the reported sink queue. A 10 ms bucket retains peaks and sample-weighted RMS. Normal movie playback follows the sink until the final buffered frames have been presented, when the player is still active. External HDMI, receiver and display latency are unknown. This is a monitor of the render path, not acoustic feedback. A missing or incompatible library falls back to native Kodi. Select Kodi explicitly before removing the package if the previous selection should not return after reinstall.
 
+## Omniphony Monitor
+
+Choose **Omniphony Monitor** in Quick Switch, the Kodi audio settings, CB1 Studio or CB1 Remote to see the scene and meters while Kodi handles playback. Switching between Kodi and Monitor keeps the same decoder and audio output. Kodi remains the default.
+
+For PCM, the meters follow Kodi's mix. For passthrough, Monitor analyses a copy of the encoded audio after Kodi applies its DialNorm settings. The 3D view shows objects when the decoder exposes them. The 7.1 reference mix estimates speaker levels. Your receiver determines the final speaker output.
+
 ## Gain, output and monitoring
 
 In CB1 Studio, open **Audio → Omniphony → Gain and dynamics**. Each output

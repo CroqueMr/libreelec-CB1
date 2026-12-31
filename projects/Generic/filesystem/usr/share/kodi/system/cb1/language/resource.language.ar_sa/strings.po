@@ -2066,3 +2066,19 @@ msgstr "مزج إلى ستيريو"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "الكمون"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "للعرض والتحليل فقط. يتولى Kodi معالجة الصوت."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · للعرض والتحليل فقط"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "مزيج مرجعي"

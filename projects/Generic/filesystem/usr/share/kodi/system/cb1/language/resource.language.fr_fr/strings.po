@@ -2790,3 +2790,19 @@ msgstr "Mixage stéréo"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Latence"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Visualisation et analyse uniquement. Kodi gère le son."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Visualisation et analyse uniquement"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Référence"

@@ -2714,3 +2714,19 @@ msgstr "立體聲混音"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "延遲"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "僅供視覺化與分析。音訊由 Kodi 處理。"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · 僅供視覺化與分析"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "參考混音"

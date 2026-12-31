@@ -2066,3 +2066,19 @@ msgstr "സ്റ്റീരിയോ ഡൗൺമിക്സ്"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "കാലതാമസം"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "ദൃശ്യവൽക്കരണത്തിനും വിശകലനത്തിനും മാത്രം"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · ദൃശ്യവൽക്കരണത്തിനും വിശകലനത്തിനും മാത്രം"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "റഫറൻസ് മിക്സ്"

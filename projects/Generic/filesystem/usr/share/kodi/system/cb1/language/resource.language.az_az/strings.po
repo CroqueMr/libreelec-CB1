@@ -2066,3 +2066,19 @@ msgstr "Stereo qarışıq"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Gecikmə"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Yalnız vizuallaşdırma və təhlil. Səsi Kodi idarə edir."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Yalnız vizuallaşdırma və təhlil"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "İstinad miksi"

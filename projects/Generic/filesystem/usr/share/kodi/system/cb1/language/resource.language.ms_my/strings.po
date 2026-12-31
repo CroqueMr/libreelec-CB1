@@ -2066,3 +2066,19 @@ msgstr "Campuran stereo"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Kependaman"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Paparan dan analisis sahaja. Kodi mengendalikan audio."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Paparan dan analisis sahaja"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Campuran rujukan"

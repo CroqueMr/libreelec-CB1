@@ -2066,3 +2066,19 @@ msgstr "Sterea mikso"
 msgctxt "#44858"
 msgid "Latency"
 msgstr "Prokrasto"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Nur bildigo kaj analizo. Kodi pritraktas la sonon."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Nur bildigo kaj analizo"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referenca mikso"
