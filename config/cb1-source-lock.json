@@ -822,7 +822,7 @@
     "tests/cb1/test_source_chroma.py": "c672b4286d0497eda68002303bc5e1c19cae485cc34a1d28b349cd5f3514339a",
     "tests/cb1/test_source_preferences.py": "ddddd69d13db1d118d6ea8067af6a9919369de2e0092c33443e6bd7bfe787f34",
     "tests/cb1/test_splash_handoff.py": "fee2a0093db3f9ca1222056059a39fdd45b27b0c235554cf228be4374931b8ea",
-    "tests/cb1/test_stable_video_settings.py": "b787edd8af1f284e8fcb2ff9ccf2348a9673f36bc3540ae6b7ad389b450f9297",
+    "tests/cb1/test_stable_video_settings.py": "41bc138cff634f985512e8c8280beca7a006270048ceebc59b45bdfe39f41327",
     "tests/cb1/test_stage.py": "7560c3307ac935d22291e3eee525d18add71853a81618dabf3adbda264c884d0",
     "tests/cb1/test_strict_playback_admission.py": "61d6bab7988d9a17d8d76f781d3e462375c63a1d9bf1686afac5ff51cef6bab9",
     "tests/cb1/test_studio_activation.py": "9dd4a95492c1453033a7c6a26523c98ca555aff4e51308dfa05dbf4120d72154",
