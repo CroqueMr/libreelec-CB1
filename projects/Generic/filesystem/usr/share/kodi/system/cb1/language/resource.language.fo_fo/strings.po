@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Eingin samsvarandi máting"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Beinleiðis"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Umkodað"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Upprunaligt PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Avkodað PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Upprunaligt"

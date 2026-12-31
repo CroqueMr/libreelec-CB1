@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "ተዛማጅ ልኬት የለም"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "ቀጥታ ማስተላለፍ"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "የተቀየረ"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "የመጀመሪያው PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "የተፈታ PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR በተፈጥሮው"

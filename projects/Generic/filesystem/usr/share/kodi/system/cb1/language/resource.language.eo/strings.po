@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Neniu kongrua mezuro"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Rekta transsendo"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transkodita"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Origina PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Malkodita PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Denaska"

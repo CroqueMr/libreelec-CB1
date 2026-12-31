@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "אין מדידה מתאימה"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "העברה ישירה"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "קידוד מחדש"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM מקורי"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM מפוענח"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR מקורי"

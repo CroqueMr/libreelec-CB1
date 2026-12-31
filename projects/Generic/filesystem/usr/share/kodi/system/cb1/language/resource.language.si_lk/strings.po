@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "ගැළපෙන මිනුමක් නොමැත"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "සෘජු සම්ප්‍රේෂණය"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "නැවත කේතනය කළ"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "මුල් PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "විකේතනය කළ PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR මුල්"

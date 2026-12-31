@@ -357,7 +357,11 @@ int main() {
                              for r in rows), 1)
         self.assertIsNone(panel.find('./variable[@name="DVAudioOutput"]'))
         self.assertTrue(any(r.find('./param[@name="value"]').get('value') ==
-                            '$INFO[Player.Process(audiooutputtransport)]' for r in rows))
+                            '$INFO[Player.Process(audiooutputtransport)]$INFO[Player.Process(audiooutputcodec), · ]'
+                            for r in rows))
+        self.assertTrue(any(r.find('./param[@name="label"]').get('value') == 'Audio codec' and
+                            r.find('./param[@name="value"]').get('value') ==
+                            '$INFO[Player.Process(audiosourcetitle)]' for r in rows))
         def row_for(prop):
             return next(r for r in rows if r.find('./param[@name="value"]').get('value')==
                         '$INFO[Window(playerprocessinfo).Property('+prop+')]')

@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Không có số đo phù hợp"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Truyền thẳng"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Đã chuyển mã"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM gốc"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM đã giải mã"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nguyên bản"

@@ -10,7 +10,7 @@ passthrough, volume, timing, or device selection.
 | Dialnorm | Source value and any confirmed passthrough rewrite, in LKFS for Dolby or dB for DTS |
 | Bitrate | Accepted source-packet measurement; announced rate marked `(stream)` |
 | Transport, PCM format, output channels | One locked snapshot of AudioEngine's actual sink |
-| Sent codec | Shown for transcode or a transmitted core differing from the source |
+| Sent codec | Shown next to transport. Matching passthrough keeps the track profile (Atmos or DTS:X). Core extraction and transcoding show the actual output codec. |
 
 Unknown details are hidden. An explicit zero object count remains visible.
 Passthrough and transcoded data show `RAW`, never IEC carrier channels or rate as

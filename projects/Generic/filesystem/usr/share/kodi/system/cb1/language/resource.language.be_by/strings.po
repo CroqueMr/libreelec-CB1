@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Няма адпаведнага замеру"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Наўпрост"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Перакадзіравана"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Зыходны PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Дэкадзіраваны PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Натыўны"
