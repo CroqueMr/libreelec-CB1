@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Geen passende meting"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Passthrough"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Getranscodeerd"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Originele PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Gedecodeerde PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"

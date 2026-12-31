@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from localization_helpers import catalog
 from test_native_video_source import TREE, body
 
 
@@ -21,6 +22,8 @@ class AudioInformationLabels(unittest.TestCase):
                  'AUDIODIALNORMINFO']
         ids = '\n'.join('constexpr int PLAYER_PROCESS_'+name+'='+str(n)+';' for n,name in enumerate(names))
         util = (TREE/'xbmc/cores/AudioEngine/Utils/AEUtil.cpp').read_text()
+        english = catalog(TREE)
+        labels = ''.join(f'case {i}: return "{english[i]}";' for i in (41741, 41792, 41793, 41794, 41795))
         code = r'''
 #include "cores/AudioEngine/Utils/AEAudioSourceInfo.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
@@ -50,7 +53,7 @@ struct Engine {AE::SinkInfo current;bool GetCurrentSinkInfo(AE::SinkInfo& value)
 struct Cache{AE::AudioSourceInfo source;int bitrate=0;auto GetAudioSourceInfo(){return source;}int GetAudioLiveBitRate(){return bitrate;}}cache;
 struct Resources {
  Resources& GetLocalizeStrings(){return *this;}
- std::string Get(int id){assert(id==41741);return "Not applied";}
+ std::string Get(int id){switch(id){LABELS default:assert(false);return {};}}
 };
 struct CServiceBroker{static Resources GetResourcesComponent(){return {};}
  static Engine* GetActiveAE(){return &engine;}static Cache& GetDataCacheCore(){return cache;}};
@@ -88,10 +91,21 @@ int main(){
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT)=="Passthrough");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTDATA)=="RAW");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCHANNELS).empty());
- assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC).empty());
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="TrueHD Atmos");
+ s.profile=AV_PROFILE_UNKNOWN;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="TrueHD");
+ s.codec=AV_CODEC_ID_EAC3;s.profile=AV_PROFILE_EAC3_DDP_ATMOS;
+ // While the output switches, never borrow Atmos from a different carrier.
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="TrueHD");
+ engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_EAC3;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="Dolby Digital Plus Atmos");
+ s.profile=AV_PROFILE_UNKNOWN;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="Dolby Digital Plus");
+ s.codec=AV_CODEC_ID_TRUEHD;s.profile=AV_PROFILE_TRUEHD_ATMOS;
  engine.current.mode=AE::SinkMode::PCM;engine.current.format.m_sampleRate=48000;
  engine.current.format.m_channelLayout=AE_CH_LAYOUT_2_0;
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT)=="PCM decoded");
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC).empty());
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTDATA)=="24-bit / 48 kHz");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCHANNELS)=="stereo");
  assert(p.label(PLAYER_PROCESS_AUDIOSOURCETITLE)=="TrueHD Atmos");
@@ -102,8 +116,17 @@ int main(){
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="Dolby Digital");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTDATA)=="RAW");
  s.codec=AV_CODEC_ID_DTS;s.profile=AV_PROFILE_DTS_HD_MA;
- engine.current.mode=AE::SinkMode::Passthrough;engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_DTSHD_CORE;
+ engine.current.mode=AE::SinkMode::Passthrough;engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_DTSHD_MA;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="DTS-HD MA");
+ s.profile=AV_PROFILE_DTS_HD_MA_X;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="DTS-HD MA DTS:X");
+ s.profile=AV_PROFILE_DTS_HD_MA_X_IMAX;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="DTS-HD MA DTS:X");
+ engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_DTSHD_CORE;
+ assert(p.label(PLAYER_PROCESS_AUDIOSOURCETITLE)=="DTS-HD MA DTS:X");
  assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="DTS core");
+ engine.current.mode=AE::SinkMode::Transcoded;engine.current.format.m_streamInfo.m_type=CAEStreamInfo::STREAM_TYPE_AC3;
+ assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTCODEC)=="Dolby Digital");
  engine.current.mode=AE::SinkMode::Unknown;assert(p.label(PLAYER_PROCESS_AUDIOOUTPUTTRANSPORT).empty());
  s.objects=-1;s.bedChannels=-1;s.presentation=-1;s.dialnorm.reset();
  assert(p.label(PLAYER_PROCESS_AUDIOBEDOBJECTS).empty() && p.label(PLAYER_PROCESS_AUDIODIALNORM).empty());
@@ -118,7 +141,7 @@ int main(){
  p.m_appPlayer->hasAudio=false;
  for(int id=0;id<14;++id)assert(p.label(id).empty());
 }
-'''.replace('IDS',ids).replace('BRANCH',branch).replace('BITS',body(util,'unsigned int CAEUtil::DataFormatToBits(')).replace('USED',body(util,'unsigned int CAEUtil::DataFormatToUsedBits(')).replace('@@LAYOUT@@',body(util,'uint64_t CAEUtil::GetAVChannelLayout('))
+'''.replace('LABELS',labels).replace('IDS',ids).replace('BRANCH',branch).replace('BITS',body(util,'unsigned int CAEUtil::DataFormatToBits(')).replace('USED',body(util,'unsigned int CAEUtil::DataFormatToUsedBits(')).replace('@@LAYOUT@@',body(util,'uint64_t CAEUtil::GetAVChannelLayout('))
         prefix=Path(os.environ.get('FFMPEG_AUDIO_TEST_PREFIX',os.environ['FFMPEG_TEST_PREFIX']))
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'check.cpp').write_text(code)

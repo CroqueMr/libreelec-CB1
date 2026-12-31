@@ -1937,6 +1937,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "ကိုက်ညီသော တိုင်းတာချက် မရှိပါ"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "တိုက်ရိုက်ပို့ခြင်း"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "ကုဒ်ပြောင်းထားသည်"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "မူရင်း PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "ကုဒ်ဖြေထားသော PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR မူရင်း"

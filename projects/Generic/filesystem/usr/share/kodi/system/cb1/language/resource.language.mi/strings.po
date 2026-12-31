@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Kāore he inenga ōrite"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Tuku tōtika"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Whakawaehere anō"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM taketake"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM wetewaehere"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Taketake"

@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "S’ka matje që përputhet"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Kalim direkt"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Rikoduar"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM origjinal"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM i dekoduar"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Origjinal"

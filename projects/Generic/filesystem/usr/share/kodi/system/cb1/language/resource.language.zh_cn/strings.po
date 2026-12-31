@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "无匹配测量值"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "直通"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "已转码"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "原生 PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "解码为 PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR 原生"

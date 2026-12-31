@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "일치하는 측정값 없음"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "패스스루"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "트랜스코딩"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "원본 PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "디코딩된 PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR 네이티브"

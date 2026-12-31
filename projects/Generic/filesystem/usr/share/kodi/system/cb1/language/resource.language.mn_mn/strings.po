@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Тохирох хэмжилт алга"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Шууд дамжуулалт"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Дахин кодолсон"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Эх PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Тайлагдсан PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Эх формат"
