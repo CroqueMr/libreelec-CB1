@@ -41,7 +41,7 @@ class BootstrapTest(unittest.TestCase):
         self.bootstrap["prepare"](self.storage, self.share)
 
     def test_new_builds_boot_into_branded_setup_and_resume(self):
-        for number in ("3.5.0", "4.0.0"):
+        for number in ("3.1.0", "4.0.0"):
             with self.subTest(version=number), tempfile.TemporaryDirectory() as temp:
                 profile = Path(temp)
                 tag = "CB1-R" + number
@@ -179,7 +179,7 @@ class WelcomeTest(unittest.TestCase):
 
     def test_release_scope(self):
         for version, eligible in (("CB1-R3.0.0-Abyss-VM", True), ("CB1-R3.0.1", True),
-                                  ("CB1-R3.5.0", True), ("CB1-R4.0.0", True), ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
+                                  ("CB1-R3.1.0", True), ("CB1-R4.0.0", True), ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
             path = self.root / "os-release"
             path.write_text(f'NAME="LibreELEC"\nVERSION="{version}"\n')
             self.assertEqual(self.service["supports_guide"](path), eligible)
