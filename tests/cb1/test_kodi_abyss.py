@@ -880,12 +880,12 @@ class AbyssTests(unittest.TestCase):
         info = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
         self.assertIsNotNone(info.find(".//control[@id='5106']/onclick[.='SetProperty(Abyss.OpenEpisodes,1)']"))
         self.assertEqual("episode", info.find(".//control[@id='5104']/content").get("sortby"))
-        self.assertIsNotNone(info.find(".//animation[@type='Hidden']/effect[@type='zoom']"))
+        self.assertIsNone(info.find(".//animation[@type='Hidden']/effect[@type='zoom']"))
         timer = ET.parse(self.skin / "xml/Timers.xml").find("timer[name='AbyssOpenEpisodes']")
-        for check in ("Control.HasFocus(5101)", "Abyss.OpenEpisodes", "!Container(5104).IsUpdating",
-                      "Integer.IsGreater(Container(5104).NumItems,0)"):
+        for check in ("Control.HasFocus(5106)", "Abyss.OpenEpisodes", "!Container(5104).IsUpdating",
+                      "Integer.IsGreater(Container(5104).ListItem.DBID,0)", "Container(5106).ListItem.Season"):
             self.assertIn(check, timer.findtext("start"))
-        self.assertEqual("SetFocus(5104,0,absolute)", timer.findall("onstart")[-1].text)
+        self.assertEqual("SetFocus(5104)", timer.findall("onstart")[-1].text)
 
     def test_editor_keeps_focusable_list_while_moving_or_toggling(self):
         gui = Mock(WindowXMLDialog=object)
@@ -1624,9 +1624,10 @@ class AbyssTests(unittest.TestCase):
         for cid in (138, 139):
             self.assertIsNone(info.find(f".//control[@id='{cid}']"))
         detail = includes.findall("variable[@name='AbyssDetailText']/value")
-        self.assertIn("$INFO[Container(5104).ListItem.Plot]", detail[0].text)
-        self.assertIn("$VAR[VideoInfoPlotVar]", detail[1].text)
-        for cid, source, direction in ((5120, 5101, "onup"), (5123, 5000, "ondown")):
+        self.assertIsNotNone(info.find(".//control[@type='textbox']/label[.='$INFO[Container(5104).ListItem.Plot]']"))
+        self.assertIn("seriesplot", ET.tostring(info.getroot(), encoding="unicode"))
+        self.assertIn("$VAR[VideoInfoPlotVar]", detail[0].text)
+        for cid, source, direction in ((5120, 5102, "onup"), (5123, 5000, "ondown")):
             box = info.find(f".//control[@type='textbox'][@id='{cid}']")
             self.assertEqual("$VAR[AbyssDetailText]", box.findtext("label"))
             reader = info.find(f".//control[@id='{cid+2}']")
@@ -2097,7 +2098,7 @@ class AbyssTests(unittest.TestCase):
             button = doc.find(f".//control[@id='{cid}']")
             self.assertEqual(other, button.findtext("onleft"))
             self.assertEqual(other, button.findtext("onright"))
-            self.assertEqual(["5200","5000","5001"], [x.text for x in button.findall("ondown")])
+            self.assertEqual(["5200","5300","5000","5001"], [x.text for x in button.findall("ondown")])
             self.assertIn("ListItem.DBType,episode", button.find("ondown").get("condition"))
             self.assertEqual("FF101115", button.find("textureradioofffocus").get("colordiffuse"))
             circle = doc.find(f".//control[visible='Control.HasFocus({cid})'][texture='abyss/round.png']")
@@ -2183,16 +2184,20 @@ class AbyssTests(unittest.TestCase):
         self.assertTrue(actions(self.base))
         commands = actions(self.skin)
         extra = [c[0] for c in commands if c[0].startswith("RunScript(skin.abyss,")]
-        self.assertEqual(extra, [f"RunScript(skin.abyss,{view},$INFO[ListItem.{key}])" for view, key in
-                                 (("cast", "DBID"), ("collection", "SetID"), ("versions", "DBID"))])
+        expected = [f"RunScript(skin.abyss,{view},$INFO[ListItem.{key}])" for view, key in
+                    (("cast", "DBID"), ("collection", "SetID"), ("versions", "DBID"))]
+        expected += ["RunScript(skin.abyss,favourite)"] * 2
+        expected += [f"RunScript(skin.abyss,{action},$INFO[Container(5104).ListItem.DBID])"
+                     for action in ("seriesplot", "serieswatched", "serieswatched")]
+        self.assertCountEqual(extra, expected)
         self.assertEqual(actions(self.base), [c for c in commands if c[0] not in extra])
         info = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
         for cid, target in [(5010, 5002), (4000, 5002)]:
             routes = info.findall(f".//control[@id='{cid}']/onback")
-            self.assertEqual(["5252", str(target)], [x.text for x in routes])
+            self.assertEqual(["5252", "5302", str(target)], [x.text for x in routes])
             self.assertIn("ListItem.DBType,movie", routes[0].get("condition"))
             self.assertIsNone(routes[-1].get("condition"))
-        for prop in ("More", "Tab", "Star"):
+        for prop in ("More", "Preview", "Star"):
             self.assertIsNotNone(info.find(f"onload[.='ClearProperty(Abyss.{prop},movieinformation)']"))
         self.assertIsNotNone(info.find(".//control[@id='5104']/content[@target='videos']"))
         self.assertEqual("5100", info.findtext(".//control[@id='50']/onup"))
@@ -2239,18 +2244,14 @@ class AbyssTests(unittest.TestCase):
             for anim in moves:
                 self.assertIn("!Skin.HasSetting(Abyss.Reduce)", anim.get("condition"))
                 self.assertEqual(str(ms), anim.find("effect").get("time"))
-        self.assertIsNotNone(doc.find(".//control[@id='5106']/onclick[.='SetFocus(5101)']"))
-        self.assertEqual("5107", doc.findtext(".//control[@id='5104']/onback"))
+        seasons = doc.find(".//control[@id='5106']")
+        self.assertIsNotNone(seasons.find("onclick[.='SetFocus(5104)']"))
+        self.assertEqual("5106", doc.findtext(".//control[@id='5104']/onback"))
         self.assertIn("$VAR[AbyssSeasonKey]", doc.findtext(".//control[@id='5104']/content"))
-        seasons = doc.find(".//control[@id='5107']")
-        self.assertIsNone(seasons.find("onfocus"))
-        self.assertIsNotNone(seasons.find("onclick[.='ClearProperty(Abyss.Season)']"))
-        self.assertIsNotNone(seasons.find("onclick[.='SetProperty(Abyss.OpenSeasons,1)']"))
-        restore = ET.parse(self.skin / "xml/Timers.xml").find("timer[name='AbyssOpenSeasons']")
-        self.assertIn("Control.HasFocus(5107)", restore.findtext("start"))
-        self.assertIn("!Container(5106).IsUpdating", restore.findtext("start"))
-        self.assertEqual("SetFocus(5106)", restore.findall("onstart")[-1].text)
-        self.assertIsNotNone(doc.find(".//control[@id='5000']/onclick[.='SetFocus(5106)']"))
+        self.assertIn("ClearProperty(Abyss.OpenEpisodes)", seasons.findtext("onunfocus"))
+        self.assertEqual("5106", doc.findtext(".//control[@id='5300']/ondown"))
+        self.assertEqual("5300", seasons.findtext("onup"))
+        self.assertEqual("5300", seasons.findtext("onback"))
 
     def test_inline_episode_clears_the_previous_season(self):
         doc = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
@@ -2258,14 +2259,15 @@ class AbyssTests(unittest.TestCase):
         change = timers.find("timer[name='AbyssNewVideo']")
         self.assertIn("ListItem.DBType", change.findtext("start"))
         self.assertIn("ListItem.DBID", change.findtext("start"))
-        for key in ("Season", "SeasonName", "SeasonArt", "SeasonSlot", "Tab"):
+        for key in ("Preview", "PreviewSeason", "OpenEpisodes"):
             action = f"ClearProperty(Abyss.{key},movieinformation)"
             self.assertIn(action, [e.text for e in doc.findall("onload")])
             self.assertIn(action, [e.text for e in change.findall("onstart")])
         self.assertNotIn("Abyss.Related", ET.tostring(doc.getroot(), encoding="unicode"))
         lifts = doc.findall(".//animation[@type='Visible']/effect[@type='zoom']")
-        self.assertTrue(any(e.get("start") == "666,808,262,147"
-                            and e.get("end") == "100,164,304,171" for e in lifts))
+        self.assertEqual([], lifts)
+        self.assertEqual(1, len(doc.findall(".//texture[.='$VAR[AbyssSeasonPoster]']")))
+        self.assertNotIn("Abyss.SeasonSlot", ET.tostring(doc.getroot(), encoding="unicode"))
 
     def test_only_series_and_collections_have_detail_rails(self):
         doc = ET.parse(self.skin / "xml/DialogVideoInfo.xml")
@@ -2274,7 +2276,7 @@ class AbyssTests(unittest.TestCase):
             self.assertIsNone(doc.find(f".//control[@id='{cid}']"))
         self.assertEqual("String.IsEqual(ListItem.DBType,set)", doc.findtext(".//control[@id='50']/visible"))
         self.assertEqual("50", doc.findtext(".//control[@id='5102']/ondown"))
-        for cid, target in ((5101, 5104), (5107, 5106)):
+        for cid, target in ((5300, 5106), (5301, 5106), (5302, 5106)):
             self.assertEqual(str(target), doc.findtext(f".//control[@id='{cid}']/ondown"))
 
     def test_confirmation_keeps_all_answers_inside_the_sheet(self):
