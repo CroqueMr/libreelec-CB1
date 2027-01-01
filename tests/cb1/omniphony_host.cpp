@@ -56,6 +56,21 @@ try
   timeline.Observe(250000+40e6/48000,40e6/48000,0);
   Check(timeline.At(0,-1,.5e6/48000)==0 && timeline.Limit(0,80,48000)==40 &&
         timeline.At(40e6/48000,-1,.5e6/48000)>250000,"TrueHD split");
+  timeline = {};
+  constexpr double dtsUs = 512e6 / 48000;
+  for (int i = 0; i < 9000; ++i)
+  {
+    const double start = i * dtsUs;
+    const double pts = std::round(start / 1000.) * 1000. + (i % 10 == 1 ? 2000. : 0.);
+    timeline.ObserveDTSCore(pts, start);
+    Check(std::abs(timeline.At(start, -1) - start) < 2500., "DTS core timestamp drift");
+  }
+  timeline = {};
+  timeline.ObserveDTSCore(NAN, 0);
+  timeline.ObserveDTSCore(dtsUs, dtsUs);
+  timeline.ObserveDTSCore(2 * dtsUs + 250000., 2 * dtsUs);
+  Check(timeline.At(0, -1) == 0 && timeline.Limit(512, 1024, 48000) == 512 &&
+        std::abs(timeline.At(2 * dtsUs, -1) - 2 * dtsUs - 250000.) < 1., "DTS delayed gap");
   const int count = argc > 5 ? std::max(1, atoi(argv[5])) : 1;
   const bool paced = argc > 6 && std::string(argv[6]) == "paced";
   const std::string cfg(argv[2]);
