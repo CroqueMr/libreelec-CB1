@@ -236,21 +236,29 @@ def defer_release_list(module):
     if not module.is_file():
         return
     code = module.read_text()
-    if "self.cb1_channel_list_pending" in code:
+    if "self.update_json = {}  # cb1-lazy" in code:
         return
-    # Keep upstream update policy and the CB1 signed updater untouched.
+    # The regular add-on opens tabs on focus. Skip external requests while
+    # crossing the Updates row on the way to Network, Services or About.
     start = "        self.update_json = self.build_json()"
-    menu = "    def load_menu(self, focusItem):"
-    if start not in code or menu not in code:
-        raise ValueError("Check LibreELEC channel discovery in " + str(module))
-    code = code.replace(start, """        self.cb1_channel_list_pending = getattr(self, 'is_service', False)
-        self.update_json = {} if self.cb1_channel_list_pending else self.build_json()""", 1)
-    code = code.replace(menu, menu + """
-        if getattr(self, 'cb1_channel_list_pending', False):
-            self.cb1_channel_list_pending = False
-            self.update_json = self.build_json()
-            self.struct['update']['settings']['Channel']['values'] = self.get_channels()
-            self.struct['update']['settings']['Build']['values'] = self.get_available_builds()""", 1)
+    menu = module.parent.parent / "oeWindows.py"
+    click = "            strTyp = selectedItem.getProperty('typ')"
+    ui = menu.read_text()
+    if start not in code or ui.count(click) != 1:
+        raise ValueError("Check manual channel selection in " + str(module))
+    code = code.replace(start, "        self.update_json = {}  # cb1-lazy", 1)
+    if "channels = updates.get_channels()" not in ui:
+        ui = ui.replace(click, click + """
+            if (selectedMenuItem.getProperty('modul') == 'updates'
+                    and selectedItem.getProperty('action') == 'set_channel'):
+                updates = oe.dictModules['updates']
+                updates.update_json = updates.build_json(notify_error=True)
+                channels = updates.get_channels()
+                if not channels:
+                    return
+                updates.struct['update']['settings']['Channel']['values'] = channels
+                selectedItem.setProperty('values', '|'.join(channels))""", 1)
+        menu.write_text(ui)
     lookup = "        update_json = oe.load_url(url)"
     if lookup not in code:
         raise ValueError("Check LibreELEC notifications in " + str(module))
