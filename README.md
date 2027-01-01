@@ -20,18 +20,21 @@ For more control, open [CB1 Studio](#cb1-studio) in a browser while the film pla
 </p>
 
 <p align="center">
-  <a href="https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.1.0/docs/cb1/images/r31/tour.mp4"><strong>▶ Watch the R3.1.0 tour</strong></a> · 2:26 · 1080p ·
+  <a href="https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/tour.mp4"><strong>▶ Watch the R3.1.0 tour</strong></a> · 2:17 · 1080p ·
   <a href="docs/cb1/RELEASE-R3.1.0.md">What changed since R3.0.0</a>
 </p>
 
-## Films and series
+## Keep watching on Home
 
-Browse six posters across in TV shows, choose a season and explore episodes. On Home, switch between five or six landscape tiles and seven portrait posters in Carousel or Scroller.
-
-<p>
-  <img src="docs/cb1/images/r31/film.webp" width="49%" alt="1917 details with cast portraits">
-  <img src="docs/cb1/images/r31/episode.webp" width="49%" alt="Severance season two and episode stills">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/now-playing.gif" width="768" alt="1917 keeps playing in the Now playing pill on Home. Press Up and choose Stop to close it.">
 </p>
+
+With background playback enabled, leave full screen and the film keeps playing in the **Now playing** pill. Select the pill to return to the film, or press **Up** to pause or stop. When you stop, the tabs slide back to the centre.
+
+Video pauses by default. To keep it playing, turn on **Configure skin → Advanced features → Continue playback in background**. This can increase the load on slower devices.
+
+Choose five or six landscape tiles or seven portrait posters on Home, in Carousel or Scroller.
 
 ## Your library and your music
 
@@ -46,7 +49,7 @@ Choose your starting tab, arrange your shelves and preview the layout before you
 
 [![Studio 3D scene with simulated object positions](docs/cb1/images/r31/scene.webp)](docs/cb1/RELEASE-R3.1.0.md#omniphony-monitor-with-passthrough)
 
-This branch contains the R3.1.0 source candidate. For standard Kodi, download the [standalone Abyss skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.0).
+This branch contains the R3.1.0 source candidate. For standard Kodi, download the [standalone Abyss skin 1.0.1](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1).
 
 ## From the file to your screen
 
