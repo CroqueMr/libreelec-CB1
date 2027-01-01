@@ -14,6 +14,7 @@ with patch.object(sys, "path", [str(SKIN), *sys.path]), patch.dict(sys.modules):
     import cinema
     import library
     import scene
+    import series_view
     from abyss.excerpt import episode_cast
 
 
@@ -54,21 +55,21 @@ class VideoNavigationTests(unittest.TestCase):
                 self.assertEqual([rail.get("id")], [e.text for e in rail.findall(direction)])
 
     def test_detail_rows_frame_only_the_focused_artwork(self):
-        root = ET.fromstring("<controls>" + scene.lower() + "</controls>")
-        for cid in (5106, 5104, 50):
+        root = ET.fromstring("<controls>" + scene.lower() + series_view.episodes() + "</controls>")
+        for cid in (5104, 50):
             row = root.find(f".//control[@id='{cid}']")
             normal, active = row.find("itemlayout"), row.find("focusedlayout")
             self.assertEqual(normal.attrib, active.attrib)
             self.assertEqual(0, int(row.findtext("width")) % int(active.get("width")))
-            kind = "season" if cid == 5106 else "episode"
-            selector = f"control[texture='abyss/{kind}-ring.png']"
+            selector = "control[texture='abyss/episode-ring.png']"
             self.assertIsNone(normal.find(selector))
             ring, = active.findall(selector)
             self.assertEqual(f"Control.HasFocus({cid})", ring.findtext("visible"))
-            self.assertEqual("CB1Accent", ring.find("texture").get("colordiffuse"))
+            ink = scene.PAPER if cid == 5104 else "CB1Accent"
+            self.assertEqual(ink, ring.find("texture").get("colordiffuse"))
             self.assertLessEqual(int(ring.findtext("width")), int(active.get("width")))
             title = active.find("control[@type='label']")
-            self.assertEqual("CB1Accent", title.findtext("textcolor"))
+            self.assertEqual("FFF5F6F7" if cid == 5104 else ink, title.findtext("textcolor"))
             self.assertGreaterEqual(int(title.findtext("top")), int(ring.findtext("height")))
             for label in active.findall("control[@type='label']"):
                 self.assertLessEqual(int(label.findtext("top")) + int(label.findtext("height")),
@@ -89,24 +90,28 @@ class VideoNavigationTests(unittest.TestCase):
         self.assertIn("Container(50).ListItem.Art(fanart)", scene.backdrop())
         self.assertIn("Container(50).ListItem.Plot", scene.variables())
 
-    def test_tabs_require_confirmation_and_keep_the_same_rail(self):
-        root = ET.fromstring("<controls>" + scene.lower() + "</controls>")
-        for cid, other, target in ((5107, 5101, 5106), (5101, 5107, 5104)):
-            tab = root.find(f".//control[@id='{cid}']")
-            slot = root.find(f".//control[@id='{cid}']/..")
-            self.assertEqual(slot.findtext("left"), "0" if cid == 5107 else "192")
-            self.assertEqual("center", tab.findtext("align"))
-            self.assertEqual(str(other), tab.findtext("onleft"))
-            self.assertEqual(str(other), tab.findtext("onright"))
-            self.assertFalse(tab.findall("onfocus"))
-            self.assertEqual({"5104", "5106"}, {node.text for node in tab.findall("ondown")})
-            self.assertTrue(any("SetProperty(Abyss.Tab," in node.text for node in tab.findall("onclick")))
-            self.assertEqual(str(cid), root.findtext(f".//control[@id='{target}']/onup"))
+    def test_season_labels_and_episode_row_share_one_sheet(self):
+        root = ET.fromstring("<controls>" + series_view.seasons() + series_view.episodes() + "</controls>")
+        seasons = root.find(".//control[@id='5106']")
+        episode = root.find(".//control[@id='5104']")
+        self.assertIn("videodb://tvshows/titles/", seasons.findtext("content"))
+        self.assertEqual(seasons.find("itemlayout").attrib, seasons.find("focusedlayout").attrib)
+        self.assertFalse(seasons.findall(".//texture[.='abyss/season-ring.png']"))
+        self.assertEqual("center", seasons.findtext("itemlayout/control/align"))
+        self.assertEqual("5300", seasons.findtext("onup"))
+        self.assertEqual("5300", seasons.findtext("onback"))
+        for direction in ("onclick", "ondown"):
+            jump, pending = seasons.findall(direction)
+            self.assertEqual(jump.text, "SetFocus(5104)")
+            self.assertIn("!Container(5104).IsUpdating", jump.get("condition"))
+            self.assertIn("Abyss.OpenEpisodes", pending.text)
+        self.assertEqual("5106", episode.findtext("onup"))
+        self.assertEqual("5106", episode.findtext("onback"))
         self.assertIn("Abyss.Preview", scene.PREVIEW)
         self.assertNotIn("HasFocus", scene.PREVIEW)
         self.assertIn("Container(5106).ListItem.Art(poster)", scene.variables())
-        self.assertIn("Container(5104).ListItem.Art(thumb)", scene.artwork())
-        self.assertNotIn("abyss/round.png", ET.tostring(root, encoding="unicode"))
+        self.assertEqual(scene.artwork().count("$VAR[AbyssSeasonPoster]"), 1)
+        self.assertNotIn("Container(5104).ListItem.Art(thumb)", scene.artwork())
 
     def test_text_paging_and_credits(self):
         for compact in (True, False):
@@ -124,10 +129,10 @@ class VideoNavigationTests(unittest.TestCase):
                                  734 if compact else 1080)
         variables = ET.fromstring("<includes>" + scene.variables() + "</includes>")
         values = variables.find("variable[@name='AbyssDetailText']").findall("value")
-        self.assertIn("Container(5104).ListItem.Plot", values[0].text)
-        self.assertIn("AbyssEpisodeCast", values[0].text)
-        self.assertIn("VideoInfoPlotVar", values[1].text)
-        self.assertIn("ListItem.Cast(comma)", values[1].text)
+        self.assertIn("Container(5104).ListItem.Plot", series_view.description())
+        self.assertIn("AbyssEpisodeCast", series_view.description())
+        self.assertIn("VideoInfoPlotVar", values[0].text)
+        self.assertIn("ListItem.Cast(comma)", values[0].text)
 
     def test_episode_cast_tracks_the_episode_id_and_caches_revisits(self):
         xbmc = Mock()
