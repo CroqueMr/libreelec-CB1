@@ -44,7 +44,7 @@ def backdrop():
 
 def base():
     body = backdrop()
-    body += img("libreelec-cb1-white", 120, 45, 322, 65, aspect="keep")
+    body += img("kodi-white", 120, 45, 190, 54, aspect="keep")
     for y in (153, 897):
         body += img(BLANK, 120, y, 1680, 1, "24C0DBFF")
     return body

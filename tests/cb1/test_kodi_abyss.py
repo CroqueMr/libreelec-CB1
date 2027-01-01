@@ -422,10 +422,14 @@ class AbyssTests(unittest.TestCase):
         self.assertIn("activatewindow(teletext)", osd_actions)
         compact = ET.parse(xml / "Custom_1128_System.xml")
         self.assertIn("ActivateWindow(SystemInfo)", [c.text for c in compact.findall(".//onclick")])
-        self.assertIsNotNone(compact.find(".//control[texture='abyss/libreelec-cb1-white.png']"))
+        self.assertIsNotNone(compact.find(".//control[texture='abyss/kodi-white.png']"))
+        # The co-branded logo belongs exclusively to the expanded top-left menu.
+        logos = [path for path in self.skin.rglob("*.xml")
+                 if b"abyss/libreelec-cb1-white.png" in path.read_bytes()]
+        self.assertEqual(logos, [xml / "Custom_1120_Abyss.xml"])
         info = ET.parse(xml / "SettingsSystemInfo.xml")
         self.assertIsNotNone(info.find(".//control[texture='abyss/libreelec-white.png']"))
-        self.assertIsNone(info.find(".//control[texture='abyss/kodi-white.png']"))
+        self.assertIsNotNone(info.find(".//control[texture='abyss/kodi-white.png']"))
         for cid in (*range(2, 14), *range(94, 103), 30, 104):
             self.assertIsNotNone(info.find(f".//control[@id='{cid}']"))
         self.assertIsNone(info.find(".//control[@id='103']"))
