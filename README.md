@@ -46,7 +46,7 @@ A **circuit** determines how CB1 plays a film on your display. Here are three wa
 
 **Blu-ray and UHD Blu-ray** playback includes original HDMV and BD-J menus, chapters, extras, audio tracks and subtitles. [Blu-ray 3D](docs/cb1/3D.md) is available on supported setups.
 
-[R3.0.0 changelog](docs/cb1/RELEASE-R3.0.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Studio](#cb1-studio) · [CB1 Remote](#cb1-remote)
+[R3.0.0 changelog](docs/cb1/RELEASE-R3.0.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Studio](#cb1-studio) · [CB1 Remote](#cb1-remote) · [Support CB1](https://ko-fi.com/croquemr)
 
 <details>
 <summary>Explore video formats, conversions and upscaling</summary>
@@ -233,5 +233,10 @@ LibreELEC × CB1 is a community build based on [LibreELEC](https://libreelec.tv/
     </picture>
   </a>
   &nbsp;&nbsp;
-  <a href="https://ko-fi.com/croquemr"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support CB1 on Ko-fi" width="268" align="middle"></a>
+  <a href="https://ko-fi.com/croquemr">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/donate-cb1.svg">
+      <img src="docs/cb1/images/donate-cb1-light.svg" alt="Donate to CB1 via Ko-fi" width="278" align="middle">
+    </picture>
+  </a>
 </p>
