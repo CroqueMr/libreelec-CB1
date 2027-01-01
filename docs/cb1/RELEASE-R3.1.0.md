@@ -91,6 +91,6 @@ The object view depends on the decoder. Speaker meters show a reference mix, not
 - Corrected Blu-ray Dolby Digital Plus 7.1 DialNorm handling and passthrough format labels.
 - Improved subtitle and overlay handling in Dolby Vision, including TV-led playback.
 
-For standard Kodi, [CB1 Abyss Skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1) includes the library, music player and Now playing pill. CB1 processing and Omniphony require the integrated build.
+For standard Kodi, [CB1 Abyss Skin 1.0.1](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1) includes the library, music player and Now playing pill. CB1 processing and Omniphony require the integrated build.
 
 *Demo library credits · [1917 cast portraits on TMDB](https://www.themoviedb.org/movie/530915-1917/cast).*
