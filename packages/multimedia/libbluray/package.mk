@@ -32,8 +32,8 @@ PKG_MESON_OPTS_TARGET="-Ddefault_library=shared \
                        -Dlibxml2=enabled"
 
 CB1_BLURAY_SOURCE_REPOSITORY="https://github.com/CroqueMr/libbluray-cb1"
-CB1_BLURAY_SOURCE_COMMIT="d43c25352fbf5fe0d36865e3473ed86b55e74b9a"
-CB1_BLURAY_SOURCE_SHA256="9a8dd3cd946056e74833bc3f9a7dd35996ff2a266674200be207c63b9dc3f878"
+CB1_BLURAY_SOURCE_COMMIT="a4552fd42f1e579a7cf4049321575a28bd8acb73"
+CB1_BLURAY_SOURCE_SHA256="86df79cbf4611f9fa19a97eb0cfc218f88eef332625a8bac0e29a501234a1d21"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ]; then
   PKG_VERSION="1.5.2"

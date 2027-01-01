@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "567589c82e9059c05dbd44a32714fd23adaf022d"
+    "source_revision": "01590487519d47df333ca35f28d3d238396faa62"
   },
   "Linux": {
     "version": "7.4",
@@ -80,7 +80,7 @@
   "libbluray": {
     "version": "1.5.2",
     "modified": true,
-    "source_revision": "d43c25352fbf5fe0d36865e3473ed86b55e74b9a"
+    "source_revision": "a4552fd42f1e579a7cf4049321575a28bd8acb73"
   },
   "Omniphony": {
     "version": "0.8.0",
