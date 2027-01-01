@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "567589c82e9059c05dbd44a32714fd23adaf022d"
+    "source_revision": "35701a0547965aad83017cc0e2fb981594aa17c0"
   },
   "Linux": {
     "version": "7.4",
@@ -80,11 +80,11 @@
   "libbluray": {
     "version": "1.5.2",
     "modified": true,
-    "source_revision": "d43c25352fbf5fe0d36865e3473ed86b55e74b9a"
+    "source_revision": "167575b82af6cac92a02514cde0314cca6314d52"
   },
   "Omniphony": {
     "version": "0.8.0",
-    "source_revision": "9d579a68a63d5ded5bccbe72478a7c16b5adbf2d",
+    "source_revision": "dfc4c5f540fc4cbeb4977c7e56ca8e1b3f8d8a33",
     "modified": true
   },
   "CB1 Abyss Skin": {

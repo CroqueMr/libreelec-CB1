@@ -35,7 +35,7 @@ struct Video {
  void SendMessage(std::shared_ptr<CDVDMsg> msg) { assert(msg->type==CDVDMsg::VIDEO_DRAIN); ++drains; }
 };
 struct Player {
- bool stillDrainPending=false, selected=true;
+ bool stillDrainPending=false, m_bdjStillDraining=false, selected=true;
  struct { bool inited=true; } m_CurrentVideo;
  struct {
   int state=DVDSTATE_STILL;
@@ -59,11 +59,11 @@ struct Player {
 int main() {
  Player p;
  p.Retry(); assert(p.video.drains==0);
- p.Receive(); assert(p.video.drains==0);
- p.Retry(); assert(p.video.drains==1);
+ p.Receive(); assert(p.video.drains==0 && !p.m_bdjStillDraining);
+ p.Retry(); assert(p.video.drains==1 && p.m_bdjStillDraining);
  p.Retry(); assert(p.video.drains==1);
  p.selected=false; p.Receive(); p.Retry(); assert(p.video.drains==1);
- p.selected=true; p.Receive(); p.Retry(); assert(p.video.drains==2);
+ p.selected=true; p.Receive(); assert(!p.m_bdjStillDraining); p.Retry(); assert(p.video.drains==2);
  Player normal; normal.m_dvd.state=DVDSTATE_NORMAL;
  normal.Receive(); normal.Retry(); normal.Retry(); assert(normal.video.drains==0);
  normal.m_dvd.state=DVDSTATE_STILL; normal.Retry(); assert(normal.video.drains==1);

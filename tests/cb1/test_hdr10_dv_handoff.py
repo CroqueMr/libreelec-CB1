@@ -267,7 +267,8 @@ struct Player {
  Stream m_CurrentAudio, m_CurrentVideo, m_CurrentSubtitle;
  struct { void reset(){} } m_syncStartPtsWait;
  struct { void clear(){} } m_bdjPresentationEvents;
- bool m_bdjDraining=false;
+ bool m_bdjDraining=false, m_bdjPresented=false, m_bdjStillDraining=false;
+ bool stillDrainPending=false;
  struct Renderer {
   bool ai=true;
   bool HDR10AILookahead(){return ai;}
