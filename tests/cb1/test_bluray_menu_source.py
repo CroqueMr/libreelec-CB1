@@ -439,6 +439,12 @@ void check(Input& input) {
   auto child = renderer.m_buffers[0].front().overlay_dvd;
   assert(child->GetSource() == DVDOverlaySource::MENU && "flattened menu is not a subtitle");
   assert(child->Clone()->GetSource() == DVDOverlaySource::MENU);
+  renderer.UpdateOverlays(container, DVD_NOPTS_VALUE, 0);
+  assert(renderer.m_buffers[0].size()==1 && renderer.m_buffers[0][0].pts==0);
+  input.player.group->iPTSStartTime=90000;
+  renderer.UpdateOverlays(container, DVD_NOPTS_VALUE, 0);
+  assert(renderer.m_buffers[0].empty() && "timed menu waits for video");
+  input.player.group->iPTSStartTime=0;
   // Exercise actual partial wipe/crop and the native image copy constructor.
   input.OverlayClear(input.m_planes[0], 0, 0, 1, 1);
   assert(!input.m_planes[0].o.empty());
