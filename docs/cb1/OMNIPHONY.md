@@ -17,7 +17,7 @@ This is an experimental, opt-in audio path for Generic x86-64 GBM. The upstream 
 
 Choose **Omniphony Monitor** in Quick Switch, the Kodi audio settings, CB1 Studio or CB1 Remote to see the scene and meters while Kodi handles playback. Switching between Kodi and Monitor keeps the same decoder and audio output. Kodi remains the default.
 
-For PCM, the meters follow Kodi's mix. For passthrough, Monitor analyses a copy of the encoded audio after Kodi applies its DialNorm settings. The 3D view shows objects when the decoder exposes them. The 7.1 reference mix estimates speaker levels. Your receiver determines the final speaker output.
+For PCM, the meters follow Kodi's mix. For passthrough, Monitor analyses a copy of the encoded audio after Kodi applies its DialNorm settings. The 3D view shows objects when the decoder exposes them. The selected reference room (7.1 by default) estimates speaker levels. Your receiver determines the final speaker output.
 
 ## Gain, output and monitoring
 
@@ -36,8 +36,16 @@ decoder supplies the metadata.
   spatial settings. FIR can add about 100 ms of processing latency.
   Kodi removes the priming samples and drains the tail. Manual channel
   delays can extend the tail. Recheck room correction after moving speakers.
-- **Headphones** keep a separate profile. A measured room replaces the
-  synthetic reflections and reverb. Tracking controls require a sensor.
+- **Headphones** start in Direct mode. The listener and objects appear
+  without an array of virtual speakers. Virtual speakers use the saved room.
+  A measured BRIR uses its own emitters and replaces the synthetic reflections
+  and reverb. Tracking controls require a sensor.
+
+In Speaker layout, choose a preset or edit the room dimensions and positions.
+A front-only room such as 3.0 or 3.1 folds side and rear objects onto the
+available speakers. A separate LFE track needs an LFE output in that layout.
+Choose 3.1 to keep it. A Monitor layout changes the analysis view and leaves
+the channel count negotiated by Kodi alone.
 
 In Kodi, expand the Omniphony panel with **OK**, then use **Left/Right**
 to reach **Levels and gain**. Compare the configured gain with the
