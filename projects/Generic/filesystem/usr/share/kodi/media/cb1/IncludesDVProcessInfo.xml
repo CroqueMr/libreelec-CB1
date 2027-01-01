@@ -457,7 +457,7 @@
       <control type="group" id="$PARAM[panel]">
         <left>32</left><right>32</right><bottom>24</bottom><height>$PARAM[height]</height>
         <control type="image" id="$PARAM[surface]"><left>0</left><top>0</top><width>1856</width><height>$PARAM[height]</height>
-          <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+          <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
         </control>
         <control type="image" id="$PARAM[rule1]"><left>621</left><top>27</top><width>1</width><height>1</height>
           <!-- Keep the column rules clear of the fixed meter strip as Kodi resizes the panel. -->
@@ -509,7 +509,7 @@
     <control type="image" id="9602">
       <visible>String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true)</visible>
       <left>32</left><top>780</top><width>1856</width><height>276</height>
-      <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+      <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
     </control>
     <control type="group">
       <visible>String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true) + String.IsEqual(Window(playerprocessinfo).Property(CB1.ExpandedAudio),true)</visible>
@@ -560,7 +560,7 @@
       <right>42</right><bottom>66</bottom><width>608</width><height>510</height>
       <control type="image" id="9101">
         <width>608</width><height>510</height>
-        <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+        <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
       </control>
       <control type="image">
         <left>24</left><top>21</top><width>28</width><height>28</height>

@@ -79,7 +79,7 @@ struct GUI {
  int loads=0, releases=0;
  GUI& GetColorManager() {return *this;}
  GUI& GetTextureManager() {return *this;}
- const std::string& GetCB1Palette() const {return palette;}
+ std::string GetCB1PlayerPanel() const {return palette+(palette=="Ink" ? "/cb1-switch-flat.png" : "/cb1-switch-panel.png");}
  const std::string& Load(const std::string& path) {
   assert(held.empty());
   ++loads;
@@ -145,7 +145,7 @@ int main() {
  XFILE::CFile::estuary=false;g_fontManager.face="special://xbmc/media/Fonts/arial.ttf";
  dialog.OnMessage(open);
  assert(dialog.parses==2 && g_fontManager.loads==8 && g_fontManager.analyzerTitles==1);
- assert(gui.held=="special://xbmc/media/cb1/Ink/cb1-switch-panel.png");
+ assert(gui.held=="special://xbmc/media/cb1/Ink/cb1-switch-flat.png");
  assert(g_fontManager.tabs==1);
  assert(dialog.resolution.width==1920 && dialog.resolution.height==1080);
  DVBRIDGE::debug=true;DVBRIDGE::enabled=false;dialog.OnMessage(open);

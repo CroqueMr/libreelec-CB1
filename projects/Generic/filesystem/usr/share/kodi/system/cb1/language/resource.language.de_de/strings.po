@@ -2802,3 +2802,75 @@ msgstr "Omniphony Monitor · Nur Anzeige und Analyse"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Referenzmix"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Fensterrahmen"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Feine Umrandung für alle Fenster oder nur bei der Wiedergabe anzeigen."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Nur Wiedergabefenster"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Bildschirm ausschalten"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 bleibt eingeschaltet und erreichbar."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Bild ausblenden"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Ganz ausschalten"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "Der Fernzugriff ist erst wieder nach dem Einschalten möglich."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Ein Gerät streamt gerade. Beim Ausschalten wird die Wiedergabe beendet."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Wie Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Design"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Nur auf diesem Gerät"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Wähle die App. Lokale Einstellungen in der App haben auf diesem Gerät Vorrang."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Design"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Fensterrahmen"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Design"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Fensterrahmen"

@@ -10,6 +10,9 @@ HERE = Path(__file__).resolve().parent
 COLORS = HERE.parents[2] / "projects/Generic/filesystem/usr/share/kodi/media/cb1"
 LUEUR = "$INFO[System.CB1Palette,abyss/lueur-,.jpg]"
 EDGE = "$INFO[System.CB1Palette,abyss/edge-,.png]"
+BRAND = "libreelec-cb1-white"
+POWER_CHOICES = True
+EDGE_VISIBLE = "String.IsEqual(System.CB1WindowBorders,1)"
 SYSTEM_WINDOW = "1128"
 HIDE_PENDING_PARENT = False
 SYSTEM_DIALOG = " | Window.IsVisible(1128)"
@@ -120,3 +123,31 @@ def finish(dest):
     doc = ET.parse(path)
     doc.find("views").set("hideparent", "true")
     doc.write(path, encoding="UTF-8", xml_declaration=True)
+
+
+def power_choices(content):
+    # Keep Kodi capability checks, timers, restart and sign-out.
+    shutdown = next((x for x in content if x.findtext("onclick") == "Powerdown()"), None)
+    if shutdown is not None:
+        content.remove(shutdown)
+    for title, subtitle, icon, action in (
+        ("$LOCALIZE[44380]", 44381, "Power", "off"),
+        ("$LOCALIZE[44377]", 44378, "Monitor", "screen"),
+        ("$LOCALIZE[44379]", 44378, "Monitor", "blank"),
+    ):
+        if action == "off" and shutdown is None:
+            continue
+        row = ET.Element("item")
+        ET.SubElement(row, "label").text = title
+        ET.SubElement(row, "label2").text = f"$LOCALIZE[{subtitle}]"
+        ET.SubElement(row, "icon").text = f"abyss/{icon}.png"
+        if action == "off":
+            for guard in shutdown.findall("visible"):
+                row.append(guard)
+        else:
+            ET.SubElement(row, "visible").text = ("!" if action == "blank" else "") + \
+                "String.IsEqual(Window(Home).Property(CB1.DisplayReady),1)"
+        for cmd in ("Dialog.Close(shutdownmenu,true)", "Dialog.Close(1120,true)",
+                    f"RunScript(special://xbmc/addons/service.cb1.remote/power.py,{action})"):
+            ET.SubElement(row, "onclick").text = cmd
+        content.insert(0, row)

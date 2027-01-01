@@ -2834,3 +2834,75 @@ msgstr "Omniphony Monitor · Csak megjelenítés és elemzés"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Referenciamix"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Ablakkeretek"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Vékony keret az összes ablak vagy csak a lejátszópanelek körül."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Csak lejátszáskor"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Kijelző kikapcsolása"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "A CB1 bekapcsolva marad és távolról elérhető."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Kép elrejtése"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Teljes kikapcsolás"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "A CB1 a következő bekapcsolásig távolról nem lesz elérhető."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Távoli lejátszás folyik. A kikapcsolás megszakítja."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Megjelenés"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Kodi követése"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Téma"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Csak ezen az eszközön"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Válasszon alkalmazást. Az alkalmazás helyi beállításai elsőbbséget élveznek az adott eszközön."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Téma"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Ablakkeretek"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Téma"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Ablakkeretek"

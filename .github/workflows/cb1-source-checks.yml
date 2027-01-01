@@ -9,6 +9,8 @@ concurrency:
 jobs:
   staging:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Install test dependencies

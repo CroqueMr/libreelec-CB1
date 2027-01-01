@@ -483,8 +483,16 @@ class AbyssTests(unittest.TestCase):
 
     def test_power_popup_replaces_drawer_and_keeps_native_actions(self):
         before, after = [ET.parse(root / "xml/DialogButtonMenu.xml") for root in (self.base, self.skin)]
-        self.assertEqual([x.text for x in before.findall(".//item/visible")],
-                         [x.text for x in after.findall(".//item/visible")])
+        native = before.findall(".//item")
+        shutdown = next(item for item in native if item.findtext("onclick") == "Powerdown()")
+        native.remove(shutdown)
+        blank, screen, off, *others = after.findall(".//item")
+        paired = "String.IsEqual(Window(Home).Property(CB1.DisplayReady),1)"
+        self.assertEqual(blank.findtext("visible"), "!" + paired)
+        self.assertEqual(screen.findtext("visible"), paired)
+        self.assertEqual(off.findtext("visible"), shutdown.findtext("visible"))
+        self.assertEqual([x.findtext("visible") for x in others],
+                         [x.findtext("visible") for x in native])
         self.assertEqual(after.findtext("defaultcontrol"), "9000")
         self.assertEqual(after.findtext(".//control[@id='9001']/onclick"), "Back")
         self.assertEqual(after.findtext(".//control[@id='9000']/onleft"), "9001")
@@ -502,8 +510,15 @@ class AbyssTests(unittest.TestCase):
         def actions(root):
             menu = ET.parse(root / "xml/DialogButtonMenu.xml")
             return [(a.text, a.get("condition")) for a in menu.findall(".//item/onclick")]
-        self.assertTrue(actions(self.base))
-        self.assertEqual(actions(self.base), actions(self.skin))
+        expected = actions(self.base)
+        expected.remove(("Powerdown()", None))
+        extra = []
+        for action in ("blank", "screen", "off"):
+            extra.extend([("Dialog.Close(shutdownmenu,true)", None), ("Dialog.Close(1120,true)", None),
+                          (f"RunScript(special://xbmc/addons/service.cb1.remote/power.py,{action})", None)])
+        self.assertEqual(actions(self.skin), extra + expected)
+        power = Path(__file__).resolve().parents[2] / "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.remote/power.py"
+        self.assertIn('xbmc.executebuiltin("Powerdown()")', power.read_text())
 
     def test_playback_and_timeshift(self):
         osd = ET.parse(self.skin / "xml/VideoOSD.xml")

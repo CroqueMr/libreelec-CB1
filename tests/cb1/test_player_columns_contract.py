@@ -295,12 +295,12 @@ int main(){
     self.assertTrue(all(e.get('time')==ms for e in effects))
     self.assertIsNone(anim.find("./effect[@type='fade']"))
   self.assertIsNotNone(panel.find("./include[@name='DVProcessPanel']/control[@id='9602']"))
-  rounded={('DVProcessLayout','texture'):('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30'),
+  rounded={('DVProcessLayout','texture'):('cb1/$INFO[System.CB1PlayerPanel]','30'),
            ('DVMeters','texture'):('cb1-white.png',None),
            ('DVBlockChip','texture'):('cb1-chip.png','6'),
            ('DVMeterBar','texturebg'):('cb1-bar.png','2,0,2,0'),
            ('DVMeterBar','midtexture'):('cb1-bar.png','2,0,2,0')}
-  rounded['DVProcessPanel','texture']=('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30')
+  rounded['DVProcessPanel','texture']=('cb1/$INFO[System.CB1PlayerPanel]','30')
   palettes={name: {n.get("name"):n.text for n in ET.parse(PANEL.with_name(name+".xml")).iter("color")}
             for name in ("Ink","Vert","Altair","Frost","Boreal")}
   seen=[]
@@ -334,7 +334,9 @@ int main(){
       asset,border=rounded[key]
       self.assertEqual(node.text,'special://xbmc/media/'+asset)
       for name in palettes:
-       self.assertTrue((PANEL.parent.parent / asset.replace('$INFO[System.CB1Palette]',name)).is_file())
+       for style in ('flat', 'panel'):
+        selected=asset.replace('$INFO[System.CB1PlayerPanel]',f'{name}/cb1-switch-{style}.png')
+        self.assertTrue((PANEL.parent.parent / selected.replace('$INFO[System.CB1Palette]',name)).is_file())
       self.assertEqual(node.get('border'),border)
       seen.append(key)
      else:self.assertEqual(node.text,'special://xbmc/media/cb1-white.png')

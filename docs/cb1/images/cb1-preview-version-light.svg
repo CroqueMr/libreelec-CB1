@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="42" viewBox="0 0 720 42">
   <style>@media (max-width: 520px) { text { font-size: 19px } } @media (min-width: 521px) and (max-width: 700px) { text { font-size: 17px } }</style>
   <rect width="720" height="1.2" fill="#6389ac"/>
-  <text x="360" y="28" text-anchor="middle" fill="#205881" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="13">CB1-R3.0.0&#x2002;<tspan fill="#405976">&#x00B7;</tspan>&#x2002;CB1 2.6&#x2002;·&#x2002;Kodi 22.0 RC2&#x2002;·&#x2002;Omniphony 0.8.0</text>
+  <text x="360" y="28" text-anchor="middle" fill="#205881" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-weight="700" font-size="13">CB1-R3.5.0&#x2002;<tspan fill="#405976">&#x00B7;</tspan>&#x2002;CB1 2.6&#x2002;·&#x2002;Kodi 22.0 RC2&#x2002;·&#x2002;Omniphony 0.8.0</text>
 </svg>

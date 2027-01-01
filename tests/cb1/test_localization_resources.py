@@ -103,7 +103,8 @@ class LocalizationTests(unittest.TestCase):
                 self.assertEqual(ids, (inventory - folder_upscaling - policy_labels - model_names) | native_fixes |
                                  beta_logging | localized_folder | localized_policy | hungarian_v2 |
                                  playback_sections | panel_labels | player_info | output_labels |
-                                 display_target | shared_profile | {43926, 43927, 43928, 43929, 43930})
+                                 display_target | shared_profile | (set(range(44374, 44392)) if playback_sections else set()) |
+                                 {43926, 43927, 43928, 43929, 43930})
                 for i, original, translated in rows:
                     # Kodi falls back to English if the source text differs for the same ID.
                     self.assertEqual(original, source[i], i)
