@@ -47,7 +47,12 @@ Choose your starting tab, arrange your shelves and preview the layout before you
 
 **Omniphony Monitor** shows the audio scene without changing Kodi's playback path. With passthrough enabled, your receiver still handles the bitstream. [How Monitor works](docs/cb1/OMNIPHONY.md#omniphony-monitor)
 
-[![Studio 3D scene with simulated object positions](docs/cb1/images/r31/scene.webp)](docs/cb1/RELEASE-R3.1.0.md#omniphony-monitor-with-passthrough)
+<p align="center">
+  <a href="docs/cb1/images/r31/scene-perspective.webp"><img src="docs/cb1/images/r31/scene-perspective.webp" width="54%" alt="CB1 Studio showing Omniphony Monitor in perspective with passthrough enabled"></a>
+  <a href="docs/cb1/images/r31/scene-drag.gif"><img src="docs/cb1/images/r31/scene-drag.gif" width="44.6%" alt="Dragging the 3D scene to view the speakers and moving audio objects from another angle"></a>
+  <br>
+  <sub>Drag the 3D scene in CB1 Studio to look around the room. <a href="docs/cb1/RELEASE-R3.1.0.md#omniphony-monitor-with-passthrough">Monitor demo</a> with simulated audio objects.</sub>
+</p>
 
 This branch contains the R3.1.0 source candidate. For standard Kodi, download the [standalone Abyss skin 1.0.1](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1).
 
