@@ -130,7 +130,14 @@ class KodiSkinPackage(unittest.TestCase):
                     "MusicOSD": '<window><controls><control id="200"><bottom>0</bottom><control type="label"/>'
                                 '<control id="201"><itemgap>8</itemgap><left>0</left><width>456</width></control>'
                                 '<control id="202"><itemgap>8</itemgap><right>0</right><width>456</width></control>'
-                                '</control></controls></window>',
+                                '</control><control type="group"><bottom>0</bottom><height>120</height>'
+                                + ''.join(
+                                    '<control type="slider"><action>seek</action><left>0</left><top>-5</top>'
+                                    '<width>100%</width><height>26</height><texturesliderbar/><textureslidernib/>'
+                                    f'<visible>Player.SeekEnabled + {focus}Control.HasFocus(87) + '
+                                    '!MusicPlayer.Content(LiveTV)</visible></control>'
+                                    for focus in ("!", ""))
+                                + '</control></controls></window>',
                     "MyPVRGuide": '<window><controls><control><control><control><control id="63">'
                                   '<include><param name="control_id" value="50"/></include></control>'
                                   '</control><control/></control></control></controls></window>',
@@ -208,6 +215,12 @@ calculate_stamp > "$ROOT/calculated-hash"
                     self.assertFalse(fallback.is_symlink())
                     self.assertEqual(fallback.read_bytes(), source.read_bytes())
                 self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Skins")
+                music = ET.parse(abyss/"xml/MusicOSD.xml")
+                sliders = music.findall(".//control[@type='slider'][action='seek']")
+                self.assertEqual(len(sliders), 2)
+                for slider in sliders:
+                    centre = 1080 - 120 + int(slider.findtext("top")) + int(slider.findtext("height")) / 2
+                    self.assertEqual(centre, 594)  # MusicVisualisation track at y=591, height=6.
                 self.assertEqual((consumer/'xml/layout.xml').read_bytes(), (abyss/'xml/layout.xml').read_bytes())
                 for name in ("LoginScreen", "SettingsProfile", "DialogKeyboard"):
                     self.assertEqual((consumer/'xml'/(name+'.xml')).read_text(), native[name])
