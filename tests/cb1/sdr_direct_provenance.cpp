@@ -20,12 +20,20 @@ struct Picture {
  int64_t doviSourcePts{},doviPairPts=AV_NOPTS_VALUE;std::string strDVELType, stereoMode;unsigned iFlags{};
  std::shared_ptr<const VideoSourceSideData>sourceSideData;
 };
-static void admitted(AVStream *bl,AVStream *el,bool transport){
+static void admitted(AVStream *bl,AVStream *el,bool transport,int64_t expectedStart=AV_NOPTS_VALUE){
  constexpr bool bluray=false;
+ const bool mov=!transport;
  bool normalize=true;std::unique_ptr<AVCodecParameters,void(*)(AVCodecParameters*)> combined(avcodec_parameters_alloc(),[](AVCodecParameters*p){avcodec_parameters_free(&p);});
- struct Join {AVCodecParameters*p;bool Configure(AVCodecParameters*,AVCodecParameters*,AVRational,AVRational,bool){return true;}AVCodecParameters*BaseParameters(){return p;}}instance{bl->codecpar},*join=&instance;
- auto report=[](const char*){};
+ struct Join {
+  AVCodecParameters*p;
+  int64_t start=AV_NOPTS_VALUE;
+  bool Configure(AVCodecParameters*,AVCodecParameters*,AVRational,AVRational,bool){return true;}
+  AVCodecParameters*BaseParameters(){return p;}
+  void SetMp4Start(int64_t pts){start=pts;}
+ }instance{bl->codecpar},*join=&instance;
+ auto report=[](const char*){assert(false);};
  @ADMISSION@
+ assert(join->start==expectedStart);
  assert(avcodec_parameters_copy(bl->codecpar,combined.get())==0);
 }
 static AVDOVIDecoderConfigurationRecord copied(AVStream*pStream){
@@ -89,6 +97,21 @@ static void provenance(){
  for(bool supplied:{false,true}){
   AVStream bl{},el{};bl.codecpar=avcodec_parameters_alloc();el.codecpar=avcodec_parameters_alloc();
   if(supplied){auto*sd=av_packet_side_data_new(&el.codecpar->coded_side_data,&el.codecpar->nb_coded_side_data,AV_PKT_DATA_DOVI_CONF,sizeof(AVDOVIDecoderConfigurationRecord),0);assert(sd);auto*c=reinterpret_cast<AVDOVIDecoderConfigurationRecord*>(sd->data);*c={};c->dv_profile=7;c->rpu_present_flag=c->el_present_flag=1;}
+  if(supplied){
+   bl.start_time=el.start_time=125;
+   bl.time_base=el.time_base=AVRational{1,24000};
+   bl.codecpar->video_delay=el.codecpar->video_delay=1;
+   admitted(&bl,&el,false,125);
+   ++el.start_time;
+   admitted(&bl,&el,false);
+   el.start_time=bl.start_time;
+   el.time_base={1,90000};
+   admitted(&bl,&el,false);
+   el.time_base=bl.time_base;
+   el.codecpar->video_delay=0;
+   admitted(&bl,&el,false);
+   el.codecpar->video_delay=1;
+  }
   admitted(&bl,&el,true);auto config=copied(&bl);assert(config.dv_profile==7&&config.rpu_present_flag&&config.el_present_flag&&config.bl_present_flag);
   for(int bad=0;bad<8;bad++){
    auto picture=std::make_shared<Picture>();AVFrame*frame=av_frame_alloc();frame->pts=frame->best_effort_timestamp=1;

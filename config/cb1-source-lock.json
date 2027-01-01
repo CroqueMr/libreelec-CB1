@@ -536,7 +536,7 @@
     "tests/cb1/quick_math.c": "4be798c770016c455baf03cca0eebcd317550d0d67c9693b9db2e9ab54ba857d",
     "tests/cb1/quick_pixels.c": "dfb321320f91b53018a6dabc75c3b1edff55ab9855b1ea4f893cb9902fa414a4",
     "tests/cb1/sdr_direct_owners.cpp": "4e0b8c7ef7a9390b8b84f6bc63bf22f6c39388b3f7bda582431984c66fe77464",
-    "tests/cb1/sdr_direct_provenance.cpp": "3682937d7c51ad5435fddeda697834a4c58502047d303c6f5ea46a52fb75ed01",
+    "tests/cb1/sdr_direct_provenance.cpp": "497130166b7c8ae68e246f541852c8f56b852d5f691168c118d8b71c75edda3f",
     "tests/cb1/studio_frame_peak.c": "50d318e8ec41304ae934a7807a898792b609b7944afb13abae202114198d6163",
     "tests/cb1/studio_live_edit.cpp": "494975941f58ab5ac89eee4648712a359285fe976bacda94bd90db9d934bea85",
     "tests/cb1/studio_logs.cpp": "a5b51cac399628c9ea031253db47e3e12dab928adf76ccc6cf0dd44ff5ce2007",

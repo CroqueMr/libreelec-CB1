@@ -30,6 +30,7 @@ extern "C" {
 #include <libavutil/dovi_meta.h>
 }
 #include "utils/Geometry.h"
+#include "guilib/WindowedVideoComposite.h"
 #include "rendering/RenderSystemTypes.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFlags.h"
 @ENUM@
@@ -47,13 +48,20 @@ struct Settings {
 };
 using CSettings=Settings;
 struct Window {struct Context{
- const Resolution& GetResInfo(){return resolution;}
- CRect GetViewWindow(){return CRect(0,0,resolution.iWidth,resolution.iHeight);}
+ bool fullscreen=true;
+ const Resolution& GetResInfo()const{return resolution;}
+ CRect GetViewWindow()const{return fullscreen ? CRect(0,0,resolution.iWidth,resolution.iHeight) : CRect{};}
  RenderStereoView GetStereoView(){return RenderStereoView::OFF;}
- bool IsFullScreenVideo(){return true;}bool IsCalibrating(){return false;}
+ bool IsFullScreenVideo()const{return fullscreen;}bool IsCalibrating()const{return false;}
 }context;Context& GetGfxContext(){return context;}};
 struct CServiceBroker {
  static Window* GetWinSystem(){static Window w;return &w;}
+ struct GUI {
+  CWindowedVideoComposite video;
+  GUI& GetWindowManager(){return *this;}
+  CWindowedVideoComposite& GetWindowedVideoComposite(){return video;}
+ };
+ static GUI* GetGUI(){static GUI gui;return &gui;}
  struct Component{Settings s;Settings* GetSettings(){return &s;}};
  static Component* GetSettingsComponent(){static Component c;return &c;}
 };
@@ -85,6 +93,8 @@ struct CLinuxRendererGLES {
  CRectInt m_containerCrop;
  float authoredAspect=0.0f;
  bool SupportsContainerCrop()const{return true;}
+ bool IsGuiLayer()const{return false;}
+ bool VideoBypassesFramebuffer()const{return false;}
  Buffer m_buffers[1];
  float GetAspectRatio()const{return authoredAspect>0 ? authoredAspect : float(m_sourceWidth)/m_sourceHeight;}
  float GetPerEyeAspectRatio()const{return GetAspectRatio();}
@@ -119,6 +129,14 @@ int main(){
  const CRect frame(0,0,3840,2160);
  // Project Hail Mary 1.43 IMAX: 2.39 scenes are windowboxed inside the IMAX width.
  const Metadata scope=l5(376,376,433,433),imax=l5(376,376,0,0),none(0);
+ r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
+ // Opening Files removes the video control. L5 fitting must survive the round trip.
+ auto& gfx=CServiceBroker::GetWinSystem()->GetGfxContext();
+ gfx.fullscreen=false;
+ CServiceBroker::GetGUI()->video.BeginFrame(true);
+ r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
+ assert(r.m_viewRect==frame);
+ gfx.fullscreen=true;
  r.Render(&scope);expect(r,CRect(376,433,3464,1727),CRect(0,275,3840,1884));
  auto* settings=CServiceBroker::GetSettingsComponent()->GetSettings();
  for(int mode : {1, 2}){
