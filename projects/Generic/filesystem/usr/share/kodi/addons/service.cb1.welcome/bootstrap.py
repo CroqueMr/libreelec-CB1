@@ -46,7 +46,7 @@ def prepare(storage, share):
             or not (share / "kodi/addons/skin.abyss/xml/Home.xml").is_file()):
         return
     current = build_id(share)
-    if version(current)[:2] not in ((3, 0), (3, 5), (4, 0)):
+    if version(current)[:2] not in ((3, 0), (3, 1), (3, 5), (4, 0)):
         return
     if pending.exists() and pending.read_text().split()[:1] == [current]:
         return

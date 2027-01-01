@@ -26,7 +26,7 @@ AVAILABLE = ("Window.IsActive(home) + !System.HasActiveModalDialog + "
 
 
 def supports_guide(path=Path("/etc/os-release")):
-    return bool(re.search(r'^VERSION="?CB1-R(?:3\.(?:0|5)|4\.0)\.\d+(?:[-+][^"\n]*)?"?$',
+    return bool(re.search(r'^VERSION="?CB1-R(?:3\.(?:0|1|5)|4\.0)\.\d+(?:[-+][^"\n]*)?"?$',
                           path.read_text(encoding="utf-8"), re.MULTILINE))
 
 
