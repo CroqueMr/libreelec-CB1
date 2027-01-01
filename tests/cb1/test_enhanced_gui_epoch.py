@@ -116,7 +116,7 @@ enum class FrameStatus{Ready,Pending,Failed};
 static int updates;
 static bool accept;
 static bool dvbridge_render_dv_policy_update_overlay(void*,const int*,bool){++updates;return accept;}
-FrameStatus run(int mode,bool visibility,bool epoch,bool same=true,bool succeeds=true,bool ready=true){
+FrameStatus run(int mode,bool visibility,bool epoch,bool same=true,bool succeeds=true,bool ready=true,bool rasterChange=false){
   updates=0;accept=succeeds;
   struct {int binding=1;} base;
   struct {struct {int revision=1;} id;} prediction;
@@ -125,6 +125,7 @@ FrameStatus run(int mode,bool visibility,bool epoch,bool same=true,bool succeeds
   struct {int mode;} policy{mode};int m_effectiveMode=mode;
   int m_pendingBinding=same?1:2;
   bool m_direct=false,sameGeometry=true,allowPacked=true,m_dvPolicyActive=true;
+  bool m_pendingOverlayRequiresFullRaster=false,m_overlayRequiresFullRaster=rasterChange;
   bool m_pendingOverlayVisible=false,m_overlayVisible=visibility,m_nativeOverlayEnabled=visibility;
   int m_pendingOverlayRevision=1,m_nativeOverlayRevision=epoch?2:1,m_nativeOverlay=1;
   void* m_renderer=nullptr;
@@ -133,6 +134,7 @@ FrameStatus run(int mode,bool visibility,bool epoch,bool same=true,bool succeeds
   return FrameStatus::Failed;
 }
 int main(){
+  assert(run(4,true,true,true,true,true,true)==FrameStatus::Failed && updates==0);
   assert(run(4,true,true)==FrameStatus::Ready && updates==1);
   assert(run(4,false,true)==FrameStatus::Ready && updates==1);
   assert(run(4,true,true,true,true,false)==FrameStatus::Pending && updates==1);

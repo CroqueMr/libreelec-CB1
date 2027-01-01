@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Ebda kejl li jaqbel"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Trażmissjoni diretta"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transkodifikat"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM oriġinali"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM dekodifikat"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nattiv"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Itfi l-metadejta L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Issettja l-marġini taż-żona attiva tal-istampa Dolby Vision għal żero fil-modi kollha."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Agħżel meta l-marġini L5 jitqiegħdu fuq żero. Bis-sottotitoli mixgħula jibqgħu żero bejn il-linji."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Bis-sottotitoli biss"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Mitfi"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Dejjem"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Livelli u gwadann"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gwadann ewlieni"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Issettjat"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Applikat"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marġni"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Tnaqqis awto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Wara s-saturazzjoni"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Ħruġ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturazzjonijiet"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kanal tan-nofs"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Qawwi"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Mixgħul"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Taħlit stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Dewmien"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Viżwalizzazzjoni u analiżi biss. Kodi jieħu ħsieb l-awdjo."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Viżwalizzazzjoni u analiżi biss"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Taħlita ta’ referenza"

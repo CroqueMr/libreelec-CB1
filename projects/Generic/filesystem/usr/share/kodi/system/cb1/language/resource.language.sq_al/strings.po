@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "S’ka matje që përputhet"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Kalim direkt"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Rikoduar"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM origjinal"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM i dekoduar"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Origjinal"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Çaktivizo metadatat L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Vendos në zero kufijtë e zonës aktive të figurës Dolby Vision në të gjitha mënyrat e luajtjes."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Zgjidhni kur të zerohen kufijtë L5. Kur titrat janë aktivë, kufijtë mbeten zero edhe mes rreshtave."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Vetëm me titra"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Joaktiv"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Gjithmonë"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivele dhe fitim"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Fitimi kryesor"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Caktuar"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Zbatuar"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezervë"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Ulje automatike"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Pas mbingarkesës"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Dalje PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Mbingarkesa"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Kanali qendror"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "I fortë"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Po"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Përzierje stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Vonesë"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Vetëm vizualizim dhe analizë. Kodi menaxhon zërin."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Vetëm vizualizim dhe analizë"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Miks reference"

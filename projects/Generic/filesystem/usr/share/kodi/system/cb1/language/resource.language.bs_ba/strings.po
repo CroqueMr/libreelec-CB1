@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nema odgovarajućeg mjerenja"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Direktni prijenos"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transkodirano"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Izvorni PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekodirani PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Izvorno"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Isključi L5 metapodatke"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Postavlja pomake aktivnog područja slike Dolby Vision na nulu u svim načinima rada."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Odaberite kada poništiti margine L5. Uz uključene titlove ostaju na nuli i između replika."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Samo s titlovima"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Isključeno"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Uvijek"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Razine i pojačanje"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Glavno pojačanje"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Zadano"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Primijenjeno"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerva"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. smanjenje"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Nakon izobličenja"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM izlaz"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Preopterećenja"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Središnji kanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standardno"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Jako"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Da"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo miks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Kašnjenje"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Samo vizualizacija i analiza. Kodi obrađuje zvuk."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Samo vizualizacija i analiza"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referentni miks"

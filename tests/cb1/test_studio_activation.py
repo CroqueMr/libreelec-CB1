@@ -13,6 +13,8 @@ class StudioActivation(unittest.TestCase):
         functions = {
             "CONFIRMED": body(native, "bool SetConfirmedStudioBool("),
             "READ": body(native, "bool ReadStudioPassword("),
+            "LOCALMODE": body(native, "bool LocalStudio("),
+            "OPTIN": body(native, "bool CNetworkServices::ActivateLocalStudio("),
             "ACTIVATE": body(native, "bool CNetworkServices::ActivateStudio("),
             "RESET": body(native, "void CNetworkServices::ChangeStudioPassword("),
         }
@@ -25,7 +27,7 @@ class StudioActivation(unittest.TestCase):
 #include <utility>
 #include <vector>
 struct CVariant { int value; };
-enum class DialogResponse { CHOICE_YES, CHOICE_NO };
+enum class DialogResponse { CHOICE_YES, CHOICE_NO, CHOICE_CANCELLED };
 namespace HELPERS {
   inline bool consent=true;
   inline int questions=0, notices=0, lastNotice=0;
@@ -48,25 +50,27 @@ struct CSettings {
   static constexpr auto SETTING_SERVICES_WEBSERVER="server";
   static constexpr auto SETTING_SERVICES_WEBSERVERAUTHENTICATION="auth";
   static constexpr auto SETTING_SERVICES_WEBSERVERPASSWORD="password";
-  bool server=false, auth=true, studio=false, running=false;
+  bool listener=false, local=false, server=false, auth=true, studio=false, running=false;
   bool failStart=false, failSave=false, foreignOnStop=false, failRestore=false;
   int writes=0, starts=0, stops=0, saves=0;
   std::string password;
   bool GetBool(const std::string& id) const {
     if(id=="server")return server;
+    if(id=="dvbridge.studiolocal")return local;
     if(id=="auth")return auth;
     assert(id=="dvbridge.studio");return studio;
   }
   std::string GetString(const std::string& id) const {
     assert(id=="password");return password;
   }
-  bool Start() { ++starts;if(failStart)return false;return running=server; }
+  bool Start() { ++starts;if(failStart)return false;listener=local;return running=server||local; }
   bool Stop(){++stops;running=false;return true;}
   bool Restart(){if(running)Stop();return !server||Start();}
   bool SetBool(const std::string& id,bool v) {
+    if(id=="dvbridge.studiolocal"){local=v;return true;}
     bool* target=id=="server"?&server:id=="auth"?&auth:&studio;
     if(*target==v)return true;
-    if(id=="dvbridge.studio"&&v&&(!running||!auth||password.empty()))return false;
+    if(id=="dvbridge.studio"&&v&&(!running||(!local&&(!auth||password.empty()))))return false;
     bool prev=*target;*target=v;
     if(id!="dvbridge.studio"&&!Restart()){*target=prev;Restart();return false;}
     if(id=="server"&&!v&&foreignOnStop){password="external";foreignOnStop=false;}
@@ -82,6 +86,7 @@ struct CSettings {
 };
 struct Web {
   CSettings& s;
+  bool HasLocalStudioListener()const{return s.running&&s.listener&&s.password.empty();}
   bool HasAuthenticatedListener()const{return s.running&&s.auth&&!s.password.empty();}
 };
 struct CNetworkServices {
@@ -90,12 +95,21 @@ struct CNetworkServices {
   bool IsWebserverRunning(){return m_settings->running;}
   bool StartWebserver(){return m_settings->Start();}
   bool StopWebserver(){return m_settings->Stop();}
+  bool ActivateLocalStudio();
   bool ActivateStudio(bool requireConfirmation=false);
   void ChangeStudioPassword();
 };
 thread_local const char* studioConfirmedSetting=nullptr;
 bool SetConfirmedStudioBool(CSettings& settings,const char* id,bool value) CONFIRMED
 bool ReadStudioPassword(std::string& password) READ
+bool LocalStudio(const CSettings& settings) LOCALMODE
+bool CNetworkServices::ActivateLocalStudio() OPTIN
+bool noPassword=false;
+DialogResponse StudioProtection(){
+  if(HELPERS::ShowYesNoDialogText(42706,42716)!=DialogResponse::CHOICE_YES)
+    return DialogResponse::CHOICE_CANCELLED;
+  return noPassword?DialogResponse::CHOICE_YES:DialogResponse::CHOICE_NO;
+}
 bool CNetworkServices::ActivateStudio(bool requireConfirmation) ACTIVATE
 void CNetworkServices::ChangeStudioPassword() RESET
 void dialogs(bool consent,std::initializer_list<std::pair<bool,std::string>> inputs={}) {
@@ -103,6 +117,14 @@ void dialogs(bool consent,std::initializer_list<std::pair<bool,std::string>> inp
   CGUIKeyboardFactory::inputs=inputs;
 }
 int main(){
+  for(int mode=0;mode<3;++mode){
+    CNetworkServices n;auto& s=*n.m_settings;
+    s.failStart=mode==1;s.failSave=mode==2;dialogs(true);noPassword=true;
+    assert(n.ActivateStudio()==(mode==0));
+    assert(s.local==(mode==0)&&s.studio==s.local&&s.running==s.local);
+    assert(!s.server&&s.auth&&s.password.empty());
+    noPassword=false;
+  }
   { CNetworkServices n;auto& s=*n.m_settings;
     s.server=true;s.running=true;s.password="existing";dialogs(false);
     assert(!n.ActivateStudio(true)&&!s.studio&&s.running&&s.writes==0&&HELPERS::questions==1);

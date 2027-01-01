@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Tinkamo matavimo nėra"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Tiesiogiai"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Perkoduota"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Pradinis PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekoduotas PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Savasis"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Išjungti L5 metaduomenis"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Visais režimais nustato nulinius aktyvios „Dolby Vision“ vaizdo srities poslinkius."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Pasirinkite, kada nustatyti nulines L5 paraštes. Įjungus subtitrus, jos lieka nulinės ir tarp eilučių."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Tik su subtitrais"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Išjungta"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Visada"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Lygis ir stiprinimas"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Bendras stiprinimas"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nustatyta"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Taikoma"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Atsarga"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto mažinimas"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po perkrovos"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM išvestis"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Perkrovos"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centro kanalas"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Įprastas"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Stiprus"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Įjungta"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mišinys"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Delsa"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Tik vizualizacija ir analizė. Garsą apdoroja „Kodi“."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Tik vizualizacija ir analizė"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Etaloninis miksas"

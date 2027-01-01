@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nun hai midíes que coincidan"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Pasu direutu"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Trescodificáu"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM nativu"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM descodificáu"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativu"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Desactivar los metadatos L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Pon a cero los márxenes de la imaxe activa de Dolby Vision en tolos modos."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Escueyi cuándo poner a cero los márxenes L5. Colos subtítulos activaos queden a cero ente diálogos."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Solo con subtítulos"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Desactiváu"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Siempre"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveles y ganancia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ganancia xeneral"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Afitao"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicao"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marxe"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducción auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Tres saturación"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM del motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturaciones"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Estándar"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Fuerte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sí"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Amiestu estéreu"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Llatencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Namái visualización y análisis. Kodi xestiona l’audiu."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Namái visualización y análisis"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referencia"

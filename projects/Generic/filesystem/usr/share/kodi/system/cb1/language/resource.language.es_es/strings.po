@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Sin medición coincidente"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Passthrough"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transcodificado"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM nativo"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM decodificado"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativo"
@@ -2000,12 +2016,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "Activar CB1 Studio & Remote"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Studio requiere una contraseña. Cualquier persona de la red local puede usar Remote sin contraseña y controlar el televisor LG si se activa esa opción."
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "Una contraseña opcional protege ambas aplicaciones. Sin ella, cualquiera en la red local podrá cambiar ajustes y controlar la reproducción y el televisor LG si está habilitado."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "Establece una contraseña para CB1 Studio."
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Establece una contraseña para CB1 Studio & Remote."
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -2016,8 +2032,8 @@ msgid "Change password"
 msgstr "Cambiar contraseña"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio usa la contraseña del servidor web de Kodi. Es posible que otros clientes deban volver a iniciar sesión. ¿Continuar?"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote usan la contraseña del servidor web de Kodi. Es posible que otros clientes deban volver a iniciar sesión. ¿Continuar?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2196,8 +2212,20 @@ msgid "Disable L5 metadata"
 msgstr "Desactivar los metadatos L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Pone a cero los márgenes del área activa de Dolby Vision en todos los modos de reproducción."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Elige cuándo poner a cero los márgenes L5 de Dolby Vision TV-led. Con subtítulos se mantienen a cero entre diálogos."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Solo con subtítulos"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Desactivado"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Siempre"
 
 msgctxt "#42752"
 msgid "CB1 theme"
@@ -2698,3 +2726,151 @@ msgstr "Este formato SDR y su profundidad de bits no están disponibles en el mo
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "Auto da prioridad a TV-Led si la pantalla lo admite y usa LLDV si es el único modo compatible. Los cambios se aplican en la próxima reproducción."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveles y ganancia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ganancia general"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ajustada"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicada"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Margen"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducción auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Tras saturación"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM del motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturaciones"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Mezcla central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Estándar"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Fuerte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sí"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mezcla estéreo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Solo visualización y análisis. Kodi gestiona el audio."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Solo visualización y análisis"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referencia"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Bordes de ventana"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Mostrar el borde en todas las ventanas o solo en los paneles de reproducción."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Solo en reproducción"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Apagar pantalla"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 sigue encendido y accesible a distancia."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Ocultar imagen"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Apagar por completo"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "El acceso remoto se perderá hasta que vuelvas a encender CB1."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Hay una reproducción remota en curso. Al apagar CB1 se interrumpirá."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Aspecto"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Usar Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Tema"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Solo en este dispositivo"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Elige la aplicación. Los ajustes locales de la aplicación tienen prioridad en ese dispositivo."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Tema"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Bordes de ventana"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Tema"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Bordes de ventana"

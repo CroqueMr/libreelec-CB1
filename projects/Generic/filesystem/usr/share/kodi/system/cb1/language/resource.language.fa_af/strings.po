@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "اندازه‌گیری منطبق نیست"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "عبور مستقیم"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "تبدیل کدک"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM اصلی"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM رمزگشایی‌شده"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR بومی"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "غیرفعال کردن فرادادهٔ L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "در همهٔ حالت‌ها حاشیه‌های ناحیهٔ فعال تصویر Dolby Vision را روی صفر تنظیم می‌کند."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · زمان صفر شدن حاشیه‌های L5 را انتخاب کنید. وقتی زیرنویس روشن است، حاشیه‌ها بین جمله‌ها نیز صفر می‌مانند."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "فقط با زیرنویس"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "خاموش"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "همیشه"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "سطوح و بهره"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "بهره اصلی"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "تنظیم"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "اعمال‌شده"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "حاشیه"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "کاهش خودکار"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "پس از برش"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM پردازشگر"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "برش پردازشگر"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "ترکیب مرکزی"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "استاندارد"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "شدید"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "روشن"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ترکیب استریو"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "تأخیر"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "فقط نمایش و تحلیل. پردازش صدا با Kodi است."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · فقط نمایش و تحلیل"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "میکس مرجع"

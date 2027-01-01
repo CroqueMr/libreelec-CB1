@@ -54,7 +54,7 @@
       </control>
       <control type="label">
         <left>468</left><top>496</top><width>505</width><height>48</height>
-        <label>$ADDON[service.cb1.welcome 32014]</label><font>font10</font>
+        <label>$INFO[Window.Property(protection)]</label><font>font10</font>
         <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
       </control>
       <control type="label">
@@ -74,7 +74,7 @@
       </control>
       <control type="label">
         <left>468</left><top>649</top><width>505</width><height>48</height>
-        <label>$ADDON[service.cb1.welcome 32015]</label><font>font10</font>
+        <label>$INFO[Window.Property(protection)]</label><font>font10</font>
         <align>left</align><aligny>center</aligny><textcolor>$INFO[Window.Property(CB1Muted)]</textcolor>
       </control>
       <control type="label">

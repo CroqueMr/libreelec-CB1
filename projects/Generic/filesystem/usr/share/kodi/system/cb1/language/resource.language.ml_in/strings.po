@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "പൊരുത്തമുള്ള അളവില്ല"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "പാസ്ത്രൂ"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "ട്രാൻസ്‌കോഡ് ചെയ്തത്"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "യഥാർത്ഥ PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "ഡീകോഡ് ചെയ്ത PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR തനത്"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "L5 മെറ്റാഡാറ്റ ഓഫ് ചെയ്യുക"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "എല്ലാ മോഡുകളിലും Dolby Vision സജീവ ചിത്രഭാഗത്തിന്റെ അരികുകളിലെ വിടവ് പൂജ്യമാക്കുന്നു."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 മാർജിനുകൾ എപ്പോൾ പൂജ്യമാക്കണമെന്ന് തിരഞ്ഞെടുക്കുക. സബ്‌ടൈറ്റിലുകൾ ഓണാണെങ്കിൽ വരികൾക്കിടയിലും പൂജ്യമായി തുടരും."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "സബ്‌ടൈറ്റിലുകൾ ഉള്ളപ്പോൾ മാത്രം"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "ഓഫ്"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "എപ്പോഴും"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "നിലകളും ഗെയിനും"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "മാസ്റ്റർ ഗെയിൻ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "ക്രമീകരിച്ചത്"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "പ്രയോഗിച്ചത്"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "ഹെഡ്‌റൂം"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "സ്വയം കുറയ്ക്കൽ"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "ക്ലിപ്പിങ്ങിന് ശേഷം"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "റെൻഡറർ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "റെൻഡറർ ക്ലിപ്പിങ്ങുകൾ"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "സെന്റർ മിക്സ്"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "സാധാരണം"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ശക്തം"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "ഓൺ"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "സ്റ്റീരിയോ ഡൗൺമിക്സ്"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "കാലതാമസം"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "ദൃശ്യവൽക്കരണത്തിനും വിശകലനത്തിനും മാത്രം"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · ദൃശ്യവൽക്കരണത്തിനും വിശകലനത്തിനും മാത്രം"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "റഫറൻസ് മിക്സ്"

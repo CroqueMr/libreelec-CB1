@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Chýba zodpovedajúce meranie"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Priamy prenos"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Prekódované"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Natívne PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekódované PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natívne"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Vypnúť metadáta L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Vo všetkých režimoch nastaví odsadenie aktívnej oblasti obrazu Dolby Vision na nulu."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Vyberte, kedy vynulovať okraje L5. Pri zapnutých titulkoch zostanú nulové aj medzi replikami."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Iba s titulkami"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Vypnuté"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Vždy"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Úrovne a zosilnenie"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hlavné zosilnenie"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Nastavené"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Použité"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerva"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. zníženie"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Po prebudení"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Výstup PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Prebudenia"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Stredový kanál"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Bežná"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Silná"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Zapnuté"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Iba vizualizácia a analýza. Zvuk spracúva Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Iba vizualizácia a analýza"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referenčný mix"

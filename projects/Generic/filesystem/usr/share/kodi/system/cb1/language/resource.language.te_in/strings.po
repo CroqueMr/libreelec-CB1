@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "సరిపోలే కొలత లేదు"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "నేరుగా పంపడం"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "ట్రాన్స్‌కోడ్ చేసినది"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "అసలు PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "డీకోడ్ చేసిన PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR మూల రూపం"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "L5 మెటాడేటాను ఆఫ్ చేయండి"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "అన్ని మోడ్‌లలో Dolby Vision సక్రియ చిత్ర ప్రాంతం అంచుల ఆఫ్‌సెట్‌లను సున్నాకి సెట్ చేస్తుంది."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 అంచులను ఎప్పుడు సున్నా చేయాలో ఎంచుకోండి. ఉపశీర్షికలు ఆన్‌లో ఉంటే పంక్తుల మధ్య కూడా అవి సున్నాగానే ఉంటాయి."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "ఉపశీర్షికలతో మాత్రమే"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "ఆఫ్"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "ఎల్లప్పుడూ"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "స్థాయిలు మరియు గెయిన్"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "ప్రధాన గెయిన్"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "నిర్దేశితం"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "వర్తించింది"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "హెడ్‌రూమ్"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "స్వయంచాలక తగ్గింపు"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "క్లిప్పింగ్ తర్వాత"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "రెండరర్ PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "క్లిప్పింగ్‌లు"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "మధ్య మిక్స్"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "సాధారణం"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "తీవ్రం"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "ఆన్"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "స్టీరియో మిక్స్"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "జాప్యం"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "దృశ్యీకరణ మరియు విశ్లేషణ కోసం మాత్రమే"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · దృశ్యీకరణ మరియు విశ్లేషణ కోసం మాత్రమే"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "సూచన మిక్స్"

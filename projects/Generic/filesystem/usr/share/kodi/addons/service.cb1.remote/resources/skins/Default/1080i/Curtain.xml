@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <controls>
+    <control type="image">
+      <left>0</left><top>0</top><width>100%</width><height>100%</height>
+      <texture colordiffuse="FF000000">special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
+    </control>
+  </controls>
+</window>

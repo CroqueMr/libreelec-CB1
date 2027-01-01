@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nicio măsurătoare potrivită"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Transfer direct"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transcodat"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM nativ"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM decodat"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativ"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Dezactivează metadatele L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Setează la zero marginile zonei active a imaginii Dolby Vision în toate modurile."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Alege când se resetează marginile L5 în Dolby Vision TV-led. Cu subtitrări, rămân la zero între replici."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Doar cu subtitrări"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Dezactivat"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Nivel și câștig"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Câștig general"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Setat"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicat"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezervă"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Reducere auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "După saturație"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Ieșire PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturații"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canal central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Puternic"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Da"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mixaj stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latență"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Doar vizualizare și analiză. Kodi gestionează sunetul."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Doar vizualizare și analiză"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Mix de referință"

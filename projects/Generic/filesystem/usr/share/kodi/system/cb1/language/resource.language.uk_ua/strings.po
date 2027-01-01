@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Немає відповідного виміру"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Наскрізна передача"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Перекодовано"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Початковий PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Декодований PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Нативний"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Вимкнути метадані L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Обнуляє відступи активної області зображення Dolby Vision у всіх режимах відтворення."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Виберіть, коли обнуляти поля L5 у Dolby Vision TV-led. З увімкненими субтитрами поля залишаються нульовими між репліками."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Лише із субтитрами"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Вимкнено"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Завжди"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Рівні та підсилення"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Головне підсилення"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Задано"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Застосовано"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Запас"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Автозниження"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Після відсікання"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Вихід PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Перевантаження"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Центральний канал"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Звичайне"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Сильне"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Увімк."
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стереомікс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Затримка"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Лише візуалізація та аналіз. Звуком керує Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Лише візуалізація та аналіз"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Еталонний мікс"

@@ -1,5 +1,6 @@
 """Exercise native recipe cache invalidation and whole-skin installation."""
 from pathlib import Path
+import ast
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
@@ -10,6 +11,26 @@ REPO=Path(__file__).resolve().parents[2]
 
 
 class KodiSkinPackage(unittest.TestCase):
+    def test_welcome_languages_are_available_before_the_network(self):
+        package = REPO / "packages/mediacenter/kodi-theme-Estuary"
+        guide = REPO / "projects/Generic/filesystem/usr/share/kodi/addons/service.cb1.welcome"
+        wizard = ast.parse((package.parent / "LibreELEC-settings/ink_wizard.py").read_text())
+        codes = next(ast.literal_eval(n.value) for n in ast.walk(wizard)
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "LANGUAGES")
+        expected = {"resource.language." + code for code in codes}
+        self.assertTrue({p.name for p in (guide / "resources/language").glob("resource.language.*")} <= expected)
+        expected.remove("resource.language.en_gb")  # part of Kodi
+        self.assertIn("locales/install.py", (package / "package.mk").read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.run(["python3", "-B", package / "locales/install.py", temp], check=True)
+            self.assertEqual(expected, {p.name for p in Path(temp).iterdir()})
+            for name in sorted(expected):
+                root = Path(temp) / name
+                addon = ET.parse(root / "addon.xml").getroot()
+                self.assertEqual(addon.get("id"), name)
+                self.assertTrue((root / "resources/strings.po").stat().st_size > 10000)
+                self.assertTrue((root / "resources/langinfo.xml").is_file())
+
     def test_generic_navigation_sounds_default_off(self):
         kodi = REPO / "packages/mediacenter/kodi"
         settings = ET.fromstring(subprocess.check_output([
@@ -73,6 +94,7 @@ class KodiSkinPackage(unittest.TestCase):
                                     + ''.join(f'<control type="button" id="{cid}"/>' for cid in (701,702,703,704,705,706,707,708,605,623,624))
                                     + '</controls></window>',
                     "Timers": "<timers/>",
+                    "VideoFullScreen": "<window><controls/></window>",
                     "DialogButtonMenu": '<window><controls><control id="9000"><content/></control></controls></window>',
                     "Custom_1107_SearchDialog": '<window><controls><control id="9000"><content/></control></controls></window>',
                     "Font": "<fonts><fontset/></fonts>",
@@ -90,7 +112,17 @@ class KodiSkinPackage(unittest.TestCase):
                                 '<control type="button"><visible>Skin.HasSetting(touchmode)</visible>'
                                 '<texturefocus/></control>'
                                 '</control></include></includes>',
-                    "MyVideoNav": '<window><views>50,51</views><controls><control><include>View_50_List</include>'
+                    "MyFavourites": '<window><views>50</views><controls><control>'
+                                    '<include content="AbyssNativeTopBar"/></control>'
+                                    '<control><visible>Integer.IsEqual(Container.NumItems,0)</visible>'
+                                    '<include content="AbyssNativeTopBar"/><control type="textbox"><bottom>0</bottom>'
+                                    '</control></control></controls></window>',
+                    "AddonBrowser": '<window><views>50,52,55</views><controls>'
+                                    '<include>AbyssNativeDefaultBackground</include><control>'
+                                    '<include content="AbyssNativeTopBar"/><control><include>AbyssNativeMediaMenuCommon</include>'
+                                    '<control id="9000"/></control><control><include content="LeftAlignedInfo"/></control>'
+                                    '</control></controls></window>',
+                    "MyVideoNav": '<window><views>50,51</views><controls><control><include content="TopBar"/><include>View_50_List</include>'
                                   '<include>View_51_Poster</include><control><include>MediaMenuCommon</include>'
                                   '<control id="9000"><top>0</top></control></control></control></controls></window>',
                     "MusicVisualisation": '<window><controls><control><bottom>0</bottom><height>300</height>'
@@ -98,7 +130,14 @@ class KodiSkinPackage(unittest.TestCase):
                     "MusicOSD": '<window><controls><control id="200"><bottom>0</bottom><control type="label"/>'
                                 '<control id="201"><itemgap>8</itemgap><left>0</left><width>456</width></control>'
                                 '<control id="202"><itemgap>8</itemgap><right>0</right><width>456</width></control>'
-                                '</control></controls></window>',
+                                '</control><control type="group"><bottom>0</bottom><height>120</height>'
+                                + ''.join(
+                                    '<control type="slider"><action>seek</action><left>0</left><top>-5</top>'
+                                    '<width>100%</width><height>26</height><texturesliderbar/><textureslidernib/>'
+                                    f'<visible>Player.SeekEnabled + {focus}Control.HasFocus(87) + '
+                                    '!MusicPlayer.Content(LiveTV)</visible></control>'
+                                    for focus in ("!", ""))
+                                + '</control></controls></window>',
                     "MyPVRGuide": '<window><controls><control><control><control><control id="63">'
                                   '<include><param name="control_id" value="50"/></include></control>'
                                   '</control><control/></control></control></controls></window>',
@@ -176,6 +215,12 @@ calculate_stamp > "$ROOT/calculated-hash"
                     self.assertFalse(fallback.is_symlink())
                     self.assertEqual(fallback.read_bytes(), source.read_bytes())
                 self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Skins")
+                music = ET.parse(abyss/"xml/MusicOSD.xml")
+                sliders = music.findall(".//control[@type='slider'][action='seek']")
+                self.assertEqual(len(sliders), 2)
+                for slider in sliders:
+                    centre = 1080 - 120 + int(slider.findtext("top")) + int(slider.findtext("height")) / 2
+                    self.assertEqual(centre, 594)  # MusicVisualisation track at y=591, height=6.
                 self.assertEqual((consumer/'xml/layout.xml').read_bytes(), (abyss/'xml/layout.xml').read_bytes())
                 for name in ("LoginScreen", "SettingsProfile", "DialogKeyboard"):
                     self.assertEqual((consumer/'xml'/(name+'.xml')).read_text(), native[name])

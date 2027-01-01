@@ -46,14 +46,6 @@ msgctxt "#32009"
 msgid "Select the switch, then Next."
 msgstr "スイッチを入れ「次へ」を選択します。"
 
-msgctxt "#32010"
-msgid "Confirm access. Set a Studio password if asked."
-msgstr "確認後、求められたらStudioのパスワードを設定します。"
-
-msgctxt "#32011"
-msgid "Remote needs no password on the local network."
-msgstr "ローカル接続ではRemoteのパスワードは不要です。"
-
 msgctxt "#32012"
 msgid "If a Kodi web password exists, it stays the same."
 msgstr "既存のKodiのWebパスワードは変わりません。"
@@ -93,3 +85,207 @@ msgstr "プロファイル"
 msgctxt "#32022"
 msgid "Scaling"
 msgstr "拡大"
+
+msgctxt "#32023"
+msgid "Create picture profiles, adjust tone mapping and tune the sound to your room with Omniphony."
+msgstr "映像プロファイルを作成し、トーンマッピングを調整できます。Omniphony で部屋に合わせて音を補正できます。"
+
+msgctxt "#32024"
+msgid "Choose a film, control playback and switch audio tracks or subtitles from your phone."
+msgstr "スマートフォンから映画を選び、再生を操作したり、音声や字幕を切り替えたりできます。"
+
+msgctxt "#32025"
+msgid "Enable CB1 Studio and Remote"
+msgstr "CB1 Studio と Remote を有効にする"
+
+msgctxt "#32026"
+msgid "Picture"
+msgstr "映像"
+
+msgctxt "#32027"
+msgid "3D audio"
+msgstr "3D 音声"
+
+msgctxt "#32028"
+msgid "Room correction"
+msgstr "ルーム補正"
+
+msgctxt "#32029"
+msgid "Demo"
+msgstr "デモ"
+
+msgctxt "#32030"
+msgid "Hide or move tabs in the top menu."
+msgstr "上部メニューのタブを非表示にしたり移動したりできます。"
+
+msgctxt "#32031"
+msgid "Choose which rows to show and in what order."
+msgstr "表示する行とその順番を選べます。"
+
+msgctxt "#32032"
+msgid "Customise now"
+msgstr "今すぐカスタマイズ"
+
+msgctxt "#32033"
+msgid "Finish"
+msgstr "完了"
+
+msgctxt "#32034"
+msgid "Switch to CB1 Skins?"
+msgstr "CB1 Skins に切り替えますか？"
+
+msgctxt "#32035"
+msgid "Try a new look for Kodi. Your library and playback settings stay the same."
+msgstr "Kodi の新しい画面をお試しください。ライブラリと再生設定はそのまま引き継がれます。"
+
+msgctxt "#32036"
+msgid "Current skin"
+msgstr "現在のスキン"
+
+msgctxt "#32037"
+msgid "Keep my skin"
+msgstr "現在のスキンを使う"
+
+msgctxt "#32038"
+msgid "Use CB1 Skins"
+msgstr "CB1 Skins を使う"
+
+msgctxt "#32039"
+msgid "Home always stays visible."
+msgstr "ホームタブは常に表示されます。"
+
+msgctxt "#32040"
+msgid "Menu"
+msgstr "メニュー"
+
+msgctxt "#32041"
+msgid "Back"
+msgstr "戻る"
+
+msgctxt "#32042"
+msgid "Step {n} of 5"
+msgstr "ステップ {n} / 5"
+
+msgctxt "#32043"
+msgid "Choose the language for Kodi. You can change it later in Settings."
+msgstr "Kodi の言語を選んでください。後から設定で変更できます。"
+
+msgctxt "#32044"
+msgid "Language"
+msgstr "言語"
+
+msgctxt "#32045"
+msgid "Network"
+msgstr "ネットワーク"
+
+msgctxt "#32046"
+msgid "Connect to your network to open shared folders and download artwork."
+msgstr "ネットワークに接続すると共有フォルダーを開いたりポスターをダウンロードしたりできます。"
+
+msgctxt "#32047"
+msgid "You can continue without a network connection."
+msgstr "接続しなくても続行できます。"
+
+msgctxt "#32048"
+msgid "Your device"
+msgstr "デバイス"
+
+msgctxt "#32049"
+msgid "Give your player a name so you can find it on the network, then check the time zone."
+msgstr "ネットワークに表示するデバイス名を決め、タイムゾーンを確認してください。"
+
+msgctxt "#32050"
+msgid "Device name"
+msgstr "デバイス名"
+
+msgctxt "#32051"
+msgid "Time zone"
+msgstr "タイムゾーン"
+
+msgctxt "#32052"
+msgid "Sharing and access"
+msgstr "共有とアクセス"
+
+msgctxt "#32053"
+msgid "Choose which services to make available on your local network."
+msgstr "ローカルネットワークで使うサービスを選んでください。"
+
+msgctxt "#32054"
+msgid "Share folders from this player."
+msgstr "フォルダーを共有します。"
+
+msgctxt "#32055"
+msgid "Manage this player remotely."
+msgstr "デバイスを遠隔管理します。"
+
+msgctxt "#32056"
+msgid "You can change these services in LibreELEC settings."
+msgstr "これらのサービスは LibreELEC の設定で変更できます。"
+
+msgctxt "#32057"
+msgid "Optional. Open these tools in a browser on the same network."
+msgstr "任意です。同じネットワークのブラウザーで開いてください。"
+
+msgctxt "#32058"
+msgid "Update complete"
+msgstr "更新が完了しました"
+
+msgctxt "#32059"
+msgid "You can change the skin in Settings › Interface › Skin."
+msgstr "設定 › インターフェース › スキンで変更できます。"
+
+msgctxt "#32060"
+msgid "Change these options later under"
+msgstr "後から変更するには"
+
+msgctxt "#32061"
+msgid "Connected"
+msgstr "接続済み"
+
+msgctxt "#32062"
+msgid "Visible"
+msgstr "表示"
+
+msgctxt "#32063"
+msgid "Hidden"
+msgstr "非表示"
+
+msgctxt "#32064"
+msgid "Hiding a tab keeps your media available in All sections."
+msgstr "タブを非表示にしても「すべてのセクション」からアクセスできます。"
+
+msgctxt "#32065"
+msgid "The rows below move up. Your films and shows stay in the library."
+msgstr "下の行が繰り上がります。映画やテレビ番組はライブラリに残ります。"
+
+msgctxt "#32066"
+msgid "Protect CB1 Studio and Remote with one password? Without it, anyone on your local network can change settings and control playback."
+msgstr "CB1 Studio と Remote を共通のパスワードで保護しますか？パスワードがない場合、ローカルネットワーク上の誰でも設定の変更や再生操作ができます。"
+
+msgctxt "#32067"
+msgid "Set password"
+msgstr "パスワードを設定"
+
+msgctxt "#32068"
+msgid "No password"
+msgstr "パスワードなし"
+
+msgctxt "#32069"
+msgid "Display options"
+msgstr "表示オプション"
+
+msgctxt "#32070"
+msgid "Two examples of how films and shows could look on your home screen."
+msgstr "ホーム画面に映画やドラマを表示するレイアウトの例です。"
+
+msgctxt "#32071"
+msgid "From 5 to 6 thumbnails per row"
+msgstr "1 行のサムネイルを 5 枚から 6 枚に"
+
+msgctxt "#32072"
+msgid "Portrait posters"
+msgstr "縦長のポスター"
+
+msgctxt "#32073"
+msgid "Find interface settings under"
+msgstr "画面の設定場所"

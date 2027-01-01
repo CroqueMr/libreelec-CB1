@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Ez dago bat datorren neurketarik"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Zuzeneko irteera"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transkodetua"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Jatorrizko PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM deskodetua"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Jatorrizkoa"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Desgaitu L5 metadatuak"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Dolby Vision irudiaren eremu aktiboaren marjinak zeroan jartzen ditu modu guztietan."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Aukeratu noiz jarri L5 marjinak zeroan. Azpitituluak aktibatuta, lerroen artean ere zeroan mantentzen dira."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Azpitituluekin soilik"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Desaktibatuta"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Beti"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Mailak eta irabazia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Irabazi nagusia"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ezarrita"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplikatuta"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Tartea"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Jaitsiera auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Mozketaren ondoren"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM irteera"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Mozketak"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Erdiko kanala"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Arrunta"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Indartsua"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Bai"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Estereo nahasketa"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Atzerapena"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Bistaratzea eta analisia soilik"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Bistaratzea eta analisia soilik"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Erreferentzia"

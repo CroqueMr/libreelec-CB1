@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Sobivat mõõtmist pole"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Otseedastus"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Ümberkodeeritud"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Algne PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekodeeritud PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Algne"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Keela L5 metaandmed"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Nullib Dolby Visioni aktiivse pildiala nihked kõigis režiimides."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Vali, millal L5 veerised nullida. Kui subtiitrid on sisse lülitatud, jäävad veerised nulli ka ridade vahel."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Ainult subtiitritega"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Väljas"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Alati"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Tase ja võimendus"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Peavõimendus"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Määratud"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Rakendatud"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Varu"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Automaatlangus"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Pärast lõikumist"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-väljund"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Lõikumised"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Keskkanal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Tavaline"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Tugev"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Sees"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomiks"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Viivitus"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Ainult visualiseerimine ja analüüs. Heli haldab Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Ainult visualiseerimine ja analüüs"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Võrdlussegu"

@@ -37,7 +37,7 @@ def compact():
     x, y = 684, 246
     body = glass(x, y, 552, 588)
     body += btn(21, "", x+484, y+19, 47, 47, "Back", nav(22, 22, 22, 22), icon="X", color="CB1Muted")
-    body += img("libreelec-cb1-white", x+106, y+43, 340, 50, aspect="keep")
+    body += img("kodi-white", x+190, y+43, 172, 50, aspect="keep")
     body += label("[B]" + val("Build") + "[/B]", x+17, y+111, 518, 47, 23, "CB1Text", "center")
     body += label(engine_version() + "  ·  Kodi $INFO[System.BuildVersionShort]", x+17, y+154, 518, 37,
                   19, "CB1Muted", "center")
@@ -54,7 +54,8 @@ def compact():
 
 def sources(y):
     return (pair(553, y, 587, "LibreELEC", "github.com/CroqueMr/libreelec-CB1")
-            + pair(1208, y, 587, "CB1", "github.com/CroqueMr/CB1"))
+            + pair(1208, y, 587, "CB1", "github.com/CroqueMr/CB1")
+            + label("Charles de Bourqueney (CroqueMr)", 553, y+64, 1242, 45, 21, "CB1Muted"))
 
 
 def details():
@@ -103,7 +104,7 @@ def details():
             summary += img("colors/white.png", x, 615, round(587*value/100), 6,
                            "CB1Track", f"String.IsEqual({percent},{value})")
     body += group(summary + sources(741), "ControlGroup(300).HasFocus(95)", cid=104)
-    body += group(img("libreelec-cb1-white", 553, 297, 340, 50, aspect="keep") + sources(423)
+    body += group(img("kodi-white", 553, 297, 172, 50, aspect="keep") + sources(423)
                   + label("Kodi  ·  kodi.tv", 553, 548, 1150, 54, 22, "CB1Muted"),
                   "ControlGroup(300).HasFocus(101)", cid=102)
     return window(95, body, extra=LOAD)

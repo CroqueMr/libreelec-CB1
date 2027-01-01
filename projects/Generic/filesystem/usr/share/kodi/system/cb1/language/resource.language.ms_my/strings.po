@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Tiada ukuran sepadan"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Laluan terus"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Ditranskod"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM asal"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM dinyahkod"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Asli"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Nyahaktifkan metadata L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Menetapkan ofset kawasan gambar aktif Dolby Vision kepada sifar dalam semua mod."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Pilih masa untuk menetapkan jidar L5 kepada sifar. Apabila sari kata aktif, jidar kekal sifar antara dialog."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Hanya dengan sari kata"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Mati"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Sentiasa"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Aras dan gandaan"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Gandaan utama"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Tetapan"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Digunakan"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Ruang baki"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Kurang automatik"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Selepas keratan"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Output PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Keratan"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Saluran tengah"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Piawai"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kuat"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Aktif"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Campuran stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Kependaman"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Paparan dan analisis sahaja. Kodi mengendalikan audio."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Paparan dan analisis sahaja"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Campuran rujukan"

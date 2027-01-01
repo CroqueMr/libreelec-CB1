@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "ተዛማጅ ልኬት የለም"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "ቀጥታ ማስተላለፍ"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "የተቀየረ"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "የመጀመሪያው PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "የተፈታ PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR በተፈጥሮው"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "የL5 ሜታዳታን አሰናክል"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "በሁሉም ሁነታዎች የDolby Vision ንቁ ምስል ክልል ህዳጎችን ወደ ዜሮ ያዘጋጃል።"
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · የL5 ህዳጎች መቼ ዜሮ እንደሚሆኑ ይምረጡ። የግርጌ ጽሑፍ ሲበራ በመስመሮች መካከልም ዜሮ ይሆናሉ።"
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "ከግርጌ ጽሑፍ ጋር"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "ጠፍቷል"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "ሁልጊዜ"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "ደረጃዎች እና ማጉያ"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "ዋና ማጉያ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "የተዘጋጀ"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "የተተገበረ"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "የቀረ ክልል"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "ራስ ቅነሳ"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "ከመቆረጥ በኋላ"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "የአቅራቢው PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "የድምፅ መቆረጥ"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "የመሃል ቅልቅል"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "መደበኛ"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ከፍተኛ"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "በርቷል"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "ወደ ስቴሪዮ ቀላቅል"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "መዘግየት"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "ለማሳያ እና ለትንተና ብቻ. ድምፁን Kodi ያስተዳድራል።"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · ለማሳያ እና ለትንተና ብቻ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "የማጣቀሻ ቅልቅል"

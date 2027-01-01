@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Нема одговарајућег мерења"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Директан пренос"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Прекодирано"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Изворни PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Декодирани PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Изворно"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Искључи метаподатке L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Поставља помаке активног подручја слике Dolby Vision на нулу у свим режимима."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Изаберите када се маргине L5 постављају на нулу. Када су титлови укључени, остају на нули и између реплика."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Само са титловима"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Искључено"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Увек"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Нивои и појачање"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Главно појачање"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Задато"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Примењено"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Резерва"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Ауто. смањење"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Након засићења"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM излаз"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Засићења"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Средишњи канал"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Стандардно"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Јако"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Да"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стерео микс"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Кашњење"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Само приказ и анализа. Kodi обрађује звук."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Само приказ и анализа"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Референтни микс"

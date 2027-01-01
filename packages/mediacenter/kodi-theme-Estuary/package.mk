@@ -3,11 +3,11 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kodi-theme-Estuary"
-PKG_VERSION="08d6ce4365bc4fbc61b408f95882d2274063090c"
+PKG_VERSION="a377da1eff19835a9d0f9246e9b4cfbe62c57eae"
 PKG_LICENSE="GPL-2.0-only AND CC-BY-SA-4.0 AND ISC AND MIT AND OFL-1.1"
 PKG_SITE="https://github.com/CroqueMr/CB1-Abyss-Skin"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_SHA256="57f0467786022f7c9c4fde36d7fb1e2e8420ea1229bacbcc338d1d4f57230d61"
+PKG_SHA256="a13b5545d706cf8e5734ef52982d067f5b5e174a182e2c91a8e7903827e8a507"
 PKG_SOURCE_DIR="CB1-Abyss-Skin-${PKG_VERSION}"
 PKG_DEPENDS_TARGET="kodi"
 PKG_DEPENDS_UNPACK="kodi"
@@ -27,14 +27,26 @@ makeinstall_target() {
   local engine=""
   if [ "${PROJECT}" = "Generic" ] && [ -f "${kodi_bin}" ]; then
     engine="${kodi_bin}"
+    python3 -B "${PKG_DIR}/locales/install.py" "${INSTALL}/usr/share/kodi/addons"
   fi
-  CB1_ABYSS_SOURCE="${PKG_BUILD}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
+  local skin_src="${CB1_ABYSS_SOURCE:-${PKG_BUILD}}"
+  CB1_ABYSS_SOURCE="${skin_src}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
     "${INSTALL}/usr/share/kodi/addons/skin.estuary" \
     "${INSTALL}/usr/share/kodi/addons/skin.abyss"
+  if [ -f "${skin_src}/resource.uisounds.ink/addon.xml" ]; then
+    cp -a "${skin_src}/resource.uisounds.ink" "${INSTALL}/usr/share/kodi/addons/"
+  fi
   # A Player Info add-on can cover media/cb1 with its own dialog resources.
   if [ "${PROJECT}" = "Generic" ]; then
     local media="${PROJECT_DIR}/Generic/filesystem/usr/share/kodi/media/cb1"
     local palettes="${INSTALL}/usr/share/kodi/system/cb1/palettes"
+    # Reuse Kodi's CJK glyphs after the wizard switches the UI language.
+    local fonts="${INSTALL}/usr/share/kodi/system/cb1/fonts"
+    local lang
+    mkdir -p "${fonts}"
+    for lang in ja ko zh; do
+      ln -sf ../../../media/Fonts/arial.ttf "${fonts}/${lang}.ttf"
+    done
     mkdir -p "${palettes}"
     cp "${media}"/{Vert,Ink,Altair,Frost,Boreal}.xml "${palettes}/"
   fi

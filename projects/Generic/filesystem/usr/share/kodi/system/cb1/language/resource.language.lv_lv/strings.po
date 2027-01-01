@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nav atbilstoša mērījuma"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Tiešā izvade"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Pārkodēts"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Sākotnējais PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekodēts PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Sākotnējais"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Atspējot L5 metadatus"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Visos režīmos iestata Dolby Vision aktīvā attēla apgabala nobīdes uz nulli."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Izvēlieties, kad iestatīt L5 piemales uz nulli. Ja subtitri ir ieslēgti, piemales paliek nulles līmenī arī starp rindām."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Tikai ar subtitriem"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Izslēgts"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Vienmēr"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Līmenis un gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Kopējais pastiprinājums"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Iestatīts"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Lietots"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Rezerve"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto samazinājums"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Pēc pārslodzes"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM izvade"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Pārslodzes"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Centra kanāls"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standarta"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Stiprs"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ieslēgts"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereo mikss"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Aizture"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Tikai vizualizācija un analīze. Skaņu apstrādā Kodi."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Tikai vizualizācija un analīze"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Atsauces mikss"

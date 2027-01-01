@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Engin samsvarandi mæling"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Bein sending"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Endurkóðað"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Upprunalegt PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Afkóðað PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Upprunalegt"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Slökkva á L5-lýsigögnum"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Stillir spássíur virka myndsvæðisins í Dolby Vision á núll í öllum hamum."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Veldu hvenær á að núllstilla L5-spássíur. Þegar skjátexti er virkur haldast þær á núlli á milli lína."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Aðeins með skjátexta"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Slökkt"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Alltaf"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Styrkur og mögnun"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Aðalmögnun"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Stillt"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Virk"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Svigrúm"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Sjálfvirk lækkun"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Eftir klippingu"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-úttak"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Klippingar"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Miðrás"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Venjuleg"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Mikil"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Á"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Víðómsblöndun"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Seinkun"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Aðeins myndbirting og greining. Kodi sér um hljóðið."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Aðeins myndbirting og greining"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Viðmiðunarblanda"

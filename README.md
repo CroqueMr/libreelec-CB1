@@ -1,8 +1,8 @@
-<img src="docs/cb1/images/r3/ink.svg" width="100%" alt="LibreELEC × CB1 · Dolby Vision Master Reference">
+<img src="docs/cb1/images/r31/ink.svg" width="100%" alt="LibreELEC × CB1">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R3.0.0 · CB1 2.6 · Kodi 22.0 RC2 · Omniphony 0.8.0" width="100%">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R3.1.0 · CB1 2.6 · Kodi 22.0 RC2 · Omniphony 0.8.0" width="100%">
 </picture>
 
 **LibreELEC × CB1** is a Linux-based operating system that turns an x86-64 PC into a dedicated home cinema player. It boots straight into Kodi, so you can browse your library, open the original Blu-ray menus and resume a film right where you left off.
@@ -16,23 +16,45 @@ With [CB1 Remote](#cb1-remote), you can browse your library and control both Kod
 For more control, open [CB1 Studio](#cb1-studio) in a browser while the film plays. Fine-tune dynamic tone mapping for your TV or projector. [Omniphony](https://github.com/mgth/Omniphony), created by [Mathieu Grenet](https://github.com/mgth), brings binaural audio to headphones and room correction to speakers.
 
 <p align="center">
-  <img src="docs/cb1/images/r3/ink-home.webp" alt="Kodi home screen in the Ink theme with 1917 selected in Continue watching" width="1200">
+  <img src="docs/cb1/images/r31/home.webp" alt="Kodi home screen in the Ink theme with 1917 selected in Continue watching" width="1200">
 </p>
-
-https://github.com/user-attachments/assets/9cfc9e1a-8456-4e03-8dc9-e766695d99ae
 
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><strong>▶ Take the Kodi tour</strong></a> · 1:12 · MP4 · 1080p60
+  <a href="https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/tour.mp4"><strong>▶ Watch the R3.1.0 tour</strong></a> · 2:17 · 1080p ·
+  <a href="docs/cb1/RELEASE-R3.1.0.md">What changed since R3.0.0</a>
 </p>
 
-<details>
-<summary>Preview the Kodi tour · 23 seconds</summary>
+## Keep watching on Home
 
 <p align="center">
-  <a href="https://croquemr.github.io/CB1-Gallery/tours/kodi.mp4"><img src="docs/cb1/images/r3/changelog/kodi.gif" alt="Kodi in Ink, from the film library to Player Info, Signal Analyzer, Omniphony and Quick Switch" width="1024"></a>
+  <img src="https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/now-playing.gif" width="768" alt="1917 keeps playing in the Now playing pill on Home. Press Up and choose Stop to close it.">
 </p>
 
-</details>
+With background playback enabled, leave full screen and the film keeps playing in the **Now playing** pill. Select the pill to return to the film, or press **Up** to pause or stop. When you stop, the tabs slide back to the centre.
+
+Video pauses by default. To keep it playing, turn on **Configure skin → Advanced features → Continue playback in background**. This can increase the load on slower devices.
+
+Choose five or six landscape tiles or seven portrait posters on Home, in Carousel or Scroller.
+
+## Your library and your music
+
+Choose your starting tab, arrange your shelves and preview the layout before you apply it. Open an album and put on a track. The **Now playing** pill stays beside your tabs while you browse. Press **Up** on it for playback controls.
+
+<p>
+  <img src="docs/cb1/images/r31/tabs.webp" width="49%" alt="Customise tabs with a live preview">
+  <img src="docs/cb1/images/r31/player.webp" width="49%" alt="Music player and queue">
+</p>
+
+**Omniphony Monitor** shows the audio scene without changing Kodi's playback path. With passthrough enabled, your receiver still handles the bitstream. [How Monitor works](docs/cb1/OMNIPHONY.md#omniphony-monitor)
+
+<p align="center">
+  <a href="docs/cb1/images/r31/scene-perspective.webp"><img src="docs/cb1/images/r31/scene-perspective.webp" width="49%" alt="CB1 Studio showing Omniphony Monitor in perspective with passthrough enabled"></a>
+  <a href="docs/cb1/images/r31/scene-drag.gif"><img src="docs/cb1/images/r31/scene-drag.gif" width="49%" alt="Full CB1 Studio panel with speaker levels and a slow rotation of the Omniphony scene"></a>
+  <br>
+  <sub>Drag the 3D scene in CB1 Studio to look around the room. <a href="docs/cb1/RELEASE-R3.1.0.md#omniphony-monitor-with-passthrough">Monitor demo</a> with simulated audio objects.</sub>
+</p>
+
+This branch contains the R3.1.0 source candidate. For standard Kodi, download the [standalone Abyss skin 1.0.1](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1).
 
 ## From the file to your screen
 
@@ -48,7 +70,7 @@ A **circuit** determines how CB1 plays a film on your display. Here are three wa
 
 **Blu-ray and UHD Blu-ray** playback includes original HDMV and BD-J menus, chapters, extras, audio tracks and subtitles. [Blu-ray 3D](docs/cb1/3D.md) is available on supported setups.
 
-[R3.0.0 changelog](docs/cb1/RELEASE-R3.0.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Remote](#cb1-remote) · [CB1 Studio](#cb1-studio)
+[R3.1.0 changelog](docs/cb1/RELEASE-R3.1.0.md) · [Downloads and release notes](https://github.com/CroqueMr/libreelec-CB1/releases) · [Check your hardware](#recommended-hardware) · [Get started](#getting-started) · [CB1 Remote](#cb1-remote) · [CB1 Studio](#cb1-studio)
 
 <details>
 <summary>Explore video formats, conversions and upscaling</summary>

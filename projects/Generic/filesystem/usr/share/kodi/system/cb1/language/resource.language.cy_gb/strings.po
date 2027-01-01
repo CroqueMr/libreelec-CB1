@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Dim mesuriad cyfatebol"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Pasio drwodd"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Trawsgodiwyd"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM brodorol"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM wedi’i ddatgodio"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Brodorol"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Analluogi metadata L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Gosod ymylon ardal weithredol y llun Dolby Vision i sero ym mhob modd."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Dewiswch pryd i osod ymylon L5 i sero. Gyda’r isdeitlau ymlaen, maent yn aros ar sero rhwng llinellau."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Gydag isdeitlau yn unig"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "I ffwrdd"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Bob amser"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Lefelau ac ennill"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Prif ennill"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Gosod"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Ar waith"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Lle rhydd"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Lleihau awto"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Ar ôl clipio"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Allbwn PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Clipiau"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Sianel ganol"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Safonol"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Trwm"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Ymlaen"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Cymysgedd stereo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Oedi"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Delweddu a dadansoddi yn unig. Kodi sy’n rheoli’r sain."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Delweddu a dadansoddi yn unig"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Cymysgedd cyfeirio"

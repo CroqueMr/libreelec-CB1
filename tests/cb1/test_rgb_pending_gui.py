@@ -30,6 +30,7 @@ class PendingRGB(unittest.TestCase):
   const bool sameTransaction=base.binding==m_pendingBinding && revision==m_pendingIdentity.revision && policy.mode==m_effectiveMode && (allowPacked || !m_direct);
   int m_pendingOverlayRevision=1,m_nativeOverlayRevision=guiChanged ? 2 : 1;
   bool m_pendingOverlayVisible=true,m_overlayVisible=true;
+  bool m_pendingOverlayRequiresFullRaster=false,m_overlayRequiresFullRaster=false;
 ''' % index + ai_transaction+expression + 'return true; return false;}')
         assertions = '\n'.join('''
   assert(admits%d(false,true));

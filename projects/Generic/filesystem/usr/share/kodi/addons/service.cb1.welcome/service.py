@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""One invitation for the 3.0 series, after LibreELEC's own wizard."""
+"""Continue the first run, or invite an existing installation once."""
 
 from ipaddress import ip_address
 import json
@@ -12,18 +12,21 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+from bootstrap import build_id
+
 SKIN = "skin.abyss"
 PALETTE_FILES = ("Vert", "Ink", "Altair", "Frost", "Boreal")
 # Row order is independent of the stored IDs used by existing installations.
 THEME_ORDER = (1, 0, 2, 3, 4)
 DEFAULT_PALETTE = THEME_ORDER[0]
+LOCAL_ACCESS = "System.GetBool(dvbridge.studiolocal)"
 STUDIO = "System.GetBool(dvbridge.studio)"
 AVAILABLE = ("Window.IsActive(home) + !System.HasActiveModalDialog + "
              "!Player.HasMedia + !System.ScreenSaverActive")
 
 
-def is_30(path=Path("/etc/os-release")):
-    return bool(re.search(r'^VERSION="?CB1-R3\.0\.\d+(?:[-+][^"\n]*)?"?$',
+def supports_guide(path=Path("/etc/os-release")):
+    return bool(re.search(r'^VERSION="?CB1-R(?:3\.(?:0|1|5)|4\.0)\.\d+(?:[-+][^"\n]*)?"?$',
                           path.read_text(encoding="utf-8"), re.MULTILINE))
 
 
@@ -72,9 +75,11 @@ def palette_preview(window, index):
 def connection_urls():
     # Use only the shared web server settings. Password entry and validation
     # stay in Kodi's native dialog, outside this add-on and its window properties.
-    if not all(xbmc.getCondVisibility(condition) for condition in (
-            STUDIO, "System.GetBool(services.webserver)",
-            "System.GetBool(services.webserverauthentication)")):
+    if not xbmc.getCondVisibility(STUDIO):
+        return None
+    if not xbmc.getCondVisibility(LOCAL_ACCESS) and not all(
+            xbmc.getCondVisibility(condition) for condition in (
+                "System.GetBool(services.webserver)", "System.GetBool(services.webserverauthentication)")):
         return None
     try:
         address = ip_address(xbmc.getIPAddress())
@@ -100,6 +105,8 @@ class Access(xbmcgui.WindowXMLDialog):
 
     def refresh(self):
         urls = connection_urls()
+        label = 32015 if xbmc.getCondVisibility(LOCAL_ACCESS) else 32014
+        self.setProperty("protection", xbmcaddon.Addon().getLocalizedString(label))
         self.setProperty("studio", urls[0] if urls else "")
         self.setProperty("remote", urls[1] if urls else "")
         self.setFocusId(13 if urls else 12)
@@ -115,120 +122,276 @@ class Access(xbmcgui.WindowXMLDialog):
             self.close()
 
 
-class Welcome(xbmcgui.WindowXMLDialog):
-    def onInit(self):
-        self.done = False
-        self.requested = set()
-        setting = rpc("Settings.GetSettingValue", setting="cb1.palette") or {}
-        self.pending_palette = self.saved_palette = setting.get("value", DEFAULT_PALETTE)
-        if self.saved_palette not in range(len(PALETTE_FILES)):
-            self.pending_palette = self.saved_palette = DEFAULT_PALETTE
-        palette_preview(self, self.pending_palette)
-        # Show local library art if available, otherwise the built-in cinema backdrop.
-        if xbmc.getCondVisibility("Library.HasContent(movies)"):
-            result = rpc("VideoLibrary.GetMovies", properties=["art"], limits={"end": 1}) or {}
-            for movie in result.get("movies", []):
-                art = movie.get("art", {})
-                self.setProperty("backdrop", art.get("fanart", ""))
-                self.setProperty("logo", art.get("clearlogo", ""))
-        self.active = {10: xbmc.getSkinDir() == SKIN, 11: xbmc.getCondVisibility(STUDIO)}
-        for key in self.active:
-            self.getControl(key).setEnabled(not self.active[key])
-            self.draw(key)
-        self.setFocusId(14 + THEME_ORDER.index(self.saved_palette) if self.active[10] else 10)
+class Choice(xbmcgui.WindowXMLDialog):
+    result = None
 
-    def draw(self, key):
-        selected = self.active[key] or key in self.requested
-        self.setProperty("selected" + str(key), "yes" if selected else "no")
-        self.getControl(13).setEnabled(self.active[10] or bool(self.requested))
-        next_page = self.active[10] or bool(self.requested & {10, 11})
-        label = xbmcaddon.Addon().getLocalizedString(32019 if next_page else 32005)
-        self.getControl(13).setLabel(f"[B]{label}[/B]")
+    def onInit(self):
+        if self.initial == 12:
+            current = rpc("Addons.GetAddonDetails", addonid=xbmc.getSkinDir(), properties=["name"]) or {}
+            self.setProperty("skinname", current.get("addon", {}).get("name", "")[:80])
+        if self.initial in (81, 83):
+            self.setProperty("summary", self.summary)
+        self.setFocusId(self.initial)
 
     def onClick(self, key):
-        if key in self.active and not self.active[key]:
-            self.requested.symmetric_difference_update({key})
-            self.draw(key)
-        elif 14 <= key < 14 + len(THEME_ORDER):
-            self.pending_palette = THEME_ORDER[key - 14]
-            palette_preview(self, self.pending_palette)
-            if self.pending_palette == self.saved_palette:
-                self.requested.discard(14)
-            else:
-                self.requested.add(14)
-            self.getControl(13).setEnabled(self.active[10] or bool(self.requested))
-        elif key in (12, 13):
-            if key == 12:
-                self.requested.clear()
-            self.show_rows = key == 13 and (self.active[10] or 10 in self.requested)
-            self.done = True
+        if key in (12, 13, 70, 71, 80, 81, 83):
+            self.result = key
             self.close()
 
     def onAction(self, action):
         if action.getId() in (10, 92, 216):
-            self.onClick(12)
+            self.result = 0
+            self.close()
 
 
-def choose_rows(monitor):
-    # Skin activation and the shared palette reload are asynchronous. Let Kodi
-    # finish the native confirmation (or revert) before opening a skin window.
-    ready = False
-    for _ in range(120):
-        if monitor.waitForAbort(0.25) or not master():
-            return
-        now = xbmc.getSkinDir() == SKIN and xbmc.getCondVisibility(AVAILABLE)
-        if ready and now:
-            xbmc.executebuiltin("ActivateWindow(1127)")
-            return
-        ready = now
+def choose(filename, initial, summary=""):
+    path = (str(Path(__file__).parent) if initial == 12 else
+            xbmcvfs.translatePath("special://xbmc/addons/skin.abyss/"))
+    dialog = Choice(filename, path, "Default", "1080i")
+    dialog.initial = initial
+    dialog.summary = summary
+    dialog.doModal()
+    return dialog.result
+
+
+def ready(monitor):
+    # Skin activation, language installs and palette reloads can each replace
+    # a window asynchronously. Always wait for a stable, confirmed Home.
+    stable = 0
+    for _ in range(160):
+        if monitor.waitForAbort(.1) or not master():
+            break
+        if xbmc.getSkinDir() == SKIN and xbmc.getCondVisibility(AVAILABLE):
+            stable += 1
+            if stable >= 4:
+                return True
+        else:
+            stable = 0
+    return False
+
+
+def settings():
+    palette = (rpc("Settings.GetSettingValue", setting="cb1.palette") or {}).get("value")
+    return palette if palette in THEME_ORDER else DEFAULT_PALETTE
+
+
+def palette_dialog(active):
+    home = xbmcgui.Window(10000)
+    home.setProperty("Abyss.ChoosingPalette", "1")
+    try:
+        index = xbmcgui.Dialog().select(xbmc.getLocalizedString(31751),
+                                        [name(i) for i in THEME_ORDER], preselect=THEME_ORDER.index(active))
+    finally:
+        home.clearProperty("Abyss.ChoosingPalette")
+    return THEME_ORDER[index] if 0 <= index < len(THEME_ORDER) else None
+
+
+def name(index):
+    return "Slate" if index == 0 else PALETTE_FILES[index]
+
+
+def edit_sections(monitor):
+    # RunScript returns before the editor is visible. Wait for it to open,
+    # then let the user edit for as long as needed, including confirmations.
+    xbmc.executebuiltin("RunScript(skin.abyss)", True)
+    editor = "Window.IsVisible(AbyssSections.xml)"
+    for _ in range(80):
+        if xbmc.getCondVisibility(editor):
+            break
+        if monitor.waitForAbort(.05) or not master():
+            return False
+    while xbmc.getCondVisibility(editor):
+        if monitor.waitForAbort(.1) or not master() or xbmc.getSkinDir() != SKIN:
+            return False
+    return ready(monitor)
+
+
+def configure_skin(monitor):
+    # RunScript starts asynchronously. Only the editor can tell an explicit
+    # choice from a window being destroyed by a restart or a skin reload.
+    home = xbmcgui.Window(10000)
+    home.clearProperty("CB1.EditorResult")
+    try:
+        xbmc.executebuiltin("RunScript(skin.abyss,configure,welcome)", True)
+        idle = 0
+        while master() and not monitor.abortRequested() and xbmc.getSkinDir() == SKIN:
+            result = home.getProperty("CB1.EditorResult")
+            if result:
+                return result == "done"
+            if xbmc.getCondVisibility("Window.IsVisible(InkConfigure.xml)"):
+                idle = 0
+            else:
+                idle += 1
+            if idle >= 100 or monitor.waitForAbort(.1):
+                return False
+        return False
+    finally:
+        home.clearProperty("CB1.EditorResult")
+
+
+def personalise(monitor):
+    editor = "special://skin/resources/skins/Default/1080i/InkConfigure.xml"
+    if Path(xbmcvfs.translatePath(editor)).is_file():
+        return configure_skin(monitor)
+    # The previously shipped skin has only the separate layout and colour dialogs.
+    current = palette = settings()
+    was_scrolling = scroll = xbmc.getCondVisibility("Skin.HasSetting(Abyss.Scroller)")
+    rows = True
+    while master() and not monitor.abortRequested() and xbmc.getSkinDir() == SKIN:
+        if rows:
+            mode = choose("InkRows.xml", 71 if scroll else 70)
+            if not mode:
+                return mode == 0
+            scroll = mode == 71
+        selection = palette_dialog(palette)
+        if selection is None:
+            rows = True
+            continue
+        palette = selection
+        summary = xbmc.getLocalizedString(31754 if scroll else 31753) + "   ›   " + name(palette)
+        action = choose("InkTip.xml", 81, summary)
+        if action is None or monitor.abortRequested() or not master():
+            return False
+        if not action:
+            rows = False
+            continue
+        if scroll != was_scrolling:
+            xbmc.executebuiltin("Skin.SetBool(Abyss.Scroller)" if scroll else "Skin.Reset(Abyss.Scroller)", True)
+        if palette != current:
+            rpc("Settings.SetSettingValue", setting="cb1.palette", value=palette)
+        elif scroll != was_scrolling:
+            xbmc.executebuiltin("ReloadSkin()")
+        if not ready(monitor) or (action == 80 and not edit_sections(monitor)):
+            return False
+        final = choose("InkAdvanced.xml", 83, summary)
+        if final is None or monitor.abortRequested() or not master() or xbmc.getSkinDir() != SKIN:
+            return False
+        return final in (0, 83)
+    return False
+
+
+class UpdateTools(xbmcgui.WindowXMLDialog):
+    enabled = False
+    accepted = False
+
+    def onInit(self):
+        self.setProperty("studio", "0")
+        self.setProperty("photo", "auto")
+        self.setFocusId(1600)
+
+    def onFocus(self, key):
+        if 1601 <= key <= 1603:
+            self.setProperty("photo", str(key - 1601))
+
+    def onClick(self, key):
+        if key == 1600:
+            self.enabled = not self.enabled
+            self.setProperty("studio", str(int(self.enabled)))
+        elif key in (1500, 1501):
+            self.accepted = key == 1500 and self.enabled
+            self.close()
+        else:
+            self.onFocus(key)
+
+    def onAction(self, action):
+        if action.getId() in (10, 92, 216):
+            self.close()
+
+
+def offer_access():
+    path = xbmcvfs.translatePath("special://xbmc/addons/skin.abyss/")
+    dialog = UpdateTools("InkTools.xml", path, "Default", "1080i")
+    dialog.doModal()
+    return dialog.accepted
+
+
+def setup_access(monitor):
+    if not xbmc.getCondVisibility(STUDIO):
+        xbmc.executebuiltin("CB1.ActivateStudio()", True)
+    if xbmc.getCondVisibility(STUDIO) and master() and not monitor.abortRequested():
+        access = Access("CB1Access.xml", str(Path(__file__).parent), "Default", "1080i")
+        access.palette = settings()
+        access.doModal()
+        del access
 
 
 def run():
-    if not is_30() or not master():
+    if not supports_guide() or not master() or Path("/storage/.kodi.FAILED").exists():
         return
-    data = Path(xbmcvfs.translatePath("special://masterprofile/")) / "addon_data"
-    marker = data / "service.cb1.welcome" / "seen-3.0"
-    wizard = data / "service.libreelec.settings" / "oe_settings.xml"
+    root = Path(xbmcvfs.translatePath("special://masterprofile/")) / "addon_data"
+    marker = root / "service.cb1.welcome/seen-3.0"
+    pending = marker.with_name("setup")
+    access_seen = marker.with_name("seen-access")
+    if (marker.exists() and access_seen.exists()) or not pending.is_file():
+        return
+    try:
+        version, step = pending.read_text().split()
+        if build_id(Path("/usr/share")) != version:
+            return
+    except (OSError, ValueError):
+        return
+    wizard = root / "service.libreelec.settings/oe_settings.xml"
     monitor = xbmc.Monitor()
-    while not marker.exists() and not monitor.abortRequested() and master():
+    while master() and not monitor.abortRequested():
         if wizard_done(wizard) and xbmc.getCondVisibility(AVAILABLE):
-            show_rows = False
-            if xbmc.getSkinDir() == SKIN and xbmc.getCondVisibility(STUDIO):
-                choices = set()
-            else:
-                dialog = Welcome("CB1Welcome.xml", str(Path(__file__).parent), "Default", "1080i")
-                dialog.doModal()
-                if not getattr(dialog, "done", False):
-                    return
-                choices = dialog.requested.copy()
-                show_rows = dialog.show_rows
-                palette = dialog.pending_palette
-                del dialog
-            if monitor.abortRequested() or not master():
-                return
-            marker.parent.mkdir(parents=True, exist_ok=True)
+            break
+        if monitor.waitForAbort(.25):
+            return
+    if not master() or monitor.abortRequested() or (marker.exists() and step != "upgrade-access"):
+        return
+    # The wizard records the choice before writing its completion flag.
+    record = pending.read_text().split()
+    if len(record) != 2 or record[0] != version:
+        return
+    step = record[1]
+    if step in ("invite", "upgrade-access") and not access_seen.exists():
+        if not xbmc.getCondVisibility(STUDIO) and offer_access() and master() and not monitor.abortRequested():
+            setup_access(monitor)
+        if monitor.abortRequested() or not master():
+            return
+        access_seen.touch()
+    if step == "upgrade-access":
+        return
+    if step == "invite":
+        if xbmc.getSkinDir() == SKIN:
             marker.touch()
-            if 11 in choices:
-                if not xbmc.getCondVisibility(STUDIO):
-                    xbmc.executebuiltin("CB1.ActivateStudio()", True)
-                if xbmc.getCondVisibility(STUDIO) and master() and not monitor.abortRequested():
-                    access = Access("CB1Access.xml", str(Path(__file__).parent), "Default", "1080i")
-                    access.palette = palette
-                    access.doModal()
-                    del access
-            if monitor.abortRequested() or not master():
-                return
-            if 14 in choices:
-                rpc("Settings.SetSettingValue", setting="cb1.palette", value=palette)
-            if 10 in choices and not monitor.abortRequested() and master() and xbmc.getSkinDir() != SKIN:
-                if not activate_skin():
-                    xbmcgui.Dialog().ok("CB1 Skins", xbmcaddon.Addon().getLocalizedString(32006))
-                    return
-            if show_rows:
-                choose_rows(monitor)
             return
-        if monitor.waitForAbort(1):
+        answer = choose("CB1Welcome.xml", 12)
+        if answer is None or monitor.abortRequested() or not master():
             return
+        if answer != 13:
+            marker.touch()
+            return
+        configured = (root / SKIN / "settings.xml").is_file()
+        if not activate_skin():
+            xbmcgui.Dialog().ok("CB1 Skins", xbmcaddon.Addon().getLocalizedString(32006))
+            marker.touch()
+            return
+        if not ready(monitor):
+            if master() and not monitor.abortRequested() and xbmc.getSkinDir() != SKIN:
+                marker.touch()
+            return
+        if configured:
+            marker.touch()
+            return
+    elif step not in ("tools", "access", "rows") or xbmc.getSkinDir() != SKIN:
+        return
+    if not ready(monitor):
+        return
+    # Keep Kodi's own password and theme dialogs on the same Ink backdrop.
+    xbmcgui.Window(10000).setProperty("CB1.FirstRun", "1")
+    try:
+        if step == "access":
+            setup_access(monitor)
+        if master() and not monitor.abortRequested():
+            access_seen.touch()
+            temp = pending.with_suffix(".tmp")
+            temp.write_text(version + " rows")
+            temp.replace(pending)
+            if ready(monitor) and personalise(monitor) and master() and not monitor.abortRequested():
+                marker.touch()
+    finally:
+        xbmcgui.Window(10000).clearProperty("CB1.FirstRun")
 
 
 if __name__ == "__main__":

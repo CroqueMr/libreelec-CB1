@@ -1931,6 +1931,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Nincs egyező mérés"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Hangtovábbítás"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Átkódolva"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Natív PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Dekódolt PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Natív"
@@ -2044,12 +2060,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "CB1 Studio & Remote bekapcsolása"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "A Studio jelszót kér. A helyi hálózaton bárki használhatja a Remote-ot jelszó nélkül, és az LG tévét is vezérelheti, ha ez engedélyezve van."
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "A két alkalmazás közös jelszóval védhető. Enélkül a helyi hálózaton bárki módosíthatja a beállításokat, vezérelheti a lejátszást és az LG tévét is, ha engedélyezett."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "Állítson be jelszót a CB1 Studio számára."
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Állítson be jelszót a CB1 Studio & Remote számára."
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -2060,8 +2076,8 @@ msgid "Change password"
 msgstr "Jelszó módosítása"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "A CB1 Studio a Kodi webszerverének jelszavát használja. Más klienseknek esetleg újra be kell jelentkezniük. Folytatja?"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "A CB1 Studio & Remote a Kodi webszerverének jelszavát használja. Más klienseknek esetleg újra be kell jelentkezniük. Folytatja?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2240,8 +2256,20 @@ msgid "Disable L5 metadata"
 msgstr "L5 metaadatok kikapcsolása"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Minden lejátszási módban nullára állítja a Dolby Vision aktív képterületének margóit."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "A Dolby Vision TV-led L5 margóinak nullázása. Felirat használatakor a sorok között is nullán maradnak."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Csak felirattal"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Ki"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Mindig"
 
 msgctxt "#42752"
 msgid "CB1 theme"
@@ -2730,3 +2758,151 @@ msgstr "Ez az SDR-formátum és bitmélység a jelenlegi HDMI-módban nem érhet
 msgctxt "#43841"
 msgid "Auto prefers TV-Led when the display supports it, or uses LLDV for an LLDV-only display. Changes apply to the next playback."
 msgstr "Az Automatikus mód a TV-Led átvitelt részesíti előnyben, ha a kijelző támogatja. Ha csak LLDV érhető el, azt használja. A módosítások a következő lejátszáskor lépnek életbe."
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Szintek és erősítés"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Fő erősítés"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Beállított"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Alkalmazott"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Tartalék"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Auto. csökkentés"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Túlvezérlés után"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-kimenet"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Túlvezérlések"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Középcsatorna"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Normál"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Erős"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Be"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Sztereó keverés"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Késés"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Csak megjelenítés és elemzés. A hangot a Kodi kezeli."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Csak megjelenítés és elemzés"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referenciamix"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Ablakkeretek"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Vékony keret az összes ablak vagy csak a lejátszópanelek körül."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Csak lejátszáskor"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Kijelző kikapcsolása"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "A CB1 bekapcsolva marad és távolról elérhető."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Kép elrejtése"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Teljes kikapcsolás"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "A CB1 a következő bekapcsolásig távolról nem lesz elérhető."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Távoli lejátszás folyik. A kikapcsolás megszakítja."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Megjelenés"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Kodi követése"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Téma"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Csak ezen az eszközön"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Válasszon alkalmazást. Az alkalmazás helyi beállításai elsőbbséget élveznek az adott eszközön."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Téma"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Ablakkeretek"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Téma"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Ablakkeretek"

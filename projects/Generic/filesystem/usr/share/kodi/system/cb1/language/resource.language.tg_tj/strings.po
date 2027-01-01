@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Ченаки мувофиқ нест"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Интиқоли мустақим"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Бозрамзгузорӣ"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM-и аслӣ"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM-и рамзкушоишуда"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Аслӣ"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Ғайрифаъол кардани метамаълумоти L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Фосилаи канорҳои қисми фаъоли тасвири Dolby Vision-ро дар ҳамаи реҷаҳо ба сифр баробар мекунад."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Вақти ба сифр баргардондани ҳошияҳои L5-ро интихоб кунед. Ҳангоми фаъол будани зернавис байни сатрҳо низ сифр мемонанд."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Танҳо бо зернавис"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Хомӯш"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Ҳамеша"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Сатҳ ва тақвият"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Тақвияти асосӣ"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Танзим"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Татбиқ"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Захира"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Коҳиши худкор"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Пас аз буриш"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Баромади PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Буришҳо"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Канали марказӣ"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Стандартӣ"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Қавӣ"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Фаъол"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Омезиши стерео"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Таъхир"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Танҳо намоиш ва таҳлил. Kodi садоро идора мекунад."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Танҳо намоиш ва таҳлил"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Омехтаи намунавӣ"

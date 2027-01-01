@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Тохирох хэмжилт алга"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Шууд дамжуулалт"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Дахин кодолсон"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Эх PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Тайлагдсан PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Эх формат"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "L5 мета өгөгдлийг идэвхгүй болгох"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Бүх горимд Dolby Vision зургийн идэвхтэй хэсгийн захын зайг тэглэнэ."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 захын зайг хэзээ тэглэхийг сонгоно уу. Хадмал идэвхтэй үед мөр хооронд ч тэг хэвээр байна."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Зөвхөн хадмалтай үед"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Унтраалттай"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Үргэлж"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Түвшин ба өсгөлт"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Үндсэн өсгөлт"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Тохируулсан"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Хэрэглэсэн"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Нөөц"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Авто бууралт"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Хэтрэлтийн дараа"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM гаралт"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Хэтрэлт"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Төв суваг"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Ердийн"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Хүчтэй"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Асаалттай"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Стерео холимог"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Саатал"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Зөвхөн дүрслэл ба шинжилгээ. Дууг Kodi боловсруулна."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Зөвхөн дүрслэл ба шинжилгээ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Жишиг холимог"

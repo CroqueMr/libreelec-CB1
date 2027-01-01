@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "無相符量測值"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "直通"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "已轉碼"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "原生 PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "解碼為 PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR 原生"
@@ -1944,12 +1960,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "啟用 CB1 Studio & Remote"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Studio 需要密碼。區域網路內的任何人都能免密碼使用 Remote。啟用 LG 電視控制後，也能控制電視。"
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "可為兩個應用程式設定共用密碼。不設密碼時，區域網路內的任何人都能更改設定、控制播放和操作 LG 電視（若已啟用）。"
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "為 CB1 Studio 設定密碼。"
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "為 CB1 Studio & Remote 設定密碼。"
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -1960,8 +1976,8 @@ msgid "Change password"
 msgstr "變更密碼"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio 使用 Kodi 網頁伺服器的密碼。其他用戶端可能需要重新登入。是否繼續？"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote 使用 Kodi 網頁伺服器的密碼。其他用戶端可能需要重新登入。是否繼續？"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2036,8 +2052,20 @@ msgid "Disable L5 metadata"
 msgstr "停用 L5 中繼資料"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "在所有播放模式下將 Dolby Vision 有效畫面區域的偏移量設為零。"
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "選擇何時將 Dolby Vision TV-led 的 L5 邊界歸零。啟用字幕時，字幕間隔內也維持為零。"
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "僅在啟用字幕時"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "關閉"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "一律"
 
 msgctxt "#42752"
 msgid "CB1 theme"
@@ -2642,3 +2670,151 @@ msgstr "手動設定的 LLDV 目標至少需要 50 尼特。"
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "移除已儲存的電視設定檔？"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "電平與增益"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "主增益"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "設定值"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "實際值"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "餘裕"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "自動衰減"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "削波後目標"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM 輸出"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "削波次數"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "中央聲道"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "標準"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "強"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "開啟"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "立體聲混音"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "延遲"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "僅供視覺化與分析。音訊由 Kodi 處理。"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · 僅供視覺化與分析"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "參考混音"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "視窗邊框"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "在所有視窗或僅在播放面板顯示細邊框。"
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "僅播放面板"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "關閉螢幕"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 會繼續執行，仍可遠端存取。"
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "隱藏畫面"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "完全關機"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "再次啟動 CB1 前將無法遠端存取。"
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "目前正在遠端播放，關閉 CB1 將中斷播放。"
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "外觀"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "跟隨 Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "主題"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "僅此裝置"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "選擇要自訂的應用程式。此裝置上的應用程式設定優先。"
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · 主題"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · 視窗邊框"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · 主題"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · 視窗邊框"

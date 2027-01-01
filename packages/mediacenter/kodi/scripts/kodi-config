@@ -8,6 +8,15 @@ KODI_ROOT=$HOME/.kodi
 
 BOOT_STATE="$(cat $HOME/.config/boot.status 2>/dev/null)"
 
+# Only the bundled CB1 guide can seed a clean profile. Leave recovery
+# mode and LibreELEC's normal defaults untouched.
+guide=/usr/share/kodi/addons/service.cb1.welcome/bootstrap.py
+if [ "${BOOT_STATE}" != "SAFE" ] && [ -f "${guide}" ] &&
+   { [ ! -e "${KODI_ROOT}/userdata/addon_data/service.cb1.welcome/seen-3.0" ] ||
+     [ ! -e "${KODI_ROOT}/userdata/addon_data/service.cb1.welcome/seen-access" ]; }; then
+  /usr/bin/python3 -B "${guide}" "${HOME}"
+fi
+
 # May not exist if testing a clean /storage/.kodi without rebooting
 mkdir -p $KODI_ROOT/userdata
 

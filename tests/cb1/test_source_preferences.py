@@ -482,9 +482,21 @@ int main(){
   assert(settings.loaded["dvbridge.hdr10source"]=="0");
   assert(settings.loaded["dvbridge.sdrsource"]=="7");
  }
+ for(int saved:{-1,0,1,2})for(bool disabled:{false,true})for(bool isDefault:{false,true}){
+  const std::string policy=saved<0 ? "" :
+   "<setting id='dvbridge.l5policy'>"+std::to_string(saved)+"</setting>";
+  const std::string legacy=std::string("<setting id='dvbridge.disablel5'")+
+   (isDefault ? " default='true'>" : ">")+(disabled ? "true" : "false")+"</setting>";
+  TiXmlDocument doc;doc.Parse(("<settings>"+legacy+policy+"</settings>").c_str());
+  CSettings settings;bool updated=false;assert(settings.Load(doc.RootElement(),updated));
+  if(saved>=0)assert(settings.loaded.at("dvbridge.l5policy")==std::to_string(saved));
+  else if(isDefault)assert(!settings.loaded.contains("dvbridge.l5policy"));
+  else assert(settings.loaded.at("dvbridge.l5policy")==(disabled ? "2" : "0"));
+ }
  TiXmlDocument fresh;fresh.Parse("<settings/>");
  CSettings settings;bool updated=false;assert(settings.Load(fresh.RootElement(),updated));
  assert(!updated && !settings.loaded.contains("dvbridge.processingtweaks"));
+ assert(!settings.loaded.contains("dvbridge.l5policy"));
 }
 '''.replace('IMPLEMENTATION', implementation)
         # Use the pinned TinyXML implementation, not an XML-shaped mock.

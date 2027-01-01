@@ -185,12 +185,14 @@ int main(){for(int c:{0,1,2,3}){Frame f{c};int expected=c?c+10:PL_CHROMA_TOP_LEF
             return method[start:method.index('}', assigned) + 1]
 
         prepare = layer_imports('bool CDVBridgeGLES::Prepare(')
+        prepare += '\n assert(ptsSeconds==1.25);'
         policy = layer_imports('CDVBridgeGLES::FrameStatus CDVBridgeGLES::PrepareFrame(')
         helper = ''
         if 'bool ImportDVLayer(' in text:
             helper = 'bool ImportDVLayer(dvbridge_gl_frame* frame, int gpu, const Layer& layer,unsigned* hdrInputUsed=nullptr,bool managedSDR=false) ' + body(text, 'bool ImportDVLayer(')
         if 'SourceChroma(' in text:
             helper = 'int SourceChroma(int source,unsigned profile) ' + body(text, 'SourceChroma(') + helper
+        helper += '\nconstexpr int AV_TIME_BASE=1000000;\ndouble EnginePtsSeconds(const Layer& base) ' + body(text, 'double EnginePtsSeconds(')
         program = r'''
 #include <cassert>
 #include <limits>
@@ -262,9 +264,10 @@ int main(){Test t;Layer b,e;e.chromaLocation=AVCHROMA_LOC_TOPLEFT;
  hdr.sourceInfo.informationGeneration=1;hdr.hlg=true;
  assert(ImportDVLayer(&mapped,0,hdr) && mapped.frame.color.hdr==0);
  for(bool advanced:{false,true})for(bool hdr:{false,true})for(int p:{AVCHROMA_LOC_LEFT,AVCHROMA_LOC_CENTER,AVCHROMA_LOC_TOPLEFT,AVCHROMA_LOC_UNSPECIFIED,999}){
+ b.pts=e.pts=1250000;
  t.m_hdr10=hdr;b.chromaLocation=p;b.sourceInfo.profile=8;assert(t.run(b,&e,advanced));
  b.sourceInfo.profile=7;assert(t.run(b,&e,advanced));
- b.sourceInfo.profile=0;b.hlg=true;assert(t.run(b,nullptr,advanced));
+ b.pts=1.25;b.sourceInfo.profile=0;b.hlg=true;assert(t.run(b,nullptr,advanced));
  assert(t.run(b,nullptr,advanced));
  }
 }

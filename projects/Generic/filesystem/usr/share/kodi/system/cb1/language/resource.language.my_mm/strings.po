@@ -1937,6 +1937,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "ကိုက်ညီသော တိုင်းတာချက် မရှိပါ"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "တိုက်ရိုက်ပို့ခြင်း"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "ကုဒ်ပြောင်းထားသည်"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "မူရင်း PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "ကုဒ်ဖြေထားသော PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR မူရင်း"
@@ -2002,5 +2018,93 @@ msgid "Disable L5 metadata"
 msgstr "L5 မက်တာဒေတာကို ပိတ်ရန်"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "မုဒ်အားလုံးတွင် Dolby Vision ရုပ်ပုံ၏ အသုံးပြုနေသော ဧရိယာဘေးအနားအကွာအဝေးကို သုညသို့ သတ်မှတ်ပါသည်။"
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · L5 ဘေးလွတ်နေရာများကို မည်သည့်အချိန်တွင် သုညသတ်မှတ်မည်ကို ရွေးပါ။ စာတန်းထိုးဖွင့်ထားလျှင် စာကြောင်းများကြားတွင်လည်း သုညဖြစ်နေမည်။"
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "စာတန်းထိုးပါမှသာ"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "ပိတ်"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "အမြဲတမ်း"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "အဆင့်နှင့် ချဲ့အား"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "အဓိကချဲ့အား"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "သတ်မှတ်ချက်"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "အသုံးပြုထား"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "ကျန်အကွာ"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "အလိုအလျောက်လျှော့"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "အသံပြတ်ပြီးနောက်"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "အသံထုတ်စနစ် PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "အသံဖြတ်မှု"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "အလယ်သံရောစပ်မှု"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "ပုံမှန်"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "ပြင်း"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "ဖွင့်"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "စတီရီယိုရောစပ်မှု"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "ကြန့်ကြာမှု"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "ပုံဖော်ပြသခြင်းနှင့် ခွဲခြမ်းစိတ်ဖြာခြင်းအတွက်သာ"
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · ပုံဖော်ပြသခြင်းနှင့် ခွဲခြမ်းစိတ်ဖြာခြင်းအတွက်သာ"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "ရည်ညွှန်းအသံ"

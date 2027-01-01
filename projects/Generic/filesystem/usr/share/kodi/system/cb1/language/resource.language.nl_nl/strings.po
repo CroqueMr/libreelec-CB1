@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Geen passende meting"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Passthrough"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Getranscodeerd"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "Originele PCM"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "Gedecodeerde PCM"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Native"
@@ -1944,12 +1960,12 @@ msgid "Activate CB1 Studio & Remote"
 msgstr "CB1 Studio & Remote inschakelen"
 
 msgctxt "#42707"
-msgid "Studio requires a password. Anyone on the local network can use Remote without one, including LG TV controls if enabled."
-msgstr "Studio vereist een wachtwoord. Iedereen op het lokale netwerk kan Remote zonder wachtwoord gebruiken en de LG-tv bedienen als die optie aanstaat."
+msgid "One optional password protects both apps. Without it, anyone on your local network can change settings, control playback and use LG TV controls if enabled."
+msgstr "Eén optioneel wachtwoord beveiligt beide apps. Zonder wachtwoord kan iedereen op het lokale netwerk instellingen wijzigen, de speler bedienen en eventueel de LG-tv besturen."
 
 msgctxt "#42708"
-msgid "Set a password for CB1 Studio."
-msgstr "Stel een wachtwoord in voor CB1 Studio."
+msgid "Set a password for CB1 Studio & Remote."
+msgstr "Stel een wachtwoord in voor CB1 Studio & Remote."
 
 msgctxt "#42714"
 msgid "Open this address in a browser on the local network."
@@ -1960,8 +1976,8 @@ msgid "Change password"
 msgstr "Wachtwoord wijzigen"
 
 msgctxt "#42716"
-msgid "CB1 Studio uses the Kodi web server password. Other clients may need to sign in again. Continue?"
-msgstr "CB1 Studio gebruikt het wachtwoord van de Kodi-webserver. Andere clients moeten zich mogelijk opnieuw aanmelden. Doorgaan?"
+msgid "CB1 Studio & Remote use the Kodi web server password. Other clients may need to sign in again. Continue?"
+msgstr "CB1 Studio & Remote gebruiken het wachtwoord van de Kodi-webserver. Andere clients moeten zich mogelijk opnieuw aanmelden. Doorgaan?"
 
 msgctxt "#42729"
 msgid "Fixed"
@@ -2036,8 +2052,20 @@ msgid "Disable L5 metadata"
 msgstr "L5-metadata uitschakelen"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Stelt de marges van het actieve Dolby Vision-beeldgebied in alle afspeelmodi in op nul."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Kies wanneer de L5-marges bij Dolby Vision TV-led op nul staan. Met ondertiteling blijven ze ook tussen de regels op nul."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Alleen met ondertitels"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Uit"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Altijd"
 
 msgctxt "#42752"
 msgid "CB1 theme"
@@ -2642,3 +2670,151 @@ msgstr "Een handmatig LLDV-doel vereist minimaal 50 nits."
 msgctxt "#43925"
 msgid "Remove the saved TV profile?"
 msgstr "Het opgeslagen tv-profiel verwijderen?"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveaus en gain"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hoofdversterking"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Ingesteld"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Toegepast"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marge"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Autom. reductie"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Na oversturing"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM-renderer"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Oversturingen"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Middenkanaal"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Standaard"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Sterk"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Aan"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Stereomix"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Vertraging"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Alleen visualisatie en analyse. Kodi verzorgt het geluid."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Alleen visualisatie en analyse"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referentiemix"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Vensterranden"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Toon een dunne rand om alle vensters of alleen om de afspeelpanelen."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Alleen afspeelpanelen"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Scherm uitzetten"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 blijft aan en op afstand bereikbaar."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Beeld verbergen"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Volledig uitschakelen"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "Toegang op afstand is pas weer mogelijk na inschakeling van CB1."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Er wordt op afstand afgespeeld. Uitschakelen stopt de weergave."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Kodi volgen"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Thema"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Alleen op dit apparaat"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Kies de app. Lokale instellingen in de app hebben voorrang op dat apparaat."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Thema"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Vensterranden"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Thema"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Vensterranden"

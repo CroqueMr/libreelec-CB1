@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Kāore he inenga ōrite"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Tuku tōtika"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Whakawaehere anō"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM taketake"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM wetewaehere"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Taketake"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Whakawetohia ngā raraungameta L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Tautuhia ngā tawhē o te wāhi hohe o te atahanga Dolby Vision ki te kore i ngā aratau katoa."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Kōwhiria te wā kia noho ngā tapa L5 ki te kore. Ina kā ngā kupu hauraro, ka noho ki te kore i waenga i ngā rārangi."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Ina whai kupu hauraro anake"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Weto"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "I ngā wā katoa"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Taumata me te hiki"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Hiki matua"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Kua tautuhia"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Kua hoatu"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Wāhi wātea"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Whakaheke aunoa"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Whai i te tapahi"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "Putanga PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Tapahitanga"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Hongere waenga"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Paerewa"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Kaha"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Kā"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Whakaranu tīwharawhara"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Takaware"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Hei whakaatu, hei tātari anake. Mā Kodi te oro e whakahaere."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Hei whakaatu, hei tātari anake"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Ranunga tohutoro"

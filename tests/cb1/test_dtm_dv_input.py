@@ -160,7 +160,7 @@ void TestProjectorFallback()
             self.assertTrue(statement in code, statement)
         implementation = read(ENGINE)
         self.assertTrue("enhancementBinding != base.binding" in implementation)
-        self.assertTrue("frame,metadata.Data(),metadata.Size(),base.pts,elPts,geometry" in implementation)
+        self.assertTrue("frame,metadata.Data(),metadata.Size(),ptsSeconds,elPts,geometry" in implementation)
 
     def test_attachment_follows_three_accepted_policy_targets(self):
         code = read(WINDOW)

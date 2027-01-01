@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "Non hai medición coincidente"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "Paso directo"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "Transcodificado"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM nativo"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM descodificado"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR Nativo"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "Desactivar os metadatos L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "Pon a cero as marxes da área activa de Dolby Vision en todos os modos."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · Escolle cando poñer a cero as marxes L5. Cos subtítulos activados mantéñense a cero entre diálogos."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "Só con subtítulos"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "Desactivado"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "Sempre"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "Niveis e ganancia"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "Ganancia xeral"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "Axustada"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "Aplicada"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "Marxe"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "Redución auto."
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "Tras saturación"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "PCM do motor"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "Saturacións"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "Canle central"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "Estándar"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "Forte"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "Si"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "Mestura estéreo"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "Latencia"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "Só visualización e análise. Kodi xestiona o son."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · Só visualización e análise"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "Referencia"

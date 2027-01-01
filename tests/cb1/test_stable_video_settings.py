@@ -23,7 +23,17 @@ class StableVideoSettings(unittest.TestCase):
         profiles = self.profiles.find("group[@id='1']")
         self.assertEqual([setting.get("id") for setting in profiles.findall("setting")],
                          ["dvbridge.processingtweaks", "dvbridge.circuitprofiles", "cb1.palette",
-                          "dvbridge.studio", "dvbridge.studiourl", "dvbridge.remoteurl", "dvbridge.studiopassword"])
+                          "cb1.windowborders", "cb1.studiopalette", "cb1.studiowindowborders",
+                          "cb1.mediapalette", "cb1.mediawindowborders",
+                          "dvbridge.studiolocal", "dvbridge.studio", "dvbridge.studiourl",
+                          "dvbridge.remoteurl", "dvbridge.studiopassword"])
+        for target in ("", "studio", "media"):
+            setting = profiles.find(f"setting[@id='cb1.{target}windowborders']")
+            self.assertEqual(setting.findtext("default"), "2")
+        local = profiles.find("setting[@id='dvbridge.studiolocal']")
+        self.assertEqual(local.get("type"), "boolean")
+        self.assertEqual(local.findtext("level"), "4")  # SettingLevel::Internal
+        self.assertEqual(local.findtext("default"), "false")
         bypass = profiles.find("setting[@id='dvbridge.processingtweaks']")
         self.assertEqual(bypass.findtext("default"), "false")
         self.assertEqual(bypass.get("type"), "boolean")

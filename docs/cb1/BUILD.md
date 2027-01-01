@@ -9,7 +9,7 @@ python3 scripts/cb1-stage.py --check
 PROJECT=Generic ARCH=x86_64 OFFICIAL=no make image
 ```
 
-The default output files are `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R3.0.0` and `Community & CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
+The default output files are `LibreELEC-x86_64-13.0-CB1-R3.0.0.img.gz` and `LibreELEC-x86_64-13.0-CB1-R3.0.0.tar`. The internal platform remains `Generic.x86_64`. `/etc/os-release` reports `CB1-R3.0.0` and `CroqueMr`. The matched driver stacks are NVIDIA R620 620.73.04 and R580 580.196.07.
 
 ## Public secure-update inputs
 
@@ -106,7 +106,7 @@ movies, extracted frames and private oracle fixtures are not release inputs.
 
 For regression checks, use the matched-source preparation in
 `.github/scripts/prepare-test-sources.sh` or set the dependency/source paths consumed
-by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/9c3eaaff65b38267a6f55a30b0926133eca7d0d7/docs/BUILD.md).
+by `tests/cb1`. Engine test requirements are listed in [CB1 build](https://github.com/CroqueMr/CB1/blob/4e73cc3ac6a83e13f1fbdb1f80baecb3eddf7b22/docs/BUILD.md).
 Hardware-dependent checks require the corresponding GPU and display route.
 The CI preparation exports the matching Kodi archive as `KODI_UPSTREAM_ARCHIVE`;
 native display tests also require the host libdrm development headers.

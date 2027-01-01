@@ -12,15 +12,25 @@ import xml.etree.ElementTree as ET
 @unittest.skipUnless(os.environ.get('KODI_NATIVE_SOURCE_TREE'), 'Set patched Kodi source tree')
 class MasterReferenceTests(unittest.TestCase):
     def test_master_reserves_full_raster_between_subtitle_cues(self):
+        from test_native_video_source import body
         tree = Path(os.environ["KODI_NATIVE_SOURCE_TREE"])
+        player = tree / "xbmc/cores/VideoPlayer"
+        capability = body((player / "VideoPlayer.h").read_text(), "enum class SubtitleRenderCapability")
+        can_draw = body((player / "VideoPlayer.cpp").read_text(), "bool CVideoPlayer::CanDrawSubtitles(")
         program = r'''
+#include <atomic>
 #include <cassert>
 #include <utility>
-enum { DVBRIDGE_MODE_MASTER_REFERENCE = 5 };
+enum { DVBRIDGE_MODE_MASTER_REFERENCE = 5, DVBRIDGE_MODE_STANDARD = 1, DVBRIDGE_MODE_ENHANCED_DV = 4 };
+bool dvbridge_mode_native_reference(int mode) { return mode == 5 || mode == 9; }
 struct Geometry { int x, y, width, height, target_width, target_height; };
+enum class SubtitleRenderCapability @CAPABILITY@;
 struct Player {
   bool enabled;
-  bool CanDrawSubtitles() const { return enabled; }
+  std::atomic<SubtitleRenderCapability> m_subtitleRenderCapability{SubtitleRenderCapability::Selected};
+  const Player* m_VideoPlayerVideo{this};
+  bool IsSubtitleEnabled() const { return enabled; }
+  bool CanDrawSubtitles() const @CAN_DRAW@
   bool GetSubtitleVisible() const { return enabled; }
 };
 struct Bridge {
@@ -29,8 +39,9 @@ struct Bridge {
 };
 auto overlayState(int mode, Geometry geometry, Player* player, unsigned elements = 0,
                   unsigned m_dvSubtitleDraws = 0, bool m_dvOverlays = false,
-                  bool m_dvOverlayRequiresFullRaster = false, bool guiAvailable = true)
+                  bool m_dvOverlayRequiresFullRaster = false, bool guiAvailable = true, int l5Policy = 1)
 {
+  const struct { int l5Policy; } preferences{l5Policy};
   const auto GetGUIElementCount = [&]() { return elements; };
   const struct { struct { int mode; } policy; } m_dvSelection{{mode}};
   Bridge bridge;
@@ -46,6 +57,33 @@ int main()
   constexpr Geometry fullscreen{0, 0, 3840, 2160, 3840, 2160};
   Player subtitles{true};
   Player hidden{false};
+  // A hidden PGS stream may still draw forced rectangles. A closed track cannot.
+  Player forced{false, SubtitleRenderCapability::ForcedOverlays};
+  Player closed{true, SubtitleRenderCapability::None};
+  for (int mode : {2, 3, 6, 7, 8})
+    assert(!overlayState(mode, fullscreen, &subtitles, 1, 1, true, true, true, 2).second);
+  for (int mode : {master, 9, 4, 1})
+    for (int policy : {0, 1, 2})
+      for (auto [track, canDraw] : {std::pair{&hidden, false}, std::pair{&subtitles, true},
+                                    std::pair{&forced, true}, std::pair{&closed, false}})
+        for (unsigned gui : {0u, 1u, 2u})
+        {
+          auto result = overlayState(mode, fullscreen, track, gui, gui == 1, false, false, true, policy);
+          assert(result.first == (gui != 0));
+          assert(result.second == (gui > 1 || policy == 2 || (policy == 1 && canDraw)));
+          assert(overlayState(mode, letterbox, track, gui, gui == 1, false, false, true, policy) == result);
+          assert(overlayState(mode, pillarbox, track, gui, gui == 1, false, false, true, policy) == result);
+        }
+  // Notifications and panels span the display even without a subtitle stream.
+  for (int mode : {master, 9, 4, 1})
+  {
+    assert(overlayState(mode, fullscreen, nullptr, 1, 0, false, false, true, 0).second);
+    assert(overlayState(mode, fullscreen, &hidden, 2, 1, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 1, 0, false, false, false, 0).second);
+    assert(!overlayState(mode, fullscreen, &subtitles, 1, 1, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 0, 0, true, false, true, 0).second);
+    assert(!overlayState(mode, fullscreen, &hidden, 0, 0, false, true, true, 0).second);
+  }
   assert((overlayState(master, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
   assert((overlayState(master, letterbox, &subtitles, 2, 1, true) == std::pair{true, true}));
@@ -58,10 +96,10 @@ int main()
   assert((overlayState(master, fullscreen, &subtitles) == std::pair{false, true}));
   assert((overlayState(master, fullscreen, &hidden) == std::pair{false, false}));
   assert((overlayState(master, fullscreen, &hidden, 0, 0, true, true) == std::pair{true, true}));
-  assert((overlayState(1, letterbox, &subtitles) == std::pair{false, false}));
+  assert((overlayState(1, letterbox, &subtitles) == std::pair{false, true}));
   assert((overlayState(1, letterbox, &subtitles, 1, 1, true) == std::pair{true, true}));
 }
-'''
+'''.replace("@CAPABILITY@", capability).replace("@CAN_DRAW@", can_draw)
         for backend in ("GL", "GLES"):
             context = f"WinSystemGbm{backend}Context"
             window = (tree / f"xbmc/windowing/gbm/{context}.cpp").read_text()

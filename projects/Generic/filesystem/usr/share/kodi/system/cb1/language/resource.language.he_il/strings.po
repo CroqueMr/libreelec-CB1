@@ -1927,6 +1927,22 @@ msgctxt "#41791"
 msgid "No matching measurement"
 msgstr "אין מדידה מתאימה"
 
+msgctxt "#41792"
+msgid "Passthrough"
+msgstr "העברה ישירה"
+
+msgctxt "#41793"
+msgid "Transcoded"
+msgstr "קידוד מחדש"
+
+msgctxt "#41794"
+msgid "Native PCM"
+msgstr "PCM מקורי"
+
+msgctxt "#41795"
+msgid "PCM decoded"
+msgstr "PCM מפוענח"
+
 msgctxt "#42656"
 msgid "SDR Native"
 msgstr "SDR מקורי"
@@ -1992,5 +2008,93 @@ msgid "Disable L5 metadata"
 msgstr "השבתת מטא־נתוני L5"
 
 msgctxt "#43927"
-msgid "Set Dolby Vision active area offsets to zero on all circuits."
-msgstr "איפוס השוליים של אזור התמונה הפעיל של Dolby Vision בכל מצבי העיבוד."
+msgid "Choose when to zero the Dolby Vision TV-led L5 margins. With subtitles, the margins stay at zero between lines."
+msgstr "Dolby Vision TV-led · בחרו מתי לאפס את שולי L5. כשהכתוביות מופעלות השוליים נשארים מאופסים גם בין השורות."
+
+msgctxt "#43928"
+msgid "Only with subtitles"
+msgstr "רק עם כתוביות"
+
+msgctxt "#43929"
+msgid "Off"
+msgstr "כבוי"
+
+msgctxt "#43930"
+msgid "Always"
+msgstr "תמיד"
+
+msgctxt "#44844"
+msgid "Levels and gain"
+msgstr "רמות והגבר"
+
+msgctxt "#44845"
+msgid "Master gain"
+msgstr "הגבר ראשי"
+
+msgctxt "#44846"
+msgid "Set"
+msgstr "מוגדר"
+
+msgctxt "#44847"
+msgid "Applied"
+msgstr "בפועל"
+
+msgctxt "#44848"
+msgid "Headroom"
+msgstr "מרווח"
+
+msgctxt "#44849"
+msgid "Auto reduction"
+msgstr "הפחתה אוטומטית"
+
+msgctxt "#44850"
+msgid "After clipping"
+msgstr "אחרי קיטום"
+
+msgctxt "#44851"
+msgid "Renderer PCM"
+msgstr "עיבוד PCM"
+
+msgctxt "#44852"
+msgid "Renderer clips"
+msgstr "קיטומים בעיבוד"
+
+msgctxt "#44853"
+msgid "Centre mix"
+msgstr "מיקס מרכזי"
+
+msgctxt "#44854"
+msgid "Standard"
+msgstr "רגיל"
+
+msgctxt "#44855"
+msgid "Heavy"
+msgstr "חזק"
+
+msgctxt "#44856"
+msgid "On"
+msgstr "פעיל"
+
+msgctxt "#44857"
+msgid "Stereo downmix"
+msgstr "מיקס לסטריאו"
+
+msgctxt "#44858"
+msgid "Latency"
+msgstr "השהיה"
+
+msgctxt "#44859"
+msgid "Omniphony Monitor"
+msgstr "Omniphony Monitor"
+
+msgctxt "#44860"
+msgid "Visualisation and analysis only. Kodi handles the audio."
+msgstr "לתצוגה ולניתוח בלבד. Kodi מטפל בשמע."
+
+msgctxt "#44861"
+msgid "Omniphony Monitor · Visualisation and analysis only"
+msgstr "Omniphony Monitor · לתצוגה ולניתוח בלבד"
+
+msgctxt "#44862"
+msgid "Reference mix"
+msgstr "מיקס ייחוס"
