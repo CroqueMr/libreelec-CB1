@@ -14,7 +14,7 @@ This table describes the R3.1.0 build. The native LibreELEC package recipes pin 
 | LibreELEC Settings | [CB1 updater fork](https://github.com/CroqueMr/service.libreelec.settings/tree/043ef806b66d17ad67330d2cff5aae8a2e2cc854) in signed builds. Ordinary builds use LibreELEC Settings upstream. |
 | FFmpeg | [9.0.2](https://github.com/CroqueMr/FFmpeg/tree/3140eb58c2045a6b650bd7f3da9bc2d93c9eef00) |
 | libplacebo | [7.387.0](https://github.com/CroqueMr/libplacebo/tree/1b092c09be53c563178856002e2bdc1b5f259100) |
-| libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/a4552fd42f1e579a7cf4049321575a28bd8acb73) |
+| libbluray | [1.5.2](https://github.com/CroqueMr/libbluray-cb1/tree/167575b82af6cac92a02514cde0314cca6314d52) |
 | Mesa | 26.3.0 |
 | Intel Media Driver | 26.3.5 |
 | libva | 2.24.1 |
