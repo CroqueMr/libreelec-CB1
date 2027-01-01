@@ -263,6 +263,8 @@ struct Window{
  DVBRIDGE::Binding m_dvImportBinding;int m_dvImportGeneration=0;
  struct {int generation=0;} m_dvCapabilities;bool m_dvImportUsable=true;
  std::mutex m_dvCapabilityMutex;int m_dvActivationStream=1,m_dvActivationPolicy=3;
+ unsigned m_expansionDepth{};
+ std::pair<uint64_t,std::string> m_expansionOutput;
  bool m_dvNativeFailed=false,m_dvHDR10Failed=false,m_dvSDRFailed=false,m_dvPlayerLedFailed=false;
  DVBRIDGE::OutputReason m_dvActivationReason=DVBRIDGE::OutputReason::None;
  struct{bool Active(int,int,int)const{return true;}}m_masterSafety;
