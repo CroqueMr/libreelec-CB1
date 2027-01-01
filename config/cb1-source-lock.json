@@ -692,7 +692,7 @@
     "tests/cb1/test_intel_xe3_backports.py": "20765e1dfeb6c9688c42cfbdfdacd06a244c5892085147e6aac3d8383c4eacb9",
     "tests/cb1/test_intel_ycc_matrix.py": "ee3df4dd64833ae795edffd1d1f614eaddf47bebefb2e9b06925cbea9fbb993f",
     "tests/cb1/test_joined_headers.py": "672e9636c920b03fba8cd5dcdf1b0b2aac930978b296e3c8e2dcc8d41c473119",
-    "tests/cb1/test_kodi_skin_package.py": "e7821e76d434a6d761b5ed7a23a82db291187355770bbece5c155f8258ecf142",
+    "tests/cb1/test_kodi_skin_package.py": "2d3c6a1c56980f407cf85ca1f60854e27db40b258561b1b5a71d43ead6479980",
     "tests/cb1/test_l5_pending_visibility.py": "ce00118618b10b559b25644e957f9fa91858c2f3b8ae345614b002b825f929bd",
     "tests/cb1/test_legacy_circuits.py": "10556d802c5c5c1b18c31c8fba2c369005db0607668dd8eed49f6bddf8bb5c2a",
     "tests/cb1/test_legacy_upscaler_admission.py": "e448521af588f5afbdf1b26d180da3bb10264e3a1eb0bcda0c41818a5b7b46ab",
@@ -1129,7 +1129,12 @@
     "packages/mediacenter/kodi-theme-Estuary/locales/resource.language.sv_se-11.0.107.zip": "6ab956c538aa39a7d84bcc5c5590a50d43639b26bb28b55ef9aa713ece1ff96d",
     "packages/mediacenter/kodi-theme-Estuary/locales/resource.language.uk_ua-11.0.89.zip": "d3dc2bb73c2f99e54991437ca6cf478e3c4bae2714f4352f1cdf9005b9b5163e",
     "config/cb1-release/R3.1.0/cb1-update-build.json": "3ebdfdce4a3e48bceb1ce8469151aab17cfd2f61bb01dbe3794ff1c3a1714bf0",
-    "config/cb1-release/R3.1.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1"
+    "config/cb1-release/R3.1.0/cb1-update-root.pub": "a4ee89731680b51ffd490552d53498d8401e30c41a2cd54b8b093e61988e02c1",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/Altair/cb1-switch-flat.png": "2c5ccbc822f4929c4e7ba88f18f5d09a7b9f1b1eed22d2ea0a13878948a893db",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/Boreal/cb1-switch-flat.png": "4cbe73e9f4f702c0b5359a16375b498ff1639a23ff3c99d96d453ab3ac6c577d",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/Frost/cb1-switch-flat.png": "5be84131afc027aeefe4f28608d601d10895dfbd3eeafcf7fd681b64043b7fa7",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/Ink/cb1-switch-flat.png": "009f3373d625e3f6366d50791a87b30a71c1bbe5b6c4aed0985a00a19da6710f",
+    "projects/Generic/filesystem/usr/share/kodi/media/cb1/Vert/cb1-switch-flat.png": "c95935556e3ee71b2f0abb62e6891285f5fe13a91bc7feb1bd45bb2fe996f561"
   },
   "staging": {
     "projects/Generic/patches/ffmpeg/ffmpeg-9900-04-ts-dovi-layer.patch": {
