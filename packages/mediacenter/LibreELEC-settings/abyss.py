@@ -232,7 +232,7 @@ def first_run(lib):
 
 
 def defer_release_list(module):
-    """Network discovery belongs after the network wizard on a blank disk."""
+    """Fetch the channel list on demand, never while starting a Kodi profile."""
     if not module.is_file():
         return
     code = module.read_text()
@@ -243,9 +243,7 @@ def defer_release_list(module):
     menu = "    def load_menu(self, focusItem):"
     if start not in code or menu not in code:
         raise ValueError("Check LibreELEC channel discovery in " + str(module))
-    code = code.replace(start, """        self.cb1_channel_list_pending = (
-            getattr(self, 'is_service', False) and
-            oe.read_setting('libreelec', 'wizard_completed') is None)
+    code = code.replace(start, """        self.cb1_channel_list_pending = getattr(self, 'is_service', False)
         self.update_json = {} if self.cb1_channel_list_pending else self.build_json()""", 1)
     code = code.replace(menu, menu + """
         if getattr(self, 'cb1_channel_list_pending', False):
@@ -253,10 +251,42 @@ def defer_release_list(module):
             self.update_json = self.build_json()
             self.struct['update']['settings']['Channel']['values'] = self.get_channels()
             self.struct['update']['settings']['Build']['values'] = self.get_available_builds()""", 1)
+    lookup = "        update_json = oe.load_url(url)"
+    if lookup not in code:
+        raise ValueError("Check LibreELEC notifications in " + str(module))
+    code = code.replace(lookup, """        from cb1_catalog import query
+        update_json = query(url, oe.xbmcm)""", 1)
+    source = Path(__file__).with_name("cb1_catalog.py")
+    (module.parent.parent / source.name).write_bytes(source.read_bytes())
+    module.write_text(code)
+
+
+def private_bus(module):
+    """Do not leave a previous Kodi interpreter's callbacks on libdbus' shared bus."""
+    if not module.is_file():
+        return
+    code = module.read_text()
+    if "private=True" in code and "BUS.connection.close()" in code:
+        return
+    connect = "BUS = ravel.system_bus()"
+    disconnect = "        self.loop.close()"
+    if connect not in code or disconnect not in code:
+        raise ValueError("Check settings D-Bus lifecycle in " + str(module))
+    code = code.replace(connect, """_bus = dbussy.Connection.bus_get(dbussy.DBUS.BUS_SYSTEM, private=True)
+_bus.set_exit_on_disconnect(False)
+BUS = ravel.Connection(_bus, False).register_additional_standard()""", 1)
+    code = code.replace(disconnect, """        BUS.connection.close()
+        self.loop.close()""", 1)
+    # Wake the loop as soon as the profile stops instead of waiting a whole second.
+    code = code.replace("        self.is_stopped = False", "        self.done = asyncio.Event()", 1)
+    code = code.replace("        while not self.is_stopped:\n            await asyncio.sleep(1)",
+                        "        await self.done.wait()", 1)
+    code = code.replace("        self.is_stopped = True", "        self.loop.call_soon_threadsafe(self.done.set)", 1)
     module.write_text(code)
 
 
 def install(skins):
+    private_bus(skins.parent / "lib/dbus_utils.py")
     first_run(skins.parent / "lib")
     defer_release_list(skins.parent / "lib/modules/updates.py")
     build_source(skins)
