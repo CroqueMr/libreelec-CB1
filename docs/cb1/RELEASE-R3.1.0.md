@@ -2,25 +2,27 @@
 
 # R3.1.0 · Changes since R3.0.0
 
-[Watch the extended tour · 2:26 · 1080p](https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.1.0/docs/cb1/images/r31/tour.mp4) · [Component versions](VERSIONS.md)
+[Watch the extended tour · 2:17 · 1080p](https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/tour.mp4) · [Component versions](VERSIONS.md)
 
 ![1917 on Home in Ink](images/r31/home.webp)
 
-## Films and series
+## Keep watching on Home
 
-Film details keep the poster, resume actions, audio, subtitles and cast on one screen. Series remember the selected season. Pick a season to see its poster, then choose an episode to see the still and synopsis. Home handles next episodes and resume points more reliably.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/CroqueMr/libreelec-CB1/7a9dcb82dfe2151029eeb1050bd2dfc0be0bbb5b/docs/cb1/images/r31/now-playing.gif" width="768" alt="1917 keeps playing in the Now playing pill on Home. Press Up and choose Stop to close it.">
+</p>
+
+With background playback enabled, leave full screen and the film keeps playing in the **Now playing** pill. Select the pill to return to the film, or press **Up** to pause or stop. When you stop, the tabs slide back to the centre.
+
+Video pauses by default. To keep it playing, turn on **Configure skin → Advanced features → Continue playback in background**. This can increase the load on slower devices.
+
+## Film details
+
+Film details keep the poster, resume actions, audio, subtitles and cast on one screen.
 
 <p>
   <a href="images/r31/movies.webp"><img src="images/r31/movies.webp" width="49%" alt="Movies"></a>
   <a href="images/r31/film.webp"><img src="images/r31/film.webp" width="49%" alt="1917 with its cast"></a>
-</p>
-<p>
-  <a href="images/r31/shows.webp"><img src="images/r31/shows.webp" width="49%" alt="TV shows, six across"></a>
-  <a href="images/r31/series.webp"><img src="images/r31/series.webp" width="49%" alt="Severance"></a>
-</p>
-<p>
-  <a href="images/r31/season.webp"><img src="images/r31/season.webp" width="49%" alt="Season 2 artwork"></a>
-  <a href="images/r31/episode.webp"><img src="images/r31/episode.webp" width="49%" alt="Episode details"></a>
 </p>
 
 ## Configure skin
@@ -64,8 +66,6 @@ Browse albums, choose a track and see what comes next in the queue. Go back to y
   <a href="images/r31/player.webp"><img src="images/r31/player.webp" width="49%" alt="Music player with queue"></a>
 </p>
 
-Video pauses when you leave full screen by default. To keep it playing, enable **Configure skin → Advanced features → Continue playback in background**. This can increase the load on slower devices.
-
 <p>
   <a href="images/r31/now-playing.webp"><img src="images/r31/now-playing.webp" width="49%" alt="Now playing on Home"></a>
   <a href="images/r31/controls.webp"><img src="images/r31/controls.webp" width="49%" alt="Pause and stop on Home"></a>
@@ -91,6 +91,6 @@ The object view depends on the decoder. Speaker meters show a reference mix, not
 - Corrected Blu-ray Dolby Digital Plus 7.1 DialNorm handling and passthrough format labels.
 - Improved subtitle and overlay handling in Dolby Vision, including TV-led playback.
 
-For standard Kodi, [CB1 Abyss Skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.0) includes the library, music player and Now playing pill. CB1 processing and Omniphony require the integrated build.
+For standard Kodi, [CB1 Abyss Skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.1) includes the library, music player and Now playing pill. CB1 processing and Omniphony require the integrated build.
 
 *Demo library credits · [1917 cast portraits on TMDB](https://www.themoviedb.org/movie/530915-1917/cast).*
