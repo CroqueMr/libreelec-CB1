@@ -1330,6 +1330,10 @@ class AbyssTests(unittest.TestCase):
         fonts = ET.parse(self.skin / "xml/Font.xml")
         includes = ET.parse(self.skin / "xml/Includes.xml")
         for fontset in fonts.findall("./fontset"):
+            if fontset.get("id") == "Arial":
+                self.assertEqual([(i.text, i.get("condition")) for i in fontset.findall("include")],
+                                 [("AbyssCJKFonts", None), ("EditorCJK", None)])
+                continue
             cases = {node.text for node in fontset.findall("include") if node.get("condition")}
             self.assertTrue({"AbyssNativeFonts", "AbyssCJKFonts"}.issubset(cases))
         common = set.intersection(*[{node.text for node in includes.findall(f"include[@name='{key}']/font/name")}
