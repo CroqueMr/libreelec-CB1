@@ -45,7 +45,7 @@ struct bluray {
  void* graphics_controller;
  int title_type,hdmv_hold_graphics,hdmv_hold_end;
  int hdmv_ig_count,hdmv_ig_pid,hdmv_ig_read,st_ig;
- int hdmv_end_pending,end_of_playlist;
+ int hdmv_end_pending,end_of_playlist,ig_stage;
  unsigned bdj_pt_clock_epoch;
 };
 static void _update_chapter_psr(BLURAY* b) {++b->chapters;}
@@ -70,10 +70,14 @@ static uint32_t _update_time_psr_from_stream(BLURAY* b) {return b->st0.clip->in_
 static int gc_run(void* c, int a, int b, void* d) {return 0;}
 static void _init_textst_timer(BLURAY* b) {}
 /* These seeks use BD-J titles, so HDMV graphics must not be reset. */
-static void _run_gc(BLURAY* b, int cmd, int param) {assert(0);}
-static void _close_preload(int* preload) {assert(0);}
-static void _init_ig_stream(BLURAY* b) {assert(0);}
-static void _hdmv_graphics_init(BLURAY* b, int preloaded) {assert(0);}
+static void _run_gc(BLURAY* b, int cmd, int param) {
+ assert(b->title_type==title_hdmv && cmd==GC_CTRL_IG_RESET && b->ig_stage==0);b->ig_stage=1;
+}
+static int _preload_ig_subpath(BLURAY* b) {assert(b->ig_stage==1);b->ig_stage=2;return 1;}
+static void _init_ig_stream(BLURAY* b) {assert(b->ig_stage==2);b->ig_stage=3;}
+static void _hdmv_graphics_init(BLURAY* b, int preloaded) {
+ assert(preloaded && b->ig_stage==3);b->ig_stage=4;
+}
 static void _find_next_playmark(BLURAY* bd, int last_passed) @FIND@
 static void _playmark_reached(BLURAY* bd) @REACHED@
 static int64_t _seek_internal(BLURAY* bd, const NAV_CLIP* clip,
@@ -122,7 +126,16 @@ int main(void) {
  assert(!failed.seeks && !failed.java_seeks && !failed.count && !failed.java_count);
  bd_seek_mark(&failed,4);assert(failed.next_mark==next && !failed.count);
  /* Byte seeks do not select a mark at the access packet. */
- BLURAY ordinary=init(&avatar);_seek_internal(&ordinary,&avatar.clip,1509892,1509892,INT_MAX);
+ BLURAY ordinary=init(&avatar);ordinary.end_of_playlist=1;
+ _seek_internal(&ordinary,&avatar.clip,1509892,1509892,INT_MAX);
+ assert(!ordinary.end_of_playlist && !ordinary.ig_stage);
+ BLURAY hdmv=init(&avatar);hdmv.title_type=title_hdmv;hdmv.hdmv_hold_graphics=1;
+ hdmv.hdmv_ig_count=3;hdmv.fail=1;
+ assert(_seek_internal(&hdmv,&avatar.clip,4,4,INT_MAX)<0);
+ assert(!hdmv.ig_stage && hdmv.hdmv_ig_count==3 && !hdmv.bdj_pt_clock_epoch);
+ hdmv.fail=0;
+ assert(_seek_internal(&hdmv,&avatar.clip,4,4,INT_MAX)==4*192);
+ assert(hdmv.ig_stage==4 && !hdmv.hdmv_ig_count && hdmv.bdj_pt_clock_epoch==1);
  ordinary.s_pos+=192;_playmark_reached(&ordinary);assert(!ordinary.count && !ordinary.java_count);
  /* Vary duplicate groups and packet positions, including offsets beyond 4GB. */
  uint32_t seed=1297;
