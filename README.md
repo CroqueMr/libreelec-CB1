@@ -229,7 +229,9 @@ LibreELEC × CB1 is a community build based on [LibreELEC](https://libreelec.tv/
   <a href="https://opencollective.com/libreelec/donate">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/donate-libreelec.png">
-      <img src="docs/cb1/images/donate-libreelec-light.png" alt="Donate to LibreELEC via Open Collective" width="278">
+      <img src="docs/cb1/images/donate-libreelec-light.png" alt="Donate to LibreELEC via Open Collective" width="278" align="middle">
     </picture>
   </a>
+  &nbsp;&nbsp;
+  <a href="https://ko-fi.com/croquemr"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support CB1 on Ko-fi" width="268" align="middle"></a>
 </p>
