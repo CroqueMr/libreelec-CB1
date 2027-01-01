@@ -1,7 +1,7 @@
 <colors>
   <color name="CB1Text">FFE9EEF4</color>
   <color name="CB1Muted">FFA9B5C2</color>
-  <color name="CB1Focus">FF354B61</color>
+  <color name="CB1Focus">FF344655</color>
   <color name="CB1FocusText">FFF3F6FA</color>
   <color name="CB1Panel">FF1A2631</color>
   <color name="CB1Active">FF293947</color>
@@ -11,8 +11,8 @@
   <color name="CB1Track">FF72E79D</color>
   <color name="CB1Tool">FF72E79D</color>
   <color name="CB1SurfaceTint">FFFFFFFF</color>
-  <color name="CB1Top">FF202A36</color>
-  <color name="CB1Bottom">FF18212C</color>
+  <color name="CB1Top">FF26313E</color>
+  <color name="CB1Bottom">FF111821</color>
   <color name="CB1Rule">FF344453</color>
   <color name="CB1Edge">FF26343E</color>
   <color name="CB1SheetEdge">FF242F3A</color>

@@ -12,6 +12,7 @@ from urllib.parse import unquote
 
 import xbmc
 import xbmcvfs
+import xbmcgui
 
 from webos import Display, Unavailable
 
@@ -231,7 +232,30 @@ def run():
                             tv.wake(tv.config['source'])
                         except OSError:
                             pass
+            home = xbmcgui.Window(10000)
+            turned_off = False
             while not monitor.abortRequested():
+                ready = bool(tv.config["enabled"] and tv.config.get("key") and tv.config["sleep"]
+                             and tv.config["wake"] and tv.config["mac"] and access_enabled(tv))
+                if ready != bool(home.getProperty("CB1.DisplayReady")):
+                    home.setProperty("CB1.DisplayReady", "1" if ready else "")
+                request = home.getProperty("CB1.PanelRequest")
+                if request:
+                    home.clearProperty("CB1.PanelRequest")
+                    try:
+                        if ready and request == "blank" and home.getProperty("CB1.Blanked"):
+                            if tv.connected() and tv.snapshot()["input"] == tv.config["port"]:
+                                tv.handle({"command": "standby"})
+                                turned_off = True
+                                xbmc.log("CB1 Remote: screen standby requested", xbmc.LOGINFO)
+                        elif request == "wake" and turned_off:
+                            turned_off = False
+                            if ready:
+                                tv.wake(tv.config["source"])
+                                xbmc.log("CB1 Remote: screen wake requested", xbmc.LOGINFO)
+                    except Exception:
+                        xbmc.log("CB1 Remote: screen control failed", xbmc.LOGWARNING)
+                        tv.close()
                 if (tv.ws or tv.pending or tv.switch_until) and access_enabled(tv):
                     if tv.pending and time.monotonic() > tv.pending[2]:
                         tv.close()

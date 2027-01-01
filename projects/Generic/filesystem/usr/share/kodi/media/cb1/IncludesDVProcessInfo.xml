@@ -49,7 +49,7 @@
   </variable>
   <variable name="DVRenderMeterColor">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.Transport)) + !String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))">CB1Accent</value>
-    <value>FFBECCC8</value>
+    <value>CB1Muted</value>
   </variable>
   <variable name="DVPanelProfile">
     <value condition="!String.IsEmpty(Window(playerprocessinfo).Property(DV.ToneCurve))">$INFO[Window(playerprocessinfo).Property(DV.ToneCurve)]</value>
@@ -119,7 +119,7 @@
     <definition>
       <control type="group"><left>$PARAM[left]</left><top>28</top><width>548</width><height>112</height>
         <control type="label"><height>44</height><aligny>center</aligny>
-          <font>CB1.InfoHero</font><textcolor>FFFFFFFF</textcolor><label>$PARAM[title]</label>
+          <font>CB1.InfoHero</font><textcolor>FFEBEFF6</textcolor><label>$PARAM[title]</label>
         </control>
         <control type="label"><top>46</top><width>166</width><height>30</height>
           <visible>$PARAM[showCaptions]</visible>
@@ -127,7 +127,7 @@
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="label"><left>$PARAM[valueLeft]</left><right>0</right><top>46</top><height>30</height><align>$PARAM[valueAlign]</align>
-          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>FFF3F8F6</textcolor><label>$PARAM[primary]</label>
+          <font>CB1.InfoLead</font><fitfont>CB1.InfoLeadCompact</fitfont><textcolor>CB1Text</textcolor><label>$PARAM[primary]</label>
           <wrapmultiline>false</wrapmultiline><scroll>false</scroll>
         </control>
         <control type="label"><top>76</top><width>166</width><height>30</height>
@@ -157,7 +157,7 @@
     </definition>
   </include>
   <include name="DVMeterBar">
-    <param name="label"/><param name="value"/><param name="id" default=""/><param name="info" default=""/><param name="color" default="FFBECCC8"/><param name="visible" default="true"/>
+    <param name="label"/><param name="value"/><param name="id" default=""/><param name="info" default=""/><param name="color" default="CB1Muted"/><param name="visible" default="true"/>
     <definition>
       <control type="group"><width>296</width><height>58</height><visible>$PARAM[visible]</visible>
         <control type="label"><left>14</left><width>268</width><align>center</align><height>20</height><aligny>center</aligny>
@@ -195,11 +195,11 @@
     <definition>
       <control type="group"><height>0</height><visible>$PARAM[visible]</visible>
         <control type="label"><top>-1.5</top><width>$PARAM[labelwidth]</width><height>29.5</height><aligny>center</aligny>
-          <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>FFAFC2BE</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>CB1Muted</textcolor><label>$PARAM[label]</label>
         </control>
       </control>
       <control type="label"><left>$PARAM[valueleft]</left><top>-1.5</top><right>0</right><height>29.5</height><visible>$PARAM[visible]</visible>
-        <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>FFF3F8F6</textcolor><align>right</align><aligny>center</aligny><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
+        <font>CB1.InfoBody</font><fitfont>CB1.InfoBodyCompact</fitfont><textcolor>CB1Text</textcolor><align>right</align><aligny>center</aligny><label>$PARAM[value]</label><wrapmultiline>false</wrapmultiline><scroll>false</scroll>
       </control>
     </definition>
   </include>
@@ -208,7 +208,7 @@
     <definition>
       <control type="group"><height>50</height><visible>$PARAM[visible]</visible>
         <control type="label"><top>20</top><height>24</height><aligny>center</aligny>
-          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFFFFFFF</textcolor><label>$PARAM[label]</label>
+          <font>CB1.InfoCaption</font><fitfont>CB1.InfoCaptionCompact</fitfont><textcolor>FFEBEFF6</textcolor><label>$PARAM[label]</label>
         </control>
       </control>
     </definition>
@@ -399,7 +399,7 @@
   <include name="DVColumnSpacer"><definition>
       <control type="group"><height>56</height>
         <control type="image"><left>222</left><top>48</top><width>104</width><height>1</height>
-          <texture colordiffuse="FF69817E">special://xbmc/media/cb1-white.png</texture>
+          <texture colordiffuse="CB1Track">special://xbmc/media/cb1-white.png</texture>
         </control>
       </control>
     </definition></include>
@@ -457,7 +457,7 @@
       <control type="group" id="$PARAM[panel]">
         <left>32</left><right>32</right><bottom>24</bottom><height>$PARAM[height]</height>
         <control type="image" id="$PARAM[surface]"><left>0</left><top>0</top><width>1856</width><height>$PARAM[height]</height>
-          <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+          <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
         </control>
         <control type="image" id="$PARAM[rule1]"><left>621</left><top>27</top><width>1</width><height>1</height>
           <!-- Keep the column rules clear of the fixed meter strip as Kodi resizes the panel. -->
@@ -471,7 +471,7 @@
           <param name="left" value="654"/><param name="title" value="$LOCALIZE[41697]"/>
           <param name="primary" value="$VAR[DVPanelMode]"/><param name="primaryCaption" value="$LOCALIZE[42608]"/>
           <param name="secondary" value="$VAR[DVPanelProfile]"/><param name="secondaryCaption" value="$LOCALIZE[43875]"/>
-          <param name="showCaptions" value="true"/><param name="valueLeft" value="170"/><param name="valueAlign" value="right"/><param name="secondaryColor" value="FFEEF2F3"/>
+          <param name="showCaptions" value="true"/><param name="valueLeft" value="170"/><param name="valueAlign" value="right"/><param name="secondaryColor" value="CB1Text"/>
         </include>
         <include content="DVColumnHeading"><param name="left" value="1268"/><param name="title" value="$LOCALIZE[40879]"/><param name="primary" value="$VAR[DVOutputFormat]"/><param name="secondary" value="$VAR[DVOutputAudio]"/></include>
         <include>DVAnalyzerHint</include>
@@ -509,7 +509,7 @@
     <control type="image" id="9602">
       <visible>String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true)</visible>
       <left>32</left><top>780</top><width>1856</width><height>276</height>
-      <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+      <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
     </control>
     <control type="group">
       <visible>String.IsEqual(Window(playerprocessinfo).Property(DV.Analyzer),true) + String.IsEqual(Window(playerprocessinfo).Property(CB1.ExpandedAudio),true)</visible>
@@ -536,8 +536,8 @@
       <control type="group">
         <left>$PARAM[left]</left><width>$PARAM[width]</width><height>34</height>
         <control type="image">
-          <left>0</left><right>0</right><top>32</top><height>2</height>
-          <texture colordiffuse="CB1Accent">special://xbmc/media/cb1-white.png</texture>
+          <left>0</left><right>0</right><top>31</top><height>3</height>
+          <texture colordiffuse="CB1Track">special://xbmc/media/cb1-white.png</texture>
           <visible>$PARAM[active]</visible>
         </control>
         <control type="label">
@@ -560,7 +560,7 @@
       <right>42</right><bottom>66</bottom><width>608</width><height>510</height>
       <control type="image" id="9101">
         <width>608</width><height>510</height>
-        <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png</texture>
+        <texture border="30" colordiffuse="FFCCCCCC">special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]</texture>
       </control>
       <control type="image">
         <left>24</left><top>21</top><width>28</width><height>28</height>

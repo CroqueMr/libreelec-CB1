@@ -2822,3 +2822,75 @@ msgstr "Omniphony Monitor · Visualisation et analyse uniquement"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Référence"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Bordures des fenêtres"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Afficher le liseré partout ou seulement sur les panneaux de lecture."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Panneaux de lecture uniquement"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Éteindre l’écran"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 reste allumé et accessible à distance."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Masquer l’image"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Éteindre complètement"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "CB1 ne sera plus accessible à distance avant le prochain démarrage."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Une lecture à distance est en cours. Éteindre CB1 l’interrompra."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Apparence"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Suivre Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Thème"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Sur cet appareil uniquement"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Choisissez l’application à personnaliser. Le choix fait dans l’application est prioritaire sur cet appareil."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Thème"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Bordures des fenêtres"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Thème"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Bordures des fenêtres"

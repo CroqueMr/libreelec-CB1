@@ -124,9 +124,10 @@ class QuickSwitchResources(unittest.TestCase):
             self.assertEqual(edge, tabs_width)
         entry = layout.find("./include[@name='CB1PlaybackTab']/definition/control")
         underline = entry.find("control[@type='image']")
-        self.assertEqual(underline.findtext('height'), '2')
+        self.assertEqual(underline.findtext('height'), '3')
+        self.assertEqual(int(underline.findtext('top')) + 3, int(entry.findtext('height')))
         self.assertEqual(underline.findtext('visible'), '$PARAM[active]')
-        self.assertEqual(underline.find('texture').get('colordiffuse'), 'CB1Accent')
+        self.assertEqual(underline.find('texture').get('colordiffuse'), 'CB1Track')
         labels = entry.findall("control[@type='label']")
         self.assertEqual([label.findtext('visible') for label in labels],
                          ['$PARAM[active]', '![$PARAM[active]]'])
@@ -226,12 +227,15 @@ class QuickSwitchResources(unittest.TestCase):
         self.assertFalse(window.findall('.//include'))
         for node in window.iter():
             if node.tag in ('texture', 'texturefocus', 'texturenofocus') and node.text:
-                self.assertTrue(node.text.startswith(('special://xbmc/media/cb1-',
+                self.assertTrue(node.text == 'special://xbmc/media/cb1/$INFO[System.CB1PlayerPanel]' or
+                                node.text.startswith(('special://xbmc/media/cb1-',
                     'special://xbmc/media/cb1/$INFO[System.CB1Palette]/')), node.text)
                 asset = node.text.removeprefix('special://xbmc/media/')
                 for key in PALETTES:
-                    path = MEDIA / asset.replace('$INFO[System.CB1Palette]', key)
-                    self.assertTrue(path.is_file() and path.resolve().is_relative_to(MEDIA.resolve()), path)
+                    resolved = asset.replace('$INFO[System.CB1Palette]', key)
+                    for style in ('panel', 'flat'):
+                        path = MEDIA / resolved.replace('$INFO[System.CB1PlayerPanel]', f'{key}/cb1-switch-{style}.png')
+                        self.assertTrue(path.is_file() and path.resolve().is_relative_to(MEDIA.resolve()), path)
             if node.tag == 'font':
                 self.assertTrue((node.text or '').startswith('CB1.'), node.text)
             if node.tag in ('textcolor', 'colordiffuse', 'shadowcolor'):

@@ -37,7 +37,7 @@ class IndependentUpscalerContract(unittest.TestCase):
             self.assertIn("CB1.SwitchUpscalers", tab.find("param[@name='active']").get("value"))
         underline = root.find(".//include[@name='CB1PlaybackTab']//control[@type='image']")
         self.assertEqual(underline.findtext("visible"), "$PARAM[active]")
-        self.assertEqual(underline.find("texture").get("colordiffuse"), "CB1Accent")
+        self.assertEqual(underline.find("texture").get("colordiffuse"), "CB1Track")
 
     def test_renderer_selection_not_circuit_conditioned(self):
         source = (TREE / "xbmc/cores/VideoPlayer/VideoRenderers/DVBridgeGLES.cpp").read_text()

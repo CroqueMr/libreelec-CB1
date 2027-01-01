@@ -10,13 +10,18 @@ HERE = Path(__file__).resolve().parent
 COLORS = HERE.parents[2] / "projects/Generic/filesystem/usr/share/kodi/media/cb1"
 LUEUR = "$INFO[System.CB1Palette,abyss/lueur-,.jpg]"
 EDGE = "$INFO[System.CB1Palette,abyss/edge-,.png]"
+BRAND = "libreelec-cb1-white"
+POWER_CHOICES = True
+EDGE_VISIBLE = "String.IsEqual(System.CB1WindowBorders,1)"
 SYSTEM_WINDOW = "1128"
 HIDE_PENDING_PARENT = False
 SYSTEM_DIALOG = " | Window.IsVisible(1128)"
 THEME_HINT = 42753
 SAMPLES = (("cb1-infotv", "Player Info"), ("cb1-quick", "Quick Switch"), ("cb1-analyzer", "Signal Analyzer"),
            ("cb1-omniphony", "Omniphony"))
-OSD_ICONS = tuple(f"abyss/{name}.png" for name, _ in SAMPLES)
+# Video tools resolve both icon states in panels.py. Keep the shared
+# Classic surface pass from recolouring them as generic OSD buttons.
+OSD_ICONS = ()
 SIMPLE_LIST = " + String.IsEmpty(Window.Property(CB1.LldvStatus))"
 
 
@@ -58,7 +63,15 @@ def seek(timers):
     ET.SubElement(delta, "reset").text = playback.SEEK_STEP
     ET.SubElement(delta, "stop").text = ("!Window.IsActive(fullscreenvideo) | !Player.HasVideo | "
                                          "Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(abyssseekdelta),1)")
-    return playback.seek_delta()
+    # Only Ink uses different colours for the shortcuts and progress.
+    # Frost uses its blue track even if the global accent is turquoise.
+    def video_colour(name, ink):
+        return (f'<variable name="AbyssVideo{name}">'
+                f'<value condition="String.IsEqual(System.CB1Palette,Ink)">{ink}</value>'
+                '<value condition="String.IsEqual(System.CB1Palette,Frost)">CB1Track</value>'
+                '<value>CB1Accent</value></variable>')
+
+    return playback.seek_delta() + video_colour("Tool", "FFFFFFFF") + video_colour("Track", "CB1Track")
 
 
 def video(base, dest, write):
@@ -67,7 +80,7 @@ def video(base, dest, write):
     # Escape otherwise sends PreviousMenu, which bypasses a control's onback.
     keys = dest / "resources/keymaps"
     keys.mkdir(parents=True, exist_ok=True)
-    back_windows = ("Home", "MovieInformation", "Settings", "PlayerSettings", "MediaSettings",
+    back_windows = ("Home", "Music", "MusicPlaylist", "MovieInformation", "Settings", "PlayerSettings", "MediaSettings",
                     "InterfaceSettings", "PVRSettings", "ServiceSettings", "GameSettings",
                     "SystemSettings", "Profiles", "EventLog", "SystemInfo")
     mapping = "".join(f"<{w}><keyboard><escape>Back</escape></keyboard></{w}>" for w in back_windows)
@@ -110,3 +123,31 @@ def finish(dest):
     doc = ET.parse(path)
     doc.find("views").set("hideparent", "true")
     doc.write(path, encoding="UTF-8", xml_declaration=True)
+
+
+def power_choices(content):
+    # Keep Kodi capability checks, timers, restart and sign-out.
+    shutdown = next((x for x in content if x.findtext("onclick") == "Powerdown()"), None)
+    if shutdown is not None:
+        content.remove(shutdown)
+    for title, subtitle, icon, action in (
+        ("$LOCALIZE[44380]", 44381, "Power", "off"),
+        ("$LOCALIZE[44377]", 44378, "Monitor", "screen"),
+        ("$LOCALIZE[44379]", 44378, "Monitor", "blank"),
+    ):
+        if action == "off" and shutdown is None:
+            continue
+        row = ET.Element("item")
+        ET.SubElement(row, "label").text = title
+        ET.SubElement(row, "label2").text = f"$LOCALIZE[{subtitle}]"
+        ET.SubElement(row, "icon").text = f"abyss/{icon}.png"
+        if action == "off":
+            for guard in shutdown.findall("visible"):
+                row.append(guard)
+        else:
+            ET.SubElement(row, "visible").text = ("!" if action == "blank" else "") + \
+                "String.IsEqual(Window(Home).Property(CB1.DisplayReady),1)"
+        for cmd in ("Dialog.Close(shutdownmenu,true)", "Dialog.Close(1120,true)",
+                    f"RunScript(special://xbmc/addons/service.cb1.remote/power.py,{action})"):
+            ET.SubElement(row, "onclick").text = cmd
+        content.insert(0, row)

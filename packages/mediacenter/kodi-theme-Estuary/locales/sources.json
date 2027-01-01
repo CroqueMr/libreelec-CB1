@@ -1,0 +1,126 @@
+{
+  "resource.language.bg_bg": {
+    "sha256": "c7d42099aa033e806fbdf3c59b683aa2427c205a9324c2bbc555a02ca9a959f0",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.bg_bg/resource.language.bg_bg-11.0.98.zip"
+  },
+  "resource.language.cs_cz": {
+    "sha256": "a94ee87805743cfc94764eee1a729e5a483bdd2659481db2dea30e4b41e6b9f7",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.cs_cz/resource.language.cs_cz-11.0.105.zip"
+  },
+  "resource.language.de_de": {
+    "sha256": "c07bb815c7403938897baebafbe16adffa69f93649b920cb052154797bf43791",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.de_de/resource.language.de_de-11.0.114.zip"
+  },
+  "resource.language.es_ar": {
+    "sha256": "df49acefb91a9b77ecc8bfb3bd4b0683c1670b6a79ec3d792db0d65d34b8f4f3",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_ar/resource.language.es_ar-11.0.76.zip"
+  },
+  "resource.language.es_es": {
+    "sha256": "27fef945dbf5e21bd2952c6a8241fa68aa77d45729e3857c0b720d1e559cd05d",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_es/resource.language.es_es-11.0.111.zip"
+  },
+  "resource.language.es_mx": {
+    "sha256": "3a4fe62face1ea0249de546e303819d2daf61995b6dc03f614fd85d832366a39",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.es_mx/resource.language.es_mx-11.0.86.zip"
+  },
+  "resource.language.eu_es": {
+    "sha256": "335fb4d5c812353f872a37def5f386ea9a8011fabde7844a93a41c4d85f2766e",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.eu_es/resource.language.eu_es-11.0.82.zip"
+  },
+  "resource.language.fi_fi": {
+    "sha256": "31ffc1a5a7e422729e4bd062fed06535edd66bd90c163dffe36ee145c390c9c8",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.fi_fi/resource.language.fi_fi-11.0.114.zip"
+  },
+  "resource.language.fr_ca": {
+    "sha256": "9d90808f9a526b69795f26ac137331f2c06d08e54266f22b07a3b1ee3be4c7bc",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.fr_ca/resource.language.fr_ca-11.0.93.zip"
+  },
+  "resource.language.fr_fr": {
+    "sha256": "3bd3f79a12bb2dceae1e2cab643938af85016b7f85400e600387ef43972cc8bc",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.fr_fr/resource.language.fr_fr-11.0.112.zip"
+  },
+  "resource.language.he_il": {
+    "sha256": "d68eade40ffc40cc5b4430c494d9700d6976aaae60bf8499598a4b2bd78e32ca",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.he_il/resource.language.he_il-11.0.82.zip"
+  },
+  "resource.language.hu_hu": {
+    "sha256": "d3e96b5e7d467d7c3c89fe0e2bfd2460c91cd90e8e9cc10a0ff105f316fdc840",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.hu_hu/resource.language.hu_hu-11.0.101.zip"
+  },
+  "resource.language.it_it": {
+    "sha256": "96efffbd1dee69d2912511d533f0f1532ed7d752426115d5499b41a386397a04",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.it_it/resource.language.it_it-11.0.114.zip"
+  },
+  "resource.language.ja_jp": {
+    "sha256": "cb434e4e824f763a76bdc579e8f7fadc199113d56ceffb2c265a8129197b440b",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ja_jp/resource.language.ja_jp-11.0.87.zip"
+  },
+  "resource.language.ko_kr": {
+    "sha256": "17dafab2aa3768fd5e38f5e627ce3365af2951d21777e8e25ed74558ce2dc339",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ko_kr/resource.language.ko_kr-11.0.99.zip"
+  },
+  "resource.language.lt_lt": {
+    "sha256": "997f51e1cfbc71fcd235900f63b868b1e0c35dbfaf2ea74c45366d872eb8c44f",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.lt_lt/resource.language.lt_lt-11.0.95.zip"
+  },
+  "resource.language.lv_lv": {
+    "sha256": "ae68faf97f601e94dbea22a6b865784851101c223dbf78857136b8b3e8c21ae9",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.lv_lv/resource.language.lv_lv-11.0.81.zip"
+  },
+  "resource.language.nb_no": {
+    "sha256": "8b83d4f99c65f3b3fbb0e554e27f07ba53ab468bf6e42ef289ed7d20c949732f",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.nb_no/resource.language.nb_no-11.0.84.zip"
+  },
+  "resource.language.nl_nl": {
+    "sha256": "c9ba2a6552582db26c547fc04a4d6a87d6d342c97de45437c2a696a0ee621a54",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.nl_nl/resource.language.nl_nl-11.0.94.zip"
+  },
+  "resource.language.pl_pl": {
+    "sha256": "82f7b4ff0b1574b856b15f8b9b896c2e902470813bcedfa809ee08544f38903a",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pl_pl/resource.language.pl_pl-11.0.96.zip"
+  },
+  "resource.language.pt_br": {
+    "sha256": "6bbca04d9158d302c574f1af315229b2a453ce6c0b6b605d1fe62554a8a3e257",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pt_br/resource.language.pt_br-11.0.110.zip"
+  },
+  "resource.language.pt_pt": {
+    "sha256": "6973d2c36c3ed40456cf6058db5a8562ca85bb423e5164136113a590834ac69a",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.pt_pt/resource.language.pt_pt-11.0.83.zip"
+  },
+  "resource.language.ro_ro": {
+    "sha256": "f07485cad5eea486656ea2c33e0e1842b9ecd4d0e2579d88e727369278bd87bf",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ro_ro/resource.language.ro_ro-11.0.87.zip"
+  },
+  "resource.language.ru_ru": {
+    "sha256": "11172d0e7b3f6fba15ef661047bb9cddc1f894f59d306ed2aaa0a0bc747a23f0",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.ru_ru/resource.language.ru_ru-11.0.106.zip"
+  },
+  "resource.language.sk_sk": {
+    "sha256": "cc0e31b7cb0eba0967698101a91491d5f3c8d107ae7684720a4866512112cf64",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.sk_sk/resource.language.sk_sk-11.0.98.zip"
+  },
+  "resource.language.sl_si": {
+    "sha256": "a0c538cd84562b3f6b23087b9ff03445398ffd2118cde14a0c552b9d89d49289",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.sl_si/resource.language.sl_si-11.0.80.zip"
+  },
+  "resource.language.sv_se": {
+    "sha256": "6ab956c538aa39a7d84bcc5c5590a50d43639b26bb28b55ef9aa713ece1ff96d",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.sv_se/resource.language.sv_se-11.0.107.zip"
+  },
+  "resource.language.tr_tr": {
+    "sha256": "4a70f2d8c439c8f229ea1391d69f1e6ec2f64aa8d83aff69db57c31611a6dba9",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.tr_tr/resource.language.tr_tr-11.0.99.zip"
+  },
+  "resource.language.uk_ua": {
+    "sha256": "d3dc2bb73c2f99e54991437ca6cf478e3c4bae2714f4352f1cdf9005b9b5163e",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.uk_ua/resource.language.uk_ua-11.0.89.zip"
+  },
+  "resource.language.zh_cn": {
+    "sha256": "62a2ca8d487bb5d0cabb52fe71c21174004627b5bd9d84de16913e0d4b023d05",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.zh_cn/resource.language.zh_cn-11.0.105.zip"
+  },
+  "resource.language.zh_tw": {
+    "sha256": "819086a4727d863ee7b0e05ab6474b760ca43f924b3e98516327b28922bdd94b",
+    "url": "https://mirrors.kodi.tv/addons/piers/resource.language.zh_tw/resource.language.zh_tw-11.0.100.zip"
+  }
+}

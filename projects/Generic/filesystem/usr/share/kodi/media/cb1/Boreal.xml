@@ -8,11 +8,11 @@
   <color name="CB1Base">FF030D1C</color>
   <color name="CB1Accent">FF65E8C9</color>
   <color name="CB1Circuit">FF65E8C9</color>
-  <color name="CB1Track">FF83B6FF</color>
+  <color name="CB1Track">FF65E8C9</color>
   <color name="CB1Tool">FF50E6C6</color>
   <color name="CB1SurfaceTint">FF3EA9AE</color>
-  <color name="CB1Top">FF0C293B</color>
-  <color name="CB1Bottom">FF081C2D</color>
+  <color name="CB1Top">FF103044</color>
+  <color name="CB1Bottom">FF051326</color>
   <color name="CB1Rule">FF264A61</color>
   <color name="CB1Edge">FF152B45</color>
   <color name="CB1SheetEdge">FF142B42</color>

@@ -160,7 +160,7 @@ int main(){
   spacer=panel.find('./include[@name="DVColumnSpacer"]/definition/control')
   line=spacer.find('control[@type="image"]')
   self.assertEqual((line.findtext('width'),line.findtext('height')),('104','1'))
-  self.assertEqual(line.find('texture').get('colordiffuse'),'FF69817E')
+  self.assertEqual(line.find('texture').get('colordiffuse'),'CB1Track')
   self.assertEqual(spacer.findtext('height'),'56')
   self.assertIsNone(panel.find('./include[@name="DVColumnHeading"]//control[@type="image"]'))
   columns=panel.findall('./include[@name="DVProcessLayout"]/definition/control/control[@type="grouplist"]')
@@ -271,6 +271,9 @@ int main(){
    self.assertIn(colour,active.text)
    for inactive in values[1:]:
     self.assertNotIn(colour,inactive.text)
+  # Unconfirmed modes inherit the neutral label, not a second accent.
+  heading=panel.find('./include[@name="DVColumnHeading"]')
+  self.assertEqual(heading.findtext(".//control[label='$PARAM[primary]']/textcolor"),'CB1Text')
   mode=panel.find('./variable[@name="DVPanelMode"]').findall('value')
   self.assertEqual(mode[0].text,'[COLOR CB1Circuit]$INFO[Window(playerprocessinfo).Property(DV.Mode)][/COLOR]')
   self.assertIn('!String.IsEmpty(Window(playerprocessinfo).Property(DV.Mode))',mode[1].get('condition',''))
@@ -292,12 +295,12 @@ int main(){
     self.assertTrue(all(e.get('time')==ms for e in effects))
     self.assertIsNone(anim.find("./effect[@type='fade']"))
   self.assertIsNotNone(panel.find("./include[@name='DVProcessPanel']/control[@id='9602']"))
-  rounded={('DVProcessLayout','texture'):('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30'),
+  rounded={('DVProcessLayout','texture'):('cb1/$INFO[System.CB1PlayerPanel]','30'),
            ('DVMeters','texture'):('cb1-white.png',None),
            ('DVBlockChip','texture'):('cb1-chip.png','6'),
            ('DVMeterBar','texturebg'):('cb1-bar.png','2,0,2,0'),
            ('DVMeterBar','midtexture'):('cb1-bar.png','2,0,2,0')}
-  rounded['DVProcessPanel','texture']=('cb1/$INFO[System.CB1Palette]/cb1-switch-panel.png','30')
+  rounded['DVProcessPanel','texture']=('cb1/$INFO[System.CB1PlayerPanel]','30')
   palettes={name: {n.get("name"):n.text for n in ET.parse(PANEL.with_name(name+".xml")).iter("color")}
             for name in ("Ink","Vert","Altair","Frost","Boreal")}
   seen=[]
@@ -331,22 +334,24 @@ int main(){
       asset,border=rounded[key]
       self.assertEqual(node.text,'special://xbmc/media/'+asset)
       for name in palettes:
-       self.assertTrue((PANEL.parent.parent / asset.replace('$INFO[System.CB1Palette]',name)).is_file())
+       for style in ('flat', 'panel'):
+        selected=asset.replace('$INFO[System.CB1PlayerPanel]',f'{name}/cb1-switch-{style}.png')
+        self.assertTrue((PANEL.parent.parent / selected.replace('$INFO[System.CB1Palette]',name)).is_file())
       self.assertEqual(node.get('border'),border)
       seen.append(key)
      else:self.assertEqual(node.text,'special://xbmc/media/cb1-white.png')
    self.assertFalse(include.findall('.//animation'))
   self.assertEqual(hint,['16'])
   self.assertEqual(sorted(seen),sorted(rounded))
- def test_column_and_section_titles_are_white(self):
+ def test_column_and_section_titles_stay_neutral(self):
   panel=ET.parse(PANEL)
   for name in ('DVColumnHeading','DVSection'):
-   self.assertEqual(panel.findtext(f'./include[@name="{name}"]//control[@type="label"]/textcolor'),'FFFFFFFF')
+   self.assertEqual(panel.findtext(f'./include[@name="{name}"]//control[@type="label"]/textcolor'),'FFEBEFF6')
  def test_all_data_rows_use_the_same_caption_and_value_colours(self):
   panel=ET.parse(PANEL)
   template=panel.find('./include[@name="DVInfoRow"]')
   controls={c.findtext('label'):c.findtext('textcolor') for c in template.iter('control') if c.get('type')=='label'}
-  self.assertEqual(controls,{'$PARAM[label]':'FFAFC2BE','$PARAM[value]':'FFF3F8F6'})
+  self.assertEqual(controls,{'$PARAM[label]':'CB1Muted','$PARAM[value]':'CB1Text'})
   for row in panel.findall('.//include[@content="DVInfoRow"]'):
    label=row.find('./param[@name="label"]').get('value')
    with self.subTest(label=label):

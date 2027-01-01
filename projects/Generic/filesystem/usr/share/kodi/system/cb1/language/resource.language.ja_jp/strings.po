@@ -2746,3 +2746,75 @@ msgstr "Omniphony Monitor · 表示と解析のみ"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "参照ミックス"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "ウィンドウの枠線"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "すべての画面、または再生パネルのみに細い枠線を表示します。"
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "再生パネルのみ"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "画面を消す"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 は起動したままリモートで利用できます。"
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "映像を隠す"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "電源を切る"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "次に CB1 を起動するまでリモートで利用できなくなります。"
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "リモートで再生中です。電源を切ると再生が停止します。"
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "外観"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Kodi に合わせる"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "テーマ"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "この端末のみ"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "アプリを選択してください。端末ごとにアプリ内の設定が優先されます。"
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · テーマ"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · ウィンドウの枠線"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · テーマ"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · ウィンドウの枠線"

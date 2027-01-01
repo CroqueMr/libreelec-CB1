@@ -3,11 +3,11 @@
 # Copyright (C) 2016-present Team LibreELEC (https://libreelec.tv)
 
 PKG_NAME="kodi-theme-Estuary"
-PKG_VERSION="00e402a53478c3b623849132ffbfa4eeb03b0c24"
+PKG_VERSION="fea353fc79adc1d25dec5a9caafef0b2983d61c6"
 PKG_LICENSE="GPL-2.0-only AND CC-BY-SA-4.0 AND ISC AND MIT AND OFL-1.1"
 PKG_SITE="https://github.com/CroqueMr/CB1-Abyss-Skin"
 PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
-PKG_SHA256="fc9ebce191475235d770fb5a01174fe1bb09ef435abf82ede2c1ba08ab6e8e39"
+PKG_SHA256="5e66ff8b70f4e63965c234b7bd718a198033271351cf8b31a9e2e999c8f8f67f"
 PKG_SOURCE_DIR="CB1-Abyss-Skin-${PKG_VERSION}"
 PKG_DEPENDS_TARGET="kodi"
 PKG_DEPENDS_UNPACK="kodi"
@@ -27,10 +27,15 @@ makeinstall_target() {
   local engine=""
   if [ "${PROJECT}" = "Generic" ] && [ -f "${kodi_bin}" ]; then
     engine="${kodi_bin}"
+    python3 -B "${PKG_DIR}/locales/install.py" "${INSTALL}/usr/share/kodi/addons"
   fi
-  CB1_ABYSS_SOURCE="${PKG_BUILD}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
+  local skin_src="${CB1_ABYSS_SOURCE:-${PKG_BUILD}}"
+  CB1_ABYSS_SOURCE="${skin_src}" CB1_SKIN_KODI="${engine}" python3 -B "${PKG_DIR}/assemble.py" \
     "${INSTALL}/usr/share/kodi/addons/skin.estuary" \
     "${INSTALL}/usr/share/kodi/addons/skin.abyss"
+  if [ -f "${skin_src}/resource.uisounds.ink/addon.xml" ]; then
+    cp -a "${skin_src}/resource.uisounds.ink" "${INSTALL}/usr/share/kodi/addons/"
+  fi
   # A Player Info add-on can cover media/cb1 with its own dialog resources.
   if [ "${PROJECT}" = "Generic" ]; then
     local media="${PROJECT_DIR}/Generic/filesystem/usr/share/kodi/media/cb1"

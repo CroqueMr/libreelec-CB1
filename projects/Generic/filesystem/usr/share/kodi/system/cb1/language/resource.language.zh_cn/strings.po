@@ -2746,3 +2746,75 @@ msgstr "Omniphony Monitor · 仅用于可视化和分析"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "参考混音"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "窗口边框"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "在所有窗口或仅在播放面板上显示细边框。"
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "仅播放面板"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "关闭屏幕"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 保持运行，仍可远程访问。"
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "隐藏画面"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "完全关机"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "再次启动 CB1 前将无法远程访问。"
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "正在远程播放，关闭 CB1 将中断播放。"
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "外观"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "跟随 Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "主题"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "仅此设备"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "选择要自定义的应用。此设备上的应用设置优先。"
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · 主题"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · 窗口边框"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · 主题"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · 窗口边框"

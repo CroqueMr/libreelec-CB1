@@ -215,7 +215,7 @@ def build_source(skins):
     source = skins / "Default/1080i/service-LibreELEC-Settings-mainWindow.xml"
     doc = ET.parse(source)
     footer = doc.find(".//control[@id='1900']/control[@type='textbox'][top='670']")
-    set_fields(footer, label="[B]$ADDON[service.libreelec.settings 611][/B][CR]https://github.com/CroqueMr/libreelec-CB1")
+    set_fields(footer, label="[B]$ADDON[service.libreelec.settings 611][/B]   ·   Charles de Bourqueney (CroqueMr)[CR]https://github.com/CroqueMr/libreelec-CB1")
     doc.write(source, encoding="utf-8", xml_declaration=True)
 
 
@@ -231,8 +231,101 @@ def first_run(lib):
     (lib / source.name).write_bytes(source.read_bytes())
 
 
+def defer_release_list(module):
+    """Fetch the channel list on demand, never while starting a Kodi profile."""
+    if not module.is_file():
+        return
+    code = module.read_text()
+    if "self.update_json = {}  # cb1-lazy" in code:
+        return
+    # The regular add-on opens tabs on focus. Skip external requests while
+    # crossing the Updates row on the way to Network, Services or About.
+    start = "        self.update_json = self.build_json()"
+    menu = module.parent.parent / "oeWindows.py"
+    click = "            strTyp = selectedItem.getProperty('typ')"
+    ui = menu.read_text()
+    if start not in code or ui.count(click) != 1:
+        raise ValueError("Check manual channel selection in " + str(module))
+    code = code.replace(start, "        self.update_json = {}  # cb1-lazy", 1)
+    if "channels = updates.get_channels()" not in ui:
+        ui = ui.replace(click, click + """
+            if (selectedMenuItem.getProperty('modul') == 'updates'
+                    and selectedItem.getProperty('action') == 'set_channel'):
+                updates = oe.dictModules['updates']
+                updates.update_json = updates.build_json(notify_error=True)
+                channels = updates.get_channels()
+                if not channels:
+                    return
+                updates.struct['update']['settings']['Channel']['values'] = channels
+                selectedItem.setProperty('values', '|'.join(channels))""", 1)
+        menu.write_text(ui)
+    lookup = "        update_json = oe.load_url(url)"
+    if lookup not in code:
+        raise ValueError("Check LibreELEC notifications in " + str(module))
+    code = code.replace(lookup, """        from cb1_catalog import query
+        update_json = query(url, oe.xbmcm)""", 1)
+    source = Path(__file__).with_name("cb1_catalog.py")
+    (module.parent.parent / source.name).write_bytes(source.read_bytes())
+    module.write_text(code)
+
+
+def private_bus(module):
+    """Do not leave a previous Kodi interpreter's callbacks on libdbus' shared bus."""
+    if not module.is_file():
+        return
+    code = module.read_text()
+    if "private=True" in code and "BUS.connection.close()" in code:
+        return
+    connect = "BUS = ravel.system_bus()"
+    disconnect = "        self.loop.close()"
+    if connect not in code or disconnect not in code:
+        raise ValueError("Check settings D-Bus lifecycle in " + str(module))
+    code = code.replace(connect, """_bus = dbussy.Connection.bus_get(dbussy.DBUS.BUS_SYSTEM, private=True)
+_bus.set_exit_on_disconnect(False)
+BUS = ravel.Connection(_bus, False).register_additional_standard()""", 1)
+    code = code.replace(disconnect, """        BUS.connection.close()
+        self.loop.close()""", 1)
+    # Wake the loop as soon as the profile stops instead of waiting a whole second.
+    code = code.replace("        self.is_stopped = False", "        self.done = asyncio.Event()", 1)
+    code = code.replace("        while not self.is_stopped:\n            await asyncio.sleep(1)",
+                        "        await self.done.wait()", 1)
+    code = code.replace("        self.is_stopped = True", "        self.loop.call_soon_threadsafe(self.done.set)", 1)
+    module.write_text(code)
+
+
+def release_controls(service):
+    if not service.is_file():
+        return
+    code = service.read_text()
+    if "# Release native controls" in code:
+        return
+    stop = "        dbus_utils.LOOP_THREAD.stop()"
+    if stop not in code:
+        raise ValueError("Check settings monitor in " + str(service))
+    code = code.replace(stop, stop + """
+        # Release native controls before Kodi tears down this interpreter.
+        # D-Bus listeners can retain the Python modules across finalization.
+        import sys
+        for name, fields in (
+            ("oe", ("xbmcm", "winOeMain", "xbmcDialog", "__addon__")),
+            ("oeWindows", ("xbmcDialog", "__addon__")),
+            ("ui_tools", ("ADDON",)),
+            ("system", ("xbmcDialog",)),
+            ("services", ("xbmcDialog",)),
+        ):
+            module = sys.modules.get(name)
+            if module is not None:
+                for attr in fields:
+                    if hasattr(module, attr):
+                        delattr(module, attr)""", 1)
+    service.write_text(code)
+
+
 def install(skins):
+    release_controls(skins.parent.parent / "service.py")
+    private_bus(skins.parent / "lib/dbus_utils.py")
     first_run(skins.parent / "lib")
+    defer_release_list(skins.parent / "lib/modules/updates.py")
     build_source(skins)
     back_to_sidebar(skins.parent / "lib/oeWindows.py")
     target = skins / "skin.abyss"

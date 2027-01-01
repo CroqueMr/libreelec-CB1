@@ -2746,3 +2746,75 @@ msgstr "Omniphony Monitor · 僅供視覺化與分析"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "參考混音"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "視窗邊框"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "在所有視窗或僅在播放面板顯示細邊框。"
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "僅播放面板"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "關閉螢幕"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 會繼續執行，仍可遠端存取。"
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "隱藏畫面"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "完全關機"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "再次啟動 CB1 前將無法遠端存取。"
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "目前正在遠端播放，關閉 CB1 將中斷播放。"
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "外觀"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "跟隨 Kodi"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "主題"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "僅此裝置"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "選擇要自訂的應用程式。此裝置上的應用程式設定優先。"
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · 主題"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · 視窗邊框"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · 主題"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · 視窗邊框"

@@ -40,6 +40,22 @@ class BootstrapTest(unittest.TestCase):
     def prepare(self):
         self.bootstrap["prepare"](self.storage, self.share)
 
+    def test_new_builds_boot_into_branded_setup_and_resume(self):
+        for number in ("3.1.0", "3.5.0", "4.0.0"):
+            with self.subTest(version=number), tempfile.TemporaryDirectory() as temp:
+                profile = Path(temp)
+                tag = "CB1-R" + number
+                self.write(self.share / "cb1-update/build.json", json.dumps({"id": tag}))
+                self.bootstrap["prepare"](profile, self.share)
+                user = profile / ".kodi/userdata"
+                doc = ET.parse(user / "guisettings.xml")
+                self.assertEqual(doc.findtext("./setting[@id='lookandfeel.skin']"), "skin.abyss")
+                stage = user / "addon_data/service.cb1.welcome/setup"
+                self.assertEqual(stage.read_text(), tag + " tools")
+                stage.write_text(tag + " rows")
+                self.bootstrap["prepare"](profile, self.share)
+                self.assertEqual(stage.read_text(), tag + " rows")
+
     def test_seed_only_uninitialised_storage(self):
         self.prepare()
         tree = ET.parse(self.settings)
@@ -154,7 +170,7 @@ class WelcomeTest(unittest.TestCase):
         self.offer.return_value = False
         self.run_once = self.service["run"]
         self.run_once.__globals__["offer_access"] = self.offer
-        self.run_once.__globals__["is_30"] = lambda: True
+        self.run_once.__globals__["supports_guide"] = lambda: True
         Dialog.last = None
 
     def choose(self, *buttons):
@@ -163,10 +179,11 @@ class WelcomeTest(unittest.TestCase):
 
     def test_release_scope(self):
         for version, eligible in (("CB1-R3.0.0-Abyss-VM", True), ("CB1-R3.0.1", True),
-                                  ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
+                                  ("CB1-R3.1.0", True), ("CB1-R3.5.0", True),
+                                  ("CB1-R4.0.0", True), ("CB1-R3.00.0", False), ("CB1-R2.5.0", False), ("CB1-R2.3.1", False)):
             path = self.root / "os-release"
             path.write_text(f'NAME="LibreELEC"\nVERSION="{version}"\n')
-            self.assertEqual(self.service["is_30"](path), eligible)
+            self.assertEqual(self.service["supports_guide"](path), eligible)
 
     def test_requires_home_master_and_complete_wizard(self):
         self.home = False
@@ -308,6 +325,43 @@ class WelcomeTest(unittest.TestCase):
             self.assertEqual(Dialog.last.file, "CB1Access.xml")
             Dialog.last.setProperty.assert_called_with("remote", "remote")
         self.kodi.executebuiltin.assert_not_called()
+
+    def test_shared_editor_replaces_the_whole_guide(self):
+        self.kodi.getSkinDir.return_value = "skin.abyss"
+        g = self.run_once.__globals__
+        stage = self.root / "InkConfigure.xml"
+        stage.touch()
+        self.vfs.translatePath.side_effect = lambda path: str(stage if path.endswith("InkConfigure.xml") else self.root)
+        home = g["xbmcgui"].Window.return_value
+        self.pending.write_text("CB1-R3.0.0 rows")
+        home.getProperty.side_effect = ["", "", "done"]
+        self.kodi.Monitor().waitForAbort.return_value = False
+        with patch.dict(g, ready=Mock(return_value=True), choose=Mock(), palette_dialog=Mock()):
+            self.run_once()
+            g["choose"].assert_not_called()
+            g["palette_dialog"].assert_not_called()
+        self.kodi.executebuiltin.assert_called_once_with("RunScript(skin.abyss,configure,welcome)", True)
+        self.assertTrue(self.marker.exists())
+        self.run_once()
+        self.assertEqual(self.kodi.executebuiltin.call_count, 1)
+        home.clearProperty.assert_any_call("CB1.EditorResult")
+
+    def test_interrupted_shared_editor_can_resume_without_repeating_access(self):
+        self.kodi.getSkinDir.return_value = "skin.abyss"
+        g = self.run_once.__globals__
+        stage = self.root / "InkConfigure.xml"
+        stage.touch()
+        self.vfs.translatePath.side_effect = lambda path: str(stage if path.endswith("InkConfigure.xml") else self.root)
+        self.pending.write_text("CB1-R3.0.0 access")
+        g["xbmcgui"].Window.return_value.getProperty.return_value = ""
+        with patch.dict(g, ready=Mock(return_value=True), setup_access=Mock()):
+            self.run_once()
+            g["setup_access"].assert_called_once()
+            self.assertEqual(self.pending.read_text(), "CB1-R3.0.0 rows")
+            self.assertFalse(self.marker.exists())
+            self.run_once()
+            g["setup_access"].assert_called_once()
+        self.assertEqual(self.kodi.executebuiltin.call_count, 2)
 
     def test_palette_order_and_back_do_not_commit_partial_choices(self):
         self.assertEqual(self.service["THEME_ORDER"], (1, 0, 2, 3, 4))

@@ -26,7 +26,7 @@ def load(name):
 
 
 webos = load('webos')
-with patch.dict(sys.modules, {'webos': webos, 'xbmc': Mock(), 'xbmcvfs': Mock()}):
+with patch.dict(sys.modules, {'webos': webos, 'xbmc': Mock(), 'xbmcgui': Mock(), 'xbmcvfs': Mock()}):
     remote = load('service')
 
 

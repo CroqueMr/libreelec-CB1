@@ -35,11 +35,16 @@ def copy(value, x, y, w, h, size=27):
                    '<autoscroll delay="3600" time="1800" repeat="4200">true</autoscroll>')
 
 
-def base():
+def backdrop():
     body = img("abyss/lueur-Ink.jpg", 0, 0, 1920, 1080)
     body += img(BLANK, 0, 0, 1920, 1080, "81030B17")
     body += img("sheet-wash", 0, 0, 1920, 1080, "B90F243D")
-    body += img("libreelec-cb1-white", 120, 45, 322, 65, aspect="keep")
+    return body
+
+
+def base():
+    body = backdrop()
+    body += img("kodi-white", 120, 45, 190, 54, aspect="keep")
     for y in (153, 897):
         body += img(BLANK, 120, y, 1680, 1, "24C0DBFF")
     return body
@@ -164,7 +169,7 @@ def update_tools():
     for key in (23, 24, 25, 26, 27, 28, 57):
         content = content.replace(text(key), local(key))
     root = ET.fromstring(window(1600, content))
-    colours = {"CB1Track": "FF8AAACA", "CB1Focus": "FF1C4268", "CB1Active": "FF152F4B",
+    colours = {"CB1Track": "FF8AAACA", "CB1Focus": "FF29435F", "CB1Active": "FF152F4B",
                "CB1Text": WHITE, "CB1FocusText": WHITE}
     for node in root.iter():
         if node.tag == "texture":
@@ -242,7 +247,8 @@ def languages():
         line += img("Check", 658, 26, 28, 28, MUTED, "String.IsEqual(ListItem.Property(current),1)")
         line += divider(20, 79, 670)
         items += f'<{kind} height="80" width="710">{line}</{kind}>'
-    return window(6, body + control("list", 605, 300, 710, 560, items, 6))
+    # Languages.onInit focuses the list once populated. Empty lists cannot take focus.
+    return window(0, body + control("list", 605, 300, 710, 560, items, 6))
 
 
 def motion(effect, start, end, delay, duration=7200, *, center="", loop=False, reduced=True):
@@ -542,7 +548,7 @@ def install(dest):
     editor(folder, write)
     home = ET.parse(dest / "xml/Home.xml")
     home.getroot().find("controls").append(ET.fromstring(
-        group(base(), "String.IsEqual(Window(Home).Property(CB1.FirstRun),1)")))
+        group(backdrop(), "String.IsEqual(Window(Home).Property(CB1.FirstRun),1)")))
     home.write(dest / "xml/Home.xml", encoding="utf-8", xml_declaration=True)
     script = dest / "sections.py"
     source = script.read_text()

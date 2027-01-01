@@ -2746,3 +2746,75 @@ msgstr "Omniphony Monitor · Yalnızca görselleştirme ve analiz"
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Referans miks"
+
+msgctxt "#44374"
+msgid "Window borders"
+msgstr "Pencere kenarlıkları"
+
+msgctxt "#44375"
+msgid "Show the fine outline around all windows or just the playback panels."
+msgstr "Tüm pencerelerde veya yalnızca oynatma panellerinde ince kenarlık göster."
+
+msgctxt "#44376"
+msgid "Playback panels only"
+msgstr "Yalnızca oynatmada"
+
+msgctxt "#44377"
+msgid "Turn off screen"
+msgstr "Ekranı kapat"
+
+msgctxt "#44378"
+msgid "CB1 stays on and available remotely."
+msgstr "CB1 açık ve uzaktan erişilebilir kalır."
+
+msgctxt "#44379"
+msgid "Blank screen"
+msgstr "Görüntüyü gizle"
+
+msgctxt "#44380"
+msgid "Shut down completely"
+msgstr "Tamamen kapat"
+
+msgctxt "#44381"
+msgid "You will lose remote access until CB1 is turned back on."
+msgstr "CB1 tekrar açılana kadar uzaktan erişim sağlanamaz."
+
+msgctxt "#44382"
+msgid "A remote stream is active. Shutting down will stop it."
+msgstr "Uzaktan oynatma sürüyor. CB1 kapatılırsa oynatma durur."
+
+msgctxt "#44383"
+msgid "Appearance"
+msgstr "Görünüm"
+
+msgctxt "#44384"
+msgid "Follow Kodi"
+msgstr "Kodi’yi izle"
+
+msgctxt "#44385"
+msgid "Theme"
+msgstr "Tema"
+
+msgctxt "#44386"
+msgid "Only on this device"
+msgstr "Yalnız bu cihazda"
+
+msgctxt "#44387"
+msgid "Choose the app to customise. A local choice in the app takes priority on that device."
+msgstr "Uygulamayı seçin. Uygulamadaki yerel ayarlar o cihazda önceliklidir."
+
+msgctxt "#44388"
+msgid "CB1 Studio · Theme"
+msgstr "CB1 Studio · Tema"
+
+msgctxt "#44389"
+msgid "CB1 Studio · Window borders"
+msgstr "CB1 Studio · Pencere kenarlıkları"
+
+msgctxt "#44390"
+msgid "CB1 Remote · Theme"
+msgstr "CB1 Remote · Tema"
+
+msgctxt "#44391"
+msgid "CB1 Remote · Window borders"
+msgstr "CB1 Remote · Pencere kenarlıkları"

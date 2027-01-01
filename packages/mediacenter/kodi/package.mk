@@ -16,10 +16,11 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="2f3482b18ab5d00fe659a12ac5a9a5a2ebad89d2"
-CB1_KODI_SOURCE_SHA256="c4fc5855988caf5cec48faa402875b024d713ceb3dc98cb643682e95ae84d93a"
+CB1_KODI_SOURCE_COMMIT="3f7169b0c6706f0d3ae2f92ccee01f0784f5345c"
+CB1_KODI_SOURCE_SHA256="acf851904cbd1b7940c24b8a262dc8b50e4462ce57ab5582418bf58040c0336b"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
+  PKG_NEED_UNPACK+=" ${PROJECT_DIR}/Generic/splash/splash-1080.png"
   # This fork already contains the package and Generic GBM patch series.
   PKG_URL="${CB1_KODI_SOURCE_REPOSITORY}/archive/${CB1_KODI_SOURCE_COMMIT}.tar.gz"
   PKG_SOURCE_NAME="${PKG_NAME}-${CB1_KODI_SOURCE_COMMIT}.tar.gz"
@@ -461,6 +462,12 @@ post_makeinstall_target() {
   cp -R ${PKG_DIR}/config/repository.libreelec.tv ${INSTALL}/usr/share/kodi/addons
   sed -e "s|@ADDON_URL@|${ADDON_URL}|g" -i ${INSTALL}/usr/share/kodi/addons/repository.libreelec.tv/addon.xml
   sed -e "s|@ADDON_VERSION@|${ADDON_VERSION}|g" -i ${INSTALL}/usr/share/kodi/addons/repository.libreelec.tv/addon.xml
+
+  if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
+    # Match the initramfs hand-off. GetSplashPath prefers jpg over png.
+    rm -f "${INSTALL}/usr/share/kodi/media/splash.jpg"
+    install -m 0644 "${PROJECT_DIR}/Generic/splash/splash-1080.png" "${INSTALL}/usr/share/kodi/media/splash.png"
+  fi
 
   mkdir -p ${INSTALL}/usr/share/kodi/config
 
