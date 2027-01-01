@@ -20,8 +20,17 @@ For more control, open [CB1 Studio](#cb1-studio) in a browser while the film pla
 </p>
 
 <p align="center">
-  <a href="https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.5.0/docs/cb1/images/r35/tour.mp4"><strong>▶ Watch the R3.5.0 tour</strong></a> · 60 seconds · 1080p ·
+  <a href="https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.5.0/docs/cb1/images/r35/tour.mp4"><strong>▶ Watch the R3.5.0 tour</strong></a> · 2:26 · 1080p ·
   <a href="docs/cb1/RELEASE-R3.5.0.md">What changed since R3.0.0</a>
+</p>
+
+## Films and series
+
+Browse six posters across in TV shows, choose a season and explore episodes. On Home, switch between five or six landscape tiles and seven portrait posters in Carousel or Scroller.
+
+<p>
+  <img src="docs/cb1/images/r35/film.webp" width="49%" alt="1917 details with cast portraits">
+  <img src="docs/cb1/images/r35/episode.webp" width="49%" alt="Severance season two and episode stills">
 </p>
 
 ## Your library and your music
@@ -34,6 +43,8 @@ Choose your starting tab, arrange your shelves and preview the layout before you
 </p>
 
 **Omniphony Monitor** shows the audio scene without changing Kodi's playback path. With passthrough enabled, your receiver still handles the bitstream. [How Monitor works](docs/cb1/OMNIPHONY.md#omniphony-monitor)
+
+[![Studio 3D scene with simulated object positions](docs/cb1/images/r35/scene.webp)](docs/cb1/RELEASE-R3.5.0.md#omniphony-monitor-with-passthrough)
 
 This branch contains the R3.5.0 source candidate. For standard Kodi, download the [standalone Abyss skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.0).
 

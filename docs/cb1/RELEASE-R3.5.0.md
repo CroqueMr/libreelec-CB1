@@ -2,32 +2,58 @@
 
 # R3.5.0 · Changes since R3.0.0
 
-[Watch the one-minute tour · 1080p](https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.5.0/docs/cb1/images/r35/tour.mp4) · [Component versions](VERSIONS.md)
+[Watch the extended tour · 2:26 · 1080p](https://github.com/CroqueMr/libreelec-CB1/raw/refs/heads/release/r3.5.0/docs/cb1/images/r35/tour.mp4) · [Component versions](VERSIONS.md)
 
 ![1917 on Home in Ink](images/r35/home.webp)
 
-## A library that opens where you want
+## Films and series
 
-Start on Home, Movies, TV shows or Favourites. Hide Home if you prefer to open straight into your collection. In **Configure skin**, rearrange tabs and rows, add Favourites to Home and choose how long unfinished titles stay in Continue watching. The default is 12 weeks.
+Film details keep the poster, resume actions, audio, subtitles and cast on one screen. Series remember the selected season. Pick a season to see its poster, then choose an episode to see the still and synopsis. Home handles next episodes and resume points more reliably.
+
+<p>
+  <a href="images/r35/movies.webp"><img src="images/r35/movies.webp" width="49%" alt="Movies"></a>
+  <a href="images/r35/film.webp"><img src="images/r35/film.webp" width="49%" alt="1917 with its cast"></a>
+</p>
+<p>
+  <a href="images/r35/shows.webp"><img src="images/r35/shows.webp" width="49%" alt="TV shows, six across"></a>
+  <a href="images/r35/series.webp"><img src="images/r35/series.webp" width="49%" alt="Severance"></a>
+</p>
+<p>
+  <a href="images/r35/season.webp"><img src="images/r35/season.webp" width="49%" alt="Season 2 artwork"></a>
+  <a href="images/r35/episode.webp"><img src="images/r35/episode.webp" width="49%" alt="Episode details"></a>
+</p>
+
+## Configure skin
+
+Start on Home, Movies, TV shows or Favourites. Hide Home if you prefer to open straight into your collection. Preview Ink, Slate, Altair, Frost and Boreal before you apply a theme. First-run setup lets you do this now or come back to it later.
+
+<p>
+  <a href="images/r35/appearance.webp"><img src="images/r35/appearance.webp" width="49%" alt="Appearance"></a>
+  <a href="images/r35/palette.webp"><img src="images/r35/palette.webp" width="49%" alt="Choosing a theme"></a>
+</p>
+<p>
+  <a href="images/r35/layout.webp"><img src="images/r35/layout.webp" width="49%" alt="Layout by tab"></a>
+  <a href="images/r35/artwork.webp"><img src="images/r35/artwork.webp" width="49%" alt="Poster formats"></a>
+</p>
+
+Choose **Carousel** or **Scroller**. Both support five or six landscape tiles or seven portrait posters. Movies, TV shows and Favourites can also use a grid or a list.
+
+<p>
+  <a href="images/r35/five.webp"><img src="images/r35/five.webp" width="49%" alt="Five landscape tiles"></a>
+  <a href="images/r35/home.webp"><img src="images/r35/home.webp" width="49%" alt="Six landscape tiles"></a>
+</p>
+<p>
+  <a href="images/r35/seven.webp"><img src="images/r35/seven.webp" width="49%" alt="Seven portrait posters"></a>
+  <a href="images/r35/scroller.webp"><img src="images/r35/scroller.webp" width="49%" alt="Scroller after moving down one row"></a>
+</p>
+
+Rearrange tabs and rows, add Favourites to Home and choose how long unfinished titles stay in Continue watching. The default is 12 weeks.
 
 <p>
   <a href="images/r35/tabs.webp"><img src="images/r35/tabs.webp" width="49%" alt="Customise tabs"></a>
   <a href="images/r35/rows.webp"><img src="images/r35/rows.webp" width="49%" alt="Customise rows"></a>
 </p>
-
-Preview Carousel or Scroller with five or six landscape tiles or seven portrait posters. Movies, TV shows and Favourites can also use a grid or a list. First-run setup lets you preview the appearance or come back to it later.
-
-<p>
-  <a href="images/r35/appearance.webp"><img src="images/r35/appearance.webp" width="49%" alt="Appearance during setup"></a>
-  <a href="images/r35/layout.webp"><img src="images/r35/layout.webp" width="49%" alt="Layout preview"></a>
-</p>
-
-Film details keep the poster, resume actions, audio, subtitles and cast on one screen. Series remember the selected season. Home handles next episodes and resume points more reliably.
-
-<p>
-  <a href="images/r35/movies.webp"><img src="images/r35/movies.webp" width="49%" alt="Movie posters in the library"></a>
-  <a href="images/r35/film.webp"><img src="images/r35/film.webp" width="49%" alt="1917 film details"></a>
-</p>
+![Advanced features](images/r35/advanced.webp)
 
 ## Music and Now playing
 
@@ -53,6 +79,10 @@ The object view depends on the decoder. Speaker meters show a reference mix, not
 
 ![Omniphony Monitor in Kodi audio settings](images/r35/monitor.webp)
 
+![Six audio objects in the rotating CB1 Studio scene](images/r35/scene.gif)
+
+*The Studio demo uses simulated object positions and levels to illustrate a full rotation of the scene.*
+
 ## Other changes
 
 - Choose a theme and window outlines separately for Kodi, CB1 Studio and CB1 Remote. Internal dividers stay visible when outlines are off.
@@ -62,3 +92,5 @@ The object view depends on the decoder. Speaker meters show a reference mix, not
 - Improved subtitle and overlay handling in Dolby Vision, including TV-led playback.
 
 For standard Kodi, [CB1 Abyss Skin 1.0.0](https://github.com/CroqueMr/CB1-Abyss-Skin/releases/tag/v1.0.0) includes the library, music player and Now playing pill. CB1 processing and Omniphony require the integrated build.
+
+*Demo library credits · [1917 cast portraits on TMDB](https://www.themoviedb.org/movie/530915-1917/cast).*
