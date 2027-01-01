@@ -285,7 +285,36 @@ BUS = ravel.Connection(_bus, False).register_additional_standard()""", 1)
     module.write_text(code)
 
 
+def release_controls(service):
+    if not service.is_file():
+        return
+    code = service.read_text()
+    if "# Release native controls" in code:
+        return
+    stop = "        dbus_utils.LOOP_THREAD.stop()"
+    if stop not in code:
+        raise ValueError("Check settings monitor in " + str(service))
+    code = code.replace(stop, stop + """
+        # Release native controls before Kodi tears down this interpreter.
+        # D-Bus listeners can retain the Python modules across finalization.
+        import sys
+        for name, fields in (
+            ("oe", ("xbmcm", "winOeMain", "xbmcDialog", "__addon__")),
+            ("oeWindows", ("xbmcDialog", "__addon__")),
+            ("ui_tools", ("ADDON",)),
+            ("system", ("xbmcDialog",)),
+            ("services", ("xbmcDialog",)),
+        ):
+            module = sys.modules.get(name)
+            if module is not None:
+                for attr in fields:
+                    if hasattr(module, attr):
+                        delattr(module, attr)""", 1)
+    service.write_text(code)
+
+
 def install(skins):
+    release_controls(skins.parent.parent / "service.py")
     private_bus(skins.parent / "lib/dbus_utils.py")
     first_run(skins.parent / "lib")
     defer_release_list(skins.parent / "lib/modules/updates.py")
