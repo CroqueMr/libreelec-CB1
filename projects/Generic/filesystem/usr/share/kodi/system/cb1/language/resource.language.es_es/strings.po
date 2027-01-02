@@ -2803,6 +2803,14 @@ msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Referencia"
 
+msgctxt "#44863"
+msgid "Music audio renderer"
+msgstr "Audio para música"
+
+msgctxt "#44864"
+msgid "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."
+msgstr "Omniphony procesa el PCM decodificado. Kodi conserva el passthrough. No afecta al audio de las películas."
+
 msgctxt "#44374"
 msgid "Window borders"
 msgstr "Bordes de ventana"

@@ -58,7 +58,7 @@ struct CGUIDialogSelect : CGUIDialogBoxBase {
   struct { int row{}; int GetSelectedItem() const { return row; } } m_viewControl;
   std::unique_ptr<Items> m_audioCircuits;
   int m_audioFocus{};
-  bool audioAvailable{};
+  bool audioAvailable{}, switchTabs{true};
   int audioRefreshes{};
   void ShowPlaybackAudio(bool show) {
     if (show) {
@@ -86,7 +86,9 @@ struct CGUIDialogSelect : CGUIDialogBoxBase {
   std::function<int()> m_playbackReceipt;
   std::function<bool(Items&)> m_playbackRefresh;
   Property GetProperty(std::string_view key) const {
-    return {key == "CB1.PlaybackModes" || (key == "CB1.SwitchHasAudio" && audioAvailable) || (key == "CB1.SwitchProfiles" && profilesVisible)};
+    return {key == "CB1.PlaybackModes" || (key == "CB1.SwitchTabs" && switchTabs) ||
+            (key == "CB1.SwitchHasAudio" && audioAvailable) ||
+            (key == "CB1.SwitchProfiles" && profilesVisible)};
   }
   void SetProperty(std::string_view key, bool value) {
     assert(key == "CB1.SwitchProfiles");
@@ -133,6 +135,17 @@ int main()
   assert(audio.audioRefreshes == 1 && audio.profilesVisible);
   assert(audio.OnAction({ACTION_MOVE_RIGHT}) && !audio.m_audioCircuits);
   assert(audio.m_viewControl.row == 1 && audio.CanSwitchPlaybackProfiles());
+  CGUIDialogSelect music;
+  music.switchTabs = false;
+  music.audioAvailable = true;
+  music.ShowPlaybackAudio(true);
+  for (int action : {ACTION_MOVE_LEFT, ACTION_MOVE_RIGHT})
+  {
+    assert(!music.OnAction({action}));
+    assert(music.m_audioCircuits && !music.closed);
+  }
+  music.FrameMove();
+  assert(music.audioRefreshes == 1 && !music.profilesVisible);
   CGUIDialogSelect rejected;
   rejected.m_playbackRefresh = [](Items&) { return false; };
   assert(!rejected.OnAction({ACTION_MOVE_RIGHT}));

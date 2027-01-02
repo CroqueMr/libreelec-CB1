@@ -38,7 +38,73 @@ def library_item(row, kind, show=None):
             'watched': row.get('playcount', 0) > 0, 'cover': library_cover(row.get('art') or {})}
 
 
+MUSIC = {'artist': 'Artists', 'album': 'Albums', 'genre': 'Genres', 'song': 'Songs',
+         'recent': 'RecentlyAddedAlbums', 'playlist': 'Playlists'}
+PLAYLISTS = 'special://musicplaylists/'
+
+
+def music_playlists():
+    # Keep paths local. Indices would silently change when a list is renamed.
+    import hashlib
+    _, names = xbmcvfs.listdir(PLAYLISTS)
+    return {hashlib.sha256(name.encode()).hexdigest()[:24]: name for name in sorted(names)
+            if '/' not in name and '\\' not in name and name.lower().endswith(('.m3u', '.m3u8', '.pls'))}
+
+
+def music_library(req):
+    kind, parent, item = req['kind'], req.get('parent'), req.get('item')
+    if req['command'] == 'open':
+        if kind == 'playlist' and isinstance(item, str) and item in (lists := music_playlists()):
+            rpc('Player.Open', item={'file': PLAYLISTS + lists[item]})
+        elif kind in ('album', 'song') and type(item) is int and item > 0:
+            rpc('Player.Open', item={kind + 'id': item})
+        else:
+            raise ValueError('item')
+        return {}
+
+    query, start = req.get('query', ''), req.get('start', 0)
+    if not isinstance(query, str) or len(query) > 120 or type(start) is not int or not 0 <= start <= 100000:
+        raise ValueError('filter')
+    if kind == 'playlist':
+        entries = [{'kind': kind, 'item': key, 'music': True, 'title': Path(name).stem[:160]}
+                   for key, name in music_playlists().items() if query.casefold() in name.casefold()]
+        return {'items': entries[start:start + 24], 'total': len(entries)}
+
+    media = 'album' if kind == 'recent' else kind
+    fields = {'song': ['artist', 'album', 'duration', 'track'], 'album': ['artist', 'year']}
+    args = {'properties': ['thumbnail'] + fields.get(media, []),
+            'limits': {'start': start, 'end': start + 24}}
+    if parent == 'playlist':
+        if kind != 'song' or not isinstance(item, str) or item not in (lists := music_playlists()):
+            raise ValueError('item')
+        data = rpc('Files.GetDirectory', directory=PLAYLISTS + lists[item], media='music', **args)
+        rows = data.get('files', [])
+    else:
+        if parent is not None:
+            if ((parent, kind) not in (('artist', 'album'), ('album', 'song'), ('genre', 'song'))
+                    or type(item) is not int or item <= 0):
+                raise ValueError('parent')
+            args['filter'] = {parent + 'id': item}
+        elif query and kind not in ('genre', 'recent'):
+            field = {'artist': 'artist', 'album': 'album', 'song': 'title'}[kind]
+            args['filter'] = {'field': field, 'operator': 'contains', 'value': query}
+        if kind != 'recent':
+            args['sort'] = {'method': 'track' if parent == 'album' else 'label', 'order': 'ascending'}
+        data = rpc('AudioLibrary.Get' + MUSIC[kind], **args)
+        rows = data.get(media + 's', [])
+    entries = []
+    for row in rows:
+        key = row.get(media + 'id', row.get('id'))
+        entries.append({'kind': media, 'music': True, 'item': key,
+                        'title': row.get('label', '')[:160], 'artist': ', '.join(row.get('artist') or [])[:160],
+                        'album': row.get('album', '')[:160], 'duration': row.get('duration'),
+                        'year': row.get('year'), 'cover': library_cover({'thumb': row.get('thumbnail')})})
+    return {'items': entries, 'total': data.get('limits', {}).get('total', len(entries))}
+
+
 def library(req):
+    if isinstance(req.get('kind'), str) and req['kind'] in MUSIC:
+        return music_library(req)
     kind = req.get('kind')
     if req['command'] == 'library' and kind == 'continue':
         # The two libraries use separate id spaces and separate playback histories.
@@ -151,7 +217,9 @@ def library_cover(art, large=False):
 
 
 def poster():
-    for tag in ('VideoPlayer.Art(poster)', 'VideoPlayer.Cover'):
+    tags = ('MusicPlayer.Cover',) if xbmc.getCondVisibility('Player.HasAudio + !Player.HasVideo') else (
+        'VideoPlayer.Art(poster)', 'VideoPlayer.Cover')
+    for tag in tags:
         url = xbmc.getInfoLabel(tag)
         if not url:
             continue
