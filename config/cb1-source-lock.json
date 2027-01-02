@@ -956,7 +956,7 @@
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/Boreal.xml": "0fa3e5c1d7d15932d2e373d8c8ca379a5932bad2dbc54a63572ecb83bd29cb59",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/Vert.xml": "66feaa277536b695b975e2795babe7f345a52e1a5551382a9fa6823c8cce234f",
     "tests/cb1/test_cb1_welcome.py": "73aa7ea2637b65fe5505ef790424dcc2c25d96efa2dc8c29340b35cfdc29421b",
-    "tests/cb1/test_kodi_abyss.py": "0ae3d97d6f306694eb279606f29ca974709bd97dae168e151fc52d565f53edce",
+    "tests/cb1/test_kodi_abyss.py": "cd116cb8306e352d4d3edbbe4d0730dfe2ad40dce59488e1edaaa8bb3122d30d",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/Altair/cb1-glass.png": "6fd59454a007b221acea80971f49eacd5f395f1e9e0efbdd93f6f0818456ffe6",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/Altair/cb1-switch-panel.png": "18714ef0bc8598cfbe3e4372b4a89cd2d48b32bb9d6bf7cd89ab9790fc109bd6",
     "projects/Generic/filesystem/usr/share/kodi/media/cb1/Boreal/cb1-glass.png": "ab7be5dc8fc8c3d8fd62eb2435bfd05672773f1a642a390a8f53e9583a5c14c4",

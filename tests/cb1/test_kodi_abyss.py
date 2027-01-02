@@ -1318,6 +1318,16 @@ class AbyssTests(unittest.TestCase):
                 self.assertIn("Player.Paused", extra[2].get("condition"))
                 for control in extra:
                     themed.remove(control)
+            if file.stem == "MusicVisualisation":
+                # A non-interactive sibling keeps the sleeve still as the radio drawer closes.
+                controls = themed.find("controls")
+                sleeve, = controls.findall("./control[include='AbyssRecord']")
+                self.assertEqual(sleeve.attrib, {"type": "group"})
+                self.assertEqual([(child.tag, child.text) for child in sleeve],
+                                 [("visible", "!MusicPlayer.Content(LiveTV)"), ("include", "AbyssRecord")])
+                self.assertFalse(any(len(child) for child in sleeve))
+                self.assertEqual(len(themed.findall(".//include[.='AbyssRecord']")), 1)
+                controls.remove(sleeve)
             self.assertEqual(list(contract(root)), list(contract(themed)), file.name)
         variants = ET.parse(self.skin / "xml/Includes.xml").findall("./include[@name]")
         checked = 0
