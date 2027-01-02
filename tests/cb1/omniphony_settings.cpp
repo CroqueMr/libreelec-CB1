@@ -78,7 +78,12 @@ int main(int argc, char** argv)
     assert(!TUNING::Store(base,n,t));
     auto reread=TUNING::Load(base,n);
     assert(reread.at("revision")==1 && reread.at("controls")==t.at("controls"));
-    if(n==2)continue;
+  }
+  assert(ROOM::SameDevice("ALSA:hdmi:CARD=A,DEV=0,AES3=0x02","ALSA:hdmi:CARD=A,DEV=0,AES3=0x0a"));
+  assert(!ROOM::SameDevice("ALSA:hdmi:CARD=A,DEV=0,AES3=0x02","ALSA:hdmi:CARD=A,DEV=1,AES3=0x0a"));
+  assert(!ROOM::SameDevice("",""));
+  for (int n : {2,3,6,8})
+  {
     auto b=ROOM::Load(base,n);
     b["device"]="ALSA:QA";
     b["filters"]["FL"]="AAAAPw==";

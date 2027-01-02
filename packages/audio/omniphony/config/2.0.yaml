@@ -1,0 +1,19 @@
+# Omniphony 2.0 · Kodi AudioEngine
+# LFE remains non-spatialized.
+name: "Kodi 2.0"
+radius_m: 1
+speakers:
+  - name: "FL"
+    coord_mode: "cartesian"
+    x: -1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0
+  - name: "FR"
+    coord_mode: "cartesian"
+    x: 1.0
+    y: 1.0
+    z: 0.0
+    spatialize: true
+    delay_ms: 0

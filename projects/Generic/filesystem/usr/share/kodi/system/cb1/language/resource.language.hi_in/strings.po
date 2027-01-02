@@ -2098,3 +2098,11 @@ msgstr "Omniphony Monitor · केवल विज़ुअलाइज़े�
 msgctxt "#44862"
 msgid "Reference mix"
 msgstr "संदर्भ मिक्स"
+
+msgctxt "#44863"
+msgid "Music audio renderer"
+msgstr "Music audio renderer"
+
+msgctxt "#44864"
+msgid "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."
+msgstr "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."

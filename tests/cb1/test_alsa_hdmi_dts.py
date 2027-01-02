@@ -116,6 +116,7 @@ struct CAESinkFactory {
 struct Sink { std::string m_sinkName; AEDeviceInfoList m_deviceInfoList; };
 struct CActiveAESink {
   std::vector<Sink> m_sinkInfoList;
+  bool SupportsMusicSubwoofer(const std::string& device, unsigned int rate) const @LFE@
   bool SupportsFormat(const std::string& device, AEAudioFormat& format) @SUPPORTS_FORMAT@
 };
 
@@ -160,6 +161,24 @@ int main()
       0x4c, 0x2d, 0x46, 0x73, 'Q', 'C', 'Q', '9', '5', 'S',
       0x0d, 0x57, 0x07, 0x09, 0x07, 0x07, 0x15, 0x07, 0x50,
       0x57, 0x07, 0x01, 0x67, 0x54, 0x07};
+  // LG-style stereo LPCM plus multichannel compressed formats. The speaker
+  // allocation alone must never authorize redirecting bass away from L/R.
+  auto acceptsLfe = [&](unsigned rate) {
+    CActiveAESink sink{{{"ALSA", {}}}};
+    CAEDeviceInfo info;
+    info.m_deviceType=AE_DEVTYPE_HDMI;
+    info.m_deviceName="hdmi:CARD=PCH,DEV=0";
+    CAEELDParser::Parse(eld,sizeof(eld),info);
+    sink.m_sinkInfoList.front().m_deviceInfoList.push_back(info);
+    return sink.SupportsMusicSubwoofer(info.m_deviceName,rate);
+  };
+  eld[26]=0x09;
+  assert(!acceptsLfe(48000));
+  eld[26]=0x0d;
+  assert(acceptsLfe(48000) && acceptsLfe(96000) && !acceptsLfe(88200));
+  eld[7]=0x0d;
+  assert(!acceptsLfe(48000));
+  eld[7]=0x0f;
   Check(eld, sizeof(eld), false, false);
   eld[4] = 0x86; // reserved CTA revision with a plausible SAD list
   Check(eld, sizeof(eld), true, true);
@@ -199,6 +218,7 @@ int main()
             '@DEVICE_TYPE@': body(alsa, 'AEDeviceType CAESinkALSA::AEDeviceTypeFromName('),
             '@ELD_DECLARATION@': header[get_eld_start:get_eld_end],
             '@ENUMERATE@': alsa[enumerate_start:enumerate_end],
+            '@LFE@': body(sink, 'bool CActiveAESink::SupportsMusicSubwoofer('),
             '@SUPPORTS_FORMAT@': body(sink, 'bool CActiveAESink::SupportsFormat('),
         }.items():
             program = program.replace(marker, text)

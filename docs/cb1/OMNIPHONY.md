@@ -8,10 +8,36 @@ This is an experimental, opt-in audio path for Generic x86-64 GBM. The upstream 
 2. Open Player Info → Signal Analyzer → Omniphony. OK expands the audio view. Back collapses it, then returns to Player Info. Object count means audible objects in the current rendered block. The projections are indicative. They do not measure the acoustic field in the room.
 3. In CB1 Studio use Audio → Omniphony independently of the picture profiles. The movie and default buttons have different scopes. The rendering tab includes advanced settings. Diagnostics are also available in the shared Kodi log. The System page reads the renderer version from the loaded library alongside both NScale versions.
 4. For a personal SOFA file, place headphones.sofa or room.sofa in special://profile/omniphony/ before selecting it. A BRIR includes its own room. Personal sets need separate listening tests.
-5. For measurements, stop playback, select a matching 5.1 or 7.1 PCM output and set a safe listening volume before starting. Reset manual delays, gains and bass management first. Select a 48 kHz microphone and input channel under Room correction. Optionally install microphone.txt in the same profile directory. Check the device, volume and layout again at confirmation. Source level alone cannot guarantee a safe sound pressure level.
+5. For measurements, stop playback, select a matching 2.0, 2.1, 5.1 or 7.1 PCM output and set a safe listening volume before starting. Reset manual delays, gains and bass management first. Select a 48 kHz microphone and input channel under Room correction. Optionally install microphone.txt in the same profile directory. Check the device, volume and layout again at confirmation. Source level alone cannot guarantee a safe sound pressure level.
 6. Stay on the measurement screen. Stop in Kodi, a playback request, a change of device, an audio discontinuity or an expired control session interrupts the trial. A stereo idle GUI can be accepted before confirmation. AudioEngine must actually negotiate the expected multichannel PCM endpoint before any sweep. The first release of this workflow covers a single position. The subwoofer is measured separately. Automatic alignment and FIR design exclude the LFE.
 7. Review the proposed gains, delays and predicted response. Only explicit Apply saves a bank for the next speaker stream. Stop playback to restore the previous correction in the same session within 15 minutes. A Kodi restart or a different login loses the temporary undo. Export important filters before editing. A measured input and the predicted result are different from a second acoustic measurement.
 8. The live analyzer aligns block telemetry to accepted audio and the reported sink queue. A 10 ms bucket retains peaks and sample-weighted RMS. Normal movie playback follows the sink until the final buffered frames have been presented, when the player is still active. External HDMI, receiver and display latency are unknown. This is a monitor of the render path, not acoustic feedback. A missing or incompatible library falls back to native Kodi. Select Kodi explicitly before removing the package if the previous selection should not return after reinstall.
+
+## Music
+
+Kodi keeps its original music path until you choose a different **Music audio renderer**
+in **Settings → System → Audio**. The movie default is independent. With playback
+stopped, choose **Music** under **Audio rendering** in CB1 Studio. During playback
+Quick Switch changes the current PAPlayer session. Use the separate default action
+to keep the choice. CB1 Remote includes a music library and queue controls.
+
+PAPlayer owns decoding, ReplayGain, fades and the playlist clock. The renderer
+processes decoded PCM before interface sounds. It cannot recover encoded objects
+from PCM. Passthrough stays with Kodi. Speakers use correction for the negotiated
+layout and output device. Headphones bypass speaker filters.
+
+For a gapless album, turn off crossfade. Tracks with compatible output formats
+share one running renderer. A change of sample rate or layout can reopen HDMI.
+**Best match** lets Kodi follow supported source rates. **Optimized** may keep a
+compatible rate. Check the source and output rates separately in CB1 Studio.
+A displayed rate or container depth cannot establish bit-perfect playback.
+
+For a receiver that handles its own bass management, choose **2.0**. Choose **2.1**
+only for a discrete LFE output. On HDMI, stereo bass redirection requires both an
+LFE allocation and a multichannel LPCM descriptor for the rate. Stereo sources
+use an 80 Hz fourth-order Linkwitz–Riley crossover. A discrete LFE input bypasses
+the split. Automatic alignment excludes the subwoofer. Check the crossover and
+subwoofer level on the actual system.
 
 ## Omniphony Monitor
 

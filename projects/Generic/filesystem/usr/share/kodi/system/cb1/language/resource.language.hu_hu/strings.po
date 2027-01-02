@@ -2835,6 +2835,14 @@ msgctxt "#44862"
 msgid "Reference mix"
 msgstr "Referenciamix"
 
+msgctxt "#44863"
+msgid "Music audio renderer"
+msgstr "Zenelejátszás hangfeldolgozása"
+
+msgctxt "#44864"
+msgid "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."
+msgstr "Az Omniphony a dekódolt PCM-et dolgozza fel. A hangtovábbítást a Kodi kezeli. A filmek hangját ez nem érinti."
+
 msgctxt "#44374"
 msgid "Window borders"
 msgstr "Ablakkeretek"
