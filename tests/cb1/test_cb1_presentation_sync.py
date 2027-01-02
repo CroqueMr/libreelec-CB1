@@ -70,6 +70,8 @@ struct CWinSystemGbmGLESContext:Window {
  bool GeneratedSegmentClock(){return segment;}
  bool CB1AsyncPlayback(){return async;}
  bool HasPendingCB1VideoPresentation() const {return pending;}
+ bool hdr10Gui=false;
+ bool HasHDR10ConversionGUI() const {return hdr10Gui;}
  bool CB1AdaptiveScanout(){return adaptive;}
  std::optional<double> CB1PresentationAge(){return age;}
  std::optional<std::pair<double,uint64_t>> CB1PresentedPicture(){return presented;}
@@ -221,9 +223,9 @@ class CB1PresentationSyncTests(unittest.TestCase):
  // At 23.976 Hz the blocking playlist page just drained the one-ahead queue.
  // Test the main source: the first discard becomes a blend slot without
  // incrementing the skip counter.
- enum Case { Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Forced,
+ enum Case { Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Hdr10Gui, ExpiredGui, Forced,
              NoSamples, Playlist, Uneven, Paused, CpuReserve, TwoPeriods, LongerLatency };
- for (Case c : {Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Forced,
+ for (Case c : {Steady, Pending, Startup, Generated, OtherRate, Seek, Late, Hdr10Gui, ExpiredGui, Forced,
                 NoSamples, Playlist, Uneven, Paused, CpuReserve, TwoPeriods, LongerLatency}) {
    window={}; window.async=false; window.gfx.refresh=24000./1001;
    const double period=1e6/window.gfx.refresh;
@@ -248,6 +250,14 @@ class CB1PresentationSyncTests(unittest.TestCase):
      case OtherRate: r.m_fps=25; break;
      case Seek: r.m_Queue[0].pts-=period; break;
      case Late: r.m_dvdClock.now+=period; break;
+     case Hdr10Gui:
+       window.hdr10Gui=true;
+       r.m_dvdClock.now+=period;
+       break;
+     case ExpiredGui:
+       window.hdr10Gui=true;
+       r.m_dvdClock.now=r.m_Queue[1].pts+period+1;
+       break;
      case Forced: r.m_forceNext=true; break;
      case NoSamples: r.m_clockSync.m_cb1Latency.Reset(); break;
      case Playlist:
@@ -268,6 +278,11 @@ class CB1PresentationSyncTests(unittest.TestCase):
      continue;
    }
    if (c==LongerLatency) assert(std::abs(r.m_presentpts-30113411+2*period)<1);
+   if (c==Hdr10Gui) {
+     assert(r.m_presentsource==1 && r.m_queued.front()==2);
+     assert(std::abs(r.m_presentpts-30071700+period)<1);
+     continue;
+   }
    if (c!=Steady && c!=Playlist) { assert(r.m_presentsource==2); continue; }
    assert(r.m_presentsource==1 && r.m_presentpts>r.m_Queue[0].pts-31000);
    assert(r.m_presentsourcePast==-1 && r.m_queued.front()==2);
