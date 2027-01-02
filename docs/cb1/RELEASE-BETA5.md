@@ -28,6 +28,6 @@ Changes from the MVC-corrected [Beta4](RELEASE-BETA4.md).
 - HDR10 reports on some older Intel HDMI configurations remain under investigation.
 - Heavy conversions and visible menus may exceed low-power GPU capacity.
 - Adaptive HDR Mapping still requires visual qualification across more content.
-- Dedicated NVIDIA GPUs remain experimental.
+- Dedicated NVIDIA GPUs use the driver included in the build.
 
 See [hardware](HARDWARE.md), [processing](PROCESSING.md) and [licensing/credits](LICENSING.md).

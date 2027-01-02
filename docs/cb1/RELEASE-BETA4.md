@@ -50,7 +50,7 @@ current build. [Current RC3 release notes](RELEASE.md).
 - Screenshots are unavailable in Dolby Vision Master Reference.
 - Heavy conversions and visible menus can still exceed N100 rendering capacity, particularly at 60 FPS.
 - Adaptive rendering remains subject to visual refinement.
-- Dedicated AMD Radeon RX 5000/6000/7000 and NVIDIA GeForce GTX 16 / RTX 20/30/40/50 support is experimental.
+- This beta adds support for NVIDIA GeForce GTX 16 and RTX 20/30/40/50. Dedicated AMD Radeon RX 5000/6000/7000 support is experimental.
 - Repeated timing warnings have been reported on some MVC Blu-ray ISOs; investigation is ongoing.
 
 [Current hardware coverage](HARDWARE.md) · [AMD HDMI 3D setup](3D.md)

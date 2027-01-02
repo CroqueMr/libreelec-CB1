@@ -13,7 +13,7 @@
     "version": "22.0 RC2",
     "revision": "d686683a55d50e576dd282f53fb2bf9914931b38",
     "modified": true,
-    "source_revision": "d13bbff566d0139f62d996ceb26b73fcb98d4459"
+    "source_revision": "869255e59523e622a4304f97e15e61b3cf3dad91"
   },
   "Linux": {
     "version": "7.4",
@@ -89,7 +89,7 @@
   },
   "CB1 Abyss Skin": {
     "version": "1.0.1",
-    "source_revision": "c44dfed4b12b91f83c6c13561d43d5ce45c4edf1",
+    "source_revision": "06810b0e079274a8d6f970f3681d0ac094e91749",
     "modified": true
   }
 }
