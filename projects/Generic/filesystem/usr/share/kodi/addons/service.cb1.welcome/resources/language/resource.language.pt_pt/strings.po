@@ -289,3 +289,7 @@ msgstr "Cartazes verticais"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "As definições da interface estão em"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Não voltar a perguntar após as atualizações"

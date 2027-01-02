@@ -289,3 +289,7 @@ msgstr "Pionowe plakaty"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "Ustawienia interfejsu znajdziesz w"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Nie pytaj ponownie po aktualizacji"

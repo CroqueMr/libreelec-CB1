@@ -130,6 +130,7 @@
       <focusedcolor>FFFFFFFF</focusedcolor>
       <align>center</align>
       <aligny>center</aligny>
+      <onup>14</onup>
       <onleft>13</onleft>
       <onright>13</onright>
       <texturefocus border="15" colordiffuse="FF1C4268">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
@@ -146,8 +147,26 @@
       <focusedcolor>FFFFFFFF</focusedcolor>
       <align>center</align>
       <aligny>center</aligny>
+      <onup>14</onup>
       <onleft>12</onleft>
       <onright>12</onright>
+      <texturefocus border="15" colordiffuse="FF1C4268">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
+      <texturenofocus border="15" colordiffuse="FF152F4B">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+    </control>
+    <control type="button" id="14">
+      <left>1060</left>
+      <top>841</top>
+      <width>740</width>
+      <height>68</height>
+      <font>font12</font>
+      <label>$ADDON[service.cb1.welcome 32074]</label>
+      <textcolor>FFDDE2EB</textcolor>
+      <focusedcolor>FFFFFFFF</focusedcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <ondown>12</ondown>
+      <onleft>12</onleft>
+      <onright>13</onright>
       <texturefocus border="15" colordiffuse="FF1C4268">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
       <texturenofocus border="15" colordiffuse="FF152F4B">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
     </control>

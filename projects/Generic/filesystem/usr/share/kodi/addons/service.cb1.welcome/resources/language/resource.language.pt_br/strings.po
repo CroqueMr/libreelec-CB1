@@ -289,3 +289,7 @@ msgstr "Pôsteres verticais"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "As configurações da interface ficam em"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Não perguntar novamente após atualizações"

@@ -289,3 +289,7 @@ msgstr "Staande posters"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "De instellingen voor de interface staan onder"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Niet meer vragen na updates"

@@ -289,3 +289,7 @@ msgstr "縦長のポスター"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "画面の設定場所"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "更新後に再度確認しない"

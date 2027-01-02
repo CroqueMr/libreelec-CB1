@@ -289,3 +289,7 @@ msgstr "Вертикальные постеры"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "Настройки интерфейса находятся в разделе"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Больше не спрашивать после обновлений"

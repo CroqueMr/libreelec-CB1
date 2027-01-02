@@ -129,12 +129,14 @@ class Choice(xbmcgui.WindowXMLDialog):
         if self.initial == 12:
             current = rpc("Addons.GetAddonDetails", addonid=xbmc.getSkinDir(), properties=["name"]) or {}
             self.setProperty("skinname", current.get("addon", {}).get("name", "")[:80])
+        if self.initial == 80:
+            self.setProperty("tour","1")
         if self.initial in (81, 83):
             self.setProperty("summary", self.summary)
         self.setFocusId(self.initial)
 
     def onClick(self, key):
-        if key in (12, 13, 70, 71, 80, 81, 83):
+        if key in (12, 13, 14, 70, 71, 80, 81, 83):
             self.result = key
             self.close()
 
@@ -232,6 +234,16 @@ def configure_skin(monitor):
 def personalise(monitor):
     editor = "special://skin/resources/skins/Default/1080i/InkConfigure.xml"
     if Path(xbmcvfs.translatePath(editor)).is_file():
+        start = Path(xbmcvfs.translatePath(editor.replace("InkConfigure","InkStart")))
+        if start.is_file():
+            answer = choose("InkStart.xml",80)
+            if answer is None or monitor.abortRequested() or not master() or xbmc.getSkinDir()!=SKIN:
+                return False
+            if answer in (0,80):
+                # Declining keeps the native defaults without storing overrides.
+                return True
+            if answer != 81:
+                return False
         return configure_skin(monitor)
     # The previously shipped skin has only the separate layout and colour dialogs.
     current = palette = settings()
@@ -320,9 +332,10 @@ def run():
         return
     root = Path(xbmcvfs.translatePath("special://masterprofile/")) / "addon_data"
     marker = root / "service.cb1.welcome/seen-3.0"
+    dismissed = marker.with_name("skip-skin-invites")
     pending = marker.with_name("setup")
     access_seen = marker.with_name("seen-access")
-    if (marker.exists() and access_seen.exists()) or not pending.is_file():
+    if ((marker.exists() or dismissed.exists()) and access_seen.exists()) or not pending.is_file():
         return
     try:
         version, step = pending.read_text().split()
@@ -353,12 +366,16 @@ def run():
     if step == "upgrade-access":
         return
     if step == "invite":
+        if dismissed.exists():
+            return
         if xbmc.getSkinDir() == SKIN:
             marker.touch()
             return
         answer = choose("CB1Welcome.xml", 12)
         if answer is None or monitor.abortRequested() or not master():
             return
+        if answer == 14:
+            dismissed.touch()
         if answer != 13:
             marker.touch()
             return

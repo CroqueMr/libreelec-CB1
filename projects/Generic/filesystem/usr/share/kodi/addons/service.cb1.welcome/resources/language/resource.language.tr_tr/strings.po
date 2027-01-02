@@ -289,3 +289,7 @@ msgstr "Dikey afişler"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "Arayüz ayarlarının konumu"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "Güncellemelerden sonra tekrar sorma"

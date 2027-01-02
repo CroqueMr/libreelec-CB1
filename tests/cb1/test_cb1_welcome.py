@@ -282,6 +282,16 @@ class WelcomeTest(unittest.TestCase):
                 Dialog.presses = keys
                 self.assertEqual(self.service["offer_access"](), expected)
 
+    def test_dismissal_survives_future_skin_markers(self):
+        self.choose(14)
+        self.assertTrue(self.marker.with_name("skip-skin-invites").exists())
+        self.marker.unlink()
+        Dialog.last = None
+        self.choose(13)
+        self.assertIsNone(Dialog.last)
+        self.assertEqual(self.kodi.executebuiltin.call_count, 0)
+        self.assertTrue(self.marker.with_name("seen-access").exists())
+
     def test_existing_upgrade_only_offers_access_once(self):
         self.marker.touch()
         self.pending.write_text("CB1-R3.0.0 upgrade-access")
@@ -324,6 +334,20 @@ class WelcomeTest(unittest.TestCase):
             self.choose(13)
             self.assertEqual(Dialog.last.file, "CB1Access.xml")
             Dialog.last.setProperty.assert_called_with("remote", "remote")
+        self.kodi.executebuiltin.assert_not_called()
+
+    def test_first_run_default_does_not_open_or_write_the_editor(self):
+        self.kodi.getSkinDir.return_value = "skin.abyss"
+        g = self.run_once.__globals__
+        for filename in ("InkConfigure.xml","InkStart.xml"):
+            (self.root / filename).touch()
+        self.vfs.translatePath.side_effect = lambda path: str(self.root / path.split("/")[-1])
+        for answer in (None, 0, 80, 81):
+            with patch.dict(g, choose=Mock(return_value=answer), configure_skin=Mock(return_value=True)):
+                result = g["personalise"](self.kodi.Monitor())
+                self.assertEqual(result, answer is not None)
+                g["choose"].assert_called_once_with("InkStart.xml",80)
+                self.assertEqual(g["configure_skin"].call_count, int(answer==81))
         self.kodi.executebuiltin.assert_not_called()
 
     def test_shared_editor_replaces_the_whole_guide(self):
@@ -441,7 +465,10 @@ class WelcomeTest(unittest.TestCase):
     def test_navigation_targets(self):
         xml = ET.parse(WELCOME / "resources/skins/Default/1080i/CB1Welcome.xml")
         buttons = {int(c.get("id")): c for c in xml.findall(".//control[@type='button']")}
-        self.assertEqual(set(buttons), {12, 13})
+        self.assertEqual(set(buttons), {12, 13, 14})
+        never = buttons.pop(14)
+        self.assertEqual(never.findtext("ondown"), "12")
+        self.assertTrue(all(b.findtext("onup") == "14" for b in buttons.values()))
         self.assertEqual(xml.findtext("defaultcontrol"), "12")
         for key, button in buttons.items():
             for direction in ("onleft", "onright"):

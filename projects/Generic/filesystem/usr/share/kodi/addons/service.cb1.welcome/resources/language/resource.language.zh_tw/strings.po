@@ -289,3 +289,7 @@ msgstr "直式海報"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "介面設定位置"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "更新後不再詢問"

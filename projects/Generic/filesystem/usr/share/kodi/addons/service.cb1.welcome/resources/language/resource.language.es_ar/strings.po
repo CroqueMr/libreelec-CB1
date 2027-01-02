@@ -289,3 +289,7 @@ msgstr "Pósteres verticales"
 msgctxt "#32073"
 msgid "Find interface settings under"
 msgstr "Los ajustes de la interfaz están en"
+
+msgctxt "#32074"
+msgid "Don’t ask again after updates"
+msgstr "No volver a preguntar tras las actualizaciones"
