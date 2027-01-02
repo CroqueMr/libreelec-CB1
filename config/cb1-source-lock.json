@@ -627,7 +627,7 @@
     "tests/cb1/test_dtdl_stream_inventory.py": "251c6686094915987206d28729f4995b44472fd242582f5c6b687a9c276522ad",
     "tests/cb1/test_dtm_dv_input.py": "b622f6790b138169c0ba7b67d17a8cd53cb376c4d370dcfb7f9581e68b83c15a",
     "tests/cb1/test_dtm_dv_reference.py": "8284ff9c31fb2748021f427939b510bdcd8de8a9dd72ae2e55817931dd19d46b",
-    "tests/cb1/test_dtm_session.py": "da61d212ecc2c990472687a28c489e34fc8800ba4ed14eeb7c26d59377cb520b",
+    "tests/cb1/test_dtm_session.py": "0cea0d00dcd70c2502756794d8e3339cec22ea877f1d23a6171761621c862a27",
     "tests/cb1/test_dual_carriage.py": "a73948dd463cb72f6ad423bf5ff98c90afb19d3889a24e63d4836c1e1d65bb8c",
     "tests/cb1/test_dual_clock_lifecycle.py": "efb90d0acc60312282214fad3097af9db8ebe8eeb89f29ad415288a06c577809",
     "tests/cb1/test_dual_seek.py": "fe82042757a720778b75f239866bf6c8d98eb410d40b860432e3559c4ef8574e",
