@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 PKG_NAME="omniphony"
-PKG_VERSION="59d8dbce1d094754a09827f9301c8e8e25b5efda"
-PKG_SHA256="e6ad1e8f1e5dc2963d00508d5045603c22c9e2ceac180f2c9b99b5c361d4adbe"
+PKG_VERSION="e7931d2be987264adf18b622c85572c3903342a5"
+PKG_SHA256="2709a05ff0eb45ca8f4b8d6b2222ba8e6009e560fe6201c5021a944bceff38ac"
 PKG_LICENSE="GPL-3.0-or-later"
 PKG_SITE="https://github.com/mgth/Omniphony"
 PKG_URL="https://github.com/CroqueMr/Omniphony/archive/${PKG_VERSION}.tar.gz"
