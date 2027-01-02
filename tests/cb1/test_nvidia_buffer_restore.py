@@ -13,6 +13,7 @@ class NvidiaBufferRestore(unittest.TestCase):
         window = (base / 'WinSystemGbm.cpp').read_text()
         header = (base / 'WinSystemGbm.h').read_text()
         context = (base / 'WinSystemGbmGLESContext.cpp').read_text()
+        selection = (TREE / 'xbmc/cores/VideoPlayer/DVDCodecs/Video/DVOutputSelection.h').read_text()
         surface = (base / 'GBMUtils.cpp').read_text()
         present = body(context, 'void CWinSystemGbmGLESContext::PresentFrame(')
         ordinary = present.split('\n  if (m_dvOrdinaryFrame)\n', 1)[1]
@@ -30,7 +31,9 @@ class NvidiaBufferRestore(unittest.TestCase):
 #include <functional>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <queue>
+#include <string>
 #include "cores/VideoPlayer/CB1ToneCurveRoute.h"
 #include "windowing/gbm/SDROutputGamut.h"
 #include "windowing/gbm/OutputSignal.h"
@@ -74,7 +77,10 @@ struct CDRMAtomic:DRM {
  struct Mode {unsigned hdisplay=3840,vdisplay=2160,flags=0,htotal=4400,vtotal=2250,clock=594000;}mode;
  bool stageOK=true,commitOK=true,active=false;unsigned accepted=0,missing=0;
  int stagedHDR=-1,stagedGuard=-1;
- unsigned rejectAttempt=0;
+ unsigned rejectAttempt=0,activationFailures=0;
+ bool modeRejected=false;
+ unsigned DVActivationFailures()const{return activationFailures;}
+ bool DVActivationModeTestRejected()const{return modeRejected;}
  std::vector<int> attemptedHDR,attemptedGuard;
  gbm_bo* acceptedBuffer=nullptr;
  auto* GetConnector(){return &connector;} auto* GetSelectedMode(){return &mode;}
@@ -127,6 +133,12 @@ struct PlaybackNotification{static void OrdinaryOutputAccepted(bool){}};}
 struct Window {
  bool m_packedHDR10TenBit=false;
  bool m_dvActivating=false;
+ unsigned m_dvAttemptFailures=0,m_expansionDepth=0;
+ std::mutex m_dvCapabilityMutex;
+ std::pair<uint64_t,std::string> m_expansionOutput;
+ std::pair<uint64_t,std::string> SDRBT2020OutputKey()const{return {7,"HDMI-A"};}
+ unsigned HDR10Reference42212Depth()const{return 16;}
+ unsigned HDR10Reference42210Depth()const{return 10;}
  std::shared_ptr<const VideoPicture> m_deferredOrdinaryPicture;
  enum class OrdinaryDraw { Deferred, Awaiting, Attempted, Drawn };
  OrdinaryDraw m_deferredOrdinaryDraw=OrdinaryDraw::Deferred;
@@ -136,7 +148,11 @@ struct Window {
  std::shared_ptr<DRM> m_DRM=std::make_shared<CDRMAtomic>();
  std::shared_ptr<Surface> m_GBM=std::make_shared<Surface>();
  CDVBridgeState m_dvState;bool m_dvStopPending=false,m_sdrConversion=false;
- struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};bool hdr10Reference44412{},hdr10Reference42210{};}m_dvSelection;
+ struct {struct {struct {int gamut=DVBRIDGE_GAMUT_BT709;}sdr;}policy;unsigned hdr10Reference42212{};bool hdr10Reference44412{},hdr10Reference42210{};
+   bool expansion=false;
+   bool ExpandsSDRToHDR10()const{return expansion;}
+   unsigned NextExpansionDepth(unsigned depth12,unsigned depth10)const @NEXT_DEPTH@
+ }m_dvSelection;
  unsigned SDRHDMIOutputFormat(bool)const{return 0;}
  uint64_t NativeSDRHDMIFormatGuard(unsigned format)const{assert(!format);return 0;}
  bool SDRBT2020DeepColorSupported()const{return false;}
@@ -208,7 +224,9 @@ struct Window {
    std::optional<int> m_sdrSignal;
    [[maybe_unused]] bool signalRejected=false;
    struct {int hdr10plus=0,informationGeneration=1;bool hdr10plusAccepted=false,requireHDR10Plus=false;Source identity{};double hdr10plusSourcePts{};unsigned hdr10LinkBits{};}submitted;
+   bool retryExpansion=false;
    @HDR@
+   assert(retryExpansion==(m_expansionDepth!=0));
    return presented;
  }
 };
@@ -240,6 +258,19 @@ int main(){
      for(int metadata:drm->attemptedHDR)
        assert(metadata==(stopping?0:w.m_dvState.capturedHDR));
    }
+ }
+ for(bool expansion:{false,true})for(bool newFailure:{false,true})for(bool rejected:{false,true}){
+   Window w;
+   auto drm=std::static_pointer_cast<CDRMAtomic>(w.m_DRM);
+   w.m_dvActivating=true;
+   w.m_dvSelection.expansion=expansion;
+   drm->commitOK=false;
+   drm->activationFailures=newFailure?1:0;
+   drm->modeRejected=rejected;
+   assert(!w.HDR() && w.m_dvState.captured && !w.m_GBM->m_pendingBuffer);
+   bool retry=expansion && newFailure && rejected;
+   assert(w.m_expansionDepth==(retry?12u:0u));
+   assert((w.m_expansionOutput==w.SDRBT2020OutputKey())==retry);
  }
  for(bool hdr:{false,true})for(bool nvidia:{true,false})for(bool active:{false,true})
  for(bool alternate:{false,true}){
@@ -281,6 +312,7 @@ int main(){
 }
 '''
         for marker, value in {
+            'NEXT_DEPTH': body(selection, 'unsigned NextExpansionDepth('),
             'LOCK': body(surface, 'gbm_bo* CGBMUtils::CGBMDevice::CGBMSurface::LockTransactionalBuffer('),
             'ADOPT': body(surface, 'gbm_bo* CGBMUtils::CGBMDevice::CGBMSurface::AdoptTransactionalBuffer('),
             'COMPLETE': body(surface, 'void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer('),

@@ -81,7 +81,8 @@ bool AcceptsBaseToneCurve(const VideoPicture& picture, const Capabilities& caps)
       (picture.hdrType==StreamHdrType::HDR_TYPE_NONE || picture.hdrType==StreamHdrType::HDR_TYPE_HDR10);
 }
 bool FinishOutputCurveSwitch(uint64_t,uint64_t,bool){return false;}
-struct Selection {DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
+struct Selection {bool ExpandsSDRToHDR10() const { return false; }
+ DVBRIDGE::OutputRoute route=DVBRIDGE::OutputRoute::Vanilla;
  DVBRIDGE::Policy policy;DVBRIDGE::OutputReason reason=DVBRIDGE::OutputReason::None;
  uint64_t lldvEdidGeneration{};unsigned lldvRgbScanoutBits{8},hdr10Reference42212{};bool hdr10Reference44412{},hdr10Reference42210{};
  struct Curve {uint64_t revision;};std::optional<Curve> curve;};
