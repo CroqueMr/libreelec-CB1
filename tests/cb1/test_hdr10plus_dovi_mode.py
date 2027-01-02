@@ -170,6 +170,7 @@ struct Window {
  bool m_aiActive{},m_aiReady{},m_aiFallback{};
  bool m_dvFatalConsumed{};DVBRIDGE::OutputReason m_dvFatalReason=DVBRIDGE::OutputReason::None;
  std::mutex m_dvCapabilityMutex;std::shared_ptr<Context> m_dvContext=std::make_shared<Context>();
+ bool waitingEdid{};bool WaitForCommittedTVLedEdid(auto&&){return waitingEdid;}
  auto GetDVOutputCapabilities(const Picture*,const DVBRIDGE::OutputPreferences&){return caps;}
  uint64_t m_dvFatalPolicy{};
  bool RejectGeneratedDVCurve(const Picture&,const DVBRIDGE::OutputPreferences& preferences,const char*) {

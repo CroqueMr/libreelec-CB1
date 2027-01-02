@@ -191,6 +191,7 @@ struct Window{
  void RecordDVPlaybackFailure(DVBRIDGE::OutputReason reason,auto){if(!m_dvFatalConsumed)m_dvFatalReason=reason;}
  std::shared_ptr<CDVBridgeGLES::Context>m_dvContext=std::make_shared<CDVBridgeGLES::Context>();
  std::shared_ptr<CDVBridgeGLES>m_dvBridge=std::make_shared<CDVBridgeGLES>();
+ bool waitingEdid{};bool WaitForCommittedTVLedEdid(auto&&){return waitingEdid;}
  auto GetDVOutputCapabilities(const VideoPicture*,const DVBRIDGE::Preferences&){return caps;}
  bool PrepareDVOutputFrame(const VideoPicture&){return true;}bool BeginDVBridge(){return true;}
  bool PrepareHDR10AIQueue(const VideoPicture& picture,std::span<const CDVBridgeGLES::Layer> queue,bool end,bool paused,unsigned long presentationDeadline) QUEUE
@@ -206,6 +207,9 @@ int main(){using D=HDR10AISource::Decision;std::vector<CDVBridgeGLES::Layer> que
   assert(w.m_dvFatalReason==DVBRIDGE::OutputReason::ActivationFailed);
   assert(!w.PrepareHDR10AIQueue(picture,queue,false,false,0));
  }
+ // The TV dropped its EDID for a moment: hold the picture, and record no failure.
+ Window away;away.caps.nativeDV=false;away.waitingEdid=true;assert(!away.PrepareHDR10AIQueue(picture,queue,false,false,0));
+ assert(away.m_dvFatalReason==DVBRIDGE::OutputReason::None);
  Window unavailable;unavailable.caps.nativeDV=false;assert(!unavailable.PrepareHDR10AIQueue(picture,queue,false,false,0));
  assert(unavailable.m_dvFatalReason==DVBRIDGE::OutputReason::NoDVTransport);
  Window stereo;stereo.caps.stereoSource=true;assert(stereo.PrepareHDR10AIQueue(picture,queue,false,false,0));
@@ -263,6 +267,8 @@ struct Window{
  DVBRIDGE::Binding m_dvImportBinding;int m_dvImportGeneration=0;
  struct {int generation=0;} m_dvCapabilities;bool m_dvImportUsable=true;
  std::mutex m_dvCapabilityMutex;int m_dvActivationStream=1,m_dvActivationPolicy=3;
+ unsigned m_expansionDepth{};
+ std::pair<uint64_t,std::string> m_expansionOutput;
  bool m_dvNativeFailed=false,m_dvHDR10Failed=false,m_dvSDRFailed=false,m_dvPlayerLedFailed=false;
  DVBRIDGE::OutputReason m_dvActivationReason=DVBRIDGE::OutputReason::None;
  struct{bool Active(int,int,int)const{return true;}}m_masterSafety;

@@ -242,6 +242,7 @@ struct Window {
  int m_state=AE_TOP_ERROR;bool m_extDeferData=false;
  Protocol m_controlPort,m_dataPort;struct {Protocol m_dataPort;} m_sink;
  std::list<CActiveAEStream*> m_streams;
+ std::shared_ptr<int> m_musicDSP=std::make_shared<int>(1);
  std::chrono::milliseconds m_extTimeout{500};
  std::vector<CActiveAESound*> m_sounds;void ResampleSounds(){}void DiscardSound(CActiveAESound*){}
  std::vector<std::unique_ptr<Pool>> m_discardBufferPools;
@@ -278,6 +279,7 @@ int main(){
  w.data(CActiveAEDataProtocol::STREAMSAMPLE,&mn);
  assert(stream->m_processingBuffers->m_inputSamples.back()==&normal && w.m_extTimeout==0ms);
  assert(a.returned==0 && b.returned==0);w.DiscardStream(stream);assert(w.m_streams.empty());
+ assert(!w.m_musicDSP);
  auto* dying=new CActiveAEStream;w.m_streams.push_back(dying);w.m_state=AE_TOP_ERROR;
  CSampleBuffer c,d;MsgStreamSample pc{dying,&c},pd{dying,&d};Message mc{&pc},md{&pd};
  dying->m_processingSamples={&c,&d};dying->m_streamPort->messages={&mc,&md};

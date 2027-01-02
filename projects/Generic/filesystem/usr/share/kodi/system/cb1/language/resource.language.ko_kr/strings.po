@@ -2747,6 +2747,14 @@ msgctxt "#44862"
 msgid "Reference mix"
 msgstr "참조 믹스"
 
+msgctxt "#44863"
+msgid "Music audio renderer"
+msgstr "음악 오디오 처리"
+
+msgctxt "#44864"
+msgid "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."
+msgstr "Omniphony가 디코딩된 PCM을 처리합니다. 패스스루는 Kodi가 담당하며 영화 오디오에는 영향을 주지 않습니다."
+
 msgctxt "#44374"
 msgid "Window borders"
 msgstr "창 테두리"

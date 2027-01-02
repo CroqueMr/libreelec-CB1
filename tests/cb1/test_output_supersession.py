@@ -284,7 +284,7 @@ struct CDVBridgeGLES {
  template<class... T> Binding SelectionIdentity(T...){return {};}
 };
 struct State {bool CapturePlayerLed(...){captured=true;return true;}bool Capture(...){captured=true;return true;}const char* CaptureFailure(){return "none";}void Restored(){captured=false;}bool captured=false; bool Captured()const{return captured;}
- template<class T> bool Stage(T&,bool){return true;}};
+ template<class T> bool Stage(T& drm,bool restore){if (captured && restore) drm.dvOff=true;return true;}};
 struct Mode {int hdisplay=3840,vdisplay=2160;unsigned clock=296703,htotal=4400,vtotal=2250;};
 struct Connector {const char* HDR10Property(unsigned)const{return "DVBRIDGE_HDR10_DEEP_COLOR";}
  unsigned guard=0;bool SupportsProperty(const char*){return true;}std::optional<unsigned>GetPropertyValue(const char*){return guard;}std::optional<unsigned>GetPropertyEnumValue(const char*,const char*){return guard;}};
@@ -298,10 +298,13 @@ struct CDRMAtomic : DRM {
  unsigned failures=0;unsigned DVActivationFailures(){return failures;}void FailDVActivation(int){++failures;}void ResetDVActivation(){failures=0;}void SetCB1TimingPeriod(uint64_t){}bool retryAllowed=true,modeTestRejected=false;bool CanRetryDVActivation(bool){return retryAllowed;}int DVActivationError(){return failures?22:0;}bool DVActivationModeTestRejected(){return modeTestRejected;}
  Plane plane;Plane*GetGuiPlane(){return &plane;}Plane*GetVideoPlane(){return nullptr;}bool FindVideoPlane(unsigned,uint64_t){return true;}bool FindGuiPlane(unsigned,uint64_t){return true;}bool HasQuirk(int){return false;}void SetActive(bool){}bool TestFramebuffer(gbm_bo*){return true;}
  bool activating=false;void SetDVActivationPending(bool pending){activating=pending;} Connector connector;Connector*GetConnector(){return &connector;}bool IsSelectedModeCommitted(){return true;}
+ bool dvOff=false,requireDvOff=false;
  bool recordRecovery=false,rejectNext=false;int guard=-1,metadata=-1;
  std::vector<std::pair<int,int>> recovery;
  bool FlipPageTransactional(void*,bool){
   if(recordRecovery)recovery.emplace_back(guard,metadata);
+  if(requireDvOff && !dvOff) return false;
+  dvOff=false;
   if(rejectNext){rejectNext=false;guard=metadata=-1;return false;}
   if(guard>=0)connector.guard=guard;
   guard=metadata=-1;return true;}
@@ -501,7 +504,8 @@ bool RestoreFailedHDR10Setup();
  bool ConfigureHDR10Conversion(const VideoPicture&);
  bool BeginDVBridge();
  bool m_dvHDR10Failed=false,m_dvSDRFailed=false,m_dvPlayerLedFailed=false;
- unsigned m_dvActivationStream{},m_dvActivationPolicy{};
+ unsigned m_dvActivationStream{},m_dvActivationPolicy{},m_expansionDepth{};
+ std::pair<uint64_t,std::string> m_expansionOutput;
  DVBRIDGE::OutputRoute m_dvRejectedRoute=DVBRIDGE::OutputRoute::Vanilla;
  State m_cb1ConnectorState;
  struct Failures {int Record(...){return 1;}int Count(){return 1;}bool Recovered(...){return false;}}m_dvSetupFailures;
@@ -547,6 +551,24 @@ int main(){
  using Route=DVBRIDGE::OutputRoute;using Mode=DVBRIDGE::OutputMode;
  int failed=0;
  auto check=[&](bool good,const char* label){std::cout<<(good?"PASS ":"FAIL ")<<label<<'\n';failed+=!good;};
+ {
+  Selection a;
+  a.route=Route::HDR10;
+  check(!a.NextExpansionDepth(8,8),"No automatic change to DV reference transport");
+  a.curve.emplace();
+  a.curve->output_hdr10=true;
+  check(a.NextExpansionDepth(8,8)==12 && a.NextExpansionDepth(16,10)==12 &&
+        a.NextExpansionDepth(0,10)==10 && !a.NextExpansionDepth(0,0),"Guarded SDR expansion prefers 12 then 10");
+  a.hdr10Reference42212=8;
+  check(!a.NextExpansionDepth(8,8),"Do not retry identical packed HDMI mode");
+  a.hdr10Reference42212=16;
+  check(a.NextExpansionDepth(16,10)==10,"Distinct native 10-bit fallback");
+  a.hdr10Reference42210=true;
+  check(!a.NextExpansionDepth(16,10),"Bounded expansion fallback");
+  a.hdr10Reference42210=false;
+  a.curve->source_hdr=true;
+  check(!a.NextExpansionDepth(16,10),"No change to authored HDR input");
+ }
  auto setup=[](CWinSystemGbmGLESContext& w){
   w.capabilities.sourceKnown=w.capabilities.isDV=w.capabilities.processingKnown=true;
   w.capabilities.nativeDV=w.capabilities.hdr10=true;
@@ -784,6 +806,8 @@ int main(){
   drm.metadata=42; // Nonzero HDR blob queued by the candidate.
   drm.rejectNext=true;
   check(w.RejectDVOutputSurface()&&w.GetOutputBitDepth()==8,"restore prior drawable");
+  // The rejected HDR commit discarded the queued DV exit, leaving TV-led active.
+  drm.dvOff=false;drm.requireDvOff=true;
   check(!w.RecoverDVActivation()&&w.m_dvRecoveryPending&&w.m_dvActivating&&drm.activating,
         "keep ownership until the clean frame commits");
   check(w.RecoverDVActivation()&&!w.m_dvRecoveryPending,"retry the restore");

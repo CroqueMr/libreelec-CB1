@@ -19,6 +19,7 @@ class StagingTests(unittest.TestCase):
         recipes = {
             "CB1": ("packages/multimedia/cb1-engine", "PKG_VERSION"),
             "Kodi": ("packages/mediacenter/kodi", "CB1_KODI_SOURCE_COMMIT"),
+            "Omniphony": ("packages/audio/omniphony", "PKG_VERSION"),
             "FFmpeg": ("packages/multimedia/ffmpeg", "CB1_FFMPEG_SOURCE_COMMIT"),
             "libplacebo": ("packages/addons/addon-depends/multimedia-tools-depends/libplacebo",
                            "CB1_PLACEBO_SOURCE_COMMIT"),

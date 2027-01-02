@@ -59,6 +59,15 @@ class TVLedEdidRecovery(unittest.TestCase):
                 self.assertIn("player->IsPausedPlayback()", admission)
                 self.assertLess(admission.index("UpdatePause(owner,"), admission.index("PollTVLedEdid()"))
                 self.assertIn("m_dvSelection.route != DVBRIDGE::OutputRoute::NativeDV", admission)
+                # The waiting picture has to see what the returned sink can do.
+                self.assertLess(admission.index('"resumed"'), admission.index("RefreshDVOutputCapabilities();"))
+                # A lost interrupt is looked for even when another poll took this turn of the timer.
+                polling = body(source, f"CTVLedEdidRecovery::Result C{name}::PollTVLedEdid(")
+                self.assertLess(polling.index("TakeProbe("), polling.index("IsTimePast()"))
+                self.assertIn('connector->GetType() == "DP"', polling)
+                # HDR10 and HDR10+ shown as Dolby Vision are admitted here first.
+                queue = body(source, f"bool C{name}::PrepareHDR10AIQueue(")
+                self.assertLess(queue.index("WaitForCommittedTVLedEdid(picture)"), queue.index("GetDVOutputCapabilities(&picture"))
         source = (TREE / "xbmc/windowing/gbm/WinSystemGbm.cpp").read_text()
         refresh = body(source, "bool CWinSystemGbm::RefreshDisplayInfoForVideo(")
         self.assertIn("m_publishedEdidBlob != UINT64_MAX && !publishedBlob", refresh)
@@ -210,4 +219,57 @@ int main(){
             binary = Path(tmp) / 'probe'
             subprocess.run(['c++', '-std=c++20', '-x', 'c++', '-', '-o', str(binary)],
                            input=program, text=True, check=True)
+            subprocess.run([binary], check=True)
+
+    def test_vaapi_timeout_needs_a_fresh_committed_wait(self):
+        src = (TREE / "xbmc/cores/VideoPlayer/DVDCodecs/Video/VAAPI.cpp").read_text()
+        end = src.index('  CLog::Log(LOGERROR,\n            "VAAPI::{} - timed out waiting for output message')
+        wait = src.index('m_inMsgEvent.Wait(2000ms)', src.index('CDecoder::Decode('))
+        start = src.rindex('\n    }\n', 0, wait) + len('\n    }\n')
+        program = r'''
+#include "windowing/gbm/TVLedEdidRecovery.h"
+#include <cassert>
+#include <chrono>
+using namespace std::chrono_literals;
+using Link = KODI::WINDOWING::GBM::CTVLedEdidRecovery;
+constexpr int LOGINFO=0;
+struct CLog { static void Log(int, const char*) {} };
+struct Event {
+  Link link;
+  unsigned pollAt{};
+  bool Wait(std::chrono::milliseconds delay) {
+    assert(delay == 2000ms);
+    if (pollAt) link.Inspect(534, 0, {}, false, pollAt);
+    return false;
+  }
+} m_inMsgEvent;
+bool retry(unsigned pollAt) {
+  m_inMsgEvent.pollAt = pollAt;
+  for (int n=0; n<2; ++n) {
+    if (n) return true;
+    WATCHDOG
+  return false;
+}
+int main() {
+  auto& link = m_inMsgEvent.link;
+  const Link::Owner owner{3,5,7};
+  link.Track(owner,534,30,{1,2},1000);
+  link.FirstPresented(owner,1010);
+  assert(!retry(0));
+  assert(link.Begin(Link::Cause::Committed,owner,1100));
+  assert(retry(3000));
+  assert(retry(5000));
+  assert(!retry(6100));
+  assert(!retry(0));
+  link.Finish();
+  assert(!retry(6500));
+  link.Track({4,5,8},534,30,{1,2},7000);
+  assert(link.Begin(Link::Cause::RejectedTest,{4,5,8},7100));
+  assert(!retry(7600));
+}
+'''.replace('WATCHDOG', src[start:end])
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'watchdog'
+            subprocess.run(['c++', '-std=c++20', '-DHAVE_DVBRIDGE', '-I', str(TREE / 'xbmc'),
+                            '-x', 'c++', '-', '-o', str(binary)], input=program, text=True, check=True)
             subprocess.run([binary], check=True)

@@ -247,6 +247,34 @@ class Companion(unittest.TestCase):
                     remote.library(dict(command='open', kind=kind, item=7, resume=False))
             self.assertEqual(4, call.call_count)
 
+    def test_music_tracks_are_ordered_and_open_by_database_id(self):
+        data = {'songs': [{'songid': 42, 'label': 'Two', 'artist': ['Duo'], 'album': 'One',
+                          'duration': 131, 'file': '/local/path.flac'}], 'limits': {'total': 4}}
+        with patch.object(remote, 'rpc', return_value=data) as rpc:
+            rows = remote.library(dict(command='library', kind='song', parent='album', item=7))
+            self.assertEqual({'albumid': 7}, rpc.call_args.kwargs['filter'])
+            self.assertEqual('track', rpc.call_args.kwargs['sort']['method'])
+            self.assertEqual(4, rows['total'])
+            track = rows['items'][0]
+            self.assertEqual((42, 'Duo', 131), (track['item'], track['artist'], track['duration']))
+            self.assertNotIn('/local', json.dumps(rows))
+            remote.library(dict(command='open', kind='song', item=track['item']))
+            rpc.assert_called_with('Player.Open', item={'songid': 42})
+            for bad in (True, 0, '42', '/local/path.flac'):
+                with self.assertRaises(ValueError):
+                    remote.library(dict(command='open', kind='song', item=bad))
+
+    def test_music_playlists_are_local_and_stable_across_reordering(self):
+        with patch.object(remote.xbmcvfs, 'listdir', return_value=([], ['Set.m3u', 'ignore.txt'])) as ls, \
+                patch.object(remote, 'rpc') as rpc:
+            items = remote.library(dict(command='library', kind='playlist'))['items']
+            self.assertEqual(['Set'], [x['title'] for x in items])
+            ls.return_value = ([], ['Another.m3u', 'Set.m3u'])
+            remote.library(dict(command='open', kind='playlist', item=items[0]['item']))
+            rpc.assert_called_once_with('Player.Open', item={'file': 'special://musicplaylists/Set.m3u'})
+            with self.assertRaises(ValueError):
+                remote.library(dict(command='open', kind='playlist', item='../Set.m3u'))
+
     def test_library_filter_and_open(self):
         replies = [{'result': {'episodes': [{'episodeid': 87, 'title': 'Pilot', 'resume': {'position': 324}}],
                                'limits': {'total': 1}}}, {'result': 'OK'}]

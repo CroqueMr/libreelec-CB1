@@ -52,7 +52,7 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual(source[41370], "ArtCNN C4F16")
         fragments = sorted((ROOT / 'language').glob('resource.language.*/strings.po'))
         self.assertEqual(len(fragments), 74)
-        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656 or 44844 <= i <= 44862}
+        inventory = {i for i in source if i == 20478 or 36922 <= i <= 36937 or (40810 <= i <= 41999 and i != 41229) or i == 42656 or 44844 <= i <= 44864}
         for path in fragments:
             with self.subTest(locale=path.parent.name):
                 content = path.read_text(encoding='utf8')

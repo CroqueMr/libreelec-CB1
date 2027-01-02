@@ -2747,6 +2747,14 @@ msgctxt "#44862"
 msgid "Reference mix"
 msgstr "參考混音"
 
+msgctxt "#44863"
+msgid "Music audio renderer"
+msgstr "音樂音訊處理"
+
+msgctxt "#44864"
+msgid "Choose how Kodi plays music. Omniphony processes decoded PCM. Passthrough stays with Kodi. This setting does not affect movies."
+msgstr "Omniphony 處理解碼後的 PCM，音訊直通仍由 Kodi 負責。此設定不影響電影音訊。"
+
 msgctxt "#44374"
 msgid "Window borders"
 msgstr "視窗邊框"
