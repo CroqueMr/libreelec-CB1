@@ -381,7 +381,7 @@ def run():
             return
         configured = (root / SKIN / "settings.xml").is_file()
         if not activate_skin():
-            xbmcgui.Dialog().ok("CB1 Skins", xbmcaddon.Addon().getLocalizedString(32006))
+            xbmcgui.Dialog().ok("CB1 Abyss", xbmcaddon.Addon().getLocalizedString(32006))
             marker.touch()
             return
         if not ready(monitor):

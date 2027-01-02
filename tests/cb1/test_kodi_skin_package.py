@@ -214,7 +214,7 @@ calculate_stamp > "$ROOT/calculated-hash"
                     fallback = palettes / source.name
                     self.assertFalse(fallback.is_symlink())
                     self.assertEqual(fallback.read_bytes(), source.read_bytes())
-                self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Skins")
+                self.assertEqual(ET.parse(abyss/"addon.xml").getroot().get("name"), "CB1 Abyss")
                 music = ET.parse(abyss/"xml/MusicOSD.xml")
                 sliders = music.findall(".//control[@type='slider'][action='seek']")
                 self.assertEqual(len(sliders), 2)

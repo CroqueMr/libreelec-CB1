@@ -15,8 +15,8 @@ msgid "You can change these options later in Kodi."
 msgstr "設定は後からKodiで変更できます。"
 
 msgctxt "#32002"
-msgid "Use CB1 Skins for films and TV shows."
-msgstr "映画や番組にCB1 Skinsを使用します。"
+msgid "Use CB1 Abyss for films and TV shows."
+msgstr "映画や番組にCB1 Abyssを使用します。"
 
 msgctxt "#32003"
 msgid "Profiles and remote control in a browser."
@@ -31,8 +31,8 @@ msgid "Apply"
 msgstr "適用"
 
 msgctxt "#32006"
-msgid "Kodi couldn’t load CB1 Skins. You can try again in the skin settings."
-msgstr "CB1 Skinsを読み込めませんでした。スキン設定で再試行できます。"
+msgid "Kodi couldn’t load CB1 Abyss. You can try again in the skin settings."
+msgstr "CB1 Abyssを読み込めませんでした。スキン設定で再試行できます。"
 
 msgctxt "#32007"
 msgid "Colour theme"
@@ -131,8 +131,8 @@ msgid "Finish"
 msgstr "完了"
 
 msgctxt "#32034"
-msgid "Switch to CB1 Skins?"
-msgstr "CB1 Skins に切り替えますか？"
+msgid "Switch to CB1 Abyss?"
+msgstr "CB1 Abyss に切り替えますか？"
 
 msgctxt "#32035"
 msgid "Try a new look for Kodi. Your library and playback settings stay the same."
@@ -147,8 +147,8 @@ msgid "Keep my skin"
 msgstr "現在のスキンを使う"
 
 msgctxt "#32038"
-msgid "Use CB1 Skins"
-msgstr "CB1 Skins を使う"
+msgid "Use CB1 Abyss"
+msgstr "CB1 Abyss を使う"
 
 msgctxt "#32039"
 msgid "Home always stays visible."

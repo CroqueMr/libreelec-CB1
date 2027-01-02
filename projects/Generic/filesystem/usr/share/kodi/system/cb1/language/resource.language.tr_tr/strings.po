@@ -2072,8 +2072,8 @@ msgid "CB1 theme"
 msgstr "CB1 teması"
 
 msgctxt "#42753"
-msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
-msgstr "CB1 Skins, oynatma panelleri, CB1 Studio ve kumanda için ortak renkleri seçin."
+msgid "Choose the shared colours for CB1 Abyss, player panels, CB1 Studio and Remote."
+msgstr "CB1 Abyss, oynatma panelleri, CB1 Studio ve kumanda için ortak renkleri seçin."
 
 msgctxt "#44800"
 msgid "Default audio renderer"

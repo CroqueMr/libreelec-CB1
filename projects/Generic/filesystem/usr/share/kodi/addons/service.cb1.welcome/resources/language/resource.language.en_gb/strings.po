@@ -15,7 +15,7 @@ msgid "You can change these options later in Kodi."
 msgstr ""
 
 msgctxt "#32002"
-msgid "Use CB1 Skins for films and TV shows."
+msgid "Use CB1 Abyss for films and TV shows."
 msgstr ""
 
 msgctxt "#32003"
@@ -31,7 +31,7 @@ msgid "Apply"
 msgstr ""
 
 msgctxt "#32006"
-msgid "Kodi couldn’t load CB1 Skins. You can try again in the skin settings."
+msgid "Kodi couldn’t load CB1 Abyss. You can try again in the skin settings."
 msgstr ""
 
 msgctxt "#32007"
@@ -131,7 +131,7 @@ msgid "Finish"
 msgstr ""
 
 msgctxt "#32034"
-msgid "Switch to CB1 Skins?"
+msgid "Switch to CB1 Abyss?"
 msgstr ""
 
 msgctxt "#32035"
@@ -147,7 +147,7 @@ msgid "Keep my skin"
 msgstr ""
 
 msgctxt "#32038"
-msgid "Use CB1 Skins"
+msgid "Use CB1 Abyss"
 msgstr ""
 
 msgctxt "#32039"

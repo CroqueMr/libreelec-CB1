@@ -2276,8 +2276,8 @@ msgid "CB1 theme"
 msgstr "CB1 téma"
 
 msgctxt "#42753"
-msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
-msgstr "A CB1 Skins, a lejátszópanelek, a CB1 Studio és a távirányító közös színeinek beállítása."
+msgid "Choose the shared colours for CB1 Abyss, player panels, CB1 Studio and Remote."
+msgstr "A CB1 Abyss, a lejátszópanelek, a CB1 Studio és a távirányító közös színeinek beállítása."
 
 msgctxt "#44800"
 msgid "Default audio renderer"

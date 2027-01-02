@@ -51,20 +51,12 @@
       <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
       <colordiffuse>37B5CCE5</colordiffuse>
     </control>
-    <control type="image">
+    <control type="textbox">
       <left>120</left>
-      <top>897</top>
-      <width>1680</width>
-      <height>1</height>
-      <texture>special://xbmc/addons/skin.abyss/media/abyss/format.png</texture>
-      <colordiffuse>37B5CCE5</colordiffuse>
-    </control>
-    <control type="label">
-      <left>120</left>
-      <top>349</top>
+      <top>324</top>
       <width>726</width>
-      <height>98</height>
-      <font>font60</font>
+      <height>122</height>
+      <font>font45</font>
       <label>[B]$ADDON[service.cb1.welcome 32034][/B]</label>
       <textcolor>FFF5F7FC</textcolor>
       <align>left</align>
@@ -72,7 +64,7 @@
     </control>
     <control type="textbox">
       <left>120</left>
-      <top>432</top>
+      <top>451</top>
       <width>686</width>
       <height>145</height>
       <font>font12</font>
@@ -168,7 +160,7 @@
       <onleft>12</onleft>
       <onright>13</onright>
       <texturefocus border="15" colordiffuse="FF1C4268">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturefocus>
-      <texturenofocus border="15" colordiffuse="FF152F4B">special://xbmc/addons/skin.abyss/media/abyss/corner.png</texturenofocus>
+      <texturenofocus />
     </control>
   </controls>
 </window>

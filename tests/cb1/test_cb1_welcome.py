@@ -462,6 +462,17 @@ class WelcomeTest(unittest.TestCase):
         base = "http://192.168.10.11:8080/cb1/"
         self.assertEqual(self.service["connection_urls"](), (base, base + "remote/"))
 
+    def test_invite_allows_a_second_line_for_the_localized_skin_name(self):
+        xml = ET.parse(WELCOME / "resources/skins/Default/1080i/CB1Welcome.xml")
+        def field(number):
+            return next(c for c in xml.findall(".//control")
+                        if f"service.cb1.welcome {number}]" in c.findtext("label", ""))
+        title, copy = field(32034), field(32035)
+        self.assertEqual(title.get("type"), "textbox")
+        self.assertGreaterEqual(int(title.findtext("height")), 2 * int(title.findtext("font")[4:]))
+        self.assertLessEqual(int(title.findtext("top")) + int(title.findtext("height")),
+                             int(copy.findtext("top")))
+
     def test_navigation_targets(self):
         xml = ET.parse(WELCOME / "resources/skins/Default/1080i/CB1Welcome.xml")
         buttons = {int(c.get("id")): c for c in xml.findall(".//control[@type='button']")}
