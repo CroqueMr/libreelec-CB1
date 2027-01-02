@@ -17,19 +17,28 @@ class SeekVideoGeneration(unittest.TestCase):
         renderer = tree / "xbmc/cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.cpp"
         window = tree / "xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp"
         render = body(renderer.read_text(), "bool CLinuxRendererGLES::Render(unsigned int")
+        abandon = body(renderer.read_text(), "void CLinuxRendererGLES::AbandonNativeCurveFrame()")
         present = body(window.read_text(), "void CWinSystemGbmGLESContext::PresentFrame(")
         render = render.split("  // obtain current field")[0] + "  return true;\n}"
         present = present.split("  if (auto drm")[0] + "  Commit();\n}"
         code = r"""
 #include <cassert>
 #include <cstdint>
+#include <chrono>
 #include <memory>
 #define HAVE_DVBRIDGE
+namespace KODI::TIME {
+std::chrono::milliseconds waited{};
+void Sleep(std::chrono::milliseconds delay) { waited += delay; }
+}
 struct Graphics {
+  bool abandoned{};
+  void AbandonNativeToneCurveFrame() { abandoned = true; }
   bool fullscreen = true;
   Graphics& GetGfxContext() { return *this; }
   bool IsFullScreenVideo() const { return fullscreen; }
 };
+namespace KODI::WINDOWING::GBM { using CWinSystemGbmGLESContext = Graphics; }
 struct CServiceBroker {
   static Graphics* GetWinSystem() { static Graphics graphics; return &graphics; }
   static CServiceBroker GetDataCacheCore() { return {}; }
@@ -40,7 +49,7 @@ struct Picture {
 };
 struct Window {
  struct { unsigned polls{}; void Poll() { ++polls; } } m_managedStudio;
- bool m_nativeCurveFrameAbandoned{};
+ bool& m_nativeCurveFrameAbandoned = CServiceBroker::GetWinSystem()->abandoned;
   struct Bridge {
     uint64_t generation = 7;
     uint64_t PendingSourceGeneration() const { return generation; }
@@ -56,22 +65,23 @@ struct Window {
   void Present() PRESENT
 };
 struct Renderer {
-  Window& window;
-  void AbandonNativeCurveFrame() { window.m_nativeCurveFrameAbandoned = true; }
+  void AbandonNativeCurveFrame() ABANDON
   struct { std::shared_ptr<Picture> doviSourcePicture; } m_buffers[1];
   bool Render(int index) RENDER
 };
 int main() {
   Window window;
   window.m_dvBridge->generation = 8;
-  Renderer renderer{window};
+  Renderer renderer;
   assert(renderer.Render(0));
+  assert(KODI::TIME::waited.count() == 0);
   auto picture = std::make_shared<Picture>(Picture{{7}});
   renderer.m_buffers[0].doviSourcePicture = picture;
   assert(!renderer.Render(0));
   window.Present();
   assert(window.m_nativeCurveFrameAbandoned && !window.submitted);
   assert(window.m_managedStudio.polls == 1);
+  assert(KODI::TIME::waited.count() == 5);
 
   // The next render pass clears the abandoned-frame flag.
   window.m_nativeCurveFrameAbandoned = false;
@@ -87,6 +97,7 @@ int main() {
 
   window.Present();
   assert(window.submitted == 1);
+  assert(KODI::TIME::waited.count() == 5);
 
   Window old;
   old.Present();
@@ -103,7 +114,7 @@ int main() {
     assert(!current.discarded && current.submitted == 1);
   }
 }
-""".replace("RENDER", render).replace("PRESENT", present)
+""".replace("RENDER", render).replace("PRESENT", present).replace("ABANDON", abandon)
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary)
             (path / "test.cpp").write_text(code)

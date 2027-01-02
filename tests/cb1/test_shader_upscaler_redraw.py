@@ -28,7 +28,20 @@ int main()
   assert(mislabeled.Keep(2, 50, 50));
   assert(mislabeled.Keep(2, 50, 50));
   assert(mislabeled.Keep(3, 50, 50));
-  assert(!mislabeled.Keep(4, 50, 50));
+  // One picture shown once is a missed refresh, not a new cadence.
+  assert(mislabeled.Keep(4, 50, 50));
+  assert(mislabeled.Keep(4, 50, 50));
+  for (unsigned id = 5; id < 13; ++id)
+    assert(mislabeled.Keep(id, 50, 50));
+  assert(!mislabeled.Keep(13, 50, 50));
+  assert(!mislabeled.Keep(14, 50, 50));
+  // 2-1-2-2-1 refreshes, as after a missed one: every picture stays kept.
+  UpscalerRepeat uneven;
+  uneven.Keep(1, 59.94f, 59.94f);
+  uneven.Keep(1, 59.94f, 59.94f);
+  for (unsigned id = 2; id < 60; ++id)
+    for (unsigned n = 0; n < (id % 3 ? 2 : 1); ++n)
+      assert(uneven.Keep(id, 59.94f, 59.94f));
   UpscalerRepeat fast;
   for (unsigned id = 1; id < 241; ++id)
     assert(!fast.Keep(id, id < 120 ? 50 : 60, id < 120 ? 50 : 60));

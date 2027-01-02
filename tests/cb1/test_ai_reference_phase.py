@@ -26,6 +26,7 @@ class AIReferencePhaseTests(unittest.TestCase):
 constexpr double DVD_NOPTS_VALUE=-1e20, DVD_TIME_BASE=1e6;
 constexpr int PRESENT_READY=0,PRESENT_IDLE=1,PRESENT_FLIP=2;
 constexpr int PRESENT_METHOD_SINGLE=0,FS_NONE=0,LOGERROR=0,LOGDEBUG=0,LOGAVTIMING=0;
+enum ERENDERFEATURE { RENDERFEATURE_FRAME_BLENDING = 1 };
 struct CLog {template<class...T> static void Log(T...){} template<class...T> static void LogFC(T...){} };
 PRESENTATION
 namespace DVBRIDGE {
@@ -51,6 +52,7 @@ struct CWinSystemGbmGLESContext:Window {
  bool async=true;std::optional<double> age=8387.119;
  bool CB1AsyncPlayback(){return async;}
  bool HasPendingCB1VideoPresentation() const {return false;}
+ bool HasHDR10ConversionGUI() const {return false;}
  bool CB1AdaptiveScanout(){return false;}
  std::optional<double> CB1PresentationAge(){return age;}
  std::optional<std::pair<double,uint64_t>> CB1PresentedPicture(){return std::nullopt;}
@@ -58,8 +60,9 @@ struct CWinSystemGbmGLESContext:Window {
 }
 inline KODI::WINDOWING::GBM::CWinSystemGbmGLESContext window;
 struct CServiceBroker {static Window* GetWinSystem(){return &window;}};
-struct Renderer {bool lookahead=true;bool HDR10AILookahead(){return lookahead;}
- bool VideoBypassesFramebuffer(){return false;}};
+struct Renderer {bool lookahead=true,blending=false;bool HDR10AILookahead(){return lookahead;}
+ bool VideoBypassesFramebuffer(){return false;}
+ bool Supports(ERENDERFEATURE f) const {return f==RENDERFEATURE_FRAME_BLENDING && blending;}};
 struct Port {void UpdateRenderBuffers(size_t,size_t,size_t){} void UpdateVideoRender(bool){}};
 struct Event {void notifyAll(){}};
 struct CRenderManager {
@@ -71,13 +74,13 @@ struct CRenderManager {
  Renderer renderer;Renderer* m_pRenderer=&renderer;
  Port port;Port* m_playerPort=&port;
  Clock m_dvdClock;
- struct Sync {bool m_enabled=true,m_cb1Phase=true;double m_error=0,m_syncOffset=837.2486989247425;int m_errCount=31;
+ struct Sync {bool m_enabled=true,m_cb1Phase=true,m_hasOffset=false;double m_error=0,m_syncOffset=837.2486989247425;int m_errCount=31;
   DVBRIDGE::PresentationLatency m_cb1Latency;bool m_cb1LatencyActive=false;} m_clockSync;
  struct Picture {double pts=0,duration=33333.333;int presentmethod=0,presentfield=0;} m_Queue[8];
  std::deque<int> m_queued{2,3},m_discard,m_free;
  bool m_aiQueueReady=true,m_showVideo=true,m_aiFullscreenRequested=false,m_aiGuiReady=true;
  bool m_aiSwitchPriming=false;
- double m_aiStartPts=1000,m_displayLatency=50000,m_presentpts=0,m_fps=30;
+ double m_aiStartPts=1000,m_displayLatency=50000,m_frameLatencyAdjustment=0,m_presentpts=0,m_fps=30;
  int m_presentsource=1,m_presentsourcePast=-1,m_presentstep=PRESENT_READY,m_lateframes=0;
  bool m_presentedOverlaysValid=false;
  std::atomic<int> m_QueueSkip{0};

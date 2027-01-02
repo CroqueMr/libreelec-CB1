@@ -14,6 +14,7 @@ class NativeDisplayLatencyTests(unittest.TestCase):
         clock = body(source, 'bool CWinSystemGbmGLESContext::GeneratedSegmentClock() const')
         first = body(source, 'bool CWinSystemGbmGLESContext::GeneratedFirstDraw() const')
         header = (TREE / 'xbmc/windowing/gbm/WinSystemGbmGLESContext.h').read_text()
+        gui = body(header, 'bool HasHDR10ConversionGUI() const')
         queued = body(header, 'bool GeneratedPageQueued() const')
         program = r'''
 #include <algorithm>
@@ -52,6 +53,9 @@ struct CWinSystemGbmGLESContext:CWinSystemGbmEGLContext {
  std::optional<Page> m_generatedPage;
  std::optional<DVBRIDGE::Owner> m_generatedOwner;
  struct Selection {struct Policy{int mode=DVBRIDGE_MODE_STANDARD;}policy;}m_dvSelection;
+ bool m_guiCacheValid=false;
+ unsigned m_guiCachedElementCount=0, m_dvSubtitleDraws=0;
+ bool HasHDR10ConversionGUI() const HDR_GUI
  bool CB1AsyncPlayback(){return active;}
  bool CB1AsyncAvailable() const {return available;}
  bool GeneratedSegmentClock() const CLOCK
@@ -118,6 +122,20 @@ int main(){
    transition.m_dvSelection.policy.mode=mode;
    assert(transition.GetDisplayLatency()==50);
  }
+ CWinSystemGbmGLESContext hdr;
+ hdr.active=false;
+ hdr.m_hdrConversion=true;
+ hdr.m_dvSelection.policy.mode=DVBRIDGE_MODE_HDR10_BASIC;
+ assert(hdr.GetDisplayLatency()==50);
+ hdr.m_guiCachedElementCount=2;
+ assert(!hdr.HasHDR10ConversionGUI());
+ hdr.m_guiCacheValid=true;
+ hdr.m_dvSubtitleDraws=2;
+ assert(!hdr.HasHDR10ConversionGUI());
+ hdr.m_dvSubtitleDraws=1;
+ assert(hdr.HasHDR10ConversionGUI());
+ hdr.m_dvSelection.policy.mode=DVBRIDGE_MODE_HDR10_EXPERT;
+ assert(!hdr.HasHDR10ConversionGUI() && hdr.GetDisplayLatency()==-1);
  // Stopped, disabled, advanced/conversion and unavailable paths keep native fallback.
  for(int scenario=0;scenario<8;++scenario){
    CWinSystemGbmGLESContext other;other.active=false;
@@ -132,7 +150,7 @@ int main(){
    assert(other.GetDisplayLatency()==-1);
  }
 }
-'''.replace('FUNCTION', function).replace('CLOCK', clock).replace('QUEUED', queued).replace('FIRST', first)
+'''.replace('FUNCTION', function).replace('CLOCK', clock).replace('QUEUED', queued).replace('FIRST', first).replace('HDR_GUI', gui)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'test.cpp').write_text(program)
