@@ -16,8 +16,8 @@ PKG_LONGDESC="A free and open source cross-platform media player."
 PKG_BUILD_FLAGS="+speed"
 
 CB1_KODI_SOURCE_REPOSITORY="https://github.com/CroqueMr/xbmc"
-CB1_KODI_SOURCE_COMMIT="567589c82e9059c05dbd44a32714fd23adaf022d"
-CB1_KODI_SOURCE_SHA256="723e83bc8151ae351cd8fc3bc78a474b0ca60fbc96a535b6fe3cc0c7f5515a04"
+CB1_KODI_SOURCE_COMMIT="692dc56a0c2a15b40b1ad267aa94db1b7849840c"
+CB1_KODI_SOURCE_SHA256="e48c3fd6074faf822be090f659b90f33d7dc220912c3fb5252e10b22bfb9f280"
 
 if [ "${PROJECT}" = "Generic" ] && [ "${TARGET_ARCH}" = "x86_64" ] && [ "${DISPLAYSERVER}" = "no" ]; then
   PKG_NEED_UNPACK+=" ${PROJECT_DIR}/Generic/splash/splash-1080.png"

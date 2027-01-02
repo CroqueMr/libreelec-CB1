@@ -353,7 +353,9 @@ struct Window{
  int m_nWidth=3840,m_nHeight=2160,m_videoSourceSideData=1;
  bool m_sdrConversion=false,m_sdrBT2020Rejected=false,m_dvActivating=false,m_dvSuperseded=false;
  bool m_convertedSDRYuv422=false;
- struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;unsigned hdr10Reference42212=0;bool hdr10Reference44412{};}m_dvSelection;
+ struct{struct{struct{int gamut=0;}sdr;}policy;bool curve=false;unsigned hdr10Reference42212=0;bool hdr10Reference44412{};
+   bool ExpandsSDRToHDR10()const{return false;}
+ }m_dvSelection;
  unsigned SDRHDMIOutputFormat(bool)const{assert(m_sdrConversion);return 0;}
  uint64_t NativeSDRHDMIFormatGuard(unsigned format)const{assert(!format);return 0;}
  bool RejectSDRHDMIFormat(unsigned){assert(false);return false;}
