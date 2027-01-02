@@ -2072,8 +2072,8 @@ msgid "CB1 theme"
 msgstr "CB1 主題"
 
 msgctxt "#42753"
-msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
-msgstr "選擇 CB1 Skins、播放面板、CB1 Studio 和遙控器的共用配色。"
+msgid "Choose the shared colours for CB1 Abyss, player panels, CB1 Studio and Remote."
+msgstr "選擇 CB1 Abyss、播放面板、CB1 Studio 和遙控器的共用配色。"
 
 msgctxt "#44800"
 msgid "Default audio renderer"

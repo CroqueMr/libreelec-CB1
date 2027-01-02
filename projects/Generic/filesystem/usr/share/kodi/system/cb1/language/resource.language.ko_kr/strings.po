@@ -2072,8 +2072,8 @@ msgid "CB1 theme"
 msgstr "CB1 테마"
 
 msgctxt "#42753"
-msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
-msgstr "CB1 Skins, 재생 패널, CB1 Studio, 리모컨에 적용할 공통 색상을 선택합니다."
+msgid "Choose the shared colours for CB1 Abyss, player panels, CB1 Studio and Remote."
+msgstr "CB1 Abyss, 재생 패널, CB1 Studio, 리모컨에 적용할 공통 색상을 선택합니다."
 
 msgctxt "#44800"
 msgid "Default audio renderer"

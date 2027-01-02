@@ -42,7 +42,8 @@ def prepare(storage, share):
     data = storage / ".kodi/userdata"
     state = data / "addon_data/service.cb1.welcome"
     pending = state / "setup"
-    if (((state / "seen-3.0").exists() and (state / "seen-access").exists()) or (storage / ".kodi.FAILED").exists()
+    invited = (state / "seen-3.0").exists() or (state / "skip-skin-invites").exists()
+    if ((invited and (state / "seen-access").exists()) or (storage / ".kodi.FAILED").exists()
             or not (share / "kodi/addons/skin.abyss/xml/Home.xml").is_file()):
         return
     current = build_id(share)
@@ -66,7 +67,7 @@ def prepare(storage, share):
         seed.replace(settings)
         page = "tools"
     elif settings.is_file() and upgrade(storage, current):
-        page = "upgrade-access" if (state / "seen-3.0").exists() else "invite"
+        page = "upgrade-access" if invited else "invite"
     else:
         return
     state.mkdir(parents=True, exist_ok=True)

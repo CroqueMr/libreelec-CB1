@@ -622,10 +622,17 @@ class AbyssTests(unittest.TestCase):
         self.assertEqual(8 + self.genres["SLOTS"], len(lists))
         for row in lists:
             self.assertEqual("1", row.findtext("focusposition"))
-            self.assertIsNotNone(row.find("content"))
             index = int(row.get("id")) - 5108
-            if index >= 0:
-                provider = row.find("content")
+            if index < 0:
+                self.assertIsNotNone(row.find("content"))
+            else:
+                check = f"String.IsEqual(Skin.String(Abyss.UserGenre{index}),1)"
+                self.assertEqual(f"AbyssHandGenre{index}", row.findtext(f"include[@condition='{check}']"))
+                self.assertEqual(f"AbyssAutoGenre{index}", row.findtext(f"include[@condition='!{check}']"))
+                hand = includes.find(f"include[@name='AbyssHandGenre{index}']/content")
+                self.assertNotIn("sortby",hand.attrib)
+                provider = includes.find(f"include[@name='AbyssAutoGenre{index}']/content")
+                self.assertEqual(hand.text,provider.text)
                 self.assertEqual(f"$INFO[Window(Home).Property(Abyss.Genre{index}Path)]", provider.text)
                 self.assertEqual(("dateadded", "descending", "0", "never"),
                                  tuple(provider.get(k) for k in ("sortby", "sortorder", "limit", "browse")))
@@ -690,17 +697,17 @@ class AbyssTests(unittest.TestCase):
         self.assertIsNotNone(home.find("onload[.='ClearProperty(Abyss.QuickHome,home)']"))
         self.assertIsNotNone(home.find("onunload[.='ClearProperty(Abyss.Entry,home)']"))
         row = includes.find(".//control[@id='5100']")
-        for count in (5, 6, 7):
+        for count in (5, 6, 17, 7, 8):
             spec = row.find(f"include[@content='AbyssList{count}']/param")
             self.assertEqual(spec.get("value"), "5100")
             layout = includes.find(f"include[@name='AbyssArtwork{count}']")
             for kind in ("itemlayout", "focusedlayout"):
                 param = layout.find(f"{kind}//include[@content='AbyssTileEntry{count}']/param")
                 self.assertEqual(param.get("value"), "$PARAM[rail]")
-        for slot in range(7):
+        for slot in range(10):
             position = includes.findtext(f".//control[@id='5100{slot}']/label")
             self.assertEqual(position, f"$INFO[Container(5100).ListItemPosition({slot}).CurrentItem]")
-        for count in (5, 6, 7):
+        for count in (5, 6, 17, 7, 8):
             tiles = includes.find(f"include[@name='AbyssTileEntry{count}']")
             for mode, end in (("full", 692), ("tab", 230)):
                 delays = []
@@ -712,7 +719,7 @@ class AbyssTests(unittest.TestCase):
                     delays.append(int(slide.get("delay")))
                     self.assertIn(f"ListItem.CurrentItem,Control.GetLabel($PARAM[rail]{len(delays)})", anim.get("condition"))
                 self.assertEqual(sorted(set(delays)), delays)
-                self.assertEqual(len(delays), count)
+                self.assertEqual(len(delays), 7 if count == 17 else count)
                 self.assertEqual(delays[-1] + int(slide.get("time")), end)
         drops = home.findall(".//effect[@type='slide'][@start='0,-78']/..")
         self.assertTrue(drops)
@@ -725,7 +732,7 @@ class AbyssTests(unittest.TestCase):
 
     def test_home_tile_titles_keep_their_weight_when_focus_moves(self):
         xml = ET.parse(self.skin / "xml/Includes.xml")
-        for count in (5, 6, 7):
+        for count in (5, 6, 17, 7, 8):
             row = xml.find(f"include[@name='AbyssArtwork{count}']")
             for layout in ("itemlayout", "focusedlayout"):
                 title = next(x for x in row.findall(f"{layout}//control[@type='label']")
@@ -1025,7 +1032,8 @@ class AbyssTests(unittest.TestCase):
             self.assertEqual(chip.findtext("enable"), "false")
             layers = doc.findall(".//control[@type='button'][label='$INFO[System.ProfileName]']/texturenofocus")
             self.assertEqual({layer.text for layer in layers}, {"abyss/tab-active.png", "abyss/header-clock.png"})
-            self.assertEqual(layers[0].get("colordiffuse"), "$VAR[AbyssGlassRight]")
+            self.assertEqual({layer.get("colordiffuse") for layer in layers},
+                             {"$VAR[AbyssFlat]", "$VAR[AbyssGlassRight]", "FFFFFFFF"})
             self.assertIn("System.ProfileCount,1", who.findtext("visible"))
             self.assertIn("System.HasLoginScreen", who.findtext("visible"))
             clock = doc.find(".//control[label='[B]$INFO[System.Time][/B]']")
@@ -1122,15 +1130,17 @@ class AbyssTests(unittest.TestCase):
                 # Both the filtered base and the reflection are measured
                 # by disabled labels. Neither may affect the input graph.
                 path = ".//control[@type='button'][label='$INFO[System.ProfileName]']"
-                wrapper = themed.find(path + "/../..")
-                layers = wrapper.findall("control/control")
-                self.assertEqual(len(layers), 2)
+                wrapper = themed.find(path + "/../../..")
+                layers = wrapper.findall("control/control/control")
+                self.assertEqual(len(layers), 3)
+                self.assertEqual([g.findtext("visible") for g in wrapper.findall("control")],
+                                 ["Skin.HasSetting(Abyss.FlatButtons)", "!Skin.HasSetting(Abyss.FlatButtons)"])
                 for measure in layers:
                     self.assertIsNone(measure.get("id"))
                     self.assertEqual(measure.findtext("enable"), "false")
                     self.assertEqual(measure.findtext("label"), "$INFO[System.ProfileName]")
                     self.assertFalse(any(c.tag.startswith("on") for c in measure))
-                themed.find(path + "/../../..").remove(wrapper)
+                themed.find(path + "/../../../..").remove(wrapper)
                 # Keep the native label and all input nodes in the contract check.
                 face = themed.find(".//control[label='[B]$INFO[System.Time][/B]']")
                 clocks = themed.findall(".//control[label='[B]$INFO[System.Time][/B]']/..")
@@ -1140,8 +1150,9 @@ class AbyssTests(unittest.TestCase):
                 for wrapper in clocks:
                     self.assertIsNone(wrapper.get("id"))
                     self.assertEqual(wrapper.get("type"), "group")
-                    self.assertEqual([c.get("type") for c in wrapper.findall("control")], ["image", "image", "label"])
-                    self.assertEqual(wrapper.find("control/texture").get("colordiffuse"), "$VAR[AbyssGlassRight]")
+                    self.assertEqual([c.get("type") for c in wrapper.findall("control")], ["group", "label"])
+                    self.assertEqual([t.get("colordiffuse") for t in wrapper.findall("control/control/texture")],
+                                     ["$VAR[AbyssFlat]", "$VAR[AbyssGlassRight]", "FFFFFFFF"])
                     rail.remove(wrapper)
             if name == "DialogBackground":
                 for close in themed.findall(".//control[@id='22003']"):
@@ -1303,10 +1314,20 @@ class AbyssTests(unittest.TestCase):
                     ("onunload", "SetProperty(Abyss.Parked,1,home)"), ("onunload", "PlayerControl(Play)"),
                     ("onload", "PlayerControl(Play)"), ("onload", "ClearProperty(Abyss.Parked,home)")])
                 self.assertEqual(extra[0].get("condition"), extra[1].get("condition"))
-                self.assertIn("!Skin.HasSetting(Abyss.Background)", extra[0].get("condition"))
+                self.assertIn("Skin.HasSetting(Abyss.PauseOnExit)", extra[0].get("condition"))
                 self.assertIn("Player.Paused", extra[2].get("condition"))
                 for control in extra:
                     themed.remove(control)
+            if file.stem == "MusicVisualisation":
+                # A non-interactive sibling keeps the sleeve still as the radio drawer closes.
+                controls = themed.find("controls")
+                sleeve, = controls.findall("./control[include='AbyssRecord']")
+                self.assertEqual(sleeve.attrib, {"type": "group"})
+                self.assertEqual([(child.tag, child.text) for child in sleeve],
+                                 [("visible", "!MusicPlayer.Content(LiveTV)"), ("include", "AbyssRecord")])
+                self.assertFalse(any(len(child) for child in sleeve))
+                self.assertEqual(len(themed.findall(".//include[.='AbyssRecord']")), 1)
+                controls.remove(sleeve)
             self.assertEqual(list(contract(root)), list(contract(themed)), file.name)
         variants = ET.parse(self.skin / "xml/Includes.xml").findall("./include[@name]")
         checked = 0
@@ -1376,7 +1397,7 @@ class AbyssTests(unittest.TestCase):
             self.assertIn("Player.HasAudio", search.find("onright").get("condition"))
             self.assertIn("Player.HasVideo", search.find("onright").get("condition"))
             left = page.findall(f".//control[@id='{base}']/onleft")
-            self.assertEqual([int(item.text) for item in left], list(range(base+10, base+27)))
+            self.assertEqual([int(item.text) for item in left], list(range(base+10, base+32)))
             self.assertIsNone(left[-1].get("condition"))
             self.assertEqual(page.findtext(f".//control[@id='{base+4}']/label"), f"$VAR[AbyssTabPage{index}]")
             if name in ("MyVideoNav", "Custom_1126_Shows"):
@@ -1469,10 +1490,12 @@ class AbyssTests(unittest.TestCase):
         rows = home.find(".//control[@id='510']")
         self.assertEqual(rows.findtext("onup"), "8101")
         modes = [n.text for n in rows.findall("include") if not n.get("content")]
-        self.assertEqual(["AbyssHome5Viewport", "AbyssHome6Viewport", "AbyssHome7Viewport"], modes)
+        self.assertEqual([f"AbyssHome{i}Viewport" for i in (5,6,17,7,8)], modes)
         for count, carousel, scroll, ms in [(5, (771, 262), (720, 626), 131),
                                             (6, (804, 229), (753, 560), 131),
-                                            (7, (613, 420), (621, 886), 196)]:
+                                            (17, (826, 207), (775, 516), 131),
+                                            (7, (613, 420), (621, 886), 196),
+                                            (8, (655, 378), (663, 802), 196)]:
             refs = doc.findall(f"./include[@name='AbyssHome{count}Viewport']/include")
             self.assertEqual(len(refs), 2)
             for style, bounds in (("Carousel", carousel), ("Scroll", scroll)):
@@ -1694,7 +1717,7 @@ class AbyssTests(unittest.TestCase):
                 self.assertEqual(mask.get("border"), "24,0,24,0")
                 self.assertEqual(item.findtext("height"), "48")
                 if item.findtext("label") == "$INFO[System.ProfileName]":
-                    self.assertEqual(mask.get("colordiffuse"), "$VAR[AbyssGlassRight]")
+                    self.assertIn(mask.get("colordiffuse"), ("$VAR[AbyssFlat]", "$VAR[AbyssGlassRight]"))
                     self.assertEqual(item.findtext("enable"), "false")
                     continue
                 self.assertEqual(item.find("width").get("min"), "80")
@@ -1806,7 +1829,7 @@ class AbyssTests(unittest.TestCase):
             levels = xml.findall(f"variable[@name='AbyssRibbon{active}']/value")
             self.assertTrue(levels, active)
             source = {0: "Abyss.Glass", 9: "Abyss.GuideGlass", "Shows": "Abyss.ShowsGlass"}.get(active, "Abyss.LibraryGlass")
-            self.assertEqual(len(levels), 12)
+            self.assertEqual(len(levels), 16)
             for fallback, level in zip(levels[::2], levels[1::2]):
                 self.assertIn(f"String.IsEmpty(Window(Home).Property({source}))", fallback.get("condition"))
                 self.assertIn(f"Property({source})", level.text)
@@ -2116,8 +2139,9 @@ class AbyssTests(unittest.TestCase):
         self.assertIsNotNone(primary.find("content/item/onclick[.='SendClick(8)']"))
         for condition, ink in (("Control.HasFocus(5000)", "FFF5F5F7"), ("!Control.HasFocus(5000)", "660F1821")):
             group = primary.find(f"focusedlayout/control[visible='{condition}']")
-            texture = group.find(".//texture[.='abyss/tab-active.png']")
-            self.assertEqual(ink, texture.get("colordiffuse"))
+            layers = group.findall(".//texture[.='abyss/tab-active.png']")
+            self.assertEqual([layer.get("colordiffuse") for layer in layers],
+                             ["$VAR[AbyssFlat]", ink] if ink == "660F1821" else [ink])
             if ink == "660F1821":
                 self.assertIn("Abyss.DetailGlass", ET.tostring(group, encoding="unicode"))
 
@@ -2320,7 +2344,7 @@ class AbyssTests(unittest.TestCase):
             library = runpy.run_path(str(self.skin / "sections.py"))["Library"]()
 
         kodi.getCondVisibility.return_value = True
-        labels = {"Container.NumItems": "2", "Container(51).Position": "0"}
+        labels = {"Container.NumItems": "2", "Container(51).Position": "0", "Skin.String(Abyss.Folders)": ""}
         kodi.getInfoLabel.side_effect = labels.__getitem__
         for path in ("plugin://plugin.video.example/", "plugin://plugin.video.example/?season=1",
                      "videodb://tvshows/titles/", "sources://video/"):

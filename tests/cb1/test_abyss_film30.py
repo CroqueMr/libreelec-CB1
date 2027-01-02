@@ -42,10 +42,11 @@ class VideoNavigationTests(unittest.TestCase):
                 layout = ("FavouriteList" if name == "Favourites" else "List") + str(count)
                 self.assertIsNotNone(rail.find(f"include[@content='Abyss{layout}']"))
                 shape = ET.fromstring("<slot>" + definitions[layout] + "</slot>")
-                self.assertEqual(count-1, int(shape.findtext("endmovement")))
+                visible = {5:5, 6:6, 17:7, 7:7, 8:8}[count]
+                self.assertEqual(visible-1, int(shape.findtext("endmovement")))
                 left = int(shape.findtext("left"))
                 edges = ET.fromstring("<slot>" + cinema.edges(rail.get("id"), count) + "</slot>")
-                self.assertEqual(count, len(edges))
+                self.assertEqual(visible, len(edges))
                 for position, ring in enumerate(edges, 1):
                     self.assertIn(f".Position({position})", ring.findtext("visible"))
                     self.assertEqual(left + position*step - 7, int(ring.findtext("left")))

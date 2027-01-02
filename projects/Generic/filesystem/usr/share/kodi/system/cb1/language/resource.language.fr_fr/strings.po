@@ -2284,8 +2284,8 @@ msgid "CB1 theme"
 msgstr "Thème CB1"
 
 msgctxt "#42753"
-msgid "Choose the shared colours for CB1 Skins, player panels, CB1 Studio and Remote."
-msgstr "Le thème s’applique à CB1 Skins, aux panneaux de lecture, à CB1 Studio et à la télécommande."
+msgid "Choose the shared colours for CB1 Abyss, player panels, CB1 Studio and Remote."
+msgstr "Le thème s’applique à CB1 Abyss, aux panneaux de lecture, à CB1 Studio et à la télécommande."
 
 msgctxt "#44720"
 msgid "Add frame to test images"

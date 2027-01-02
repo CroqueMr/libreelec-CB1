@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cb1/images/cb1-preview-version-dark.svg">
-  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R3.0.0 · CB1 2.6 · Kodi 22.0 RC2 · Omniphony 0.8.0" width="100%">
+  <img src="docs/cb1/images/cb1-preview-version-light.svg" alt="CB1-R3.5.0 · CB1 2.6 · Kodi 22.0 RC2 · Omniphony 0.8.0" width="100%">
 </picture>
 
 **LibreELEC × CB1** is a Linux-based operating system that turns an x86-64 PC into a dedicated home cinema player. It boots straight into Kodi, so you can browse your library, open the original Blu-ray menus and resume a film right where you left off.
@@ -98,6 +98,8 @@ Open **Player Info** from the playback controls or press **O**. Read across the 
 
 Choose **Ink**, **Slate**, **Altair**, **Frost** or **Boreal** in Kodi under **Settings → Player → CB1 Studio & Remote → CB1 theme**. The colours carry across the playback panels, CB1 Studio and CB1 Remote.
 
+In **R3.5.0**, open **Configure skin** to choose your startup tab, pin up to five folders and arrange each tab separately. On Home, each row can show five to seven landscape cards, seven or eight posters, or mixed artwork. Keep video or music playing in the top bar while you browse.
+
 ![The Kodi movie gallery, CB1 Studio with dynamic tone mapping on a tablet and CB1 Remote on a phone in all five themes](docs/cb1/images/r3/themes.gif)
 
 <p align="center"><a href="https://croquemr.github.io/CB1-Gallery/"><strong>Compare themes and interfaces in 535 screenshots</strong></a><br><sub>Kodi · CB1 Studio · CB1 Remote</sub></p>
@@ -140,10 +142,10 @@ If your receiver already handles the soundtrack, you can keep Kodi passthrough. 
 - **Speakers** render the mix as multichannel PCM for a 5.1 or 7.1 layout. Check individual channel levels while the film plays.
 - **Room correction** uses a measurement microphone to capture each speaker’s response. Inspect the frequency response and decay, then review the proposed correction before applying it.
 
-Try **Quick Switch → Omniphony** for the current film. Choose **Use this audio renderer by default** to keep it for future playback. Audio settings are independent of picture profiles.
+Try **Quick Switch → Omniphony** for the current film. Choose **Use this audio renderer by default** to keep it for future playback. Audio settings are independent of picture profiles. In R3.5.0 you can keep passthrough for movies and choose Omniphony for music under **Settings → System → Audio → Music audio renderer**.
 
 <p align="center">
-  <img src="docs/cb1/images/r3/omniphony-scene-ink.jpg" width="48%" alt="CB1 Studio in the Ink theme showing ten active audio objects, their coloured trails around the listener and 5.1 speaker levels.">
+  <a href="docs/cb1/images/r35/omniphony.gif"><img src="docs/cb1/images/r35/omniphony.gif" width="48%" alt="CB1 Studio showing the Omniphony 3D scene, moving audio objects and speaker levels."></a>
   <img src="docs/cb1/images/r3/omniphony-room-ink.jpg" width="48%" alt="Omniphony Room correction in CB1 Studio showing the 3D decay plot for the front left speaker from 20 to 300 Hz.">
   <br>
   <sub>Omniphony in CB1 Studio · 3D scene and speaker levels (left) · Room correction and 3D decay (right)</sub>
@@ -187,7 +189,7 @@ Use a native HDMI output wired to the GPU. Check the [driver coverage table](doc
 
 - **Intel** — Integrated graphics on mobile and desktop Core 8th Gen or newer, selected 7th Gen Kaby Lake systems, Core Ultra Series 1/2, and N-series including N100/N150. Dedicated GPUs include Arc A/B and Iris Xe MAX.
 - **AMD** — Ryzen APUs with Radeon graphics, including mobile 2000–6000, 7030/7035/7040/8040 and Ryzen AI 300, plus desktop 2000G/3000G/4000G/5000G/8000G. Dedicated GPUs include Radeon RX 5000/6000/7000 and Vega M. RX 550 support is experimental. RX 9000 awaits physical HDMI validation.
-- **NVIDIA** — Experimental support for GeForce GTX 10/16 and RTX 20/30/40/50. Physical validation remains incomplete.
+- **NVIDIA** — GeForce GTX 10/16 and RTX 20/30/40/50. Available output formats depend on your GPU, HDMI port and display.
 
 ### Dolby Vision on other platforms
 

@@ -3,8 +3,8 @@
   <requires><import addon="xbmc.python" version="3.0.0"/></requires>
   <extension point="xbmc.service" library="service.py"/>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Choose the CB1 Skins skin and optional Studio and Remote access at first run.</summary>
-    <summary lang="fr_FR">Choisir l’habillage CB1 Skins et l’accès à Studio et Remote au premier démarrage.</summary>
+    <summary lang="en_GB">Choose the CB1 Abyss skin and optional Studio and Remote access at first run.</summary>
+    <summary lang="fr_FR">Choisir l’habillage CB1 Abyss et l’accès à Studio et Remote au premier démarrage.</summary>
     <platform>linux</platform>
     <license>GPL-2.0-or-later</license>
   </extension>
